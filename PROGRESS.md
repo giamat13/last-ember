@@ -12,9 +12,9 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-27.
 - **Quality:** Low / Medium / High / Ultra, adaptive render scale, FPS counter.
 - **Tests:** 18 edit-mode tests pass (inventory, recipes, vitals).
 
-## Left (before the end of the phase)
+## Left (moved to phase 3)
 - Save / load (versioned JSON) and its tests.
-- Full playthrough with checklist, merge, tag `v0.2-prototype`.
+- Grass and leaves swaying in the wind.
 
 ## Known bugs
 - A thin seam in the ground texture can show where two terrain chunks meet.
