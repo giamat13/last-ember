@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 078495ef1c0324f4ca6e581fded6aecf, type: 3}
+  m_Name: Quality_2_High
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Core.QualityProfile
+  levelName: High
+  renderScale: 1
+  shadowDistance: 80
+  postProcessing: 1
+  antiAliasing: 2
+  additionalLights: 6
+  viewDistance: 450
+  grassDensity: 0.8
+  grassDistance: 90
+  treeDistance: 450
+  treeBillboardStart: 120
+  terrainPixelError: 5
+  terrainBasemapDistance: 250
+  vegetationShadows: 1
+  lodBias: 1.5
+  particleAmount: 1

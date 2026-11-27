@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_raw_meat
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: raw_meat
+  displayName: Raw meat
+  description: 
+  category: 1
+  weightKg: 0.5
+  maxStack: 5
+  icon: {fileID: 441039517275935364, guid: eee15c983e226ff46a35ea8c63f6d541, type: 3}
+  iconColor: {r: 0.7, g: 0.15, b: 0.15, a: 1}
+  worldPrefab: {fileID: 9170701475073217199, guid: 0fffa68887e3fe7488346b6f3a7dde4e, type: 3}
+  heldPosition: {x: 0, y: 0.035, z: 0.05}
+  heldEuler: {x: 0, y: 0, z: 0}
+  heldScale: 1
+  hungerRestore: 12
+  thirstRestore: 0
+  poisonChance: 0.35
+  spoilDays: 1.5
+  cookedResult: {fileID: 11400000, guid: 11a65819aea9f1c40a73652357ca6c01, type: 2}
+  toolType: 0
+  damage: 0
+  reach: 2
+  throwable: 0
+  throwSpeed: 22
+  durability: 0
+  fuelMinutes: 0

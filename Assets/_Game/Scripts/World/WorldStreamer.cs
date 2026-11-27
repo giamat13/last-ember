@@ -1,0 +1,654 @@
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.Rendering;
+using LastEmber.Core;
+using LastEmber.Player;
+using Debug = UnityEngine.Debug;
+
+namespace LastEmber.World
+{
+    /// <summary>
+    /// The endless world. Terrain chunks are generated from the world seed on worker threads as the player walks,
+    /// then put together on the main thread a little at a time so the frame rate stays steady on weak computers.
+    /// Chunks that fall behind are hidden and kept for a while, so walking back is instant and picked items stay picked.
+    /// </summary>
+    [DefaultExecutionOrder(-200)]
+    public class WorldStreamer : MonoBehaviour
+    {
+        [SerializeField] private WorldGenSettings settings;
+        [Tooltip("Chunks this close to the player (m) are finished at once, even if it costs a frame, so nobody falls through.")]
+        [SerializeField] private float mustHaveDistance = 24f;
+        [Tooltip("Seconds between checks of which chunks are needed.")]
+        [SerializeField] private float refreshInterval = 0.2f;
+        [Tooltip("Main-thread time (ms) per frame for putting chunks together.")]
+        [SerializeField] private float applyBudgetMs = 2.5f;
+        [Tooltip("Used when there is no quality manager.")]
+        [SerializeField] private float fallbackViewDistance = 250f;
+        [Tooltip("No trees this close to the start point (m).")]
+        [SerializeField] private float spawnClearRadius = 14f;
+
+        private const int WaterLayer = 4;
+
+        public static WorldStreamer Instance { get; private set; }
+        public WorldNoise Noise { get; private set; }
+        public WorldGenSettings Settings => settings;
+        public Vector3 SpawnPoint { get; private set; }
+        public int VisibleChunkCount { get; private set; }
+        /// <summary>Roots of things the navigation mesh should ignore (bushes, branch piles, pickups).</summary>
+        public IReadOnlyList<Transform> NavMeshIgnoreRoots => ignoreRoots;
+
+        private enum Stage { Queued, Generating, Generated, Terrain, Layers, Done }
+
+        private sealed class Chunk
+        {
+            public Vector2Int coord;
+            public Stage stage;
+            public Task<ChunkData> job;
+            public int failures;
+            public ChunkData data;
+            public GameObject root;
+            public TerrainData terrainData;
+            public Mesh waterMesh;
+            public Transform plants, pickups;
+            public readonly List<(int id, GameObject go)> items = new List<(int, GameObject)>();
+            public readonly List<Rigidbody> frozen = new List<Rigidbody>();
+            public bool wanted;
+            public float hiddenAt;
+        }
+
+        private readonly Dictionary<Vector2Int, Chunk> chunks = new Dictionary<Vector2Int, Chunk>();
+        private readonly Dictionary<Vector2Int, HashSet<int>> taken = new Dictionary<Vector2Int, HashSet<int>>();
+        private readonly List<Transform> ignoreRoots = new List<Transform>();
+        private readonly List<Chunk> scratch = new List<Chunk>();
+        private readonly Stopwatch watch = new Stopwatch();
+        private ChunkGenContext genContext;
+        private TreePrototype[] treePrototypes;
+        private DetailPrototype[] detailPrototypes;
+        private float refreshTimer;
+        private bool areaChanged;
+        private int running;
+
+        private float Size => settings.chunkSize;
+
+        // =====================================================================
+        // Start-up
+        // =====================================================================
+
+        private void Awake()
+        {
+            if (settings == null) { Debug.LogError("WorldStreamer: no WorldGenSettings."); enabled = false; return; }
+            Instance = this;
+
+            if (GameSession.Seed == 0) GameSession.Seed = Random.Range(1, int.MaxValue);
+            Noise = new WorldNoise(GameSession.Seed, settings);
+            RiverWater.Level = settings.waterLevel;
+
+            var trees = new List<TreePrototype>();
+            foreach (var p in settings.treePrefabs) if (p != null) trees.Add(new TreePrototype { prefab = p });
+            treePrototypes = trees.ToArray();
+            detailPrototypes = new[]
+            {
+                settings.grassPrefab != null
+                    ? new DetailPrototype
+                    {
+                        prototype = settings.grassPrefab, usePrototypeMesh = true, useInstancing = true,
+                        renderMode = DetailRenderMode.VertexLit,
+                        healthyColor = settings.grassHealthy, dryColor = settings.grassDry,
+                        minWidth = settings.grassTuftWidth.x, maxWidth = settings.grassTuftWidth.y,
+                        minHeight = settings.grassTuftHeight.x, maxHeight = settings.grassTuftHeight.y, noiseSpread = 0.4f,
+                    }
+                    : new DetailPrototype
+                    {
+                        prototypeTexture = settings.grassTexture, renderMode = DetailRenderMode.Grass, usePrototypeMesh = false,
+                        healthyColor = settings.grassHealthy, dryColor = settings.grassDry,
+                        minWidth = 0.5f, maxWidth = 0.9f, minHeight = 0.25f, maxHeight = 0.55f, noiseSpread = 0.4f,
+                    }
+            };
+
+            var spawn = Noise.FindSpawn();
+            var toWater = FindWaterDirection(spawn);
+            int rockKinds = 0;
+            foreach (var r in settings.rockPrefabs) if (r != null) rockKinds++;
+            genContext = new ChunkGenContext
+            {
+                treeKinds = treePrototypes.Length, rockKinds = rockKinds,
+                spawn = spawn, spawnToWater = toWater, clearRadius = spawnClearRadius,
+            };
+
+            // The ground under the start point must exist before anything else moves.
+            EnsureAround(spawn, Size);
+            var ground = TerrainAt(spawn);
+            spawn.y = (ground != null ? ground.SampleHeight(spawn) + ground.transform.position.y : GroundHeight(spawn)) + 0.1f;
+            SpawnPoint = spawn;
+            PlacePlayer(spawn, toWater);
+        }
+
+        private void Start()
+        {
+            var ctx = PlayerContext.Local != null ? PlayerContext.Local : FindFirstObjectByType<PlayerContext>();
+            if (ctx != null && ctx.Vitals != null) ctx.Vitals.RespawnPoint = SpawnPoint;
+            Refresh(SpawnPoint);
+        }
+
+        private void OnEnable() => GameEvents.OnQualityChanged += RefreshSoon;
+        private void OnDisable() => GameEvents.OnQualityChanged -= RefreshSoon;
+        private void RefreshSoon() => refreshTimer = 0f;
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            RiverWater.Level = float.NegativeInfinity;
+            foreach (var c in chunks.Values) DestroyChunkObjects(c);
+            chunks.Clear();
+        }
+
+        private void PlacePlayer(Vector3 spawn, Vector3 toWater)
+        {
+            var ctx = FindFirstObjectByType<PlayerContext>();
+            if (ctx == null) return;
+            var flat = new Vector3(toWater.x, 0f, toWater.z);
+            var rot = flat.sqrMagnitude > 0.01f ? Quaternion.LookRotation(flat.normalized) : Quaternion.identity;
+            var cc = ctx.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            ctx.transform.SetPositionAndRotation(spawn, rot);
+            if (cc != null) cc.enabled = true;
+        }
+
+        /// <summary>Direction from a point to the nearest open water, searched on the noise (no chunks needed).</summary>
+        private Vector3 FindWaterDirection(Vector3 from)
+        {
+            float best = float.MaxValue;
+            Vector3 dir = Vector3.forward;
+            for (int a = 0; a < 24; a++)
+            {
+                float ang = a / 24f * Mathf.PI * 2f;
+                var d = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
+                for (float dist = 2f; dist < Mathf.Min(best, 80f); dist += 2f)
+                {
+                    var p = from + d * dist;
+                    if (Noise.Height(p.x, p.z) < settings.waterLevel) { best = dist; dir = d; break; }
+                }
+            }
+            return dir;
+        }
+
+        // =====================================================================
+        // Every frame
+        // =====================================================================
+
+        private void Update()
+        {
+            Vector3 pos = PlayerPosition();
+            CollectFinishedJobs();
+            EnsureAround(pos, mustHaveDistance);
+
+            refreshTimer -= Time.unscaledDeltaTime;
+            if (refreshTimer <= 0f)
+            {
+                refreshTimer = refreshInterval;
+                Refresh(pos);
+            }
+
+            StartJobs(pos);
+            ApplyWithinBudget(pos);
+
+            if (areaChanged)
+            {
+                areaChanged = false;
+                GameEvents.WorldAreaChanged();
+            }
+        }
+
+        private Vector3 PlayerPosition()
+        {
+            if (PlayerContext.Local != null) return PlayerContext.Local.transform.position;
+            var cam = Camera.main;
+            return cam != null ? cam.transform.position : SpawnPoint;
+        }
+
+        private float ViewDistance => QualityManager.Instance != null ? QualityManager.Instance.ViewDistance : fallbackViewDistance;
+
+        private Vector2Int CoordOf(Vector3 p) => new Vector2Int(Mathf.FloorToInt(p.x / Size), Mathf.FloorToInt(p.z / Size));
+
+        /// <summary>Horizontal distance from a point to the nearest edge of a chunk (0 inside it).</summary>
+        private float DistanceTo(Vector3 p, Vector2Int c)
+        {
+            float half = Size * 0.5f;
+            float dx = Mathf.Max(0f, Mathf.Abs(p.x - (c.x * Size + half)) - half);
+            float dz = Mathf.Max(0f, Mathf.Abs(p.z - (c.y * Size + half)) - half);
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+
+        private Chunk GetOrCreate(Vector2Int c)
+        {
+            if (!chunks.TryGetValue(c, out var chunk))
+            {
+                chunk = new Chunk { coord = c, stage = Stage.Queued };
+                chunks.Add(c, chunk);
+            }
+            return chunk;
+        }
+
+        /// <summary>Decides which chunks should be on screen, hides the ones left behind and forgets the oldest hidden ones.</summary>
+        private void Refresh(Vector3 pos)
+        {
+            float load = ViewDistance + Size * 0.25f;
+            float unload = load + settings.unloadMargin;
+            int r = Mathf.CeilToInt(unload / Size) + 1;
+            var center = CoordOf(pos);
+
+            for (int dz = -r; dz <= r; dz++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    var c = new Vector2Int(center.x + dx, center.y + dz);
+                    if (DistanceTo(pos, c) > load) continue;
+                    var chunk = GetOrCreate(c);
+                    chunk.wanted = true;
+                    if (chunk.stage == Stage.Done && !chunk.root.activeSelf) Show(chunk);
+                }
+
+            scratch.Clear();
+            scratch.AddRange(chunks.Values);
+            int visible = 0, hidden = 0;
+            foreach (var chunk in scratch)
+            {
+                if (chunk.wanted && DistanceTo(pos, chunk.coord) > unload)
+                {
+                    chunk.wanted = false;
+                    chunk.hiddenAt = Time.unscaledTime;
+                    if (chunk.stage == Stage.Done) Hide(chunk);
+                }
+                if (!chunk.wanted && chunk.stage == Stage.Queued) { chunks.Remove(chunk.coord); continue; }
+                if (chunk.wanted) visible++; else hidden++;
+            }
+            VisibleChunkCount = visible;
+
+            // Forget the hidden chunks that were left behind longest ago.
+            if (hidden > settings.maxCachedChunks)
+            {
+                scratch.Clear();
+                foreach (var chunk in chunks.Values)
+                    if (!chunk.wanted && chunk.stage != Stage.Generating) scratch.Add(chunk);
+                scratch.Sort((a, b) => a.hiddenAt.CompareTo(b.hiddenAt));
+                for (int i = 0; i < scratch.Count && hidden > settings.maxCachedChunks; i++, hidden--)
+                    Forget(scratch[i]);
+            }
+        }
+
+        // =====================================================================
+        // Worker threads
+        // =====================================================================
+
+        private void StartJobs(Vector3 pos)
+        {
+            while (running < Mathf.Max(1, settings.maxParallelJobs))
+            {
+                Chunk best = null;
+                float bestD = float.MaxValue;
+                foreach (var chunk in chunks.Values)
+                {
+                    if (!chunk.wanted || chunk.stage != Stage.Queued) continue;
+                    float d = DistanceTo(pos, chunk.coord);
+                    if (d < bestD) { bestD = d; best = chunk; }
+                }
+                if (best == null) return;
+
+                var noise = Noise; var s = settings; var ctx = genContext;
+                int x = best.coord.x, z = best.coord.y;
+                best.job = Task.Run(() => WorldChunkGenerator.Generate(noise, s, ctx, x, z));
+                best.stage = Stage.Generating;
+                running++;
+            }
+        }
+
+        private void CollectFinishedJobs()
+        {
+            if (running == 0) return;
+            foreach (var chunk in chunks.Values)
+            {
+                if (chunk.stage != Stage.Generating || !chunk.job.IsCompleted) continue;
+                TakeJobResult(chunk);
+            }
+        }
+
+        private void TakeJobResult(Chunk chunk)
+        {
+            running--;
+            var job = chunk.job;
+            chunk.job = null;
+            if (job.IsFaulted || job.IsCanceled)
+            {
+                Debug.LogException(job.Exception != null ? job.Exception.GetBaseException() : new System.Exception("chunk job cancelled"));
+                chunk.failures++;
+                chunk.stage = chunk.failures < 3 ? Stage.Queued : Stage.Generated;
+                if (chunk.stage == Stage.Generated) chunk.data = null;
+                return;
+            }
+            chunk.data = job.Result;
+            chunk.stage = Stage.Generated;
+        }
+
+        /// <summary>Finishes the chunks near a point right now (used at start, after teleports and when the player outruns the streaming).</summary>
+        private void EnsureAround(Vector3 pos, float radius)
+        {
+            int r = Mathf.CeilToInt(radius / Size) + 1;
+            var center = CoordOf(pos);
+            for (int dz = -r; dz <= r; dz++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    var c = new Vector2Int(center.x + dx, center.y + dz);
+                    if (DistanceTo(pos, c) > radius) continue;
+                    var chunk = GetOrCreate(c);
+                    chunk.wanted = true;
+                    if (chunk.stage == Stage.Done)
+                    {
+                        if (!chunk.root.activeSelf) Show(chunk);
+                        continue;
+                    }
+                    if (chunk.stage == Stage.Generating)
+                    {
+                        try { chunk.job.Wait(); } catch (System.AggregateException) { /* reported below */ }
+                        TakeJobResult(chunk);
+                    }
+                    if (chunk.stage == Stage.Queued)
+                    {
+                        chunk.data = WorldChunkGenerator.Generate(Noise, settings, genContext, c.x, c.y);
+                        chunk.stage = Stage.Generated;
+                    }
+                    while (chunk.stage != Stage.Done) ApplyStage(chunk);
+                }
+        }
+
+        // =====================================================================
+        // Main thread: putting a chunk together
+        // =====================================================================
+
+        private void ApplyWithinBudget(Vector3 pos)
+        {
+            watch.Restart();
+            do
+            {
+                Chunk best = null;
+                float bestD = float.MaxValue;
+                foreach (var chunk in chunks.Values)
+                {
+                    if (!chunk.wanted || chunk.stage < Stage.Generated || chunk.stage == Stage.Done) continue;
+                    float d = DistanceTo(pos, chunk.coord);
+                    if (d < bestD) { bestD = d; best = chunk; }
+                }
+                if (best == null) return;
+                ApplyStage(best);
+            } while (watch.Elapsed.TotalMilliseconds < applyBudgetMs);
+        }
+
+        private void ApplyStage(Chunk chunk)
+        {
+            if (chunk.data == null)
+            {
+                // Generation failed for good: leave a hole rather than stall the game.
+                chunk.root = new GameObject($"Chunk_{chunk.coord.x}_{chunk.coord.y}_failed");
+                chunk.root.transform.SetParent(transform, false);
+                chunk.stage = Stage.Done;
+                return;
+            }
+            switch (chunk.stage)
+            {
+                case Stage.Generated: BuildTerrain(chunk); chunk.stage = Stage.Terrain; break;
+                case Stage.Terrain: BuildLayers(chunk); chunk.stage = Stage.Layers; break;
+                case Stage.Layers:
+                    BuildObjects(chunk);
+                    chunk.stage = Stage.Done;
+                    if (!chunk.wanted) Hide(chunk);
+                    areaChanged = true;
+                    break;
+            }
+        }
+
+        private void BuildTerrain(Chunk chunk)
+        {
+            var d = chunk.data;
+            var td = new TerrainData { name = $"TD_Chunk_{chunk.coord.x}_{chunk.coord.y}" };
+            td.heightmapResolution = d.res;
+            td.alphamapResolution = settings.alphamapResolution;
+            td.baseMapResolution = 128;
+            td.size = new Vector3(Size, settings.terrainHeight, Size);
+            td.SetHeights(0, 0, d.heights01);
+            td.terrainLayers = settings.terrainLayers;
+
+            var go = Terrain.CreateTerrainGameObject(td);
+            go.name = $"Chunk_{chunk.coord.x}_{chunk.coord.y}";
+            go.transform.SetParent(transform, false);
+            go.transform.position = d.origin;
+            var t = go.GetComponent<Terrain>();
+            t.materialTemplate = settings.terrainMaterial;
+            t.drawInstanced = true;
+            t.groupingID = 7;
+            t.allowAutoConnect = true;
+            t.heightmapPixelError = 10f;
+            t.basemapDistance = 80f;
+            t.treeDistance = 200f;
+            t.treeBillboardDistance = 50f;
+            t.detailObjectDistance = 35f;
+            t.detailObjectDensity = 0.25f;
+            t.shadowCastingMode = ShadowCastingMode.Off;
+            t.reflectionProbeUsage = ReflectionProbeUsage.Off;
+
+            chunk.root = go;
+            chunk.terrainData = td;
+            Terrain.SetConnectivityDirty();
+        }
+
+        private void BuildLayers(Chunk chunk)
+        {
+            var d = chunk.data;
+            var td = chunk.terrainData;
+            td.SetAlphamaps(0, 0, d.alpha);
+
+            td.SetDetailResolution(settings.detailResolution, settings.detailPatch);
+            td.detailPrototypes = detailPrototypes;
+            td.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
+            td.SetDetailLayer(0, 0, 0, d.detail);
+            GrassClearer.ApplyAll(chunk.root.GetComponent<Terrain>());
+            td.wavingGrassStrength = 0.25f; td.wavingGrassAmount = 0.3f; td.wavingGrassSpeed = 0.4f;
+            td.wavingGrassTint = new Color(0.8f, 0.8f, 0.7f);
+
+            td.treePrototypes = treePrototypes;
+            if (treePrototypes.Length > 0) td.SetTreeInstances(d.trees, true);
+        }
+
+        private void BuildObjects(Chunk chunk)
+        {
+            var d = chunk.data;
+            var root = chunk.root.transform;
+            Transform Group(string name)
+            {
+                var g = new GameObject(name).transform;
+                g.SetParent(root, false);
+                return g;
+            }
+            var rocks = Group("Rocks");
+            chunk.plants = Group("Plants");
+            chunk.pickups = Group("Pickups");
+            ignoreRoots.Add(chunk.plants);
+            ignoreRoots.Add(chunk.pickups);
+            taken.TryGetValue(chunk.coord, out var gone);
+
+            foreach (var o in d.objects)
+            {
+                GameObject prefab = null;
+                Transform parent = null;
+                bool pickup = false;
+                switch (o.kind)
+                {
+                    case GroundObjectKind.Rock: prefab = RockPrefab(o.variant); parent = rocks; break;
+                    case GroundObjectKind.Bush: prefab = settings.bushPrefab; parent = chunk.plants; break;
+                    case GroundObjectKind.Deadwood: prefab = settings.deadwoodPrefab; parent = chunk.plants; break;
+                    case GroundObjectKind.Stick: prefab = settings.stickPrefab; parent = chunk.pickups; pickup = true; break;
+                    case GroundObjectKind.Stone: prefab = settings.stonePrefab; parent = chunk.pickups; pickup = true; break;
+                }
+                if (prefab == null) continue;
+                if (pickup && gone != null && gone.Contains(o.id)) continue;
+                var rot = Quaternion.Euler(o.tiltX, o.yaw, o.tiltZ);
+                var g = Instantiate(prefab, o.position, rot, parent);
+                if (o.scale != 1f) g.transform.localScale = Vector3.one * o.scale;
+                if (pickup) chunk.items.Add((o.id, g));
+            }
+
+            if (d.minHeight < settings.waterLevel) BuildWater(chunk);
+        }
+
+        private GameObject RockPrefab(int variant)
+        {
+            int n = 0;
+            foreach (var r in settings.rockPrefabs)
+                if (r != null && n++ == variant) return r;
+            foreach (var r in settings.rockPrefabs) if (r != null) return r;
+            return null;
+        }
+
+        /// <summary>One flat water surface per chunk at the world water level; the terrain hides the parts over land.</summary>
+        private void BuildWater(Chunk chunk)
+        {
+            var go = new GameObject("Water") { layer = WaterLayer };
+            go.transform.SetParent(chunk.root.transform, false);
+            go.transform.localPosition = new Vector3(0f, settings.waterLevel, 0f);
+
+            float s = Size;
+            // Texture coordinates continue across chunks (one repeat every 10 m).
+            float u0 = Mathf.Repeat(chunk.data.origin.x, 10f) / 10f, v0 = Mathf.Repeat(chunk.data.origin.z, 10f) / 10f;
+            var mesh = new Mesh { name = "SM_Water_Chunk" };
+            mesh.SetVertices(new[] { new Vector3(0, 0, 0), new Vector3(s, 0, 0), new Vector3(0, 0, s), new Vector3(s, 0, s) });
+            mesh.SetUVs(0, new[] { new Vector2(u0, v0), new Vector2(u0 + s / 10f, v0), new Vector2(u0, v0 + s / 10f), new Vector2(u0 + s / 10f, v0 + s / 10f) });
+            mesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            chunk.waterMesh = mesh;
+
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = settings.waterMaterial;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+
+            // Thin trigger at the surface so the player can aim at the water to drink.
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.center = new Vector3(s * 0.5f, -0.1f, s * 0.5f);
+            box.size = new Vector3(s, 0.2f, s);
+            go.AddComponent<RiverWater>();
+        }
+
+        // =====================================================================
+        // Showing, hiding, forgetting
+        // =====================================================================
+
+        private void Show(Chunk chunk)
+        {
+            chunk.root.SetActive(true);
+            foreach (var rb in chunk.frozen) if (rb != null) rb.isKinematic = false;
+            chunk.frozen.Clear();
+            areaChanged = true;
+        }
+
+        private void Hide(Chunk chunk)
+        {
+            RememberTaken(chunk);
+            // Loose physics objects (a dropped bag, a thrown spear) would fall through once the ground is gone: hold them still.
+            if (chunk.data != null)
+            {
+                var center = chunk.data.origin + new Vector3(Size * 0.5f, settings.terrainHeight * 0.5f, Size * 0.5f);
+                var half = new Vector3(Size * 0.5f, settings.terrainHeight * 0.5f + 50f, Size * 0.5f);
+                foreach (var col in Physics.OverlapBox(center, half, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    var rb = col.attachedRigidbody;
+                    if (rb == null || rb.isKinematic || chunk.frozen.Contains(rb)) continue;
+                    rb.isKinematic = true;
+                    chunk.frozen.Add(rb);
+                }
+            }
+            chunk.root.SetActive(false);
+            areaChanged = true;
+        }
+
+        private void RememberTaken(Chunk chunk)
+        {
+            for (int i = chunk.items.Count - 1; i >= 0; i--)
+            {
+                var (id, go) = chunk.items[i];
+                if (go != null && go.transform.parent == chunk.pickups) continue;
+                if (!taken.TryGetValue(chunk.coord, out var set)) taken[chunk.coord] = set = new HashSet<int>();
+                set.Add(id);
+                chunk.items.RemoveAt(i);
+            }
+        }
+
+        private void Forget(Chunk chunk)
+        {
+            if (chunk.stage == Stage.Done) RememberTaken(chunk);
+            foreach (var rb in chunk.frozen) if (rb != null) rb.isKinematic = false;
+            DestroyChunkObjects(chunk);
+            chunks.Remove(chunk.coord);
+        }
+
+        private void DestroyChunkObjects(Chunk chunk)
+        {
+            ignoreRoots.Remove(chunk.plants);
+            ignoreRoots.Remove(chunk.pickups);
+            if (chunk.root != null) Destroy(chunk.root);
+            if (chunk.terrainData != null) Destroy(chunk.terrainData);
+            if (chunk.waterMesh != null) Destroy(chunk.waterMesh);
+            chunk.root = null; chunk.terrainData = null; chunk.waterMesh = null; chunk.data = null;
+        }
+
+        // =====================================================================
+        // Questions other systems ask
+        // =====================================================================
+
+        private ChunkData DataAt(float x, float z)
+        {
+            var c = new Vector2Int(Mathf.FloorToInt(x / Size), Mathf.FloorToInt(z / Size));
+            return chunks.TryGetValue(c, out var chunk) ? chunk.data : null;
+        }
+
+        /// <summary>The terrain of the chunk under a point, if that chunk is built.</summary>
+        public Terrain TerrainAt(Vector3 p)
+        {
+            var c = new Vector2Int(Mathf.FloorToInt(p.x / Size), Mathf.FloorToInt(p.z / Size));
+            return chunks.TryGetValue(c, out var chunk) && chunk.stage == Stage.Done && chunk.root != null
+                ? chunk.root.GetComponent<Terrain>() : null;
+        }
+
+        /// <summary>Ground height (m) at a point: from a generated chunk when there is one, else from the noise.</summary>
+        public float GroundHeight(Vector3 p)
+        {
+            var d = DataAt(p.x, p.z);
+            return d != null ? d.HeightAt(p.x, p.z) : Noise.Height(p.x, p.z);
+        }
+
+        /// <summary>Nearest point of flowing river water within a distance, using the generated chunks only (cheap).</summary>
+        public bool TryFindNearestRiver(Vector3 from, float maxDistance, out Vector3 point)
+        {
+            const float step = 4f;
+            float best = maxDistance * maxDistance;
+            point = default;
+            bool found = false;
+            int n = Mathf.CeilToInt(maxDistance / step);
+            for (int iz = -n; iz <= n; iz++)
+                for (int ix = -n; ix <= n; ix++)
+                {
+                    float x = from.x + ix * step, z = from.z + iz * step;
+                    float dsq = (x - from.x) * (x - from.x) + (z - from.z) * (z - from.z);
+                    if (dsq >= best) continue;
+                    var d = DataAt(x, z);
+                    if (d == null) continue;
+                    if (d.RiverDistanceAt(x, z) > settings.riverHalfWidth || d.HeightAt(x, z) > settings.waterLevel) continue;
+                    best = dsq;
+                    point = new Vector3(x, settings.waterLevel, z);
+                    found = true;
+                }
+            return found;
+        }
+    }
+}

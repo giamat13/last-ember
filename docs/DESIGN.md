@@ -1,0 +1,131 @@
+# Last Ember – design spec (condensed from the user's full prompt)
+
+All numbers are starting values and live in ScriptableObjects, never in code.
+
+## Controls (Input System)
+WASD move · Shift sprint (stamina) · Ctrl crouch/sneak (quieter) · Space jump · E interact/pick up ·
+LMB hit/use · RMB aim/draw bow/ready spear throw · Tab inventory · C crafting · B build mode ·
+1–6 / wheel switch held item · Esc menu.
+
+## Vitals (0–100). HUD shows a bar only when it changes or is low.
+| Vital | Drain per game hour | Restored by | Below 25 | At 0 |
+| --- | --- | --- | --- | --- |
+| Hunger | 4, x2 sprinting / hard work | food | stamina regen slow | health -3/h |
+| Thirst | 6, x1.5 when hot | river water (small sickness risk), boiled water, melted snow | slight blur | health -6/h |
+| Warmth | by temperature | fire, shelter, clothes, sun | shivering, unsteady hands | health -5/h (hypothermia) |
+| Health | damage, injuries, empty vitals | rest when vitals > 50, healing herbs | limp, vignette | death |
+| Stamina | sprint, jump, hits, hunting | rest (fast), slow when hungry | can't sprint | — |
+
+## Temperature
+Ambient = season base + zone + time of day + weather. e.g. winter -15°C, night -6, mountains -8, strong wind -5, snow -4.
+Fire: up to +25°C within 4 m, falling off with distance. Shelter +5 and blocks wind. Cave +8.
+Clothing insulation: none 0, hide +6, fur +12, double fur + hat +20. Wet clothes insulate half.
+Wetness rises in water / rain, dries near fire or in sun.
+
+## Food
+| Food | Hunger | Notes | Spoils after |
+| --- | --- | --- | --- |
+| Berries | +5 | summer & autumn only | 3 days |
+| Roots | +8 | must dig | 10 days |
+| Raw meat | +10 | 40% food poisoning | 1 day |
+| Cooked meat | +30 | — | 3 days |
+| Dried meat | +20 | needs drying rack | 20 days |
+| Cooked fish | +20 | — | 2 days |
+Food poisoning: vomiting, thirst drops fast, health -15 over 2 h. Spoiled food looks different and poisons.
+
+## Injuries
+| Injury | Cause | Effect | Treatment |
+| --- | --- | --- | --- |
+| Bleeding | predator hits | health -2/min | bandage (hide or leaves) |
+| Broken leg | fall > 4 m | no sprint, slow walk | splint (sticks), then 3 game days |
+| Infection | wound untreated 1 day | unstable warmth | healing herb |
+| Hypothermia | warmth 0 | blur, slow movement | fire + dry clothes |
+
+## Time, seasons, weather
+Game day = 48 real minutes (30 day + 18 night), configurable. Season = 6 game days: spring, summer, autumn, winter.
+Start at end of summer. Nights are truly dark: without fire/torch only moon silhouettes; moonless = almost nothing.
+Weather: clear, cloudy, rain, fog, strong wind, snow, blizzard (winter). Rain puts out a fire without a roof. Fog shortens sight for player and animals.
+
+## Materials & progression
+World: sticks, branches, leaves, plant fibre (rope), logs (axe), stone, flint (river & mountains), berries, roots.
+Animals: hide, fur, sinew, bone, ivory (mammoth), fat.
+| Tier | Unlocks | Recipes |
+| --- | --- | --- |
+| 1 Bare hands | gather, drink, eat berries | — |
+| 2 First tools | sharp stone, digging stick, wooden spear, fibre rope | sharp stone = 2 flint · wooden spear = long stick + sharp stone |
+| 3 Fire & shelter | fire drill, campfire, torch, branch shelter | fire drill = 2 sticks + rope · campfire = 5 sticks + dry leaves + 4 stones · shelter = 10 branches + 15 leaves |
+| 4 Polished stone | stone axe, knife, stone-tipped spear, hide & fur clothes, bandage, splint | axe = flint + stick + sinew · fur clothes = 3 fur + sinew + bone (needle) |
+| 5 Big hunt & tribe | bow & arrows, traps, hide tent, drying rack, storage, village | bow = flexible branch + sinew · tent = 4 hides + 6 poles |
+Tools wear and break; stone outlasts wood. Recipes are learned: holding the right materials makes the idea "come to mind" and it is added. No full list up front.
+
+## Building
+Ghost preview, green = OK, red = blocked, rotate with wheel. Campfire, branch shelter, hide tent, drying rack, storage pile, fur bed (sleep & save).
+
+## Animals (state machine: rest, graze/wander, suspicious, flee, chase, attack, eat)
+Senses: sight cone (shorter at night/fog), hearing (sprint loud, sneak quiet), smell (wind direction; upwind approach = unsmelled).
+| Animal | Habitat | Behaviour | Strong sense | Drops |
+| --- | --- | --- | --- | --- |
+| Hare | grass, forest edge | flees at once, fast | hearing | small meat, small fur |
+| Deer | forest, steppe, herds 3–6 | herd flees together, one watches | smell, hearing | meat, hide, sinew, bone |
+| Wolf | forest, packs 3–5 | hunts at night, circles, fears fire & torches | smell | fur |
+| Cave bear | caves, forest | territorial, hibernates in winter | smell | lots of meat, thick fur, free cave |
+| Mammoth | steppe herds | calm, attacks when hurt; needs tribe or trap | hearing | huge meat, ivory, fur |
+| Sabre-tooth | mountains, steppe edge, solitary | ambush, rare | sight | rare fur |
+NavMesh movement. Fixed population per zone; respawn only far away and out of sight. Predators hunt other animals.
+
+## Hunting & combat
+Melee spear/axe; thrown spear (hold RMB, press LMB); bow (full draw = full damage, arrows arc). Head/heart hits are more lethal.
+Wounded animals flee and leave a blood trail. Skinning: hold E with a knife, takes a few seconds.
+
+## Tribe (phase 5)
+Meet hurt or hungry people; help (food/bandage) → they join. Roles: gather wood, guard fire, cook. Group mammoth hunt is the peak event.
+
+## Death & save (default)
+Save when sleeping in a bed/shelter + autosave every 10 real minutes. On death: respawn at last sleep spot; inventory stays at the death spot.
+
+## UI
+No map, no compass. HUD: small crosshair dot, vitals only when needed, item name when looking up close.
+Inventory: slots + max weight; heavy = slower. Screens: crafting, main menu, settings (graphics, audio, controls, mouse sensitivity), pause.
+English first, through Unity Localization; Hebrew later (RTL in TMP).
+
+## Audio
+Ambience: wind, river, birds by day, wolves at night. Footsteps by surface (snow, grass, stone, water).
+Fire crackle, hits, heavy breathing at low stamina, teeth chattering when cold. Rare quiet music for key moments.
+Free licensed sources only (CC0 etc.), all in CREDITS.md.
+
+## Long-term (phase 6)
+Small/medium/large goals always. Cave paintings instead of achievements (some hinted). Wolf taming (orphan pup).
+Legendary animals (white mammoth, scarred old cave bear, black sabre-tooth) with signs. Seasonal migrations
+(mammoths on steppe only in autumn; fish run in spring). Year 2 harder. Village grows: named people with traits who
+make requests generated from village state; new buildings unlock. Bone/antler tools, needles, fishing; jewellery;
+ochre & charcoal paints, figurines. Points of interest: deep caves, mammoth skeleton, abandoned camp, hot spring.
+World events: summer forest fire, spring flood, 3-day blizzard, hungry wolf pack near the village, passing tribe (trade).
+Expeditions to new valleys. Random seed. Difficulty: normal, hard, true survival (one death).
+
+## World
+~2×2 km. River valley centre, forest one side, open steppe other side, mountain ridge with caves at the edge.
+Borders: unclimbable mountains, deep freezing water; no invisible walls.
+Zones: river valley (water, fish, flint, berries; predators drink at dawn/dusk; spring floods), dense forest (wood,
+herbs, deer, wolves, bears; darker), steppe (mammoths, deer, sabre-tooth at edge; no wind shelter),
+mountains & caves (good stone, caves to live in, coldest, cave bears).
+Details: tracks in snow & mud, old mammoth skeleton, old cave paintings, river freezes in winter (walkable, ice can break).
+
+## Graphics quality
+| Setting | Low | Medium | High | Ultra |
+| --- | --- | --- | --- | --- |
+| Render scale | 0.7 | 0.85 | 1.0 | 1.0 |
+| Shadows | near only, low res | 2 cascades | 4 cascades | 4 cascades, high res |
+| View distance | 300 m | 600 m | 1000 m | 1500 m |
+| Grass density | 25% | 50% | 80% | 100% |
+| Fog | regular | regular | volumetric | volumetric |
+| SSAO | off | low | medium | high |
+| Textures | half | full | full | full |
+| AA | FXAA | SMAA | MSAA 2x | MSAA 4x / TAA |
+Every option is also manually adjustable.
+
+## Phase 2 – prototype ("is it fun?")
+300×300 m valley with river, trees, rocks (simple shapes). FP movement (walk, sprint, sneak, jump, stamina).
+Pick up sticks, stones, berries; basic inventory; drink from river. Hunger, thirst, warmth, health per tables.
+Fast day/night for testing. Recipes: sharp stone, wooden spear, campfire (warms + lights). Hare that flees; wolf that fears fire.
+Simple menu: start, quit, 3 graphics presets.
+Done when: 15 minutes playable, survive one night by a fire, die from no water / food / warmth.

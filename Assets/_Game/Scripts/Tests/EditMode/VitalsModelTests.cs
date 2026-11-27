@@ -1,0 +1,91 @@
+using LastEmber.Survival;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace LastEmber.Tests
+{
+    public class VitalsModelTests
+    {
+        private SurvivalSettings settings;
+
+        [SetUp] public void SetUp() => settings = ScriptableObject.CreateInstance<SurvivalSettings>();
+        [TearDown] public void TearDown() => Object.DestroyImmediate(settings);
+
+        private static VitalsModel.TickInput Hours(float h, float tempC) =>
+            new VitalsModel.TickInput { GameHours = h, EffectiveTemperatureC = tempC };
+
+        [Test]
+        public void HungerAndThirstDrainOverTime()
+        {
+            var v = new VitalsModel(settings);
+            v.Tick(Hours(2f, settings.comfortTemperatureC));
+            Assert.AreEqual(100f - settings.hungerDrainPerHour * 2f, v.Hunger, 0.01f);
+            Assert.AreEqual(100f - settings.thirstDrainPerHour * 2f, v.Thirst, 0.01f);
+        }
+
+        [Test]
+        public void NoWaterKills()
+        {
+            var v = new VitalsModel(settings) { Thirst = 0f };
+            for (int i = 0; i < 200 && !v.IsDead; i++) v.Tick(Hours(1f, settings.comfortTemperatureC));
+            Assert.IsTrue(v.IsDead);
+        }
+
+        [Test]
+        public void NoFoodKills()
+        {
+            var v = new VitalsModel(settings) { Hunger = 0f };
+            for (int i = 0; i < 200 && !v.IsDead; i++)
+            {
+                v.Drink(100f);
+                v.Tick(Hours(1f, settings.comfortTemperatureC));
+            }
+            Assert.IsTrue(v.IsDead);
+        }
+
+        [Test]
+        public void ColdNightWithoutFireKills()
+        {
+            var v = new VitalsModel(settings);
+            for (int i = 0; i < 48 && !v.IsDead; i++)
+            {
+                v.Eat(100f, 100f);
+                v.Tick(Hours(1f, -10f));
+            }
+            Assert.IsTrue(v.IsDead);
+        }
+
+        [Test]
+        public void NightByTheFireIsSurvivable()
+        {
+            var v = new VitalsModel(settings) { Warmth = 40f };
+            for (int i = 0; i < 10; i++)
+            {
+                v.Eat(100f, 100f);
+                v.Tick(new VitalsModel.TickInput { GameHours = 1f, EffectiveTemperatureC = 21f, NearFire = true });
+            }
+            Assert.IsFalse(v.IsDead);
+            Assert.Greater(v.Warmth, 40f);
+        }
+
+        [Test]
+        public void SprintingUsesStaminaAndItComesBack()
+        {
+            var v = new VitalsModel(settings);
+            v.TickStamina(5f, true);
+            float after = v.Stamina;
+            Assert.Less(after, 100f);
+            v.TickStamina(settings.staminaRegenDelay + 0.01f, false);
+            v.TickStamina(2f, false);
+            Assert.Greater(v.Stamina, after);
+        }
+
+        [Test]
+        public void DeadVitalsDoNotChange()
+        {
+            var v = new VitalsModel(settings) { Health = 0f, Hunger = 50f };
+            v.Tick(Hours(5f, -20f));
+            Assert.AreEqual(50f, v.Hunger);
+        }
+    }
+}

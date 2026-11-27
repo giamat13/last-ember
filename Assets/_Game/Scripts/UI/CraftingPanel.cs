@@ -1,0 +1,152 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.Player;
+
+namespace LastEmber.UI
+{
+    /// <summary>Ideas (C): one card per recipe that has come to mind. The card shows what it makes, each thing it
+    /// needs as a picture with have/need (red when short), and a Make button.</summary>
+    public class CraftingPanel : MonoBehaviour
+    {
+        private const float CardWidth = 900f, CardHeight = 116f, ChipSize = 60f;
+        private static readonly Color Short = new Color(0.95f, 0.38f, 0.3f, 1f);
+
+        private PlayerContext ctx;
+        private CraftingSystem crafting;
+        private RectTransform list, panel;
+        private TextMeshProUGUI empty;
+        private readonly List<GameObject> rows = new List<GameObject>();
+        private System.Action closePanel;
+
+        public static CraftingPanel Create(Transform parent, System.Action close)
+        {
+            var root = UIFactory.Rect("Crafting", parent).Stretch();
+            var bg = UIFactory.Image("Shade", root, new Color(0f, 0f, 0f, 0.55f));
+            bg.rectTransform.Stretch();
+            bg.raycastTarget = true;
+            var p = root.gameObject.AddComponent<CraftingPanel>();
+            p.closePanel = close;
+            p.Build(root);
+            root.gameObject.SetActive(false);
+            return p;
+        }
+
+        private void Build(RectTransform root)
+        {
+            var pr = panel = UIFactory.Panel("Panel", root, new Vector2(980f, 700f), Loc.Get("hud.crafting"));
+            list = UIFactory.Rect("List", pr);
+            list.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(CardWidth, 570f));
+            UIFactory.VerticalList(list, 12f, TextAnchor.UpperCenter);
+
+            empty = UIFactory.Text("Empty", pr, Loc.Get("hud.nothingknown"), 24f, UIFactory.InkDim);
+            empty.rectTransform.Stretch(80f);
+        }
+
+        private void OnEnable()
+        {
+            ctx = PlayerContext.Local;
+            crafting = ctx != null ? ctx.GetComponent<CraftingSystem>() : null;
+            GameEvents.OnInventoryChanged += Refresh;
+            Refresh();
+        }
+
+        private void OnDisable() => GameEvents.OnInventoryChanged -= Refresh;
+
+        private static Image Slot(string name, Transform parent, float size, Color tint)
+        {
+            var s = UIFactory.Image(name, parent, tint, UIFactory.SlotFrame);
+            s.rectTransform.sizeDelta = new Vector2(size, size);
+            return s;
+        }
+
+        private static void Icon(Image slot, Sprite sprite, ItemDefinition item, float inset)
+        {
+            var icon = UIFactory.Image("Icon", slot.rectTransform, Color.white, sprite);
+            icon.rectTransform.Stretch(inset);
+            icon.preserveAspect = true;
+            if (sprite != null) return;
+            // No picture yet: the old colour swatch with letters.
+            icon.color = item != null ? item.iconColor : UIFactory.InkDim;
+            var l = UIFactory.Text("Letters", slot.rectTransform, item != null ? HUD.ShortName(item.displayName) : "?", 16f, new Color(0f, 0f, 0f, 0.75f));
+            l.rectTransform.Stretch(4f);
+        }
+
+        private void Refresh()
+        {
+            foreach (var r in rows) Destroy(r);
+            rows.Clear();
+            // OnEnable runs once inside AddComponent, before Build() has made the list.
+            if (crafting == null || list == null) return;
+            var known = crafting.Book.Known;
+            empty.enabled = known.Count == 0;
+            // The window grows with the number of ideas instead of leaving an empty floor.
+            panel.sizeDelta = new Vector2(panel.sizeDelta.x, Mathf.Clamp(130f + known.Count * (CardHeight + 12f), 320f, 1000f));
+            var inv = ctx.Bag.Inventory;
+            foreach (var r in known)
+            {
+                if (r == null) continue;
+                bool can = crafting.CanCraft(r);
+                var card = UIFactory.Image("Recipe_" + r.id, list, can ? Color.white : new Color(0.8f, 0.8f, 0.8f, 0.8f), UIFactory.SlotFrame);
+                card.rectTransform.sizeDelta = new Vector2(CardWidth, CardHeight);
+                var cr = card.rectTransform;
+
+                // What it makes.
+                var result = Slot("Result", cr, 88f, can ? new Color(1f, 0.75f, 0.5f, 1f) : Color.white);
+                result.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(88f, 88f));
+                var outSprite = r.output != null && r.output.icon != null ? r.output.icon : r.IsStructure ? HudIcons.Flame(false) : null;
+                Icon(result, outSprite, r.output, r.IsStructure ? 18f : 8f);
+                if (r.outputCount > 1)
+                {
+                    var oc = UIFactory.Text("Count", result.rectTransform, "×" + r.outputCount, 18f, UIFactory.Ink, TextAlignmentOptions.BottomRight);
+                    oc.rectTransform.Stretch(6f);
+                }
+
+                var name = UIFactory.Text("Name", cr, r.displayName, 28f, can ? UIFactory.Ink : UIFactory.InkDim, TextAlignmentOptions.TopLeft);
+                name.fontStyle = FontStyles.SmallCaps;
+                name.characterSpacing = 2f;
+                name.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(120f, -10f), new Vector2(520f, 34f));
+
+                // What it needs: one picture each, have/need under it.
+                var needs = UIFactory.Rect("Needs", cr);
+                needs.Anchor(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(120f, 10f), new Vector2(560f, ChipSize));
+                UIFactory.HorizontalList(needs, 10f, TextAnchor.MiddleLeft);
+                foreach (var ing in r.ingredients)
+                {
+                    if (ing.item == null) continue;
+                    int have = inv.Count(ing.item);
+                    bool ok = have >= ing.count;
+                    var chip = Slot("Need_" + ing.item.id, needs, ChipSize, ok ? Color.white : Short);
+                    Icon(chip, ing.item.icon, ing.item, 6f);
+                    var c = UIFactory.Text("Count", chip.rectTransform, $"{Mathf.Min(have, 99)}/{ing.count}", 16f, ok ? UIFactory.Ink : Short, TextAlignmentOptions.BottomRight);
+                    c.fontStyle = FontStyles.Bold;
+                    c.rectTransform.Stretch(4f);
+                }
+                foreach (var t in r.tools)
+                {
+                    if (t == null) continue;
+                    bool ok = inv.Has(t);
+                    var chip = Slot("Tool_" + t.id, needs, ChipSize, ok ? new Color(0.75f, 0.9f, 1f, 1f) : Short);
+                    // A tool is used, not used up: blue-ish frame and no count.
+                    Icon(chip, t.icon, t, 6f);
+                }
+
+                var recipe = r;
+                var b = UIFactory.Button("Make", cr, Loc.Get("hud.craft"), () => Make(recipe), 170f, 56f, 24f);
+                ((RectTransform)b.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-18f, 0f), new Vector2(170f, 56f));
+                b.interactable = can && !crafting.IsCrafting;
+                rows.Add(card.gameObject);
+            }
+        }
+
+        private void Make(RecipeDefinition r)
+        {
+            crafting.Begin(r);
+            // Structures go straight to placing; items craft while you keep moving.
+            closePanel?.Invoke();
+        }
+    }
+}

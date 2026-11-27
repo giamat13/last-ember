@@ -1,0 +1,151 @@
+using UnityEngine;
+using LastEmber.Core;
+using LastEmber.Survival;
+
+namespace LastEmber.Player
+{
+    /// <summary>
+    /// Runs the <see cref="VitalsModel"/> each frame with the world state around the player
+    /// (temperature, fire, water) and turns results into events, effects and death.
+    /// </summary>
+    public class PlayerVitals : MonoBehaviour
+    {
+        [SerializeField] private SurvivalSettings settings;
+        [SerializeField] private TemperatureSettings temperature;
+        [Tooltip("Game days a broken leg needs to heal (design: 3 with a splint).")]
+        [SerializeField] private float brokenLegHealDays = 3f;
+        [SerializeField] private float brokenLegFallHeight = 4f;
+
+        public VitalsModel Model { get; private set; }
+        public SurvivalSettings Settings => settings;
+        public float EffectiveTemperature { get; private set; }
+        public float AmbientTemperature { get; private set; }
+        public bool NearFire { get; private set; }
+        public bool IsDead { get; private set; }
+        public bool BrokenLeg => brokenLegHoursLeft > 0f;
+        public bool IsLimping => BrokenLeg || Model.Health < settings.lowThreshold;
+        public float MovementMultiplier => BrokenLeg ? 0.55f : Model.Warmth <= 0f ? 0.75f : 1f;
+        public Vector3 RespawnPoint { get; set; }
+        public DamageType LastDamageType { get; private set; } = DamageType.Generic;
+
+        private PlayerContext ctx;
+        private float brokenLegHoursLeft;
+        private float lowWarnCooldown;
+        private bool warnedCold, warnedHunger, warnedThirst;
+
+        private void Awake()
+        {
+            ctx = GetComponent<PlayerContext>();
+            Model = new VitalsModel(settings);
+            TemperatureService.Settings = temperature;
+            RespawnPoint = transform.position;
+        }
+
+        private void Update()
+        {
+            if (IsDead) return;
+            float dt = Time.deltaTime;
+            float hours = GameClock.ToGameHours(dt);
+            Vector3 pos = transform.position;
+
+            AmbientTemperature = TemperatureService.AmbientAt(pos);
+            float heat = HeatSource.TotalHeatAt(pos + Vector3.up * 0.5f);
+            NearFire = HeatSource.IsNearFire(pos);
+            float water = ctx.Motor.InWater ? temperature.inWaterOffset * Mathf.Clamp01(ctx.Motor.WaterDepth / 0.6f) : 0f;
+            EffectiveTemperature = AmbientTemperature + heat + water; // + clothing insulation in phase 3
+
+            var res = Model.Tick(new VitalsModel.TickInput
+            {
+                GameHours = hours,
+                EffectiveTemperatureC = EffectiveTemperature,
+                HardWork = ctx.Motor.IsSprinting,
+                InWater = ctx.Motor.InWater,
+                NearFire = NearFire,
+                RealSeconds = dt,
+            });
+            Model.TickStamina(dt, ctx.Motor.IsSprinting);
+
+            if (res.Total > 0f)
+            {
+                DamageType type = res.ColdDamage > 0 ? DamageType.Cold : res.DehydrationDamage > 0 ? DamageType.Dehydration :
+                    res.StarvationDamage > 0 ? DamageType.Starvation : DamageType.Poison;
+                LastDamageType = type;
+                GameEvents.PlayerDamaged(res.Total, type);
+            }
+
+            if (brokenLegHoursLeft > 0f) brokenLegHoursLeft -= hours;
+
+            WarnLowVitals(dt);
+            ctx.Look.SetShiver(Model.Warmth < settings.lowThreshold ? Mathf.InverseLerp(settings.lowThreshold, 0f, Model.Warmth) : 0f);
+
+            if (Model.IsDead) Die();
+        }
+
+        private void WarnLowVitals(float dt)
+        {
+            lowWarnCooldown -= dt;
+            if (lowWarnCooldown > 0f) return;
+            float low = settings.lowThreshold;
+            if (Model.Warmth < low && !warnedCold) { warnedCold = true; GameEvents.Message(Loc.Get("msg.cold"), MessageKind.WarnCold); lowWarnCooldown = 4f; }
+            else if (Model.Hunger < low && !warnedHunger) { warnedHunger = true; GameEvents.Message(Loc.Get("msg.hungry"), MessageKind.WarnHunger); lowWarnCooldown = 4f; }
+            else if (Model.Thirst < low && !warnedThirst) { warnedThirst = true; GameEvents.Message(Loc.Get("msg.thirsty"), MessageKind.WarnThirst); lowWarnCooldown = 4f; }
+            if (Model.Warmth > low + 15f) warnedCold = false;
+            if (Model.Hunger > low + 15f) warnedHunger = false;
+            if (Model.Thirst > low + 15f) warnedThirst = false;
+        }
+
+        public void TakeDamage(float amount, DamageType type)
+        {
+            if (IsDead || amount <= 0f) return;
+            Model.Damage(amount);
+            LastDamageType = type;
+            GameEvents.PlayerDamaged(amount, type);
+            if (type == DamageType.Animal || type == DamageType.Fall) ctx.Look.Shake(Mathf.Clamp(amount / 40f, 0.08f, 0.35f));
+            if (Model.IsDead) Die();
+        }
+
+        public void OnLanded(float landSpeed, float fallHeight, bool intoWater)
+        {
+            if (intoWater) return;
+            float over = landSpeed - settings.safeFallSpeed;
+            if (over > 0f) TakeDamage(over * settings.fallDamagePerSpeed, DamageType.Fall);
+            if (fallHeight > brokenLegFallHeight && !IsDead) brokenLegHoursLeft = brokenLegHealDays * 24f;
+        }
+
+        public void Eat(float hunger, float thirst, float poisonChance)
+        {
+            Model.Eat(hunger, thirst);
+            if (poisonChance > 0f && Random.value < poisonChance)
+            {
+                Model.Poison();
+                GameEvents.Message(Loc.Get("msg.sick"), MessageKind.WarnSick);
+            }
+        }
+
+        public void DrinkRiverWater()
+        {
+            Model.Drink(settings.riverWaterThirst);
+            if (Random.value < settings.riverWaterSicknessChance)
+            {
+                Model.Poison();
+                GameEvents.Message(Loc.Get("msg.sick"), MessageKind.WarnSick);
+            }
+        }
+
+        private void Die()
+        {
+            if (IsDead) return;
+            IsDead = true;
+            GameEvents.PlayerDied();
+        }
+
+        public void Respawn()
+        {
+            Model.ResetForRespawn();
+            brokenLegHoursLeft = 0f;
+            IsDead = false;
+            ctx.Motor.Teleport(RespawnPoint);
+            GameEvents.PlayerRespawned();
+        }
+    }
+}

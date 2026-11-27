@@ -1,0 +1,160 @@
+using UnityEngine;
+using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.World;
+using LastEmber.AI;
+
+namespace LastEmber.Player
+{
+    /// <summary>
+    /// The item held in the hand (hotbar slots 0-5): shows it in first person, eats food on LMB,
+    /// stabs with a spear, throws it (hold RMB to aim, LMB to throw), and wears tools down.
+    /// </summary>
+    public class PlayerEquipment : MonoBehaviour
+    {
+        [SerializeField] private Transform handAnchor;
+        [SerializeField] private FirstPersonHands hands;
+        [SerializeField] private float bareHandDamage = 4f;
+        [SerializeField] private float attackCooldown = 0.7f;
+        [SerializeField] private LayerMask hitMask = ~0;
+
+        private PlayerContext ctx;
+        private int selected;
+        private GameObject heldVisual;
+        private ItemDefinition visualItem;
+        private float cooldown;
+
+        public int SelectedSlot => selected;
+        public ItemStack HeldStack => ctx.Bag.Inventory[selected];
+        public ItemDefinition HeldItem => HeldStack?.item;
+        public bool IsAiming { get; private set; }
+
+        private void Awake() => ctx = GetComponent<PlayerContext>();
+        private void OnEnable() => GameEvents.OnInventoryChanged += RefreshVisual;
+        private void OnDisable() => GameEvents.OnInventoryChanged -= RefreshVisual;
+
+        private void Update()
+        {
+            cooldown -= Time.deltaTime;
+            var c = ctx.Controls;
+            if (ctx.InputBlocked || ctx.Vitals.IsDead) { IsAiming = false; hands.SetAiming(false); return; }
+
+            if (c.Slot1.WasPressedThisFrame()) Select(0);
+            if (c.Slot2.WasPressedThisFrame()) Select(1);
+            if (c.Slot3.WasPressedThisFrame()) Select(2);
+            if (c.Slot4.WasPressedThisFrame()) Select(3);
+            if (c.Slot5.WasPressedThisFrame()) Select(4);
+            if (c.Slot6.WasPressedThisFrame()) Select(5);
+            if (!BuildModeActive)
+            {
+                float scroll = c.Scroll.ReadValue<float>();
+                if (scroll > 0.1f) Select((selected + Inventory.HotbarSize - 1) % Inventory.HotbarSize);
+                else if (scroll < -0.1f) Select((selected + 1) % Inventory.HotbarSize);
+            }
+
+            var item = HeldItem;
+            IsAiming = item != null && item.throwable && c.Aim.IsPressed();
+            hands.SetAiming(IsAiming);
+
+            if (BuildModeActive) return;
+            if (c.Use.WasPressedThisFrame() && cooldown <= 0f) Use(item);
+        }
+
+        /// <summary>Set by build mode so LMB places instead of attacking.</summary>
+        public static bool BuildModeActive { get; set; }
+
+        public void Select(int slot)
+        {
+            selected = Mathf.Clamp(slot, 0, Inventory.HotbarSize - 1);
+            RefreshVisual();
+            GameEvents.InventoryChanged();
+        }
+
+        private void Use(ItemDefinition item)
+        {
+            if (item != null && item.IsFood)
+            {
+                ctx.Bag.EatFromSlot(selected);
+                hands.PlayEat();
+                cooldown = 1f;
+                return;
+            }
+            if (item != null && item.throwable && IsAiming)
+            {
+                Throw(item);
+                return;
+            }
+            Melee(item);
+        }
+
+        private void Melee(ItemDefinition item)
+        {
+            if (!ctx.Vitals.Model.TrySpendStamina(ctx.Vitals.Settings.attackStaminaCost)) return;
+            cooldown = attackCooldown;
+            hands.PlaySwing(item != null && item.toolType == ToolType.Spear);
+            PlayerAudio.Play(PlayerAudio.Sfx.Swing);
+            float reach = item != null ? item.reach : 1.6f;
+            float dmg = item != null && item.damage > 0f ? item.damage : bareHandDamage;
+            var cam = ctx.Camera.transform;
+            if (Physics.SphereCast(cam.position, 0.15f, cam.forward, out var hit, reach, hitMask, QueryTriggerInteraction.Ignore))
+            {
+                var target = hit.collider.GetComponentInParent<IDamageable>();
+                if (target != null)
+                {
+                    bool vital = hit.collider.CompareTag("VitalSpot");
+                    target.TakeHit(new HitInfo { Damage = vital ? dmg * 2f : dmg, Point = hit.point, Direction = cam.forward, Source = gameObject });
+                    PlayerAudio.PlayAt(PlayerAudio.Sfx.HitFlesh, hit.point);
+                    ctx.Look.Shake(0.08f);
+                    if (item != null && ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Get("msg.spearbroke"));
+                }
+                else
+                {
+                    PlayerAudio.PlayAt(PlayerAudio.Sfx.HitHard, hit.point);
+                    ctx.Look.Shake(0.05f);
+                }
+            }
+        }
+
+        private void Throw(ItemDefinition item)
+        {
+            if (!ctx.Vitals.Model.TrySpendStamina(ctx.Vitals.Settings.attackStaminaCost * 1.5f)) return;
+            cooldown = 0.8f;
+            var cam = ctx.Camera.transform;
+            var stack = ctx.Bag.Inventory.TakeSlot(selected, 1);
+            if (stack == null) return;
+            // Cold makes the throw less accurate.
+            float shake = Mathf.InverseLerp(ctx.Vitals.Settings.lowThreshold, 0f, ctx.Vitals.Model.Warmth) * 4f;
+            Vector3 dir = Quaternion.Euler(Random.Range(-shake, shake), Random.Range(-shake, shake), 0f) * cam.forward;
+            ThrownProjectile.Launch(stack, cam.position + cam.forward * 0.6f + cam.right * 0.15f, dir * item.throwSpeed, gameObject);
+            PlayerAudio.Play(PlayerAudio.Sfx.Throw);
+            hands.PlayThrow();
+        }
+
+        private void RefreshVisual()
+        {
+            var item = HeldItem;
+            if (item == visualItem && (heldVisual != null || item == null)) return;
+            if (heldVisual != null) Destroy(heldVisual);
+            heldVisual = null;
+            visualItem = item;
+            if (item == null || item.worldPrefab == null) { hands.SetHolding(false); return; }
+            heldVisual = Instantiate(item.worldPrefab, handAnchor);
+            heldVisual.name = "Held_" + item.id;
+            heldVisual.transform.localPosition = item.heldPosition;
+            heldVisual.transform.localRotation = Quaternion.Euler(item.heldEuler);
+            heldVisual.transform.localScale = Vector3.one * item.heldScale;
+            foreach (var col in heldVisual.GetComponentsInChildren<Collider>()) Destroy(col);
+            foreach (var rb in heldVisual.GetComponentsInChildren<Rigidbody>()) Destroy(rb);
+            foreach (var mb in heldVisual.GetComponentsInChildren<MonoBehaviour>()) Destroy(mb);
+            SetLayerRecursive(heldVisual, LayerMask.NameToLayer("FirstPerson"));
+            hands.SetHolding(true);
+        }
+
+        private static void SetLayerRecursive(GameObject go, int layer)
+        {
+            if (layer < 0) return;
+            go.layer = layer;
+            foreach (Transform t in go.transform) SetLayerRecursive(t.gameObject, layer);
+        }
+    }
+}

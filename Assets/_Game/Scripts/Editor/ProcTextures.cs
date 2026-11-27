@@ -1,0 +1,301 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace LastEmber.EditorTools
+{
+    /// <summary>
+    /// Placeholder textures made from tileable noise and saved as PNG (so they can be swapped for photo textures
+    /// later without touching materials). If a file with the same name already exists in ThirdParty, that one wins.
+    /// </summary>
+    public static class ProcTextures
+    {
+        public const string Folder = "Assets/_Game/Art/Textures/Generated";
+        public const string ThirdPartyFolder = "Assets/_Game/Art/Textures/ThirdParty";
+
+        public static Texture2D Make(string name, int size, Func<float, float, Color> f, bool alpha = false, int maxSize = 1024, bool clamp = false)
+        {
+            // A real (photo) texture dropped into ThirdParty with the same name replaces the generated one.
+            foreach (var ext in new[] { ".png", ".jpg" })
+            {
+                var tp = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ThirdPartyFolder}/{name}{ext}");
+                if (tp != null) return tp;
+            }
+
+            ProjectSetup.EnsureFolder(Folder);
+            string path = $"{Folder}/{name}.png";
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false, false);
+            var px = new Color[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    px[y * size + x] = f((x + 0.5f) / size, (y + 0.5f) / size);
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+            imp.textureType = TextureImporterType.Default;
+            imp.alphaSource = alpha ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+            imp.alphaIsTransparency = alpha;
+            imp.mipmapEnabled = true;
+            imp.wrapMode = clamp ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+            imp.maxTextureSize = maxSize;
+            imp.sRGBTexture = true;
+            imp.textureCompression = TextureImporterCompression.Compressed;
+            imp.anisoLevel = 2;
+            imp.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        // ---------- Tileable noise ----------
+
+        private static float Hash(int x, int y, int seed)
+        {
+            unchecked
+            {
+                int h = x * 374761393 + y * 668265263 + seed * 982451653;
+                h = (h ^ (h >> 13)) * 1274126177;
+                h ^= h >> 16;
+                return (h & 0xFFFFFF) / (float)0xFFFFFF;
+            }
+        }
+
+        private static float Smooth(float t) => t * t * (3f - 2f * t);
+
+        /// <summary>Value noise that wraps every <paramref name="period"/> cells (0..1 in u/v tiles).</summary>
+        public static float Value(float u, float v, int period, int seed)
+        {
+            float x = u * period, y = v * period;
+            int x0 = Mathf.FloorToInt(x), y0 = Mathf.FloorToInt(y);
+            float fx = Smooth(x - x0), fy = Smooth(y - y0);
+            int Wrap(int a) => ((a % period) + period) % period;
+            float a00 = Hash(Wrap(x0), Wrap(y0), seed), a10 = Hash(Wrap(x0 + 1), Wrap(y0), seed);
+            float a01 = Hash(Wrap(x0), Wrap(y0 + 1), seed), a11 = Hash(Wrap(x0 + 1), Wrap(y0 + 1), seed);
+            return Mathf.Lerp(Mathf.Lerp(a00, a10, fx), Mathf.Lerp(a01, a11, fx), fy);
+        }
+
+        /// <summary>Fractal (fbm) tileable noise, roughly 0..1.</summary>
+        public static float Fbm(float u, float v, int period, int seed, int octaves = 5, float gain = 0.5f)
+        {
+            float sum = 0f, amp = 0.5f, norm = 0f;
+            for (int o = 0; o < octaves; o++)
+            {
+                sum += Value(u, v, period << o, seed + o * 31) * amp;
+                norm += amp;
+                amp *= gain;
+            }
+            return sum / norm;
+        }
+
+        /// <summary>Ridged noise (cracks), 0..1 where 1 is a crack line.</summary>
+        public static float Ridge(float u, float v, int period, int seed, int octaves = 4)
+        {
+            float n = Fbm(u, v, period, seed, octaves);
+            return 1f - Mathf.Abs(n * 2f - 1f);
+        }
+
+        /// <summary>Anisotropic fbm: different periods along u and v (bark, wood grain).</summary>
+        public static float Stretched(float u, float v, int periodU, int periodV, int seed, int octaves = 4)
+        {
+            float sum = 0f, amp = 0.5f, norm = 0f;
+            for (int o = 0; o < octaves; o++)
+            {
+                int pu = periodU << o, pv = periodV << o;
+                float x = u * pu, y = v * pv;
+                int x0 = Mathf.FloorToInt(x), y0 = Mathf.FloorToInt(y);
+                float fx = Smooth(x - x0), fy = Smooth(y - y0);
+                int Wu(int a) => ((a % pu) + pu) % pu;
+                int Wv(int a) => ((a % pv) + pv) % pv;
+                int s = seed + o * 17;
+                float a00 = Hash(Wu(x0), Wv(y0), s), a10 = Hash(Wu(x0 + 1), Wv(y0), s);
+                float a01 = Hash(Wu(x0), Wv(y0 + 1), s), a11 = Hash(Wu(x0 + 1), Wv(y0 + 1), s);
+                sum += Mathf.Lerp(Mathf.Lerp(a00, a10, fx), Mathf.Lerp(a01, a11, fx), fy) * amp;
+                norm += amp; amp *= 0.5f;
+            }
+            return sum / norm;
+        }
+
+        private static Color Mix(Color a, Color b, float t) => Color.Lerp(a, b, Mathf.Clamp01(t));
+
+        // ---------- The game's textures ----------
+
+        public static Texture2D GroundGrass() => Make("T_Ground_Grass", 512, (u, v) =>
+        {
+            float n = Fbm(u, v, 4, 11);
+            float fine = Fbm(u, v, 32, 12, 3);
+            var dry = new Color(0.42f, 0.40f, 0.22f);
+            var green = new Color(0.25f, 0.30f, 0.13f);
+            var c = Mix(green, dry, n * 1.3f - 0.2f);
+            c *= 0.75f + fine * 0.45f;
+            if (Value(u, v, 96, 13) > 0.86f) c *= 0.7f; // dark tufts
+            c.a = 1f; return c;
+        });
+
+        public static Texture2D GroundDirt() => Make("T_Ground_Dirt", 512, (u, v) =>
+        {
+            float n = Fbm(u, v, 6, 21);
+            float pebbles = Value(u, v, 64, 22);
+            var c = Mix(new Color(0.24f, 0.19f, 0.14f), new Color(0.38f, 0.31f, 0.23f), n);
+            if (pebbles > 0.8f) c = Mix(c, new Color(0.45f, 0.43f, 0.40f), (pebbles - 0.8f) * 5f);
+            c *= 0.85f + Fbm(u, v, 48, 23, 2) * 0.3f;
+            c.a = 1f; return c;
+        });
+
+        public static Texture2D GroundRock() => Make("T_Ground_Rock", 512, (u, v) =>
+        {
+            float n = Fbm(u, v, 4, 31);
+            float cracks = Mathf.Pow(Ridge(u, v, 6, 32), 8f);
+            var c = Mix(new Color(0.33f, 0.33f, 0.32f), new Color(0.52f, 0.51f, 0.48f), n);
+            c *= 1f - cracks * 0.55f;
+            float lichen = Fbm(u, v, 12, 33, 3);
+            if (lichen > 0.62f) c = Mix(c, new Color(0.48f, 0.50f, 0.36f), (lichen - 0.62f) * 4f);
+            c.a = 1f; return c;
+        });
+
+        public static Texture2D GroundGravel() => Make("T_Ground_Gravel", 512, (u, v) =>
+        {
+            float stones = Value(u, v, 48, 41);
+            float shade = Fbm(u, v, 96, 42, 2);
+            var c = Mix(new Color(0.30f, 0.29f, 0.27f), new Color(0.58f, 0.56f, 0.52f), stones);
+            c *= 0.7f + shade * 0.5f;
+            c.a = 1f; return c;
+        });
+
+        public static Texture2D Rock() => Make("T_Rock", 512, (u, v) =>
+        {
+            float n = Fbm(u, v, 3, 51);
+            float cracks = Mathf.Pow(Ridge(u, v, 5, 52), 10f);
+            var c = Mix(new Color(0.36f, 0.36f, 0.35f), new Color(0.58f, 0.57f, 0.54f), n);
+            c *= (1f - cracks * 0.5f) * (0.85f + Fbm(u, v, 40, 53, 2) * 0.3f);
+            float lichen = Fbm(u, v, 8, 54, 3);
+            if (lichen > 0.6f) c = Mix(c, new Color(0.55f, 0.56f, 0.40f), (lichen - 0.6f) * 3f);
+            c.a = 1f; return c;
+        });
+
+        public static Texture2D BarkSpruce() => Make("T_Bark_Spruce", 512, (u, v) =>
+        {
+            float grain = Stretched(u, v, 16, 3, 61);
+            float plates = Mathf.Pow(Ridge(u, v, 10, 62, 3), 6f);
+            var c = Mix(new Color(0.20f, 0.15f, 0.11f), new Color(0.36f, 0.29f, 0.22f), grain);
+            c *= 1f - plates * 0.5f;
+            c.a = 1f; return c;
+        });
+
+        public static Texture2D BarkBirch() => Make("T_Bark_Birch", 512, (u, v) =>
+        {
+            float n = Fbm(u, v, 4, 71, 3);
+            var c = Mix(new Color(0.82f, 0.80f, 0.74f), new Color(0.93f, 0.92f, 0.88f), n);
+            // Dark horizontal lenticels
+            float band = Stretched(u, v, 3, 40, 72, 2);
+            if (band > 0.72f) c = Mix(c, new Color(0.12f, 0.11f, 0.10f), (band - 0.72f) * 6f);
+            c.a = 1f; return c;
+        });
+
+        public static Texture2D Needles() => Make("T_Needles", 256, (u, v) =>
+        {
+            float n = Fbm(u, v, 8, 81, 4);
+            float fine = Value(u, v, 64, 82);
+            var c = Mix(new Color(0.07f, 0.13f, 0.08f), new Color(0.16f, 0.24f, 0.13f), n);
+            c *= 0.7f + fine * 0.5f;
+            c.a = 1f; return c;
+        });
+
+        public static Texture2D BirchLeaves() => Make("T_Leaves_Birch", 256, (u, v) =>
+        {
+            float n = Fbm(u, v, 8, 91, 4);
+            float fine = Value(u, v, 48, 92);
+            var c = Mix(new Color(0.22f, 0.32f, 0.12f), new Color(0.45f, 0.52f, 0.20f), n);
+            c *= 0.7f + fine * 0.5f;
+            c.a = 1f; return c;
+        });
+
+        public static Texture2D Wood() => Make("T_Wood", 256, (u, v) =>
+        {
+            float grain = Stretched(u, v, 24, 2, 101, 3);
+            var c = Mix(new Color(0.38f, 0.28f, 0.18f), new Color(0.58f, 0.46f, 0.32f), grain);
+            c.a = 1f; return c;
+        });
+
+        public static Texture2D Fur(string name, Color dark, Color light, int seed) => Make(name, 256, (u, v) =>
+        {
+            float streak = Stretched(u, v, 48, 6, seed, 3);
+            float patch = Fbm(u, v, 3, seed + 5, 3);
+            var c = Mix(dark, light, patch * 0.7f + streak * 0.5f - 0.1f);
+            c.a = 1f; return c;
+        });
+
+        public static Texture2D Skin() => Make("T_Skin", 256, (u, v) =>
+        {
+            float n = Fbm(u, v, 6, 121, 3);
+            var c = Mix(new Color(0.55f, 0.38f, 0.28f), new Color(0.66f, 0.47f, 0.35f), n);
+            c *= 0.95f + Value(u, v, 64, 122) * 0.08f;
+            c.a = 1f; return c;
+        });
+
+        /// <summary>Grass blade sprite for terrain details (alpha).</summary>
+        public static Texture2D GrassBlades() => Make("T_GrassBlades", 128, (u, v) =>
+        {
+            float a = 0f;
+            float shade = 0f;
+            for (int i = 0; i < 9; i++)
+            {
+                float cx = 0.08f + i * 0.105f + (Hash(i, 0, 131) - 0.5f) * 0.05f;
+                float h = 0.55f + Hash(i, 1, 131) * 0.45f;
+                float lean = (Hash(i, 2, 131) - 0.5f) * 0.25f;
+                if (v > h) continue;
+                float x = cx + lean * v * v;
+                float w = 0.035f * (1f - v / h) + 0.004f;
+                float d = Mathf.Abs(u - x);
+                if (d < w) { a = 1f; shade = Mathf.Max(shade, v / h); }
+            }
+            var c = Mix(new Color(0.20f, 0.24f, 0.10f), new Color(0.55f, 0.55f, 0.30f), shade);
+            c.a = a; return c;
+        }, alpha: true, maxSize: 128, clamp: true);
+
+        /// <summary>Soft round particle (flame, smoke).</summary>
+        public static Texture2D SoftParticle() => Make("T_ParticleSoft", 128, (u, v) =>
+        {
+            float d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
+            float a = Mathf.Clamp01(1f - d);
+            a = a * a * (3f - 2f * a);
+            a *= 0.75f + Fbm(u, v, 4, 141, 3) * 0.5f;
+            return new Color(1f, 1f, 1f, Mathf.Clamp01(a));
+        }, alpha: true, maxSize: 128, clamp: true);
+
+        public const int FlameTiles = 4;
+
+        /// <summary>
+        /// Flame flipbook: 4x4 frames of one looping flame tongue. A round-bottomed, pointed body whose edges and tip
+        /// are torn by noise that rises through the loop, white-yellow in the core and red at the rim.
+        /// </summary>
+        public static Texture2D FlameSheet() => Make("T_FlameSheet", 1024, (u, v) =>
+        {
+            const int n = FlameTiles;
+            int fx = Mathf.Min(n - 1, (int)(u * n)), fy = Mathf.Min(n - 1, (int)(v * n));
+            int frame = (n - 1 - fy) * n + fx;               // flipbooks run left to right, top to bottom
+            float t = frame / (float)(n * n);
+            float fu = u * n - fx, fv = v * n - fy;
+            float rise = fv * 0.5f - t + 1f;                   // noise scrolls up once per loop, so the loop is seamless
+            float h = Mathf.Clamp01((fv - 0.05f) / 0.88f);   // 0 at the base, 1 at the tip
+            float sway = (Fbm(0.31f, rise, 4, 151, 3) - 0.5f) * 0.3f * h;
+            float x = fu - 0.5f - sway;
+            float width = 0.27f * Mathf.Pow(1f - h, 0.75f) * Mathf.Sqrt(Mathf.Clamp01(h * 5f));
+            float turb = Fbm(fu * 0.5f, rise, 4, 163, 4);
+            float edge = width - Mathf.Abs(x) - (turb - 0.5f) * 0.16f * (0.3f + h);
+            float a = Mathf.Clamp01(edge / 0.05f);
+            a *= Mathf.Clamp01((turb + 0.62f - h) * 3.5f);    // tongues tear off near the tip
+            a *= Mathf.Clamp01(Mathf.Min(fu, 1f - fu) / 0.06f) * Mathf.Clamp01(Mathf.Min(fv, 1f - fv) / 0.03f);
+            float core = Mathf.Clamp01((1f - Mathf.Abs(x) / Mathf.Max(0.02f, width)) * 1.3f - h * 0.7f);
+            var rim = new Color(0.85f, 0.22f, 0.04f);
+            var mid = new Color(1f, 0.55f, 0.16f);
+            var hot = new Color(1f, 0.93f, 0.72f);
+            var c = Color.Lerp(rim, mid, Mathf.SmoothStep(0f, 1f, core * 2f));
+            c = Color.Lerp(c, hot, Mathf.SmoothStep(0f, 1f, core * 2f - 1f));
+            c.a = a;
+            return c;
+        }, alpha: true, maxSize: 1024, clamp: true);
+    }
+}

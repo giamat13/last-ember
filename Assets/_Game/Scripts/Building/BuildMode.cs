@@ -1,0 +1,160 @@
+using UnityEngine;
+using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.Player;
+using LastEmber.World;
+
+namespace LastEmber.Building
+{
+    /// <summary>
+    /// Placing structures: a see-through ghost follows your gaze, green where it fits and red where it doesn't.
+    /// Mouse wheel rotates, LMB places (uses up the materials), RMB cancels.
+    /// </summary>
+    public class BuildMode : MonoBehaviour
+    {
+        [SerializeField] private Material ghostValid;
+        [SerializeField] private Material ghostInvalid;
+        [SerializeField] private float maxDistance = 4.5f;
+        [SerializeField] private float minDistance = 1.2f;
+        [SerializeField] private float maxSlopeDegrees = 28f;
+        [SerializeField] private float rotateStepDegrees = 15f;
+        [SerializeField] private LayerMask groundMask = ~0;
+
+        private PlayerContext ctx;
+        private CraftingSystem crafting;
+        private RecipeDefinition recipe;
+        private GameObject ghost;
+        private Renderer[] ghostRenderers;
+        private float yaw;
+        private bool valid;
+        private Vector3 placePos;
+        private Bounds footprint;
+        private int startedFrame;
+
+        public bool Active => recipe != null;
+        public RecipeDefinition Recipe => recipe;
+
+        private void Awake()
+        {
+            ctx = GetComponent<PlayerContext>();
+            crafting = GetComponent<CraftingSystem>();
+            if (crafting != null) crafting.StartPlacing = Begin;
+        }
+
+        public void Begin(RecipeDefinition r)
+        {
+            Cancel();
+            if (r == null || r.buildPrefab == null) return;
+            recipe = r;
+            startedFrame = Time.frameCount;
+            yaw = ctx.transform.eulerAngles.y;
+            ghost = Instantiate(r.buildPrefab);
+            ghost.name = "Ghost_" + r.id;
+            foreach (var c in ghost.GetComponentsInChildren<Collider>()) Destroy(c);
+            foreach (var l in ghost.GetComponentsInChildren<Light>()) Destroy(l);
+            foreach (var ps in ghost.GetComponentsInChildren<ParticleSystem>()) Destroy(ps.gameObject);
+            foreach (var a in ghost.GetComponentsInChildren<AudioSource>()) Destroy(a);
+            foreach (var mb in ghost.GetComponentsInChildren<MonoBehaviour>()) Destroy(mb);
+            ghostRenderers = ghost.GetComponentsInChildren<Renderer>();
+            footprint = ComputeBounds(r.buildPrefab);
+            foreach (var rend in ghostRenderers) rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            PlayerEquipment.BuildModeActive = true;
+        }
+
+        public void Cancel()
+        {
+            if (ghost != null) Destroy(ghost);
+            ghost = null;
+            recipe = null;
+            PlayerEquipment.BuildModeActive = false;
+        }
+
+        private static Bounds ComputeBounds(GameObject prefab)
+        {
+            var rs = prefab.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return new Bounds(Vector3.zero, Vector3.one);
+            var b = rs[0].bounds;
+            foreach (var r in rs) b.Encapsulate(r.bounds);
+            b.center -= prefab.transform.position;
+            return b;
+        }
+
+        private void Update()
+        {
+            if (!Active) return;
+            var c = ctx.Controls;
+            // Esc is handled by the UI root, which calls Cancel().
+            if (ctx.Vitals.IsDead || c.Aim.WasPressedThisFrame()) { Cancel(); return; }
+
+            float scroll = c.Scroll.ReadValue<float>();
+            if (scroll > 0.1f) yaw += rotateStepDegrees;
+            else if (scroll < -0.1f) yaw -= rotateStepDegrees;
+
+            UpdateGhost();
+
+            if (c.Use.WasPressedThisFrame() && !ctx.InputBlocked && Time.frameCount > startedFrame + 1)
+            {
+                if (!valid) { GameEvents.Message(Loc.Get("msg.blocked"), MessageKind.Denied); return; }
+                Place();
+            }
+        }
+
+        private void UpdateGhost()
+        {
+            var cam = ctx.Camera.transform;
+            valid = false;
+            Vector3 pos = cam.position + Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized * 2.5f;
+            Vector3 normal = Vector3.up;
+            int mask = groundMask & ~LayerMask.GetMask("Player", "FirstPerson", "Animal");
+            if (Physics.Raycast(cam.position, cam.forward, out var hit, maxDistance, mask, QueryTriggerInteraction.Ignore))
+            {
+                pos = hit.point; normal = hit.normal;
+                valid = true;
+            }
+            else if (Physics.Raycast(pos + Vector3.up * 2f, Vector3.down, out var down, 5f, mask, QueryTriggerInteraction.Ignore))
+            {
+                pos = down.point; normal = down.normal;
+                valid = true;
+            }
+
+            Vector3 flat = pos - ctx.transform.position; flat.y = 0f;
+            if (flat.magnitude < minDistance) valid = false;
+            if (Vector3.Angle(normal, Vector3.up) > maxSlopeDegrees) valid = false;
+            if (RiverWater.DepthAt(pos) > 0.02f) valid = false;
+
+            if (valid)
+            {
+                // Nothing solid inside the footprint (trees, rocks, other structures).
+                Vector3 half = new Vector3(footprint.extents.x * 0.85f, 0.4f, footprint.extents.z * 0.85f);
+                var rot = Quaternion.Euler(0f, yaw, 0f);
+                var overlaps = Physics.OverlapBox(pos + Vector3.up * 0.5f, half, rot, mask, QueryTriggerInteraction.Ignore);
+                foreach (var col in overlaps)
+                    if (!(col is TerrainCollider)) { valid = false; break; }
+            }
+
+            placePos = pos;
+            ghost.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            var m = valid ? ghostValid : ghostInvalid;
+            foreach (var r in ghostRenderers)
+            {
+                if (r.sharedMaterial == m) continue;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = m;
+                r.sharedMaterials = mats;
+            }
+        }
+
+        private void Place()
+        {
+            var r = recipe;
+            if (!crafting.ConsumeForStructure(r)) { Cancel(); return; }
+            var go = Instantiate(r.buildPrefab, placePos, Quaternion.Euler(0f, yaw, 0f));
+            go.name = r.buildPrefab.name;
+            PlacedStructures.Register(go, r.id);
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, placePos);
+            GameEvents.Message(Loc.Format("msg.crafted", r.displayName));
+            GameEvents.ItemCrafted(r.id);
+            Cancel();
+        }
+    }
+}

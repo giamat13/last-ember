@@ -1,0 +1,33 @@
+using UnityEngine;
+using LastEmber.Core;
+using LastEmber.Player;
+
+namespace LastEmber.World
+{
+    /// <summary>
+    /// Open water (rivers and lakes). All water in the world lies at one level, set by the world streamer.
+    /// Each water surface carries this component so the player can drink by looking at it and pressing E.
+    /// </summary>
+    public class RiverWater : MonoBehaviour, IInteractable
+    {
+        /// <summary>Height of every river and lake (m). Negative infinity when the scene has no water.</summary>
+        public static float Level { get; set; } = float.NegativeInfinity;
+
+        public static bool HasWater => !float.IsNegativeInfinity(Level);
+
+        /// <summary>Water depth above a point's feet (0 when dry). Ground below the water level is always under water.</summary>
+        public static float DepthAt(Vector3 feet) => HasWater ? Mathf.Max(0f, Level - feet.y) : 0f;
+
+        // --- Drinking ---
+        public string GetDisplayName(PlayerContext p) => "Water";
+        public string GetActionLabel(PlayerContext p) => Loc.Get("hud.drink");
+        public float GetHoldSeconds(PlayerContext p) => 0f;
+
+        public void Interact(PlayerContext p)
+        {
+            p.Vitals.DrinkRiverWater();
+            PlayerAudio.Play(PlayerAudio.Sfx.Drink);
+            GameEvents.Message(Loc.Get("msg.drink"));
+        }
+    }
+}

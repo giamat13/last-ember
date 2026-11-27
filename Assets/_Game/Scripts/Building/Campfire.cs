@@ -1,0 +1,219 @@
+using UnityEngine;
+using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.Player;
+using LastEmber.Survival;
+
+namespace LastEmber.Building
+{
+    /// <summary>
+    /// A ring of stones with wood. Light it by spinning a stick between your palms (hold E, hand drill).
+    /// It burns fuel, warms and lights the area, scares wolves, cooks meat. When it dies the embers glow for a while
+    /// and can be blown back to life quickly ("the last ember").
+    /// </summary>
+    public class Campfire : MonoBehaviour, IInteractable
+    {
+        [SerializeField] private ItemDefinition stickItem;
+        [SerializeField] private ItemDefinition rawMeatItem;
+        [SerializeField] private Light fireLight;
+        [SerializeField] private ParticleSystem flames;
+        [SerializeField] private ParticleSystem embers;
+        [SerializeField] private ParticleSystem smoke;
+        [SerializeField] private AudioSource crackle;
+        [SerializeField] private Renderer emberGlow;
+        [SerializeField] private HeatSource heat;
+
+        [Header("Tuning")]
+        [SerializeField] private float startFuelMinutes = 90f;
+        [SerializeField] private float maxFuelMinutes = 360f;
+        [SerializeField] private float drillSeconds = 6f;
+        [SerializeField] private float emberRelightSeconds = 1.2f;
+        [Tooltip("Game minutes embers stay hot after the fire dies.")]
+        [SerializeField] private float emberMinutes = 45f;
+        [SerializeField] private float lightIntensity = 3.2f;
+        [SerializeField] private float lightRange = 14f;
+        [SerializeField] private float cookSeconds = 2.5f;
+        [Tooltip("Burns forever from the start (main menu decoration).")]
+        [SerializeField] private bool eternal;
+
+        private float fuelMinutes;
+        private float emberMinutesLeft;
+        private bool lit;
+        private static bool firstFireEver = true;
+        private float flickerSeed;
+
+        public bool IsLit => lit;
+        public float Fuel01 => fuelMinutes / maxFuelMinutes;
+
+        private void Awake()
+        {
+            flickerSeed = Random.value * 10f;
+            fuelMinutes = startFuelMinutes;
+            if (crackle != null && crackle.clip == null) crackle.clip = ProceduralAudio.GetRandom("fire");
+            SetLit(eternal, true);
+            ApplyQuality();
+        }
+
+        private void OnEnable() => GameEvents.OnQualityChanged += ApplyQuality;
+        private void OnDisable() => GameEvents.OnQualityChanged -= ApplyQuality;
+
+        /// <summary>Fewer particles and no fire shadows on weak settings.</summary>
+        private void ApplyQuality()
+        {
+            var q = QualityManager.Instance;
+            float k = q != null && q.HasProfiles ? q.Profile.particleAmount : 1f;
+            foreach (var ps in new[] { flames, embers, smoke })
+            {
+                if (ps == null) continue;
+                var main = ps.main;
+                main.maxParticles = Mathf.Max(8, Mathf.RoundToInt(baseMax(ps) * k));
+            }
+            if (fireLight != null)
+                fireLight.shadows = q != null && q.Level >= 2 && q.ShadowsOn ? LightShadows.Soft : LightShadows.None;
+        }
+
+        private readonly System.Collections.Generic.Dictionary<ParticleSystem, int> baseMaxParticles =
+            new System.Collections.Generic.Dictionary<ParticleSystem, int>();
+
+        private int baseMax(ParticleSystem ps)
+        {
+            if (!baseMaxParticles.TryGetValue(ps, out int v)) baseMaxParticles[ps] = v = ps.main.maxParticles;
+            return v;
+        }
+
+        private void Update()
+        {
+            float gameMinutes = GameClock.ToGameHours(Time.deltaTime) * 60f;
+            if (lit)
+            {
+                if (!eternal) fuelMinutes -= gameMinutes;
+                if (fuelMinutes <= 0f)
+                {
+                    fuelMinutes = 0f;
+                    emberMinutesLeft = emberMinutes;
+                    SetLit(false, false);
+                    GameEvents.Message(Loc.Get("msg.fireout"), MessageKind.Ambient);
+                }
+                float strength = Mathf.Clamp01(fuelMinutes / 40f) * 0.6f + 0.4f;
+                float flicker = Mathf.PerlinNoise(Time.time * 6f, flickerSeed) * 0.35f + Mathf.PerlinNoise(Time.time * 17f, flickerSeed + 3f) * 0.15f;
+                fireLight.intensity = lightIntensity * strength * (0.75f + flicker);
+                fireLight.range = lightRange * Mathf.Lerp(0.7f, 1f, strength);
+                heat.output = strength;
+                crackle.volume = 0.55f * strength;
+            }
+            else if (emberMinutesLeft > 0f)
+            {
+                emberMinutesLeft -= gameMinutes;
+                float k = Mathf.Clamp01(emberMinutesLeft / emberMinutes);
+                fireLight.enabled = true;
+                fireLight.intensity = 0.25f * k * (0.8f + Mathf.PerlinNoise(Time.time * 2f, flickerSeed) * 0.4f);
+                fireLight.range = 3f;
+                SetEmberGlow(k);
+            }
+            else if (fireLight.enabled)
+            {
+                fireLight.enabled = false;
+                SetEmberGlow(0f);
+            }
+        }
+
+        private void SetEmberGlow(float k)
+        {
+            if (emberGlow == null) return;
+            var mat = emberGlow.material;
+            mat.SetColor("_EmissionColor", new Color(1f, 0.35f, 0.08f) * (k * 2.5f));
+        }
+
+        private void SetLit(bool value, bool silent)
+        {
+            lit = value;
+            fireLight.enabled = value;
+            heat.enabled = value;
+            if (value)
+            {
+                flames.Play(); embers.Play(); smoke.Play(); crackle.Play();
+                SetEmberGlow(1f);
+            }
+            else
+            {
+                flames.Stop(); embers.Stop(); crackle.Stop();
+                if (!silent) smoke.Play(); else smoke.Stop();
+            }
+        }
+
+        private bool EmbersHot => !lit && emberMinutesLeft > 0f;
+
+        public string GetDisplayName(PlayerContext p) => lit ? "Campfire" : EmbersHot ? "Glowing embers" : "Fire pit";
+
+        public string GetActionLabel(PlayerContext p)
+        {
+            var held = p.HeldItem;
+            if (lit)
+            {
+                if (held != null && held.cookedResult != null) return Loc.Get("hud.cook");
+                if (p.Bag.Inventory.Has(stickItem)) return Loc.Get("hud.addfuel");
+                return null;
+            }
+            return Loc.Get("hud.light");
+        }
+
+        public float GetHoldSeconds(PlayerContext p)
+        {
+            if (lit)
+            {
+                var held = p.HeldItem;
+                return held != null && held.cookedResult != null ? cookSeconds : 0f;
+            }
+            return EmbersHot ? emberRelightSeconds : drillSeconds;
+        }
+
+        public void Interact(PlayerContext p)
+        {
+            var inv = p.Bag.Inventory;
+            if (lit)
+            {
+                var held = p.HeldItem;
+                if (held != null && held.cookedResult != null)
+                {
+                    inv.Remove(held, 1);
+                    p.Bag.Give(held.cookedResult, 1);
+                    GameEvents.Message(Loc.Get("msg.cooked"));
+                    return;
+                }
+                if (inv.Remove(stickItem, 1))
+                {
+                    fuelMinutes = Mathf.Min(maxFuelMinutes, fuelMinutes + Mathf.Max(20f, stickItem.fuelMinutes));
+                    PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
+                }
+                return;
+            }
+
+            if (EmbersHot)
+            {
+                // Blow on the last embers: needs a stick to feed them.
+                if (!inv.Remove(stickItem, 1)) { GameEvents.Message(Loc.Get("msg.needstick"), MessageKind.Denied); return; }
+                fuelMinutes = Mathf.Max(fuelMinutes, stickItem.fuelMinutes + 20f);
+                Ignite();
+                return;
+            }
+
+            // Hand drill: spin a stick between the palms. Needs a stick (it is used up) and dry tinder in the pit.
+            if (!inv.Remove(stickItem, 1)) { GameEvents.Message(Loc.Get("msg.needstick"), MessageKind.Denied); return; }
+            if (fuelMinutes <= 0f) fuelMinutes = startFuelMinutes * 0.5f;
+            Ignite();
+        }
+
+        private void Ignite()
+        {
+            SetLit(true, false);
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.Ignite, transform.position);
+            GameEvents.Message(Loc.Get("msg.firelit"));
+            GameEvents.FireLit(transform.position);
+            if (firstFireEver)
+            {
+                firstFireEver = false;
+                PlayerAudio.Play(PlayerAudio.Sfx.Sting, 0.5f);
+            }
+        }
+    }
+}

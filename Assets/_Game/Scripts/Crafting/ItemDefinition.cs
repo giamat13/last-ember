@@ -1,0 +1,53 @@
+using UnityEngine;
+
+namespace LastEmber.Crafting
+{
+    public enum ItemCategory { Material, Food, Tool, Weapon }
+    public enum ToolType { None, SharpStone, Spear, Axe, Knife }
+
+    [CreateAssetMenu(menuName = "Last Ember/Item", fileName = "Item_")]
+    public class ItemDefinition : ScriptableObject
+    {
+        [Tooltip("Stable id used in saves and recipes.")]
+        public string id;
+        public string displayName;
+        [TextArea] public string description;
+        public ItemCategory category;
+        public float weightKg = 0.2f;
+        public int maxStack = 10;
+        [Tooltip("Picture shown in the hotbar and bag (rendered from the world model).")]
+        public Sprite icon;
+        [Tooltip("Colour used for the slot swatch when there is no icon.")]
+        public Color iconColor = Color.gray;
+        [Tooltip("Prefab dropped in the world / shown in hand.")]
+        public GameObject worldPrefab;
+        [Tooltip("Local offset/rotation/scale when held in the first-person hand.")]
+        public Vector3 heldPosition = new Vector3(0.25f, -0.25f, 0.5f);
+        public Vector3 heldEuler = Vector3.zero;
+        public float heldScale = 1f;
+
+        [Header("Food")]
+        public float hungerRestore;
+        public float thirstRestore;
+        [Range(0, 1)] public float poisonChance;
+        [Tooltip("Game days until it spoils. 0 = never.")]
+        public float spoilDays;
+        [Tooltip("What this becomes when cooked at a fire (optional).")]
+        public ItemDefinition cookedResult;
+
+        [Header("Tool / weapon")]
+        public ToolType toolType;
+        public float damage;
+        public float reach = 2f;
+        public bool throwable;
+        public float throwSpeed = 22f;
+        [Tooltip("Uses before it breaks. 0 = unbreakable.")]
+        public int durability;
+
+        [Header("Fire")]
+        [Tooltip("Game minutes of burning added when used as fuel. 0 = not fuel.")]
+        public float fuelMinutes;
+
+        public bool IsFood => category == ItemCategory.Food && hungerRestore + thirstRestore > 0f;
+    }
+}

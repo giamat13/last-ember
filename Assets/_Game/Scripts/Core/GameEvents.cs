@@ -1,0 +1,70 @@
+using System;
+using UnityEngine;
+
+namespace LastEmber.Core
+{
+    /// <summary>How a message is shown. Nothing is a plain line of text in a corner.</summary>
+    public enum MessageKind
+    {
+        Event,      // something you did: short caption above the hotbar
+        Denied,     // you can't do that: red words under the crosshair, the crosshair shakes
+        Ambient,    // night, dawn, a howl: a quiet title in the upper third
+        WarnCold, WarnHunger, WarnThirst, WarnSick   // no words: that meter shakes and changes colour
+    }
+
+    public enum DamageType { Generic, Animal, Fall, Starvation, Dehydration, Cold, Poison }
+
+    /// <summary>
+    /// Global event hub. Systems never reference each other directly; they publish and listen here.
+    /// </summary>
+    public static class GameEvents
+    {
+        public static event Action<float, int> OnTimeOfDayChanged;      // hour (0-24), day index
+        public static event Action<int> OnNewDay;
+        public static event Action OnNightStarted;
+        public static event Action OnDayStarted;
+
+        public static event Action<float, DamageType> OnPlayerDamaged;
+        public static event Action OnPlayerDied;
+        public static event Action OnPlayerRespawned;
+
+        public static event Action OnInventoryChanged;
+        public static event Action<string> OnItemCollected;            // item id
+        public static event Action<string> OnRecipeLearned;            // recipe id
+        public static event Action<string> OnItemCrafted;              // item id
+        public static event Action<Vector3> OnFireLit;
+        public static event Action<string, MessageKind> OnMessage;     // text and how to show it
+        public static event Action<Vector3, float> OnNoise;           // position, loudness radius (m)
+        public static event Action<bool> OnPauseChanged;
+        public static event Action OnQualityChanged;
+        public static event Action OnWorldAreaChanged;               // terrain chunks appeared or went away
+
+        public static void QualityChanged() => OnQualityChanged?.Invoke();
+        public static void WorldAreaChanged() => OnWorldAreaChanged?.Invoke();
+
+        public static void TimeOfDayChanged(float hour, int day) => OnTimeOfDayChanged?.Invoke(hour, day);
+        public static void NewDay(int day) => OnNewDay?.Invoke(day);
+        public static void NightStarted() => OnNightStarted?.Invoke();
+        public static void DayStarted() => OnDayStarted?.Invoke();
+        public static void PlayerDamaged(float amount, DamageType type) => OnPlayerDamaged?.Invoke(amount, type);
+        public static void PlayerDied() => OnPlayerDied?.Invoke();
+        public static void PlayerRespawned() => OnPlayerRespawned?.Invoke();
+        public static void InventoryChanged() => OnInventoryChanged?.Invoke();
+        public static void ItemCollected(string itemId) => OnItemCollected?.Invoke(itemId);
+        public static void RecipeLearned(string recipeId) => OnRecipeLearned?.Invoke(recipeId);
+        public static void ItemCrafted(string itemId) => OnItemCrafted?.Invoke(itemId);
+        public static void FireLit(Vector3 position) => OnFireLit?.Invoke(position);
+        public static void Message(string text, MessageKind kind = MessageKind.Event) => OnMessage?.Invoke(text, kind);
+        public static void Noise(Vector3 position, float radius) => OnNoise?.Invoke(position, radius);
+        public static void PauseChanged(bool paused) => OnPauseChanged?.Invoke(paused);
+
+        /// <summary>Clears all listeners (called when a scene unloads so stale objects don't receive events).</summary>
+        public static void ClearAll()
+        {
+            OnTimeOfDayChanged = null; OnNewDay = null; OnNightStarted = null; OnDayStarted = null;
+            OnPlayerDamaged = null; OnPlayerDied = null; OnPlayerRespawned = null;
+            OnInventoryChanged = null; OnItemCollected = null; OnRecipeLearned = null; OnItemCrafted = null;
+            OnFireLit = null; OnMessage = null; OnNoise = null; OnPauseChanged = null; OnQualityChanged = null; OnWorldAreaChanged = null;
+        }
+    }
+}

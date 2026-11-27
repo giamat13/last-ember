@@ -1,0 +1,138 @@
+using System;
+using UnityEngine;
+
+namespace LastEmber.Survival
+{
+    /// <summary>
+    /// Pure survival simulation (no MonoBehaviour) so it can be unit tested.
+    /// All vitals are 0-100. Time inputs are in game hours except stamina (real seconds).
+    /// </summary>
+    [Serializable]
+    public class VitalsModel
+    {
+        public const float Max = 100f;
+
+        public float Hunger = Max;   // 100 = full
+        public float Thirst = Max;   // 100 = not thirsty
+        public float Warmth = 70f;   // 100 = warm
+        public float Health = Max;
+        public float Stamina = Max;
+        public float Wetness;        // 0 = dry
+        public float PoisonHoursLeft;
+
+        [NonSerialized] public float StaminaRegenCooldown;
+
+        public bool IsDead => Health <= 0f;
+        public bool IsPoisoned => PoisonHoursLeft > 0f;
+
+        private readonly SurvivalSettings s;
+
+        public VitalsModel(SurvivalSettings settings) { s = settings; }
+
+        public struct TickInput
+        {
+            public float GameHours;            // game hours elapsed
+            public float EffectiveTemperatureC; // ambient + heat sources + insulation
+            public bool HardWork;               // sprinting / chopping
+            public bool InWater;
+            public bool NearFire;
+            public float RealSeconds;           // for wetness in water
+        }
+
+        public struct TickResult
+        {
+            public float StarvationDamage, DehydrationDamage, ColdDamage, PoisonDamage;
+            public float Total => StarvationDamage + DehydrationDamage + ColdDamage + PoisonDamage;
+        }
+
+        public TickResult Tick(TickInput input)
+        {
+            var r = new TickResult();
+            float h = Mathf.Max(0f, input.GameHours);
+            if (IsDead) return r;
+
+            // Hunger
+            float hungerRate = s.hungerDrainPerHour * (input.HardWork ? s.hungerHardWorkMultiplier : 1f);
+            Hunger = Mathf.Clamp(Hunger - hungerRate * h, 0f, Max);
+
+            // Thirst
+            float thirstRate = s.thirstDrainPerHour * (input.EffectiveTemperatureC >= s.hotTemperatureC ? s.thirstHotMultiplier : 1f);
+            if (IsPoisoned) thirstRate += s.poisonThirstDrainPerHour;
+            Thirst = Mathf.Clamp(Thirst - thirstRate * h, 0f, Max);
+
+            // Wetness
+            if (input.InWater) Wetness = Mathf.Min(Max, Wetness + s.wetnessGainInWaterPerSecond * input.RealSeconds);
+            else Wetness = Mathf.Max(0f, Wetness - (input.NearFire ? s.wetnessDryNearFirePerHour : s.wetnessDryPerHour) * h);
+
+            // Warmth moves with the effective temperature.
+            float delta = input.EffectiveTemperatureC - s.comfortTemperatureC;
+            float change = delta >= 0f
+                ? delta * s.warmthGainPerDegreeHour
+                : delta * s.warmthLossPerDegreeHour * Mathf.Lerp(1f, s.wetColdMultiplier, Wetness / Max);
+            change = Mathf.Clamp(change, -s.maxWarmthChangePerHour, s.maxWarmthChangePerHour);
+            Warmth = Mathf.Clamp(Warmth + change * h, 0f, Max);
+
+            // Damage from empty vitals
+            if (Hunger <= 0f) r.StarvationDamage = s.starvationDamagePerHour * h;
+            if (Thirst <= 0f) r.DehydrationDamage = s.dehydrationDamagePerHour * h;
+            if (Warmth <= 0f) r.ColdDamage = s.hypothermiaDamagePerHour * h;
+            if (IsPoisoned)
+            {
+                float ph = Mathf.Min(h, PoisonHoursLeft);
+                r.PoisonDamage = s.poisonHealthDamageTotal / Mathf.Max(0.01f, s.poisonDurationHours) * ph;
+                PoisonHoursLeft = Mathf.Max(0f, PoisonHoursLeft - h);
+            }
+            Health = Mathf.Clamp(Health - r.Total, 0f, Max);
+
+            // Rest healing
+            if (r.Total <= 0f && Hunger > s.restHealThreshold && Thirst > s.restHealThreshold &&
+                Warmth > s.restHealThreshold && !IsPoisoned)
+                Health = Mathf.Min(Max, Health + s.restHealPerHour * h);
+
+            return r;
+        }
+
+        /// <summary>Stamina runs in real time. Returns true if the requested drain was available.</summary>
+        public void TickStamina(float realSeconds, bool sprinting)
+        {
+            if (sprinting)
+            {
+                Stamina = Mathf.Max(0f, Stamina - s.sprintStaminaPerSecond * realSeconds);
+                StaminaRegenCooldown = s.staminaRegenDelay;
+                return;
+            }
+            if (StaminaRegenCooldown > 0f) { StaminaRegenCooldown -= realSeconds; return; }
+            float regen = s.staminaRegenPerSecond * (Hunger < s.lowThreshold ? s.hungryRegenMultiplier : 1f);
+            if (Health < s.lowThreshold) regen *= 0.6f;
+            Stamina = Mathf.Min(Max, Stamina + regen * realSeconds);
+        }
+
+        public bool TrySpendStamina(float amount)
+        {
+            if (Stamina < amount * 0.5f) return false;
+            Stamina = Mathf.Max(0f, Stamina - amount);
+            StaminaRegenCooldown = s.staminaRegenDelay;
+            return true;
+        }
+
+        public bool CanSprint => Stamina > 1f && Health >= s.lowThreshold * 0.5f;
+
+        public void Eat(float hunger, float thirst = 0f)
+        {
+            Hunger = Mathf.Clamp(Hunger + hunger, 0f, Max);
+            Thirst = Mathf.Clamp(Thirst + thirst, 0f, Max);
+        }
+
+        public void Drink(float amount) => Thirst = Mathf.Clamp(Thirst + amount, 0f, Max);
+
+        public void Poison() => PoisonHoursLeft = s.poisonDurationHours;
+
+        public void Damage(float amount) => Health = Mathf.Clamp(Health - amount, 0f, Max);
+
+        public void ResetForRespawn()
+        {
+            Health = 60f; Hunger = Mathf.Max(Hunger, 40f); Thirst = Mathf.Max(Thirst, 40f);
+            Warmth = Mathf.Max(Warmth, 50f); Stamina = Max; Wetness = 0f; PoisonHoursLeft = 0f;
+        }
+    }
+}

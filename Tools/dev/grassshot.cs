@@ -1,0 +1,20 @@
+// Play mode: photograph the terrain grass at eye level, looking slightly down, no hands or HUD.
+var cam = UnityEngine.Camera.main;
+string dir = System.IO.Path.GetFullPath("Screenshots");
+var hands = cam.transform.Find("Hands");
+if (hands) hands.gameObject.SetActive(false);
+var rot = cam.transform.rotation;
+var e = rot.eulerAngles; cam.transform.rotation = UnityEngine.Quaternion.Euler(12f, e.y, 0f);
+int w = 1920, h = 1080;
+var rt = new UnityEngine.RenderTexture(w, h, 24, UnityEngine.RenderTextureFormat.ARGB32, UnityEngine.RenderTextureReadWrite.sRGB);
+cam.targetTexture = rt; cam.Render();
+UnityEngine.RenderTexture.active = rt;
+var tex = new UnityEngine.Texture2D(w, h, UnityEngine.TextureFormat.RGB24, false);
+tex.ReadPixels(new UnityEngine.Rect(0, 0, w, h), 0, 0); tex.Apply();
+string path = System.IO.Path.Combine(dir, "31_grass.png");
+System.IO.File.WriteAllBytes(path, UnityEngine.ImageConversion.EncodeToPNG(tex));
+cam.targetTexture = null; UnityEngine.RenderTexture.active = null;
+UnityEngine.Object.DestroyImmediate(rt); UnityEngine.Object.DestroyImmediate(tex);
+cam.transform.rotation = rot;
+if (hands) hands.gameObject.SetActive(true);
+return path;

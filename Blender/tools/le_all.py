@@ -1,0 +1,6 @@
+import os as _os
+_T = r"c:\Users\furst\code\last-ember\Blender\tools"
+for _f in ("le_blend.py", "le_rocks.py", "le_plants.py", "le_props.py", "le_items.py", "le_camp.py", "le_creatures.py", "le_arms.py", "le_grass.py"):
+    _p = _os.path.join(_T, _f)
+    if _os.path.exists(_p):
+        exec(open(_p, encoding="utf-8-sig").read(), globals())

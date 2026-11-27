@@ -1,0 +1,814 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
+using LastEmber.AI;
+using LastEmber.Building;
+using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.Player;
+using LastEmber.Survival;
+using LastEmber.World;
+using LePlayerSettings = LastEmber.Player.PlayerSettings;
+
+namespace LastEmber.EditorTools
+{
+    /// <summary>
+    /// Builds the whole prototype from code: data assets, placeholder textures/materials/meshes, prefabs,
+    /// the valley (terrain, river, trees, rocks), the World and MainMenu scenes and the build settings.
+    /// Safe to re-run: existing assets are updated in place so references keep working.
+    /// </summary>
+    public static partial class PrototypeBuilder
+    {
+        public const string DataDir = "Assets/_Game/Data";
+        public const string ArtDir = "Assets/_Game/Art";
+        public const string MeshDir = "Assets/_Game/Art/Meshes";
+        public const string MatDir = "Assets/_Game/Art/Materials";
+        public const string PrefabDir = "Assets/_Game/Prefabs";
+        public const string SceneDir = "Assets/_Game/Scenes";
+
+        private static int LayerPlayer => LayerMask.NameToLayer("Player");
+        private static int LayerFP => LayerMask.NameToLayer("FirstPerson");
+        private static int LayerAnimal => LayerMask.NameToLayer("Animal");
+        private const int LayerWater = 4;
+        private const int LayerIgnoreRaycast = 2;
+
+        private class Build
+        {
+            public TimeSettings time;
+            public SurvivalSettings survival;
+            public TemperatureSettings temperature;
+            public LePlayerSettings player;
+            public ItemDatabase db;
+            public readonly Dictionary<string, ItemDefinition> items = new Dictionary<string, ItemDefinition>();
+            public readonly Dictionary<string, RecipeDefinition> recipes = new Dictionary<string, RecipeDefinition>();
+            public AnimalDefinition hare, wolf;
+            public QualityProfile[] quality;
+            public readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
+            public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
+            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bushPrefab, deadwoodPrefab;
+            public GameObject[] treePrefabs, rockPrefabs;
+            public Material sky;
+        }
+
+        [MenuItem("Tools/Last Ember/2. Build Prototype")]
+        public static void BuildAll()
+        {
+            var b = new Build();
+            try
+            {
+                Step("Data", 0.05f); BuildData(b);
+                Step("Textures", 0.15f); BuildTextures(b);
+                AssetDatabase.SaveAssets();
+                ReloadTextures(b);
+                Step("Materials", 0.3f); BuildMaterials(b);
+                Step("Prefabs", 0.4f); BuildPrefabs(b);
+                Step("World scene", 0.55f); BuildWorldScene(b);
+                Step("Main menu", 0.9f); BuildMenuScene(b);
+                EditorBuildSettings.scenes = new[]
+                {
+                    new EditorBuildSettingsScene(SceneDir + "/MainMenu.unity", true),
+                    new EditorBuildSettingsScene(SceneDir + "/World.unity", true)
+                };
+                AssetDatabase.SaveAssets();
+                Debug.Log("[LastEmber] Prototype built.");
+            }
+            finally { EditorUtility.ClearProgressBar(); }
+        }
+
+        private static void Step(string what, float p)
+        {
+            Debug.Log("[LastEmber] Building: " + what);
+            if (!Application.isBatchMode) EditorUtility.DisplayProgressBar("Last Ember", what, p);
+        }
+
+        // =====================================================================
+        // Data
+        // =====================================================================
+
+        private static Gradient G(params (float hour, Color c)[] keys)
+        {
+            var g = new Gradient();
+            g.SetKeys(keys.Select(k => new GradientColorKey(k.c, k.hour / 24f)).ToArray(),
+                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
+            return g;
+        }
+
+        private static AnimationCurve Curve(params (float hour, float v)[] keys)
+        {
+            var c = new AnimationCurve(keys.Select(k => new Keyframe(k.hour / 24f, k.v)).ToArray());
+            for (int i = 0; i < c.length; i++) c.SmoothTangents(i, 0f);
+            return c;
+        }
+
+        private static void BuildData(Build b)
+        {
+            string s = DataDir + "/Settings";
+
+            // --- Time: a fast day for the prototype (12 real minutes), long enough nights to need a fire.
+            var t = b.time = BuildUtil.LoadOrCreate<TimeSettings>(s + "/TimeSettings.asset");
+            t.realMinutesPerDay = 12f; t.startHour = 9f; t.sunriseHour = 6f; t.sunsetHour = 21f; t.daysPerSeason = 6;
+            Color night = new Color(0.05f, 0.07f, 0.14f), dawn = new Color(1f, 0.55f, 0.32f), day = new Color(1f, 0.95f, 0.86f), dusk = new Color(1f, 0.58f, 0.34f);
+            t.sunColor = G((0, night), (5.5f, night), (6.6f, dawn), (9f, day), (18f, day), (20.4f, dusk), (21.5f, night), (24, night));
+            t.sunIntensity = Curve((0, 0), (5.6f, 0), (7f, 0.75f), (10f, 1.25f), (17f, 1.25f), (20.3f, 0.6f), (21.4f, 0f), (24, 0));
+            t.ambientSky = G((0, new Color(0.025f, 0.03f, 0.055f)), (5f, new Color(0.03f, 0.035f, 0.06f)), (6.8f, new Color(0.28f, 0.25f, 0.30f)),
+                (10f, new Color(0.45f, 0.50f, 0.58f)), (17f, new Color(0.45f, 0.50f, 0.58f)), (20.5f, new Color(0.32f, 0.24f, 0.24f)), (22f, new Color(0.03f, 0.035f, 0.06f)), (24, new Color(0.025f, 0.03f, 0.055f)));
+            t.ambientEquator = G((0, new Color(0.018f, 0.02f, 0.035f)), (5f, new Color(0.02f, 0.022f, 0.04f)), (6.8f, new Color(0.25f, 0.2f, 0.2f)),
+                (10f, new Color(0.34f, 0.35f, 0.34f)), (17f, new Color(0.34f, 0.35f, 0.34f)), (20.5f, new Color(0.28f, 0.2f, 0.17f)), (22f, new Color(0.02f, 0.022f, 0.04f)), (24, new Color(0.018f, 0.02f, 0.035f)));
+            t.ambientGround = G((0, new Color(0.01f, 0.01f, 0.015f)), (6.8f, new Color(0.12f, 0.1f, 0.09f)), (10f, new Color(0.19f, 0.18f, 0.15f)),
+                (17f, new Color(0.19f, 0.18f, 0.15f)), (20.5f, new Color(0.14f, 0.1f, 0.08f)), (22f, new Color(0.01f, 0.01f, 0.015f)), (24, new Color(0.01f, 0.01f, 0.015f)));
+            t.fogColor = G((0, new Color(0.02f, 0.025f, 0.045f)), (5f, new Color(0.03f, 0.035f, 0.06f)), (6.8f, new Color(0.55f, 0.47f, 0.45f)),
+                (10f, new Color(0.62f, 0.68f, 0.74f)), (17f, new Color(0.62f, 0.68f, 0.74f)), (20.5f, new Color(0.5f, 0.36f, 0.3f)), (22f, new Color(0.03f, 0.035f, 0.06f)), (24, new Color(0.02f, 0.025f, 0.045f)));
+            t.fogDensity = Curve((0, 0.012f), (5f, 0.014f), (7f, 0.018f), (10f, 0.008f), (18f, 0.008f), (21f, 0.011f), (24, 0.012f));
+            t.moonMaxIntensity = 0.09f;
+            t.moonColor = new Color(0.55f, 0.65f, 0.9f);
+            EditorUtility.SetDirty(t);
+
+            // --- Survival: tuned so one cold night without a fire is deadly, thirst kills in ~15 real minutes.
+            var sv = b.survival = BuildUtil.LoadOrCreate<SurvivalSettings>(s + "/SurvivalSettings.asset");
+            sv.hungerDrainPerHour = 4f; sv.starvationDamagePerHour = 6f;
+            sv.thirstDrainPerHour = 6f; sv.dehydrationDamagePerHour = 9f;
+            sv.comfortTemperatureC = 5f; sv.warmthLossPerDegreeHour = 1.8f; sv.warmthGainPerDegreeHour = 3f;
+            sv.maxWarmthChangePerHour = 45f; sv.hypothermiaDamagePerHour = 16f;
+            EditorUtility.SetDirty(sv);
+
+            var tp = b.temperature = BuildUtil.LoadOrCreate<TemperatureSettings>(s + "/TemperatureSettings.asset");
+            tp.fireMaxHeatC = 30f; tp.fireRadius = 5f;
+            EditorUtility.SetDirty(tp);
+
+            b.player = BuildUtil.LoadOrCreate<LePlayerSettings>(s + "/PlayerSettings.asset");
+            EditorUtility.SetDirty(b.player);
+
+            // --- Items
+            ItemDefinition Item(string id, string name, ItemCategory cat, float kg, int stack, Color icon)
+            {
+                var it = BuildUtil.LoadOrCreate<ItemDefinition>($"{DataDir}/Items/Item_{id}.asset");
+                it.id = id; it.displayName = name; it.category = cat; it.weightKg = kg; it.maxStack = stack; it.iconColor = icon;
+                b.items[id] = it;
+                return it;
+            }
+            var stick = Item("stick", "Stick", ItemCategory.Material, 0.4f, 20, new Color(0.55f, 0.4f, 0.25f));
+            stick.fuelMinutes = 60f; stick.heldPosition = new Vector3(0f, 0.01f, 0.12f); stick.heldEuler = new Vector3(-55f, 0f, 0f);
+            var stone = Item("stone", "Stone", ItemCategory.Material, 0.6f, 10, new Color(0.55f, 0.55f, 0.55f));
+            stone.throwable = true; stone.damage = 6f; stone.throwSpeed = 20f; stone.heldPosition = new Vector3(0f, 0.035f, 0.04f);
+            var sharp = Item("sharp_stone", "Sharp stone", ItemCategory.Tool, 0.3f, 5, new Color(0.75f, 0.75f, 0.8f));
+            sharp.toolType = ToolType.SharpStone; sharp.damage = 7f; sharp.reach = 1.4f; sharp.durability = 40; sharp.heldPosition = new Vector3(0f, 0.03f, 0.05f);
+            var spear = Item("spear", "Wooden spear", ItemCategory.Weapon, 1.2f, 1, new Color(0.7f, 0.55f, 0.35f));
+            spear.toolType = ToolType.Spear; spear.damage = 22f; spear.reach = 2.4f; spear.throwable = true; spear.throwSpeed = 24f; spear.durability = 25;
+            spear.heldPosition = new Vector3(0f, 0.01f, 0.25f); spear.heldEuler = new Vector3(-8f, 0f, 0f);
+            var berries = Item("berries", "Berries", ItemCategory.Food, 0.1f, 20, new Color(0.6f, 0.08f, 0.12f));
+            berries.hungerRestore = 6f; berries.thirstRestore = 2f; berries.spoilDays = 3f; berries.heldPosition = new Vector3(0f, 0.03f, 0.03f);
+            var cooked = Item("cooked_meat", "Cooked meat", ItemCategory.Food, 0.4f, 5, new Color(0.45f, 0.25f, 0.12f));
+            cooked.hungerRestore = 30f; cooked.spoilDays = 3f; cooked.heldPosition = new Vector3(0f, 0.035f, 0.05f);
+            var raw = Item("raw_meat", "Raw meat", ItemCategory.Food, 0.5f, 5, new Color(0.7f, 0.15f, 0.15f));
+            raw.hungerRestore = 12f; raw.poisonChance = 0.35f; raw.spoilDays = 1.5f; raw.cookedResult = cooked; raw.heldPosition = new Vector3(0f, 0.035f, 0.05f);
+            var hide = Item("hide", "Hide", ItemCategory.Material, 1.0f, 5, new Color(0.5f, 0.42f, 0.32f));
+            hide.heldPosition = new Vector3(0f, 0.03f, 0.08f);
+            foreach (var it in b.items.Values) EditorUtility.SetDirty(it);
+
+            // --- Recipes
+            RecipeDefinition Recipe(string id, string name, float seconds, ItemDefinition output, params (ItemDefinition item, int count)[] ingredients)
+            {
+                var r = BuildUtil.LoadOrCreate<RecipeDefinition>($"{DataDir}/Recipes/Recipe_{id}.asset");
+                r.id = id; r.displayName = name; r.tier = 1; r.craftSeconds = seconds; r.output = output; r.outputCount = 1;
+                r.ingredients = ingredients.Select(x => new ItemAmount { item = x.item, count = x.count }).ToList();
+                r.tools = new List<ItemDefinition>();
+                r.buildPrefab = null;
+                b.recipes[id] = r;
+                EditorUtility.SetDirty(r); // without this the asset stays blank on disk (empty rows in Ideas)
+                return r;
+            }
+            Recipe("sharp_stone", "Sharp stone", 4f, sharp, (stone, 2));
+            Recipe("spear", "Wooden spear", 6f, spear, (stick, 1)).tools.Add(sharp);
+            Recipe("campfire", "Campfire", 0f, null, (stone, 5), (stick, 3));
+
+            b.db = BuildUtil.LoadOrCreate<ItemDatabase>(DataDir + "/ItemDatabase.asset");
+            b.db.items = b.items.Values.ToList();
+            b.db.recipes = b.recipes.Values.ToList();
+            EditorUtility.SetDirty(b.db);
+
+            // --- Animals
+            var h = b.hare = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_Hare.asset");
+            h.id = "hare"; h.displayName = "Hare"; h.health = 8f; h.walkSpeed = 1.2f; h.runSpeed = 11f; h.turnSpeed = 540f;
+            h.sightRange = 22f; h.sightAngle = 300f; h.nightSightMultiplier = 0.5f; h.hearing = 1.3f; h.smellRange = 12f; h.suspicionSeconds = 0.4f;
+            h.wanderRadius = 12f; h.fleeDistance = 40f; h.fleeHealthFraction = 1f; h.predator = false; h.fearsFire = true;
+            h.drops = new[] { new ItemAmount { item = raw, count = 1 }, new ItemAmount { item = hide, count = 1 } };
+            h.butcherSeconds = 3f;
+            EditorUtility.SetDirty(h);
+
+            var w = b.wolf = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_Wolf.asset");
+            w.id = "wolf"; w.displayName = "Wolf"; w.health = 45f; w.walkSpeed = 1.5f; w.runSpeed = 8.5f; w.turnSpeed = 300f;
+            w.sightRange = 30f; w.sightAngle = 200f; w.nightSightMultiplier = 0.9f; w.hearing = 1.2f; w.smellRange = 30f; w.suspicionSeconds = 0.8f;
+            w.wanderRadius = 25f; w.fleeDistance = 60f; w.fleeHealthFraction = 0.4f; w.predator = true;
+            w.attackDamage = 12f; w.attackRange = 1.7f; w.attackCooldown = 1.6f; w.circleRadius = 9f; w.fearsFire = true;
+            w.drops = new[] { new ItemAmount { item = raw, count = 4 }, new ItemAmount { item = hide, count = 1 } };
+            w.butcherSeconds = 6f;
+            EditorUtility.SetDirty(w);
+
+            // --- Quality profiles (Low must hold 30 FPS at 1080p on an integrated GPU)
+            QualityProfile Q(int i, float scale, float shadows, bool post, int aa, int lights, float view, float grass, float grassDist,
+                float trees, float billboard, float pixelErr, float basemap, bool vegShadows, float lod, float particles)
+            {
+                var q = BuildUtil.LoadOrCreate<QualityProfile>($"{DataDir}/Quality/Quality_{i}_{ProjectSetup.Levels[i]}.asset");
+                q.levelName = ProjectSetup.Levels[i]; q.renderScale = scale; q.shadowDistance = shadows; q.postProcessing = post; q.antiAliasing = aa;
+                q.additionalLights = lights; q.viewDistance = view; q.grassDensity = grass; q.grassDistance = grassDist; q.treeDistance = trees;
+                q.treeBillboardStart = billboard; q.terrainPixelError = pixelErr; q.terrainBasemapDistance = basemap; q.vegetationShadows = vegShadows;
+                q.lodBias = lod; q.particleAmount = particles;
+                EditorUtility.SetDirty(q);
+                return q;
+            }
+            b.quality = new[]
+            {
+                Q(0, 0.8f, 25f, false, 0, 2, 250f, 0.25f, 35f, 250f, 50f, 12f, 80f, false, 0.7f, 0.4f),
+                Q(1, 1.0f, 50f, true, 0, 4, 350f, 0.5f, 60f, 350f, 80f, 8f, 150f, true, 1.0f, 0.7f),
+                Q(2, 1.0f, 80f, true, 2, 6, 450f, 0.8f, 90f, 450f, 120f, 5f, 250f, true, 1.5f, 1f),
+                Q(3, 1.0f, 120f, true, 4, 8, 600f, 1f, 120f, 600f, 180f, 3f, 400f, true, 2f, 1f),
+            };
+        }
+
+        // =====================================================================
+        // Textures and materials
+        // =====================================================================
+
+        private static void BuildTextures(Build b)
+        {
+            b.tex["grass"] = ProcTextures.GroundGrass();
+            b.tex["dirt"] = ProcTextures.GroundDirt();
+            b.tex["groundrock"] = ProcTextures.GroundRock();
+            b.tex["gravel"] = ProcTextures.GroundGravel();
+            b.tex["rock"] = ProcTextures.Rock();
+            b.tex["barkSpruce"] = ProcTextures.BarkSpruce();
+            b.tex["barkBirch"] = ProcTextures.BarkBirch();
+            b.tex["needles"] = ProcTextures.Needles();
+            b.tex["leaves"] = ProcTextures.BirchLeaves();
+            b.tex["wood"] = ProcTextures.Wood();
+            b.tex["furWolf"] = ProcTextures.Fur("T_Fur_Wolf", new Color(0.22f, 0.21f, 0.2f), new Color(0.62f, 0.6f, 0.56f), 151);
+            b.tex["furHare"] = ProcTextures.Fur("T_Fur_Hare", new Color(0.3f, 0.25f, 0.2f), new Color(0.6f, 0.55f, 0.47f), 161);
+            b.tex["hide"] = ProcTextures.Fur("T_Hide", new Color(0.28f, 0.2f, 0.13f), new Color(0.5f, 0.4f, 0.28f), 171);
+            b.tex["skin"] = ProcTextures.Skin();
+            b.tex["grassBlades"] = GrassClumpTexture() ?? ProcTextures.GrassBlades();
+            b.tex["particle"] = ProcTextures.SoftParticle();
+        }
+
+        /// <summary>Textures created inside StartAssetEditing are only loadable after the refresh.</summary>
+        private static void ReloadTextures(Build b)
+        {
+            foreach (var k in b.tex.Keys.ToList())
+            {
+                var t = b.tex[k];
+                string path = t != null ? AssetDatabase.GetAssetPath(t) : null;
+                if (t == null || string.IsNullOrEmpty(path))
+                {
+                    string name = k switch
+                    {
+                        "grass" => "T_Ground_Grass", "dirt" => "T_Ground_Dirt", "groundrock" => "T_Ground_Rock", "gravel" => "T_Ground_Gravel",
+                        "rock" => "T_Rock", "barkSpruce" => "T_Bark_Spruce", "barkBirch" => "T_Bark_Birch", "needles" => "T_Needles",
+                        "leaves" => "T_Leaves_Birch", "wood" => "T_Wood", "furWolf" => "T_Fur_Wolf", "furHare" => "T_Fur_Hare",
+                        "hide" => "T_Hide", "skin" => "T_Skin", "grassBlades" => "T_GrassBlades", _ => "T_ParticleSoft"
+                    };
+                    b.tex[k] = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ProcTextures.Folder}/{name}.png");
+                }
+            }
+        }
+
+        private static void BuildMaterials(Build b)
+        {
+            Material L(string name, Color c, string tex = null, float smooth = 0.12f, Color? emission = null, float tile = 1f)
+            {
+                var m = BuildUtil.LitMaterial($"{MatDir}/M_{name}.mat", c, tex != null ? b.tex[tex] : null, smooth, emission,
+                    tile != 1f ? new Vector2(tile, tile) : (Vector2?)null);
+                b.mats[name] = m;
+                return m;
+            }
+            L("Bark_Spruce", Color.white, "barkSpruce", 0.05f);
+            L("Needles", Color.white, "needles", 0.08f);
+            L("Bark_Birch", Color.white, "barkBirch", 0.1f);
+            L("Leaves_Birch", Color.white, "leaves", 0.1f);
+            L("Rock", Color.white, "rock", 0.18f);
+            L("Bush", new Color(0.75f, 0.8f, 0.7f), "needles", 0.1f);
+            L("Berries", new Color(0.45f, 0.04f, 0.07f), null, 0.6f);
+            L("Wood", Color.white, "wood", 0.1f);
+            L("Hide", Color.white, "hide", 0.05f);
+            L("Meat_Raw", new Color(0.62f, 0.12f, 0.12f), null, 0.55f);
+            L("Meat_Cooked", new Color(0.36f, 0.19f, 0.09f), null, 0.3f);
+            L("Ash", new Color(0.12f, 0.11f, 0.1f), null, 0.02f);
+            L("Embers", new Color(0.15f, 0.05f, 0.02f), null, 0.1f, new Color(1f, 0.35f, 0.08f) * 2.5f);
+            L("Skin", Color.white, "skin", 0.25f);
+            L("FurSleeve", Color.white, "hide", 0.03f);
+            L("Fur_Wolf", Color.white, "furWolf", 0.05f);
+            L("Fur_Hare", Color.white, "furHare", 0.05f);
+            L("Eyes", new Color(0.05f, 0.05f, 0.02f), null, 0.9f, new Color(0.9f, 0.8f, 0.3f) * 1.2f);
+            L("Ground", Color.white, "dirt", 0.05f, null, 6f);
+
+            var water = BuildUtil.TransparentMaterial(MatDir + "/M_Water.mat", BuildUtil.Lit, new Color(0.08f, 0.16f, 0.18f, 0.72f), false, null, 0.92f);
+            b.mats["Water"] = water;
+            b.mats["Ghost_Valid"] = BuildUtil.TransparentMaterial(MatDir + "/M_Ghost_Valid.mat", BuildUtil.Unlit, new Color(0.3f, 1f, 0.4f, 0.35f), false);
+            b.mats["Ghost_Invalid"] = BuildUtil.TransparentMaterial(MatDir + "/M_Ghost_Invalid.mat", BuildUtil.Unlit, new Color(1f, 0.25f, 0.2f, 0.35f), false);
+            b.mats["Flame"] = BuildUtil.TransparentMaterial(MatDir + "/M_Flame.mat", BuildUtil.ParticlesUnlit, Color.white, true, b.tex["particle"]);
+            b.mats["FlameSheet"] = BuildUtil.TransparentMaterial(MatDir + "/M_FlameSheet.mat", BuildUtil.ParticlesUnlit, Color.white, true, ProcTextures.FlameSheet());
+            b.mats["Smoke"] = BuildUtil.TransparentMaterial(MatDir + "/M_Smoke.mat", BuildUtil.ParticlesUnlit, Color.white, false, b.tex["particle"]);
+
+            var sky = new Material(Shader.Find("Skybox/Procedural"));
+            sky.SetFloat("_SunDisk", 2f);
+            sky.SetFloat("_SunSize", 0.035f);
+            sky.SetFloat("_AtmosphereThickness", 1.1f);
+            sky.SetColor("_SkyTint", new Color(0.5f, 0.52f, 0.56f));
+            sky.SetColor("_GroundColor", new Color(0.33f, 0.32f, 0.3f));
+            sky.SetFloat("_Exposure", 1.1f);
+            b.sky = b.mats["Sky"] = BuildUtil.SaveAsset(sky, MatDir + "/M_Sky.mat");
+        }
+
+        private static Material[] M(Build b, params string[] names) => names.Select(n => b.mats[n]).ToArray();
+
+        private static Mesh SaveMesh(Mesh m) => BuildUtil.SaveAsset(m, $"{MeshDir}/{m.name}.asset");
+
+        // =====================================================================
+        // Prefabs
+        // =====================================================================
+
+        private static void BuildPrefabs(Build b)
+        {
+            BuildItemPrefabs(b);
+            b.campfire = BuildCampfire(b);
+            b.recipes["campfire"].buildPrefab = b.campfire;
+            EditorUtility.SetDirty(b.recipes["campfire"]);
+            b.treePrefabs = BuildTrees(b);
+            b.rockPrefabs = BuildRocks(b);
+            b.bushPrefab = BuildBush(b);
+            b.deadwoodPrefab = BuildDeadwood(b);
+            b.harePrefab = BuildHare(b);
+            b.wolfPrefab = BuildWolf(b);
+            b.playerPrefab = BuildPlayer(b);
+        }
+
+        private static void BuildItemPrefabs(Build b)
+        {
+            // Meshes and baked textures come from Blender (Blender/tools/le_items.py, Items/SM_Item_*.fbx).
+            void Make(string id, string model, string bake, bool longItem)
+            {
+                var item = b.items[id];
+                var go = new GameObject("PF_Item_" + id);
+                var part = BlenderPart($"Items/{model}.fbx", model, "Mesh", go.transform, new[] { BlenderMaterial(bake) }, false);
+                var bounds = LocalBounds(part);
+                // Colliders are a little larger than the meshes so small things are easy to aim at.
+                var size = Vector3.Max(bounds.size + Vector3.one * 0.03f, Vector3.one * 0.08f);
+                if (longItem)
+                {
+                    var c = go.AddComponent<CapsuleCollider>();
+                    c.direction = 2; c.center = bounds.center; c.radius = Mathf.Max(size.x, size.y) * 0.5f; c.height = size.z;
+                }
+                else
+                {
+                    var c = go.AddComponent<BoxCollider>();
+                    c.center = bounds.center; c.size = size;
+                }
+                var wi = go.AddComponent<WorldItem>();
+                wi.item = item; wi.count = 1;
+                item.worldPrefab = BuildUtil.SavePrefab(go, $"{PrefabDir}/Items/PF_Item_{id}.prefab");
+                EditorUtility.SetDirty(item);
+            }
+            Make("stick", "SM_Item_Stick", "Item_Stick", true);
+            Make("stone", "SM_Item_Stone", "Item_Stone", false);
+            Make("sharp_stone", "SM_Item_SharpStone", "Item_SharpStone", false);
+            Make("spear", "SM_Item_Spear", "Item_Spear", true);
+            Make("berries", "SM_Item_Berries", "Berries_Bilberry", false);
+            Make("raw_meat", "SM_Item_Meat", "Meat_Raw", false);
+            Make("cooked_meat", "SM_Item_Meat", "Meat_Cooked", false);
+            Make("hide", "SM_Item_Hide", "Item_Hide", false);
+            foreach (var it in b.items.Values) ItemIconBaker.Bake(it);
+        }
+
+        /// <summary>Bounds of a child mesh in its parent's space.</summary>
+        private static Bounds LocalBounds(GameObject part)
+        {
+            var mb = part.GetComponent<MeshFilter>().sharedMesh.bounds;
+            var m = Matrix4x4.TRS(part.transform.localPosition, part.transform.localRotation, part.transform.localScale);
+            var bounds = new Bounds(m.MultiplyPoint3x4(mb.center), Vector3.zero);
+            for (int i = 0; i < 8; i++)
+                bounds.Encapsulate(m.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents,
+                    new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1))));
+            return bounds;
+        }
+
+        // ---------- Campfire ----------
+
+        private static GameObject BuildCampfire(Build b)
+        {
+            var root = new GameObject("PF_Campfire");
+            var col = root.AddComponent<CapsuleCollider>();
+            col.radius = 0.6f; col.height = 0.6f; col.center = new Vector3(0, 0.3f, 0);
+
+            // Stone ring, ash and charred branches from Blender (Blender/tools/le_camp.py). The ember mound is its own
+            // mesh: its glow is an emission map whose strength Campfire scales with the fire.
+            const string campFbx = "Props/SM_Campfire.fbx";
+            BlenderPart(campFbx, "SM_Campfire", "Pit", root.transform, new[] { BlenderMaterial("Campfire") }, true);
+            var emberMat = BlenderMaterial("Campfire_Embers");
+            emberMat.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{ModelTexDir}/T_Campfire_Embers_Emission.png"));
+            emberMat.EnableKeyword("_EMISSION");
+            emberMat.SetColor("_EmissionColor", new Color(1f, 0.35f, 0.08f) * 2.5f);
+            emberMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            EditorUtility.SetDirty(emberMat);
+            var embers = BlenderPart(campFbx, "SM_Campfire_Embers", "EmberBed", root.transform, new[] { emberMat }, false);
+
+            var lightGo = BuildUtil.Child("FireLight", root.transform, new Vector3(0, 0.7f, 0));
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Point; light.color = new Color(1f, 0.58f, 0.3f); light.range = 14f; light.intensity = 3.2f;
+            light.shadows = LightShadows.None; light.renderMode = LightRenderMode.ForcePixel;
+
+            // Flame tongues: flipbook frames of a torn flame, short-lived so the fire stays about knee high.
+            var flames = Particles(root.transform, "Flames", new Vector3(0, 0.06f, 0), b.mats["FlameSheet"], 60, ps =>
+            {
+                var m = ps.main;
+                m.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.75f);
+                m.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 0.65f);
+                m.startSize = new ParticleSystem.MinMaxCurve(0.24f, 0.42f);
+                m.startRotation = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
+                m.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.92f, 0.82f, 1f), new Color(1f, 0.78f, 0.6f, 1f));
+                m.gravityModifier = -0.05f;
+                var e = ps.emission; e.rateOverTime = 48f;
+                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 5f; sh.radius = 0.14f; sh.rotation = new Vector3(-90f, 0, 0);
+                var sz = ps.sizeOverLifetime; sz.enabled = true;
+                sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.55f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.35f)));
+                var g = new Gradient();
+                g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.72f, 0.5f), 0.6f), new GradientColorKey(new Color(1f, 0.42f, 0.22f), 1f) },
+                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.85f, 0.6f), new GradientAlphaKey(0f, 1f) });
+                var c = ps.colorOverLifetime; c.enabled = true; c.color = new ParticleSystem.MinMaxGradient(g);
+                var tsa = ps.textureSheetAnimation; tsa.enabled = true;
+                tsa.numTilesX = ProcTextures.FlameTiles; tsa.numTilesY = ProcTextures.FlameTiles;
+                tsa.animation = ParticleSystemAnimationType.WholeSheet;
+                tsa.frameOverTime = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0f, 1f, 1f));
+                tsa.startFrame = new ParticleSystem.MinMaxCurve(0f, ProcTextures.FlameTiles * ProcTextures.FlameTiles - 1);
+                tsa.cycleCount = 1;
+                var n = ps.noise; n.enabled = true; n.strength = 0.12f; n.frequency = 1.5f; n.quality = ParticleSystemNoiseQuality.Low;
+            });
+            var sparks = Particles(root.transform, "Sparks", new Vector3(0, 0.25f, 0), b.mats["Flame"], 30, ps =>
+            {
+                var m = ps.main;
+                m.startLifetime = new ParticleSystem.MinMaxCurve(1.2f, 2.2f);
+                m.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 1.8f);
+                m.startSize = new ParticleSystem.MinMaxCurve(0.015f, 0.035f);
+                m.startColor = new Color(1f, 0.6f, 0.2f, 1f);
+                m.gravityModifier = -0.2f;
+                var e = ps.emission; e.rateOverTime = 6f;
+                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 20f; sh.radius = 0.1f; sh.rotation = new Vector3(-90f, 0, 0);
+                var c = ps.colorOverLifetime; c.enabled = true; c.color = FadeGradient(new Color(1f, 0.7f, 0.3f), new Color(1f, 0.3f, 0.05f));
+                var n = ps.noise; n.enabled = true; n.strength = 0.6f; n.frequency = 0.8f; n.quality = ParticleSystemNoiseQuality.Low;
+            });
+            var smoke = Particles(root.transform, "Smoke", new Vector3(0, 0.8f, 0), b.mats["Smoke"], 40, ps =>
+            {
+                var m = ps.main;
+                m.startLifetime = new ParticleSystem.MinMaxCurve(4f, 6f);
+                m.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 0.9f);
+                m.startSize = new ParticleSystem.MinMaxCurve(0.5f, 1.0f);
+                m.startColor = new Color(0.3f, 0.3f, 0.3f, 0.28f);
+                m.gravityModifier = -0.04f;
+                var e = ps.emission; e.rateOverTime = 5f;
+                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 8f; sh.radius = 0.2f; sh.rotation = new Vector3(-90f, 0, 0);
+                var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 2.6f));
+                var c = ps.colorOverLifetime; c.enabled = true; c.color = FadeGradient(new Color(0.4f, 0.4f, 0.4f), new Color(0.6f, 0.6f, 0.62f));
+            });
+
+            var audioGo = BuildUtil.Child("Crackle", root.transform, new Vector3(0, 0.3f, 0));
+            var src = audioGo.AddComponent<AudioSource>();
+            src.loop = true; src.playOnAwake = false; src.spatialBlend = 1f; src.minDistance = 1.5f; src.maxDistance = 25f;
+            src.rolloffMode = AudioRolloffMode.Linear; src.volume = 0.5f;
+
+            var heat = root.AddComponent<HeatSource>();
+            BuildUtil.Set(heat, "maxHeatC", 30f);
+            BuildUtil.Set(heat, "radius", 5f);
+            heat.fearRadius = 9f; heat.dryRadius = 3f;
+
+            root.AddComponent<LastEmber.World.GrassClearer>();
+            var fire = root.AddComponent<Campfire>();
+            BuildUtil.Set(fire, "stickItem", b.items["stick"]);
+            BuildUtil.Set(fire, "rawMeatItem", b.items["raw_meat"]);
+            BuildUtil.Set(fire, "fireLight", light);
+            BuildUtil.Set(fire, "flames", flames);
+            BuildUtil.Set(fire, "embers", sparks);
+            BuildUtil.Set(fire, "smoke", smoke);
+            BuildUtil.Set(fire, "crackle", src);
+            BuildUtil.Set(fire, "emberGlow", embers.GetComponent<Renderer>());
+            BuildUtil.Set(fire, "heat", heat);
+            BuildUtil.Set(fire, "startFuelMinutes", 180f);
+            BuildUtil.Set(fire, "maxFuelMinutes", 480f);
+            return BuildUtil.SavePrefab(root, PrefabDir + "/Structures/PF_Campfire.prefab");
+        }
+
+        private static ParticleSystem.MinMaxGradient FadeGradient(Color start, Color end)
+        {
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(start, 0f), new GradientColorKey(end, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.6f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            return new ParticleSystem.MinMaxGradient(g);
+        }
+
+        private static ParticleSystem Particles(Transform parent, string name, Vector3 pos, Material mat, int max, System.Action<ParticleSystem> cfg)
+        {
+            var go = BuildUtil.Child(name, parent, pos);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            var main = ps.main;
+            main.playOnAwake = false;
+            main.loop = true;
+            main.maxParticles = max;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.cullingMode = ParticleSystemCullingMode.Pause;
+            cfg(ps);
+            return ps;
+        }
+
+        // ---------- Trees, rocks, bushes ----------
+
+        private static GameObject LodPrefab(string name, string path, System.Func<int, Mesh> mesh, Material[] mats, float[] heights,
+            bool shadowsOnLastLod, System.Action<GameObject> collider)
+        {
+            var root = new GameObject(name);
+            var lods = new Renderer[heights.Length][];
+            for (int l = 0; l < heights.Length; l++)
+            {
+                var go = BuildUtil.MeshObject($"{name}_LOD{l}", root.transform, SaveMesh(mesh(l)), mats, Vector3.zero, null,
+                    l < heights.Length - 1 || shadowsOnLastLod);
+                lods[l] = new[] { go.GetComponent<Renderer>() };
+            }
+            BuildUtil.AddLods(root, lods, heights);
+            collider?.Invoke(root);
+            return BuildUtil.SavePrefab(root, path);
+        }
+
+        /// <summary>
+        /// Blender trees (Blender/tools/le_plants.py). Order matters: world spawn props index this list.
+        /// Materials follow the FBX material slots; trunk = collider radius in metres.
+        /// </summary>
+        private static readonly (string key, string[] mats, float trunk)[] TreeModels =
+        {
+            ("Spruce_A", new[] { "Bark_Spruce", "Foliage_Spruce" }, 0.26f),
+            ("Pine_A", new[] { "Bark_PineLower", "Bark_PineUpper", "Foliage_Pine" }, 0.3f),
+            ("Birch_A", new[] { "Bark_BirchBase", "Bark_Birch", "Foliage_Birch" }, 0.15f),
+            ("Spruce_B", new[] { "Bark_Spruce", "Foliage_Spruce" }, 0.19f),
+            ("Pine_B", new[] { "Bark_PineLower", "Bark_PineUpper", "Foliage_Pine" }, 0.2f),
+            ("Birch_B", new[] { "Bark_BirchBase", "Bark_Birch", "Foliage_Birch" }, 0.11f),
+        };
+
+        private static GameObject[] BuildTrees(Build b)
+        {
+            var list = new List<GameObject>();
+            // LOD0 near, LOD1/2 fewer branches and cards, LOD3 = two crossed billboards.
+            float[] h = { 0.3f, 0.12f, 0.05f, 0.006f };
+            var cache = new Dictionary<string, Material>();
+            Material Mat(string n) => cache.TryGetValue(n, out var m) ? m : cache[n] = BlenderMaterial(n, 1f, n.StartsWith("Foliage_"));
+            foreach (var (key, matNames, trunk) in TreeModels)
+            {
+                var mats = matNames.Select(Mat).ToArray();
+                var bbTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ModelTexDir}/T_Tree_{key}_Billboard_BaseColor.png");
+                var bb = new[] { BuildUtil.BakedMaterial($"{ModelMatDir}/M_Tree_{key}_Billboard.mat", bbTex, null, 1f, true, 0.05f) };
+                list.Add(BlenderLodPrefab($"Trees/SM_Tree_{key}.fbx", $"{PrefabDir}/World/PF_Tree_{key}.prefab", l => l < 3 ? mats : bb, h, false,
+                    (g, bounds) =>
+                    {
+                        var c = g.AddComponent<CapsuleCollider>();
+                        c.radius = trunk;
+                        c.height = Mathf.Min(8f, bounds.size.y * 0.5f);
+                        c.center = new Vector3(0f, c.height * 0.5f, 0f);
+                    }));
+            }
+            return list.ToArray();
+        }
+
+        /// <summary>Blender rocks (Blender/tools/le_rocks.py): six shapes, each with its own baked material.</summary>
+        private static readonly string[] RockModels = { "Large_A", "Slab_A", "Tall_A", "Angular_A", "Medium_A", "Small_A" };
+
+        private static GameObject[] BuildRocks(Build b)
+        {
+            var list = new List<GameObject>();
+            float[] h = { 0.25f, 0.08f, 0.01f };
+            foreach (var n in RockModels)
+            {
+                var mat = BlenderMaterial("Rock_" + n);
+                list.Add(BlenderLodPrefab($"Rocks/SM_Rock_{n}.fbx", $"{PrefabDir}/World/PF_Rock_{n}.prefab", new[] { mat }, h, true, (g, bounds) =>
+                {
+                    // A box a bit inside the rock's outline: the player never bumps into thin air.
+                    var c = g.AddComponent<BoxCollider>();
+                    c.center = bounds.center;
+                    c.size = Vector3.Scale(bounds.size, new Vector3(0.85f, 1f, 0.85f));
+                    g.AddComponent<SurfaceTag>().stone = true;
+                }));
+            }
+            return list.ToArray();
+        }
+
+        /// <summary>Bilberry bush from Blender (Blender/tools/le_props.py); the berries are their own mesh so picking hides them.</summary>
+        private static GameObject BuildBush(Build b)
+        {
+            const string fbx = "Plants/SM_Bush_Bilberry.fbx";
+            var root = new GameObject("PF_BerryBush");
+            var mats = new[] { BlenderMaterial("Bark_Bilberry"), BlenderMaterial("Foliage_Bilberry", 1f, true) };
+            var lods = new Renderer[2][];
+            for (int l = 0; l < 2; l++)
+                lods[l] = new[] { BlenderPart(fbx, $"_LOD{l}", $"SM_Bush_Bilberry_LOD{l}", root.transform, mats, l == 0).GetComponent<Renderer>() };
+            var berries = BlenderPart(fbx, "_Berries", "Berries", root.transform, new[] { BlenderMaterial("Berries_Bilberry") }, false);
+            lods[0] = new[] { lods[0][0], berries.GetComponent<Renderer>() };
+            BuildUtil.AddLods(root, lods, new[] { 0.08f, 0.01f });
+            var col = root.AddComponent<BoxCollider>();
+            col.isTrigger = true; col.center = new Vector3(0, 0.35f, 0); col.size = new Vector3(1.3f, 0.75f, 1.3f);
+            var hv = root.AddComponent<Harvestable>();
+            hv.displayName = "Berry bush"; hv.gives = b.items["berries"]; hv.minAmount = 2; hv.maxAmount = 4;
+            hv.harvestsBeforeEmpty = 2; hv.regrowDays = 2f; hv.onlySummerAutumn = false; hv.fruitVisual = berries; hv.holdSeconds = 0.8f;
+            return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_BerryBush.prefab");
+        }
+
+        /// <summary>A pile of dead branches under the trees: a renewable source of sticks.</summary>
+        private static GameObject BuildDeadwood(Build b)
+        {
+            const string fbx = "Props/SM_Deadwood.fbx";
+            var root = new GameObject("PF_Deadwood");
+            var visual = BuildUtil.Child("Visual", root.transform, Vector3.zero);
+            var mats = new[] { BlenderMaterial("Bark_Deadwood") };
+            var lods = new Renderer[2][];
+            for (int l = 0; l < 2; l++)
+                lods[l] = new[] { BlenderPart(fbx, $"_LOD{l}", $"SM_Deadwood_LOD{l}", visual.transform, mats, l == 0).GetComponent<Renderer>() };
+            BuildUtil.AddLods(root, lods, new[] { 0.04f, 0.008f });
+            var col = root.AddComponent<BoxCollider>();
+            col.isTrigger = true; col.center = new Vector3(0, 0.15f, 0); col.size = new Vector3(1.3f, 0.35f, 1.3f);
+            var hv = root.AddComponent<Harvestable>();
+            hv.displayName = "Dead branches"; hv.gives = b.items["stick"]; hv.minAmount = 2; hv.maxAmount = 3;
+            hv.harvestsBeforeEmpty = 2; hv.regrowDays = 1f; hv.holdSeconds = 1.2f;
+            hv.fruitVisual = visual;
+            return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_Deadwood.prefab");
+        }
+
+        // ---------- Animals ----------
+
+        private static GameObject Part(string name, Transform parent, Vector3 pos, MeshBuilder mb, Material mat, bool shadows = true)
+            => BuildUtil.MeshObject(name, parent, SaveMesh(mb.Build(name)), new[] { mat }, pos, null, shadows);
+
+        private static void VitalSpot(Transform parent, Vector3 pos, float radius)
+        {
+            var go = BuildUtil.Child("VitalSpot", parent, pos);
+            go.tag = "VitalSpot";
+            go.AddComponent<SphereCollider>().radius = radius;
+        }
+
+        private static void AnimalRoot(GameObject root, float agentRadius, float agentHeight, float accel, float angular, float stopping)
+        {
+            var agent = root.AddComponent<NavMeshAgent>();
+            agent.radius = agentRadius; agent.height = agentHeight; agent.baseOffset = 0f;
+            agent.acceleration = accel; agent.angularSpeed = angular; agent.stoppingDistance = stopping;
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+            agent.autoBraking = true;
+            var rb = root.AddComponent<Rigidbody>();
+            rb.isKinematic = true; rb.useGravity = false;
+        }
+
+        private static GameObject BuildHare(Build b)
+        {
+            var fur = b.mats["Fur_Hare"];
+            var root = new GameObject("PF_Hare");
+            AnimalRoot(root, 0.2f, 0.45f, 40f, 720f, 0.3f);
+            var col = root.AddComponent<CapsuleCollider>();
+            col.direction = 2; col.radius = 0.13f; col.height = 0.48f; col.center = new Vector3(0, 0.22f, -0.02f);
+
+            // Blender model (le_creatures.py): rigid parts, each mesh's origin at its pivot.
+            const string fbx = "Animals/SM_Hare.fbx";
+            var mats = new[] { BlenderMaterial("Hare") };
+            Transform P(string n, Transform parent, Vector3 pos, bool shadows = true) => AnimalPart(fbx, n, parent, pos, mats, shadows);
+            var body = P("SK_Hare_Body", root.transform, new Vector3(0, 0.22f, 0));
+            var head = P("SK_Hare_Head", body, new Vector3(0, 0.08f, 0.15f));
+            VitalSpot(head, new Vector3(0, 0, 0.03f), 0.07f);
+            var fl = new[] { P("Leg_FL", root.transform, new Vector3(-0.05f, 0.14f, 0.12f), false), P("Leg_FR", root.transform, new Vector3(0.05f, 0.14f, 0.12f), false) };
+            var bl = new[] { P("Leg_BL", root.transform, new Vector3(-0.07f, 0.15f, -0.1f), false), P("Leg_BR", root.transform, new Vector3(0.07f, 0.15f, -0.1f), false) };
+            P("SK_Hare_Tail", body, new Vector3(0, 0.03f, -0.21f), false);
+
+            var brain = root.AddComponent<HareBrain>();
+            BuildUtil.Set(brain, "definition", b.hare);
+            var gait = root.AddComponent<AnimalGait>();
+            BuildUtil.Set(gait, "body", body);
+            BuildUtil.Set(gait, "head", head);
+            BuildUtil.Set(gait, "frontLegs", fl);
+            BuildUtil.Set(gait, "backLegs", bl);
+            BuildUtil.Set(gait, "hop", true);
+            BuildUtil.Set(gait, "strideMeters", 0.9f);
+            BuildUtil.Set(gait, "bobMeters", 0.06f);
+            BuildUtil.SetLayerRecursive(root, LayerAnimal);
+            return BuildUtil.SavePrefab(root, PrefabDir + "/Animals/PF_Hare.prefab");
+        }
+
+        private static GameObject BuildWolf(Build b)
+        {
+            var fur = b.mats["Fur_Wolf"];
+            var root = new GameObject("PF_Wolf");
+            AnimalRoot(root, 0.4f, 0.9f, 20f, 360f, 1.2f);
+            var col = root.AddComponent<CapsuleCollider>();
+            col.direction = 2; col.radius = 0.27f; col.height = 1.1f; col.center = new Vector3(0, 0.62f, -0.06f);
+
+            // Blender model (le_creatures.py): rigid parts, each mesh's origin at its pivot.
+            const string fbx = "Animals/SM_Wolf.fbx";
+            var mats = new[] { BlenderMaterial("Wolf") };
+            Transform P(string n, Transform parent, Vector3 pos) => AnimalPart(fbx, n, parent, pos, mats, true);
+            var body = P("SK_Wolf_Body", root.transform, new Vector3(0, 0.62f, 0));
+            var head = P("SK_Wolf_Head", body, new Vector3(0, 0.2f, 0.56f));
+            VitalSpot(head, new Vector3(0, 0, 0.05f), 0.13f);
+
+            // Eyes that catch the firelight at night (WolfBrain lights them), set into the sockets of the model.
+            var eyes = new List<Renderer>();
+            foreach (float x in new[] { -0.042f, 0.042f })
+            {
+                var em = new MeshBuilder(1);
+                em.Blob(0, Vector3.zero, Vector3.one * 0.012f, 1, 0f, 0f, 0);
+                var e = Part(x < 0 ? "Eye_L" : "Eye_R", head, new Vector3(x, 0.032f, 0.122f), em, b.mats["Eyes"], false);
+                eyes.Add(e.GetComponent<Renderer>());
+            }
+
+            var fl = new[] { P("Leg_FL", root.transform, new Vector3(-0.1f, 0.52f, 0.3f)), P("Leg_FR", root.transform, new Vector3(0.1f, 0.52f, 0.3f)) };
+            var bl = new[] { P("Leg_BL", root.transform, new Vector3(-0.1f, 0.55f, -0.36f)), P("Leg_BR", root.transform, new Vector3(0.1f, 0.55f, -0.36f)) };
+            P("SK_Wolf_Tail", body, new Vector3(0, 0.08f, -0.5f));
+
+            var brain = root.AddComponent<WolfBrain>();
+            BuildUtil.Set(brain, "definition", b.wolf);
+            BuildUtil.Set(brain, "eyes", eyes.Cast<Object>().ToArray());
+            var gait = root.AddComponent<AnimalGait>();
+            BuildUtil.Set(gait, "body", body);
+            BuildUtil.Set(gait, "head", head);
+            BuildUtil.Set(gait, "frontLegs", fl);
+            BuildUtil.Set(gait, "backLegs", bl);
+            BuildUtil.Set(gait, "hop", false);
+            BuildUtil.Set(gait, "strideMeters", 1.4f);
+            BuildUtil.SetLayerRecursive(root, LayerAnimal);
+            return BuildUtil.SavePrefab(root, PrefabDir + "/Animals/PF_Wolf.prefab");
+        }
+
+        // ---------- Player ----------
+
+        private static GameObject BuildPlayer(Build b)
+        {
+            var root = new GameObject("PF_Player");
+            root.tag = "Player";
+            var cc = root.AddComponent<CharacterController>();
+            cc.radius = 0.3f; cc.height = 1.75f; cc.center = new Vector3(0, 0.875f, 0); cc.stepOffset = 0.4f; cc.slopeLimit = 48f; cc.skinWidth = 0.04f;
+            root.AddComponent<PlayerContext>();
+
+            var camRoot = BuildUtil.Child("CameraRoot", root.transform, new Vector3(0, 1.63f, 0));
+            var bob = BuildUtil.Child("Bob", camRoot.transform, Vector3.zero);
+            var camGo = BuildUtil.Child("Camera", bob.transform, Vector3.zero);
+            camGo.tag = "MainCamera";
+            var cam = camGo.AddComponent<Camera>();
+            cam.nearClipPlane = 0.03f; cam.farClipPlane = 350f; cam.fieldOfView = 70f;
+            cam.clearFlags = CameraClearFlags.Skybox;
+            camGo.AddComponent<AudioListener>();
+            var camData = camGo.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            if (camData == null) camData = camGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            camData.renderPostProcessing = true;
+            camData.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.None;
+
+            // First-person arms from Blender (Blender/tools/le_arms.py): hand, hide sleeve, fur cuff; one baked 2K set.
+            var handsGo = BuildUtil.Child("Hands", camGo.transform, Vector3.zero);
+            var armMats = new[] { BlenderMaterial("FP_Arms") };
+            const string armFbx = "FP/SM_FP_Arms.fbx";
+            var right = BuildUtil.Child("RightArm", handsGo.transform, new Vector3(0.19f, -0.195f, 0.34f), Quaternion.Euler(0f, -10f, -8f));
+            BlenderPart(armFbx, "SM_FP_Arm_R", "Mesh", right.transform, armMats, false);
+            var anchor = BuildUtil.Child("HandAnchor", right.transform, new Vector3(0f, 0.02f, 0.03f));
+            var left = BuildUtil.Child("LeftArm", handsGo.transform, new Vector3(-0.21f, -0.225f, 0.32f), Quaternion.Euler(4f, 12f, 8f));
+            BlenderPart(armFbx, "SM_FP_Arm_L", "Mesh", left.transform, armMats, false);
+            var hands = handsGo.AddComponent<FirstPersonHands>();
+            BuildUtil.Set(hands, "rightArm", right.transform);
+            BuildUtil.Set(hands, "leftArm", left.transform);
+            BuildUtil.SetLayerRecursive(handsGo, LayerFP);
+
+            var oneShot = BuildUtil.Child("Audio_OneShot", root.transform, new Vector3(0, 1.5f, 0)).AddComponent<AudioSource>();
+            oneShot.playOnAwake = false; oneShot.spatialBlend = 0f;
+            var breath = BuildUtil.Child("Audio_Breath", root.transform, new Vector3(0, 1.6f, 0)).AddComponent<AudioSource>();
+            breath.playOnAwake = false; breath.spatialBlend = 0f;
+
+            int notMe = ~((1 << LayerPlayer) | (1 << LayerFP) | (1 << LayerIgnoreRaycast));
+            var motor = root.AddComponent<PlayerMotor>();
+            BuildUtil.Set(motor, "settings", b.player); BuildUtil.Set(motor, "cameraRoot", camRoot.transform);
+            var look = root.AddComponent<PlayerLook>();
+            BuildUtil.Set(look, "settings", b.player); BuildUtil.Set(look, "pitchRoot", camRoot.transform); BuildUtil.Set(look, "bobRoot", bob.transform);
+            var vitals = root.AddComponent<PlayerVitals>();
+            BuildUtil.Set(vitals, "settings", b.survival); BuildUtil.Set(vitals, "temperature", b.temperature);
+            var inv = root.AddComponent<PlayerInventory>();
+            BuildUtil.Set(inv, "settings", b.player); BuildUtil.Set(inv, "database", b.db);
+            var interactor = root.AddComponent<PlayerInteractor>();
+            BuildUtil.Set(interactor, "settings", b.player); BuildUtil.Set(interactor, "mask", notMe);
+            var equip = root.AddComponent<PlayerEquipment>();
+            BuildUtil.Set(equip, "handAnchor", anchor.transform); BuildUtil.Set(equip, "hands", hands);
+            BuildUtil.Set(equip, "hitMask", notMe & ~(1 << LayerWater));
+            var audio = root.AddComponent<PlayerAudio>();
+            BuildUtil.Set(audio, "oneShot", oneShot); BuildUtil.Set(audio, "breathSource", breath);
+            var craft = root.AddComponent<CraftingSystem>();
+            BuildUtil.Set(craft, "database", b.db);
+            var build = root.AddComponent<BuildMode>();
+            BuildUtil.Set(build, "ghostValid", b.mats["Ghost_Valid"]); BuildUtil.Set(build, "ghostInvalid", b.mats["Ghost_Invalid"]);
+            BuildUtil.Set(build, "groundMask", ~((1 << LayerWater) | (1 << LayerAnimal) | (1 << LayerIgnoreRaycast)));
+
+            root.layer = LayerPlayer;
+            camRoot.layer = bob.layer = camGo.layer = LayerPlayer;
+            oneShot.gameObject.layer = breath.gameObject.layer = LayerPlayer;
+            return BuildUtil.SavePrefab(root, PrefabDir + "/Player/PF_Player.prefab");
+        }
+    }
+}

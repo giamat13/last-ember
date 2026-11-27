@@ -1,0 +1,164 @@
+using UnityEngine;
+using UnityEngine.AI;
+using LastEmber.Core;
+using LastEmber.Player;
+
+namespace LastEmber.AI
+{
+    /// <summary>
+    /// Shared animal logic: health, senses, NavMesh movement helpers, sleeping when far from the player,
+    /// and turning into a carcass on death. Species behaviour lives in subclasses (HareBrain, WolfBrain).
+    /// </summary>
+    [RequireComponent(typeof(NavMeshAgent))]
+    public abstract class AnimalBrain : MonoBehaviour, IDamageable
+    {
+        [SerializeField] protected AnimalDefinition definition;
+        [Tooltip("Beyond this distance from the player the animal sleeps (no AI ticks).")]
+        [SerializeField] private float sleepDistance = 110f;
+        [SerializeField] private float thinkInterval = 0.1f;
+
+        protected NavMeshAgent agent;
+        protected AnimalSenses senses;
+        protected Transform player;
+        protected float health;
+        private float thinkTimer;
+
+        public AnimalDefinition Definition => definition;
+        public bool IsDead { get; private set; }
+        public float Health01 => definition != null ? health / definition.health : 0f;
+        public float CurrentSpeed => agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
+        public bool IsAsleep { get; private set; }
+
+        /// <summary>Raised by the spawner to recycle the animal (pooling).</summary>
+        public System.Action<AnimalBrain> Despawned;
+
+        public void Setup(AnimalDefinition def) => definition = def;
+
+        protected virtual void Awake()
+        {
+            agent = GetComponent<NavMeshAgent>();
+        }
+
+        protected virtual void OnEnable()
+        {
+            health = definition.health;
+            IsDead = false;
+            senses?.Dispose();
+            senses = new AnimalSenses(definition, transform);
+            agent.enabled = true;
+            agent.speed = definition.walkSpeed;
+            agent.angularSpeed = definition.turnSpeed;
+            agent.acceleration = definition.runSpeed * 3f;
+            agent.autoBraking = true;
+            var carcass = GetComponent<Carcass>();
+            if (carcass != null) carcass.enabled = false;
+            OnSpawned();
+        }
+
+        protected virtual void OnDisable()
+        {
+            senses?.Dispose();
+            senses = null;
+        }
+
+        protected virtual void Update()
+        {
+            if (IsDead) return;
+            if (player == null && PlayerContext.Local != null) player = PlayerContext.Local.transform;
+            senses.SetTarget(player != null && !PlayerDead ? player : null);
+
+            float dist = player != null ? Vector3.Distance(transform.position, player.position) : float.MaxValue;
+            IsAsleep = dist > sleepDistance;
+            if (IsAsleep)
+            {
+                if (agent.hasPath) agent.ResetPath();
+                return;
+            }
+
+            thinkTimer -= Time.deltaTime;
+            if (thinkTimer > 0f) return;
+            float dt = thinkInterval - thinkTimer;
+            thinkTimer = thinkInterval;
+            senses.Tick(dt);
+            Think(dt, dist);
+        }
+
+        protected bool PlayerDead => PlayerContext.Local == null || PlayerContext.Local.Vitals.IsDead;
+
+        protected abstract void OnSpawned();
+        protected abstract void Think(float dt, float distToPlayer);
+        protected virtual void OnHurt(HitInfo hit) { }
+
+        public void TakeHit(HitInfo hit)
+        {
+            if (IsDead) return;
+            health -= hit.Damage;
+            PlayerAudio.PlayNamedAt(definition.predator ? "growl" : "squeak", transform.position, 0.8f, 40f);
+            if (health <= 0f) { Die(); return; }
+            senses.Alert(hit.Source != null ? hit.Source.transform.position : hit.Point - hit.Direction * 5f);
+            OnHurt(hit);
+        }
+
+        protected virtual void Die()
+        {
+            IsDead = true;
+            if (agent.enabled) { agent.ResetPath(); agent.enabled = false; }
+            // Fall on the side and become something to butcher.
+            transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 90f);
+            transform.position += Vector3.up * 0.05f;
+            var carcass = GetComponent<Carcass>();
+            if (carcass == null) carcass = gameObject.AddComponent<Carcass>();
+            carcass.enabled = true;
+            carcass.Init(this);
+            GameEvents.Message(Loc.Format("msg.killed", definition.displayName));
+            enabled = false;
+        }
+
+        /// <summary>Called by the carcass once it is butchered, or by the spawner.</summary>
+        public void Despawn()
+        {
+            if (Despawned != null) Despawned(this);
+            else Destroy(gameObject);
+        }
+
+        // ---------- Movement helpers ----------
+
+        protected bool MoveTo(Vector3 target, float speed)
+        {
+            if (!agent.enabled || !agent.isOnNavMesh) return false;
+            agent.speed = speed;
+            if (NavMesh.SamplePosition(target, out var hit, 6f, NavMesh.AllAreas))
+            {
+                agent.SetDestination(hit.position);
+                return true;
+            }
+            return false;
+        }
+
+        protected void Stop()
+        {
+            if (agent.enabled && agent.isOnNavMesh) agent.ResetPath();
+        }
+
+        protected bool Arrived(float tolerance = 0.6f) =>
+            !agent.pathPending && (!agent.hasPath || agent.remainingDistance <= tolerance);
+
+        protected Vector3 RandomPointAround(Vector3 center, float radius)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                Vector2 r = Random.insideUnitCircle * radius;
+                Vector3 p = center + new Vector3(r.x, 0f, r.y);
+                if (NavMesh.SamplePosition(p, out var hit, 4f, NavMesh.AllAreas)) return hit.position;
+            }
+            return center;
+        }
+
+        protected void FaceTowards(Vector3 point, float dt)
+        {
+            Vector3 d = point - transform.position; d.y = 0f;
+            if (d.sqrMagnitude < 0.01f) return;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), definition.turnSpeed * dt);
+        }
+    }
+}

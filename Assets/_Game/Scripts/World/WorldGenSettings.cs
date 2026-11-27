@@ -1,0 +1,96 @@
+using UnityEngine;
+
+namespace LastEmber.World
+{
+    /// <summary>
+    /// Everything that shapes the endless world: chunk sizes, land shape, rivers, vegetation and what lies on the ground.
+    /// The world itself comes from a seed, so the same seed always gives the same land.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Last Ember/World Gen Settings")]
+    public class WorldGenSettings : ScriptableObject
+    {
+        [Header("Chunks")]
+        [Tooltip("Side of one terrain chunk in metres.")]
+        public float chunkSize = 128f;
+        [Tooltip("Height samples per side (2^n + 1). 65 = one sample every 2 m.")]
+        public int heightmapResolution = 65;
+        public int alphamapResolution = 64;
+        public int detailResolution = 128;
+        public int detailPatch = 16;
+        [Tooltip("Highest point the terrain can reach (m).")]
+        public float terrainHeight = 150f;
+        [Tooltip("Hidden chunks kept in memory so walking back is instant and picked items stay picked.")]
+        public int maxCachedChunks = 40;
+        [Tooltip("Chunks generated at the same time on worker threads.")]
+        public int maxParallelJobs = 2;
+        [Tooltip("Extra metres beyond the view distance before a chunk is hidden (stops flicker at the edge).")]
+        public float unloadMargin = 48f;
+
+        [Header("Land shape")]
+        [Tooltip("Height of all rivers and lakes (m).")]
+        public float waterLevel = 20f;
+        public float baseHeight = 4f;
+        public float continentalFrequency = 0.0016f;
+        public float continentalAmplitude = 13f;
+        public float hillFrequency = 0.006f;
+        public float hillAmplitude = 8f;
+        public float mountainMaskFrequency = 0.0008f;
+        public float mountainFrequency = 0.004f;
+        public float mountainAmplitude = 60f;
+        public float detailFrequency = 0.05f;
+        public float detailAmplitude = 0.7f;
+
+        [Header("Rivers")]
+        public float riverFrequency = 0.0008f;
+        public float riverWarpFrequency = 0.004f;
+        public float riverWarpAmplitude = 60f;
+        public float riverHalfWidth = 6f;
+        public float riverDepth = 1.8f;
+        [Tooltip("How far from the river the land starts easing down into its valley (m).")]
+        public float valleyWidth = 70f;
+        public float bankHeight = 0.8f;
+
+        [Header("Start")]
+        public float spawnMinRiverDistance = 10f;
+        public float spawnMaxRiverDistance = 28f;
+        public float spawnSearchRadius = 4000f;
+
+        [Header("Ground look")]
+        [Tooltip("Grass, dirt, rock, gravel - in that order.")]
+        public TerrainLayer[] terrainLayers = new TerrainLayer[4];
+        public Material terrainMaterial;
+        public Material waterMaterial;
+        public Texture2D grassTexture;
+        [Tooltip("3D grass tuft (detail mesh, GPU instanced). When empty the flat grass texture is used.")]
+        public GameObject grassPrefab;
+        [Tooltip("Size range of the 3D tufts, as multipliers of the model.")]
+        public Vector2 grassTuftWidth = new Vector2(0.8f, 1.3f);
+        public Vector2 grassTuftHeight = new Vector2(0.7f, 1.3f);
+        public Color grassHealthy = new Color(0.62f, 0.66f, 0.42f);
+        public Color grassDry = new Color(0.78f, 0.72f, 0.48f);
+        public int maxGrassPerCell = 6;
+        public float rockSlopeDegrees = 30f;
+        public float dirtSlopeDegrees = 18f;
+
+        [Header("Trees")]
+        [Tooltip("Spruce A, Pine A, Birch A, Spruce B, Pine B, Birch B.")]
+        public GameObject[] treePrefabs = new GameObject[6];
+        public int maxTreesPerChunk = 90;
+        public float treeMinSpacing = 3.6f;
+        public float forestFrequency = 0.004f;
+        [Tooltip("Metres above the water where trees thin out (tree line).")]
+        public float treeLine = 85f;
+
+        [Header("On the ground")]
+        public GameObject[] rockPrefabs = new GameObject[6];
+        public GameObject bushPrefab;
+        public GameObject deadwoodPrefab;
+        public GameObject stickPrefab;
+        public GameObject stonePrefab;
+        public int rocksPerChunk = 7;
+        public int bushesPerChunk = 3;
+        public int deadwoodPerChunk = 2;
+        public int sticksPerChunk = 10;
+        public int stonesPerChunk = 7;
+    }
+}

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_stone
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: stone
+  displayName: Stone
+  description: 
+  category: 0
+  weightKg: 0.6
+  maxStack: 10
+  icon: {fileID: 5689364624804160010, guid: bdae6801a3b8a7f419347ef070533383, type: 3}
+  iconColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
+  worldPrefab: {fileID: 1629777507290707435, guid: d0b9e93da466edc448536babb5140398, type: 3}
+  heldPosition: {x: 0, y: 0.035, z: 0.04}
+  heldEuler: {x: 0, y: 0, z: 0}
+  heldScale: 1
+  hungerRestore: 0
+  thirstRestore: 0
+  poisonChance: 0
+  spoilDays: 0
+  cookedResult: {fileID: 0}
+  toolType: 0
+  damage: 6
+  reach: 2
+  throwable: 1
+  throwSpeed: 20
+  durability: 0
+  fuelMinutes: 0

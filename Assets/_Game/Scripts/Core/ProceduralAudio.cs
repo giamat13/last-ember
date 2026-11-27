@@ -1,0 +1,439 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace LastEmber.Core
+{
+    /// <summary>
+    /// Generates every prototype sound in code (no external files). Several variations per sound so nothing repeats exactly.
+    /// Replaced with recorded CC0 sounds in phase 3.
+    /// </summary>
+    public static class ProceduralAudio
+    {
+        private const int Rate = 44100;
+        private static readonly Dictionary<string, AudioClip[]> Cache = new Dictionary<string, AudioClip[]>();
+
+        public static AudioClip[] Get(string name)
+        {
+            if (Cache.TryGetValue(name, out var clips)) return clips;
+            clips = Build(name);
+            Cache[name] = clips;
+            return clips;
+        }
+
+        public static AudioClip GetRandom(string name)
+        {
+            var c = Get(name);
+            return c.Length == 0 ? null : c[Random.Range(0, c.Length)];
+        }
+
+        private static AudioClip[] Build(string name)
+        {
+            switch (name)
+            {
+                case "wind": return new[] { Loop("wind", 12f, WindSample) };
+                case "river": return new[] { Loop("river", 8f, RiverSample) };
+                case "fire": return new[] { Loop("fire", 6f, FireSample) };
+                case "night": return new[] { Loop("night", 10f, NightSample) };
+                case "step_grass": return Variants("step_grass", 5, (i, r) => Step(r, 0.11f, 900f, 0.45f));
+                case "step_stone": return Variants("step_stone", 5, (i, r) => Step(r, 0.07f, 2600f, 0.55f));
+                case "step_water": return Variants("step_water", 4, (i, r) => Splash(r, 0.35f));
+                case "land": return Variants("land", 3, (i, r) => Step(r, 0.18f, 600f, 0.9f));
+                case "swing": return Variants("swing", 3, (i, r) => Whoosh(r, 0.28f));
+                case "throw": return Variants("throw", 2, (i, r) => Whoosh(r, 0.45f));
+                case "hit_flesh": return Variants("hit_flesh", 3, (i, r) => Thud(r, 0.16f, 180f, 0.9f));
+                case "hit_hard": return Variants("hit_hard", 3, (i, r) => Thud(r, 0.09f, 1800f, 0.6f));
+                case "pickup": return Variants("pickup", 4, (i, r) => Step(r, 0.08f, 1500f, 0.35f));
+                case "eat": return Variants("eat", 3, (i, r) => Crunch(r, 0.6f));
+                case "drink": return Variants("drink", 2, (i, r) => Gulp(r));
+                case "breath": return Variants("breath", 3, (i, r) => Breath(r));
+                case "chatter": return Variants("chatter", 2, (i, r) => Chatter(r));
+                case "hurt": return Variants("hurt", 3, (i, r) => Grunt(r));
+                case "howl": return Variants("howl", 3, (i, r) => Howl(r));
+                case "growl": return Variants("growl", 2, (i, r) => Growl(r));
+                case "squeak": return Variants("squeak", 2, (i, r) => Squeak(r));
+                case "craft": return Variants("craft", 3, (i, r) => Knap(r));
+                case "drill": return Variants("drill", 2, (i, r) => Drill(r));
+                case "ignite": return new[] { Make("ignite", 1.6f, Ignite(new System.Random(5))) };
+                case "sting": return new[] { Make("sting", 6f, Sting()) };
+                default: return new AudioClip[0];
+            }
+        }
+
+        private delegate float[] Gen(int index, System.Random rng);
+
+        private static AudioClip[] Variants(string name, int count, Gen gen)
+        {
+            var arr = new AudioClip[count];
+            for (int i = 0; i < count; i++)
+            {
+                var data = gen(i, new System.Random(name.GetHashCode() + i * 7919));
+                arr[i] = Make(name + "_" + i, data.Length / (float)Rate, data);
+            }
+            return arr;
+        }
+
+        private static AudioClip Make(string name, float seconds, float[] data)
+        {
+            var clip = AudioClip.Create(name, data.Length, 1, Rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        private delegate float SampleFn(float t, System.Random r, ref float state1, ref float state2);
+
+        /// <summary>Seamless loop: generate, then crossfade the end into the start.</summary>
+        private static AudioClip Loop(string name, float seconds, SampleFn fn)
+        {
+            int n = (int)(seconds * Rate);
+            int fade = Rate / 2;
+            var data = new float[n + fade];
+            var rng = new System.Random(name.GetHashCode());
+            float s1 = 0f, s2 = 0f;
+            for (int i = 0; i < data.Length; i++) data[i] = fn(i / (float)Rate, rng, ref s1, ref s2);
+            var outData = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float v = data[i];
+                if (i < fade)
+                {
+                    float k = i / (float)fade;
+                    v = data[i] * k + data[n + i] * (1f - k);
+                }
+                outData[i] = v;
+            }
+            Normalize(outData, 0.8f);
+            return Make(name, seconds, outData);
+        }
+
+        private static float Noise(System.Random r) => (float)(r.NextDouble() * 2.0 - 1.0);
+
+        private static void Normalize(float[] d, float peak)
+        {
+            float m = 0.0001f;
+            foreach (var v in d) m = Mathf.Max(m, Mathf.Abs(v));
+            float k = peak / m;
+            for (int i = 0; i < d.Length; i++) d[i] *= k;
+        }
+
+        // ---------- loops ----------
+        private static float WindSample(float t, System.Random r, ref float lp, ref float lp2)
+        {
+            float gust = 0.55f + 0.45f * Mathf.Sin(t * 0.37f) * Mathf.Sin(t * 0.11f + 1f);
+            float cutoff = 0.01f + 0.03f * gust;
+            lp += (Noise(r) - lp) * cutoff;
+            lp2 += (lp - lp2) * cutoff;
+            return lp2 * gust * 6f;
+        }
+
+        private static float RiverSample(float t, System.Random r, ref float lp, ref float bp)
+        {
+            float n = Noise(r);
+            lp += (n - lp) * 0.25f;
+            bp += (lp - bp) * 0.05f;
+            float burble = 0.6f + 0.4f * Mathf.PerlinNoise(t * 3f, 0.3f);
+            return (lp - bp) * burble;
+        }
+
+        private static float FireSample(float t, System.Random r, ref float lp, ref float pop)
+        {
+            lp += (Noise(r) - lp) * 0.08f;
+            float roar = lp * 0.5f * (0.7f + 0.3f * Mathf.PerlinNoise(t * 2f, 0f));
+            if (r.NextDouble() < 0.0009) pop = 1f;
+            pop *= 0.992f;
+            float crackle = Noise(r) * pop;
+            if (r.NextDouble() < 0.00008) pop = 2.5f;
+            return roar + crackle * 0.8f;
+        }
+
+        private static float NightSample(float t, System.Random r, ref float lp, ref float s2)
+        {
+            // Very soft wind bed with distant insect-like ticks (late summer).
+            lp += (Noise(r) - lp) * 0.008f;
+            float tick = 0f;
+            float cycle = (t * 3.1f) % 1f;
+            if (cycle < 0.04f) tick = Mathf.Sin(t * 2f * Mathf.PI * 4200f) * (1f - cycle / 0.04f) * 0.08f * Mathf.PerlinNoise(t * 0.2f, 5f);
+            return lp * 3f + tick;
+        }
+
+        // ---------- one shots ----------
+        private static float[] Step(System.Random r, float len, float cutoff, float gain)
+        {
+            int n = (int)(len * Rate);
+            var d = new float[n];
+            float lp = 0f;
+            float a = Mathf.Clamp01(cutoff / Rate * 6.28f);
+            float jitter = 0.8f + (float)r.NextDouble() * 0.4f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Exp(-t * 7f) * Mathf.Clamp01(t * 40f);
+                lp += (Noise(r) - lp) * a * jitter;
+                d[i] = lp * env;
+            }
+            Normalize(d, gain);
+            return d;
+        }
+
+        private static float[] Splash(System.Random r, float len)
+        {
+            int n = (int)(len * Rate);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Exp(-t * 5f) * Mathf.Clamp01(t * 20f);
+                lp += (Noise(r) - lp) * 0.35f;
+                float bubble = Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * (500f + 900f * t)) * 0.2f * env;
+                d[i] = (Noise(r) - lp) * env * 0.7f + bubble;
+            }
+            Normalize(d, 0.5f);
+            return d;
+        }
+
+        private static float[] Whoosh(System.Random r, float len)
+        {
+            int n = (int)(len * Rate);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Sin(t * Mathf.PI);
+                float cut = 0.02f + 0.2f * env;
+                lp += (Noise(r) - lp) * cut;
+                d[i] = lp * env * env;
+            }
+            Normalize(d, 0.5f);
+            return d;
+        }
+
+        private static float[] Thud(System.Random r, float len, float freq, float gain)
+        {
+            int n = (int)(len * Rate);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Exp(-t * 9f);
+                float f = freq * (1f - 0.5f * t);
+                lp += (Noise(r) - lp) * 0.2f;
+                d[i] = (Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * f) * 0.7f + lp * 0.6f) * env;
+            }
+            Normalize(d, gain);
+            return d;
+        }
+
+        private static float[] Crunch(System.Random r, float len)
+        {
+            int n = (int)(len * Rate);
+            var d = new float[n];
+            for (int b = 0; b < 4; b++)
+            {
+                int start = (int)(n * (b / 4f + (float)r.NextDouble() * 0.05f));
+                int blen = Rate / 12;
+                float lp = 0f;
+                for (int i = 0; i < blen && start + i < n; i++)
+                {
+                    float env = Mathf.Exp(-i / (float)blen * 6f);
+                    lp += (Noise(r) - lp) * 0.5f;
+                    d[start + i] += (Noise(r) - lp) * env;
+                }
+            }
+            Normalize(d, 0.4f);
+            return d;
+        }
+
+        private static float[] Gulp(System.Random r)
+        {
+            int n = Rate;
+            var d = new float[n];
+            for (int g = 0; g < 3; g++)
+            {
+                int start = (int)(n * (0.05f + g * 0.3f));
+                int len = Rate / 7;
+                float f0 = 260f + (float)r.NextDouble() * 60f;
+                for (int i = 0; i < len && start + i < n; i++)
+                {
+                    float t = i / (float)len;
+                    float env = Mathf.Sin(t * Mathf.PI);
+                    d[start + i] += Mathf.Sin((start + i) / (float)Rate * 2f * Mathf.PI * (f0 + 300f * t)) * env;
+                }
+            }
+            Normalize(d, 0.45f);
+            return d;
+        }
+
+        private static float[] Breath(System.Random r)
+        {
+            int n = (int)(1.3f * Rate);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float inhale = t < 0.45f ? Mathf.Sin(t / 0.45f * Mathf.PI) : 0f;
+                float exhale = t >= 0.5f ? Mathf.Sin((t - 0.5f) / 0.5f * Mathf.PI) : 0f;
+                lp += (Noise(r) - lp) * (inhale > 0 ? 0.25f : 0.12f);
+                d[i] = lp * (inhale * 0.7f + exhale);
+            }
+            Normalize(d, 0.35f);
+            return d;
+        }
+
+        private static float[] Chatter(System.Random r)
+        {
+            int n = (int)(1.2f * Rate);
+            var d = new float[n];
+            int clicks = 9 + r.Next(5);
+            for (int c = 0; c < clicks; c++)
+            {
+                int start = (int)(n * (c / (float)clicks) + r.Next(400));
+                for (int i = 0; i < 260 && start + i < n; i++)
+                    d[start + i] += Noise(r) * Mathf.Exp(-i / 40f);
+            }
+            Normalize(d, 0.35f);
+            return d;
+        }
+
+        private static float[] Grunt(System.Random r)
+        {
+            int n = (int)(0.35f * Rate);
+            var d = new float[n];
+            float f0 = 120f + (float)r.NextDouble() * 30f;
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Sin(Mathf.Sqrt(t) * Mathf.PI);
+                float ph = i / (float)Rate * 2f * Mathf.PI * f0 * (1f - 0.25f * t);
+                float voice = Mathf.Sign(Mathf.Sin(ph)) * 0.3f + Mathf.Sin(ph * 2f) * 0.3f;
+                lp += (voice + Noise(r) * 0.3f - lp) * 0.15f;
+                d[i] = lp * env;
+            }
+            Normalize(d, 0.6f);
+            return d;
+        }
+
+        private static float[] Howl(System.Random r)
+        {
+            float len = 3.2f + (float)r.NextDouble();
+            int n = (int)(len * Rate);
+            var d = new float[n];
+            float baseF = 380f + (float)r.NextDouble() * 120f;
+            float phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Clamp01(t * 6f) * Mathf.Clamp01((1f - t) * 3f);
+                float f = baseF * (0.75f + 0.35f * Mathf.Sin(Mathf.Min(t * 2.2f, 1f) * Mathf.PI * 0.5f) - 0.2f * Mathf.Max(0f, t - 0.7f));
+                f *= 1f + 0.012f * Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * 5.5f);
+                phase += 2f * Mathf.PI * f / Rate;
+                d[i] = (Mathf.Sin(phase) + 0.25f * Mathf.Sin(phase * 2f) + 0.08f * Mathf.Sin(phase * 3f)) * env;
+            }
+            // Distance: soft lowpass + echo
+            float lp = 0f;
+            for (int i = 0; i < n; i++) { lp += (d[i] - lp) * 0.3f; d[i] = lp; }
+            int delay = (int)(0.32f * Rate);
+            for (int i = n - 1; i >= delay; i--) d[i] += d[i - delay] * 0.35f;
+            Normalize(d, 0.6f);
+            return d;
+        }
+
+        private static float[] Growl(System.Random r)
+        {
+            int n = (int)(1.1f * Rate);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Sin(t * Mathf.PI);
+                float am = 0.5f + 0.5f * Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * 28f);
+                lp += (Noise(r) - lp) * 0.04f;
+                d[i] = (lp * 4f * am + Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * 85f) * 0.3f * am) * env;
+            }
+            Normalize(d, 0.6f);
+            return d;
+        }
+
+        private static float[] Squeak(System.Random r)
+        {
+            int n = (int)(0.18f * Rate);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                d[i] = Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * (2200f + 900f * Mathf.Sin(t * Mathf.PI))) * Mathf.Sin(t * Mathf.PI);
+            }
+            Normalize(d, 0.3f);
+            return d;
+        }
+
+        private static float[] Knap(System.Random r)
+        {
+            int n = (int)(0.25f * Rate);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Exp(-t * 30f);
+                d[i] = (Noise(r) * 0.6f + Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * 3100f) * 0.5f) * env;
+            }
+            Normalize(d, 0.6f);
+            return d;
+        }
+
+        private static float[] Drill(System.Random r)
+        {
+            int n = (int)(1.0f * Rate);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float am = 0.4f + 0.6f * Mathf.Abs(Mathf.Sin(t * Mathf.PI * 3f));
+                lp += (Noise(r) - lp) * 0.3f;
+                d[i] = (Noise(r) - lp) * am;
+            }
+            Normalize(d, 0.35f);
+            return d;
+        }
+
+        private static float[] Ignite(System.Random r)
+        {
+            int n = (int)(1.6f * Rate);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Clamp01(t * 3f) * Mathf.Exp(-Mathf.Max(0f, t - 0.4f) * 2f);
+                lp += (Noise(r) - lp) * (0.02f + 0.1f * t);
+                d[i] = lp * env * 3f;
+            }
+            Normalize(d, 0.7f);
+            return d;
+        }
+
+        /// <summary>A short, quiet musical moment for the first fire: soft open fifths.</summary>
+        private static float[] Sting()
+        {
+            int n = 6 * Rate;
+            var d = new float[n];
+            float[] freqs = { 110f, 164.81f, 220f, 329.63f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float env = Mathf.Clamp01(t / 1.5f) * Mathf.Clamp01((6f - t) / 2.5f);
+                float v = 0f;
+                for (int k = 0; k < freqs.Length; k++)
+                    v += Mathf.Sin(t * 2f * Mathf.PI * freqs[k] * (1f + 0.002f * k)) * (k == 0 ? 0.5f : 0.3f) * Mathf.Clamp01((t - k * 0.4f) * 2f);
+                d[i] = v * env;
+            }
+            Normalize(d, 0.35f);
+            return d;
+        }
+    }
+}

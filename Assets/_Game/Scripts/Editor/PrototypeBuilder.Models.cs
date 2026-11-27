@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace LastEmber.EditorTools
+{
+    /// <summary>
+    /// Prefabs from the Blender models (Blender/tools/le_*.py export them to Art/Models as FBX with
+    /// _LOD0/_LOD1/_LOD2 meshes and T_*_BaseColor / T_*_Normal textures).
+    /// </summary>
+    public static partial class PrototypeBuilder
+    {
+        public const string ModelDir = "Assets/_Game/Art/Models";
+        public const string ModelTexDir = "Assets/_Game/Art/Textures/Models";
+        public const string ModelMatDir = "Assets/_Game/Art/Materials/Models";
+
+        /// <summary>Grass tuft rendered in Blender (le_grass.py) for the terrain detail grass; null if not rendered yet.</summary>
+        private static Texture2D GrassClumpTexture()
+        {
+            string path = $"{ModelTexDir}/T_GrassClump.png";
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti)
+            {
+                bool dirty = !ti.alphaIsTransparency || ti.wrapMode != TextureWrapMode.Clamp || ti.maxTextureSize != 512;
+                if (dirty)
+                {
+                    ti.alphaIsTransparency = true;
+                    ti.wrapMode = TextureWrapMode.Clamp;
+                    ti.mipmapEnabled = true;
+                    ti.maxTextureSize = 512;
+                    ti.SaveAndReimport();
+                }
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        /// <summary>
+        /// 3D grass tuft from Blender (le_grass.py) as a terrain detail mesh, GPU instanced. Null if not exported yet.
+        /// The mesh is two-sheeted blades with up-leaning normals, so the plain single-sided Lit shader lights it softly.
+        /// </summary>
+        private static GameObject BuildGrassTuft()
+        {
+            const string fbx = "Plants/SM_GrassTuft.fbx";
+            if (!HasBlenderModel(fbx)) return null;
+            string texPath = $"{ModelTexDir}/T_GrassBlade_BaseColor.png";
+            if (AssetImporter.GetAtPath(texPath) is TextureImporter ti && ti.wrapMode != TextureWrapMode.Clamp)
+            {
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.SaveAndReimport();
+            }
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            var mat = BuildUtil.BakedMaterial($"{ModelMatDir}/M_GrassTuft.mat", tex, null);
+            mat.DisableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            mat.SetFloat("_SmoothnessTextureChannel", 0f);
+            mat.SetFloat("_Smoothness", 0.12f);
+            EditorUtility.SetDirty(mat);
+            var go = BlenderPart(fbx, "SM_GrassTuft", "PF_GrassTuft", null, new[] { mat }, false);
+            return BuildUtil.SavePrefab(go, $"{PrefabDir}/World/PF_GrassTuft.prefab");
+        }
+
+        private static bool HasBlenderModel(string relFbx) => AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelDir}/{relFbx}") != null;
+
+        /// <summary>Material M_[bake] from T_[bake]_BaseColor (smoothness in alpha) and T_[bake]_Normal.</summary>
+        private static Material BlenderMaterial(string bake, float bumpScale = 1f, bool cutout = false)
+        {
+            var col = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ModelTexDir}/T_{bake}_BaseColor.png");
+            var nor = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ModelTexDir}/T_{bake}_Normal.png");
+            if (col == null) throw new Exception($"[LastEmber] Missing Blender texture T_{bake}_BaseColor.png");
+            return BuildUtil.BakedMaterial($"{ModelMatDir}/M_{bake}.mat", col, nor, bumpScale, cutout);
+        }
+
+        /// <summary>A child object showing the FBX part whose name ends in suffix (e.g. "_LOD0", "_Berries").</summary>
+        private static GameObject BlenderPart(string relFbx, string suffix, string name, Transform parent, Material[] mats, bool shadows)
+        {
+            string fbxPath = $"{ModelDir}/{relFbx}";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+            if (model == null) throw new Exception("[LastEmber] Missing Blender model " + fbxPath);
+            var src = model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name.EndsWith(suffix));
+            if (src == null) throw new Exception($"[LastEmber] No '{suffix}' mesh in {fbxPath}");
+            var go = BuildUtil.MeshObject(name, parent, src.sharedMesh, mats, Vector3.zero, src.transform.localRotation, shadows);
+            go.transform.localScale = src.transform.localScale;
+            return go;
+        }
+
+        /// <summary>An animal part: an empty pivot at pos (moved by AnimalGait), the FBX mesh named name under it.</summary>
+        private static Transform AnimalPart(string relFbx, string name, Transform parent, Vector3 pos, Material[] mats, bool shadows)
+        {
+            var pivot = BuildUtil.Child(name, parent, pos);
+            BlenderPart(relFbx, name, "Mesh", pivot.transform, mats, shadows);
+            return pivot.transform;
+        }
+
+        /// <summary>
+        /// Prefab with a LODGroup from a Blender FBX whose children end in _LOD0, _LOD1, ...
+        /// Only the meshes are taken; the prefab sits at the model origin (ground level in Blender).
+        /// </summary>
+        private static GameObject BlenderLodPrefab(string relFbx, string prefabPath, Material[] mats, float[] heights,
+            bool shadowsOnLastLod, Action<GameObject, Bounds> collider) =>
+            BlenderLodPrefab(relFbx, prefabPath, _ => mats, heights, shadowsOnLastLod, collider);
+
+        /// <summary>Same, with materials chosen per LOD (a tree's billboard LOD has its own material).</summary>
+        private static GameObject BlenderLodPrefab(string relFbx, string prefabPath, Func<int, Material[]> matsForLod, float[] heights,
+            bool shadowsOnLastLod, Action<GameObject, Bounds> collider)
+        {
+            string fbxPath = $"{ModelDir}/{relFbx}";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+            if (model == null) throw new Exception("[LastEmber] Missing Blender model " + fbxPath);
+            string name = System.IO.Path.GetFileNameWithoutExtension(fbxPath);
+            var filters = model.GetComponentsInChildren<MeshFilter>(true);
+            var root = new GameObject(name);
+            var lods = new List<Renderer[]>();
+            Bounds lod0 = default;
+            for (int l = 0; l < heights.Length; l++)
+            {
+                var src = filters.FirstOrDefault(f => f.name.EndsWith("_LOD" + l));
+                if (src == null) break;
+                bool last = l == heights.Length - 1;
+                var go = BuildUtil.MeshObject($"{name}_LOD{l}", root.transform, src.sharedMesh, matsForLod(l), Vector3.zero,
+                    src.transform.localRotation, !last || shadowsOnLastLod);
+                go.transform.localScale = src.transform.localScale;
+                lods.Add(new[] { go.GetComponent<Renderer>() });
+                if (l == 0) lod0 = go.GetComponent<Renderer>().localBounds;
+            }
+            if (lods.Count == 0) throw new Exception("[LastEmber] No _LOD0 mesh in " + fbxPath);
+            BuildUtil.AddLods(root, lods.ToArray(), heights.Take(lods.Count).ToArray());
+            collider?.Invoke(root, lod0);
+            return BuildUtil.SavePrefab(root, prefabPath);
+        }
+    }
+}

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25317d0fe326cf648b271476fff88445, type: 3}
+  m_Name: Animal_Hare
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.AI.AnimalDefinition
+  id: hare
+  displayName: Hare
+  health: 8
+  walkSpeed: 1.2
+  runSpeed: 11
+  turnSpeed: 540
+  sightRange: 22
+  sightAngle: 300
+  nightSightMultiplier: 0.5
+  hearing: 1.3
+  smellRange: 12
+  suspicionSeconds: 0.4
+  wanderRadius: 12
+  fleeDistance: 40
+  fleeHealthFraction: 1
+  predator: 0
+  attackDamage: 12
+  attackRange: 1.6
+  attackCooldown: 1.6
+  circleRadius: 7
+  fearsFire: 1
+  drops:
+  - item: {fileID: 11400000, guid: e0ce716de01623d4ca1996fcdec340be, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: 516c8b529d1a44c4e86b5a1a1a6a3087, type: 2}
+    count: 1
+  butcherSeconds: 3

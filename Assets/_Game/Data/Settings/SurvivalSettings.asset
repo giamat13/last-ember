@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a486c9b8a35b82448def38ecb379870, type: 3}
+  m_Name: SurvivalSettings
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Survival.SurvivalSettings
+  hungerDrainPerHour: 4
+  hungerHardWorkMultiplier: 2
+  starvationDamagePerHour: 6
+  thirstDrainPerHour: 6
+  thirstHotMultiplier: 1.5
+  hotTemperatureC: 24
+  dehydrationDamagePerHour: 9
+  comfortTemperatureC: 5
+  warmthLossPerDegreeHour: 1.8
+  warmthGainPerDegreeHour: 3
+  maxWarmthChangePerHour: 45
+  hypothermiaDamagePerHour: 16
+  wetColdMultiplier: 1.6
+  wetnessGainInWaterPerSecond: 40
+  wetnessDryPerHour: 20
+  wetnessDryNearFirePerHour: 120
+  restHealPerHour: 2
+  restHealThreshold: 50
+  lowThreshold: 25
+  sprintStaminaPerSecond: 11
+  jumpStaminaCost: 9
+  attackStaminaCost: 8
+  staminaRegenPerSecond: 18
+  staminaRegenDelay: 1
+  hungryRegenMultiplier: 0.4
+  poisonDurationHours: 2
+  poisonHealthDamageTotal: 15
+  poisonThirstDrainPerHour: 18
+  riverWaterThirst: 25
+  riverWaterSicknessChance: 0.04
+  safeFallSpeed: 9
+  fallDamagePerSpeed: 7

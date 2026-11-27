@@ -1,0 +1,95 @@
+using UnityEngine;
+using LastEmber.AI;
+using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.Player;
+
+namespace LastEmber.World
+{
+    /// <summary>
+    /// A thrown spear: flies in a real ballistic arc, points along its velocity, damages what it hits
+    /// (head / heart hits do more), then lies on the ground to be picked up again.
+    /// </summary>
+    public class ThrownProjectile : MonoBehaviour
+    {
+        private ItemStack stack;
+        private Vector3 velocity;
+        private GameObject thrower;
+        private bool landed;
+        private float life;
+
+        public static void Launch(ItemStack stack, Vector3 pos, Vector3 velocity, GameObject thrower)
+        {
+            if (stack?.item?.worldPrefab == null) return;
+            var go = Instantiate(stack.item.worldPrefab, pos, Quaternion.LookRotation(velocity));
+            foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false;
+            var wi = go.GetComponent<WorldItem>();
+            if (wi != null) wi.enabled = false;
+            var p = go.AddComponent<ThrownProjectile>();
+            p.stack = stack; p.velocity = velocity; p.thrower = thrower;
+        }
+
+        private void Update()
+        {
+            if (landed) return;
+            float dt = Time.deltaTime;
+            life += dt;
+            Vector3 start = transform.position;
+            velocity += Physics.gravity * dt;
+            Vector3 step = velocity * dt;
+            int mask = ~LayerMask.GetMask("Player", "FirstPerson", "Water");
+            if (Physics.SphereCast(start, 0.05f, step.normalized, out var hit, step.magnitude + 0.6f, mask, QueryTriggerInteraction.Ignore))
+            {
+                OnHit(hit);
+                return;
+            }
+            transform.position = start + step;
+            if (velocity.sqrMagnitude > 0.1f) transform.rotation = Quaternion.LookRotation(velocity);
+            if (life > 8f) Land(transform.position, null);
+        }
+
+        private void OnHit(RaycastHit hit)
+        {
+            var target = hit.collider.GetComponentInParent<IDamageable>();
+            if (target != null)
+            {
+                bool vital = hit.collider.CompareTag("VitalSpot");
+                float speedK = Mathf.Clamp01(velocity.magnitude / Mathf.Max(1f, stack.item.throwSpeed));
+                float dmg = stack.item.damage * 1.4f * speedK * (vital ? 2.2f : 1f);
+                target.TakeHit(new HitInfo { Damage = dmg, Point = hit.point, Direction = velocity.normalized, Source = thrower });
+                PlayerAudio.PlayAt(PlayerAudio.Sfx.HitFlesh, hit.point);
+                // The spear falls off the animal.
+                Land(hit.point - velocity.normalized * 0.3f, null);
+            }
+            else
+            {
+                PlayerAudio.PlayAt(PlayerAudio.Sfx.HitHard, hit.point, 0.6f);
+                Land(hit.point - velocity.normalized * 0.4f, hit.collider);
+            }
+        }
+
+        private void Land(Vector3 pos, Collider stuckIn)
+        {
+            landed = true;
+            if (stack.item.durability > 0)
+            {
+                stack.durabilityLeft--;
+                if (stack.durabilityLeft <= 0)
+                {
+                    GameEvents.Message(Loc.Get("msg.spearbroke"));
+                    Destroy(gameObject);
+                    return;
+                }
+            }
+            Destroy(gameObject);
+            var wi = WorldItem.Spawn(stack, pos, transform.rotation);
+            if (wi != null && stuckIn != null && stuckIn is TerrainCollider)
+            {
+                // Stuck in the ground: no physics, angled into the earth.
+                var rb = wi.GetComponent<Rigidbody>();
+                if (rb != null) rb.isKinematic = true;
+                wi.transform.position = pos + velocity.normalized * 0.35f;
+            }
+        }
+    }
+}

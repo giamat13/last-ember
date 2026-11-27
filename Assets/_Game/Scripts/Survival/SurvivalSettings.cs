@@ -1,0 +1,64 @@
+using UnityEngine;
+
+namespace LastEmber.Survival
+{
+    [CreateAssetMenu(menuName = "Last Ember/Survival Settings", fileName = "SurvivalSettings")]
+    public class SurvivalSettings : ScriptableObject
+    {
+        [Header("Hunger (per game hour)")]
+        public float hungerDrainPerHour = 4f;
+        public float hungerHardWorkMultiplier = 2f;
+        public float starvationDamagePerHour = 3f;
+
+        [Header("Thirst (per game hour)")]
+        public float thirstDrainPerHour = 6f;
+        public float thirstHotMultiplier = 1.5f;
+        public float hotTemperatureC = 24f;
+        public float dehydrationDamagePerHour = 6f;
+
+        [Header("Warmth")]
+        [Tooltip("Effective temperature where body warmth neither rises nor falls.")]
+        public float comfortTemperatureC = 15f;
+        [Tooltip("Warmth lost per game hour per degree below comfort.")]
+        public float warmthLossPerDegreeHour = 1.1f;
+        [Tooltip("Warmth gained per game hour per degree above comfort.")]
+        public float warmthGainPerDegreeHour = 1.6f;
+        public float maxWarmthChangePerHour = 45f;
+        public float hypothermiaDamagePerHour = 5f;
+        [Tooltip("Extra cold when wet (multiplier on loss).")]
+        public float wetColdMultiplier = 1.6f;
+
+        [Header("Wetness (0-100)")]
+        public float wetnessGainInWaterPerSecond = 40f;
+        public float wetnessDryPerHour = 20f;
+        public float wetnessDryNearFirePerHour = 120f;
+
+        [Header("Health")]
+        public float restHealPerHour = 2f;
+        [Tooltip("Vitals must all be above this to heal by resting.")]
+        public float restHealThreshold = 50f;
+        public float lowThreshold = 25f;
+
+        [Header("Stamina (per real second)")]
+        public float sprintStaminaPerSecond = 11f;
+        public float jumpStaminaCost = 9f;
+        public float attackStaminaCost = 8f;
+        public float staminaRegenPerSecond = 18f;
+        public float staminaRegenDelay = 1f;
+        [Tooltip("Regen multiplier when hunger is below the low threshold.")]
+        public float hungryRegenMultiplier = 0.4f;
+
+        [Header("Food poisoning")]
+        public float poisonDurationHours = 2f;
+        public float poisonHealthDamageTotal = 15f;
+        public float poisonThirstDrainPerHour = 18f;
+
+        [Header("Water")]
+        public float riverWaterThirst = 25f;
+        [Range(0, 1)] public float riverWaterSicknessChance = 0.04f;
+
+        [Header("Falls")]
+        public float safeFallSpeed = 9f;
+        public float fallDamagePerSpeed = 7f;
+    }
+}

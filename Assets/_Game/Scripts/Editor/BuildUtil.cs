@@ -1,0 +1,251 @@
+using System;
+using System.IO;
+using System.Reflection;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace LastEmber.EditorTools
+{
+    /// <summary>Small helpers for the builder: saving assets, wiring private fields, URP materials.</summary>
+    public static class BuildUtil
+    {
+        public static T SaveAsset<T>(T asset, string path) where T : UnityEngine.Object
+        {
+            ProjectSetup.EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
+            var existing = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (existing != null)
+            {
+                if (existing is Mesh em && asset is Mesh nm)
+                {
+                    em.Clear();
+                    EditorUtility.CopySerialized(nm, em);
+                    return existing;
+                }
+                if (existing is Material || existing is ScriptableObject)
+                {
+                    EditorUtility.CopySerialized(asset, existing);
+                    EditorUtility.SetDirty(existing);
+                    return existing;
+                }
+                AssetDatabase.DeleteAsset(path);
+            }
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        /// <summary>Loads an existing ScriptableObject or creates it (so re-running the builder keeps GUIDs).</summary>
+        public static T LoadOrCreate<T>(string path) where T : ScriptableObject
+        {
+            var a = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (a != null) return a;
+            ProjectSetup.EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
+            a = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(a, path);
+            return a;
+        }
+
+        /// <summary>
+        /// Opening a new scene unloads assets that only C# code holds (the builder's data assets), leaving
+        /// a dead wrapper. Load such an asset again from disk so references never save as empty.
+        /// </summary>
+        public static UnityEngine.Object Revive(UnityEngine.Object o)
+        {
+            if (ReferenceEquals(o, null) || o != null) return o;
+#pragma warning disable CS0618
+            var again = EditorUtility.InstanceIDToObject(o.GetInstanceID());
+#pragma warning restore CS0618
+            if (again == null) Debug.LogError("[LastEmber] Lost a reference to an unloaded asset.");
+            return again;
+        }
+
+        public static void Set(UnityEngine.Object target, string field, object value)
+        {
+            var so = new SerializedObject(target);
+            var p = so.FindProperty(field);
+            if (p == null) { Debug.LogError($"[LastEmber] {target.GetType().Name} has no serialized field '{field}'"); return; }
+            switch (value)
+            {
+                case UnityEngine.Object o: p.objectReferenceValue = Revive(o); break;
+                case null: p.objectReferenceValue = null; break;
+                case float f: p.floatValue = f; break;
+                case int i:
+                    if (p.propertyType == SerializedPropertyType.LayerMask) p.intValue = i;
+                    else if (p.propertyType == SerializedPropertyType.Float) p.floatValue = i;
+                    else p.intValue = i;
+                    break;
+                case bool b: p.boolValue = b; break;
+                case string s: p.stringValue = s; break;
+                case Vector2 v2: p.vector2Value = v2; break;
+                case Vector3 v3: p.vector3Value = v3; break;
+                case Color c: p.colorValue = c; break;
+                case UnityEngine.Object[] arr:
+                    p.arraySize = arr.Length;
+                    for (int k = 0; k < arr.Length; k++) p.GetArrayElementAtIndex(k).objectReferenceValue = Revive(arr[k]);
+                    break;
+                case Vector3[] varr:
+                    p.arraySize = varr.Length;
+                    for (int k = 0; k < varr.Length; k++) p.GetArrayElementAtIndex(k).vector3Value = varr[k];
+                    break;
+                default: Debug.LogError($"[LastEmber] Unsupported value type for {field}: {value.GetType()}"); break;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // ---------- Materials ----------
+
+        public static Shader Lit => Shader.Find("Universal Render Pipeline/Lit");
+        public static Shader SimpleLit => Shader.Find("Universal Render Pipeline/Simple Lit");
+        public static Shader Unlit => Shader.Find("Universal Render Pipeline/Unlit");
+        public static Shader ParticlesUnlit => Shader.Find("Universal Render Pipeline/Particles/Unlit");
+
+        public static Material LitMaterial(string path, Color color, Texture2D tex = null, float smoothness = 0.15f, Color? emission = null, Vector2? tiling = null)
+        {
+            var m = new Material(Lit) { enableInstancing = true };
+            m.SetColor("_BaseColor", color);
+            if (tex != null) { m.SetTexture("_BaseMap", tex); if (tiling.HasValue) m.SetTextureScale("_BaseMap", tiling.Value); }
+            m.SetFloat("_Smoothness", smoothness);
+            m.SetFloat("_Metallic", 0f);
+            m.SetFloat("_EnvironmentReflections", 0f);
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            if (emission.HasValue)
+            {
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", emission.Value);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            }
+            return SaveAsset(m, path);
+        }
+
+        /// <summary>
+        /// URP Lit material for a Blender bake: colour map with smoothness in its alpha, plus a normal map.
+        /// One colour texture instead of colour + mask keeps memory low on weak PCs.
+        /// </summary>
+        public static Material BakedMaterial(string path, Texture2D baseColor, Texture2D normal, float bumpScale = 1f, bool cutout = false,
+            float cutoutSmoothness = 0.2f)
+        {
+            var m = new Material(Lit) { enableInstancing = true };
+            m.SetColor("_BaseColor", Color.white);
+            m.SetTexture("_BaseMap", baseColor);
+            m.SetFloat("_Metallic", 0f);
+            // Opaque: multiplier on the smoothness in the colour alpha. Cutout: alpha is coverage, so one value.
+            m.SetFloat("_Smoothness", cutout ? cutoutSmoothness : 1f);
+            m.SetFloat("_EnvironmentReflections", 0f);
+            if (normal != null)
+            {
+                m.SetTexture("_BumpMap", normal);
+                m.SetFloat("_BumpScale", bumpScale);
+            }
+            if (cutout)
+            {
+                m.SetFloat("_AlphaClip", 1f);
+                m.SetFloat("_Cutoff", 0.5f);
+                m.SetFloat("_Cull", 0f);                // leaves and needles are seen from both sides
+            }
+            else
+            {
+                m.SetFloat("_SmoothnessTextureChannel", 1f);
+            }
+            CallUrpKeywordSetup(m);
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            if (normal != null) m.EnableKeyword("_NORMALMAP");
+            if (cutout) { m.EnableKeyword("_ALPHATEST_ON"); m.renderQueue = (int)RenderQueue.AlphaTest; }
+            else m.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            return SaveAsset(m, path);
+        }
+
+        public static Material TransparentMaterial(string path, Shader shader, Color color, bool additive, Texture2D tex = null, float smoothness = 0.5f)
+        {
+            var m = new Material(shader) { enableInstancing = true };
+            m.SetColor("_BaseColor", color);
+            if (tex != null) m.SetTexture("_BaseMap", tex);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
+            MakeTransparent(m, additive);
+            return SaveAsset(m, path);
+        }
+
+        public static void MakeTransparent(Material m, bool additive)
+        {
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", additive ? 2f : 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", additive ? (float)BlendMode.One : (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            m.SetFloat("_DstBlendAlpha", additive ? (float)BlendMode.One : (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_ReceiveShadows", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.DisableKeyword("_ALPHATEST_ON");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            m.SetShaderPassEnabled("ShadowCaster", false);
+            CallUrpKeywordSetup(m);
+        }
+
+        /// <summary>Lets URP's own editor code finish the keyword setup (it reads _Surface/_Blend).</summary>
+        private static void CallUrpKeywordSetup(Material m)
+        {
+            try
+            {
+                foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (!asm.GetName().Name.StartsWith("Unity.RenderPipelines.Universal.Editor")) continue;
+                    var t = asm.GetType("UnityEditor.BaseShaderGUI");
+                    var mi = t?.GetMethod("SetMaterialKeywords", BindingFlags.Public | BindingFlags.Static);
+                    if (mi == null) return;
+                    var args = new object[mi.GetParameters().Length];
+                    args[0] = m;
+                    mi.Invoke(null, args);
+                    return;
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[LastEmber] URP keyword setup skipped: " + e.Message); }
+        }
+
+        // ---------- Objects ----------
+
+        public static GameObject Child(string name, Transform parent, Vector3 localPos, Quaternion? localRot = null)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot ?? Quaternion.identity;
+            return go;
+        }
+
+        public static GameObject MeshObject(string name, Transform parent, Mesh mesh, Material[] mats, Vector3 localPos, Quaternion? rot = null, bool shadows = true)
+        {
+            var go = Child(name, parent, localPos, rot);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterials = mats;
+            r.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            return go;
+        }
+
+        public static void SetLayerRecursive(GameObject go, int layer)
+        {
+            go.layer = layer;
+            foreach (Transform t in go.transform) SetLayerRecursive(t.gameObject, layer);
+        }
+
+        public static GameObject SavePrefab(GameObject go, string path)
+        {
+            ProjectSetup.EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
+            UnityEngine.Object.DestroyImmediate(go);
+            return prefab;
+        }
+
+        /// <summary>LODGroup from renderers (LOD0 first). Transition heights tuned for a 300 m valley.</summary>
+        public static void AddLods(GameObject root, Renderer[][] lods, float[] heights)
+        {
+            var g = root.AddComponent<LODGroup>();
+            var arr = new LOD[lods.Length];
+            for (int i = 0; i < lods.Length; i++) arr[i] = new LOD(heights[i], lods[i]);
+            g.SetLODs(arr);
+            g.fadeMode = LODFadeMode.None;
+            g.RecalculateBounds();
+        }
+    }
+}

@@ -1,0 +1,218 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using LastEmber.Core;
+using LastEmber.Player;
+
+namespace LastEmber.AI
+{
+    /// <summary>
+    /// Keeps a few hares in the valley and sends a wolf pack at night. Animals appear far away and out of sight,
+    /// and are recycled through a pool instead of destroyed.
+    /// </summary>
+    public class AnimalSpawner : MonoBehaviour
+    {
+        [SerializeField] private AnimalBrain harePrefab;
+        [SerializeField] private AnimalBrain wolfPrefab;
+        [SerializeField] private int hareCount = 6;
+        [SerializeField] private int wolfPackMin = 2;
+        [SerializeField] private int wolfPackMax = 3;
+        [SerializeField] private float minSpawnDistance = 55f;
+        [SerializeField] private float maxSpawnDistance = 95f;
+        [Tooltip("Real seconds after nightfall before the pack shows up.")]
+        [SerializeField] private Vector2 packDelaySeconds = new Vector2(25f, 70f);
+        [Tooltip("Animals farther than this (m) and out of sight are put away; the walkable area only reaches so far.")]
+        [SerializeField] private float despawnDistance = 110f;
+        [SerializeField] private float checkInterval = 2f;
+
+        private readonly List<AnimalBrain> hares = new List<AnimalBrain>();
+        private readonly List<AnimalBrain> wolves = new List<AnimalBrain>();
+        private readonly Dictionary<AnimalBrain, Stack<AnimalBrain>> pools = new Dictionary<AnimalBrain, Stack<AnimalBrain>>();
+        private readonly Dictionary<AnimalBrain, AnimalBrain> prefabOf = new Dictionary<AnimalBrain, AnimalBrain>();
+
+        private float timer;
+        private float packAt = -1f;
+        private bool packSentTonight;
+        private static bool firstHowlDone;
+
+        public IReadOnlyList<AnimalBrain> Hares => hares;
+        public IReadOnlyList<AnimalBrain> Wolves => wolves;
+
+        private void OnEnable()
+        {
+            GameEvents.OnNightStarted += OnNight;
+            GameEvents.OnDayStarted += OnDay;
+            GameManager.BeforeRespawn += ClearWolves;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.OnNightStarted -= OnNight;
+            GameEvents.OnDayStarted -= OnDay;
+            GameManager.BeforeRespawn -= ClearWolves;
+        }
+
+        private void ClearWolves()
+        {
+            foreach (var w in wolves) if (w != null && w.gameObject.activeSelf) Recycle(w);
+            wolves.Clear();
+            // The pack may come back later the same night.
+            if (GameClock.IsNight) { packSentTonight = false; packAt = Time.time + packDelaySeconds.y * 2f; }
+        }
+
+        private void Start()
+        {
+            if (GameClock.IsNight) OnNight();
+        }
+
+        private void OnNight()
+        {
+            packSentTonight = false;
+            packAt = Time.time + Random.Range(packDelaySeconds.x, packDelaySeconds.y);
+        }
+
+        private void OnDay()
+        {
+            packAt = -1f;
+            foreach (var w in wolves) if (w is WolfBrain wb && !w.IsDead) wb.Leave();
+        }
+
+        private void Update()
+        {
+            var ctx = PlayerContext.Local;
+            if (ctx == null) return;
+
+            if (packAt > 0f && !packSentTonight && Time.time >= packAt && wolfPrefab != null)
+            {
+                packSentTonight = true;
+                SpawnPack(ctx);
+            }
+
+            timer -= Time.deltaTime;
+            if (timer > 0f) return;
+            timer = checkInterval;
+
+            hares.RemoveAll(h => h == null || !h.gameObject.activeSelf);
+            wolves.RemoveAll(w => w == null || !w.gameObject.activeSelf);
+
+            int aliveHares = 0;
+            foreach (var h in hares) if (!h.IsDead) aliveHares++;
+            if (aliveHares < hareCount && harePrefab != null && TryFindSpawnPoint(ctx, out var p))
+                hares.Add(Spawn(harePrefab, p));
+
+            // The world goes on forever: animals left far behind are put away (far animals don't think).
+            Vector3 me = ctx.transform.position;
+            float far = despawnDistance * despawnDistance;
+            foreach (var list in new[] { hares, wolves })
+                for (int i = list.Count - 1; i >= 0; i--)
+                {
+                    var a = list[i];
+                    if ((a.transform.position - me).sqrMagnitude > far && !Visible(ctx, a.transform.position)) a.Despawn();
+                }
+
+            // Daytime: wolves that walked off out of sight are recycled.
+            if (!GameClock.IsNight)
+                for (int i = wolves.Count - 1; i >= 0; i--)
+                {
+                    var w = wolves[i];
+                    if (!w.IsDead && Vector3.Distance(w.transform.position, ctx.transform.position) > 60f && !Visible(ctx, w.transform.position))
+                        w.Despawn();
+                }
+        }
+
+        private void SpawnPack(PlayerContext ctx)
+        {
+            if (!TryFindSpawnPoint(ctx, out var center)) return;
+            int n = Random.Range(wolfPackMin, wolfPackMax + 1);
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 o = Random.insideUnitCircle * 4f;
+                Vector3 p = center + new Vector3(o.x, 0f, o.y);
+                if (NavMesh.SamplePosition(p, out var hit, 5f, NavMesh.AllAreas)) wolves.Add(Spawn(wolfPrefab, hit.position));
+            }
+            PlayerAudio.PlayNamedAt("howl", center, 1f, 400f);
+            if (!firstHowlDone)
+            {
+                firstHowlDone = true;
+                GameEvents.Message(Loc.Get("msg.howl"), MessageKind.Ambient);
+            }
+        }
+
+        private bool TryFindSpawnPoint(PlayerContext ctx, out Vector3 point)
+        {
+            Vector3 origin = ctx.transform.position;
+            for (int i = 0; i < 12; i++)
+            {
+                float a = Random.value * Mathf.PI * 2f;
+                float d = Random.Range(minSpawnDistance, maxSpawnDistance);
+                Vector3 p = origin + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * d;
+                p.y = origin.y + 200f;
+                if (Physics.Raycast(p, Vector3.down, out var rh, 400f, ~LayerMask.GetMask("Water"), QueryTriggerInteraction.Ignore)) p.y = rh.point.y;
+                else continue; // no ground built there yet
+                if (!NavMesh.SamplePosition(p, out var hit, 4f, NavMesh.AllAreas)) continue;
+                if (Visible(ctx, hit.position)) continue;
+                point = hit.position;
+                return true;
+            }
+            point = default;
+            return false;
+        }
+
+        /// <summary>In front of the camera and not hidden behind anything.</summary>
+        private static bool Visible(PlayerContext ctx, Vector3 pos)
+        {
+            var cam = ctx.Camera;
+            if (cam == null) return false;
+            Vector3 vp = cam.WorldToViewportPoint(pos + Vector3.up * 0.5f);
+            if (vp.z <= 0f || vp.x < -0.1f || vp.x > 1.1f || vp.y < -0.1f || vp.y > 1.1f) return false;
+            Vector3 from = cam.transform.position;
+            Vector3 to = pos + Vector3.up * 0.5f;
+            int mask = ~LayerMask.GetMask("Player", "FirstPerson", "Animal", "Water");
+            return !Physics.Linecast(from, to, mask, QueryTriggerInteraction.Ignore);
+        }
+
+        private AnimalBrain Spawn(AnimalBrain prefab, Vector3 pos)
+        {
+            if (!pools.TryGetValue(prefab, out var pool)) pools[prefab] = pool = new Stack<AnimalBrain>();
+            AnimalBrain a;
+            var rot = Quaternion.Euler(0f, Random.value * 360f, 0f);
+            if (pool.Count > 0)
+            {
+                a = pool.Pop();
+                a.transform.SetPositionAndRotation(pos, rot);
+                a.GetComponent<NavMeshAgent>().Warp(pos);
+                a.enabled = true;
+                a.gameObject.SetActive(true);
+            }
+            else
+            {
+                a = Instantiate(prefab, pos, rot, transform);
+                prefabOf[a] = prefab;
+                a.Despawned = Recycle;
+            }
+            return a;
+        }
+
+        private void Recycle(AnimalBrain a)
+        {
+            a.gameObject.SetActive(false);
+            if (prefabOf.TryGetValue(a, out var prefab)) pools[prefab].Push(a);
+            else Destroy(a.gameObject);
+        }
+
+        /// <summary>Removes every animal (used on respawn / load).</summary>
+        public void Clear()
+        {
+            foreach (var h in hares) if (h != null && h.gameObject.activeSelf) Recycle(h);
+            foreach (var w in wolves) if (w != null && w.gameObject.activeSelf) Recycle(w);
+            hares.Clear(); wolves.Clear();
+        }
+
+        /// <summary>Debug / tests: force the pack now.</summary>
+        public void SendPackNow()
+        {
+            var ctx = PlayerContext.Local;
+            if (ctx != null) SpawnPack(ctx);
+        }
+    }
+}

@@ -1,0 +1,39 @@
+using UnityEngine;
+using LastEmber.Core;
+
+namespace LastEmber.Survival
+{
+    [CreateAssetMenu(menuName = "Last Ember/Temperature Settings", fileName = "TemperatureSettings")]
+    public class TemperatureSettings : ScriptableObject
+    {
+        [Header("Season base (°C, daytime)")]
+        public float spring = 6f;
+        public float summer = 14f;
+        public float autumn = 4f;
+        public float winter = -15f;
+
+        [Header("Offsets")]
+        [Tooltip("Added at the coldest point of the night.")]
+        public float nightOffset = -12f;
+        [Tooltip("Added in direct sun around noon.")]
+        public float sunOffset = 3f;
+        [Tooltip("Wind chill at full wind strength.")]
+        public float strongWindOffset = -5f;
+        public float inWaterOffset = -8f;
+
+        [Header("Heat sources")]
+        public float fireMaxHeatC = 25f;
+        public float fireRadius = 4f;
+
+        public float SeasonBase(Season season)
+        {
+            switch (season)
+            {
+                case Season.Spring: return spring;
+                case Season.Summer: return summer;
+                case Season.Autumn: return autumn;
+                default: return winter;
+            }
+        }
+    }
+}

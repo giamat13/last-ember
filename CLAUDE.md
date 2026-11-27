@@ -1,0 +1,78 @@
+# Last Ember – project instructions
+
+First-person realistic survival game. The player is a prehistoric human at the end of the Ice Age (~15,000 years ago).
+The fire is the heart of the game ("Last Ember"). Models are made in Blender, the game in Unity 6 (URP).
+Original design doc: https://claude.ai/artifact/VWssXkKiaHs7ezjtSttUjm (the full prompt the user gave wins on conflicts).
+
+## Working with the user
+- The user does not use Blender or Unity at all. Do all the work there yourself (Unity CLI / Pipeline, Blender MCP).
+  Ask the user to click only when nothing else works (e.g. account sign-in), step by step.
+- Talk to the user in simple Hebrew. Ask only questions only they can answer, one at a time, with a recommendation.
+  Log every other decision in `DECISIONS.md`.
+- Ask before installing anything new.
+- At the end of each phase: stop, report (what was built, how to try it, screenshots, what's next), wait for "תמשיך".
+- Keep `PROGRESS.md` (done / left / known bugs / placeholder list / FPS per quality level) up to date.
+- Small ideas: just add them, log in `IDEAS.md` under "נוסף". Big ideas: log under "הצעות", show up to 3 at phase end.
+
+## Locked decisions (do not change without asking)
+| Topic | Decision |
+| --- | --- |
+| Era | End of the Ice Age, ~15,000 years ago |
+| View | First person, hands and held tool visible |
+| Graphics | Realistic: real textures, natural light, fog, atmosphere |
+| Quality | Low / Medium / High / Ultra + manual control of each option |
+| World | Realistic, no easy/hard zones; danger by time, season, behaviour. Infinite, generated from a seed as you walk (new world each new game) |
+| Story | None. Pure sandbox freedom: no quests, no missions, no story (user, 2026-11-27). Only the freedom idea, nothing else from Minecraft (no blocks) |
+| Rules | Realistic: meat spoils, injuries take time, no map markers, no floating markers |
+| Progress | 5 tiers unlocked by building and gathering. No XP, no skill tree |
+| Engine | Unity 6 (LTS) + URP |
+| Models | Blender, FBX export to Unity |
+
+Realism: no magic, no metal, no animals that did not exist then. No idea may hurt Low-quality performance.
+
+## Blender model rules
+- 1 unit = 1 m. Human is 1.70 m.
+- FBX: Apply Transforms, Forward = -Z, Up = Y, scale 1 in Unity.
+- Names: `SM_` static mesh, `SK_` skinned, `T_` texture, `M_` material, `_LOD0/_LOD1/_LOD2`. e.g. `SM_Rock_Large_A_LOD0`.
+- 3 LODs for anything repeated (trees, rocks, bushes); billboard for far trees.
+- Triangle budget (LOD0): FP hands 15–25k, full body 20–30k, big animal 20–35k, small animal 3–6k, tree 8–15k, rock 1–5k, held tool 2–6k.
+- Textures: 2K hands/tools/big animals, 1K most things, 512 small details. Low quality halves them.
+- Colliders: primitives (box/capsule), never the full mesh.
+- After each model: screenshot in Blender and check it before it goes to Unity.
+- Humans: Humanoid rig, Mixamo where possible; FP hand anims built in Blender. Animals: rig + anims in Blender
+  (idle, walk, run, eat, attack for predators, death).
+
+## Code rules
+- Layout: `Assets/_Game/{Art,Audio,Data,Prefabs,Scenes,Scripts/{Core,Player,Survival,Crafting,Building,World,AI,UI},Settings}`.
+- Data separate from code: every item, recipe, animal and tuning value is a ScriptableObject
+  (`ItemDefinition`, `RecipeDefinition`, `AnimalDefinition`, `SurvivalSettings`, ...). No magic numbers in code.
+- Systems don't reference each other directly; they talk through events (`GameEvents`: `OnTimeOfDayChanged`, `OnPlayerDamaged`, ...).
+- Save: versioned JSON (position, vitals, inventory, built structures, time & season, nearby animals).
+- Performance: pooling for arrows/VFX/animals, GPU instancing for vegetation, far animals sleep (no AI).
+- Clean C#, clear English names, Unity Test Framework tests for vitals, inventory, recipes, save.
+- New Input System only (gamepad later). UI text through Unity Localization (English first, Hebrew later, RTL in TMP).
+- Single player, but don't make multiplayer impossible.
+- Each MonoBehaviour in its own file named after the class.
+
+## Git
+- MIT license, 2026, GIAMAT13. Third-party assets keep their license, listed in `CREDITS.md`. Nothing that can't be redistributed.
+- Small commits after every working piece. Never commit with compile errors.
+- Messages: English, `feat:`, `fix:`, `art:`, `audio:`, `docs:`, `perf:`, `refactor:`.
+- `main` always works. Each phase on its own branch (`phase-2-prototype`, ...), merged when done and tested.
+- Tag at phase end: `v0.1-setup`, `v0.2-prototype`, `v0.3-first-version`, ...
+- GitHub (`GIAMAT13/last-ember`): ask the user once whether to push and public/private. If yes, push at the end of each work day.
+
+## Phases
+1. Setup  2. Prototype ("is it fun?")  3. First version ("looks like a game")  4. Expansion (seasons, mountains/caves, bear, mammoth, sabre-tooth, bow, traps)
+5. Tribe & village  6. Long-term content (cave paintings, wolf taming, legendary animals, migrations, events, journeys, seeds, difficulty)
+7. Polish & Windows build.
+After each phase: polish day, full playthrough with checklist, before/after screenshots, Profiler FPS in PROGRESS.md, merge, tag, report.
+
+## Performance targets
+- User's PC (Intel Core Ultra 5, 16 GB, integrated GPU): ≥30 FPS Low @1080p.
+- RTX 2060: Medium @60. RTX 5060: High @60.
+
+## Tooling notes
+- Unity editor: `C:\Program Files\Unity\Hub\Editor\6000.3.29f1\Editor\Unity.exe`. Driven with the Unity CLI (`unity`).
+- Blender 5.3: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` (Blender MCP).
+- Full design spec (vitals tables, food, injuries, animals, etc.) lives in `docs/DESIGN.md`.

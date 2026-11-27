@@ -1,0 +1,67 @@
+using UnityEngine;
+using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.Player;
+
+namespace LastEmber.World
+{
+    /// <summary>
+    /// A plant you gather from with E (berry bush, dry ferns). Gives a few items, then regrows after some game days.
+    /// Berries only grow in summer and autumn.
+    /// </summary>
+    public class Harvestable : MonoBehaviour, IInteractable
+    {
+        public string displayName = "Bush";
+        public ItemDefinition gives;
+        public int minAmount = 2;
+        public int maxAmount = 4;
+        public int harvestsBeforeEmpty = 2;
+        public float regrowDays = 2f;
+        public bool onlySummerAutumn;
+        [Tooltip("Child objects shown only while there is something to gather (e.g. the berries).")]
+        public GameObject fruitVisual;
+        public float holdSeconds = 0.6f;
+
+        private int harvestsLeft;
+        private double emptySince = -1;
+
+        private void Awake() => harvestsLeft = harvestsBeforeEmpty;
+
+        private bool InSeason
+        {
+            get
+            {
+                if (!onlySummerAutumn) return true;
+                var s = GameClock.Season;
+                return s == Season.Summer || s == Season.Autumn;
+            }
+        }
+
+        private bool HasYield => harvestsLeft > 0 && InSeason;
+
+        private void Update()
+        {
+            if (harvestsLeft <= 0 && emptySince >= 0 && GameClock.TotalHours - emptySince > regrowDays * 24.0)
+            {
+                harvestsLeft = harvestsBeforeEmpty;
+                emptySince = -1;
+            }
+            if (fruitVisual != null && fruitVisual.activeSelf != HasYield) fruitVisual.SetActive(HasYield);
+        }
+
+        public string GetDisplayName(PlayerContext p) => displayName;
+        public string GetActionLabel(PlayerContext p) => HasYield ? Loc.Get("hud.gather") : null;
+        public float GetHoldSeconds(PlayerContext p) => holdSeconds;
+
+        public void Interact(PlayerContext p)
+        {
+            if (!HasYield) return;
+            int n = Random.Range(minAmount, maxAmount + 1);
+            int added = p.Bag.Give(gives, n);
+            if (added <= 0) return;
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position, 0.6f);
+            harvestsLeft--;
+            if (harvestsLeft <= 0) emptySince = GameClock.TotalHours;
+        }
+    }
+}

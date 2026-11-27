@@ -1,0 +1,78 @@
+using UnityEngine;
+using LastEmber.Core;
+using LastEmber.Player;
+
+namespace LastEmber.World
+{
+    /// <summary>
+    /// The soundscape: wind that follows the wind strength, the river heard from its nearest bank,
+    /// and a colder, quieter night bed. No music except rare cues.
+    /// </summary>
+    public class AmbientAudio : MonoBehaviour
+    {
+        [SerializeField] private float windVolume = 0.35f;
+        [SerializeField] private float riverVolume = 0.7f;
+        [SerializeField] private float nightVolume = 0.25f;
+        [SerializeField] private float riverMaxDistance = 60f;
+        [SerializeField] private float fadeSpeed = 0.5f;
+        [SerializeField] private float riverSearchInterval = 0.5f;
+
+        private AudioSource wind, river, night;
+        private float nightMix;
+        private float riverTimer;
+        private bool riverNear;
+        private Vector3 riverPoint;
+
+        private void Start()
+        {
+            wind = MakeLoop("Wind", "wind", false);
+            night = MakeLoop("Night", "night", false);
+            river = MakeLoop("River", "river", true);
+            river.maxDistance = riverMaxDistance;
+            river.minDistance = 4f;
+        }
+
+        private AudioSource MakeLoop(string name, string clip, bool spatial)
+        {
+            var go = new GameObject("Ambient_" + name);
+            go.transform.SetParent(transform, false);
+            var src = go.AddComponent<AudioSource>();
+            src.clip = ProceduralAudio.GetRandom(clip);
+            src.loop = true;
+            src.volume = 0f;
+            src.spatialBlend = spatial ? 1f : 0f;
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.dopplerLevel = 0f;
+            src.playOnAwake = false;
+            src.time = Random.value * (src.clip != null ? src.clip.length * 0.9f : 0f);
+            src.Play();
+            return src;
+        }
+
+        private void Update()
+        {
+            var ctx = PlayerContext.Local;
+            if (ctx == null || wind == null) return;
+            float dt = Time.deltaTime;
+
+            float targetNight = GameClock.IsNight ? 1f : 0f;
+            nightMix = Mathf.MoveTowards(nightMix, targetNight, dt * fadeSpeed * 0.2f);
+
+            float windTarget = windVolume * Mathf.Lerp(0.3f, 1f, WindSystem.Strength) * Mathf.Lerp(1f, 1.25f, nightMix);
+            wind.volume = Mathf.MoveTowards(wind.volume, windTarget, dt * fadeSpeed);
+            wind.pitch = Mathf.Lerp(0.85f, 1.15f, WindSystem.Strength);
+            night.volume = Mathf.MoveTowards(night.volume, nightVolume * nightMix, dt * fadeSpeed);
+
+            // The river is heard from its nearest point; lakes are silent.
+            riverTimer -= dt;
+            if (riverTimer <= 0f)
+            {
+                riverTimer = riverSearchInterval;
+                var world = WorldStreamer.Instance;
+                riverNear = world != null && world.TryFindNearestRiver(ctx.transform.position, riverMaxDistance, out riverPoint);
+            }
+            if (riverNear) river.transform.position = Vector3.Lerp(river.transform.position, riverPoint, dt * 2f);
+            river.volume = Mathf.MoveTowards(river.volume, riverNear ? riverVolume : 0f, dt * fadeSpeed);
+        }
+    }
+}

@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1fdcee0614611043b267f54d132a622, type: 3}
+  m_Name: WG_Default
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.WorldGenSettings
+  chunkSize: 128
+  heightmapResolution: 65
+  alphamapResolution: 64
+  detailResolution: 128
+  detailPatch: 16
+  terrainHeight: 150
+  maxCachedChunks: 40
+  maxParallelJobs: 2
+  unloadMargin: 48
+  waterLevel: 20
+  baseHeight: 4
+  continentalFrequency: 0.0016
+  continentalAmplitude: 13
+  hillFrequency: 0.006
+  hillAmplitude: 8
+  mountainMaskFrequency: 0.0008
+  mountainFrequency: 0.004
+  mountainAmplitude: 60
+  detailFrequency: 0.05
+  detailAmplitude: 0.7
+  riverFrequency: 0.0008
+  riverWarpFrequency: 0.004
+  riverWarpAmplitude: 60
+  riverHalfWidth: 6
+  riverDepth: 1.8
+  valleyWidth: 70
+  bankHeight: 0.8
+  spawnMinRiverDistance: 10
+  spawnMaxRiverDistance: 28
+  spawnSearchRadius: 4000
+  terrainLayers:
+  - {fileID: 8574412962073106934, guid: e1e22b80528da414fbbf69f10655ad48, type: 2}
+  - {fileID: 8574412962073106934, guid: 3662c3da8cba97147a7d0715ffbd49db, type: 2}
+  - {fileID: 8574412962073106934, guid: 93fcb011a1f448e47af5a12c3ea72a85, type: 2}
+  - {fileID: 8574412962073106934, guid: 282c3feaf2f9b6044abe428281a94617, type: 2}
+  terrainMaterial: {fileID: 2100000, guid: 8346b8ea66ae9a840b87313aa11a1dc5, type: 2}
+  waterMaterial: {fileID: 2100000, guid: 98f95fa98c487c0438c2956236353a2f, type: 2}
+  grassTexture: {fileID: 2800000, guid: ea45cc150365dd6489b559451ad26711, type: 3}
+  grassPrefab: {fileID: 3670766219825591455, guid: 18dfc43168e9fb349964cf9d6fdfe468, type: 3}
+  grassTuftWidth: {x: 0.8, y: 1.3}
+  grassTuftHeight: {x: 0.7, y: 1.3}
+  grassHealthy: {r: 0.92, g: 0.96, b: 0.86, a: 1}
+  grassDry: {r: 1.05, g: 0.95, b: 0.78, a: 1}
+  maxGrassPerCell: 6
+  rockSlopeDegrees: 30
+  dirtSlopeDegrees: 18
+  treePrefabs:
+  - {fileID: 5614163401868901163, guid: 3d89c5483e3a4194ca25f1b502469504, type: 3}
+  - {fileID: 7223757345266375481, guid: fa4e22b2c762a2b499beaff03d343fbb, type: 3}
+  - {fileID: 5009409096667007759, guid: 9d5f6ab40bcf6b040bb96e98d258f6cd, type: 3}
+  - {fileID: 7396393395273805775, guid: d0add74f370c3714b8d899dd15214d94, type: 3}
+  - {fileID: 7819871231387382815, guid: 438b03e734e452d4aa74b83871461fb9, type: 3}
+  - {fileID: 462314056760908425, guid: 2af827a94762248439ffd0abd47b9d8e, type: 3}
+  maxTreesPerChunk: 90
+  treeMinSpacing: 3.6
+  forestFrequency: 0.004
+  treeLine: 85
+  rockPrefabs:
+  - {fileID: 3105917326754667439, guid: fdfd8d52019c1d644a0fb487c73d701d, type: 3}
+  - {fileID: 3816609612765523042, guid: b30e9bb2c0ca22f4cb7cf329c16b6f83, type: 3}
+  - {fileID: 4648606571288420532, guid: eb488f3468b2fe64b82fd6bcf27a25c0, type: 3}
+  - {fileID: 9190963057084242235, guid: be8a1a24452907e479127b4c0ea6e5b5, type: 3}
+  - {fileID: 2592172003576339559, guid: e21eac20e0881ab469f2ec539f959754, type: 3}
+  - {fileID: 8290864875340658450, guid: fe8c97fb42c0b074698fcfdcdaf1ea3c, type: 3}
+  bushPrefab: {fileID: 8539357752111783497, guid: 48656ff5301ee2b48adcf85e54ca301b, type: 3}
+  deadwoodPrefab: {fileID: 5472665454580165448, guid: eea3e42172a08cd44969b50ee50d17ec, type: 3}
+  stickPrefab: {fileID: 3990934436853653011, guid: 808f0361a115de8408410911eac59007, type: 3}
+  stonePrefab: {fileID: 1629777507290707435, guid: d0b9e93da466edc448536babb5140398, type: 3}
+  rocksPerChunk: 7
+  bushesPerChunk: 3
+  deadwoodPerChunk: 2
+  sticksPerChunk: 10
+  stonesPerChunk: 7
