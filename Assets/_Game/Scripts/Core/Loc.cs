@@ -39,7 +39,7 @@ namespace LastEmber.Core
             {"quality.Ultra", "Ultra"},
             {"hud.interact", "[E] {0}"},
             {"hud.drink", "Drink (hold)"},
-            {"hud.break", "Break off a branch (hold)"},
+            {"hud.break", "Break off a small branch (hold)"},
             {"world.tree", "Tree"},
             {"hud.pickup", "Take"},
             {"hud.light", "Light fire (hold)"},
