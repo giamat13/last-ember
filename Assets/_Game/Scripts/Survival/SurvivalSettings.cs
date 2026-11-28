@@ -55,6 +55,8 @@ namespace LastEmber.Survival
 
         [Header("Water")]
         public float riverWaterThirst = 25f;
+        [Tooltip("Seconds to hold E for one drink. Holding on keeps drinking.")]
+        public float drinkHoldSeconds = 1.2f;
         [Range(0, 1)] public float riverWaterSicknessChance = 0.04f;
 
         [Header("Falls")]

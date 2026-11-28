@@ -32,6 +32,7 @@ namespace LastEmber.Player
             if (Physics.Raycast(cam.position, cam.forward, out var hit, settings.interactDistance, mask, QueryTriggerInteraction.Collide))
             {
                 var it = hit.collider.GetComponentInParent<IInteractable>();
+                if (it == null && hit.collider.TryGetComponent<IPointInteractable>(out var spots)) it = spots.At(hit.point);
                 if (it != null && !(it is Component c && c.transform.IsChildOf(transform)))
                 {
                     Current = it;

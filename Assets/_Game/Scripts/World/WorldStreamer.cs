@@ -63,6 +63,8 @@ namespace LastEmber.World
 
         private readonly Dictionary<Vector2Int, Chunk> chunks = new Dictionary<Vector2Int, Chunk>();
         private readonly Dictionary<Vector2Int, HashSet<int>> taken = new Dictionary<Vector2Int, HashSet<int>>();
+        /// <summary>Per chunk: branches broken off each tree, kept while the chunk is away.</summary>
+        private readonly Dictionary<Vector2Int, Dictionary<int, int>> broken = new Dictionary<Vector2Int, Dictionary<int, int>>();
         private readonly List<Transform> ignoreRoots = new List<Transform>();
         private readonly List<Chunk> scratch = new List<Chunk>();
         private readonly Stopwatch watch = new Stopwatch();
@@ -472,6 +474,15 @@ namespace LastEmber.World
             var ground = chunk.root.GetComponent<TerrainCollider>();
             ground.enabled = false;
             ground.enabled = true;
+
+            var radii = new float[treePrototypes.Length];
+            for (int i = 0; i < radii.Length; i++)
+            {
+                var trunk = treePrototypes[i].prefab.GetComponent<CapsuleCollider>();
+                radii[i] = trunk != null ? trunk.radius : 0f;
+            }
+            if (!broken.TryGetValue(chunk.coord, out var perTree)) broken[chunk.coord] = perTree = new Dictionary<int, int>();
+            chunk.root.AddComponent<TreeBranches>().Init(settings, GameSession.Seed, d, radii, perTree);
         }
 
         private void BuildObjects(Chunk chunk)

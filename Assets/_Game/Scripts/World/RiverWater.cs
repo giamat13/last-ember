@@ -1,6 +1,7 @@
 using UnityEngine;
 using LastEmber.Core;
 using LastEmber.Player;
+using LastEmber.Survival;
 
 namespace LastEmber.World
 {
@@ -20,8 +21,9 @@ namespace LastEmber.World
 
         // --- Drinking ---
         public string GetDisplayName(PlayerContext p) => "Water";
-        public string GetActionLabel(PlayerContext p) => Loc.Get("hud.drink");
-        public float GetHoldSeconds(PlayerContext p) => 0f;
+        public string GetActionLabel(PlayerContext p) =>
+            p.Vitals.Model.Thirst < VitalsModel.Max - 1f ? Loc.Get("hud.drink") : null;
+        public float GetHoldSeconds(PlayerContext p) => p.Vitals.Settings.drinkHoldSeconds;
 
         public void Interact(PlayerContext p)
         {

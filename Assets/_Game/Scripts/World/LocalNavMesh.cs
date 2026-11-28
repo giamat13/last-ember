@@ -87,6 +87,8 @@ namespace LastEmber.World
             var s = NavMesh.GetSettingsByID(agentTypeId);
             s.overrideVoxelSize = true; s.voxelSize = voxelSize;
             s.overrideTileSize = true; s.tileSize = tileSize;
+            // Without this, animals stand on the simplified mesh, which floats over shallow water and dips.
+            s.buildHeightMesh = true;
             building = NavMeshBuilder.UpdateNavMeshDataAsync(data, s, sources, bounds);
         }
     }

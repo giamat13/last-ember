@@ -94,6 +94,15 @@ namespace LastEmber.World
         public int smallRocksPerChunk = 12;
         public Vector2 pickableRockScale = new Vector2(0.25f, 0.45f);
 
+        [Header("Breaking branches off trees")]
+        public int minBranchesPerTree = 1;
+        public int maxBranchesPerTree = 3;
+        public float branchHoldSeconds = 1.5f;
+        [Tooltip("How far outside a trunk (m) the aim still counts as that tree.")]
+        public float trunkAimSlack = 0.25f;
+        [Tooltip("Aim lower than this above the ground (m) is the ground, not the trunk.")]
+        public float trunkAimMinHeight = 0.2f;
+
         [Header("Loose sticks and stones")]
         [Tooltip("Only this close to the player (m) do loose sticks and stones exist as objects.")]
         public float looseItemRadius = 45f;
