@@ -13,6 +13,7 @@ namespace LastEmber.UI
         private RectTransform main;
         private SettingsPanel settings;
         private TextMeshProUGUI loading;
+        private TMP_InputField seedField;
         private string confirming;
 
         private void Awake()
@@ -33,6 +34,8 @@ namespace LastEmber.UI
             tag.rectTransform.sizeDelta = new Vector2(700f, 70f);
 
             if (SaveService.Store.HasSave) UIFactory.Button("Continue", main, Loc.Get("menu.load"), ContinueGame);
+            var seedRow = UIFactory.Row(main, Loc.Get("menu.seed"), 700f, 48f);
+            seedField = UIFactory.InputField("Seed", seedRow, Loc.Get("menu.seed.placeholder"), 340f);
             UIFactory.Button("Start", main, Loc.Get("menu.start"), StartGame);
             UIFactory.Button("Import", main, Loc.Get("menu.import"), ImportGame);
             UIFactory.Button("Settings", main, Loc.Get("menu.settings"), () => { main.gameObject.SetActive(false); settings.gameObject.SetActive(true); });
@@ -61,7 +64,7 @@ namespace LastEmber.UI
         private void StartGame()
         {
             if (!Confirmed("new")) return;
-            GameSession.NewGame(); // a new seed: every new game is a new world
+            GameSession.NewGame(GameSession.SeedFromText(seedField.text)); // empty = a random world
             LoadWorld();
         }
 

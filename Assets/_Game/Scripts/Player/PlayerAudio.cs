@@ -87,14 +87,14 @@ namespace LastEmber.Player
             breathTimer -= Time.deltaTime;
             if (v.Stamina < 30f && breathTimer <= 0f && !ctx.Vitals.IsDead)
             {
-                breathSource.PlayOneShot(ProceduralAudio.GetRandom("breath"), Mathf.Lerp(0.6f, 0.2f, v.Stamina / 30f));
+                breathSource.PlayOneShot(ProceduralAudio.GetRandom("breath"), Mathf.Lerp(0.6f, 0.2f, v.Stamina / 30f) * SoundSettings.Effects);
                 breathTimer = Mathf.Lerp(0.9f, 1.6f, v.Stamina / 30f);
             }
             // Teeth chatter when cold
             chatterTimer -= Time.deltaTime;
             if (v.Warmth < ctx.Vitals.Settings.lowThreshold && chatterTimer <= 0f && !ctx.Vitals.IsDead)
             {
-                breathSource.PlayOneShot(ProceduralAudio.GetRandom("chatter"), 0.35f);
+                breathSource.PlayOneShot(ProceduralAudio.GetRandom("chatter"), 0.35f * SoundSettings.Effects);
                 chatterTimer = Random.Range(2.5f, 5f);
             }
         }
@@ -104,7 +104,7 @@ namespace LastEmber.Player
             var clip = ProceduralAudio.GetRandom(name);
             if (clip == null) return;
             oneShot.pitch = pitch;
-            oneShot.PlayOneShot(clip, volume);
+            oneShot.PlayOneShot(clip, volume * SoundSettings.Effects);
         }
 
         private static string ClipName(Sfx s)
@@ -147,7 +147,7 @@ namespace LastEmber.Player
             src.maxDistance = maxDistance;
             src.pitch = Random.Range(0.94f, 1.06f);
             src.clip = clip;
-            src.volume = volume;
+            src.volume = volume * SoundSettings.Effects;
             src.Play();
         }
     }

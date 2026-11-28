@@ -52,6 +52,20 @@ namespace LastEmber.Survival
             return false;
         }
 
+        /// <summary>True when a lit fire is within reach of a point on the ground (distance in the ground plane).</summary>
+        public static bool IsWithinFireReach(Vector3 feet, float reach)
+        {
+            for (int i = 0; i < All.Count; i++)
+            {
+                var h = All[i];
+                if (!h.IsActive) continue;
+                var p = h.transform.position;
+                float dx = feet.x - p.x, dz = feet.z - p.z;
+                if (dx * dx + dz * dz < reach * reach) return true;
+            }
+            return false;
+        }
+
         /// <summary>Strongest fear a fire exerts at a position: returns the fire within its fear radius, or null.</summary>
         public static HeatSource FearSourceAt(Vector3 pos)
         {

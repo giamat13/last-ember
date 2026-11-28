@@ -58,10 +58,10 @@ namespace LastEmber.World
             float targetNight = GameClock.IsNight ? 1f : 0f;
             nightMix = Mathf.MoveTowards(nightMix, targetNight, dt * fadeSpeed * 0.2f);
 
-            float windTarget = windVolume * Mathf.Lerp(0.3f, 1f, WindSystem.Strength) * Mathf.Lerp(1f, 1.25f, nightMix);
+            float windTarget = windVolume * Mathf.Lerp(0.3f, 1f, WindSystem.Strength) * Mathf.Lerp(1f, 1.25f, nightMix) * SoundSettings.Ambience;
             wind.volume = Mathf.MoveTowards(wind.volume, windTarget, dt * fadeSpeed);
             wind.pitch = Mathf.Lerp(0.85f, 1.15f, WindSystem.Strength);
-            night.volume = Mathf.MoveTowards(night.volume, nightVolume * nightMix, dt * fadeSpeed);
+            night.volume = Mathf.MoveTowards(night.volume, nightVolume * nightMix * SoundSettings.Ambience, dt * fadeSpeed);
 
             // The river is heard from its nearest point; lakes are silent.
             riverTimer -= dt;
@@ -72,7 +72,7 @@ namespace LastEmber.World
                 riverNear = world != null && world.TryFindNearestRiver(ctx.transform.position, riverMaxDistance, out riverPoint);
             }
             if (riverNear) river.transform.position = Vector3.Lerp(river.transform.position, riverPoint, dt * 2f);
-            river.volume = Mathf.MoveTowards(river.volume, riverNear ? riverVolume : 0f, dt * fadeSpeed);
+            river.volume = Mathf.MoveTowards(river.volume, riverNear ? riverVolume * SoundSettings.Ambience : 0f, dt * fadeSpeed);
         }
     }
 }

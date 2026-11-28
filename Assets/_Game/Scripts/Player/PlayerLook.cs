@@ -11,6 +11,9 @@ namespace LastEmber.Player
 
         public static float SensitivityScale = 1f;
 
+        /// <summary>When on, moving the mouse up looks down.</summary>
+        public static bool InvertY;
+
         private PlayerContext ctx;
         private float pitch;
         private float landDip, landDipVel;
@@ -22,6 +25,7 @@ namespace LastEmber.Player
         {
             ctx = GetComponent<PlayerContext>();
             SensitivityScale = PlayerPrefs.GetFloat("le.sensitivity", 1f);
+            InvertY = PlayerPrefs.GetInt("le.invertY", 0) == 1;
         }
 
         /// <summary>Looking up (negative) or down, in degrees.</summary>
@@ -56,7 +60,8 @@ namespace LastEmber.Player
                 Vector2 d = ctx.Controls.Look.ReadValue<Vector2>() * settings.mouseSensitivity * SensitivityScale;
                 // Cold hands make aim unsteady.
                 transform.Rotate(0f, d.x, 0f, Space.Self);
-                pitch = Mathf.Clamp(pitch - d.y, -settings.maxPitch, settings.maxPitch);
+                float vertical = InvertY ? -d.y : d.y;
+                pitch = Mathf.Clamp(pitch - vertical, -settings.maxPitch, settings.maxPitch);
             }
 
             // Bob

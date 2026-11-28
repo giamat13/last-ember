@@ -62,5 +62,13 @@ namespace LastEmber.Survival
         [Header("Falls")]
         public float safeFallSpeed = 9f;
         public float fallDamagePerSpeed = 7f;
+
+        [Header("Fire")]
+        [Tooltip("Standing closer than this (m, on the ground) to a lit fire burns the player.")]
+        public float fireBurnRadius = 0.9f;
+        [Tooltip("Health lost per real second while standing in the fire.")]
+        public float fireBurnDamagePerSecond = 6f;
+        [Tooltip("Minimum seconds between 'the fire burns you' warnings.")]
+        public float fireMessageCooldown = 2f;
     }
 }

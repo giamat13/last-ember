@@ -1,18 +1,45 @@
+using System.Globalization;
+
 namespace LastEmber.Core
 {
     /// <summary>
-    /// What the current game was started with. A new game gets a new world seed, so every world is different.
+    /// What the current game was started with. A new game gets a new world seed, so every world is different,
+    /// unless the player types a seed on the main menu.
     /// </summary>
     public static class GameSession
     {
         /// <summary>World seed. 0 means "not chosen yet" (the world picks a random one).</summary>
         public static int Seed { get; set; }
 
-        public static void NewGame()
+        /// <summary>Starts a new game in a random world.</summary>
+        public static void NewGame() => NewGame(0);
+
+        /// <summary>Starts a new game in the world for this seed. 0 means a random world.</summary>
+        public static void NewGame(int seed)
         {
-            Seed = UnityEngine.Random.Range(1, int.MaxValue);
+            Seed = seed != 0 ? seed : UnityEngine.Random.Range(1, int.MaxValue);
             SaveService.ForgetPending();
             GameClock.TotalHours = 0.0;
+        }
+
+        /// <summary>
+        /// Turns the text the player typed into a world seed. Empty gives 0 (a random world). A whole number is
+        /// used as it is. Any other text always gives the same seed (FNV-1a hash). The result is never 0 unless empty.
+        /// </summary>
+        public static int SeedFromText(string text)
+        {
+            string s = text == null ? "" : text.Trim();
+            if (s.Length == 0) return 0;
+            if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) && number != 0)
+                return number;
+            uint hash = 2166136261u;
+            foreach (char c in s)
+            {
+                hash ^= c;
+                hash *= 16777619u;
+            }
+            int result = (int)(hash & 0x7fffffffu);
+            return result == 0 ? 1 : result;
         }
     }
 }

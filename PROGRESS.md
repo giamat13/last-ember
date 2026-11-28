@@ -10,12 +10,16 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-28.
 - **Animals:** hare (flees) and wolf (stalks, attacks), Blender models, carcasses to butcher.
 - **UI:** round gauges around icons, hotbar, bag, ideas cards, settings (4 quality levels + each option by hand), pause screen, main menu.
 - **Quality:** Low / Medium / High / Ultra, adaptive render scale, FPS counter.
-- **Tests:** 40 edit-mode tests pass (inventory, recipes, vitals, save files, ground scatter, animal endurance, tree trunks).
+- **Tests:** 54 edit-mode tests pass (inventory, recipes, vitals, save files, ground scatter, animal endurance, tree trunks, slope speed, game session and world seed).
 - **Save / load (2026-11-28):** "Save game" and "Export to file" in the pause menu, "Continue" and "Load from file" in the main menu. Versioned JSON (`.ember`), one slot with a backup. Saves the seed, time, player, what was picked up, broken or gathered, structures and fires, dropped items and bags, nearby animals. Autosaves every 10 real minutes, on leaving the game and after waking from death; a damaged file falls back to the backup.
 - **Small fixes (2026-11-28):** small branches can be broken off trees for sticks (#10); animals wading in shallow water stand on the river bed instead of the surface (#17); drinking needs a long press and is offered only when thirsty (#19).
 - **Hare chase (2026-11-28, #12):** the hare sprints in short bursts and then tires; the player sprints for about 15 s.
 - **Fixed 2026-11-28:** campfire could not be placed (#8); sticks and stones are common everywhere and only exist near the player (#1); stones are bigger and paler, small rocks can be picked up (#3); the player no longer walks through trees (#2).
 - **Windows build (2026-11-28):** `Tools/dev/buildwin.cs` builds into `Downloads\Last Ember` (no admin needed). The ground was invisible in the first build; terrain instancing shaders are now kept.
+- **Fire burns (2026-11-28, #15):** standing within 0.9 m of a lit fire burns: 6 HP/s, message at most every 2 s.
+- **Slopes (2026-11-28, #22):** walking uphill is slower (45% of the grade), downhill slightly slower (35%), never below 35% speed, changes smoothly.
+- **Swimming and underwater view (2026-11-28, #5, partly verified):** deep water (over 1.1 m at the feet) swims: Space rises, Ctrl sinks, the head floats about 10 cm above the water. Underwater: blue-green fog, tint, muffled sound. Not verified in game yet (see Known bugs).
+- **Settings (2026-11-28, #150, #149, #88):** "Invert vertical look" switch; "Sound effects" and "Ambience" sliders next to Volume; "World seed" box on the main menu (a number is used as is, other text becomes a fixed seed, empty means random).
 
 ## Left (moved to phase 3)
 - Grass and leaves swaying in the wind.
@@ -24,6 +28,11 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-28.
 - A thin seam in the ground texture can show where two terrain chunks meet.
 - Grass and tree leaves do not sway in the wind yet.
 - Animal paths may not go around tree trunks (not checked yet).
+- Swimming keys (Space, Ctrl, W on slopes) are not verified in game: the test script's key presses do not reach the player yet. Issue #5 stays open until they are.
+- Underwater muffled sound is not verified by ear.
+- No drowning yet; the air gauge is planned in #153 (waiting for approval).
+- Rivers have no flow direction yet (#154).
+- Changes for #150, #149 and #88 are not committed yet.
 
 ## Placeholders
 - All sounds are generated in code (no recorded audio yet).

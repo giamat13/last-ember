@@ -35,6 +35,8 @@ namespace LastEmber.Player
             Equipment = GetComponent<PlayerEquipment>();
             Interactor = GetComponent<PlayerInteractor>();
             Camera = GetComponentInChildren<Camera>();
+            // Added here, so the existing player prefab does not need to change.
+            if (!TryGetComponent<UnderwaterView>(out _)) gameObject.AddComponent<UnderwaterView>();
         }
 
         private void OnEnable()

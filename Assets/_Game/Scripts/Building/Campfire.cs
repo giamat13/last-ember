@@ -99,7 +99,7 @@ namespace LastEmber.Building
                 fireLight.intensity = lightIntensity * strength * (0.75f + flicker);
                 fireLight.range = lightRange * Mathf.Lerp(0.7f, 1f, strength);
                 heat.output = strength;
-                crackle.volume = 0.55f * strength;
+                crackle.volume = 0.55f * strength * SoundSettings.Effects;
             }
             else if (emberMinutesLeft > 0f)
             {

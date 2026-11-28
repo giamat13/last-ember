@@ -377,6 +377,35 @@ namespace LastEmber.UI
             return s;
         }
 
+        /// <summary>A text box the player can type in. The placeholder shows while it is empty.</summary>
+        public static TMP_InputField InputField(string name, Transform parent, string placeholder, float width, float height = 48f, float fontSize = 26f)
+        {
+            var rt = Rect(name, parent);
+            rt.sizeDelta = new Vector2(width, height);
+            var le = rt.gameObject.AddComponent<LayoutElement>();
+            le.preferredWidth = width; le.preferredHeight = height;
+            var bg = rt.gameObject.AddComponent<Image>();
+            bg.sprite = ButtonFrame;
+            bg.type = UnityEngine.UI.Image.Type.Sliced;
+            bg.color = new Color(0f, 0f, 0f, 0.55f);
+            var field = rt.gameObject.AddComponent<TMP_InputField>();
+
+            var area = Rect("Text Area", rt).Stretch(12f);
+            area.gameObject.AddComponent<RectMask2D>();
+            var typed = Text("Text", area, "", fontSize, Ink, TextAlignmentOptions.MidlineLeft);
+            typed.rectTransform.Stretch();
+            var hint = Text("Placeholder", area, placeholder, fontSize, InkDim, TextAlignmentOptions.MidlineLeft);
+            hint.fontStyle = FontStyles.Italic;
+            hint.rectTransform.Stretch();
+
+            field.textViewport = area;
+            field.textComponent = typed;
+            field.placeholder = hint;
+            field.characterLimit = 16;
+            field.contentType = TMP_InputField.ContentType.Standard;
+            return field;
+        }
+
         public static VerticalLayoutGroup VerticalList(RectTransform rt, float spacing, TextAnchor align = TextAnchor.MiddleCenter)
         {
             var v = rt.gameObject.AddComponent<VerticalLayoutGroup>();

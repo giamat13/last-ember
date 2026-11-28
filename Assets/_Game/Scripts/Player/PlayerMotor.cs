@@ -6,7 +6,7 @@ namespace LastEmber.Player
 {
     /// <summary>
     /// First-person movement on a CharacterController: walk, sprint (stamina), crouch/sneak, jump,
-    /// water slowdown, bag weight slowdown, fall damage, and the noise animals hear.
+    /// water slowdown and swimming, slopes, bag weight slowdown, fall damage, and the noise animals hear.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerMotor : MonoBehaviour
@@ -22,11 +22,14 @@ namespace LastEmber.Player
         private float fallStartY;
         private float lastNoiseTime;
         private float lastStepPhase;
+        private float slopeMultiplier = 1f;
+        private int groundMask;
 
         public bool IsSprinting { get; private set; }
         public bool IsCrouching { get; private set; }
         public bool IsGrounded => cc != null && cc.isGrounded;
         public bool InWater { get; private set; }
+        public bool IsSwimming { get; private set; }
         public float WaterDepth { get; private set; }
         public float HorizontalSpeed { get; private set; }
         public float StepPhase { get; private set; }
@@ -41,6 +44,7 @@ namespace LastEmber.Player
         {
             cc = GetComponent<CharacterController>();
             ctx = GetComponent<PlayerContext>();
+            groundMask = ~LayerMask.GetMask("Player", "FirstPerson", "Water", "Animal");
             currentHeight = settings.standHeight;
             ApplyHeight();
         }
@@ -89,29 +93,47 @@ namespace LastEmber.Player
             if (ctx.Vitals.IsLimping) speed *= settings.limpSpeedMultiplier;
             speed *= ctx.Vitals.MovementMultiplier;
 
+            // Slopes: walking uphill, or fast down a steep slope, is slower (smoothed so it does not jump).
             Vector3 wish = (transform.right * move.x + transform.forward * move.y);
             if (wish.sqrMagnitude > 1f) wish.Normalize();
+            float slopeTarget = cc.isGrounded && wish.sqrMagnitude > 0.01f
+                ? settings.SlopeSpeedMultiplier(GradeAlong(wish)) : 1f;
+            slopeMultiplier = Mathf.MoveTowards(slopeMultiplier, slopeTarget, dt * settings.slopeSmoothing);
+            speed *= slopeMultiplier;
+
             Vector3 targetVel = wish * speed;
             Vector3 horiz = new Vector3(velocity.x, 0f, velocity.z);
             float accel = cc.isGrounded ? settings.acceleration : settings.acceleration * settings.airControl;
             horiz = Vector3.MoveTowards(horiz, targetVel, accel * speed * dt + accel * dt);
 
-            // Gravity / jump
-            if (cc.isGrounded)
+            // Swimming (deep water): Jump rises, Crouch dives, and with no key held the head drifts to the surface.
+            IsSwimming = InWater && WaterDepth > settings.swimDepth;
+            if (IsSwimming)
             {
-                if (velocity.y < 0f) velocity.y = -2f;
-                if (!blocked && ctx.Controls.Jump.WasPressedThisFrame() && !IsCrouching && !ctx.Vitals.BrokenLeg)
+                float eyeY = transform.position.y + EyeHeight;
+                float drift = Mathf.Clamp((RiverWater.Level + settings.swimHeadClearance - eyeY) * settings.swimSurfacePull,
+                    -settings.swimFloatSpeed, settings.swimFloatSpeed);
+                float targetY = !blocked && ctx.Controls.Jump.IsPressed() ? settings.swimRiseSpeed
+                    : IsCrouching ? -settings.swimSinkSpeed : drift;
+                velocity.y = Mathf.MoveTowards(velocity.y, targetY, settings.swimAcceleration * dt);
+            }
+            else
+            {
+                // Gravity / jump
+                if (cc.isGrounded)
                 {
-                    if (ctx.Vitals.Model.TrySpendStamina(ctx.Vitals.Settings.jumpStaminaCost))
+                    if (velocity.y < 0f) velocity.y = -2f;
+                    if (!blocked && ctx.Controls.Jump.WasPressedThisFrame() && !IsCrouching && !ctx.Vitals.BrokenLeg)
                     {
-                        velocity.y = Mathf.Sqrt(settings.jumpHeight * -2f * settings.gravity);
-                        Jumped?.Invoke();
+                        if (ctx.Vitals.Model.TrySpendStamina(ctx.Vitals.Settings.jumpStaminaCost))
+                        {
+                            velocity.y = Mathf.Sqrt(settings.jumpHeight * -2f * settings.gravity);
+                            Jumped?.Invoke();
+                        }
                     }
                 }
+                velocity.y += settings.gravity * dt;
             }
-            float g = settings.gravity;
-            if (InWater && WaterDepth > 0.9f) g *= 0.3f; // floats a bit in deep water
-            velocity.y += g * dt;
             velocity.x = horiz.x; velocity.z = horiz.z;
 
             float yBefore = transform.position.y;
@@ -148,6 +170,17 @@ namespace LastEmber.Player
                     EmitNoise(noise);
                 }
             }
+        }
+
+        /// <summary>Rise over run of the ground in the walking direction (+ uphill, - downhill). 0 on flat ground.</summary>
+        private float GradeAlong(Vector3 dir)
+        {
+            if (!Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out var hit, 0.8f,
+                    groundMask, QueryTriggerInteraction.Ignore))
+                return 0f;
+            Vector3 along = Vector3.ProjectOnPlane(dir, hit.normal);
+            float run = new Vector2(along.x, along.z).magnitude;
+            return run > 0.001f ? along.y / run : 0f;
         }
 
         private void EmitNoise(float radius)

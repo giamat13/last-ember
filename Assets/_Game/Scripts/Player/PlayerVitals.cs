@@ -32,6 +32,7 @@ namespace LastEmber.Player
         private float brokenLegHoursLeft;
         private float lowWarnCooldown;
         private bool warnedCold, warnedHunger, warnedThirst;
+        private float burnMessageCooldown;
 
         private void Awake()
         {
@@ -74,6 +75,7 @@ namespace LastEmber.Player
             }
 
             if (brokenLegHoursLeft > 0f) brokenLegHoursLeft -= hours;
+            if (HeatSource.IsWithinFireReach(pos, settings.fireBurnRadius)) Burn(dt);
 
             WarnLowVitals(dt);
             ctx.Look.SetShiver(Model.Warmth < settings.lowThreshold ? Mathf.InverseLerp(settings.lowThreshold, 0f, Model.Warmth) : 0f);
@@ -102,6 +104,16 @@ namespace LastEmber.Player
             GameEvents.PlayerDamaged(amount, type);
             if (type == DamageType.Animal || type == DamageType.Fall) ctx.Look.Shake(Mathf.Clamp(amount / 40f, 0.08f, 0.35f));
             if (Model.IsDead) Die();
+        }
+
+        /// <summary>Standing in a lit fire burns: damage each second, with a warning line every few seconds.</summary>
+        private void Burn(float dt)
+        {
+            TakeDamage(settings.fireBurnDamagePerSecond * dt, DamageType.Burn);
+            burnMessageCooldown -= dt;
+            if (burnMessageCooldown > 0f || IsDead) return;
+            burnMessageCooldown = settings.fireMessageCooldown;
+            GameEvents.Message(Loc.Get("msg.burn"), MessageKind.Denied);
         }
 
         public void OnLanded(float landSpeed, float fallHeight, bool intoWater)

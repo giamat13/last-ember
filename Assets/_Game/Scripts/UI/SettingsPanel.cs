@@ -10,13 +10,13 @@ namespace LastEmber.UI
 {
     /// <summary>
     /// Settings screen used by both the main menu and the pause menu: the four graphics levels, manual
-    /// overrides for the heavy options, auto resolution, FPS counter, mouse sensitivity and volume.
+    /// overrides for the heavy options, auto resolution, FPS counter, mouse sensitivity, look inversion and sound volumes.
     /// </summary>
     public class SettingsPanel : MonoBehaviour
     {
         private readonly List<Button> levelButtons = new List<Button>();
         private Slider renderScale, viewDistance, grass;
-        private Button shadows, adaptive, fps;
+        private Button shadows, adaptive, fps, invert;
         private TextMeshProUGUI renderScaleValue, viewDistanceValue, grassValue, info;
         private Action onBack;
 
@@ -83,12 +83,26 @@ namespace LastEmber.UI
                 PlayerPrefs.SetFloat("le.sensitivity", v);
             }, 300f);
 
+            var inv = UIFactory.Row(list, Loc.Get("settings.invert"));
+            invert = UIFactory.Button("Invert", inv, "", () =>
+            {
+                PlayerLook.InvertY = !PlayerLook.InvertY;
+                PlayerPrefs.SetInt("le.invertY", PlayerLook.InvertY ? 1 : 0);
+                Refresh();
+            }, 140f, 40f, 22f);
+
             var vo = UIFactory.Row(list, Loc.Get("settings.volume"));
             UIFactory.Slider("Volume", vo, 0f, 1f, PlayerPrefs.GetFloat("le.volume", 0.9f), v =>
             {
                 AudioListener.volume = v;
                 PlayerPrefs.SetFloat("le.volume", v);
             }, 300f);
+
+            var fx = UIFactory.Row(list, Loc.Get("settings.effects"));
+            UIFactory.Slider("Effects", fx, 0f, 1f, SoundSettings.Effects, v => SoundSettings.SetEffects(v), 300f);
+
+            var amb = UIFactory.Row(list, Loc.Get("settings.ambience"));
+            UIFactory.Slider("Ambience", amb, 0f, 1f, SoundSettings.Ambience, v => SoundSettings.SetAmbience(v), 300f);
 
             info = UIFactory.Text("Info", list, "", 20f, UIFactory.InkDim);
             info.rectTransform.sizeDelta = new Vector2(760f, 60f);
@@ -136,6 +150,7 @@ namespace LastEmber.UI
             shadows.SetLabel(Loc.Get(Q.ShadowsOn ? "settings.on" : "settings.off"));
             adaptive.SetLabel(Loc.Get(Q.Adaptive ? "settings.on" : "settings.off"));
             fps.SetLabel(Loc.Get(Q.ShowFps ? "settings.on" : "settings.off"));
+            invert.SetLabel(Loc.Get(PlayerLook.InvertY ? "settings.on" : "settings.off"));
             UpdateInfo();
         }
 
