@@ -4,7 +4,8 @@ namespace LastEmber.AI
 {
     /// <summary>
     /// Hare: grazes in short hops. When it notices you it freezes for a moment (ears up),
-    /// then bolts away in a zigzag and settles somewhere far off.
+    /// then bolts away in a zigzag and settles somewhere far off. It only sprints in short bursts:
+    /// keep after it and it tires and slows down.
     /// </summary>
     public class HareBrain : AnimalBrain
     {
@@ -44,6 +45,7 @@ namespace LastEmber.AI
         {
             stateTime += dt;
             float a = senses.Awareness;
+            endurance.Tick(dt, state == State.Flee);
 
             switch (state)
             {
@@ -75,13 +77,15 @@ namespace LastEmber.AI
                         Stop();
                         break;
                     }
+                    float speed = endurance.IsTired ? definition.tiredRunSpeed : definition.runSpeed;
+                    agent.speed = speed; // slow down at once, not only at the next zig
                     if (stateTime >= nextZig)
                     {
                         nextZig = stateTime + zigzagInterval * Random.Range(0.7f, 1.3f);
                         zigSign = -zigSign;
                         Vector3 dir = Quaternion.Euler(0f, zigzagAngle * zigSign, 0f) * (far > 0.1f ? away / far : transform.forward);
-                        if (!MoveTo(transform.position + dir * 8f, definition.runSpeed))
-                            MoveTo(transform.position + Quaternion.Euler(0f, 90f * zigSign, 0f) * dir * 8f, definition.runSpeed);
+                        if (!MoveTo(transform.position + dir * 8f, speed))
+                            MoveTo(transform.position + Quaternion.Euler(0f, 90f * zigSign, 0f) * dir * 8f, speed);
                     }
                     if (senses.CanSeeTarget || senses.HeardSomething) threat = senses.LastKnownPosition;
                     break;

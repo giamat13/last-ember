@@ -40,7 +40,7 @@ namespace LastEmber.Survival
         public float lowThreshold = 25f;
 
         [Header("Stamina (per real second)")]
-        public float sprintStaminaPerSecond = 11f;
+        public float sprintStaminaPerSecond = 6.7f; // about 15 s of sprint
         public float jumpStaminaCost = 9f;
         public float attackStaminaCost = 8f;
         public float staminaRegenPerSecond = 18f;

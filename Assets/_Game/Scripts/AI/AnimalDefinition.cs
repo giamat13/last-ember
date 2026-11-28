@@ -15,6 +15,16 @@ namespace LastEmber.AI
         public float runSpeed = 9f;
         public float turnSpeed = 360f;
 
+        [Header("Endurance (real seconds)")]
+        [Tooltip("Seconds of full-speed running when rested. 0 = never tires.")]
+        public float sprintSeconds;
+        [Tooltip("Seconds to recover from empty to full while not sprinting.")]
+        public float recoverySeconds = 20f;
+        [Tooltip("A tired animal can sprint again once this much strength is back.")]
+        [Range(0, 1)] public float recoveredFraction = 0.5f;
+        [Tooltip("Running speed while tired (m/s).")]
+        public float tiredRunSpeed = 4f;
+
         [Header("Senses")]
         public float sightRange = 25f;
         [Tooltip("Full cone angle in degrees.")]

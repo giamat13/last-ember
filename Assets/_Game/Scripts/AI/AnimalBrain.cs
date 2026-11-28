@@ -21,6 +21,7 @@ namespace LastEmber.AI
         protected AnimalSenses senses;
         protected Transform player;
         protected float health;
+        protected Endurance endurance;
         private float thinkTimer;
 
         public AnimalDefinition Definition => definition;
@@ -28,6 +29,7 @@ namespace LastEmber.AI
         public float Health01 => definition != null ? health / definition.health : 0f;
         public float CurrentSpeed => agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
         public bool IsAsleep { get; private set; }
+        public bool IsTired => endurance != null && endurance.IsTired;
 
         /// <summary>Raised by the spawner to recycle the animal (pooling).</summary>
         public System.Action<AnimalBrain> Despawned;
@@ -43,6 +45,7 @@ namespace LastEmber.AI
         {
             health = definition.health;
             IsDead = false;
+            endurance = new Endurance(definition.sprintSeconds, definition.recoverySeconds, definition.recoveredFraction);
             senses?.Dispose();
             senses = new AnimalSenses(definition, transform);
             agent.enabled = true;

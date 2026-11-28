@@ -191,7 +191,8 @@ namespace LastEmber.EditorTools
 
             // --- Animals
             var h = b.hare = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_Hare.asset");
-            h.id = "hare"; h.displayName = "Hare"; h.health = 8f; h.walkSpeed = 1.2f; h.runSpeed = 11f; h.turnSpeed = 540f;
+            h.id = "hare"; h.displayName = "Hare"; h.health = 8f; h.walkSpeed = 1.2f; h.runSpeed = 9.5f; h.turnSpeed = 540f;
+            h.sprintSeconds = 5f; h.recoverySeconds = 20f; h.recoveredFraction = 0.5f; h.tiredRunSpeed = 4f;
             h.sightRange = 22f; h.sightAngle = 300f; h.nightSightMultiplier = 0.5f; h.hearing = 1.3f; h.smellRange = 12f; h.suspicionSeconds = 0.4f;
             h.wanderRadius = 12f; h.fleeDistance = 40f; h.fleeHealthFraction = 1f; h.predator = false; h.fearsFire = true;
             h.drops = new[] { new ItemAmount { item = raw, count = 1 }, new ItemAmount { item = hide, count = 1 } };

@@ -31,7 +31,7 @@ MonoBehaviour:
   restHealPerHour: 2
   restHealThreshold: 50
   lowThreshold: 25
-  sprintStaminaPerSecond: 11
+  sprintStaminaPerSecond: 6.7
   jumpStaminaCost: 9
   attackStaminaCost: 8
   staminaRegenPerSecond: 18

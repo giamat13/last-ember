@@ -16,8 +16,12 @@ MonoBehaviour:
   displayName: Hare
   health: 8
   walkSpeed: 1.2
-  runSpeed: 11
+  runSpeed: 9.5
   turnSpeed: 540
+  sprintSeconds: 5
+  recoverySeconds: 20
+  recoveredFraction: 0.5
+  tiredRunSpeed: 4
   sightRange: 22
   sightAngle: 300
   nightSightMultiplier: 0.5
