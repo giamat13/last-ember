@@ -14,6 +14,12 @@ namespace LastEmber.AI
         private AnimalBrain animal;
         private double diedAt;
 
+        public double DiedAtHour
+        {
+            get => diedAt;
+            set => diedAt = value;
+        }
+
         public void Init(AnimalBrain brain)
         {
             animal = brain;

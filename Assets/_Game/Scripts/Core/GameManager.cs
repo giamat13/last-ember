@@ -8,7 +8,7 @@ namespace LastEmber.Core
     /// Game flow in the world scene: pause, death (your bag stays where you fell), waking up again,
     /// day counter and the few story messages at nightfall and dawn.
     /// </summary>
-    public class GameManager : MonoBehaviour
+    public class GameManager : MonoBehaviour, ISaveParticipant
     {
         public static GameManager Instance { get; private set; }
 
@@ -16,6 +16,8 @@ namespace LastEmber.Core
         [Tooltip("Game hours that pass while you lie unconscious after dying.")]
         [SerializeField] private float hoursLostOnDeath = 4f;
         [SerializeField] private TimeOfDay timeOfDay;
+        [Tooltip("Real minutes of play between automatic saves.")]
+        [SerializeField] private float autosaveMinutes = 10f;
 
         public bool Paused { get; private set; }
         public int StartDay { get; private set; }
@@ -26,6 +28,8 @@ namespace LastEmber.Core
         public static event System.Action BeforeRespawn;
 
         private bool firstNightWarned;
+        private bool worldReady;
+        private float sinceSave;
 
         private void Awake()
         {
@@ -33,8 +37,54 @@ namespace LastEmber.Core
             StartDay = GameClock.Day;
         }
 
+        // Everything has had its Awake and Start by the second frame: now a loaded game can be put back.
+        private System.Collections.IEnumerator Start()
+        {
+            yield return null;
+            SaveService.ApplyPending();
+            worldReady = true;
+        }
+
+        /// <summary>Saves without being asked. Nothing happens while dead or before the world is in place.</summary>
+        public bool Autosave()
+        {
+            var player = PlayerContext.Local;
+            if (!worldReady || player == null || player.Vitals.IsDead) return false;
+            sinceSave = 0f;
+            return SaveService.SaveGame() == SaveResult.Ok;
+        }
+
+        /// <summary>The timer starts again after a save from the menu.</summary>
+        public void NoteSaved() => sinceSave = 0f;
+
+        private void OnApplicationQuit() => Autosave();
+
+        private void TickAutosave()
+        {
+            if (Paused) return;
+            sinceSave += Time.unscaledDeltaTime;
+            if (sinceSave < autosaveMinutes * 60f) return;
+            var player = PlayerContext.Local;
+            if (!worldReady || player == null || player.Vitals.IsDead) return;
+            bool saved = Autosave();
+            GameEvents.Message(Loc.Get(saved ? "save.auto" : "save.error.Failed"));
+        }
+
+        public void Capture(SaveData data)
+        {
+            data.startDay = StartDay;
+            data.firstNightWarned = firstNightWarned;
+        }
+
+        public void Restore(SaveData data)
+        {
+            StartDay = data.startDay;
+            firstNightWarned = data.firstNightWarned;
+        }
+
         private void OnEnable()
         {
+            SaveService.Register(this);
             GameEvents.OnPlayerDied += OnDied;
             GameEvents.OnDayStarted += OnDawn;
             GameEvents.OnNightStarted += OnNightfall;
@@ -42,6 +92,7 @@ namespace LastEmber.Core
 
         private void OnDisable()
         {
+            SaveService.Unregister(this);
             GameEvents.OnPlayerDied -= OnDied;
             GameEvents.OnDayStarted -= OnDawn;
             GameEvents.OnNightStarted -= OnNightfall;
@@ -56,6 +107,8 @@ namespace LastEmber.Core
 
         private void Update()
         {
+            TickAutosave();
+
             // An hour before sunset on the first day: a nudge, the only tutorial there is.
             if (!firstNightWarned && GameClock.Day == StartDay && GameClock.Hour > GameClock.SunsetHour - 1.5f)
             {
@@ -95,10 +148,12 @@ namespace LastEmber.Core
             firstNightWarned = GameClock.Hour > GameClock.SunsetHour - 1.5f;
             DeathTime = -1f;
             GameEvents.Message(Loc.Get("msg.respawn"), MessageKind.Ambient);
+            Autosave(); // dying counts: quitting now does not undo it
         }
 
         public void QuitToMenu()
         {
+            Autosave();
             SetPaused(false);
             GameEvents.ClearAll();
             SceneManager.LoadScene(menuScene);

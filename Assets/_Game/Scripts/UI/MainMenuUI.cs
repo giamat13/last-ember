@@ -13,6 +13,7 @@ namespace LastEmber.UI
         private RectTransform main;
         private SettingsPanel settings;
         private TextMeshProUGUI loading;
+        private string confirming;
 
         private void Awake()
         {
@@ -26,16 +27,19 @@ namespace LastEmber.UI
 
             var title = UIFactory.Text("Title", main, Loc.Get("game.title"), 96f, UIFactory.Ink, TextAlignmentOptions.Left);
             title.characterSpacing = 18f;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
             title.rectTransform.sizeDelta = new Vector2(700f, 120f);
             var tag = UIFactory.Text("Tagline", main, Loc.Get("game.tagline"), 24f, UIFactory.InkDim, TextAlignmentOptions.Left);
             tag.rectTransform.sizeDelta = new Vector2(700f, 70f);
 
+            if (SaveService.Store.HasSave) UIFactory.Button("Continue", main, Loc.Get("menu.load"), ContinueGame);
             UIFactory.Button("Start", main, Loc.Get("menu.start"), StartGame);
+            UIFactory.Button("Import", main, Loc.Get("menu.import"), ImportGame);
             UIFactory.Button("Settings", main, Loc.Get("menu.settings"), () => { main.gameObject.SetActive(false); settings.gameObject.SetActive(true); });
             UIFactory.Button("Quit", main, Loc.Get("menu.quit"), GameManager.QuitGame);
 
             loading = UIFactory.Text("Loading", root, "", 26f, UIFactory.InkDim, TextAlignmentOptions.BottomLeft);
-            loading.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(160f, 60f), new Vector2(600f, 40f));
+            loading.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(160f, 60f), new Vector2(900f, 40f));
 
             settings = SettingsPanel.Create(root, () => { settings.gameObject.SetActive(false); main.gameObject.SetActive(true); });
 
@@ -45,12 +49,48 @@ namespace LastEmber.UI
             AudioListener.volume = PlayerPrefs.GetFloat("le.volume", 0.9f);
         }
 
+        /// <summary>The first press only warns, when there is a saved game to lose.</summary>
+        private bool Confirmed(string choice)
+        {
+            if (!SaveService.Store.HasSave || confirming == choice) return true;
+            confirming = choice;
+            loading.text = Loc.Get("save.replace");
+            return false;
+        }
+
         private void StartGame()
+        {
+            if (!Confirmed("new")) return;
+            GameSession.NewGame(); // a new seed: every new game is a new world
+            LoadWorld();
+        }
+
+        private void ContinueGame()
+        {
+            var result = SaveService.Store.TryRead(out var data);
+            if (result != SaveResult.Ok) { ShowError(result); return; }
+            SaveService.BeginLoad(data);
+            LoadWorld();
+        }
+
+        /// <summary>A file the player picks becomes the saved game and is played at once.</summary>
+        private void ImportGame()
+        {
+            if (!Confirmed("import")) return;
+            var path = FileDialog.Open(Loc.Get("save.dialog.import"), SaveStore.Extension);
+            if (path == null) return;
+            var result = SaveService.Store.Import(path);
+            if (result != SaveResult.Ok) { ShowError(result); return; }
+            ContinueGame();
+        }
+
+        private void ShowError(SaveResult result) => loading.text = Loc.Get("save.error." + result);
+
+        private void LoadWorld()
         {
             loading.text = "...";
             main.gameObject.SetActive(false);
             GameEvents.ClearAll();
-            GameSession.NewGame(); // a new seed: every new game is a new world
             SceneManager.LoadSceneAsync(worldScene);
         }
     }

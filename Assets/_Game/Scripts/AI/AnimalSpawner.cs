@@ -10,7 +10,7 @@ namespace LastEmber.AI
     /// Keeps a few hares in the valley and sends a wolf pack at night. Animals appear far away and out of sight,
     /// and are recycled through a pool instead of destroyed.
     /// </summary>
-    public class AnimalSpawner : MonoBehaviour
+    public class AnimalSpawner : MonoBehaviour, ISaveParticipant
     {
         [SerializeField] private AnimalBrain harePrefab;
         [SerializeField] private AnimalBrain wolfPrefab;
@@ -34,12 +34,47 @@ namespace LastEmber.AI
         private float packAt = -1f;
         private bool packSentTonight;
         private static bool firstHowlDone;
+        /// <summary>Saved animals waiting for the walkable ground around them to be built.</summary>
+        private readonly List<AnimalSave> waiting = new List<AnimalSave>();
+        private const string HareKind = "hare", WolfKind = "wolf";
 
         public IReadOnlyList<AnimalBrain> Hares => hares;
         public IReadOnlyList<AnimalBrain> Wolves => wolves;
 
+        public void Capture(SaveData data)
+        {
+            data.packSentTonight = packSentTonight;
+            foreach (var h in hares) if (h != null && h.gameObject.activeSelf) data.animals.Add(h.Capture(HareKind));
+            foreach (var w in wolves) if (w != null && w.gameObject.activeSelf) data.animals.Add(w.Capture(WolfKind));
+            data.animals.AddRange(waiting);
+        }
+
+        public void Restore(SaveData data)
+        {
+            Clear();
+            waiting.AddRange(data.animals);
+            packSentTonight = data.packSentTonight;
+        }
+
+        private void SpawnWaiting()
+        {
+            for (int i = waiting.Count - 1; i >= 0; i--)
+            {
+                var s = waiting[i];
+                var prefab = s.kind == HareKind ? harePrefab : s.kind == WolfKind ? wolfPrefab : null;
+                if (prefab == null) { waiting.RemoveAt(i); continue; }
+                if (!NavMesh.SamplePosition(s.position, out var hit, 4f, NavMesh.AllAreas)) continue;
+                var a = Spawn(prefab, hit.position);
+                a.Restore(s);
+                (prefab == harePrefab ? hares : wolves).Add(a);
+                if (!s.dead && !GameClock.IsNight && a is WolfBrain wolf) wolf.Leave();
+                waiting.RemoveAt(i);
+            }
+        }
+
         private void OnEnable()
         {
+            SaveService.Register(this);
             GameEvents.OnNightStarted += OnNight;
             GameEvents.OnDayStarted += OnDay;
             GameManager.BeforeRespawn += ClearWolves;
@@ -47,6 +82,7 @@ namespace LastEmber.AI
 
         private void OnDisable()
         {
+            SaveService.Unregister(this);
             GameEvents.OnNightStarted -= OnNight;
             GameEvents.OnDayStarted -= OnDay;
             GameManager.BeforeRespawn -= ClearWolves;
@@ -82,6 +118,8 @@ namespace LastEmber.AI
             var ctx = PlayerContext.Local;
             if (ctx == null) return;
 
+            if (waiting.Count > 0) SpawnWaiting();
+
             if (packAt > 0f && !packSentTonight && Time.time >= packAt && wolfPrefab != null)
             {
                 packSentTonight = true;
@@ -97,6 +135,7 @@ namespace LastEmber.AI
 
             int aliveHares = 0;
             foreach (var h in hares) if (!h.IsDead) aliveHares++;
+            foreach (var s in waiting) if (!s.dead && s.kind == HareKind) aliveHares++;
             if (aliveHares < hareCount && harePrefab != null && TryFindSpawnPoint(ctx, out var p))
                 hares.Add(Spawn(harePrefab, p));
 
@@ -205,7 +244,7 @@ namespace LastEmber.AI
         {
             foreach (var h in hares) if (h != null && h.gameObject.activeSelf) Recycle(h);
             foreach (var w in wolves) if (w != null && w.gameObject.activeSelf) Recycle(w);
-            hares.Clear(); wolves.Clear();
+            hares.Clear(); wolves.Clear(); waiting.Clear();
         }
 
         /// <summary>Debug / tests: force the pack now.</summary>

@@ -23,6 +23,7 @@ namespace LastEmber.AI
         protected float health;
         protected Endurance endurance;
         private float thinkTimer;
+        private bool restoring;
 
         public AnimalDefinition Definition => definition;
         public bool IsDead { get; private set; }
@@ -113,7 +114,7 @@ namespace LastEmber.AI
             if (carcass == null) carcass = gameObject.AddComponent<Carcass>();
             carcass.enabled = true;
             carcass.Init(this);
-            GameEvents.Message(Loc.Format("msg.killed", definition.displayName));
+            if (!restoring) GameEvents.Message(Loc.Format("msg.killed", definition.displayName));
             enabled = false;
         }
 
@@ -122,6 +123,30 @@ namespace LastEmber.AI
         {
             if (Despawned != null) Despawned(this);
             else Destroy(gameObject);
+        }
+
+        // ---------- Saving ----------
+
+        public AnimalSave Capture(string kind) => new AnimalSave
+        {
+            kind = kind, position = transform.position, yaw = transform.eulerAngles.y, health = health, dead = IsDead,
+            diedAtHour = IsDead && TryGetComponent<Carcass>(out var c) ? c.DiedAtHour : 0.0,
+        };
+
+        /// <summary>Puts a freshly spawned animal back the way it was saved.</summary>
+        public void Restore(AnimalSave s)
+        {
+            if (!s.dead)
+            {
+                health = Mathf.Clamp(s.health, 1f, definition.health);
+                transform.rotation = Quaternion.Euler(0f, s.yaw, 0f);
+                return;
+            }
+            restoring = true;
+            Die();
+            restoring = false;
+            transform.SetPositionAndRotation(s.position, Quaternion.Euler(0f, s.yaw, 90f));
+            GetComponent<Carcass>().DiedAtHour = s.diedAtHour;
         }
 
         // ---------- Movement helpers ----------

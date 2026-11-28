@@ -11,6 +11,13 @@ namespace LastEmber.World
     {
         private readonly List<ItemStack> stacks = new List<ItemStack>();
 
+        private static readonly List<DroppedBag> all = new List<DroppedBag>();
+        public static IReadOnlyList<DroppedBag> All => all;
+        public IReadOnlyList<ItemStack> Stacks => stacks;
+
+        private void Awake() => all.Add(this);
+        private void OnDestroy() => all.Remove(this);
+
         public static DroppedBag Spawn(Vector3 pos, List<ItemStack> items)
         {
             var go = new GameObject("DroppedBag");

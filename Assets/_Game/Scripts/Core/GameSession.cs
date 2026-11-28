@@ -11,6 +11,7 @@ namespace LastEmber.Core
         public static void NewGame()
         {
             Seed = UnityEngine.Random.Range(1, int.MaxValue);
+            SaveService.ForgetPending();
             GameClock.TotalHours = 0.0;
         }
     }

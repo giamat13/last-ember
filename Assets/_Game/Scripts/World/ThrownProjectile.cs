@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using LastEmber.AI;
 using LastEmber.Core;
@@ -17,6 +18,13 @@ namespace LastEmber.World
         private GameObject thrower;
         private bool landed;
         private float life;
+
+        private static readonly List<ThrownProjectile> inFlight = new List<ThrownProjectile>();
+        public static IReadOnlyList<ThrownProjectile> InFlight => inFlight;
+        public ItemStack Stack => stack;
+
+        private void OnEnable() => inFlight.Add(this);
+        private void OnDisable() => inFlight.Remove(this);
 
         public static void Launch(ItemStack stack, Vector3 pos, Vector3 velocity, GameObject thrower)
         {
@@ -88,6 +96,7 @@ namespace LastEmber.World
                 // Stuck in the ground: no physics, angled into the earth.
                 var rb = wi.GetComponent<Rigidbody>();
                 if (rb != null) rb.isKinematic = true;
+                wi.stuckInGround = true;
                 wi.transform.position = pos + velocity.normalized * 0.35f;
             }
         }

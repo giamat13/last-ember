@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using LastEmber.Core;
 using LastEmber.Crafting;
@@ -13,6 +14,13 @@ namespace LastEmber.World
         [Tooltip("Durability left for tools (0 = full).")]
         public int durabilityLeft;
         public double collectedAtHour = -1;
+        [HideInInspector] public bool stuckInGround;
+
+        private static readonly List<WorldItem> dropped = new List<WorldItem>();
+        /// <summary>Things put into the world while playing (the ones a save has to remember).</summary>
+        public static IReadOnlyList<WorldItem> Dropped => dropped;
+
+        private void OnDestroy() => dropped.Remove(this);
 
         public string GetDisplayName(PlayerContext p) =>
             count > 1 ? $"{item.displayName} x{count}" : item.displayName;
@@ -51,6 +59,7 @@ namespace LastEmber.World
                 rb.mass = Mathf.Max(0.1f, stack.item.weightKg);
                 rb.interpolation = RigidbodyInterpolation.Interpolate;
             }
+            dropped.Add(wi);
             return wi;
         }
     }

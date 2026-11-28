@@ -54,6 +54,14 @@ namespace LastEmber.World
             }
         }
 
+        /// <summary>Records the ones picked up since the last sync (for saving).</summary>
+        public void RememberTaken(HashSet<int> taken)
+        {
+            if (live == null) return;
+            for (int i = 0; i < live.Length; i++)
+                if (!ReferenceEquals(live[i], null) && live[i] == null) taken.Add(data[i].id);
+        }
+
         /// <summary>Returns everything to the pool (the chunk is going away).</summary>
         public void ReleaseAll(LooseItemPool pool, HashSet<int> taken)
         {

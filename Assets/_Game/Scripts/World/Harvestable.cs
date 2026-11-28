@@ -25,7 +25,23 @@ namespace LastEmber.World
         private int harvestsLeft;
         private double emptySince = -1;
 
-        private void Awake() => harvestsLeft = harvestsBeforeEmpty;
+        private bool restored;
+
+        private void Awake()
+        {
+            if (!restored) harvestsLeft = harvestsBeforeEmpty;
+        }
+
+        public bool IsUntouched => harvestsLeft >= harvestsBeforeEmpty;
+
+        public PlantSave Capture(int id) => new PlantSave { id = id, harvestsLeft = harvestsLeft, emptySinceHour = emptySince };
+
+        public void Restore(PlantSave s)
+        {
+            restored = true;
+            harvestsLeft = Mathf.Clamp(s.harvestsLeft, 0, harvestsBeforeEmpty);
+            emptySince = s.emptySinceHour;
+        }
 
         private bool InSeason
         {

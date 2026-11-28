@@ -10,14 +10,14 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-28.
 - **Animals:** hare (flees) and wolf (stalks, attacks), Blender models, carcasses to butcher.
 - **UI:** round gauges around icons, hotbar, bag, ideas cards, settings (4 quality levels + each option by hand), pause screen, main menu.
 - **Quality:** Low / Medium / High / Ultra, adaptive render scale, FPS counter.
-- **Tests:** 30 edit-mode tests pass (inventory, recipes, vitals, ground scatter, animal endurance, tree trunks).
+- **Tests:** 40 edit-mode tests pass (inventory, recipes, vitals, save files, ground scatter, animal endurance, tree trunks).
+- **Save / load (2026-11-28):** "Save game" and "Export to file" in the pause menu, "Continue" and "Load from file" in the main menu. Versioned JSON (`.ember`), one slot with a backup. Saves the seed, time, player, what was picked up, broken or gathered, structures and fires, dropped items and bags, nearby animals. Autosaves every 10 real minutes, on leaving the game and after waking from death; a damaged file falls back to the backup.
 - **Small fixes (2026-11-28):** small branches can be broken off trees for sticks (#10); animals wading in shallow water stand on the river bed instead of the surface (#17); drinking needs a long press and is offered only when thirsty (#19).
 - **Hare chase (2026-11-28, #12):** the hare sprints in short bursts and then tires; the player sprints for about 15 s.
 - **Fixed 2026-11-28:** campfire could not be placed (#8); sticks and stones are common everywhere and only exist near the player (#1); stones are bigger and paler, small rocks can be picked up (#3); the player no longer walks through trees (#2).
 - **Windows build (2026-11-28):** `Tools/dev/buildwin.cs` builds into `Downloads\Last Ember` (no admin needed). The ground was invisible in the first build; terrain instancing shaders are now kept.
 
 ## Left (moved to phase 3)
-- Save / load (versioned JSON) and its tests.
 - Grass and leaves swaying in the wind.
 
 ## Known bugs

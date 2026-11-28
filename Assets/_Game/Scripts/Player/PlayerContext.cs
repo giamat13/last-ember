@@ -1,4 +1,5 @@
 using UnityEngine;
+using LastEmber.Core;
 using LastEmber.Crafting;
 
 namespace LastEmber.Player
@@ -7,7 +8,7 @@ namespace LastEmber.Player
     /// The player's components in one place, handed to interactables so they can act on the player
     /// without searching the scene.
     /// </summary>
-    public class PlayerContext : MonoBehaviour
+    public class PlayerContext : MonoBehaviour, ISaveParticipant
     {
         public static PlayerContext Local { get; private set; }
 
@@ -36,8 +37,48 @@ namespace LastEmber.Player
             Camera = GetComponentInChildren<Camera>();
         }
 
-        private void OnEnable() => Controls.Enable();
-        private void OnDisable() => Controls.Disable();
+        private void OnEnable()
+        {
+            Controls.Enable();
+            SaveService.Register(this);
+        }
+
+        private void OnDisable()
+        {
+            Controls.Disable();
+            SaveService.Unregister(this);
+        }
+
+        public void Capture(SaveData data)
+        {
+            var s = data.player;
+            s.position = transform.position;
+            s.yaw = transform.eulerAngles.y;
+            s.pitch = Look.Pitch;
+            Vitals.Capture(s);
+            s.selectedSlot = Equipment.SelectedSlot;
+            var inventory = Bag.Inventory;
+            for (int i = 0; i < inventory.SlotCount; i++)
+                if (inventory[i] != null) s.slots.Add(new SlotSave { slot = i, stack = inventory[i].ToSave() });
+            if (TryGetComponent<CraftingSystem>(out var crafting)) s.recipes.AddRange(crafting.KnownIds);
+        }
+
+        public void Restore(SaveData data)
+        {
+            var s = data.player;
+            // Recipes first, so putting the things back in the bag brings no "new idea" messages.
+            if (TryGetComponent<CraftingSystem>(out var crafting))
+                foreach (var id in s.recipes) crafting.Learn(id);
+            var inventory = Bag.Inventory;
+            inventory.Clear();
+            foreach (var slot in s.slots)
+                if (slot.slot >= 0 && slot.slot < inventory.SlotCount) inventory.PutInSlot(slot.slot, slot.stack.ToStack(Bag.Database));
+            Equipment.Select(s.selectedSlot);
+            Motor.Teleport(s.position);
+            transform.rotation = Quaternion.Euler(0f, s.yaw, 0f);
+            Look.Pitch = s.pitch;
+            Vitals.Restore(s);
+        }
         private void OnDestroy() { if (Local == this) Local = null; }
 
         public ItemDefinition HeldItem => Equipment != null ? Equipment.HeldItem : null;

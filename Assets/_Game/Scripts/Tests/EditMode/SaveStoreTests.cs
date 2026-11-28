@@ -1,0 +1,129 @@
+using System.IO;
+using NUnit.Framework;
+using UnityEngine;
+using LastEmber.Core;
+
+namespace LastEmber.Tests
+{
+    public class SaveStoreTests
+    {
+        private string folder;
+        private SaveStore store;
+
+        [SetUp]
+        public void SetUp()
+        {
+            folder = Path.Combine(Path.GetTempPath(), "le-save-" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            store = new SaveStore(Path.Combine(folder, "slot"));
+        }
+
+        [TearDown]
+        public void TearDown() => Directory.Delete(folder, true);
+
+        private static SaveData Sample(int seed)
+        {
+            var d = new SaveData { seed = seed, totalHours = 51.25 };
+            d.player.position = new Vector3(12.5f, 3f, -400f);
+            d.player.health = 63f;
+            d.player.slots.Add(new SlotSave { slot = 2, stack = new StackSave { item = "stick", count = 4, collectedAtHour = 30.5 } });
+            var chunk = new ChunkSave { x = -1, y = 7 };
+            chunk.taken.Add(14);
+            chunk.branches.Add(new CountSave { id = 3, count = 2 });
+            d.world.chunks.Add(chunk);
+            d.structures.Add(new StructureSave { recipe = "campfire", lit = true, fuelMinutes = 77f });
+            return d;
+        }
+
+        [Test]
+        public void WrittenSaveReadsBack()
+        {
+            Assert.AreEqual(SaveResult.Ok, store.Write(Sample(99)));
+            Assert.AreEqual(SaveResult.Ok, store.TryRead(out var d));
+            Assert.AreEqual(99, d.seed);
+            Assert.AreEqual(51.25, d.totalHours);
+            Assert.AreEqual(new Vector3(12.5f, 3f, -400f), d.player.position);
+            Assert.AreEqual("stick", d.player.slots[0].stack.item);
+            Assert.AreEqual(14, d.world.chunks[0].taken[0]);
+            Assert.AreEqual(2, d.world.chunks[0].branches[0].count);
+            Assert.IsTrue(d.structures[0].lit);
+        }
+
+        [Test]
+        public void NoSaveIsMissing()
+        {
+            Assert.IsFalse(store.HasSave);
+            Assert.AreEqual(SaveResult.Missing, store.TryRead(out _));
+            Assert.AreEqual(SaveResult.Missing, store.Export(Path.Combine(folder, "out.ember")));
+        }
+
+        [Test]
+        public void ExportedFileCanBeImportedElsewhere()
+        {
+            store.Write(Sample(5));
+            string file = Path.Combine(folder, "export.ember");
+            Assert.AreEqual(SaveResult.Ok, store.Export(file));
+
+            var other = new SaveStore(Path.Combine(folder, "other"));
+            Assert.AreEqual(SaveResult.Ok, other.Import(file));
+            other.TryRead(out var d);
+            Assert.AreEqual(5, d.seed);
+        }
+
+        [TestCase("hello")]
+        [TestCase("{}")]
+        [TestCase("{\"format\":\"last-ember-save\",\"version\":1,\"seed\":0}")]
+        public void BadFileIsRejectedAndTheSaveStays(string content)
+        {
+            store.Write(Sample(5));
+            string file = Path.Combine(folder, "bad.ember");
+            File.WriteAllText(file, content);
+
+            Assert.AreEqual(SaveResult.Corrupt, store.Import(file));
+            store.TryRead(out var d);
+            Assert.AreEqual(5, d.seed);
+        }
+
+        [Test]
+        public void SaveFromANewerGameIsRefused()
+        {
+            string file = Path.Combine(folder, "new.ember");
+            File.WriteAllText(file, "{\"format\":\"last-ember-save\",\"version\":999,\"seed\":3}");
+            Assert.AreEqual(SaveResult.Newer, store.Import(file));
+        }
+
+        [Test]
+        public void DamagedSaveFallsBackToTheBackup()
+        {
+            store.Write(Sample(1));
+            store.Write(Sample(2));
+            File.WriteAllText(store.MainPath, "half a fi");
+            Assert.AreEqual(SaveResult.Ok, store.TryRead(out var d));
+            Assert.AreEqual(1, d.seed);
+
+            store.Write(Sample(3)); // the damaged file must not replace the good backup
+            SaveStore.ReadFile(store.BackupPath, out var old);
+            Assert.AreEqual(1, old.seed);
+        }
+
+        [Test]
+        public void LostSaveFileStillContinuesFromTheBackup()
+        {
+            store.Write(Sample(1));
+            store.Write(Sample(2));
+            File.Delete(store.MainPath);
+            Assert.IsTrue(store.HasSave);
+            Assert.AreEqual(SaveResult.Ok, store.TryRead(out var d));
+            Assert.AreEqual(1, d.seed);
+        }
+
+        [Test]
+        public void PreviousSaveIsKeptAsBackup()
+        {
+            store.Write(Sample(1));
+            store.Write(Sample(2));
+            Assert.AreEqual(SaveResult.Ok, SaveStore.ReadFile(store.BackupPath, out var old));
+            Assert.AreEqual(1, old.seed);
+        }
+    }
+}

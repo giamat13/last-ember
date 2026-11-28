@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace LastEmber.Core
+{
+    /// <summary>
+    /// Everything a save file holds. Plain serializable data: the world itself is rebuilt from the seed,
+    /// so only the seed and what changed in it are stored.
+    /// </summary>
+    [Serializable]
+    public class SaveData
+    {
+        public const string FormatId = "last-ember-save";
+        public const int CurrentVersion = 1;
+
+        // Set when written, never by default: an unrelated JSON file must not pass as a save.
+        public string format;
+        public int version;
+        public string gameVersion;
+        public string savedAtUtc;
+
+        public int seed;
+        public double totalHours;
+        public int startDay;
+        public bool firstNightWarned;
+        public bool packSentTonight;
+
+        public PlayerSave player = new PlayerSave();
+        public WorldSave world = new WorldSave();
+        public List<StructureSave> structures = new List<StructureSave>();
+        public List<DroppedItemSave> droppedItems = new List<DroppedItemSave>();
+        public List<BagSave> bags = new List<BagSave>();
+        public List<AnimalSave> animals = new List<AnimalSave>();
+    }
+
+    [Serializable]
+    public class PlayerSave
+    {
+        public Vector3 position;
+        public float yaw, pitch;
+        public float hunger, thirst, warmth, health, stamina, wetness, poisonHoursLeft, brokenLegHoursLeft;
+        public int selectedSlot;
+        public List<SlotSave> slots = new List<SlotSave>();
+        public List<string> recipes = new List<string>();
+    }
+
+    [Serializable]
+    public class StackSave
+    {
+        public string item;
+        public int count;
+        public int durabilityLeft;
+        public double collectedAtHour;
+    }
+
+    [Serializable]
+    public class SlotSave
+    {
+        public int slot;
+        public StackSave stack = new StackSave();
+    }
+
+    [Serializable]
+    public class WorldSave
+    {
+        public List<ChunkSave> chunks = new List<ChunkSave>();
+    }
+
+    /// <summary>What the player changed in one chunk of the world.</summary>
+    [Serializable]
+    public class ChunkSave
+    {
+        public int x, y;
+        public List<int> taken = new List<int>();
+        public List<CountSave> branches = new List<CountSave>();
+        public List<PlantSave> plants = new List<PlantSave>();
+    }
+
+    [Serializable]
+    public class CountSave
+    {
+        public int id, count;
+    }
+
+    [Serializable]
+    public class PlantSave
+    {
+        public int id;
+        public int harvestsLeft;
+        public double emptySinceHour;
+    }
+
+    [Serializable]
+    public class StructureSave
+    {
+        public string recipe;
+        public Vector3 position;
+        public float yaw;
+        public bool lit;
+        public float fuelMinutes;
+        public float emberMinutesLeft;
+    }
+
+    [Serializable]
+    public class DroppedItemSave
+    {
+        public StackSave stack = new StackSave();
+        public Vector3 position;
+        public Quaternion rotation;
+        public bool stuckInGround;
+    }
+
+    [Serializable]
+    public class BagSave
+    {
+        public Vector3 position;
+        public List<StackSave> stacks = new List<StackSave>();
+    }
+
+    [Serializable]
+    public class AnimalSave
+    {
+        public string kind;
+        public Vector3 position;
+        public float yaw;
+        public float health;
+        public bool dead;
+        public double diedAtHour;
+    }
+}

@@ -139,6 +139,24 @@ namespace LastEmber.Player
             GameEvents.PlayerDied();
         }
 
+        public void Capture(PlayerSave s)
+        {
+            s.hunger = Model.Hunger; s.thirst = Model.Thirst; s.warmth = Model.Warmth;
+            s.health = Model.Health; s.stamina = Model.Stamina; s.wetness = Model.Wetness;
+            s.poisonHoursLeft = Model.PoisonHoursLeft;
+            s.brokenLegHoursLeft = brokenLegHoursLeft;
+        }
+
+        public void Restore(PlayerSave s)
+        {
+            float Level(float v) => Mathf.Clamp(v, 0f, VitalsModel.Max);
+            Model.Hunger = Level(s.hunger); Model.Thirst = Level(s.thirst); Model.Warmth = Level(s.warmth);
+            Model.Health = Mathf.Clamp(s.health, 1f, VitalsModel.Max); Model.Stamina = Level(s.stamina);
+            Model.Wetness = s.wetness; Model.PoisonHoursLeft = s.poisonHoursLeft;
+            brokenLegHoursLeft = s.brokenLegHoursLeft;
+            IsDead = false;
+        }
+
         public void Respawn()
         {
             Model.ResetForRespawn();

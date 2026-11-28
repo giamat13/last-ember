@@ -24,6 +24,13 @@ namespace LastEmber.Player
             SensitivityScale = PlayerPrefs.GetFloat("le.sensitivity", 1f);
         }
 
+        /// <summary>Looking up (negative) or down, in degrees.</summary>
+        public float Pitch
+        {
+            get => pitch;
+            set => pitch = Mathf.Clamp(value, -settings.maxPitch, settings.maxPitch);
+        }
+
         private void Start()
         {
             ctx.Motor.Landed += OnLanded;

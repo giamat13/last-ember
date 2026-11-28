@@ -15,7 +15,7 @@ namespace LastEmber.World
     /// Chunks that fall behind are hidden and kept for a while, so walking back is instant and picked items stay picked.
     /// </summary>
     [DefaultExecutionOrder(-200)]
-    public class WorldStreamer : MonoBehaviour
+    public partial class WorldStreamer : MonoBehaviour
     {
         [SerializeField] private WorldGenSettings settings;
         [Tooltip("Chunks this close to the player (m) are finished at once, even if it costs a frame, so nobody falls through.")]
@@ -56,6 +56,7 @@ namespace LastEmber.World
             /// <summary>Pickable rocks: they stand with the chunk, unlike the loose sticks and stones.</summary>
             public readonly List<(int id, GameObject go)> items = new List<(int, GameObject)>();
             public LooseItems loose;
+            public readonly List<(int id, Harvestable plant)> harvests = new List<(int, Harvestable)>();
             public readonly List<Rigidbody> frozen = new List<Rigidbody>();
             public bool wanted;
             public float hiddenAt;
@@ -129,24 +130,43 @@ namespace LastEmber.World
                 spawn = spawn, spawnToWater = toWater, clearRadius = spawnClearRadius,
             };
 
+            var load = SaveService.Pending;
+            if (load != null) RestoreMemory(load.world); // before any chunk is built
+
             // The ground under the start point must exist before anything else moves.
             EnsureAround(spawn, Size);
             var ground = TerrainAt(spawn);
             spawn.y = (ground != null ? ground.SampleHeight(spawn) + ground.transform.position.y : GroundHeight(spawn)) + 0.1f;
             SpawnPoint = spawn;
-            PlacePlayer(spawn, toWater);
-            SyncLooseItems(spawn, int.MaxValue);
+            var start = spawn;
+            if (load != null)
+            {
+                start = load.player.position;
+                EnsureAround(start, Size);
+            }
+            PlacePlayer(start, toWater);
+            SyncLooseItems(start, int.MaxValue);
         }
 
         private void Start()
         {
             var ctx = PlayerContext.Local != null ? PlayerContext.Local : FindFirstObjectByType<PlayerContext>();
             if (ctx != null && ctx.Vitals != null) ctx.Vitals.RespawnPoint = SpawnPoint;
-            Refresh(SpawnPoint);
+            Refresh(PlayerPosition());
         }
 
-        private void OnEnable() => GameEvents.OnQualityChanged += RefreshSoon;
-        private void OnDisable() => GameEvents.OnQualityChanged -= RefreshSoon;
+        private void OnEnable()
+        {
+            GameEvents.OnQualityChanged += RefreshSoon;
+            SaveService.Register(this);
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.OnQualityChanged -= RefreshSoon;
+            SaveService.Unregister(this);
+        }
+
         private void RefreshSoon() => refreshTimer = 0f;
 
         private void OnDestroy()
@@ -521,6 +541,8 @@ namespace LastEmber.World
                 var g = Instantiate(prefab, o.position, rot, parent);
                 if (o.scale != 1f) g.transform.localScale = Vector3.one * o.scale;
                 if (pickup) chunk.items.Add((o.id, g));
+                var plant = g.GetComponentInChildren<Harvestable>(true);
+                if (plant != null) AddPlant(chunk, o.id, plant);
             }
 
             if (d.minHeight < settings.waterLevel) BuildWater(chunk);
@@ -631,6 +653,7 @@ namespace LastEmber.World
         private void Forget(Chunk chunk)
         {
             if (chunk.stage == Stage.Done) RememberTaken(chunk);
+            RememberPlants(chunk);
             chunk.loose?.ReleaseAll(loosePool, TakenIn(chunk.coord));
             chunk.loose = null;
             foreach (var rb in chunk.frozen) if (rb != null) rb.isKinematic = false;

@@ -141,6 +141,21 @@ namespace LastEmber.Building
             }
         }
 
+        public void Capture(StructureSave s)
+        {
+            s.lit = lit;
+            s.fuelMinutes = fuelMinutes;
+            s.emberMinutesLeft = emberMinutesLeft;
+        }
+
+        public void Restore(StructureSave s)
+        {
+            fuelMinutes = Mathf.Clamp(s.fuelMinutes, 0f, maxFuelMinutes);
+            emberMinutesLeft = Mathf.Clamp(s.emberMinutesLeft, 0f, emberMinutes);
+            if (s.lit) firstFireEver = false;
+            SetLit(s.lit, true);
+        }
+
         private bool EmbersHot => !lit && emberMinutesLeft > 0f;
 
         public string GetDisplayName(PlayerContext p) => lit ? "Campfire" : EmbersHot ? "Glowing embers" : "Fire pit";

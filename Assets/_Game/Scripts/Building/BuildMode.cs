@@ -10,7 +10,7 @@ namespace LastEmber.Building
     /// Placing structures: a see-through ghost follows your gaze, green where it fits and red where it doesn't.
     /// Mouse wheel rotates, LMB places (uses up the materials), RMB cancels.
     /// </summary>
-    public class BuildMode : MonoBehaviour
+    public class BuildMode : MonoBehaviour, ISaveParticipant
     {
         [SerializeField] private Material ghostValid;
         [SerializeField] private Material ghostInvalid;
@@ -39,6 +39,40 @@ namespace LastEmber.Building
             ctx = GetComponent<PlayerContext>();
             crafting = GetComponent<CraftingSystem>();
             if (crafting != null) crafting.StartPlacing = Begin;
+        }
+
+        private void OnEnable() => SaveService.Register(this);
+        private void OnDisable() => SaveService.Unregister(this);
+
+        public void Capture(SaveData data)
+        {
+            foreach (var e in PlacedStructures.All)
+            {
+                var t = e.Instance.transform;
+                var s = new StructureSave { recipe = e.RecipeId, position = t.position, yaw = t.eulerAngles.y };
+                if (e.Instance.TryGetComponent<Campfire>(out var fire)) fire.Capture(s);
+                data.structures.Add(s);
+            }
+        }
+
+        public void Restore(SaveData data)
+        {
+            PlacedStructures.Clear();
+            foreach (var s in data.structures)
+            {
+                var r = ctx.Bag.Database.recipes.Find(x => x != null && x.id == s.recipe);
+                if (r == null || r.buildPrefab == null) continue;
+                var go = Spawn(r, s.position, s.yaw);
+                if (go.TryGetComponent<Campfire>(out var fire)) fire.Restore(s);
+            }
+        }
+
+        private static GameObject Spawn(RecipeDefinition r, Vector3 position, float heading)
+        {
+            var go = Instantiate(r.buildPrefab, position, Quaternion.Euler(0f, heading, 0f));
+            go.name = r.buildPrefab.name;
+            PlacedStructures.Register(go, r.id);
+            return go;
         }
 
         public void Begin(RecipeDefinition r)
@@ -152,9 +186,7 @@ namespace LastEmber.Building
         {
             var r = recipe;
             if (!crafting.ConsumeForStructure(r)) { Cancel(); return; }
-            var go = Instantiate(r.buildPrefab, placePos, Quaternion.Euler(0f, yaw, 0f));
-            go.name = r.buildPrefab.name;
-            PlacedStructures.Register(go, r.id);
+            Spawn(r, placePos, yaw);
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, placePos);
             GameEvents.Message(Loc.Format("msg.crafted", r.displayName));
             GameEvents.ItemCrafted(r.id);

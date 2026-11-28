@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using LastEmber.Core;
+using LastEmber.Player;
 
 namespace LastEmber.UI
 {
@@ -12,6 +13,7 @@ namespace LastEmber.UI
         private RectTransform main;
         private SettingsPanel settings;
         private TextMeshProUGUI status;
+        private TextMeshProUGUI note;
 
         public bool SettingsOpen => settings != null && settings.gameObject.activeSelf;
 
@@ -41,15 +43,20 @@ namespace LastEmber.UI
 
             // Choices
             var list = UIFactory.Rect("Buttons", p.main);
-            list.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 1f), new Vector2(116f, 100f), new Vector2(480f, 320f));
+            list.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 1f), new Vector2(116f, 100f), new Vector2(480f, 440f));
             UIFactory.VerticalList(list, 6f, TextAnchor.UpperLeft);
             MenuItem(list, Loc.Get("menu.continue"), resume, true);
+            MenuItem(list, Loc.Get("menu.save"), p.SaveNow, false);
+            MenuItem(list, Loc.Get("menu.export"), p.ExportSave, false);
             MenuItem(list, Loc.Get("menu.settings"), p.ShowSettings, false);
             MenuItem(list, Loc.Get("menu.mainmenu"), () => GameManager.Instance?.QuitToMenu(), false);
             MenuItem(list, Loc.Get("menu.quit"), GameManager.QuitGame, false);
 
             var hint = UIFactory.Text("Hint", p.main, Loc.Get("menu.pause.hint"), 20f, new Color(1f, 1f, 1f, 0.4f), TextAlignmentOptions.Left);
             hint.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(122f, 60f), new Vector2(700f, 30f));
+
+            p.note = UIFactory.Text("SaveNote", p.main, "", 24f, UIFactory.Ember, TextAlignmentOptions.Left);
+            p.note.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(122f, 100f), new Vector2(700f, 34f));
 
             p.settings = SettingsPanel.Create(root, p.HideSettings);
             root.gameObject.SetActive(false);
@@ -97,6 +104,32 @@ namespace LastEmber.UI
         private static string TimeWord(float h) =>
             Loc.Get(h < 5f ? "time.night" : h < 8f ? "time.dawn" : h < 12f ? "time.morning" : h < 17f ? "time.afternoon" : h < 20f ? "time.evening" : "time.night");
 
+        public void SaveNow()
+        {
+            if (TrySave()) note.text = Loc.Get("save.saved");
+        }
+
+        /// <summary>Saves, then copies the save to a file the player chooses.</summary>
+        public void ExportSave()
+        {
+            if (!TrySave()) return;
+            string name = $"last-ember-day{GameClock.Day + 1}.{SaveStore.Extension}";
+            var path = FileDialog.Save(Loc.Get("save.dialog.export"), SaveStore.Extension, name);
+            if (path == null) return;
+            var result = SaveService.Store.Export(path);
+            note.text = Loc.Get(result == SaveResult.Ok ? "save.exported" : "save.error." + result);
+        }
+
+        private bool TrySave()
+        {
+            var player = PlayerContext.Local;
+            if (player == null || player.Vitals.IsDead) { note.text = Loc.Get("save.dead"); return false; }
+            var result = SaveService.SaveGame();
+            if (result != SaveResult.Ok) note.text = Loc.Get("save.error." + result);
+            if (result == SaveResult.Ok) GameManager.Instance?.NoteSaved();
+            return result == SaveResult.Ok;
+        }
+
         public void ShowSettings()
         {
             main.gameObject.SetActive(false);
@@ -112,6 +145,7 @@ namespace LastEmber.UI
         private void OnEnable()
         {
             if (main != null) HideSettings();
+            if (note != null) note.text = "";
             RefreshStatus();
         }
     }
