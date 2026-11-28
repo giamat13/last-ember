@@ -30,6 +30,7 @@ namespace LastEmber.World
         [SerializeField] private float spawnClearRadius = 14f;
 
         private const int WaterLayer = 4;
+        private const float LooseHideMargin = 8f;
 
         public static WorldStreamer Instance { get; private set; }
         public WorldNoise Noise { get; private set; }
@@ -52,7 +53,9 @@ namespace LastEmber.World
             public TerrainData terrainData;
             public Mesh waterMesh;
             public Transform plants, pickups;
+            /// <summary>Pickable rocks: they stand with the chunk, unlike the loose sticks and stones.</summary>
             public readonly List<(int id, GameObject go)> items = new List<(int, GameObject)>();
+            public LooseItems loose;
             public readonly List<Rigidbody> frozen = new List<Rigidbody>();
             public bool wanted;
             public float hiddenAt;
@@ -64,6 +67,7 @@ namespace LastEmber.World
         private readonly List<Chunk> scratch = new List<Chunk>();
         private readonly Stopwatch watch = new Stopwatch();
         private ChunkGenContext genContext;
+        private LooseItemPool loosePool;
         private TreePrototype[] treePrototypes;
         private DetailPrototype[] detailPrototypes;
         private float refreshTimer;
@@ -109,11 +113,17 @@ namespace LastEmber.World
 
             var spawn = Noise.FindSpawn();
             var toWater = FindWaterDirection(spawn);
-            int rockKinds = 0;
-            foreach (var r in settings.rockPrefabs) if (r != null) rockKinds++;
+            int rockKinds = 0, pickableRock = -1;
+            foreach (var r in settings.rockPrefabs)
+            {
+                if (r == null) continue;
+                if (r.GetComponent<WorldItem>() != null) pickableRock = rockKinds;
+                rockKinds++;
+            }
+            loosePool = new LooseItemPool(settings, transform);
             genContext = new ChunkGenContext
             {
-                treeKinds = treePrototypes.Length, rockKinds = rockKinds,
+                treeKinds = treePrototypes.Length, rockKinds = rockKinds, pickableRockVariant = pickableRock,
                 spawn = spawn, spawnToWater = toWater, clearRadius = spawnClearRadius,
             };
 
@@ -123,6 +133,7 @@ namespace LastEmber.World
             spawn.y = (ground != null ? ground.SampleHeight(spawn) + ground.transform.position.y : GroundHeight(spawn)) + 0.1f;
             SpawnPoint = spawn;
             PlacePlayer(spawn, toWater);
+            SyncLooseItems(spawn, int.MaxValue);
         }
 
         private void Start()
@@ -189,6 +200,7 @@ namespace LastEmber.World
             {
                 refreshTimer = refreshInterval;
                 Refresh(pos);
+                SyncLooseItems(pos, settings.looseItemsPerRefresh);
             }
 
             StartJobs(pos);
@@ -456,6 +468,10 @@ namespace LastEmber.World
 
             td.treePrototypes = treePrototypes;
             if (treePrototypes.Length > 0) td.SetTreeInstances(d.trees, true);
+            // The terrain collider only picks up trunks added after it was made when it is switched off and on.
+            var ground = chunk.root.GetComponent<TerrainCollider>();
+            ground.enabled = false;
+            ground.enabled = true;
         }
 
         private void BuildObjects(Chunk chunk)
@@ -473,22 +489,22 @@ namespace LastEmber.World
             chunk.pickups = Group("Pickups");
             ignoreRoots.Add(chunk.plants);
             ignoreRoots.Add(chunk.pickups);
+            chunk.loose = new LooseItems();
             taken.TryGetValue(chunk.coord, out var gone);
 
             foreach (var o in d.objects)
             {
+                if (o.kind == GroundObjectKind.Stick || o.kind == GroundObjectKind.Stone) { chunk.loose.Add(o); continue; }
                 GameObject prefab = null;
                 Transform parent = null;
-                bool pickup = false;
                 switch (o.kind)
                 {
                     case GroundObjectKind.Rock: prefab = RockPrefab(o.variant); parent = rocks; break;
                     case GroundObjectKind.Bush: prefab = settings.bushPrefab; parent = chunk.plants; break;
                     case GroundObjectKind.Deadwood: prefab = settings.deadwoodPrefab; parent = chunk.plants; break;
-                    case GroundObjectKind.Stick: prefab = settings.stickPrefab; parent = chunk.pickups; pickup = true; break;
-                    case GroundObjectKind.Stone: prefab = settings.stonePrefab; parent = chunk.pickups; pickup = true; break;
                 }
                 if (prefab == null) continue;
+                bool pickup = prefab.GetComponent<WorldItem>() != null;
                 if (pickup && gone != null && gone.Contains(o.id)) continue;
                 var rot = Quaternion.Euler(o.tiltX, o.yaw, o.tiltZ);
                 var g = Instantiate(prefab, o.position, rot, parent);
@@ -577,16 +593,35 @@ namespace LastEmber.World
             for (int i = chunk.items.Count - 1; i >= 0; i--)
             {
                 var (id, go) = chunk.items[i];
-                if (go != null && go.transform.parent == chunk.pickups) continue;
-                if (!taken.TryGetValue(chunk.coord, out var set)) taken[chunk.coord] = set = new HashSet<int>();
-                set.Add(id);
+                if (go != null) continue;
+                TakenIn(chunk.coord).Add(id);
                 chunk.items.RemoveAt(i);
+            }
+        }
+
+        private HashSet<int> TakenIn(Vector2Int c)
+        {
+            if (!taken.TryGetValue(c, out var set)) taken[c] = set = new HashSet<int>();
+            return set;
+        }
+
+        /// <summary>Sticks and stones appear around the player and return to the pool behind them.</summary>
+        private void SyncLooseItems(Vector3 pos, int budget)
+        {
+            float show = settings.looseItemRadius, hide = show + LooseHideMargin;
+            foreach (var chunk in chunks.Values)
+            {
+                if (chunk.stage != Stage.Done || chunk.loose == null) continue;
+                if (!chunk.loose.AnyLive && DistanceTo(pos, chunk.coord) > show) continue;
+                chunk.loose.Sync(pos, show, hide, chunk.pickups, loosePool, TakenIn(chunk.coord), ref budget);
             }
         }
 
         private void Forget(Chunk chunk)
         {
             if (chunk.stage == Stage.Done) RememberTaken(chunk);
+            chunk.loose?.ReleaseAll(loosePool, TakenIn(chunk.coord));
+            chunk.loose = null;
             foreach (var rb in chunk.frozen) if (rb != null) rb.isKinematic = false;
             DestroyChunkObjects(chunk);
             chunks.Remove(chunk.coord);
@@ -625,6 +660,24 @@ namespace LastEmber.World
         {
             var d = DataAt(p.x, p.z);
             return d != null ? d.HeightAt(p.x, p.z) : Noise.Height(p.x, p.z);
+        }
+
+        /// <summary>Whether a tree trunk stands within a radius of a point (physics cannot tell trunks from ground).</summary>
+        public bool TreeWithin(Vector3 p, float radius)
+        {
+            foreach (var chunk in chunks.Values)
+            {
+                var d = chunk.data;
+                if (d == null || DistanceTo(p, chunk.coord) > radius + 1f) continue;
+                foreach (var t in d.trees)
+                {
+                    float dx = d.origin.x + t.position.x * Size - p.x, dz = d.origin.z + t.position.z * Size - p.z;
+                    var trunk = treePrototypes[t.prototypeIndex].prefab.GetComponent<CapsuleCollider>();
+                    float reach = radius + (trunk != null ? trunk.radius * t.widthScale : 0f);
+                    if (dx * dx + dz * dz < reach * reach) return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Nearest point of flowing river water within a distance, using the generated chunks only (cheap).</summary>

@@ -22,6 +22,8 @@ namespace LastEmber.World
     {
         public int treeKinds;
         public int rockKinds;
+        /// <summary>Rock variant small enough to pick up as a stone, or -1.</summary>
+        public int pickableRockVariant;
         public Vector3 spawn;
         public Vector3 spawnToWater;
         public float clearRadius;
@@ -276,9 +278,25 @@ namespace LastEmber.World
                 bool slope = d.SlopeAt(p.x, p.y) > 14f;
                 if (!slope && Next(r) > 0.25f) continue;
                 float sc = slope ? Range(r, 0.8f, 3.6f) : Range(r, 0.35f, 1.4f);
-                Add(GroundObjectKind.Rock, r.Next(Math.Max(1, ctx.rockKinds)), p.x, p.y, -0.2f * sc, Range(r, 0f, 360f), sc, 8f);
+                int variant = r.Next(Math.Max(1, ctx.rockKinds));
+                // The smallest kind is carried off as a stone, so it never grows past what a person can lift.
+                bool loose = variant == ctx.pickableRockVariant;
+                if (loose) sc = Range(r, s.pickableRockScale.x, s.pickableRockScale.y);
+                // Big rocks sit sunk into the ground; one that can be lifted lies on top, where it is seen.
+                Add(GroundObjectKind.Rock, variant, p.x, p.y, loose ? 0f : -0.2f * sc, Range(r, 0f, 360f), sc, 8f);
                 placed++;
             }
+
+            // Extra small rocks that can be picked up.
+            if (ctx.pickableRockVariant >= 0)
+                for (int i = 0, placed = 0; i < s.smallRocksPerChunk * 6 && placed < s.smallRocksPerChunk; i++)
+                {
+                    var p = Point();
+                    if (!Dry(p.x, p.y) || d.SlopeAt(p.x, p.y) > 35f) continue;
+                    float sc = Range(r, s.pickableRockScale.x, s.pickableRockScale.y);
+                    Add(GroundObjectKind.Rock, ctx.pickableRockVariant, p.x, p.y, 0f, Range(r, 0f, 360f), sc, 8f);
+                    placed++;
+                }
 
             // Berry bushes in meadows and at forest edges, not too far from water.
             for (int i = 0, placed = 0; i < s.bushesPerChunk * 12 && placed < s.bushesPerChunk; i++)
@@ -299,28 +317,47 @@ namespace LastEmber.World
                 placed++;
             }
 
-            // Loose sticks, mostly under trees.
-            for (int i = 0, placed = 0; i < s.sticksPerChunk * 10 && placed < s.sticksPerChunk; i++)
+            // Fallen branches: a few around every tree, now and then one in the open.
+            void Stick(float x, float z)
             {
-                var p = Point();
-                if (noise.Forest(p.x, p.y) < -0.05f && Next(r) > 0.15f) continue;
-                if (!Dry(p.x, p.y) || d.SlopeAt(p.x, p.y) > 30f) continue;
-                Add(GroundObjectKind.Stick, 0, p.x, p.y, 0.03f, Range(r, 0f, 360f), 1f, 0f);
-                placed++;
+                x = Mathf.Clamp(x, d.origin.x + 0.3f, d.origin.x + size - 0.3f);
+                z = Mathf.Clamp(z, d.origin.z + 0.3f, d.origin.z + size - 0.3f);
+                if (!Dry(x, z) || d.SlopeAt(x, z) > 35f) return;
+                Add(GroundObjectKind.Stick, 0, x, z, 0.03f, Range(r, 0f, 360f), Range(r, s.stickScale.x, s.stickScale.y), 0f);
             }
-
-            // Stones on river banks, lake shores and slopes.
-            for (int i = 0, placed = 0; i < s.stonesPerChunk * 14 && placed < s.stonesPerChunk; i++)
+            foreach (var tree in d.trees)
             {
-                var p = Point();
-                if (!Dry(p.x, p.y)) continue;
-                float rd = d.RiverDistanceAt(p.x, p.y);
-                bool bank = rd > half + 0.8f && rd < half + 6f;
-                bool shore = d.HeightAt(p.x, p.y) < water + 1.2f;
-                bool slope = d.SlopeAt(p.x, p.y) > 16f;
-                if (!bank && !shore && !slope) continue;
-                Add(GroundObjectKind.Stone, 0, p.x, p.y, 0.04f, Range(r, 0f, 360f), 1f, 0f);
-                placed++;
+                float tx = d.origin.x + tree.position.x * size, tz = d.origin.z + tree.position.z * size;
+                int n = r.Next(s.minSticksPerTree, s.maxSticksPerTree + 1);
+                for (int i = 0; i < n; i++)
+                {
+                    float angle = Range(r, 0f, Mathf.PI * 2f), dist = Range(r, 0.7f, s.stickSpread);
+                    Stick(tx + Mathf.Cos(angle) * dist, tz + Mathf.Sin(angle) * dist);
+                }
+            }
+            Grid(s.openStickCell, (x, z) => { if (Next(r) < s.openStickChance) Stick(x, z); });
+
+            // Stones everywhere: thick on river banks and shores, common on slopes and in the mountains, scattered elsewhere.
+            float openStones = Mathf.Lerp(s.stoneChanceOpen, s.stoneChanceSlope, mountains);
+            Grid(s.stoneCell, (x, z) =>
+            {
+                if (!Dry(x, z)) return;
+                float rd = d.RiverDistanceAt(x, z);
+                bool wet = (rd > half + 0.8f && rd < half + 6f) || d.HeightAt(x, z) < water + 1.2f;
+                float chance = wet ? s.stoneChanceWater : d.SlopeAt(x, z) > 16f ? s.stoneChanceSlope : openStones;
+                if (Next(r) >= chance) return;
+                float sc = Range(r, s.stoneScale.x, s.stoneScale.y);
+                Add(GroundObjectKind.Stone, 0, x, z, 0.03f * sc, Range(r, 0f, 360f), sc, 0f);
+            });
+
+            // One random point in every square of a grid over the chunk.
+            void Grid(float cell, Action<float, float> visit)
+            {
+                int n = Mathf.Max(1, Mathf.RoundToInt(size / Mathf.Max(1f, cell)));
+                float step = size / n;
+                for (int gz = 0; gz < n; gz++)
+                    for (int gx = 0; gx < n; gx++)
+                        visit(d.origin.x + (gx + Range(r, 0.05f, 0.95f)) * step, d.origin.z + (gz + Range(r, 0.05f, 0.95f)) * step);
             }
 
             StarterKit(s, ctx, d, r);
@@ -329,7 +366,7 @@ namespace LastEmber.World
         /// <summary>Within sight of the start: enough for a first fire and a sharp stone.</summary>
         private static void StarterKit(WorldGenSettings s, ChunkGenContext ctx, ChunkData d, System.Random r)
         {
-            int id = 1000; // starter items get their own ids so they never clash with the normal scatter
+            int id = 1000000; // starter items get their own ids so they never clash with the normal scatter
             float size = s.chunkSize;
             Vector3 sp = ctx.spawn;
             if (sp.x < d.origin.x || sp.x >= d.origin.x + size || sp.z < d.origin.z || sp.z >= d.origin.z + size) return;
@@ -355,7 +392,7 @@ namespace LastEmber.World
             for (int i = 0; i < 4; i++)
                 Put(GroundObjectKind.Stick, start + fwd * Range(r, 3f, 8f) + side * Range(r, -6f, 6f), 0.03f, Range(r, 0f, 360f), 1f);
             for (int i = 0; i < 7; i++)
-                Put(GroundObjectKind.Stone, start + fwd * Range(r, 6f, 11f) + side * Range(r, -8f, 8f), 0.04f, Range(r, 0f, 360f), 1f);
+                Put(GroundObjectKind.Stone, start + fwd * Range(r, 6f, 11f) + side * Range(r, -8f, 8f), 0.05f, Range(r, 0f, 360f), s.stoneScale.y);
             Put(GroundObjectKind.Bush, start + fwd * 6f + side * 9f, 0f, 30f, 1.1f);
             Put(GroundObjectKind.Deadwood, start - fwd * 2f - side * 8f, 0f, 80f, 1f);
         }

@@ -90,7 +90,27 @@ namespace LastEmber.World
         public int rocksPerChunk = 7;
         public int bushesPerChunk = 3;
         public int deadwoodPerChunk = 2;
-        public int sticksPerChunk = 10;
-        public int stonesPerChunk = 7;
+        [Tooltip("Extra rocks of the smallest kind, which can be picked up as stones.")]
+        public int smallRocksPerChunk = 12;
+        public Vector2 pickableRockScale = new Vector2(0.25f, 0.45f);
+
+        [Header("Loose sticks and stones")]
+        [Tooltip("Only this close to the player (m) do loose sticks and stones exist as objects.")]
+        public float looseItemRadius = 45f;
+        [Tooltip("How many may appear per check, so walking never stutters.")]
+        public int looseItemsPerRefresh = 80;
+        public int minSticksPerTree = 1;
+        public int maxSticksPerTree = 5;
+        [Tooltip("Farthest a fallen branch lies from its trunk (m).")]
+        public float stickSpread = 4f;
+        public float openStickCell = 8f;
+        [Range(0f, 1f)] public float openStickChance = 0.2f;
+        public Vector2 stickScale = new Vector2(0.8f, 1.3f);
+        [Tooltip("One possible stone per square of this size (m).")]
+        public float stoneCell = 3f;
+        [Range(0f, 1f)] public float stoneChanceWater = 0.55f;
+        [Range(0f, 1f)] public float stoneChanceSlope = 0.3f;
+        [Range(0f, 1f)] public float stoneChanceOpen = 0.08f;
+        public Vector2 stoneScale = new Vector2(1.5f, 2.3f);
     }
 }

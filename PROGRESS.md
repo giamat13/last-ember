@@ -1,6 +1,6 @@
 # Progress
 
-Phase 2 – Prototype ("is it fun?"). Updated 2026-11-27.
+Phase 2 – Prototype ("is it fun?"). Updated 2026-11-28.
 
 ## Done
 - **World:** endless, seeded terrain streamed in chunks; river, slopes, rock/dirt/gravel layers; Blender trees (spruce, pine, birch, with LODs and billboards), rocks, bilberry bushes, deadwood; 3D Blender grass patches (GPU instanced); fog, day/night, wind, ambient sound.
@@ -10,7 +10,8 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-27.
 - **Animals:** hare (flees) and wolf (stalks, attacks), Blender models, carcasses to butcher.
 - **UI:** round gauges around icons, hotbar, bag, ideas cards, settings (4 quality levels + each option by hand), pause screen, main menu.
 - **Quality:** Low / Medium / High / Ultra, adaptive render scale, FPS counter.
-- **Tests:** 18 edit-mode tests pass (inventory, recipes, vitals).
+- **Tests:** 23 edit-mode tests pass (inventory, recipes, vitals, ground scatter).
+- **Fixed 2026-11-28:** campfire could not be placed (#8); sticks and stones are common everywhere and only exist near the player (#1); stones are bigger and paler, small rocks can be picked up (#3); the player no longer walks through trees (#2).
 
 ## Left (moved to phase 3)
 - Save / load (versioned JSON) and its tests.
@@ -19,6 +20,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-27.
 ## Known bugs
 - A thin seam in the ground texture can show where two terrain chunks meet.
 - Grass and tree leaves do not sway in the wind yet.
+- Animal paths may not go around tree trunks (not checked yet).
 
 ## Placeholders
 - All sounds are generated in code (no recorded audio yet).
@@ -36,3 +38,5 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-27.
 
 Target: Low ≥ 30 @1080p on this PC – met with room to spare. High/Ultra are meant for RTX cards.
 Editor numbers are a rough guide; a Windows build is usually faster.
+
+2026-11-28, with the new sticks and stones (Editor Game view 2560×1248, other spot in the world): Low 100, Medium 67, High 51, Ultra 29.

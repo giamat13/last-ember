@@ -377,6 +377,8 @@ namespace LastEmber.EditorTools
             Make("raw_meat", "SM_Item_Meat", "Meat_Raw", false);
             Make("cooked_meat", "SM_Item_Meat", "Meat_Cooked", false);
             Make("hide", "SM_Item_Hide", "Item_Hide", false);
+            // Paler than the baked river cobble, so a stone stands out from the grass.
+            BlenderMaterial("Item_Stone").SetColor("_BaseColor", new Color(1.35f, 1.32f, 1.25f));
             foreach (var it in b.items.Values) ItemIconBaker.Bake(it);
         }
 
@@ -581,6 +583,7 @@ namespace LastEmber.EditorTools
 
         /// <summary>Blender rocks (Blender/tools/le_rocks.py): six shapes, each with its own baked material.</summary>
         private static readonly string[] RockModels = { "Large_A", "Slab_A", "Tall_A", "Angular_A", "Medium_A", "Small_A" };
+        private const string PickableRockModel = "Small_A";
 
         private static GameObject[] BuildRocks(Build b)
         {
@@ -596,6 +599,9 @@ namespace LastEmber.EditorTools
                     c.center = bounds.center;
                     c.size = Vector3.Scale(bounds.size, new Vector3(0.85f, 1f, 0.85f));
                     g.AddComponent<SurfaceTag>().stone = true;
+                    if (n != PickableRockModel) return;
+                    var wi = g.AddComponent<WorldItem>();
+                    wi.item = b.items["stone"]; wi.count = 1;
                 }));
             }
             return list.ToArray();

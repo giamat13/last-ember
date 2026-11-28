@@ -51,11 +51,13 @@ namespace LastEmber.Building
             ghost = Instantiate(r.buildPrefab);
             ghost.name = "Ghost_" + r.id;
             foreach (var c in ghost.GetComponentsInChildren<Collider>()) Destroy(c);
+            // Scripts first: URP's light data depends on the Light, so it has to go before it.
+            foreach (var mb in ghost.GetComponentsInChildren<MonoBehaviour>()) Destroy(mb);
             foreach (var l in ghost.GetComponentsInChildren<Light>()) Destroy(l);
             foreach (var ps in ghost.GetComponentsInChildren<ParticleSystem>()) Destroy(ps.gameObject);
             foreach (var a in ghost.GetComponentsInChildren<AudioSource>()) Destroy(a);
-            foreach (var mb in ghost.GetComponentsInChildren<MonoBehaviour>()) Destroy(mb);
-            ghostRenderers = ghost.GetComponentsInChildren<Renderer>();
+            // Meshes only: particle renderers are destroyed at the end of this frame and must not be painted.
+            ghostRenderers = ghost.GetComponentsInChildren<MeshRenderer>();
             footprint = ComputeBounds(r.buildPrefab);
             foreach (var rend in ghostRenderers) rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             PlayerEquipment.BuildModeActive = true;
@@ -130,6 +132,8 @@ namespace LastEmber.Building
                 var overlaps = Physics.OverlapBox(pos + Vector3.up * 0.5f, half, rot, mask, QueryTriggerInteraction.Ignore);
                 foreach (var col in overlaps)
                     if (!(col is TerrainCollider)) { valid = false; break; }
+                var world = WorldStreamer.Instance;
+                if (world != null && world.TreeWithin(pos, Mathf.Max(half.x, half.z))) valid = false;
             }
 
             placePos = pos;

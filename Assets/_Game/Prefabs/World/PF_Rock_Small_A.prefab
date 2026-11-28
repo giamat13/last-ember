@@ -282,6 +282,7 @@ GameObject:
   - component: {fileID: 8011653352229322582}
   - component: {fileID: 2361437920388723203}
   - component: {fileID: 7220058641881142859}
+  - component: {fileID: 2769692479022234424}
   m_Layer: 0
   m_Name: PF_Rock_Small_A
   m_TagString: Untagged
@@ -368,3 +369,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.SurfaceTag
   stone: 1
+--- !u!114 &2769692479022234424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8290864875340658450}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bdc821933adadb45afd95336e012493, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.WorldItem
+  item: {fileID: 11400000, guid: fdfcc9d4a3ecff54185340bfa30e0902, type: 2}
+  count: 1
+  durabilityLeft: 0
+  collectedAtHour: -1
