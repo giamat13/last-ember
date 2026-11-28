@@ -161,3 +161,4 @@ MonoBehaviour:
   count: 1
   durabilityLeft: 0
   collectedAtHour: -1
+  stuckInGround: 0

@@ -73,6 +73,7 @@ MonoBehaviour:
   count: 1
   durabilityLeft: 0
   collectedAtHour: -1
+  stuckInGround: 0
 --- !u!1 &5318153592439470690
 GameObject:
   m_ObjectHideFlags: 0

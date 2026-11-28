@@ -533,6 +533,8 @@ namespace LastEmber.World
                     case GroundObjectKind.Rock: prefab = RockPrefab(o.variant); parent = rocks; break;
                     case GroundObjectKind.Bush: prefab = settings.bushPrefab; parent = chunk.plants; break;
                     case GroundObjectKind.Deadwood: prefab = settings.deadwoodPrefab; parent = chunk.plants; break;
+                    case GroundObjectKind.TallGrass: prefab = settings.tallGrassPrefab; parent = chunk.plants; break;
+                    case GroundObjectKind.Mud: prefab = settings.mudPrefab; parent = chunk.plants; break;
                 }
                 if (prefab == null) continue;
                 bool pickup = prefab.GetComponent<WorldItem>() != null;

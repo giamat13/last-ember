@@ -77,14 +77,31 @@ MonoBehaviour:
   - {fileID: 2592172003576339559, guid: e21eac20e0881ab469f2ec539f959754, type: 3}
   - {fileID: 8290864875340658450, guid: fe8c97fb42c0b074698fcfdcdaf1ea3c, type: 3}
   bushPrefab: {fileID: 8539357752111783497, guid: 48656ff5301ee2b48adcf85e54ca301b, type: 3}
+  tallGrassPrefab: {fileID: 6539514505431463392, guid: bf572c1aa5f04154eaab67cdfff9feae, type: 3}
+  mudPrefab: {fileID: 357112950149418187, guid: c1d6f28dbc57ebd4a8c2d908d40e42de, type: 3}
   deadwoodPrefab: {fileID: 5472665454580165448, guid: eea3e42172a08cd44969b50ee50d17ec, type: 3}
   stickPrefab: {fileID: 3990934436853653011, guid: 808f0361a115de8408410911eac59007, type: 3}
   stonePrefab: {fileID: 1629777507290707435, guid: d0b9e93da466edc448536babb5140398, type: 3}
   rocksPerChunk: 7
   bushesPerChunk: 3
   deadwoodPerChunk: 2
+  tallGrassPatchesPerChunk: 5
+  tallGrassPerPatch: {x: 3, y: 6}
+  tallGrassPatchRadius: 3
+  tallGrassMaxSlope: 25
+  tallGrassMaxForest: 0.2
+  mudPerChunk: 6
+  mudBankDistance: {x: 0.5, y: 3.5}
+  mudMaxHeight: 1.3
+  mudMaxSlope: 22
+  mudSpacing: 3
   smallRocksPerChunk: 12
   pickableRockScale: {x: 0.25, y: 0.45}
+  minBranchesPerTree: 1
+  maxBranchesPerTree: 3
+  branchHoldSeconds: 1.5
+  trunkAimSlack: 0.25
+  trunkAimMinHeight: 0.2
   looseItemRadius: 45
   looseItemsPerRefresh: 80
   minSticksPerTree: 1

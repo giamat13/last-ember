@@ -84,12 +84,29 @@ namespace LastEmber.World
         [Header("On the ground")]
         public GameObject[] rockPrefabs = new GameObject[6];
         public GameObject bushPrefab;
+        public GameObject tallGrassPrefab;
+        public GameObject mudPrefab;
         public GameObject deadwoodPrefab;
         public GameObject stickPrefab;
         public GameObject stonePrefab;
         public int rocksPerChunk = 7;
         public int bushesPerChunk = 3;
         public int deadwoodPerChunk = 2;
+        [Tooltip("Patches of tall grass to gather, in open ground.")]
+        public int tallGrassPatchesPerChunk = 5;
+        public Vector2Int tallGrassPerPatch = new Vector2Int(3, 6);
+        public float tallGrassPatchRadius = 3f;
+        public float tallGrassMaxSlope = 25f;
+        [Tooltip("No tall grass where the forest is denser than this (0 to 1).")]
+        public float tallGrassMaxForest = 0.2f;
+        [Tooltip("Mud that can be dug, only on river banks.")]
+        public int mudPerChunk = 6;
+        [Tooltip("How far from the river's edge (m) mud lies: from, to.")]
+        public Vector2 mudBankDistance = new Vector2(0.5f, 3.5f);
+        [Tooltip("Highest above the water (m) mud still lies.")]
+        public float mudMaxHeight = 1.3f;
+        public float mudMaxSlope = 22f;
+        public float mudSpacing = 3f;
         [Tooltip("Extra rocks of the smallest kind, which can be picked up as stones.")]
         public int smallRocksPerChunk = 12;
         public Vector2 pickableRockScale = new Vector2(0.25f, 0.45f);

@@ -25,6 +25,22 @@ MonoBehaviour:
   standHeight: 1.75
   crouchHeight: 1.1
   eyeFromTop: 0.12
+  uphillSlowPerGrade: 0.45
+  downhillSlowPerGrade: 0.35
+  minSlopeSpeedMultiplier: 0.35
+  slopeSmoothing: 4
+  swimDepth: 1.1
+  swimRiseSpeed: 1.8
+  swimSinkSpeed: 1.4
+  swimFloatSpeed: 0.3
+  swimSurfacePull: 1.5
+  swimHeadClearance: 0.1
+  swimAcceleration: 6
+  underwaterTint: {r: 0.03, g: 0.18, b: 0.22, a: 0.6}
+  underwaterFogColor: {r: 0.04, g: 0.2, b: 0.24, a: 1}
+  underwaterFogDensity: 0.2
+  underwaterFadeSeconds: 0.35
+  underwaterMuffleCutoff: 700
   mouseSensitivity: 0.12
   maxPitch: 85
   bobFrequencyWalk: 1.9

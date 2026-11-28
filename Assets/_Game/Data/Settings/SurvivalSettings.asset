@@ -41,6 +41,10 @@ MonoBehaviour:
   poisonHealthDamageTotal: 15
   poisonThirstDrainPerHour: 18
   riverWaterThirst: 25
+  drinkHoldSeconds: 1.2
   riverWaterSicknessChance: 0.04
   safeFallSpeed: 9
   fallDamagePerSpeed: 7
+  fireBurnRadius: 0.9
+  fireBurnDamagePerSecond: 6
+  fireMessageCooldown: 2

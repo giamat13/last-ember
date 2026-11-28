@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_grass
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: grass
+  displayName: Grass
+  description: 
+  category: 0
+  weightKg: 0.05
+  maxStack: 40
+  icon: {fileID: 3006400197619628614, guid: f75012e55d22dc54ca7fb383f47aa2dc, type: 3}
+  iconColor: {r: 0.72, g: 0.62, b: 0.32, a: 1}
+  worldPrefab: {fileID: 1139969918298496712, guid: 0d34920136a8e0542beba0b2659e6e31, type: 3}
+  heldPosition: {x: 0, y: 0.02, z: 0.1}
+  heldEuler: {x: -35, y: 0, z: 0}
+  heldScale: 1
+  hungerRestore: 0
+  thirstRestore: 0
+  poisonChance: 0
+  spoilDays: 0
+  cookedResult: {fileID: 0}
+  toolType: 0
+  damage: 0
+  reach: 2
+  throwable: 0
+  throwSpeed: 22
+  durability: 0
+  fuelMinutes: 0

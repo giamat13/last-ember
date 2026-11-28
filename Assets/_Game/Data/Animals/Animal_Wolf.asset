@@ -18,6 +18,10 @@ MonoBehaviour:
   walkSpeed: 1.5
   runSpeed: 8.5
   turnSpeed: 300
+  sprintSeconds: 0
+  recoverySeconds: 20
+  recoveredFraction: 0.5
+  tiredRunSpeed: 4
   sightRange: 30
   sightAngle: 200
   nightSightMultiplier: 0.9

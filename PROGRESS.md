@@ -3,19 +3,20 @@
 Phase 2 – Prototype ("is it fun?"). Updated 2026-11-28.
 
 ## Done
-- **World:** endless, seeded terrain streamed in chunks; river, slopes, rock/dirt/gravel layers; Blender trees (spruce, pine, birch, with LODs and billboards), rocks, bilberry bushes, deadwood; 3D Blender grass patches (GPU instanced); fog, day/night, wind, ambient sound.
+- **World:** endless, seeded terrain streamed in chunks; river, slopes, rock/dirt/gravel layers; Blender trees (spruce, pine, birch, with LODs and billboards), rocks, bilberry bushes, deadwood, collectable tall grass, mud banks along the river; 3D Blender grass patches (GPU instanced); fog, day/night, wind, ambient sound.
 - **Player:** first-person movement, look, sprint/stamina, Blender arms with the held item, pick up, harvest, throw, interact.
 - **Survival:** health, hunger, thirst, warmth (cold at night, warmth by the fire), meat spoils, tools wear out, death screen.
 - **Crafting & building:** inventory with slots and weight, recipes as data, "Ideas" (recipes appear when you hold the ingredients), build mode, campfire (Blender model, light, embers).
 - **Animals:** hare (flees) and wolf (stalks, attacks), Blender models, carcasses to butcher.
 - **UI:** round gauges around icons, hotbar, bag, ideas cards, settings (4 quality levels + each option by hand), pause screen, main menu.
 - **Quality:** Low / Medium / High / Ultra, adaptive render scale, FPS counter.
-- **Tests:** 54 edit-mode tests pass (inventory, recipes, vitals, save files, ground scatter, animal endurance, tree trunks, slope speed, game session and world seed).
+- **Tests:** 57 edit-mode tests pass (inventory, recipes, vitals, save files, ground scatter, animal endurance, tree trunks, slope speed, game session and world seed).
 - **Save / load (2026-11-28):** "Save game" and "Export to file" in the pause menu, "Continue" and "Load from file" in the main menu. Versioned JSON (`.ember`), one slot with a backup. Saves the seed, time, player, what was picked up, broken or gathered, structures and fires, dropped items and bags, nearby animals. Autosaves every 10 real minutes, on leaving the game and after waking from death; a damaged file falls back to the backup.
 - **Small fixes (2026-11-28):** small branches can be broken off trees for sticks (#10); animals wading in shallow water stand on the river bed instead of the surface (#17); drinking needs a long press and is offered only when thirsty (#19).
 - **Hare chase (2026-11-28, #12):** the hare sprints in short bursts and then tires; the player sprints for about 15 s.
 - **Fixed 2026-11-28:** campfire could not be placed (#8); sticks and stones are common everywhere and only exist near the player (#1); stones are bigger and paler, small rocks can be picked up (#3); the player no longer walks through trees (#2).
 - **Windows build (2026-11-28):** `Tools/dev/buildwin.cs` builds into `Downloads\Last Ember` (no admin needed). The ground was invisible in the first build; terrain instancing shaders are now kept.
+- **Grass, rope and mud (2026-11-28):** tall grass is gathered with E (2–3, grows back in 3 days); 4 grass make a rope (no use yet); mud is dug from heaps on the river banks (3 digs, refills in a day; no use yet). Models from Blender (`le_fiber.py`, `le_mud.py`). Checked in game: gathering, the Rope idea and crafting, three digs and then empty.
 - **Fire burns (2026-11-28, #15):** standing within 0.9 m of a lit fire burns: 6 HP/s, message at most every 2 s.
 - **Slopes (2026-11-28, #22):** walking uphill is slower (45% of the grade), downhill slightly slower (35%), never below 35% speed, changes smoothly. Checked in game on a dry slope of 26.6° (grade 0.5), no water: uphill 2.48 m/s (formula 2.46), downhill 2.64 m/s (formula 2.62); on a gentle 7.5° slope: uphill 3.05 m/s (formula 3.04), downhill 3.08 m/s (formula 3.07). An earlier steep walk near the river was slower than the formula (about 1.4 m/s instead of 2.5); the cause is not checked yet.
 - **Swimming and underwater view (2026-11-28, #5, partly verified):** deep water (over 1.1 m at the feet) swims: Space rises, Ctrl sinks, the head floats about 10 cm above the water. Underwater: blue-green fog, tint, muffled sound. Checked in game: Space rises, Ctrl dives, the head floats at the surface, and the underwater tint turns on below the surface.

@@ -62,6 +62,41 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void TallGrassGrowsInTheWorld()
+        {
+            Assert.IsTrue(Chunks().Any(d => d.objects.Any(o => o.kind == GroundObjectKind.TallGrass)));
+        }
+
+        [Test]
+        public void NewScatterDoesNotShiftTheIdsOfOtherThings()
+        {
+            List<(int, GroundObjectKind, Vector3)> Others() => Chunks().SelectMany(d => d.objects)
+                .Where(o => o.kind != GroundObjectKind.TallGrass && o.kind != GroundObjectKind.Mud).Select(o => (o.id, o.kind, o.position)).ToList();
+            var with = Others();
+            settings.tallGrassPatchesPerChunk = 0;
+            settings.mudPerChunk = 0;
+            CollectionAssert.AreEqual(Others(), with);
+        }
+
+        [Test]
+        public void MudLiesOnlyOnRiverBanks()
+        {
+            int found = 0;
+            foreach (var d in Chunks())
+                foreach (var o in d.objects.Where(o => o.kind == GroundObjectKind.Mud))
+                {
+                    found++;
+                    float fromEdge = d.RiverDistanceAt(o.position.x, o.position.z) - settings.riverHalfWidth;
+                    Assert.That(fromEdge, Is.InRange(settings.mudBankDistance.x, settings.mudBankDistance.y));
+                    Assert.Greater(o.position.y, settings.waterLevel);
+                    // it lies along the ground, not level in the air
+                    var up = Quaternion.Euler(o.tiltX, o.yaw, o.tiltZ) * Vector3.up;
+                    Assert.Less(Vector3.Angle(up, Vector3.up), settings.mudMaxSlope + 8f);
+                }
+            Assert.Greater(found, 0);
+        }
+
+        [Test]
         public void PickableRocksLieOnTheGroundNotInIt()
         {
             foreach (var d in Chunks())

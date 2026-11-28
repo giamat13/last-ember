@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LastEmber.World
 {
     /// <summary>What can lie on the ground of a chunk.</summary>
-    public enum GroundObjectKind : byte { Rock, Bush, Deadwood, Stick, Stone }
+    public enum GroundObjectKind : byte { Rock, Bush, Deadwood, Stick, Stone, TallGrass, Mud }
 
     /// <summary>One thing to place in a chunk. Plain data, made on a worker thread.</summary>
     public struct GroundObject
@@ -361,6 +361,86 @@ namespace LastEmber.World
             }
 
             StarterKit(s, ctx, d, r);
+            TallGrass(noise, s, ctx, d);
+            MudBanks(noise, s, d);
+        }
+
+        /// <summary>Mud along the river, lying on the slope of the bank. Own random stream and id range, like the grass.</summary>
+        private static void MudBanks(WorldNoise noise, WorldGenSettings s, ChunkData d)
+        {
+            var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 14));
+            float size = s.chunkSize, half = s.riverHalfWidth, spacing = s.mudSpacing * s.mudSpacing;
+            int id = 3000000;
+            var placed = new List<Vector2>();
+
+            // the bank is a thin strip, so most random points miss it
+            for (int i = 0; i < s.mudPerChunk * 80 && placed.Count < s.mudPerChunk; i++)
+            {
+                float x = d.origin.x + Range(r, 1f, size - 1f), z = d.origin.z + Range(r, 1f, size - 1f);
+                float rd = d.RiverDistanceAt(x, z) - half, h = d.HeightAt(x, z);
+                if (rd < s.mudBankDistance.x || rd > s.mudBankDistance.y) continue;
+                if (h < s.waterLevel + 0.05f || h > s.waterLevel + s.mudMaxHeight || d.SlopeAt(x, z) > s.mudMaxSlope) continue;
+                var p = new Vector2(x, z);
+                if (placed.Exists(q => (q - p).sqrMagnitude < spacing)) continue;
+                placed.Add(p);
+
+                const float e = 0.5f;
+                var normal = new Vector3(d.HeightAt(x - e, z) - d.HeightAt(x + e, z), 2f * e,
+                    d.HeightAt(x, z - e) - d.HeightAt(x, z + e)).normalized;
+                float yaw = Range(r, 0f, 360f);
+                var local = Quaternion.Euler(0f, -yaw, 0f) * normal;
+                d.objects.Add(new GroundObject
+                {
+                    kind = GroundObjectKind.Mud, id = id++, position = new Vector3(x, h, z), yaw = yaw,
+                    scale = Range(r, 0.75f, 1.2f),
+                    tiltX = Mathf.Atan2(local.z, local.y) * Mathf.Rad2Deg, tiltZ = -Mathf.Asin(local.x) * Mathf.Rad2Deg,
+                });
+            }
+        }
+
+        /// <summary>
+        /// Tall grass in open ground, a few tufts together, and some within sight of the start. It has its own random
+        /// stream and id range and comes after everything else, so worlds saved before it keep their object ids.
+        /// </summary>
+        private static void TallGrass(WorldNoise noise, WorldGenSettings s, ChunkGenContext ctx, ChunkData d)
+        {
+            var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 13));
+            float size = s.chunkSize;
+            int id = 2000000;
+
+            void Patch(float x, float z)
+            {
+                int n = r.Next(s.tallGrassPerPatch.x, s.tallGrassPerPatch.y + 1);
+                for (int i = 0; i < n; i++)
+                {
+                    float angle = Range(r, 0f, Mathf.PI * 2f), dist = Mathf.Sqrt(Next(r)) * s.tallGrassPatchRadius;
+                    float px = x + Mathf.Cos(angle) * dist, pz = z + Mathf.Sin(angle) * dist;
+                    if (px < d.origin.x + 0.5f || px > d.origin.x + size - 0.5f || pz < d.origin.z + 0.5f || pz > d.origin.z + size - 0.5f) continue;
+                    if (d.HeightAt(px, pz) <= s.waterLevel + 0.25f || d.SlopeAt(px, pz) > s.tallGrassMaxSlope) continue;
+                    d.objects.Add(new GroundObject
+                    {
+                        kind = GroundObjectKind.TallGrass, id = id++, position = new Vector3(px, d.HeightAt(px, pz), pz),
+                        yaw = Range(r, 0f, 360f), scale = Range(r, 0.8f, 1.15f),
+                    });
+                }
+            }
+
+            for (int i = 0, placed = 0; i < s.tallGrassPatchesPerChunk * 8 && placed < s.tallGrassPatchesPerChunk; i++)
+            {
+                float x = d.origin.x + Range(r, 1f, size - 1f), z = d.origin.z + Range(r, 1f, size - 1f);
+                if (noise.Forest(x, z) > s.tallGrassMaxForest || d.HeightAt(x, z) <= s.waterLevel + 0.25f) continue;
+                Patch(x, z);
+                placed++;
+            }
+
+            Vector3 sp = ctx.spawn;
+            if (s.tallGrassPatchesPerChunk <= 0 || sp.x < d.origin.x || sp.x >= d.origin.x + size || sp.z < d.origin.z || sp.z >= d.origin.z + size) return;
+            var fwd = new Vector2(ctx.spawnToWater.x, ctx.spawnToWater.z);
+            if (fwd.sqrMagnitude < 0.01f) fwd = Vector2.up;
+            fwd.Normalize();
+            var side = new Vector2(fwd.y, -fwd.x);
+            var at = new Vector2(sp.x, sp.z) + fwd * 5f - side * 6f;
+            Patch(at.x, at.y);
         }
 
         /// <summary>Within sight of the start: enough for a first fire and a sharp stone.</summary>

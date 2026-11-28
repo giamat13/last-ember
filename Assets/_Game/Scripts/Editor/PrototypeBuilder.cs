@@ -48,7 +48,7 @@ namespace LastEmber.EditorTools
             public QualityProfile[] quality;
             public readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
             public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
-            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bushPrefab, deadwoodPrefab;
+            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bushPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab;
             public GameObject[] treePrefabs, rockPrefabs;
             public Material sky;
         }
@@ -166,6 +166,12 @@ namespace LastEmber.EditorTools
             raw.hungerRestore = 12f; raw.poisonChance = 0.35f; raw.spoilDays = 1.5f; raw.cookedResult = cooked; raw.heldPosition = new Vector3(0f, 0.035f, 0.05f);
             var hide = Item("hide", "Hide", ItemCategory.Material, 1.0f, 5, new Color(0.5f, 0.42f, 0.32f));
             hide.heldPosition = new Vector3(0f, 0.03f, 0.08f);
+            var grass = Item("grass", "Grass", ItemCategory.Material, 0.05f, 40, new Color(0.72f, 0.62f, 0.32f));
+            grass.heldPosition = new Vector3(0f, 0.02f, 0.1f); grass.heldEuler = new Vector3(-35f, 0f, 0f);
+            var rope = Item("rope", "Rope", ItemCategory.Material, 0.2f, 10, new Color(0.6f, 0.48f, 0.26f));
+            rope.heldPosition = new Vector3(0f, 0.03f, 0.08f);
+            var mud = Item("mud", "Mud", ItemCategory.Material, 1.0f, 10, new Color(0.3f, 0.21f, 0.13f));
+            mud.heldPosition = new Vector3(0f, 0.035f, 0.05f);
             foreach (var it in b.items.Values) EditorUtility.SetDirty(it);
 
             // --- Recipes
@@ -183,6 +189,7 @@ namespace LastEmber.EditorTools
             Recipe("sharp_stone", "Sharp stone", 4f, sharp, (stone, 2));
             Recipe("spear", "Wooden spear", 6f, spear, (stick, 1)).tools.Add(sharp);
             Recipe("campfire", "Campfire", 0f, null, (stone, 5), (stick, 3));
+            Recipe("rope", "Rope", 5f, rope, (grass, 4));
 
             b.db = BuildUtil.LoadOrCreate<ItemDatabase>(DataDir + "/ItemDatabase.asset");
             b.db.items = b.items.Values.ToList();
@@ -338,6 +345,8 @@ namespace LastEmber.EditorTools
             b.treePrefabs = BuildTrees(b);
             b.rockPrefabs = BuildRocks(b);
             b.bushPrefab = BuildBush(b);
+            b.tallGrassPrefab = BuildTallGrass(b);
+            b.mudPrefab = BuildMudBank(b);
             b.deadwoodPrefab = BuildDeadwood(b);
             b.harePrefab = BuildHare(b);
             b.wolfPrefab = BuildWolf(b);
@@ -378,6 +387,10 @@ namespace LastEmber.EditorTools
             Make("raw_meat", "SM_Item_Meat", "Meat_Raw", false);
             Make("cooked_meat", "SM_Item_Meat", "Meat_Cooked", false);
             Make("hide", "SM_Item_Hide", "Item_Hide", false);
+            // a box, not a capsule: a dropped bundle of grass must not roll down the bank like a log
+            Make("grass", "SM_Item_Grass", "TallGrass", false);
+            Make("rope", "SM_Item_Rope", "Item_Rope", false);
+            Make("mud", "SM_Item_Mud", "Item_Mud", false);
             // Paler than the baked river cobble, so a stone stands out from the grass.
             BlenderMaterial("Item_Stone").SetColor("_BaseColor", new Color(1.35f, 1.32f, 1.25f));
             foreach (var it in b.items.Values) ItemIconBaker.Bake(it);
@@ -626,6 +639,54 @@ namespace LastEmber.EditorTools
             hv.displayName = "Berry bush"; hv.gives = b.items["berries"]; hv.minAmount = 2; hv.maxAmount = 4;
             hv.harvestsBeforeEmpty = 2; hv.regrowDays = 2f; hv.onlySummerAutumn = false; hv.fruitVisual = berries; hv.holdSeconds = 0.8f;
             return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_BerryBush.prefab");
+        }
+
+        /// <summary>Tall grass from Blender (le_fiber.py). Gathering cuts the long blades and leaves the stubble.</summary>
+        private static GameObject BuildTallGrass(Build b)
+        {
+            const string fbx = "Plants/SM_TallGrass.fbx";
+            var root = new GameObject("PF_TallGrass");
+            var mats = new[] { BlenderMaterial("TallGrass") };
+            var blades = BuildUtil.Child("Blades", root.transform, Vector3.zero);
+            var stubble = BlenderPart(fbx, "_Stubble", "Stubble", root.transform, mats, false).GetComponent<Renderer>();
+            var lods = new Renderer[3][];
+            for (int l = 0; l < 3; l++)
+            {
+                var r = BlenderPart(fbx, $"_LOD{l}", $"SM_TallGrass_LOD{l}", blades.transform, mats, l == 0).GetComponent<Renderer>();
+                lods[l] = l < 2 ? new[] { r, stubble } : new[] { r }; // far away the stumps are not worth drawing
+            }
+            BuildUtil.AddLods(root, lods, new[] { 0.14f, 0.05f, 0.012f });
+            var col = root.AddComponent<BoxCollider>();
+            col.isTrigger = true; col.center = new Vector3(0, 0.4f, 0); col.size = new Vector3(0.8f, 0.8f, 0.8f);
+            var hv = root.AddComponent<Harvestable>();
+            hv.displayName = "Tall grass"; hv.gives = b.items["grass"]; hv.minAmount = 2; hv.maxAmount = 3;
+            hv.harvestsBeforeEmpty = 1; hv.regrowDays = 3f; hv.onlySummerAutumn = false; hv.fruitVisual = blades; hv.holdSeconds = 1f;
+            return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_TallGrass.prefab");
+        }
+
+        /// <summary>Mud on a river bank (le_mud.py). Digging takes the heap away and leaves the churned patch.</summary>
+        private static GameObject BuildMudBank(Build b)
+        {
+            const string fbx = "Props/SM_MudBank.fbx";
+            var root = new GameObject("PF_MudBank");
+            var mats = new[] { BlenderMaterial("Mud") };
+            var heap = BuildUtil.Child("Heap", root.transform, Vector3.zero);
+            var patch = BlenderPart(fbx, "_Base", "Patch", root.transform, mats, false).GetComponent<Renderer>();
+            var lods = new Renderer[2][];
+            for (int l = 0; l < 2; l++)
+            {
+                var r = BlenderPart(fbx, $"_LOD{l}", $"SM_MudBank_LOD{l}", heap.transform, mats, l == 0).GetComponent<Renderer>();
+                lods[l] = new[] { r, patch };
+            }
+            BuildUtil.AddLods(root, lods, new[] { 0.08f, 0.012f });
+            var col = root.AddComponent<BoxCollider>();
+            col.isTrigger = true; col.center = new Vector3(0, 0.12f, 0); col.size = new Vector3(0.95f, 0.26f, 0.95f);
+            var hv = root.AddComponent<Harvestable>();
+            hv.displayName = "Mud"; hv.gives = b.items["mud"]; hv.minAmount = 1; hv.maxAmount = 2;
+            hv.harvestsBeforeEmpty = 3; hv.regrowDays = 1f; hv.onlySummerAutumn = false; hv.fruitVisual = heap; hv.holdSeconds = 1.2f;
+            // no meadow grass poking through the wet mud
+            BuildUtil.Set(root.AddComponent<LastEmber.World.GrassClearer>(), "radius", 0.65f);
+            return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_MudBank.prefab");
         }
 
         /// <summary>A pile of dead branches under the trees: a renewable source of sticks.</summary>
