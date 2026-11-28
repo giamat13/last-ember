@@ -41,7 +41,7 @@ namespace LastEmber.Crafting
             if (ctx == null || ctx.Bag == null) return;
             foreach (var r in book.CheckForIdeas(ctx.Bag.Inventory))
             {
-                GameEvents.Message(Loc.Format("msg.idea", r.displayName));
+                GameEvents.Message(Loc.Get("msg.idea"));
                 GameEvents.RecipeLearned(r.id);
             }
         }

@@ -11,7 +11,7 @@ In the end you gather a tribe, build a village and survive the winter.
 - Realistic rules: food spoils, injuries take time, nights are truly dark, no map markers
 - Hunger, thirst, body warmth, stamina and health
 - Animals with sight, hearing and smell (wind matters)
-- Progress by crafting and building only – no XP, no skill tree
+- Progress by crafting and building – no skill tree
 
 ## Status
 Early development. See [PROGRESS.md](PROGRESS.md).

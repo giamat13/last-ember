@@ -24,7 +24,7 @@ Original design doc: https://claude.ai/artifact/VWssXkKiaHs7ezjtSttUjm (the full
 | World | Realistic, no easy/hard zones; danger by time, season, behaviour. Infinite, generated from a seed as you walk (new world each new game) |
 | Story | None. Pure sandbox freedom: no quests, no missions, no story (user, 2026-11-27). Only the freedom idea, nothing else from Minecraft (no blocks) |
 | Rules | Realistic: meat spoils, injuries take time, no map markers, no floating markers |
-| Progress | 5 tiers unlocked by building and gathering. No XP, no skill tree |
+| Progress | 5 tiers unlocked by building and gathering. No skill tree |
 | Engine | Unity 6 (LTS) + URP |
 | Models | Blender, FBX export to Unity |
 

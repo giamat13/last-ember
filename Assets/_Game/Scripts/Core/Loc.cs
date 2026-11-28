@@ -78,7 +78,7 @@ namespace LastEmber.Core
             {"hud.dead.sub", "Your things lie where you fell."},
             {"hud.respawn", "Wake up"},
             {"hud.build.hint", "[LMB] Place   [Wheel] Rotate   [RMB] Cancel"},
-            {"msg.idea", "An idea comes to mind: {0}"},
+            {"msg.idea", "You have a new idea"},
             {"msg.crafted", "Made: {0}"},
             {"msg.bagfull", "Your bag is too full."},
             {"msg.tooheavy", "Too heavy to carry more."},
