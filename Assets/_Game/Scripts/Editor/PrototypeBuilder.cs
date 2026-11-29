@@ -151,11 +151,11 @@ namespace LastEmber.EditorTools
                 return it;
             }
             var stick = Item("stick", "Stick", ItemCategory.Material, 0.4f, 20, new Color(0.55f, 0.4f, 0.25f));
-            stick.fuelMinutes = 60f; stick.heldPosition = new Vector3(0f, 0.01f, 0.12f); stick.heldEuler = new Vector3(-55f, 0f, 0f);
+            stick.fuelMinutes = 60f; stick.damage = 6f; stick.heldPosition = new Vector3(0f, 0.01f, 0.12f); stick.heldEuler = new Vector3(-55f, 0f, 0f);
             var stone = Item("stone", "Stone", ItemCategory.Material, 0.6f, 10, new Color(0.55f, 0.55f, 0.55f));
-            stone.throwable = true; stone.damage = 6f; stone.throwSpeed = 20f; stone.heldPosition = new Vector3(0f, 0.035f, 0.04f);
+            stone.throwable = true; stone.damage = 5f; stone.throwSpeed = 20f; stone.heldPosition = new Vector3(0f, 0.035f, 0.04f);
             var sharp = Item("sharp_stone", "Sharp stone", ItemCategory.Tool, 0.3f, 5, new Color(0.75f, 0.75f, 0.8f));
-            sharp.toolType = ToolType.SharpStone; sharp.damage = 7f; sharp.reach = 1.4f; sharp.durability = 40; sharp.heldPosition = new Vector3(0f, 0.03f, 0.05f);
+            sharp.toolType = ToolType.SharpStone; sharp.damage = 8f; sharp.reach = 1.4f; sharp.durability = 40; sharp.heldPosition = new Vector3(0f, 0.03f, 0.05f);
             var spear = Item("spear", "Wooden spear", ItemCategory.Weapon, 1.2f, 1, new Color(0.7f, 0.55f, 0.35f));
             spear.toolType = ToolType.Spear; spear.damage = 22f; spear.reach = 2.4f; spear.throwable = true; spear.throwSpeed = 24f; spear.durability = 25;
             spear.heldPosition = new Vector3(0f, 0.01f, 0.25f); spear.heldEuler = new Vector3(-8f, 0f, 0f);
@@ -247,7 +247,7 @@ namespace LastEmber.EditorTools
             h.sightRange = 22f; h.sightAngle = 300f; h.nightSightMultiplier = 0.5f; h.hearing = 1.3f; h.smellRange = 12f; h.suspicionSeconds = 0.4f;
             h.wanderRadius = 12f; h.fleeDistance = 40f; h.fleeHealthFraction = 1f; h.predator = false; h.fearsFire = true;
             h.drops = new[] { new ItemAmount { item = raw, count = 1 }, new ItemAmount { item = hide, count = 1 } };
-            h.butcherSeconds = 3f;
+            h.butcherSeconds = 3f; h.attackDamage = 9f;
             EditorUtility.SetDirty(h);
 
             var w = b.wolf = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_Wolf.asset");

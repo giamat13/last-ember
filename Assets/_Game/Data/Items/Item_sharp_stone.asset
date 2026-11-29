@@ -30,7 +30,7 @@ MonoBehaviour:
   spoilDays: 0
   cookedResult: {fileID: 0}
   toolType: 1
-  damage: 7
+  damage: 8
   reach: 1.4
   throwable: 0
   throwSpeed: 22

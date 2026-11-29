@@ -32,7 +32,7 @@ MonoBehaviour:
   fleeDistance: 40
   fleeHealthFraction: 1
   predator: 0
-  attackDamage: 12
+  attackDamage: 9
   attackRange: 1.6
   attackCooldown: 1.6
   circleRadius: 7
