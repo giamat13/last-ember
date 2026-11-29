@@ -18,10 +18,14 @@ namespace LastEmber.Crafting
         private RecipeDefinition current;
         private float progress;
         private float soundTimer;
+        [Tooltip("Seconds between work beats: one sound, one hand tap, one puff of dust.")]
+        [SerializeField] private float craftBeatSeconds = 0.6f;
 
         public RecipeBook Book => book;
         public bool IsCrafting => current != null;
         public float Progress01 => current != null ? progress / Mathf.Max(0.01f, current.craftSeconds) : 0f;
+        /// <summary>Work beats in the current craft (Progress01 * Beats is the beat position).</summary>
+        public float Beats => current != null ? current.craftSeconds / Mathf.Max(0.01f, craftBeatSeconds) : 0f;
         public RecipeDefinition Current => current;
 
         /// <summary>Set by the build-mode component (Building assembly must not be referenced from here).</summary>
@@ -55,7 +59,7 @@ namespace LastEmber.Crafting
             if (ctx.Vitals.IsDead) { current = null; return; }
             progress += Time.deltaTime * ctx.Skills.Model.CraftSpeed;
             soundTimer -= Time.deltaTime;
-            if (soundTimer <= 0f) { soundTimer = 0.6f; PlayerAudio.Play(PlayerAudio.Sfx.Craft, 0.45f); }
+            if (soundTimer <= 0f) { soundTimer = craftBeatSeconds; PlayerAudio.Play(PlayerAudio.Sfx.Craft, 0.45f); }
             if (progress < current.craftSeconds) return;
 
             var r = current;

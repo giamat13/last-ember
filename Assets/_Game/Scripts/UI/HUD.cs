@@ -54,6 +54,7 @@ namespace LastEmber.UI
         private CanvasGroup holdGroup, hotbarGroup;
         private PlayerExperiments experiments;
         private TextMeshProUGUI prompt, promptName, buildHint, craftText, fpsText, startHint;
+        private Image craftRing;
         private TextMeshProUGUI eventText, deniedText, titleText;
         private float eventUntil, deniedUntil, titleBorn = -100f, heartFlash;
         private IconRow health, warmth, hunger, thirst, stamina;
@@ -132,6 +133,14 @@ namespace LastEmber.UI
             buildHint.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 272f), new Vector2(900f, 30f));
             craftText = UIFactory.Text("Craft", root, "", 22f, UIFactory.Ink);
             craftText.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 272f), new Vector2(900f, 30f));
+            // Work meter: a ring around the crosshair that fills while you prepare something.
+            craftRing = UIFactory.Image("CraftRing", root, UIFactory.Ember, UIFactory.Ring);
+            craftRing.type = Image.Type.Filled;
+            craftRing.fillMethod = Image.FillMethod.Radial360;
+            craftRing.fillOrigin = (int)Image.Origin360.Top;
+            craftRing.fillClockwise = true;
+            craftRing.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64f, 64f));
+            craftRing.enabled = false;
 
             fpsText = UIFactory.Text("Fps", root, "", 20f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             fpsText.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-20f, -14f), new Vector2(300f, 30f));
@@ -314,8 +323,10 @@ namespace LastEmber.UI
             vignetteCold.color = new Color(0.75f, 0.85f, 1f, Mathf.Max(cold * 0.55f, haze));
 
             buildHint.enabled = building;
-            craftText.text = crafting != null && crafting.IsCrafting
-                ? $"{Loc.Get("msg.crafting")} {crafting.Current.displayName}  {Mathf.RoundToInt(crafting.Progress01 * 100f)}%" : "";
+            bool working = crafting != null && crafting.IsCrafting && !dead && !panels;
+            craftText.text = working ? $"{Loc.Get("msg.crafting")} {crafting.Current.displayName}" : "";
+            craftRing.enabled = working;
+            if (working) craftRing.fillAmount = crafting.Progress01;
 
             var q = QualityManager.Instance;
             fpsText.text = q != null && q.ShowFps ? $"{q.AverageFps:0} FPS  ·  {Mathf.RoundToInt(q.EffectiveRenderScale * 100f)}%" : "";

@@ -1,4 +1,5 @@
 using UnityEngine;
+using LastEmber.Crafting;
 
 namespace LastEmber.Player
 {
@@ -24,10 +25,19 @@ namespace LastEmber.Player
         private bool aiming;
         private bool holding;
         private float aimBlend;
+        [Header("Working (preparing an item)")]
+        [Tooltip("How far the right hand moves and tilts at each beat of work.")]
+        [SerializeField] private Vector3 workTapOffset = new Vector3(0f, -0.03f, 0.05f);
+        [SerializeField] private float workTiltDegrees = 20f;
+        private CraftingSystem crafting;
+        private WorkDust dust;
+        private int lastBeat = -1;
 
         private void Awake()
         {
             ctx = GetComponentInParent<PlayerContext>();
+            crafting = ctx.GetComponent<CraftingSystem>();
+            dust = gameObject.AddComponent<WorkDust>();
             rightRest = rightArm.localPosition; rightRestRot = rightArm.localRotation;
             leftRest = leftArm.localPosition; leftRestRot = leftArm.localRotation;
         }
@@ -65,6 +75,7 @@ namespace LastEmber.Player
             if (sprintTilt(m)) rRot *= Quaternion.Euler(15f, -10f, 10f);
             rPos += new Vector3(0.05f, 0.12f, -0.15f) * aimBlend;          // raise spear over shoulder
             rRot *= Quaternion.Euler(-35f * aimBlend, 0f, 0f);
+            ApplyWork(ref rPos, ref rRot);
 
             if (swing >= 0f)
             {
@@ -102,5 +113,17 @@ namespace LastEmber.Player
         }
 
         private static bool sprintTilt(PlayerMotor m) => m.IsSprinting && m.HorizontalSpeed > 4f;
+
+        /// <summary>While preparing an item the hand taps once per beat; each tap throws a puff of dust.</summary>
+        private void ApplyWork(ref Vector3 rPos, ref Quaternion rRot)
+        {
+            if (crafting == null || !crafting.IsCrafting || crafting.Beats <= 0f) { lastBeat = -1; return; }
+            float beatPos = crafting.Progress01 * crafting.Beats;
+            float tap = (1f + Mathf.Cos(beatPos * Mathf.PI * 2f)) * 0.5f; // 1 exactly on each beat: the blow lands
+            rPos += workTapOffset * tap;
+            rRot *= Quaternion.Euler(workTiltDegrees * tap, 0f, 0f);
+            int beat = Mathf.FloorToInt(beatPos);
+            if (beat != lastBeat) { lastBeat = beat; dust.Puff(rightArm.position); }
+        }
     }
 }
