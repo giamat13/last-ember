@@ -7,6 +7,8 @@ namespace LastEmber.Player
     {
         [Header("Movement (m/s)")]
         public float walkSpeed = 3.2f;
+        [Tooltip("How far the view trembles at full cold, in degrees (cold hands make aim unsteady).")]
+        public float coldTremorDegrees = 1.5f;
         public float sprintSpeed = 6.2f;
         public float crouchSpeed = 1.5f;
         public float waterSpeedMultiplier = 0.55f;

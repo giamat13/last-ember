@@ -80,7 +80,7 @@ namespace LastEmber.Player
             shake = Mathf.MoveTowards(shake, 0f, dt * 1.5f);
             float t = Time.time;
             Vector3 jitter = new Vector3(Mathf.PerlinNoise(t * 25f, 0f) - 0.5f, Mathf.PerlinNoise(0f, t * 25f) - 0.5f, 0f) * shake;
-            float shiver = shiverAmount * 0.6f;
+            float shiver = shiverAmount * settings.coldTremorDegrees;
             Vector3 shiverRot = new Vector3((Mathf.PerlinNoise(t * 18f, 3f) - 0.5f) * shiver, (Mathf.PerlinNoise(7f, t * 18f) - 0.5f) * shiver, 0f);
 
             pitchRoot.localRotation = Quaternion.Euler(pitch + shiverRot.x + jitter.y * 10f, shiverRot.y + jitter.x * 10f, 0f);

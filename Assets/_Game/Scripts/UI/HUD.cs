@@ -310,7 +310,8 @@ namespace LastEmber.UI
             float lowHealth = m.Health < 25f && !dead ? (0.25f + Mathf.Sin(Time.time * 3f) * 0.08f) * (1f - m.Health / 25f) : 0f;
             vignetteDamage.color = new Color(0.55f, 0f, 0f, Mathf.Max(damageFlash * 0.7f, lowHealth));
             float cold = Mathf.InverseLerp(30f, 0f, m.Warmth);
-            vignetteCold.color = new Color(0.75f, 0.85f, 1f, cold * 0.55f);
+            float haze = m.Warmth <= 0f ? 0.35f : 0f; // hypothermia: the screen hazes over
+            vignetteCold.color = new Color(0.75f, 0.85f, 1f, Mathf.Max(cold * 0.55f, haze));
 
             buildHint.enabled = building;
             craftText.text = crafting != null && crafting.IsCrafting
