@@ -17,10 +17,20 @@ In the end you gather a tribe, build a village and survive the winter.
 Early development. See [PROGRESS.md](PROGRESS.md).
 
 ## Opening the project
-1. Install **Unity 6000.3** (Unity 6 LTS) with Windows Build Support.
-2. Install [Git LFS](https://git-lfs.com), then clone: `git clone https://github.com/GIAMAT13/last-ember.git`
-3. Open the cloned folder in Unity (Unity Hub → Add project from disk, or `unity open .`).
-4. Open `Assets/_Game/Scenes/MainMenu.unity` and press Play.
+You need:
+- **Unity 6000.3.29f1** (Unity 6 LTS) with Windows Build Support, installed from Unity Hub. Sign in to Unity Hub with a free Unity Personal account.
+- **Git** and **[Git LFS](https://git-lfs.com)**. The big files (models, textures, sounds) are stored with Git LFS.
+- **Blender 5.3** (only needed to edit the 3D models in `Blender/`).
+- **Visual Studio Code** with the **C# Dev Kit** extension (for editing code). Visual Studio also works.
+
+Steps:
+1. Install the tools above.
+2. Clone the project: `git clone https://github.com/GIAMAT13/last-ember.git`. Git LFS downloads the big files.
+3. Open the cloned folder in Unity Hub (Add → Add project from disk, or `unity open .`).
+4. The first open takes several minutes. Unity imports all assets and packages and creates the `Library` folder, which is not stored in git.
+5. Optional, once: in Unity, Edit → Preferences → External Tools → External Script Editor → Visual Studio Code. Scripts then open in VS Code.
+6. Open `Assets/_Game/Scenes/MainMenu.unity` and press Play.
+7. To run the automatic tests: Window → General → Test Runner → EditMode → Run All.
 
 ## Controls
 WASD move · Shift sprint · Ctrl sneak · Space jump · E interact · Left mouse use · Right mouse aim ·
