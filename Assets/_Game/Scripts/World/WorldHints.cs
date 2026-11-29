@@ -81,7 +81,6 @@ namespace LastEmber.World
                 return;
             nextFall = GameClock.TotalHours + settings.fallEveryHours;
             PlayerAudio.PlayAt(PlayerAudio.Sfx.HitHard, p, 0.8f);
-            GameEvents.Message(Loc.Get("msg.branchfell"), MessageKind.Ambient);
         }
 
         private bool Far(Vector3 p) => (p - transform.position).sqrMagnitude > settings.hintForgetDistance * settings.hintForgetDistance;

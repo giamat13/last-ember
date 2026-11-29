@@ -83,7 +83,6 @@ namespace LastEmber.Core
             {"msg.flake", "A sharp flake broke off."},
             {"msg.notinder", "The spark dies. It needs something dry and fine."},
             {"msg.rub", "Smoke curls from the wood. It is hot."},
-            {"msg.branchfell", "A branch cracks and falls nearby."},
             {"hud.rub", "Hold [RMB]: rub the stick"},
             {"inv.try", "Try with..."},
             {"inv.trypick", "Pick the other thing to try it with."},
