@@ -85,6 +85,7 @@ namespace LastEmber.Core
             {"msg.rub", "Smoke curls from the wood. It is hot."},
             {"hud.rub", "Hold [RMB]: rub the stick"},
             {"inv.swaphint", "Click two slots to swap them."},
+            {"inv.hit", "Hits for {0} health."},
             {"clue.SeeFire", "A fire burned here: stones in a ring, black wood."},
             {"clue.SeeScratch", "Something sharp left lines here."},
             {"clue.SeeSharpStone", "A broken stone, with an edge that could cut."},

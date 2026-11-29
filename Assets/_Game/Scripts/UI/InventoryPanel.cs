@@ -181,7 +181,8 @@ namespace LastEmber.UI
                 string extra = "";
                 if (it.IsFood && ctx.Bag.IsSpoiled(ps)) extra = "\n<color=#d9553f>" + Loc.Get("msg.spoiled") + "</color>";
                 if (it.durability > 0) extra += $"\nWear: {ps.durabilityLeft}/{it.durability}";
-                details.text = $"<size=30><smallcaps>{it.displayName}</smallcaps></size>\n<color=#e8e0d0cc>{it.description}</color>\n<color=#ffffff88>{ps.Weight:0.0} kg</color>{extra}";
+                string hitLine = it.damage > 0f ? "\n<color=#ffffff88>" + Loc.Format("inv.hit", it.damage) + "</color>" : "";
+                details.text = $"<size=30><smallcaps>{it.displayName}</smallcaps></size>\n<color=#e8e0d0cc>{it.description}</color>\n<color=#ffffff88>{ps.Weight:0.0} kg</color>{hitLine}{extra}";
                 bigIcon.sprite = it.icon;
                 bigIcon.color = it.icon != null ? Color.white : it.iconColor;
                 eatButton.gameObject.SetActive(it.IsFood);
