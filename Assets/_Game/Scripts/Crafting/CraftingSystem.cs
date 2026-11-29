@@ -6,7 +6,7 @@ using LastEmber.Player;
 namespace LastEmber.Crafting
 {
     /// <summary>
-    /// Learns recipes from what the player carries ("an idea comes to mind") and makes items over a few seconds.
+    /// Makes items over a few seconds from the recipes the player has thought of (see <see cref="IdeaSystem"/>).
     /// Structures (campfire) hand over to build mode for placing.
     /// </summary>
     public class CraftingSystem : MonoBehaviour
@@ -33,24 +33,11 @@ namespace LastEmber.Crafting
             book = new RecipeBook(database != null ? database.recipes : new List<RecipeDefinition>());
         }
 
-        private void OnEnable() => GameEvents.OnInventoryChanged += CheckIdeas;
-        private void OnDisable() => GameEvents.OnInventoryChanged -= CheckIdeas;
-
-        private void CheckIdeas()
-        {
-            if (ctx == null || ctx.Bag == null) return;
-            foreach (var r in book.CheckForIdeas(ctx.Bag.Inventory))
-            {
-                GameEvents.Message(Loc.Get("msg.idea"));
-                GameEvents.RecipeLearned(r.id);
-            }
-        }
-
         public bool CanCraft(RecipeDefinition r) => r != null && book.IsKnown(r) && RecipeBook.CanCraft(r, ctx.Bag.Inventory);
 
         public void Begin(RecipeDefinition r)
         {
-            if (IsCrafting || !CanCraft(r)) return;
+            if (IsCrafting || r.IsInsight || !CanCraft(r)) return;
             if (r.IsStructure)
             {
                 StartPlacing?.Invoke(r);
@@ -66,7 +53,7 @@ namespace LastEmber.Crafting
         {
             if (current == null) return;
             if (ctx.Vitals.IsDead) { current = null; return; }
-            progress += Time.deltaTime;
+            progress += Time.deltaTime * ctx.Skills.Model.CraftSpeed;
             soundTimer -= Time.deltaTime;
             if (soundTimer <= 0f) { soundTimer = 0.6f; PlayerAudio.Play(PlayerAudio.Sfx.Craft, 0.45f); }
             if (progress < current.craftSeconds) return;
@@ -75,6 +62,11 @@ namespace LastEmber.Crafting
             current = null;
             if (!RecipeBook.ConsumeIngredients(r, ctx.Bag.Inventory)) return;
             ctx.Bag.Give(r.output, Mathf.Max(1, r.outputCount));
+            // Practised hands sometimes have material left over.
+            if (r.ingredients.Count > 0 && Random.value < ctx.Skills.Model.SaveIngredientChance
+                && ctx.Bag.Give(r.ingredients[0].item, 1) > 0)
+                GameEvents.Message(Loc.Get("msg.saved"), MessageKind.Ambient);
+            GameEvents.SkillPractice(Skill.Hands, r.id, 3f);
             GameEvents.Message(Loc.Format("msg.crafted", r.displayName));
             GameEvents.ItemCrafted(r.output != null ? r.output.id : r.id);
             GameEvents.InventoryChanged();

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using LastEmber.Core;
 
 namespace LastEmber.Crafting
 {
@@ -10,6 +11,15 @@ namespace LastEmber.Crafting
         public ItemDefinition item;
         public int count;
         public ItemAmount(ItemDefinition item, int count) { this.item = item; this.count = count; }
+    }
+
+    [Serializable]
+    public struct IdeaCue
+    {
+        public CueType type;
+        [Tooltip("Counts only while the materials are in the bag.")]
+        public bool needsMaterials;
+        public IdeaCue(CueType type, bool needsMaterials) { this.type = type; this.needsMaterials = needsMaterials; }
     }
 
     [CreateAssetMenu(menuName = "Last Ember/Recipe", fileName = "Recipe_")]
@@ -31,6 +41,34 @@ namespace LastEmber.Crafting
         [Tooltip("Real seconds of work.")]
         public float craftSeconds = 1.5f;
 
+        [Header("Idea")]
+        [Tooltip("A survival basic: a matching cue always brings it, without luck.")]
+        public bool certain;
+        [Tooltip("Bonus ideas: chance that one cue brings it.")]
+        [Range(0, 1)] public float chance = 0.3f;
+        [Tooltip("Game minutes between the cue and the idea.")]
+        public float delayMinutes = 10f;
+        [Tooltip("Most game hours from holding the materials until the idea surely comes. 0 = no deadline.")]
+        public float deadlineHours = 36f;
+        [Tooltip("How easily it comes in sleep (simple ideas more).")]
+        public float sleepFactor = 1f;
+        [Tooltip("Things that can bring the idea.")]
+        public List<IdeaCue> cues = new List<IdeaCue>();
+
         public bool IsStructure => buildPrefab != null;
+        /// <summary>Something understood rather than made: listed with the ideas, with nothing to craft.</summary>
+        public bool IsInsight => output == null && buildPrefab == null;
+
+        public bool Listens(CueType cue, bool hasMaterials)
+        {
+            foreach (var c in cues) if (c.type == cue && (hasMaterials || !c.needsMaterials)) return true;
+            return false;
+        }
+
+        public bool Uses(ItemDefinition item)
+        {
+            foreach (var i in ingredients) if (i.item == item) return true;
+            return tools.Contains(item);
+        }
     }
 }

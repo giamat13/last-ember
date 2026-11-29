@@ -1,6 +1,7 @@
 using UnityEngine;
 using LastEmber.Core;
 using LastEmber.Crafting;
+using LastEmber.World;
 
 namespace LastEmber.Player
 {
@@ -20,6 +21,8 @@ namespace LastEmber.Player
         public PlayerInteractor Interactor { get; private set; }
         public PlayerControls Controls { get; private set; }
         public Camera Camera { get; private set; }
+        public PlayerSkills Skills { get; private set; }
+        private IdeaSystem ideas;
 
         /// <summary>True while a menu/panel owns the mouse.</summary>
         public bool InputBlocked { get; set; }
@@ -37,6 +40,14 @@ namespace LastEmber.Player
             Camera = GetComponentInChildren<Camera>();
             // Added here, so the existing player prefab does not need to change.
             if (!TryGetComponent<UnderwaterView>(out _)) gameObject.AddComponent<UnderwaterView>();
+            Skills = gameObject.AddComponent<PlayerSkills>();
+            if (TryGetComponent<CraftingSystem>(out _))
+            {
+                ideas = gameObject.AddComponent<IdeaSystem>();
+                gameObject.AddComponent<PlayerExperiments>();
+                gameObject.AddComponent<ScratchMarks>();
+                gameObject.AddComponent<WorldHints>();
+            }
         }
 
         private void OnEnable()
@@ -63,12 +74,16 @@ namespace LastEmber.Player
             for (int i = 0; i < inventory.SlotCount; i++)
                 if (inventory[i] != null) s.slots.Add(new SlotSave { slot = i, stack = inventory[i].ToSave() });
             if (TryGetComponent<CraftingSystem>(out var crafting)) s.recipes.AddRange(crafting.KnownIds);
+            Skills.Model.Capture(s.skills);
+            if (ideas != null) ideas.Model.Capture(s.ideas);
         }
 
         public void Restore(SaveData data)
         {
             var s = data.player;
             // Recipes first, so putting the things back in the bag brings no "new idea" messages.
+            Skills.Restore(s.skills);
+            if (ideas != null) ideas.Model.Restore(s.ideas);
             if (TryGetComponent<CraftingSystem>(out var crafting))
                 foreach (var id in s.recipes) crafting.Learn(id);
             var inventory = Bag.Inventory;

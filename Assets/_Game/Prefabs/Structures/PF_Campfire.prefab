@@ -10000,6 +10000,7 @@ GameObject:
   - component: {fileID: 273572452251397920}
   - component: {fileID: 8646771602554640331}
   - component: {fileID: 2572066683100723743}
+  - component: {fileID: 6637952455809782941}
   - component: {fileID: 2073517317067300436}
   m_Layer: 0
   m_Name: PF_Campfire
@@ -10083,6 +10084,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.GrassClearer
   radius: 1.1
+--- !u!114 &6637952455809782941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3950743671844125122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c349d898e9e574648b0eb7ca370457b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.IdeaClue
+  cue: 6
+  height: 0.3
 --- !u!114 &2073517317067300436
 MonoBehaviour:
   m_ObjectHideFlags: 0

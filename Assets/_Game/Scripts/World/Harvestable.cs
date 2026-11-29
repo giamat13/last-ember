@@ -67,14 +67,16 @@ namespace LastEmber.World
 
         public string GetDisplayName(PlayerContext p) => displayName;
         public string GetActionLabel(PlayerContext p) => HasYield ? Loc.Get("hud.gather") : null;
-        public float GetHoldSeconds(PlayerContext p) => holdSeconds;
+        public float GetHoldSeconds(PlayerContext p) => holdSeconds / p.Skills.Model.GatherSpeed;
 
         public void Interact(PlayerContext p)
         {
             if (!HasYield) return;
             int n = Random.Range(minAmount, maxAmount + 1);
+            if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
             int added = p.Bag.Give(gives, n);
             if (added <= 0) return;
+            GameEvents.SkillPractice(Skill.Gathering, gives.id);
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position, 0.6f);
             harvestsLeft--;
             if (harvestsLeft <= 0) emptySince = GameClock.TotalHours;

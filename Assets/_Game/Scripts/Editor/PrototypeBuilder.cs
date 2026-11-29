@@ -42,6 +42,7 @@ namespace LastEmber.EditorTools
             public TemperatureSettings temperature;
             public LePlayerSettings player;
             public ItemDatabase db;
+            public ProgressSettings progress;
             public readonly Dictionary<string, ItemDefinition> items = new Dictionary<string, ItemDefinition>();
             public readonly Dictionary<string, RecipeDefinition> recipes = new Dictionary<string, RecipeDefinition>();
             public AnimalDefinition hare, wolf;
@@ -172,6 +173,10 @@ namespace LastEmber.EditorTools
             rope.heldPosition = new Vector3(0f, 0.03f, 0.08f);
             var mud = Item("mud", "Mud", ItemCategory.Material, 1.0f, 10, new Color(0.3f, 0.21f, 0.13f));
             mud.heldPosition = new Vector3(0f, 0.035f, 0.05f);
+            var straight = Item("straight_stick", "Straight stick", ItemCategory.Material, 0.5f, 5, new Color(0.62f, 0.5f, 0.3f));
+            straight.fuelMinutes = 60f; straight.heldPosition = new Vector3(0f, 0.01f, 0.15f); straight.heldEuler = new Vector3(-35f, 0f, 0f);
+            var pyrite = Item("pyrite", "Pyrite", ItemCategory.Material, 0.5f, 5, new Color(0.8f, 0.68f, 0.28f));
+            pyrite.heldPosition = new Vector3(0f, 0.035f, 0.05f);
             foreach (var it in b.items.Values) EditorUtility.SetDirty(it);
 
             // --- Recipes
@@ -182,18 +187,59 @@ namespace LastEmber.EditorTools
                 r.ingredients = ingredients.Select(x => new ItemAmount { item = x.item, count = x.count }).ToList();
                 r.tools = new List<ItemDefinition>();
                 r.buildPrefab = null;
+                r.idea = ""; r.certain = false; r.chance = 0.3f; r.delayMinutes = 10f; r.deadlineHours = 36f; r.sleepFactor = 1f;
+                r.cues = new List<IdeaCue>();
                 b.recipes[id] = r;
                 EditorUtility.SetDirty(r); // without this the asset stays blank on disk (empty rows in Ideas)
                 return r;
             }
-            Recipe("sharp_stone", "Sharp stone", 4f, sharp, (stone, 2));
-            Recipe("spear", "Wooden spear", 6f, spear, (stick, 1)).tools.Add(sharp);
-            Recipe("campfire", "Campfire", 0f, null, (stone, 5), (stick, 3));
-            Recipe("rope", "Rope", 5f, rope, (grass, 4));
+            // How each idea comes. Cues marked true count only with the materials in the bag.
+            // The survival basics are certain: the right sight or act always brings them.
+            void Basic(RecipeDefinition r, float minutes, float deadline, params (CueType type, bool materials)[] cues)
+            {
+                r.certain = true; r.delayMinutes = minutes; r.deadlineHours = deadline;
+                r.cues = cues.Select(c => new IdeaCue(c.type, c.materials)).ToList();
+            }
+            void Bonus(RecipeDefinition r, float chance, float minutes, float deadline, params (CueType type, bool materials)[] cues)
+            {
+                r.chance = chance; r.delayMinutes = minutes; r.deadlineHours = deadline; r.sleepFactor = 0.5f;
+                r.cues = cues.Select(c => new IdeaCue(c.type, c.materials)).ToList();
+            }
+            Basic(Recipe("sharp_stone", "Sharp stone", 4f, sharp, (stone, 2)), 5f, 4f,
+                (CueType.HoldMaterials, true), (CueType.Combine, true), (CueType.StrikeStone, false),
+                (CueType.SeeSharpStone, false), (CueType.Scratch, false), (CueType.SeeScratch, false));
+            var spearRecipe = Recipe("spear", "Wooden spear", 6f, spear, (straight, 1));
+            spearRecipe.tools.Add(sharp);
+            Basic(spearRecipe, 8f, 8f, (CueType.HoldMaterials, true), (CueType.Combine, true),
+                (CueType.SeeStraightStick, false), (CueType.SeeHunter, false), (CueType.SeeOldTool, false));
+            Basic(Recipe("campfire", "Campfire", 0f, null, (stone, 5), (stick, 3)), 2f, 6f,
+                (CueType.SeeFire, false), (CueType.Spark, false), (CueType.RubStick, false),
+                (CueType.Combine, true), (CueType.ColdNight, true));
+            Bonus(Recipe("rope", "Rope", 5f, rope, (grass, 4)), 0.35f, 20f, 36f,
+                (CueType.Combine, true), (CueType.HoldMaterials, true));
+
+            // Insights: something understood, nothing to make.
+            var cooking = Recipe("cooking", "Cooking", 0f, null, (raw, 1));
+            cooking.idea = "Meat held over the fire goes down better.";
+            Basic(cooking, 3f, 12f, (CueType.Hunger, true), (CueType.SeeFire, true), (CueType.Combine, true));
+            var sharpening = Recipe("blade_sharpening", "Keen edges", 0f, null, (sharp, 1), (stone, 1));
+            sharpening.idea = "A dull edge could be made keen again against another stone.";
+            Bonus(sharpening, 0.3f, 20f, 48f, (CueType.Scratch, false), (CueType.StrikeStone, true), (CueType.Combine, true));
+            var marks = Recipe("trail_marks", "Trail marks", 0f, null, (sharp, 1));
+            marks.idea = "Marks cut into wood and stone stay. They could show the way.";
+            Bonus(marks, 0.25f, 30f, 48f, (CueType.Scratch, false), (CueType.SeeScratch, false));
+            var drawing = Recipe("drawing", "Drawing", 0f, null, (sharp, 1));
+            drawing.idea = "A line, and another... they begin to look like something seen.";
+            Bonus(drawing, 0.15f, 40f, 48f, (CueType.Scratch, false), (CueType.SeeScratch, false));
 
             b.db = BuildUtil.LoadOrCreate<ItemDatabase>(DataDir + "/ItemDatabase.asset");
             b.db.items = b.items.Values.ToList();
             b.db.recipes = b.recipes.Values.ToList();
+            var progress = b.progress = BuildUtil.LoadOrCreate<ProgressSettings>(s + "/ProgressSettings.asset");
+            progress.stick = stick; progress.straightStick = straight; progress.stone = stone; progress.sharpStone = sharp;
+            progress.pyrite = pyrite; progress.tinder = grass;
+            EditorUtility.SetDirty(progress);
+            b.db.Progress = progress;
             EditorUtility.SetDirty(b.db);
 
             // --- Animals
@@ -258,6 +304,7 @@ namespace LastEmber.EditorTools
             b.tex["skin"] = ProcTextures.Skin();
             b.tex["grassBlades"] = GrassClumpTexture() ?? ProcTextures.GrassBlades();
             b.tex["particle"] = ProcTextures.SoftParticle();
+            b.tex["scratch"] = ProcTextures.Scratch();
         }
 
         /// <summary>Textures created inside StartAssetEditing are only loadable after the refresh.</summary>
@@ -274,7 +321,7 @@ namespace LastEmber.EditorTools
                         "grass" => "T_Ground_Grass", "dirt" => "T_Ground_Dirt", "groundrock" => "T_Ground_Rock", "gravel" => "T_Ground_Gravel",
                         "rock" => "T_Rock", "barkSpruce" => "T_Bark_Spruce", "barkBirch" => "T_Bark_Birch", "needles" => "T_Needles",
                         "leaves" => "T_Leaves_Birch", "wood" => "T_Wood", "furWolf" => "T_Fur_Wolf", "furHare" => "T_Fur_Hare",
-                        "hide" => "T_Hide", "skin" => "T_Skin", "grassBlades" => "T_GrassBlades", _ => "T_ParticleSoft"
+                        "hide" => "T_Hide", "skin" => "T_Skin", "scratch" => "T_Scratch", "grassBlades" => "T_GrassBlades", _ => "T_ParticleSoft"
                     };
                     b.tex[k] = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ProcTextures.Folder}/{name}.png");
                 }
@@ -351,12 +398,13 @@ namespace LastEmber.EditorTools
             b.harePrefab = BuildHare(b);
             b.wolfPrefab = BuildWolf(b);
             b.playerPrefab = BuildPlayer(b);
+            BuildProgressPrefabs(b);
         }
 
         private static void BuildItemPrefabs(Build b)
         {
             // Meshes and baked textures come from Blender (Blender/tools/le_items.py, Items/SM_Item_*.fbx).
-            void Make(string id, string model, string bake, bool longItem)
+            void Make(string id, string model, string bake, bool longItem, CueType? clue = null)
             {
                 var item = b.items[id];
                 var go = new GameObject("PF_Item_" + id);
@@ -376,12 +424,16 @@ namespace LastEmber.EditorTools
                 }
                 var wi = go.AddComponent<WorldItem>();
                 wi.item = item; wi.count = 1;
+                if (clue.HasValue) AddClue(go, clue.Value, 0.05f);
                 item.worldPrefab = BuildUtil.SavePrefab(go, $"{PrefabDir}/Items/PF_Item_{id}.prefab");
                 EditorUtility.SetDirty(item);
             }
             Make("stick", "SM_Item_Stick", "Item_Stick", true);
             Make("stone", "SM_Item_Stone", "Item_Stone", false);
-            Make("sharp_stone", "SM_Item_SharpStone", "Item_SharpStone", false);
+            Make("sharp_stone", "SM_Item_SharpStone", "Item_SharpStone", false, CueType.SeeSharpStone);
+            Make("straight_stick", "SM_Item_StraightStick", "Item_StraightStick", true, CueType.SeeStraightStick);
+            Make("pyrite", "SM_Item_Pyrite", "Item_Pyrite", false);
+            BlenderMaterial("Item_Pyrite").SetFloat("_Metallic", 0.45f);
             Make("spear", "SM_Item_Spear", "Item_Spear", true);
             Make("berries", "SM_Item_Berries", "Berries_Bilberry", false);
             Make("raw_meat", "SM_Item_Meat", "Meat_Raw", false);
@@ -424,7 +476,8 @@ namespace LastEmber.EditorTools
             emberMat.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{ModelTexDir}/T_Campfire_Embers_Emission.png"));
             emberMat.EnableKeyword("_EMISSION");
             emberMat.SetColor("_EmissionColor", new Color(1f, 0.35f, 0.08f) * 2.5f);
-            emberMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            // Any other flag and URP switches the _EMISSION keyword off again, leaving the embers dark.
+            emberMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             EditorUtility.SetDirty(emberMat);
             var embers = BlenderPart(campFbx, "SM_Campfire_Embers", "EmberBed", root.transform, new[] { emberMat }, false);
 
@@ -497,6 +550,7 @@ namespace LastEmber.EditorTools
             heat.fearRadius = 9f; heat.dryRadius = 3f;
 
             root.AddComponent<LastEmber.World.GrassClearer>();
+            AddClue(root, CueType.SeeFire, 0.3f);
             var fire = root.AddComponent<Campfire>();
             BuildUtil.Set(fire, "stickItem", b.items["stick"]);
             BuildUtil.Set(fire, "rawMeatItem", b.items["raw_meat"]);
@@ -795,6 +849,7 @@ namespace LastEmber.EditorTools
             var bl = new[] { P("Leg_BL", root.transform, new Vector3(-0.1f, 0.55f, -0.36f)), P("Leg_BR", root.transform, new Vector3(0.1f, 0.55f, -0.36f)) };
             P("SK_Wolf_Tail", body, new Vector3(0, 0.08f, -0.5f));
 
+            AddClue(root, CueType.SeeHunter, 0.6f);
             var brain = root.AddComponent<WolfBrain>();
             BuildUtil.Set(brain, "definition", b.wolf);
             BuildUtil.Set(brain, "eyes", eyes.Cast<Object>().ToArray());

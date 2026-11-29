@@ -24,3 +24,21 @@ MonoBehaviour:
   outputCount: 1
   buildPrefab: {fileID: 0}
   craftSeconds: 4
+  certain: 1
+  chance: 0.3
+  delayMinutes: 5
+  deadlineHours: 4
+  sleepFactor: 1
+  cues:
+  - type: 0
+    needsMaterials: 1
+  - type: 1
+    needsMaterials: 1
+  - type: 2
+    needsMaterials: 0
+  - type: 9
+    needsMaterials: 0
+  - type: 5
+    needsMaterials: 0
+  - type: 7
+    needsMaterials: 0

@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 4883449491950808994}
   - component: {fileID: 57475335624281790}
   - component: {fileID: 7638371761479888887}
+  - component: {fileID: 8219540072648792326}
   m_Layer: 0
   m_Name: PF_Item_sharp_stone
   m_TagString: Untagged
@@ -162,3 +163,17 @@ MonoBehaviour:
   durabilityLeft: 0
   collectedAtHour: -1
   stuckInGround: 0
+--- !u!114 &8219540072648792326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5019637269912471474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c349d898e9e574648b0eb7ca370457b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.IdeaClue
+  cue: 9
+  height: 0.05

@@ -59,6 +59,8 @@ namespace LastEmber.World
         private void OnHit(RaycastHit hit)
         {
             var target = hit.collider.GetComponentInParent<IDamageable>();
+            // A miss teaches more than a hit.
+            GameEvents.SkillPractice(Skill.Throwing, "throw", 2f, target == null);
             if (target != null)
             {
                 bool vital = hit.collider.CompareTag("VitalSpot");

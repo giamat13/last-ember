@@ -256,6 +256,19 @@ namespace LastEmber.EditorTools
         }, alpha: true, maxSize: 128, clamp: true);
 
         /// <summary>Soft round particle (flame, smoke).</summary>
+        /// <summary>A few pale, thin cuts left by a sharp edge, fading at their ends.</summary>
+        public static Texture2D Scratch() => Make("T_Scratch", 128, (u, v) =>
+        {
+            float a = 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                float line = 0.26f + i * 0.16f + (u - 0.5f) * (0.18f - i * 0.09f) + 0.015f * Mathf.Sin(u * 11f + i * 2f);
+                float along = Mathf.Clamp01(Mathf.Sin(Mathf.InverseLerp(0.08f + i % 2 * 0.1f, 0.92f - i % 3 * 0.09f, u) * Mathf.PI) * 1.6f);
+                a = Mathf.Max(a, Mathf.Clamp01(1f - Mathf.Abs(v - line) / 0.018f) * along);
+            }
+            return new Color(0.78f, 0.74f, 0.66f, a * 0.9f);
+        }, alpha: true, maxSize: 128, clamp: true);
+
         public static Texture2D SoftParticle() => Make("T_ParticleSoft", 128, (u, v) =>
         {
             float d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;

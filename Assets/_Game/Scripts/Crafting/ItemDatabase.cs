@@ -10,7 +10,16 @@ namespace LastEmber.Crafting
         public List<ItemDefinition> items = new List<ItemDefinition>();
         public List<RecipeDefinition> recipes = new List<RecipeDefinition>();
 
+        [SerializeField] private ProgressSettings progress;
+
         private Dictionary<string, ItemDefinition> byId;
+
+        /// <summary>Skills, ideas and hint tuning. Falls back to the defaults when none is assigned.</summary>
+        public ProgressSettings Progress
+        {
+            get => progress != null ? progress : progress = CreateInstance<ProgressSettings>();
+            set => progress = value;
+        }
 
         public ItemDefinition Get(string id)
         {

@@ -97,8 +97,10 @@ namespace LastEmber.UI
                 // What it makes.
                 var result = Slot("Result", cr, 88f, can ? new Color(1f, 0.75f, 0.5f, 1f) : Color.white);
                 result.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(88f, 88f));
-                var outSprite = r.output != null && r.output.icon != null ? r.output.icon : r.IsStructure ? HudIcons.Flame(false) : null;
-                Icon(result, outSprite, r.output, r.IsStructure ? 18f : 8f);
+                // An insight makes nothing: it shows the thing it is about.
+                var shown = r.IsInsight && r.ingredients.Count > 0 ? r.ingredients[0].item : r.output;
+                var outSprite = shown != null && shown.icon != null ? shown.icon : r.IsStructure ? HudIcons.Flame(false) : null;
+                Icon(result, outSprite, shown, r.IsStructure ? 18f : 8f);
                 if (r.outputCount > 1)
                 {
                     var oc = UIFactory.Text("Count", result.rectTransform, "×" + r.outputCount, 18f, UIFactory.Ink, TextAlignmentOptions.BottomRight);
@@ -109,6 +111,15 @@ namespace LastEmber.UI
                 name.fontStyle = FontStyles.SmallCaps;
                 name.characterSpacing = 2f;
                 name.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(120f, -10f), new Vector2(520f, 34f));
+
+                if (r.IsInsight)
+                {
+                    var thought = UIFactory.Text("Thought", cr, r.idea, 20f, UIFactory.InkDim, TextAlignmentOptions.TopLeft);
+                    thought.fontStyle = FontStyles.Italic;
+                    thought.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(120f, 10f), new Vector2(750f, ChipSize));
+                    rows.Add(card.gameObject);
+                    continue;
+                }
 
                 // What it needs: one picture each, have/need under it.
                 var needs = UIFactory.Rect("Needs", cr);

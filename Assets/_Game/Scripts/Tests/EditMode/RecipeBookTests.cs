@@ -46,16 +46,14 @@ namespace LastEmber.Tests
         }
 
         [Test]
-        public void IdeaComesWhenHoldingIngredients()
+        public void OneOfEachIngredientAndToolCountsAsHavingTheMaterials()
         {
-            var book = new RecipeBook(new[] { sharpRecipe, spearRecipe });
             var inv = new Inventory(6, 50f);
-            Assert.IsEmpty(book.CheckForIdeas(inv));
+            Assert.IsFalse(RecipeBook.Sparks(sharpRecipe, inv));
             inv.Add(stone, 1, 0);
-            var learned = book.CheckForIdeas(inv);
-            Assert.AreEqual(1, learned.Count);
-            Assert.IsTrue(book.IsKnown(sharpRecipe));
-            Assert.IsFalse(book.IsKnown(spearRecipe));
+            Assert.IsTrue(RecipeBook.Sparks(sharpRecipe, inv));
+            inv.Add(stick, 1, 0);
+            Assert.IsFalse(RecipeBook.Sparks(spearRecipe, inv));
         }
 
         [Test]

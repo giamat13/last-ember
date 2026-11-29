@@ -32,6 +32,7 @@ namespace LastEmber.Core
         public List<DroppedItemSave> droppedItems = new List<DroppedItemSave>();
         public List<BagSave> bags = new List<BagSave>();
         public List<AnimalSave> animals = new List<AnimalSave>();
+        public List<ScratchSave> scratches = new List<ScratchSave>();
     }
 
     [Serializable]
@@ -43,6 +44,8 @@ namespace LastEmber.Core
         public int selectedSlot;
         public List<SlotSave> slots = new List<SlotSave>();
         public List<string> recipes = new List<string>();
+        public List<SkillSave> skills = new List<SkillSave>();
+        public List<Crafting.IdeaSave> ideas = new List<Crafting.IdeaSave>();
     }
 
     [Serializable]
@@ -59,6 +62,14 @@ namespace LastEmber.Core
     {
         public int slot;
         public StackSave stack = new StackSave();
+    }
+
+    [Serializable]
+    public class ScratchSave
+    {
+        public Vector3 position;
+        public Vector3 normal;
+        public float roll;
     }
 
     [Serializable]

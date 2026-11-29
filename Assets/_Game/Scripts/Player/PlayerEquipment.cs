@@ -28,6 +28,8 @@ namespace LastEmber.Player
         public ItemStack HeldStack => ctx.Bag.Inventory[selected];
         public ItemDefinition HeldItem => HeldStack?.item;
         public bool IsAiming { get; private set; }
+        /// <summary>A swing that touched something solid, or nothing (collider null).</summary>
+        public event System.Action<ItemDefinition, RaycastHit> Struck;
 
         private void Awake() => ctx = GetComponent<PlayerContext>();
         private void OnEnable() => GameEvents.OnInventoryChanged += RefreshVisual;
@@ -96,7 +98,10 @@ namespace LastEmber.Player
             float reach = item != null ? item.reach : 1.6f;
             float dmg = item != null && item.damage > 0f ? item.damage : bareHandDamage;
             var cam = ctx.Camera.transform;
-            if (Physics.SphereCast(cam.position, 0.15f, cam.forward, out var hit, reach, hitMask, QueryTriggerInteraction.Ignore))
+            GameEvents.SkillPractice(Skill.Strength, "swing", 0.5f);
+            bool touched = Physics.SphereCast(cam.position, 0.15f, cam.forward, out var hit, reach, hitMask, QueryTriggerInteraction.Ignore);
+            if (!touched || hit.collider.GetComponentInParent<IDamageable>() == null) Struck?.Invoke(item, hit);
+            if (touched)
             {
                 var target = hit.collider.GetComponentInParent<IDamageable>();
                 if (target != null)
@@ -124,6 +129,7 @@ namespace LastEmber.Player
             if (stack == null) return;
             // Cold makes the throw less accurate.
             float shake = Mathf.InverseLerp(ctx.Vitals.Settings.lowThreshold, 0f, ctx.Vitals.Model.Warmth) * 4f;
+            shake += ctx.Skills.Model.ThrowSpread;
             Vector3 dir = Quaternion.Euler(Random.Range(-shake, shake), Random.Range(-shake, shake), 0f) * cam.forward;
             ThrownProjectile.Launch(stack, cam.position + cam.forward * 0.6f + cam.right * 0.15f, dir * item.throwSpeed, gameObject);
             PlayerAudio.Play(PlayerAudio.Sfx.Throw);

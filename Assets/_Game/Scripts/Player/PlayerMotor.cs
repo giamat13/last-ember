@@ -89,6 +89,8 @@ namespace LastEmber.Player
                           && !ctx.Vitals.BrokenLeg;
             float speed = IsCrouching ? settings.crouchSpeed : IsSprinting ? settings.sprintSpeed : settings.walkSpeed;
             speed *= Mathf.Lerp(1f, settings.fullLoadSpeedMultiplier, ctx.Bag.Inventory.Load01);
+            if (IsSprinting) speed *= ctx.Skills.Model.SprintFactor;
+            if (IsSwimming) speed *= ctx.Skills.Model.SwimFactor;
             if (InWater) speed *= Mathf.Lerp(1f, settings.waterSpeedMultiplier, Mathf.Clamp01(WaterDepth / 0.8f));
             if (ctx.Vitals.IsLimping) speed *= settings.limpSpeedMultiplier;
             speed *= ctx.Vitals.MovementMultiplier;

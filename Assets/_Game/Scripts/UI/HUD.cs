@@ -52,6 +52,7 @@ namespace LastEmber.UI
 
         private Image dot, vignetteDamage, vignetteCold, holdFill;
         private CanvasGroup holdGroup, hotbarGroup;
+        private PlayerExperiments experiments;
         private TextMeshProUGUI prompt, promptName, buildHint, craftText, fpsText, startHint;
         private TextMeshProUGUI eventText, deniedText, titleText;
         private float eventUntil, deniedUntil, titleBorn = -100f, heartFlash;
@@ -272,6 +273,9 @@ namespace LastEmber.UI
             dot.rectTransform.anchoredPosition = new Vector2(dShake, 0f);
             dot.color = denied ? new Color(1f, 0.4f, 0.35f, 0.9f) : new Color(1f, 1f, 1f, 0.65f);
             prompt.text = !denied && hasTarget && inter.CurrentAction != null ? Loc.Format("hud.interact", inter.CurrentAction) : "";
+            if (experiments == null) experiments = ctx.GetComponent<PlayerExperiments>();
+            if (!denied && !panels && !dead && !building && experiments != null && experiments.Prompt != null)
+                prompt.text += (prompt.text.Length > 0 ? "\n" : "") + experiments.Prompt;
             promptName.text = !denied && hasTarget ? inter.CurrentName : "";
             float hp = inter != null ? inter.HoldProgress : -1f;
             holdGroup.alpha = hasTarget && hp >= 0f ? 1f : 0f;

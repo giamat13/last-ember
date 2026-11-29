@@ -30,7 +30,7 @@ namespace LastEmber.Crafting
 
         public void Learn(string id) => known.Add(id);
 
-        /// <summary>Holding at least one of every ingredient and every tool sparks the idea.</summary>
+        /// <summary>Holding at least one of every ingredient and every tool counts as having the materials.</summary>
         public static bool Sparks(RecipeDefinition r, Inventory inv)
         {
             foreach (var ing in r.ingredients) if (ing.item == null || !inv.Has(ing.item, 1)) return false;
@@ -43,19 +43,6 @@ namespace LastEmber.Crafting
             foreach (var ing in r.ingredients) if (ing.item == null || !inv.Has(ing.item, ing.count)) return false;
             foreach (var t in r.tools) if (t == null || !inv.Has(t, 1)) return false;
             return true;
-        }
-
-        /// <summary>Checks the bag for new ideas. Returns the newly learned recipes.</summary>
-        public List<RecipeDefinition> CheckForIdeas(Inventory inv)
-        {
-            var learned = new List<RecipeDefinition>();
-            foreach (var r in all)
-            {
-                if (known.Contains(r.id) || !Sparks(r, inv)) continue;
-                known.Add(r.id);
-                learned.Add(r);
-            }
-            return learned;
         }
 
         /// <summary>Removes the ingredients for a recipe. Output is handled by the caller.</summary>

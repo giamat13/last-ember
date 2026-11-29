@@ -11,7 +11,7 @@ namespace LastEmber.Building
     /// It burns fuel, warms and lights the area, scares wolves, cooks meat. When it dies the embers glow for a while
     /// and can be blown back to life quickly ("the last ember").
     /// </summary>
-    public class Campfire : MonoBehaviour, IInteractable
+    public class Campfire : MonoBehaviour, IInteractable, ISparkTarget
     {
         [SerializeField] private ItemDefinition stickItem;
         [SerializeField] private ItemDefinition rawMeatItem;
@@ -138,6 +138,8 @@ namespace LastEmber.Building
             {
                 flames.Stop(); embers.Stop(); crackle.Stop();
                 if (!silent) smoke.Play(); else smoke.Stop();
+                // A loaded cold pit never passes through Update's switch-off; hot embers are lit again there.
+                SetEmberGlow(0f);
             }
         }
 
@@ -214,6 +216,16 @@ namespace LastEmber.Building
 
             // Hand drill: spin a stick between the palms. Needs a stick (it is used up) and dry tinder in the pit.
             if (!inv.Remove(stickItem, 1)) { GameEvents.Message(Loc.Get("msg.needstick"), MessageKind.Denied); return; }
+            if (fuelMinutes <= 0f) fuelMinutes = startFuelMinutes * 0.5f;
+            Ignite();
+        }
+
+        public bool CanCatch => !lit;
+
+        /// <summary>A spark landed in dry tinder.</summary>
+        public void Catch()
+        {
+            if (lit) return;
             if (fuelMinutes <= 0f) fuelMinutes = startFuelMinutes * 0.5f;
             Ignite();
         }

@@ -19,9 +19,10 @@ namespace LastEmber.UI
         private PlayerContext ctx;
         private SlotView[] views;
         private int picked = -1;
-        private TextMeshProUGUI title, details, weight, body;
+        private TextMeshProUGUI title, details, weight, body, hint;
         private Image bigIcon;
-        private Button eatButton, dropButton;
+        private Button eatButton, dropButton, tryButton;
+        private bool trying;
 
         public static InventoryPanel Create(Transform parent)
         {
@@ -95,21 +96,24 @@ namespace LastEmber.UI
             var buttons = UIFactory.Rect("Buttons", side);
             buttons.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(0f, 50f));
             UIFactory.HorizontalList(buttons, 12f, TextAnchor.MiddleCenter);
-            eatButton = UIFactory.Button("Eat", buttons, "Eat", Eat, 150f, 48f, 22f);
-            dropButton = UIFactory.Button("Drop", buttons, "Drop", Drop, 150f, 48f, 22f);
+            eatButton = UIFactory.Button("Eat", buttons, "Eat", Eat, 100f, 48f, 22f);
+            dropButton = UIFactory.Button("Drop", buttons, "Drop", Drop, 100f, 48f, 22f);
+            tryButton = UIFactory.Button("Try", buttons, Loc.Get("inv.try"), StartTry, 140f, 48f, 22f);
 
             body = UIFactory.Text("Body", pr, "", 19f, UIFactory.InkDim, TextAlignmentOptions.TopLeft);
             body.fontStyle = FontStyles.Italic;
             body.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(42f, 26f), new Vector2(560f, 90f));
 
-            var hint = UIFactory.Text("Hint", pr, "Click two slots to swap them.", 17f, UIFactory.InkDim, TextAlignmentOptions.BottomRight);
-            hint.rectTransform.Anchor(new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 24f), new Vector2(390f, 30f));
+            hint = UIFactory.Text("Hint", pr, Loc.Get("inv.swaphint"), 17f, UIFactory.InkDim, TextAlignmentOptions.BottomRight);
+            hint.rectTransform.Anchor(new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 24f), new Vector2(390f, 60f));
         }
 
         private void OnEnable()
         {
             ctx = PlayerContext.Local;
             picked = -1;
+            trying = false;
+            if (hint != null) hint.text = Loc.Get("inv.swaphint");
             GameEvents.OnInventoryChanged += Refresh;
             Refresh();
         }
@@ -121,7 +125,19 @@ namespace LastEmber.UI
             if (ctx == null) return;
             var inv = ctx.Bag.Inventory;
             if (index >= inv.SlotCount) return;
-            if (picked < 0 || picked == index)
+            if (trying && picked >= 0 && inv[picked] != null && inv[index] != null)
+            {
+                trying = false;
+                // A slot tried with itself needs two of the thing (stone against stone).
+                if (index != picked || inv[index].count > 1)
+                {
+                    var result = ctx.GetComponent<IdeaSystem>().Try(inv[picked].item, inv[index].item);
+                    hint.text = Loc.Get("try." + result);
+                }
+                else hint.text = Loc.Get("inv.swaphint");
+                picked = -1;
+            }
+            else if (picked < 0 || picked == index)
             {
                 picked = picked == index ? -1 : (inv[index] != null ? index : -1);
             }
@@ -132,6 +148,13 @@ namespace LastEmber.UI
                 GameEvents.InventoryChanged();
             }
             Refresh();
+        }
+
+        private void StartTry()
+        {
+            if (picked < 0) return;
+            trying = true;
+            hint.text = Loc.Get("inv.trypick");
         }
 
         private void Eat()
@@ -186,6 +209,7 @@ namespace LastEmber.UI
                 bigIcon.color = it.icon != null ? Color.white : it.iconColor;
                 eatButton.gameObject.SetActive(it.IsFood);
                 dropButton.gameObject.SetActive(true);
+                tryButton.gameObject.SetActive(true);
             }
             else
             {
@@ -193,6 +217,7 @@ namespace LastEmber.UI
                 bigIcon.color = Color.clear;
                 eatButton.gameObject.SetActive(false);
                 dropButton.gameObject.SetActive(false);
+                tryButton.gameObject.SetActive(false);
             }
 
             var vit = ctx.Vitals;
