@@ -173,8 +173,6 @@ namespace LastEmber.EditorTools
             rope.heldPosition = new Vector3(0f, 0.03f, 0.08f);
             var mud = Item("mud", "Mud", ItemCategory.Material, 1.0f, 10, new Color(0.3f, 0.21f, 0.13f));
             mud.heldPosition = new Vector3(0f, 0.035f, 0.05f);
-            var straight = Item("straight_stick", "Straight stick", ItemCategory.Material, 0.5f, 5, new Color(0.62f, 0.5f, 0.3f));
-            straight.fuelMinutes = 60f; straight.heldPosition = new Vector3(0f, 0.01f, 0.15f); straight.heldEuler = new Vector3(-35f, 0f, 0f);
             var pyrite = Item("pyrite", "Pyrite", ItemCategory.Material, 0.5f, 5, new Color(0.8f, 0.68f, 0.28f));
             pyrite.heldPosition = new Vector3(0f, 0.035f, 0.05f);
             foreach (var it in b.items.Values) EditorUtility.SetDirty(it);
@@ -208,10 +206,10 @@ namespace LastEmber.EditorTools
             Basic(Recipe("sharp_stone", "Sharp stone", 4f, sharp, (stone, 2)), 5f, 4f,
                 (CueType.HoldMaterials, true), (CueType.Combine, true), (CueType.StrikeStone, false),
                 (CueType.SeeSharpStone, false), (CueType.Scratch, false), (CueType.SeeScratch, false));
-            var spearRecipe = Recipe("spear", "Wooden spear", 6f, spear, (straight, 1));
+            var spearRecipe = Recipe("spear", "Wooden spear", 6f, spear, (stick, 1));
             spearRecipe.tools.Add(sharp);
             Basic(spearRecipe, 8f, 8f, (CueType.HoldMaterials, true), (CueType.Combine, true),
-                (CueType.SeeStraightStick, false), (CueType.SeeHunter, false), (CueType.SeeOldTool, false));
+                (CueType.SeeHunter, false), (CueType.SeeOldTool, false));
             Basic(Recipe("campfire", "Campfire", 0f, null, (stone, 5), (stick, 3)), 2f, 6f,
                 (CueType.SeeFire, false), (CueType.Spark, false), (CueType.RubStick, false),
                 (CueType.Combine, true), (CueType.ColdNight, true));
@@ -236,7 +234,7 @@ namespace LastEmber.EditorTools
             b.db.items = b.items.Values.ToList();
             b.db.recipes = b.recipes.Values.ToList();
             var progress = b.progress = BuildUtil.LoadOrCreate<ProgressSettings>(s + "/ProgressSettings.asset");
-            progress.stick = stick; progress.straightStick = straight; progress.stone = stone; progress.sharpStone = sharp;
+            progress.stick = stick; progress.stone = stone; progress.sharpStone = sharp;
             progress.pyrite = pyrite; progress.tinder = grass;
             EditorUtility.SetDirty(progress);
             b.db.Progress = progress;
@@ -431,7 +429,6 @@ namespace LastEmber.EditorTools
             Make("stick", "SM_Item_Stick", "Item_Stick", true);
             Make("stone", "SM_Item_Stone", "Item_Stone", false);
             Make("sharp_stone", "SM_Item_SharpStone", "Item_SharpStone", false, CueType.SeeSharpStone);
-            Make("straight_stick", "SM_Item_StraightStick", "Item_StraightStick", true, CueType.SeeStraightStick);
             Make("pyrite", "SM_Item_Pyrite", "Item_Pyrite", false);
             BlenderMaterial("Item_Pyrite").SetFloat("_Metallic", 0.45f);
             Make("spear", "SM_Item_Spear", "Item_Spear", true);

@@ -30,7 +30,7 @@ MonoBehaviour:
   deadlineHours: 12
   sleepFactor: 1
   cues:
-  - type: 13
+  - type: 12
     needsMaterials: 1
   - type: 6
     needsMaterials: 1

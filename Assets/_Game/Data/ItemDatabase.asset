@@ -24,7 +24,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: dd98491c54ba7c643b79c2dbcb950037, type: 2}
   - {fileID: 11400000, guid: 6af470fbde85fc9428b9a9e56758f08e, type: 2}
   - {fileID: 11400000, guid: cc13a1a1bb3f45540b7acf4d74b592fd, type: 2}
-  - {fileID: 11400000, guid: 611697c6b4b192344b17d32dbe41c6fa, type: 2}
   - {fileID: 11400000, guid: 2584094be7782a24cb6072692f3f6c52, type: 2}
   recipes:
   - {fileID: 11400000, guid: b6a874c1acd455647bd6ef47eff0fb42, type: 2}

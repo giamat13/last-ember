@@ -4,7 +4,7 @@ namespace LastEmber.Core
     public enum CueType
     {
         HoldMaterials, Combine, StrikeStone, RubStick, Spark, Scratch,
-        SeeFire, SeeScratch, SeeStraightStick, SeeSharpStone, SeeHunter, SeeOldTool,
+        SeeFire, SeeScratch, SeeSharpStone, SeeHunter, SeeOldTool,
         ColdNight, Hunger
     }
 

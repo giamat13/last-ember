@@ -103,5 +103,17 @@ namespace LastEmber.Tests
             Assert.IsTrue(loaded.IsPending(recipe));
             Assert.IsTrue(loaded.Arrived(recipe, false, 6, 0f));
         }
+
+        [Test]
+        public void OldStraightSticksLoadAsSticks()
+        {
+            var db = ScriptableObject.CreateInstance<ItemDatabase>();
+            var stick = ScriptableObject.CreateInstance<ItemDefinition>();
+            stick.id = "stick";
+            db.items = new List<ItemDefinition> { stick };
+            Assert.AreSame(stick, db.Get("straight_stick"));
+            Object.DestroyImmediate(db);
+            Object.DestroyImmediate(stick);
+        }
     }
 }

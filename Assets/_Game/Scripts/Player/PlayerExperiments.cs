@@ -100,10 +100,10 @@ namespace LastEmber.Player
             Prompt = null;
             var held = ctx.HeldItem;
             var bag = ctx.Bag.Inventory;
-            bool stick = held != null && (held == settings.stick || held == settings.straightStick);
+            bool stick = held != null && held == settings.stick;
             // Dry wood to spin it on: a second stick from the bag, or the wood in a cold fire pit.
             bool canRub = stick && !ctx.InputBlocked && !ctx.Vitals.IsDead
-                          && (bag.Count(settings.stick) + bag.Count(settings.straightStick) >= 2 || SparkTarget()?.CanCatch == true);
+                          && (bag.Count(settings.stick) >= 2 || SparkTarget()?.CanCatch == true);
             if (!canRub) { rubbed = 0f; return; }
 
             Prompt = Loc.Get("hud.rub");

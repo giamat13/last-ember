@@ -810,45 +810,6 @@ def item_sheet(shots, out, cols=3, cell=(640, 480), samples=32):
     return out
 
 
-def sapling_material(name):
-    """Straight young hazel shoot: smooth olive-brown bark with pale cross-wise lenticels, a silvery bloom in
-    patches, and fresh pale wood where it snapped off (the ends, |y| > 0.52)."""
-    m, nt, bsdf = node_mat(name)
-    v = ocoords(nt)
-    big = noise3(nt, v, 6.0, 4.0)
-    col = ramp(nt, big.outputs['Fac'], [(0.3, (0.11, 0.075, 0.035)), (0.55, (0.19, 0.135, 0.062)), (0.8, (0.27, 0.205, 0.105))])
-    fg = noise3(nt, ocoords(nt, (500.0, 12.0, 500.0)), 1.0, 3.0)
-    col = mixc(nt, 0.2, col, fg.outputs['Fac'], 'OVERLAY')
-    bl = noise3(nt, v, 11.0, 4.0, 0.6)
-    col = mixc(nt, _m(nt, 'MULTIPLY', mrange(nt, bl.outputs['Fac'], 0.55, 0.68, smooth=True), 0.55), col, (0.3, 0.29, 0.24))
-    le = vor3(nt, ocoords(nt, (0.4, 2.4, 0.4)), 130.0)
-    lent = mrange(nt, le.outputs['Distance'], 0.24, 0.14)
-    col = mixc(nt, _m(nt, 'MULTIPLY', lent, 0.8), col, (0.46, 0.38, 0.24))
-    tip = mrange(nt, _m(nt, 'ABSOLUTE', axis(nt, v, 1), 0.0), 0.545, 0.552)
-    col = mixc(nt, tip, col, (0.52, 0.38, 0.2))
-    h = _m(nt, 'ADD', _m(nt, 'MULTIPLY', fg.outputs['Fac'], 0.2), _m(nt, 'MULTIPLY', lent, 0.3))
-    finish(nt, bsdf, col, 0.6, h, 0.35, 0.0008)
-    return m
-
-
-def item_straight_stick(seed=12):
-    """A straight sapling pole, longer and smoother than a dead branch: no forks, two tiny leaf knots."""
-    rnd = random.Random(seed)
-    bm = bmesh.new()
-    uvl = bm.loops.layers.uv.new("UVMap")
-    n = 18
-    pts = [Vector((noise.noise(Vector((k * 0.25, seed, 0.0))) * 0.0025, 0.56 - 1.12 * k / n, 0.0)) for k in range(n + 1)]
-    emit_log(bm, uvl, pts, [0.016 - 0.0035 * k / n for k in range(n + 1)], 10, 0, rnd)
-    for s_, ang in ((0.28, 0.7), (0.66, 3.6)):
-        p, t = point_tangent(pts, s_)
-        d = (t * 0.7 + Vector((math.cos(ang), 0.0, math.sin(ang)))).normalized()
-        emit_log(bm, uvl, [p, p + d * 0.014, p + d * 0.021], [0.0065, 0.004, 0.0025], 7, 0, rnd, caps=(False, True))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    ob = _new("SM_Item_StraightStick", bm, [sapling_material("SRC_Sapling")])
-    _bake_item("Item_StraightStick", ob, 512, max_smooth=0.3)
-    return ob
-
-
 def pyrite_material(name):
     """Brassy pyrite crystal faces: pale gold, fine growth lines, a dull brown tarnish in places."""
     m, nt, bsdf = node_mat(name)
@@ -888,7 +849,7 @@ def item_pyrite(seed=15):
 
 
 ITEMS = {"stick": item_stick, "stone": item_stone, "sharp_stone": item_sharp_stone, "spear": item_spear,
-         "straight_stick": item_straight_stick, "pyrite": item_pyrite,
+         "pyrite": item_pyrite,
          "berries": item_berries, "meat": item_meat, "hide": item_hide}
 
 

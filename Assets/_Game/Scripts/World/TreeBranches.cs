@@ -60,10 +60,6 @@ namespace LastEmber.World
                 owner.broken[index] = gone + 1;
                 PlayerAudio.Play(PlayerAudio.Sfx.Pickup);
                 GameEvents.SkillPractice(Skill.Gathering, stick.item.id);
-                // Now and then the break leaves a long straight shoot as well.
-                var progress = p.Bag.Database.Progress;
-                if (progress.straightStick != null && Random.value < progress.branchStraightChance)
-                    p.Bag.Give(progress.straightStick, 1);
             }
         }
     }

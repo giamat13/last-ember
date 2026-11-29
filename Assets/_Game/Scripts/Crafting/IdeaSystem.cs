@@ -123,8 +123,9 @@ namespace LastEmber.Crafting
                 // Say something only when the sight still means something to the player.
                 if (Matters(clue.cue))
                 {
-                    string key = Perception >= settings.clearHintPerception ? "clue." + clue.cue : "clue.vague";
-                    GameEvents.Message(Loc.Get(key), MessageKind.Ambient);
+                    // Only a trained eye can say what it saw; a beginner gets no message.
+                    if (Perception >= settings.clearHintPerception)
+                        GameEvents.Message(Loc.Get("clue." + clue.cue), MessageKind.Ambient);
                     GameEvents.SkillPractice(Skill.Perception, "clue:" + clue.cue);
                 }
                 GameEvents.Cue(clue.cue);

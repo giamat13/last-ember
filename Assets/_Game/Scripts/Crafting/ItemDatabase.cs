@@ -28,6 +28,7 @@ namespace LastEmber.Crafting
                 byId = new Dictionary<string, ItemDefinition>();
                 foreach (var i in items) if (i != null && !string.IsNullOrEmpty(i.id)) byId[i.id] = i;
             }
+            if (id == "straight_stick") id = "stick"; // saves from before the two sticks were merged
             return id != null && byId.TryGetValue(id, out var item) ? item : null;
         }
     }

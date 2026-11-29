@@ -21,7 +21,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-29.
 - **Slopes (2026-11-28, #22):** walking uphill is slower (45% of the grade), downhill slightly slower (35%), never below 35% speed, changes smoothly. Checked in game on a dry slope of 26.6° (grade 0.5), no water: uphill 2.48 m/s (formula 2.46), downhill 2.64 m/s (formula 2.62); on a gentle 7.5° slope: uphill 3.05 m/s (formula 3.04), downhill 3.08 m/s (formula 3.07). An earlier steep walk near the river was slower than the formula (about 1.4 m/s instead of 2.5); the cause is not checked yet.
 - **Swimming and underwater view (2026-11-28, #5, partly verified):** deep water (over 1.1 m at the feet) swims: Space rises, Ctrl sinks, the head floats about 10 cm above the water. Underwater: blue-green fog, tint, muffled sound. Checked in game: Space rises, Ctrl dives, the head floats at the surface, and the underwater tint turns on below the surface.
 - **Settings (2026-11-28, #150, #149, #88):** "Invert vertical look" switch; "Sound effects" and "Ambience" sliders next to Volume; "World seed" box on the main menu (a number is used as is, other text becomes a fixed seed, empty means random). Checked in game: the text "hello" gave the same seed and the same ground heights in two runs; "other" gave a different world. The Ambience slider took the wind sound from 0.18 to 0; the Effects slider changed the value and was saved (its sound not heard yet). Invert: look moved up with mouse-up before, and down after the switch.
-- **Skills and ideas (2026-11-29, #156–#161, partly verified):** seven skills grow by doing and change sprint, carry weight, swimming, throwing, crafting, gathering and noticing; no numbers on screen. Ideas come from cues (seeing, trying, combining, cold, hunger) with a per-recipe deadline. New: straight stick, pyrite, sparks, stick rubbing, scratch marks, "Try with..." in the bag, hints in the world. Checked in game: combining, delayed ideas, scratching a rock, sparks lighting a cold fire pit, hints appearing, the bag button and the idea panel.
+- **Skills and ideas (2026-11-29, #156–#161, partly verified):** seven skills grow by doing and change sprint, carry weight, swimming, throwing, crafting, gathering and noticing; no numbers on screen. Ideas come from cues (seeing, trying, combining, cold, hunger) with a per-recipe deadline. New: sticks falling from trees, pyrite, sparks, stick rubbing, scratch marks, "Try with..." in the bag, hints in the world. Checked in game: combining, delayed ideas, scratching a rock, sparks lighting a cold fire pit, hints appearing, the bag button and the idea panel.
 
 ## Left (moved to phase 3)
 - Grass and leaves swaying in the wind.
@@ -31,8 +31,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-29.
 - Grass and tree leaves do not sway in the wind yet.
 - Animal paths may not go around tree trunks (not checked yet).
 - Underwater muffled sound is not verified by ear.
-- Not checked in game yet: straight sticks falling from trees, stick rubbing with the right mouse button, saving and loading ideas and scratches (unit tests only).
-- The straight stick icon is a thin, hard to see line.
+- Not checked in game yet: sticks falling from trees, stick rubbing with the right mouse button, saving and loading ideas and scratches (unit tests only).
 - Loose hints in the world are not saved; they appear again in new spots.
 - There are no beds yet, so the idea chance during sleep is not used.
 - No drowning yet; the air gauge is planned in #153 (waiting for approval).

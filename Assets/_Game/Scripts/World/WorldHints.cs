@@ -7,7 +7,7 @@ namespace LastEmber.World
 {
     /// <summary>
     /// Keeps hints lying around the player (old fires, a scratched rock, a broken spear, pyrite, flakes) and drops
-    /// straight sticks from nearby trees. One of each scenery hint exists and is moved when left far behind.
+    /// sticks from nearby trees. One of each scenery hint exists and is moved when left far behind.
     /// </summary>
     public class WorldHints : MonoBehaviour
     {
@@ -65,19 +65,19 @@ namespace LastEmber.World
                 spawnedAt[i] = spot;
                 return;
             }
-            DropStraightStick(world);
+            DropStick(world);
         }
 
-        private void DropStraightStick(WorldStreamer world)
+        private void DropStick(WorldStreamer world)
         {
-            if (settings.straightStick == null) return;
+            if (settings.stick == null) return;
             if (nextFall < 0) nextFall = GameClock.TotalHours + settings.firstFallHours;
             if (GameClock.TotalHours < nextFall || !world.TreeWithin(transform.position, settings.treeRadius)) return;
             Vector2 offset = Random.insideUnitCircle.normalized * Random.Range(2.5f, 6f);
             Vector3 p = transform.position + new Vector3(offset.x, 0f, offset.y);
             if (world.TerrainAt(p) == null) return;
             p.y = world.GroundHeight(p) + 3f;
-            if (WorldItem.Spawn(new ItemStack(settings.straightStick, 1, GameClock.TotalHours), p, Quaternion.Euler(0f, Random.Range(0f, 360f), 80f)) == null)
+            if (WorldItem.Spawn(new ItemStack(settings.stick, 1, GameClock.TotalHours), p, Quaternion.Euler(0f, Random.Range(0f, 360f), 80f)) == null)
                 return;
             nextFall = GameClock.TotalHours + settings.fallEveryHours;
             PlayerAudio.PlayAt(PlayerAudio.Sfx.HitHard, p, 0.8f);

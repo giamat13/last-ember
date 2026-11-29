@@ -27,7 +27,6 @@ namespace LastEmber.Crafting
 
         [Header("Experiments")]
         public ItemDefinition stick;
-        public ItemDefinition straightStick;
         public ItemDefinition stone;
         public ItemDefinition sharpStone;
         public ItemDefinition pyrite;
@@ -38,12 +37,11 @@ namespace LastEmber.Crafting
         public float rubStaminaPerSecond = 4f;
         public int maxScratches = 64;
 
-        [Header("Straight sticks falling from trees")]
+        [Header("Sticks falling from trees")]
         [Tooltip("Game hours before the first one falls, and between falls.")]
         public float firstFallHours = 3f;
         public float fallEveryHours = 8f;
         public float treeRadius = 14f;
-        [Range(0, 1)] public float branchStraightChance = 0.1f;
 
         [Header("Hint placement (metres from the player)")]
         public float hintMinDistance = 15f;

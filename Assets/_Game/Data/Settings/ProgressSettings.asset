@@ -57,7 +57,6 @@ MonoBehaviour:
   noticeAngle: 40
   clearHintPerception: 0.3
   stick: {fileID: 11400000, guid: e7b0d02257fc60e4595c105d84156e92, type: 2}
-  straightStick: {fileID: 11400000, guid: 611697c6b4b192344b17d32dbe41c6fa, type: 2}
   stone: {fileID: 11400000, guid: fdfcc9d4a3ecff54185340bfa30e0902, type: 2}
   sharpStone: {fileID: 11400000, guid: c0603ee0184795549a585923c61201fa, type: 2}
   pyrite: {fileID: 11400000, guid: 2584094be7782a24cb6072692f3f6c52, type: 2}
@@ -70,7 +69,6 @@ MonoBehaviour:
   firstFallHours: 3
   fallEveryHours: 8
   treeRadius: 14
-  branchStraightChance: 0.1
   hintMinDistance: 15
   hintMaxDistance: 45
   hintForgetDistance: 120

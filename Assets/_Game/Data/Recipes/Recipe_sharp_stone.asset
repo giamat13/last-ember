@@ -36,7 +36,7 @@ MonoBehaviour:
     needsMaterials: 1
   - type: 2
     needsMaterials: 0
-  - type: 9
+  - type: 8
     needsMaterials: 0
   - type: 5
     needsMaterials: 0

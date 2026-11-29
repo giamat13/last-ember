@@ -4,7 +4,7 @@ using LastEmber.Core;
 
 namespace LastEmber.World
 {
-    /// <summary>Something in the world that can give the player an idea when seen (an old fire, a straight stick...).</summary>
+    /// <summary>Something in the world that can give the player an idea when seen (an old fire, an old spear...).</summary>
     public class IdeaClue : MonoBehaviour
     {
         public CueType cue;

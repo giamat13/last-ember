@@ -40,5 +40,5 @@ MonoBehaviour:
     needsMaterials: 0
   - type: 1
     needsMaterials: 1
-  - type: 12
+  - type: 11
     needsMaterials: 1
