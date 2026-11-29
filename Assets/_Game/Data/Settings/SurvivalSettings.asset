@@ -40,6 +40,7 @@ MonoBehaviour:
   poisonDurationHours: 2
   poisonHealthDamageTotal: 15
   poisonThirstDrainPerHour: 18
+  poisonVomitIntervalHours: 0.5
   riverWaterThirst: 25
   drinkHoldSeconds: 1.2
   riverWaterSicknessChance: 0.04

@@ -33,6 +33,7 @@ namespace LastEmber.Player
         private float lowWarnCooldown;
         private bool warnedCold, warnedHunger, warnedThirst;
         private float burnMessageCooldown;
+        private int vomitStage = -1;
 
         private void Awake()
         {
@@ -78,9 +79,21 @@ namespace LastEmber.Player
             if (HeatSource.IsWithinFireReach(pos, settings.fireBurnRadius)) Burn(dt);
 
             WarnLowVitals(dt);
+            WarnVomit();
             ctx.Look.SetShiver(Model.Warmth < settings.lowThreshold ? Mathf.InverseLerp(settings.lowThreshold, 0f, Model.Warmth) : 0f);
 
             if (Model.IsDead) Die();
+        }
+
+        // Poison makes you vomit every half hour. Not saved: after loading a save, the next message waits for the next half hour.
+        private void WarnVomit()
+        {
+            if (!Model.IsPoisoned) { vomitStage = -1; return; }
+            int stage = Mathf.CeilToInt(Model.PoisonHoursLeft / settings.poisonVomitIntervalHours);
+            if (vomitStage < 0) { vomitStage = stage; return; }
+            if (stage >= vomitStage) return;
+            vomitStage = stage;
+            GameEvents.Message(Loc.Get("msg.vomit"), MessageKind.WarnSick);
         }
 
         private void WarnLowVitals(float dt)

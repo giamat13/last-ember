@@ -52,6 +52,7 @@ namespace LastEmber.Survival
         public float poisonDurationHours = 2f;
         public float poisonHealthDamageTotal = 15f;
         public float poisonThirstDrainPerHour = 18f;
+        public float poisonVomitIntervalHours = 0.5f;
 
         [Header("Water")]
         public float riverWaterThirst = 25f;

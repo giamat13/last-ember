@@ -98,6 +98,7 @@ namespace LastEmber.Core
             {"msg.fireout", "The fire has gone out."},
             {"msg.needstick", "You need a stick to spin."},
             {"msg.sick", "Your stomach turns..."},
+            {"msg.vomit", "You vomit."},
             {"msg.drink", "Cold river water."},
             {"msg.burn", "The fire burns you. Step back!"},
             {"msg.cooked", "The meat sizzles. Cooked."},
