@@ -171,7 +171,7 @@ namespace LastEmber.EditorTools
             grass.heldPosition = new Vector3(0f, 0.02f, 0.1f); grass.heldEuler = new Vector3(-35f, 0f, 0f);
             var rope = Item("rope", "Rope", ItemCategory.Material, 0.2f, 10, new Color(0.6f, 0.48f, 0.26f)); rope.damage = 13f;
             rope.heldPosition = new Vector3(0f, 0.03f, 0.08f);
-            var mud = Item("mud", "Mud", ItemCategory.Material, 1.0f, 10, new Color(0.3f, 0.21f, 0.13f)); mud.damage = 14f;
+            var mud = Item("mud", "Mud", ItemCategory.Material, 1.0f, 10, new Color(0.3f, 0.21f, 0.13f)); mud.damage = 1.5f;
             mud.heldPosition = new Vector3(0f, 0.035f, 0.05f);
             var pyrite = Item("pyrite", "Pyrite", ItemCategory.Material, 0.5f, 5, new Color(0.8f, 0.68f, 0.28f)); pyrite.damage = 3f;
             pyrite.heldPosition = new Vector3(0f, 0.035f, 0.05f);
