@@ -53,7 +53,11 @@ namespace LastEmber.AI
             if (attacker == this && s != State.Attack) attacker = null;
             state = s;
             stateTime = 0f;
-            if (s == State.Stalk) stalkFor = Random.Range(minStalkSeconds, maxStalkSeconds);
+            if (s == State.Stalk)
+            {
+                bool hungryWinter = GameClock.Season == Season.Winter && GameClock.Day >= 4 * GameClock.DaysPerSeason;
+                stalkFor = Random.Range(minStalkSeconds, maxStalkSeconds) * (hungryWinter ? definition.hungryWinterStalkMultiplier : 1f);
+            }
         }
 
         protected override void Update()

@@ -46,6 +46,8 @@ namespace LastEmber.AI
         [Header("Predator")]
         public bool predator;
         public float attackDamage = 12f;
+        [Tooltip("Predators: stalk time multiplier in winter from the second year on (hungrier).")]
+        public float hungryWinterStalkMultiplier = 0.6f;
         public float attackRange = 1.6f;
         public float attackCooldown = 1.6f;
         [Tooltip("Distance kept from the player while circling before an attack.")]
