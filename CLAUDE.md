@@ -48,12 +48,16 @@ Realism: no magic, no metal, no animals that did not exist then. No idea may hur
   (`ItemDefinition`, `RecipeDefinition`, `AnimalDefinition`, `SurvivalSettings`, ...). No magic numbers in code.
 - Systems don't reference each other directly; they talk through events (`GameEvents`: `OnTimeOfDayChanged`, `OnPlayerDamaged`, ...).
 - Save: versioned JSON (position, vitals, inventory, built structures, time & season, nearby animals).
-- Saves are forever: every update must keep loading old save files. Never remove or rename a saved field without a migration; new fields get defaults. Old worlds also receive the new updates (new items, recipes, fixes and tuning apply to loaded saves, not only new games). Test: load a save from before the change.
 - Performance: pooling for arrows/VFX/animals, GPU instancing for vegetation, far animals sleep (no AI).
 - Clean C#, clear English names, Unity Test Framework tests for vitals, inventory, recipes, save.
 - New Input System only (gamepad later). UI text through Unity Localization (English first, Hebrew later, RTL in TMP).
 - Single player, but don't make multiplayer impossible.
 - Each MonoBehaviour in its own file named after the class.
+
+## Saves (rule for every update)
+- Saves are forever: every update must keep loading old save files. Never remove or rename a saved field without a migration; new fields get defaults.
+- Old worlds also receive the new updates (new items, recipes, fixes and tuning apply to loaded saves, not only new games).
+- Test: load a save from before the change.
 
 ## Git
 - MIT license, 2026, GIAMAT13. Third-party assets keep their license, listed in `CREDITS.md`. Nothing that can't be redistributed.
