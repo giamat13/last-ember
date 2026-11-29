@@ -21,8 +21,7 @@ namespace LastEmber.UI
         private int picked = -1;
         private TextMeshProUGUI title, details, weight, body, hint;
         private Image bigIcon;
-        private Button eatButton, dropButton, tryButton;
-        private bool trying;
+        private Button eatButton, dropButton;
 
         public static InventoryPanel Create(Transform parent)
         {
@@ -98,7 +97,6 @@ namespace LastEmber.UI
             UIFactory.HorizontalList(buttons, 12f, TextAnchor.MiddleCenter);
             eatButton = UIFactory.Button("Eat", buttons, "Eat", Eat, 100f, 48f, 22f);
             dropButton = UIFactory.Button("Drop", buttons, "Drop", Drop, 100f, 48f, 22f);
-            tryButton = UIFactory.Button("Try", buttons, Loc.Get("inv.try"), StartTry, 140f, 48f, 22f);
 
             body = UIFactory.Text("Body", pr, "", 19f, UIFactory.InkDim, TextAlignmentOptions.TopLeft);
             body.fontStyle = FontStyles.Italic;
@@ -112,8 +110,6 @@ namespace LastEmber.UI
         {
             ctx = PlayerContext.Local;
             picked = -1;
-            trying = false;
-            if (hint != null) hint.text = Loc.Get("inv.swaphint");
             GameEvents.OnInventoryChanged += Refresh;
             Refresh();
         }
@@ -125,19 +121,7 @@ namespace LastEmber.UI
             if (ctx == null) return;
             var inv = ctx.Bag.Inventory;
             if (index >= inv.SlotCount) return;
-            if (trying && picked >= 0 && inv[picked] != null && inv[index] != null)
-            {
-                trying = false;
-                // A slot tried with itself needs two of the thing (stone against stone).
-                if (index != picked || inv[index].count > 1)
-                {
-                    var result = ctx.GetComponent<IdeaSystem>().Try(inv[picked].item, inv[index].item);
-                    hint.text = Loc.Get("try." + result);
-                }
-                else hint.text = Loc.Get("inv.swaphint");
-                picked = -1;
-            }
-            else if (picked < 0 || picked == index)
+            if (picked < 0 || picked == index)
             {
                 picked = picked == index ? -1 : (inv[index] != null ? index : -1);
             }
@@ -148,13 +132,6 @@ namespace LastEmber.UI
                 GameEvents.InventoryChanged();
             }
             Refresh();
-        }
-
-        private void StartTry()
-        {
-            if (picked < 0) return;
-            trying = true;
-            hint.text = Loc.Get("inv.trypick");
         }
 
         private void Eat()
@@ -209,7 +186,6 @@ namespace LastEmber.UI
                 bigIcon.color = it.icon != null ? Color.white : it.iconColor;
                 eatButton.gameObject.SetActive(it.IsFood);
                 dropButton.gameObject.SetActive(true);
-                tryButton.gameObject.SetActive(true);
             }
             else
             {
@@ -217,7 +193,6 @@ namespace LastEmber.UI
                 bigIcon.color = Color.clear;
                 eatButton.gameObject.SetActive(false);
                 dropButton.gameObject.SetActive(false);
-                tryButton.gameObject.SetActive(false);
             }
 
             var vit = ctx.Vitals;

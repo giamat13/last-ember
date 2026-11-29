@@ -6,8 +6,6 @@ using LastEmber.World;
 
 namespace LastEmber.Crafting
 {
-    public enum TryResult { Idea, Warm, Cold }
-
     /// <summary>
     /// Feeds the <see cref="IdeaModel"/> with what the player does, sees and feels, and teaches the recipe when
     /// the idea arrives.
@@ -74,20 +72,6 @@ namespace LastEmber.Crafting
                 if (held.Add(r.id))
                     Model.Cue(r, CueType.HoldMaterials, true, GameClock.TotalHours, Perception, Calm, () => Random.value);
             }
-        }
-
-        /// <summary>The player puts two things from the bag together to see what comes of it.</summary>
-        public TryResult Try(ItemDefinition a, ItemDefinition b)
-        {
-            bool warm = false, idea = false;
-            foreach (var r in Unknown())
-            {
-                if (!r.Uses(a) || !r.Uses(b)) continue;
-                warm = true;
-                idea |= Model.Cue(r, CueType.Combine, Has(r), GameClock.TotalHours, Perception, Calm, () => Random.value);
-            }
-            GameEvents.SkillPractice(Skill.Hands, "try:" + a.id + "+" + b.id, 1f, !idea);
-            return idea ? TryResult.Idea : warm ? TryResult.Warm : TryResult.Cold;
         }
 
         private void Update()
