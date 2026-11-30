@@ -131,7 +131,7 @@ namespace LastEmber.Core
             {"death.Cold", "The cold took you."},
             {"death.Poison", "Something you ate killed you."},
             {"hud.days", "Days survived: {0}"},
-            {"hud.hint.start", "WASD move · Shift sprint · Ctrl sneak · E take · Tab bag · C ideas"},
+            {"hud.hint.start", "WASD move · Shift sprint · Ctrl sneak · E take · Tab bag · C ideas · K skills"},
             {"settings.auto", "Auto"},
             {"settings.fps", "Show FPS"},
             {"settings.renderscale", "Render scale"},
@@ -146,6 +146,13 @@ namespace LastEmber.Core
             {"vital.warmth", "Warmth"},
             {"vital.health", "Health"},
             {"vital.stamina", "Stamina"},
+            {"vital.air", "Breath"},
+            {"skills.title", "Skills"},
+            {"skills.hint", "Your body learns from what you do. Progress is saved automatically."},
+            {"skills.level", "Level {0} / {1}"},
+            {"skill.Running", "Running"}, {"skill.Strength", "Strength"}, {"skill.Swimming", "Swimming"},
+            {"skill.Throwing", "Throwing"}, {"skill.Hands", "Handwork"}, {"skill.Gathering", "Gathering"},
+            {"skill.Perception", "Perception"},
         };
 
         public static string Get(string key)
