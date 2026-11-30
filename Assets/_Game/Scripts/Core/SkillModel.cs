@@ -53,7 +53,16 @@ namespace LastEmber.Core
         public SkillModel(SkillTuning tuning) => this.tuning = tuning;
 
         public float Xp(Skill s) => xp[(int)s];
+        public int MaxLevel => tuning.maxLevel;
         public int Level(Skill s) => Mathf.Min(tuning.maxLevel, Mathf.FloorToInt(Mathf.Sqrt(Xp(s) / tuning.xpPerLevel)));
+        public float Progress01(Skill s)
+        {
+            int level = Level(s);
+            if (level >= tuning.maxLevel) return 1f;
+            float lower = level * level * tuning.xpPerLevel;
+            float upper = (level + 1) * (level + 1) * tuning.xpPerLevel;
+            return upper <= lower ? 0f : Mathf.Clamp01((Xp(s) - lower) / (upper - lower));
+        }
         /// <summary>0 = beginner, 1 = the highest level.</summary>
         public float Level01(Skill s) => tuning.maxLevel <= 0 ? 0f : Level(s) / (float)tuning.maxLevel;
 

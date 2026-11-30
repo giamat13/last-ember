@@ -50,14 +50,14 @@ namespace LastEmber.UI
         private CraftingSystem crafting;
         private BuildMode build;
 
-        private Image dot, vignetteDamage, vignetteCold, holdFill;
+        private Image dot, vignetteDamage, vignetteCold, drowningHaze, holdFill;
         private CanvasGroup holdGroup, hotbarGroup;
         private PlayerExperiments experiments;
         private TextMeshProUGUI prompt, promptName, buildHint, craftText, fpsText, startHint;
         private Image craftRing;
         private TextMeshProUGUI eventText, deniedText, titleText;
         private float eventUntil, deniedUntil, titleBorn = -100f, heartFlash;
-        private IconRow health, warmth, hunger, thirst, stamina;
+        private IconRow health, warmth, hunger, thirst, stamina, air;
         private readonly HotbarSlot[] slots = new HotbarSlot[Inventory.HotbarSize];
         private float damageFlash;
         private float hotbarShowUntil;
@@ -79,6 +79,9 @@ namespace LastEmber.UI
         {
             vignetteCold = UIFactory.Image("ColdVignette", root, new Color(0.75f, 0.85f, 1f, 0f), UIFactory.Vignette);
             vignetteCold.rectTransform.Stretch();
+            drowningHaze = UIFactory.Image("DrowningHaze", root, new Color(0.18f, 0.42f, 0.5f, 0f));
+            drowningHaze.rectTransform.Stretch();
+            drowningHaze.transform.SetAsFirstSibling();
             vignetteDamage = UIFactory.Image("DamageVignette", root, new Color(0.6f, 0f, 0f, 0f), UIFactory.Vignette);
             vignetteDamage.rectTransform.Stretch();
 
@@ -109,6 +112,8 @@ namespace LastEmber.UI
             // Breath: a small gauge over the hotbar, only while you are tired.
             stamina = MakeRow(root, "Stamina", HudIcons.Foot, new Vector2(0f, BarBottom + SlotSize + 16f + StaminaSize / 2f), StaminaSize, new Color(0.86f, 0.84f, 0.74f));
             stamina.Group.alpha = 0f;
+            air = MakeRow(root, "Air", HudIcons.Drop, new Vector2(0f, 930f), 58f, new Color(0.35f, 0.78f, 0.9f));
+            air.Group.alpha = 0f;
 
             // What you just did: a short caption above the hotbar that fades (replaces the old side feed).
             eventText = ShadowText(root, "Event", 24f, UIFactory.Ink);
@@ -308,6 +313,8 @@ namespace LastEmber.UI
             UpdateRow(hunger, m.Hunger, dead, shown, dt);
             UpdateRow(thirst, m.Thirst, dead, shown, dt);
             UpdateRow(stamina, m.Stamina, dead, m.Stamina < 99f && !dead ? 1f : 0f, dt);
+            UpdateRow(air, ctx.Vitals.Air01 * 100f, dead, ctx.Vitals.IsHeadUnderwater && !dead ? 1f : 0f, dt);
+            drowningHaze.color = new Color(0.18f, 0.42f, 0.5f, ctx.Vitals.DrowningBlur01 * 0.22f);
 
             // Hotbar
             hotbarGroup.alpha = Mathf.MoveTowards(hotbarGroup.alpha, dead ? 0f : Time.time < hotbarShowUntil || panels ? 1f : 0.45f, dt * 2f);

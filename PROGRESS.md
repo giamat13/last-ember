@@ -8,11 +8,12 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-29.
 - **Survival:** health, hunger, thirst, warmth (cold at night, warmth by the fire), meat spoils, tools wear out, death screen.
 - **Crafting & building:** inventory with slots and weight, recipes as data, "Ideas" (recipes appear when you hold the ingredients), build mode, campfire (Blender model, light, embers).
 - **Animals:** hare (flees) and wolf (stalks, attacks), Blender models, carcasses to butcher.
-- **UI:** round gauges around icons, hotbar, bag, ideas cards, settings (4 quality levels + each option by hand), pause screen, main menu.
+- **UI:** round gauges around icons, hotbar, bag, ideas cards, skills panel (K; seven levels and progress bars), settings (4 quality levels + each option by hand), pause screen, main menu.
 - **Quality:** Low / Medium / High / Ultra, adaptive render scale, FPS counter.
 - **Tests:** 64 edit-mode tests pass (inventory, recipes, vitals, save files, ground scatter, animal endurance, tree trunks, slope speed, game session and world seed, skills and ideas).
 - **Save / load (2026-11-28):** "Save game" and "Export to file" in the pause menu, "Continue" and "Load from file" in the main menu. Versioned JSON (`.ember`), one slot with a backup. Saves the seed, time, player, what was picked up, broken or gathered, structures and fires, dropped items and bags, nearby animals. Autosaves every 10 real minutes, on leaving the game and after waking from death; a damaged file falls back to the backup.
 - **Small fixes (2026-11-28):** small branches can be broken off trees for sticks (#10); animals wading in shallow water stand on the river bed instead of the surface (#17); drinking needs a long press and is offered only when thirsty (#19).
+- **Animals avoid all water (#165):** the animal NavMesh excludes the water column up to the surface, including shallow water; sampled destinations below the surface are rejected.
 - **Hare chase (2026-11-28, #12):** the hare sprints in short bursts and then tires; the player sprints for about 15 s.
 - **Fixed 2026-11-28:** campfire could not be placed (#8); sticks and stones are common everywhere and only exist near the player (#1); stones are bigger and paler, small rocks can be picked up (#3); the player no longer walks through trees (#2).
 - **Windows build (2026-11-28):** `Tools/dev/buildwin.cs` builds into `Downloads\Last Ember` (no admin needed). The ground was invisible in the first build; terrain instancing shaders are now kept.
@@ -34,7 +35,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-29.
 - Not checked in game yet: sticks falling from trees, stick rubbing with the right mouse button, saving and loading ideas and scratches (unit tests only).
 - Loose hints in the world are not saved; they appear again in new spots.
 - There are no beds yet, so the idea chance during sleep is not used.
-- No drowning yet; the air gauge is planned in #153 (waiting for approval).
+- **Drowning (#153):** 30 seconds of breath underwater, shown by a circular HUD gauge; breath recovers above water, and running out causes damage over time plus a growing blue-green visual haze. Values are configurable in SurvivalSettings. Unity play-mode verification remains necessary.
 - Rivers have no flow direction yet (#154).
 
 ## Placeholders

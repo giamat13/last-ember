@@ -60,6 +60,11 @@ namespace LastEmber.Survival
         public float drinkHoldSeconds = 1.2f;
         [Range(0, 1)] public float riverWaterSicknessChance = 0.04f;
 
+        [Header("Drowning (real seconds)")]
+        public float breathSeconds = 30f;
+        public float breathRecoveryPerSecond = 3f;
+        public float drowningDamagePerSecond = 5f;
+
         [Header("Falls")]
         public float safeFallSpeed = 9f;
         public float fallDamagePerSpeed = 7f;

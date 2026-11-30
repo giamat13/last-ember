@@ -1,6 +1,7 @@
 using UnityEngine;
 using LastEmber.Core;
 using LastEmber.Survival;
+using LastEmber.World;
 
 namespace LastEmber.Player
 {
@@ -27,8 +28,14 @@ namespace LastEmber.Player
         public float MovementMultiplier => BrokenLeg ? 0.55f : Model.Warmth <= 0f ? 0.75f : 1f;
         public Vector3 RespawnPoint { get; set; }
         public DamageType LastDamageType { get; private set; } = DamageType.Generic;
+        public float AirRemaining { get; private set; }
+        public float Air01 => settings.breathSeconds <= 0f ? 0f : Mathf.Clamp01(AirRemaining / settings.breathSeconds);
+        public bool IsHeadUnderwater { get; private set; }
+        public float DrowningBlur01 => IsHeadUnderwater
+            ? 1f - Mathf.Clamp01(AirRemaining / Mathf.Max(0.01f, settings.breathSeconds * 0.5f)) : 0f;
 
         private PlayerContext ctx;
+        private float drowningDamageTimer;
         private float brokenLegHoursLeft;
         private float lowWarnCooldown;
         private bool warnedCold, warnedHunger, warnedThirst;
@@ -39,6 +46,7 @@ namespace LastEmber.Player
         {
             ctx = GetComponent<PlayerContext>();
             Model = new VitalsModel(settings);
+            AirRemaining = settings.breathSeconds;
             TemperatureService.Settings = temperature;
             RespawnPoint = transform.position;
         }
@@ -66,6 +74,7 @@ namespace LastEmber.Player
                 RealSeconds = dt,
             });
             Model.TickStamina(dt, ctx.Motor.IsSprinting);
+            TickBreathing(dt);
 
             if (res.Total > 0f)
             {
@@ -83,6 +92,26 @@ namespace LastEmber.Player
             ctx.Look.SetShiver(Model.Warmth < settings.lowThreshold ? Mathf.InverseLerp(settings.lowThreshold, 0f, Model.Warmth) : 0f);
 
             if (Model.IsDead) Die();
+        }
+
+        private void TickBreathing(float dt)
+        {
+            IsHeadUnderwater = RiverWater.HasWater && ctx.Camera != null &&
+                               ctx.Camera.transform.position.y < RiverWater.Level;
+            if (!IsHeadUnderwater)
+            {
+                AirRemaining = Mathf.Min(settings.breathSeconds, AirRemaining + settings.breathRecoveryPerSecond * dt);
+                drowningDamageTimer = 0f;
+                return;
+            }
+            AirRemaining = Mathf.Max(0f, AirRemaining - dt);
+            if (AirRemaining > 0f) return;
+            drowningDamageTimer += dt;
+            while (drowningDamageTimer >= 1f && !IsDead)
+            {
+                drowningDamageTimer -= 1f;
+                TakeDamage(settings.drowningDamagePerSecond, DamageType.Drowning);
+            }
         }
 
         // Poison makes you vomit every half hour. Not saved: after loading a save, the next message waits for the next half hour.
@@ -185,6 +214,9 @@ namespace LastEmber.Player
         public void Respawn()
         {
             Model.ResetForRespawn();
+            AirRemaining = settings.breathSeconds;
+            drowningDamageTimer = 0f;
+            IsHeadUnderwater = false;
             brokenLegHoursLeft = 0f;
             IsDead = false;
             ctx.Motor.Teleport(RespawnPoint);
