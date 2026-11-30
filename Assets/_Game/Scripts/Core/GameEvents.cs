@@ -12,7 +12,7 @@ namespace LastEmber.Core
         WarnCold, WarnHunger, WarnThirst, WarnSick   // no words: that meter shakes and changes colour
     }
 
-    public enum DamageType { Generic, Animal, Fall, Starvation, Dehydration, Cold, Poison, Burn }
+    public enum DamageType { Generic, Animal, Fall, Starvation, Dehydration, Cold, Poison, Burn, Drowning }
 
     /// <summary>
     /// Global event hub. Systems never reference each other directly; they publish and listen here.
