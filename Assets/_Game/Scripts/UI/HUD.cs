@@ -1,6 +1,8 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using LastEmber.Building;
 using LastEmber.Core;
 using LastEmber.Crafting;
@@ -52,6 +54,11 @@ namespace LastEmber.UI
 
         private Image dot, vignetteDamage, vignetteCold, drowningHaze, holdFill;
         private CanvasGroup holdGroup, hotbarGroup;
+        private Volume dehydrationVolume;
+        private VolumeProfile dehydrationProfile;
+        private DepthOfField dehydrationDepthOfField;
+        private float spoilRefreshTimer;
+        private static readonly Color RottenTint = new Color(0.58f, 0.72f, 0.43f, 1f);
         private PlayerExperiments experiments;
         private TextMeshProUGUI prompt, promptName, buildHint, craftText, fpsText, startHint;
         private Image craftRing;
@@ -153,6 +160,7 @@ namespace LastEmber.UI
             startHint = UIFactory.Text("StartHint", root, Loc.Get("hud.hint.start"), 20f, UIFactory.InkDim);
             startHint.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1200f, 30f));
             startHintUntil = Time.time + 25f;
+            CreateDehydrationBlur();
         }
 
         private static IconRow MakeRow(Transform parent, string name, System.Func<bool, Sprite> icon, Vector2 centre, float size, Color ring)
@@ -234,6 +242,12 @@ namespace LastEmber.UI
             GameEvents.OnInventoryChanged -= OnInventory;
         }
 
+        private void OnDestroy()
+        {
+            if (dehydrationVolume != null) Destroy(dehydrationVolume.gameObject);
+            if (dehydrationProfile != null) Destroy(dehydrationProfile);
+        }
+
         private void OnInventory()
         {
             hotbarShowUntil = Time.time + 3f;
@@ -301,8 +315,9 @@ namespace LastEmber.UI
             float age = Time.time - titleBorn;
             SetAlpha(titleText, Mathf.Clamp01(age / 0.8f) * Mathf.Clamp01((titleSeconds - age) / 1.2f));
 
-            // Body meters
+            // Body meters and dehydration vision
             var m = ctx.Vitals.Model;
+            UpdateDehydrationBlur(m.DehydrationBlur01);
             heartFlash = Mathf.Max(0f, heartFlash - dt);
             health.Tint = heartFlash > 0f && Mathf.Repeat(heartFlash, 0.12f) > 0.06f ? new Color(2f, 2f, 2f) : Color.white;
             warmth.Tint = Color.Lerp(new Color(0.8f, 0.9f, 1.15f), Color.white, Mathf.InverseLerp(15f, 45f, m.Warmth));
@@ -320,6 +335,12 @@ namespace LastEmber.UI
             hotbarGroup.alpha = Mathf.MoveTowards(hotbarGroup.alpha, dead ? 0f : Time.time < hotbarShowUntil || panels ? 1f : 0.45f, dt * 2f);
             for (int i = 0; i < slots.Length; i++)
                 slots[i].Frame.color = i == ctx.Equipment.SelectedSlot ? new Color(1f, 0.62f, 0.3f, 1f) : new Color(1f, 1f, 1f, 0.75f);
+            spoilRefreshTimer -= dt;
+            if (spoilRefreshTimer <= 0f)
+            {
+                spoilRefreshTimer = 1f;
+                RefreshHotbar();
+            }
 
             // Edges
             damageFlash = Mathf.MoveTowards(damageFlash, 0f, dt * 0.8f);
@@ -358,6 +379,37 @@ namespace LastEmber.UI
             r.Root.anchoredPosition = r.Home + new Vector2(shakeX, 0f);
         }
 
+        private void CreateDehydrationBlur()
+        {
+            var go = new GameObject("DehydrationVisionVolume");
+            dehydrationVolume = go.AddComponent<Volume>();
+            dehydrationVolume.isGlobal = true;
+            dehydrationVolume.priority = 20f;
+            dehydrationVolume.weight = 1f;
+
+            dehydrationProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+            dehydrationDepthOfField = dehydrationProfile.Add<DepthOfField>(true);
+            dehydrationDepthOfField.mode.Override(DepthOfFieldMode.Gaussian);
+            dehydrationDepthOfField.gaussianStart.Override(0.5f);
+            dehydrationDepthOfField.gaussianEnd.Override(12f);
+            dehydrationDepthOfField.gaussianMaxRadius.Override(0f);
+            dehydrationDepthOfField.highQualitySampling.Override(false);
+            dehydrationVolume.sharedProfile = dehydrationProfile;
+            dehydrationVolume.enabled = false;
+        }
+
+        private void UpdateDehydrationBlur(float strength)
+        {
+            if (dehydrationVolume == null || dehydrationDepthOfField == null) return;
+            var settings = ctx.Vitals.Settings;
+            float start = Mathf.Max(0f, settings.dehydrationBlurStartDistance);
+            dehydrationDepthOfField.gaussianStart.value = start;
+            dehydrationDepthOfField.gaussianEnd.value = Mathf.Max(start + 0.01f, settings.dehydrationBlurEndDistance);
+            dehydrationDepthOfField.gaussianMaxRadius.value =
+                Mathf.Clamp(settings.dehydrationBlurMaxRadius * Mathf.Clamp01(strength), 0f, 1f);
+            dehydrationVolume.enabled = strength > 0.001f && settings.dehydrationBlurMaxRadius > 0f;
+        }
+
         private void RefreshHotbar()
         {
             if (ctx == null) return;
@@ -368,8 +420,10 @@ namespace LastEmber.UI
                 var ui = slots[i];
                 bool has = s != null && s.item != null;
                 bool pic = has && s.item.icon != null;
+                bool spoiled = has && s.item.IsFood && ctx.Bag.IsSpoiled(s);
+                Color baseIcon = pic ? Color.white : has ? s.item.iconColor : Color.clear;
                 ui.Icon.sprite = pic ? s.item.icon : null;
-                ui.Icon.color = pic ? Color.white : has ? s.item.iconColor : Color.clear;
+                ui.Icon.color = spoiled ? Color.Lerp(baseIcon, RottenTint, 0.72f) : baseIcon;
                 ui.Letters.text = has && !pic ? ShortName(s.item.displayName) : "";
                 ui.Count.text = has && s.count > 1 ? s.count.ToString() : "";
             }

@@ -24,6 +24,20 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void DehydrationBlurIncreasesAsThirstFalls()
+        {
+            var v = new VitalsModel(settings);
+            v.Thirst = settings.lowThreshold;
+            Assert.AreEqual(0f, v.DehydrationBlur01, 0.001f);
+            v.Thirst = settings.lowThreshold * 0.5f;
+            Assert.AreEqual(0.5f, v.DehydrationBlur01, 0.001f);
+            v.Thirst = 0f;
+            Assert.AreEqual(1f, v.DehydrationBlur01, 0.001f);
+            v.Thirst = VitalsModel.Max;
+            Assert.AreEqual(0f, v.DehydrationBlur01, 0.001f);
+        }
+
+        [Test]
         public void NoWaterKills()
         {
             var v = new VitalsModel(settings) { Thirst = 0f };

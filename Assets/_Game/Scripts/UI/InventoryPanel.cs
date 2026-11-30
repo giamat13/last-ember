@@ -22,6 +22,8 @@ namespace LastEmber.UI
         private TextMeshProUGUI title, details, weight, body, hint;
         private Image bigIcon;
         private Button eatButton, dropButton;
+        private float spoilRefreshTimer;
+        private static readonly Color RottenTint = new Color(0.58f, 0.72f, 0.43f, 1f);
 
         public static InventoryPanel Create(Transform parent)
         {
@@ -116,6 +118,16 @@ namespace LastEmber.UI
 
         private void OnDisable() => GameEvents.OnInventoryChanged -= Refresh;
 
+        private void Update()
+        {
+            spoilRefreshTimer -= Time.unscaledDeltaTime;
+            if (spoilRefreshTimer <= 0f)
+            {
+                spoilRefreshTimer = 1f;
+                Refresh();
+            }
+        }
+
         private void Click(int index)
         {
             if (ctx == null) return;
@@ -163,12 +175,15 @@ namespace LastEmber.UI
                 var s = i < inv.SlotCount ? inv[i] : null;
                 bool has = s != null && s.item != null;
                 bool pic = has && s.item.icon != null;
+                bool spoiled = has && s.item.IsFood && ctx.Bag.IsSpoiled(s);
+                Color baseIcon = pic ? Color.white : has ? s.item.iconColor : Color.clear;
                 v.Icon.sprite = pic ? s.item.icon : null;
                 v.Icon.preserveAspect = true;
-                v.Icon.color = pic ? Color.white : has ? s.item.iconColor : Color.clear;
+                v.Icon.color = spoiled ? Color.Lerp(baseIcon, RottenTint, 0.72f) : baseIcon;
                 v.Letters.text = has && !pic ? HUD.ShortName(s.item.displayName) : "";
                 v.Count.text = has && s.count > 1 ? s.count.ToString() : "";
                 v.Frame.color = i == picked ? new Color(1f, 0.62f, 0.3f, 1f)
+                    : spoiled ? new Color(0.62f, 0.48f, 0.32f, 0.95f)
                     : i < Inventory.HotbarSize ? new Color(1f, 0.93f, 0.82f, 1f) : new Color(0.85f, 0.85f, 0.85f, 0.9f);
                 v.Frame.gameObject.SetActive(i < inv.SlotCount);
             }
@@ -178,13 +193,15 @@ namespace LastEmber.UI
             if (ps != null && ps.item != null)
             {
                 var it = ps.item;
+                bool spoiled = it.IsFood && ctx.Bag.IsSpoiled(ps);
                 string extra = "";
-                if (it.IsFood && ctx.Bag.IsSpoiled(ps)) extra = "\n<color=#d9553f>" + Loc.Get("msg.spoiled") + "</color>";
+                if (spoiled) extra = "\n<color=#d9553f>" + Loc.Get("msg.spoiled") + "</color>";
                 if (it.durability > 0) extra += $"\nWear: {ps.durabilityLeft}/{it.durability}";
                 string hitLine = it.damage > 0f ? "\n<color=#ffffff88>" + Loc.Format("inv.hit", it.damage) + "</color>" : "";
                 details.text = $"<size=30><smallcaps>{it.displayName}</smallcaps></size>\n<color=#e8e0d0cc>{it.description}</color>\n<color=#ffffff88>{ps.Weight:0.0} kg</color>{hitLine}{extra}";
                 bigIcon.sprite = it.icon;
-                bigIcon.color = it.icon != null ? Color.white : it.iconColor;
+                Color detailIcon = it.icon != null ? Color.white : it.iconColor;
+                bigIcon.color = spoiled ? Color.Lerp(detailIcon, RottenTint, 0.72f) : detailIcon;
                 eatButton.gameObject.SetActive(it.IsFood);
                 dropButton.gameObject.SetActive(true);
             }

@@ -61,20 +61,37 @@ namespace LastEmber.Player
 
         private void OnStep()
         {
-            string set = ctx.Motor.InWater ? "step_water" : SurfaceUnder() == Surface.Stone ? "step_stone" : "step_grass";
+            string set = "step_water";
+            if (!ctx.Motor.InWater)
+            {
+                switch (SurfaceUnder())
+                {
+                    case Surface.Snow: set = "step_snow"; break;
+                    case Surface.Stone: set = "step_stone"; break;
+                    default: set = "step_grass"; break;
+                }
+            }
             float vol = ctx.Motor.IsCrouching ? 0.18f : ctx.Motor.IsSprinting ? 0.6f : 0.35f;
             PlayClip(set, vol, Random.Range(0.9f, 1.1f));
         }
 
-        private enum Surface { Grass, Stone }
+        private enum Surface { Grass, Stone, Snow }
 
         private Surface SurfaceUnder()
         {
             if (Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out var hit, 1f, ~0, QueryTriggerInteraction.Ignore))
             {
-                if (hit.collider.GetComponentInParent<SurfaceTag>() is SurfaceTag tag && tag.stone) return Surface.Stone;
+                if (hit.collider.GetComponentInParent<SurfaceTag>() is SurfaceTag tag)
+                {
+                    if (tag.snow) return Surface.Snow;
+                    if (tag.stone) return Surface.Stone;
+                }
                 if (hit.collider is TerrainCollider tc)
-                    return TerrainSurface.IsRocky(tc.GetComponent<Terrain>(), hit.point) ? Surface.Stone : Surface.Grass;
+                {
+                    var terrain = tc.GetComponent<Terrain>();
+                    if (TerrainSurface.IsSnowy(terrain, hit.point)) return Surface.Snow;
+                    if (TerrainSurface.IsRocky(terrain, hit.point)) return Surface.Stone;
+                }
             }
             return Surface.Grass;
         }

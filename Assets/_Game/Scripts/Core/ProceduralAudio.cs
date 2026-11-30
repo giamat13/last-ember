@@ -37,6 +37,7 @@ namespace LastEmber.Core
                 case "step_grass": return Variants("step_grass", 5, (i, r) => Step(r, 0.11f, 900f, 0.45f));
                 case "step_stone": return Variants("step_stone", 5, (i, r) => Step(r, 0.07f, 2600f, 0.55f));
                 case "step_water": return Variants("step_water", 4, (i, r) => Splash(r, 0.35f));
+                case "step_snow": return Variants("step_snow", 5, (i, r) => SnowStep(r));
                 case "land": return Variants("land", 3, (i, r) => Step(r, 0.18f, 600f, 0.9f));
                 case "swing": return Variants("swing", 3, (i, r) => Whoosh(r, 0.28f));
                 case "throw": return Variants("throw", 2, (i, r) => Whoosh(r, 0.45f));
@@ -171,6 +172,34 @@ namespace LastEmber.Core
                 d[i] = lp * env;
             }
             Normalize(d, gain);
+            return d;
+        }
+
+        private static float[] SnowStep(System.Random r)
+        {
+            int n = (int)(0.16f * Rate);
+            var d = new float[n];
+            float low = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Exp(-t * 7f) * Mathf.Clamp01(t * 35f);
+                low += (Noise(r) - low) * 0.09f;
+                d[i] = low * env * 0.75f;
+            }
+
+            // Small, irregular grains give the soft crunch of compressed snow.
+            int grains = 7 + r.Next(5);
+            for (int g = 0; g < grains; g++)
+            {
+                int start = r.Next(n);
+                int length = Mathf.Min(Rate / 220, n - start);
+                float gain = 0.07f + (float)r.NextDouble() * 0.08f;
+                for (int j = 0; j < length; j++)
+                    d[start + j] += Noise(r) * Mathf.Exp(-j / (float)length * 7f) * gain;
+            }
+
+            Normalize(d, 0.42f);
             return d;
         }
 

@@ -31,6 +31,9 @@ MonoBehaviour:
   restHealPerHour: 2
   restHealThreshold: 50
   lowThreshold: 25
+  dehydrationBlurStartDistance: 0.5
+  dehydrationBlurEndDistance: 12
+  dehydrationBlurMaxRadius: 0.8
   sprintStaminaPerSecond: 6.7
   jumpStaminaCost: 9
   attackStaminaCost: 8
