@@ -1,6 +1,6 @@
 # Progress
 
-Phase 2 – Prototype ("is it fun?"). Updated 2026-11-29.
+Phase 2 – Prototype ("is it fun?"). Updated 2026-11-30.
 
 ## Done
 - **World:** endless, seeded terrain streamed in chunks; river, slopes, rock/dirt/gravel layers; Blender trees (spruce, pine, birch, with LODs and billboards), rocks, bilberry bushes, deadwood, collectable tall grass, mud banks along the river; 3D Blender grass patches (GPU instanced); fog, day/night, wind, ambient sound.
@@ -14,6 +14,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-29.
 - **Save / load (2026-11-28):** "Save game" and "Export to file" in the pause menu, "Continue" and "Load from file" in the main menu. Versioned JSON (`.ember`), one slot with a backup. Saves the seed, time, player, what was picked up, broken or gathered, structures and fires, dropped items and bags, nearby animals. Autosaves every 10 real minutes, on leaving the game and after waking from death; a damaged file falls back to the backup.
 - **Small fixes (2026-11-28):** small branches can be broken off trees for sticks (#10); animals wading in shallow water stand on the river bed instead of the surface (#17); drinking needs a long press and is offered only when thirsty (#19).
 - **Animals avoid all water (#165):** the animal NavMesh excludes the water column up to the surface, including shallow water; sampled destinations below the surface are rejected.
+- **Underwater interactions (#167):** looking through the thin water-surface trigger now selects submerged interactables behind it (for example, dropped spears); water remains the drinking target when no submerged object is hit, and solid colliders still block the ray.
 - **Hare chase (2026-11-28, #12):** the hare sprints in short bursts and then tires; the player sprints for about 15 s.
 - **Fixed 2026-11-28:** campfire could not be placed (#8); sticks and stones are common everywhere and only exist near the player (#1); stones are bigger and paler, small rocks can be picked up (#3); the player no longer walks through trees (#2).
 - **Windows build (2026-11-28):** `Tools/dev/buildwin.cs` builds into `Downloads\Last Ember` (no admin needed). The ground was invisible in the first build; terrain instancing shaders are now kept.
