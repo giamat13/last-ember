@@ -24,6 +24,8 @@ namespace LastEmber.Survival
 
         public bool IsDead => Health <= 0f;
         public bool IsPoisoned => PoisonHoursLeft > 0f;
+        /// <summary>0 above the low-thirst threshold, rising smoothly to 1 when thirst is empty.</summary>
+        public float DehydrationBlur01 => Mathf.InverseLerp(s.lowThreshold, 0f, Thirst);
 
         private readonly SurvivalSettings s;
 

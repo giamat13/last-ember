@@ -39,6 +39,14 @@ namespace LastEmber.Survival
         public float restHealThreshold = 50f;
         public float lowThreshold = 25f;
 
+        [Header("Dehydration vision")]
+        [Tooltip("Distance from the camera where dehydration blur starts (m).")]
+        public float dehydrationBlurStartDistance = 0.5f;
+        [Tooltip("Distance from the camera where dehydration blur reaches its maximum radius (m).")]
+        public float dehydrationBlurEndDistance = 12f;
+        [Tooltip("Maximum Gaussian blur radius when thirst is empty. 0 disables the effect.")]
+        [Range(0f, 1f)] public float dehydrationBlurMaxRadius = 0.8f;
+
         [Header("Stamina (per real second)")]
         public float sprintStaminaPerSecond = 6.7f; // about 15 s of sprint
         public float jumpStaminaCost = 9f;
