@@ -1,4 +1,5 @@
 using UnityEngine;
+using LastEmber.World;
 
 namespace LastEmber.Player
 {
@@ -10,6 +11,7 @@ namespace LastEmber.Player
         [SerializeField] private PlayerSettings settings;
         [SerializeField] private LayerMask mask = ~0;
 
+        private readonly RaycastHit[] interactionHits = new RaycastHit[32];
         private PlayerContext ctx;
         private float holdTime;
         private IInteractable holding;
@@ -29,17 +31,13 @@ namespace LastEmber.Player
             if (ctx.InputBlocked || ctx.Vitals.IsDead) { ResetHold(); return; }
 
             var cam = ctx.Camera.transform;
-            if (Physics.Raycast(cam.position, cam.forward, out var hit, settings.interactDistance, mask, QueryTriggerInteraction.Collide))
+            if (TryFindTarget(cam, out var interactable, out var hit) &&
+                !(interactable is Component c && c.transform.IsChildOf(transform)))
             {
-                var it = hit.collider.GetComponentInParent<IInteractable>();
-                if (it == null && hit.collider.TryGetComponent<IPointInteractable>(out var spots)) it = spots.At(hit.point);
-                if (it != null && !(it is Component c && c.transform.IsChildOf(transform)))
-                {
-                    Current = it;
-                    CurrentPoint = hit.point;
-                    CurrentName = it.GetDisplayName(ctx);
-                    CurrentAction = it.GetActionLabel(ctx);
-                }
+                Current = interactable;
+                CurrentPoint = hit.point;
+                CurrentName = interactable.GetDisplayName(ctx);
+                CurrentAction = interactable.GetActionLabel(ctx);
             }
 
             if (Current == null || CurrentAction == null) { ResetHold(); return; }
@@ -65,6 +63,77 @@ namespace LastEmber.Player
                 }
             }
             else ResetHold();
+        }
+
+        /// <summary>
+        /// The water surface is a thin trigger. Look through that trigger only when it is the first hit,
+        /// so a submerged pickup can win over the generic drink prompt without allowing interaction through solid ground.
+        /// </summary>
+        private bool TryFindTarget(Transform cam, out IInteractable target, out RaycastHit targetHit)
+        {
+            target = null;
+            targetHit = default;
+
+            int hitCount = Physics.RaycastNonAlloc(
+                cam.position, cam.forward, interactionHits, settings.interactDistance, mask,
+                QueryTriggerInteraction.Collide);
+            if (hitCount == 0) return false;
+
+            // RaycastNonAlloc does not guarantee distance order. Sort the small reusable buffer in place.
+            for (int i = 1; i < hitCount; i++)
+            {
+                RaycastHit value = interactionHits[i];
+                int j = i - 1;
+                while (j >= 0 && interactionHits[j].distance > value.distance)
+                {
+                    interactionHits[j + 1] = interactionHits[j];
+                    j--;
+                }
+                interactionHits[j + 1] = value;
+            }
+
+            IInteractable waterTarget = null;
+            RaycastHit waterHit = default;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                RaycastHit hit = interactionHits[i];
+                if (hit.collider == null) continue;
+
+                IInteractable candidate = hit.collider.GetComponentInParent<IInteractable>();
+                if (candidate == null && hit.collider.TryGetComponent<IPointInteractable>(out var spots))
+                    candidate = spots.At(hit.point);
+
+                if (candidate is RiverWater)
+                {
+                    if (waterTarget == null)
+                    {
+                        waterTarget = candidate;
+                        waterHit = hit;
+                    }
+                    continue;
+                }
+
+                if (candidate != null)
+                {
+                    // Do not select an interactable on the far bank through the water surface.
+                    if (waterTarget != null && hit.point.y > RiverWater.Level)
+                        break;
+
+                    target = candidate;
+                    targetHit = hit;
+                    return true;
+                }
+
+                // Ignore overlapping triggers behind the water surface, but keep ordinary colliders as blockers.
+                if (waterTarget == null || !hit.collider.isTrigger) break;
+            }
+
+            // Drinking remains available when no submerged interactable is behind the water trigger.
+            if (waterTarget == null) return false;
+            target = waterTarget;
+            targetHit = waterHit;
+            return true;
         }
 
         private void ResetHold()
