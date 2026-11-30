@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using LastEmber.Core;
 using LastEmber.Player;
+using LastEmber.World;
 
 namespace LastEmber.AI
 {
@@ -155,7 +156,8 @@ namespace LastEmber.AI
         {
             if (!agent.enabled || !agent.isOnNavMesh) return false;
             agent.speed = speed;
-            if (NavMesh.SamplePosition(target, out var hit, 6f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(target, out var hit, 6f, NavMesh.AllAreas) &&
+                (!RiverWater.HasWater || hit.position.y >= RiverWater.Level - 0.02f))
             {
                 agent.SetDestination(hit.position);
                 return true;
@@ -177,7 +179,8 @@ namespace LastEmber.AI
             {
                 Vector2 r = Random.insideUnitCircle * radius;
                 Vector3 p = center + new Vector3(r.x, 0f, r.y);
-                if (NavMesh.SamplePosition(p, out var hit, 4f, NavMesh.AllAreas)) return hit.position;
+                if (NavMesh.SamplePosition(p, out var hit, 4f, NavMesh.AllAreas) &&
+                    (!RiverWater.HasWater || hit.position.y >= RiverWater.Level - 0.02f)) return hit.position;
             }
             return center;
         }
