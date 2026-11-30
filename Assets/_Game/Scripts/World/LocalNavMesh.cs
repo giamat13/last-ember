@@ -21,9 +21,6 @@ namespace LastEmber.World
         [SerializeField] private int tileSize = 128;
         [SerializeField] private LayerMask layers = ~0;
         [SerializeField] private int agentTypeId;
-        [Tooltip("Water shallower than this (m) is still walkable.")]
-        [SerializeField] private float wadeDepth = 0.3f;
-
         private const int NotWalkableArea = 1;
 
         private NavMeshData data;
@@ -74,8 +71,8 @@ namespace LastEmber.World
             NavMeshBuilder.CollectSources(bounds, layers, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
             if (RiverWater.HasWater)
             {
-                // Animals wade at the edge but don't walk on river beds and lake floors.
-                float top = RiverWater.Level - wadeDepth, bottom = top - 60f;
+                // All water is forbidden to animals, including ankle-deep water at the river edge.
+                float top = RiverWater.Level - 0.02f, bottom = top - 60f;
                 sources.Add(new NavMeshBuildSource
                 {
                     shape = NavMeshBuildSourceShape.ModifierBox,
