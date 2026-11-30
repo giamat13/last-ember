@@ -52,6 +52,23 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void SkillProgressMeasuresTheCurrentLevelAndStopsAtMaximum()
+        {
+            var tuning = new SkillTuning { xpPerLevel = 10f, maxLevel = 3 };
+            var model = new SkillModel(tuning);
+            Assert.AreEqual(0f, model.Progress01(Skill.Running), 0.001f);
+            model.Practice(Skill.Running, "first", 15f, 0);
+            Assert.AreEqual(0, model.Level(Skill.Running));
+            Assert.AreEqual(0.75f, model.Progress01(Skill.Running), 0.001f);
+            model.Practice(Skill.Running, "second", 25f, 0);
+            Assert.AreEqual(1, model.Level(Skill.Running));
+            Assert.AreEqual(0.5f, model.Progress01(Skill.Running), 0.001f);
+            model.Practice(Skill.Running, "third", 1000f, 0);
+            Assert.AreEqual(3, model.Level(Skill.Running));
+            Assert.AreEqual(1f, model.Progress01(Skill.Running), 0.001f);
+        }
+
+        [Test]
         public void CertainIdeaNeverRollsAndComesAfterItsWait()
         {
             recipe.certain = true;
