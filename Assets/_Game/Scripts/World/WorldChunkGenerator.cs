@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LastEmber.World
 {
     /// <summary>What can lie on the ground of a chunk.</summary>
-    public enum GroundObjectKind : byte { Rock, Bush, Deadwood, Stick, Stone, TallGrass, Mud }
+    public enum GroundObjectKind : byte { Rock, Bush, Deadwood, Stick, Stone, TallGrass, Mud, Nettle }
 
     /// <summary>One thing to place in a chunk. Plain data, made on a worker thread.</summary>
     public struct GroundObject
@@ -362,6 +362,7 @@ namespace LastEmber.World
 
             StarterKit(s, ctx, d, r);
             TallGrass(noise, s, ctx, d);
+            Nettle(noise, s, ctx, d);
             MudBanks(noise, s, d);
         }
 
@@ -402,6 +403,34 @@ namespace LastEmber.World
         /// Tall grass in open ground, a few tufts together, and some within sight of the start. It has its own random
         /// stream and id range and comes after everything else, so worlds saved before it keep their object ids.
         /// </summary>
+        /// <summary>
+        /// Nettle on the river banks, a few patches per chunk, with its own random stream and id range
+        /// (like tall grass), so older worlds keep their object ids.
+        /// </summary>
+        private static void Nettle(WorldNoise noise, WorldGenSettings s, ChunkGenContext ctx, ChunkData d)
+        {
+            if (s.nettlePatchesPerChunk <= 0) return;
+            var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 17));
+            float size = s.chunkSize, half = s.riverHalfWidth, spacing = s.mudSpacing * s.mudSpacing;
+            int id = 4000000;
+            var placed = new List<Vector2>();
+            for (int i = 0; i < s.nettlePatchesPerChunk * 80 && placed.Count < s.nettlePatchesPerChunk; i++)
+            {
+                float x = d.origin.x + Range(r, 1f, size - 1f), z = d.origin.z + Range(r, 1f, size - 1f);
+                float rd = d.RiverDistanceAt(x, z) - half, h = d.HeightAt(x, z);
+                if (rd < s.mudBankDistance.x || rd > s.mudBankDistance.y) continue;
+                if (h < s.waterLevel + 0.05f || h > s.waterLevel + s.mudMaxHeight || d.SlopeAt(x, z) > s.mudMaxSlope) continue;
+                var p = new Vector2(x, z);
+                if (placed.Exists(q => (q - p).sqrMagnitude < spacing)) continue;
+                placed.Add(p);
+                d.objects.Add(new GroundObject
+                {
+                    kind = GroundObjectKind.Nettle, id = id++, position = new Vector3(x, h, z),
+                    yaw = Range(r, 0f, 360f), scale = Range(r, 0.9f, 1.1f),
+                });
+            }
+        }
+
         private static void TallGrass(WorldNoise noise, WorldGenSettings s, ChunkGenContext ctx, ChunkData d)
         {
             var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 13));

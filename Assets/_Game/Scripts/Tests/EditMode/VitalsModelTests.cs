@@ -24,6 +24,16 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void EatingCanRestoreOrDamageHealth()
+        {
+            var v = new VitalsModel(settings) { Health = 50f };
+            v.Eat(0f, 0f, -10f);
+            Assert.AreEqual(40f, v.Health);
+            v.Eat(0f, 0f, 20f);
+            Assert.AreEqual(60f, v.Health);
+        }
+
+        [Test]
         public void DehydrationBlurIncreasesAsThirstFalls()
         {
             var v = new VitalsModel(settings);

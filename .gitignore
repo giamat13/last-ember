@@ -49,10 +49,14 @@ crashlytics-buildid.txt
 # Blender autosaves
 *.blend1
 *.blend2
+*.blend1.meta
+*.blend2.meta
 
 # Local tooling
 .agent-dashboard/
 /Screenshots/tmp/
+/Screenshots/
+/Tools/dev/
 
 # Secrets / local settings
 .env

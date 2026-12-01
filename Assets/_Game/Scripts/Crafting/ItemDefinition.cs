@@ -29,6 +29,8 @@ namespace LastEmber.Crafting
         [Header("Food")]
         public float hungerRestore;
         public float thirstRestore;
+        [Tooltip("Health gained when eaten; use a negative value for damage.")]
+        public float healthChange;
         [Range(0, 1)] public float poisonChance;
         [Tooltip("Game days until it spoils. 0 = never.")]
         public float spoilDays;
@@ -47,7 +49,13 @@ namespace LastEmber.Crafting
         [Header("Fire")]
         [Tooltip("Game minutes of burning added when used as fuel. 0 = not fuel.")]
         public float fuelMinutes;
+        [Header("Hands")]
+        [Tooltip("Damage dealt when gathering a nettle patch bare-handed.")]
+        public float handDamageOnGather;
+        [Tooltip("Protects bare hands when this item is held while gathering.")]
+        public bool protectsHands;
 
-        public bool IsFood => category == ItemCategory.Food && hungerRestore + thirstRestore > 0f;
+        public bool IsFood => category == ItemCategory.Food &&
+                              (hungerRestore != 0f || thirstRestore != 0f || healthChange != 0f);
     }
 }

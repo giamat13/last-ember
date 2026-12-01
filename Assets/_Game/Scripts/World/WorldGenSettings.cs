@@ -86,6 +86,7 @@ namespace LastEmber.World
         public GameObject bushPrefab;
         public GameObject tallGrassPrefab;
         public GameObject mudPrefab;
+        public GameObject nettlePrefab;
         public GameObject deadwoodPrefab;
         public GameObject stickPrefab;
         public GameObject stonePrefab;
@@ -94,6 +95,8 @@ namespace LastEmber.World
         public int deadwoodPerChunk = 2;
         [Tooltip("Patches of tall grass to gather, in open ground.")]
         public int tallGrassPatchesPerChunk = 5;
+        [Tooltip("Nettle patches per chunk on the river banks. Set to half the mud count.")]
+        public int nettlePatchesPerChunk = 3;
         public Vector2Int tallGrassPerPatch = new Vector2Int(3, 6);
         public float tallGrassPatchRadius = 3f;
         public float tallGrassMaxSlope = 25f;

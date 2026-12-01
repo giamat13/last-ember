@@ -166,9 +166,9 @@ namespace LastEmber.Player
             if (fallHeight > brokenLegFallHeight && !IsDead) brokenLegHoursLeft = brokenLegHealDays * 24f;
         }
 
-        public void Eat(float hunger, float thirst, float poisonChance)
+        public void Eat(float hunger, float thirst, float poisonChance, float health = 0f)
         {
-            Model.Eat(hunger, thirst);
+            Model.Eat(hunger, thirst, health);
             if (poisonChance > 0f && Random.value < poisonChance)
             {
                 Model.Poison();

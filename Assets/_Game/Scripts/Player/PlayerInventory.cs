@@ -50,7 +50,7 @@ namespace LastEmber.Player
             var item = s.item;
             Inventory.TakeSlot(index, 1);
             ctx.Vitals.Eat(spoiled ? item.hungerRestore * 0.3f : item.hungerRestore, item.thirstRestore,
-                spoiled ? 1f : item.poisonChance);
+                spoiled ? 1f : item.poisonChance, spoiled ? 0f : item.healthChange);
             GameEvents.Message(spoiled ? Loc.Get("msg.spoiled") : Loc.Format("msg.eat", item.displayName.ToLowerInvariant()));
             PlayerAudio.Play(PlayerAudio.Sfx.Eat);
             return true;

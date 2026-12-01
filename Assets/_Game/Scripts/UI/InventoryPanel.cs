@@ -198,7 +198,10 @@ namespace LastEmber.UI
                 if (spoiled) extra = "\n<color=#d9553f>" + Loc.Get("msg.spoiled") + "</color>";
                 if (it.durability > 0) extra += $"\nWear: {ps.durabilityLeft}/{it.durability}";
                 string hitLine = it.damage > 0f ? "\n<color=#ffffff88>" + Loc.Format("inv.hit", it.damage) + "</color>" : "";
-                details.text = $"<size=30><smallcaps>{it.displayName}</smallcaps></size>\n<color=#e8e0d0cc>{it.description}</color>\n<color=#ffffff88>{ps.Weight:0.0} kg</color>{hitLine}{extra}";
+                string foodLine = it.IsFood
+                    ? $"\n<color=#ffffff88>Food: hunger +{it.hungerRestore:0} · thirst +{it.thirstRestore:0} · health {it.healthChange:+0;-0;0}</color>"
+                    : "";
+                details.text = $"<size=30><smallcaps>{it.displayName}</smallcaps></size>\n<color=#e8e0d0cc>{it.description}</color>\n<color=#ffffff88>{ps.Weight:0.0} kg · {(it.IsFood ? "Edible" : "Not edible")}</color>{foodLine}{hitLine}{extra}";
                 bigIcon.sprite = it.icon;
                 Color detailIcon = it.icon != null ? Color.white : it.iconColor;
                 bigIcon.color = spoiled ? Color.Lerp(detailIcon, RottenTint, 0.72f) : detailIcon;

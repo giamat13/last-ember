@@ -119,10 +119,11 @@ namespace LastEmber.Survival
 
         public bool CanSprint => Stamina > 1f && Health >= s.lowThreshold * 0.5f;
 
-        public void Eat(float hunger, float thirst = 0f)
+        public void Eat(float hunger, float thirst = 0f, float health = 0f)
         {
             Hunger = Mathf.Clamp(Hunger + hunger, 0f, Max);
             Thirst = Mathf.Clamp(Thirst + thirst, 0f, Max);
+            Health = Mathf.Clamp(Health + health, 0f, Max);
         }
 
         public void Drink(float amount) => Thirst = Mathf.Clamp(Thirst + amount, 0f, Max);

@@ -49,7 +49,7 @@ namespace LastEmber.EditorTools
             public QualityProfile[] quality;
             public readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
             public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
-            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bushPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab;
+            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bushPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
             public GameObject[] treePrefabs, rockPrefabs;
             public Material sky;
         }
@@ -175,6 +175,15 @@ namespace LastEmber.EditorTools
             mud.heldPosition = new Vector3(0f, 0.035f, 0.05f);
             var pyrite = Item("pyrite", "Pyrite", ItemCategory.Material, 0.5f, 5, new Color(0.8f, 0.68f, 0.28f)); pyrite.damage = 3f;
             pyrite.heldPosition = new Vector3(0f, 0.035f, 0.05f);
+            // raw nettle has no hunger value (not food) and must be cooked; cooking removes the sting
+            var nettleRaw = Item("nettle_raw", "Raw nettle", ItemCategory.Food, 0.1f, 20, new Color(0.3f, 0.5f, 0.2f));
+            nettleRaw.healthChange = -10f; nettleRaw.handDamageOnGather = 4f; nettleRaw.spoilDays = 1f; nettleRaw.heldPosition = new Vector3(0f, 0.03f, 0.05f);
+            var nettleCooked = Item("nettle_cooked", "Cooked nettle", ItemCategory.Food, 0.1f, 20, new Color(0.38f, 0.52f, 0.18f));
+            nettleCooked.hungerRestore = 4f; nettleCooked.thirstRestore = 3f; nettleCooked.spoilDays = 2f; nettleCooked.heldPosition = new Vector3(0f, 0.03f, 0.05f);
+            nettleRaw.cookedResult = nettleCooked;
+            // dry stems burn fast, like tinder
+            var dryNettle = Item("dry_nettle", "Dry nettle stems", ItemCategory.Material, 0.05f, 20, new Color(0.55f, 0.5f, 0.3f));
+            dryNettle.fuelMinutes = 8f; dryNettle.heldPosition = new Vector3(0f, 0.02f, 0.1f);
             foreach (var it in b.items.Values) EditorUtility.SetDirty(it);
 
             // --- Recipes
@@ -392,6 +401,7 @@ namespace LastEmber.EditorTools
             b.bushPrefab = BuildBush(b);
             b.tallGrassPrefab = BuildTallGrass(b);
             b.mudPrefab = BuildMudBank(b);
+            b.nettlePrefab = BuildNettle(b);
             b.deadwoodPrefab = BuildDeadwood(b);
             b.harePrefab = BuildHare(b);
             b.wolfPrefab = BuildWolf(b);
@@ -402,11 +412,11 @@ namespace LastEmber.EditorTools
         private static void BuildItemPrefabs(Build b)
         {
             // Meshes and baked textures come from Blender (Blender/tools/le_items.py, Items/SM_Item_*.fbx).
-            void Make(string id, string model, string bake, bool longItem, CueType? clue = null)
+            void Make(string id, string model, string bake, bool longItem, CueType? clue = null, Material mat = null)
             {
                 var item = b.items[id];
                 var go = new GameObject("PF_Item_" + id);
-                var part = BlenderPart($"Items/{model}.fbx", model, "Mesh", go.transform, new[] { BlenderMaterial(bake) }, false);
+                var part = BlenderPart($"Items/{model}.fbx", model, "Mesh", go.transform, new[] { mat ?? BlenderMaterial(bake) }, false);
                 var bounds = LocalBounds(part);
                 // Colliders are a little larger than the meshes so small things are easy to aim at.
                 var size = Vector3.Max(bounds.size + Vector3.one * 0.03f, Vector3.one * 0.08f);
@@ -440,6 +450,10 @@ namespace LastEmber.EditorTools
             Make("grass", "SM_Item_Grass", "TallGrass", false);
             Make("rope", "SM_Item_Rope", "Item_Rope", false);
             Make("mud", "SM_Item_Mud", "Item_Mud", false);
+            // no Blender textures for nettle yet: plain colours until they are baked (see PROGRESS.md placeholders)
+            Make("nettle_raw", "SM_Item_Nettle_Raw", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Raw", new Color(0.3f, 0.5f, 0.2f)));
+            Make("nettle_cooked", "SM_Item_Nettle_Cooked", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Cooked", new Color(0.38f, 0.52f, 0.18f)));
+            BuildDryNettleItem(b);
             // Paler than the baked river cobble, so a stone stands out from the grass.
             BlenderMaterial("Item_Stone").SetColor("_BaseColor", new Color(1.35f, 1.32f, 1.25f));
             foreach (var it in b.items.Values) ItemIconBaker.Bake(it);
@@ -714,6 +728,48 @@ namespace LastEmber.EditorTools
             hv.harvestsBeforeEmpty = 1; hv.regrowDays = 3f; hv.onlySummerAutumn = false; hv.fruitVisual = blades; hv.holdSeconds = 1f;
             return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_TallGrass.prefab");
         }
+
+        /// <summary>Nettle patch: green leaves (SM_Nettle.fbx, grown by NettlePatch) and dry stems (SM_Nettle_DryStems).</summary>
+        private static GameObject BuildNettle(Build b)
+        {
+            const string fbx = "Plants/SM_Nettle.fbx";
+            var root = new GameObject("PF_Nettle");
+            var greenMat = PlaceholderMaterial("M_Nettle_Placeholder_Green", new Color(0.25f, 0.45f, 0.15f));
+            var green = BuildUtil.Child("Green", root.transform, Vector3.zero);
+            var lods = new Renderer[2][];
+            for (int l = 0; l < 2; l++)
+                lods[l] = new[] { BlenderPart(fbx, $"_LOD{l}", $"SM_Nettle_LOD{l}", green.transform, new[] { greenMat }, l == 0).GetComponent<Renderer>() };
+            BuildUtil.AddLods(root, lods, new[] { 0.1f, 0.015f });
+            var dry = BuildUtil.Child("Dry", root.transform, Vector3.zero);
+            BuildUtil.MeshObject("DryStems", dry.transform, DryNettleMesh(), new[] { DryNettleMaterial() }, Vector3.zero, null, false);
+            var col = root.AddComponent<BoxCollider>();
+            col.isTrigger = true; col.center = new Vector3(0, 0.4f, 0); col.size = new Vector3(1f, 0.8f, 1f);
+            var np = root.AddComponent<LastEmber.World.NettlePatch>();
+            np.greenItem = b.items["nettle_raw"]; np.dryItem = b.items["dry_nettle"]; np.greenRoot = green; np.dryRoot = dry;
+            return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_Nettle.prefab");
+        }
+
+        /// <summary>Dry nettle stems on the ground: a pickup like the sticks, with the stem mesh.</summary>
+        private static void BuildDryNettleItem(Build b)
+        {
+            var item = b.items["dry_nettle"];
+            var go = new GameObject("PF_Item_dry_nettle");
+            BuildUtil.MeshObject("Mesh", go.transform, DryNettleMesh(), new[] { DryNettleMaterial() }, Vector3.zero, null, false);
+            var bounds = DryNettleMesh().bounds;
+            var c = go.AddComponent<BoxCollider>();
+            c.center = bounds.center; c.size = Vector3.Max(bounds.size + Vector3.one * 0.03f, Vector3.one * 0.08f);
+            var wi = go.AddComponent<WorldItem>();
+            wi.item = item; wi.count = 1;
+            item.worldPrefab = BuildUtil.SavePrefab(go, $"{PrefabDir}/Items/PF_Item_dry_nettle.prefab");
+            EditorUtility.SetDirty(item);
+        }
+
+        private static Mesh DryNettleMesh() => AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Game/Art/Meshes/SM_Nettle_DryStems.asset");
+
+        private static Material DryNettleMaterial() => AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Materials/M_Nettle_Dead.mat");
+
+        /// <summary>A plain colour material, used until Blender bakes the textures for a model.</summary>
+        private static Material PlaceholderMaterial(string name, Color color) => BuildUtil.LitMaterial($"{ModelMatDir}/{name}.mat", color, null, 0.2f);
 
         /// <summary>Mud on a river bank (le_mud.py). Digging takes the heap away and leaves the churned patch.</summary>
         private static GameObject BuildMudBank(Build b)

@@ -62,6 +62,48 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void NettleGrowsOnTheRiverBanks()
+        {
+            int band = 0, total = 0;
+            foreach (var d in Chunks())
+                for (float x = 1f; x < settings.chunkSize - 1f; x += 4f)
+                    for (float z = 1f; z < settings.chunkSize - 1f; z += 4f)
+                    {
+                        float wx = d.origin.x + x, wz = d.origin.z + z;
+                        total++;
+                        float h = d.HeightAt(wx, wz);
+                        if (h > settings.waterLevel + 0.1f && h <= settings.waterLevel + 4f && d.SlopeAt(wx, wz) <= settings.tallGrassMaxSlope) band++;
+                    }
+            Debug.Log($"NETTLE-DIAG band={band} total={total}");
+            Assert.IsTrue(Chunks().Any(d => d.objects.Any(o => o.kind == GroundObjectKind.Nettle)));
+        }
+
+        [Test]
+        public void NettleIsHalfAsCommonAsMud()
+        {
+            Assert.AreEqual(6, settings.mudPerChunk);
+            Assert.AreEqual(3, settings.nettlePatchesPerChunk);
+        }
+
+        [Test]
+        public void NettleUsesTheMudRiverBankRules()
+        {
+            foreach (var d in Chunks())
+            {
+                foreach (var o in d.objects.Where(o => o.kind == GroundObjectKind.Nettle))
+                {
+                    float rd = d.RiverDistanceAt(o.position.x, o.position.z) - settings.riverHalfWidth;
+                    float h = d.HeightAt(o.position.x, o.position.z);
+                    Assert.GreaterOrEqual(rd, settings.mudBankDistance.x);
+                    Assert.LessOrEqual(rd, settings.mudBankDistance.y);
+                    Assert.GreaterOrEqual(h, settings.waterLevel + 0.05f);
+                    Assert.LessOrEqual(h, settings.waterLevel + settings.mudMaxHeight);
+                    Assert.LessOrEqual(d.SlopeAt(o.position.x, o.position.z), settings.mudMaxSlope);
+                }
+            }
+        }
+
+        [Test]
         public void TallGrassGrowsInTheWorld()
         {
             Assert.IsTrue(Chunks().Any(d => d.objects.Any(o => o.kind == GroundObjectKind.TallGrass)));

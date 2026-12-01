@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_nettle_cooked
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: nettle_cooked
+  displayName: Cooked nettle
+  description: 
+  category: 1
+  weightKg: 0.1
+  maxStack: 20
+  icon: {fileID: 5960994072188915734, guid: 283ab07e98e16fd4896a4e056f810873, type: 3}
+  iconColor: {r: 0.38, g: 0.52, b: 0.18, a: 1}
+  worldPrefab: {fileID: 4398550297947814039, guid: 68679feb7c6ebd64c90ff03cdab36a15, type: 3}
+  heldPosition: {x: 0, y: 0.03, z: 0.05}
+  heldEuler: {x: 0, y: 0, z: 0}
+  heldScale: 1
+  hungerRestore: 4
+  thirstRestore: 3
+  poisonChance: 0
+  spoilDays: 2
+  cookedResult: {fileID: 0}
+  toolType: 0
+  damage: 0
+  reach: 2
+  throwable: 0
+  throwSpeed: 22
+  durability: 0
+  fuelMinutes: 0
