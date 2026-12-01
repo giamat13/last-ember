@@ -100,6 +100,8 @@ namespace LastEmber.EditorTools
             s.treePrefabs = b.treePrefabs;
             s.rockPrefabs = b.rockPrefabs;
             s.bushPrefab = b.bushPrefab;
+            s.hazelnutPrefab = b.hazelnutPrefab;
+            s.hazelnutsPerChunk = 3;
             s.tallGrassPrefab = b.tallGrassPrefab;
             s.mudPrefab = b.mudPrefab;
             s.nettlePrefab = b.nettlePrefab;

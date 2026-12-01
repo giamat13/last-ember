@@ -84,6 +84,7 @@ namespace LastEmber.World
         [Header("On the ground")]
         public GameObject[] rockPrefabs = new GameObject[6];
         public GameObject bushPrefab;
+        public GameObject hazelnutPrefab;
         public GameObject tallGrassPrefab;
         public GameObject mudPrefab;
         public GameObject nettlePrefab;
@@ -92,6 +93,7 @@ namespace LastEmber.World
         public GameObject stonePrefab;
         public int rocksPerChunk = 7;
         public int bushesPerChunk = 3;
+        public int hazelnutsPerChunk = 3;
         public int deadwoodPerChunk = 2;
         [Tooltip("Patches of tall grass to gather, in open ground.")]
         public int tallGrassPatchesPerChunk = 5;

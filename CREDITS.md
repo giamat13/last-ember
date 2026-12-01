@@ -21,3 +21,4 @@ _None yet. In the prototype all sounds are generated in code (procedural), no ex
   (`Blender/tools/le_arms.py`, `le_creatures.py`; MIT, GIAMAT13). Fur and skin textures painted procedurally and baked.
 - Terrain grass (3D grass patch mesh + blade colour strip, and a fallback flat tuft image): own work in Blender
   (`Blender/tools/le_grass.py`; MIT, GIAMAT13).
+- Hazelnut shrub and shell model: converted from the user-supplied `hazelnut_plant_two_variants.zip` and `Hazelnut_Realistic_Unity_Package.zip`. The archives contained no license file; redistribution rights have not been verified.

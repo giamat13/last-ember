@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LastEmber.World
 {
     /// <summary>What can lie on the ground of a chunk.</summary>
-    public enum GroundObjectKind : byte { Rock, Bush, Deadwood, Stick, Stone, TallGrass, Mud, Nettle }
+    public enum GroundObjectKind : byte { Rock, Bush, Deadwood, Stick, Stone, TallGrass, Mud, Nettle, Hazelnut }
 
     /// <summary>One thing to place in a chunk. Plain data, made on a worker thread.</summary>
     public struct GroundObject
@@ -364,6 +364,16 @@ namespace LastEmber.World
             TallGrass(noise, s, ctx, d);
             Nettle(noise, s, ctx, d);
             MudBanks(noise, s, d);
+
+            // Append new object kinds after the old scatter so existing saved chunk object IDs stay stable.
+            for (int i = 0, placed = 0; i < s.hazelnutsPerChunk * 12 && placed < s.hazelnutsPerChunk; i++)
+            {
+                var p = Point();
+                float rd = d.RiverDistanceAt(p.x, p.y);
+                if (rd < half + 3f || rd > 220f || !Dry(p.x, p.y) || d.SlopeAt(p.x, p.y) > 18f) continue;
+                Add(GroundObjectKind.Hazelnut, 0, p.x, p.y, 0f, Range(r, 0f, 360f), Range(r, 0.8f, 1.2f), 0f);
+                placed++;
+            }
         }
 
         /// <summary>Mud along the river, lying on the slope of the bank. Own random stream and id range, like the grass.</summary>

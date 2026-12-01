@@ -61,3 +61,7 @@ crashlytics-buildid.txt
 # Secrets / local settings
 .env
 .claude/settings.local.json
+# Extracted source copies from the hazelnut ZIPs; the originals stay in the repository root.
+Blender/Plants/Hazelnut/source/
+# Extracted source copies from the hazelnut ZIPs; the originals stay in the repository root.
+Blender/Plants/Hazelnut/source/

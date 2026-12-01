@@ -10,7 +10,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-30.
 - **Animals:** hare (flees) and wolf (stalks, attacks), Blender models, carcasses to butcher.
 - **UI:** round gauges around icons, hotbar, bag, ideas cards, skills panel (K; seven levels and progress bars), settings (4 quality levels + each option by hand), pause screen, main menu.
 - **Quality:** Low / Medium / High / Ultra, adaptive render scale, FPS counter.
-- **Tests:** 64 edit-mode tests pass (inventory, recipes, vitals, save files, ground scatter, animal endurance, tree trunks, slope speed, game session and world seed, skills and ideas).
+- **Tests:** 79 project edit-mode tests pass (inventory, recipes, vitals, save files, ground scatter, animal endurance, tree trunks, slope speed, game session and world seed, skills and ideas).
 - **Save / load (2026-11-28):** "Save game" and "Export to file" in the pause menu, "Continue" and "Load from file" in the main menu. Versioned JSON (`.ember`), one slot with a backup. Saves the seed, time, player, what was picked up, broken or gathered, structures and fires, dropped items and bags, nearby animals. Autosaves every 10 real minutes, on leaving the game and after waking from death; a damaged file falls back to the backup.
 - **Small fixes (2026-11-28):** small branches can be broken off trees for sticks (#10); animals wading in shallow water stand on the river bed instead of the surface (#17); drinking needs a long press and is offered only when thirsty (#19).
 - **Animals avoid all water (#165):** the animal NavMesh excludes the water column up to the surface, including shallow water; sampled destinations below the surface are rejected.
@@ -66,3 +66,4 @@ Editor numbers are a rough guide; a Windows build is usually faster.
 2026-11-28, with the new sticks and stones (Editor Game view 2560×1248, other spot in the world): Low 100, Medium 67, High 51, Ultra 29.
 
 FPS was not measured again after the skills and ideas work (2026-11-29).
+- **Hazelnuts (2026-12-01):** added a gatherable hazel shrub (3 per chunk, same setting count as berry bushes), a hazelnut food item and icon, seasonal fruiting, a no-nuts appearance while empty or out of season, and three mesh LODs. Old scatter IDs remain stable because hazelnuts are appended after existing chunk objects. Blender render checked before Unity import. Unity prototype build succeeded; 79 project edit-mode tests passed, and a pre-change save file opened successfully through `SaveStore.ReadFile`. FPS and in-game appearance are not yet reprofiled after this addition.

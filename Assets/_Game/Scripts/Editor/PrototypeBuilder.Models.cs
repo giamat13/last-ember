@@ -70,6 +70,37 @@ namespace LastEmber.EditorTools
             return BuildUtil.BakedMaterial($"{ModelMatDir}/M_{bake}.mat", col, nor, bumpScale, cutout);
         }
 
+        private static Material HazelnutVertexColorMaterial()
+        {
+            const string path = MatDir + "/Models/M_Hazelnut_VertexColor.mat";
+            var shader = Shader.Find("Last Ember/Hazelnut Vertex Color");
+            if (shader == null) throw new Exception("[LastEmber] Missing Hazelnut Vertex Color shader");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null) mat = BuildUtil.SaveAsset(new Material(shader), path);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.enableInstancing = true;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Material HazelnutShellMaterial()
+        {
+            const string path = ModelMatDir + "/M_Hazelnut_Shell.mat";
+            var color = AssetDatabase.LoadAssetAtPath<Texture2D>(ModelTexDir + "/T_Hazelnut_BaseColor.png");
+            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(ModelTexDir + "/T_Hazelnut_Normal.png");
+            if (color == null) throw new Exception("[LastEmber] Missing Hazelnut base-colour texture");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null) mat = BuildUtil.SaveAsset(new Material(BuildUtil.Lit), path);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetTexture("_BaseMap", color);
+            mat.SetFloat("_Metallic", 0f);
+            mat.SetFloat("_Smoothness", 0.22f);
+            if (normal != null) { mat.SetTexture("_BumpMap", normal); mat.SetFloat("_BumpScale", 0.7f); mat.EnableKeyword("_NORMALMAP"); }
+            mat.enableInstancing = true;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         /// <summary>A child object showing the FBX part whose name ends in suffix (e.g. "_LOD0", "_Berries").</summary>
         private static GameObject BlenderPart(string relFbx, string suffix, string name, Transform parent, Material[] mats, bool shadows)
         {
@@ -78,7 +109,8 @@ namespace LastEmber.EditorTools
             if (model == null) throw new Exception("[LastEmber] Missing Blender model " + fbxPath);
             var src = model.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name.EndsWith(suffix));
             if (src == null) throw new Exception($"[LastEmber] No '{suffix}' mesh in {fbxPath}");
-            var go = BuildUtil.MeshObject(name, parent, src.sharedMesh, mats, Vector3.zero, src.transform.localRotation, shadows);
+            var sourceMaterials = mats ?? src.GetComponent<MeshRenderer>().sharedMaterials;
+            var go = BuildUtil.MeshObject(name, parent, src.sharedMesh, sourceMaterials, Vector3.zero, src.transform.localRotation, shadows);
             go.transform.localScale = src.transform.localScale;
             return go;
         }
