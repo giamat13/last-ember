@@ -367,4 +367,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33a36d8efbc42a64ba38168368cf918d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.SurfaceTag
+  snow: 0
   stone: 1

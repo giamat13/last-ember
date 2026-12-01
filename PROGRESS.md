@@ -49,6 +49,8 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-11-30.
 - Item icons are baked from the 3D models in the editor.
 - The cooking, blade sharpening, trail marks and drawing ideas are knowledge cards with no new action.
 - Rope and mud have no use yet.
+- Nettle has plain-colour materials (M_Nettle_Placeholder_*): no Blender textures baked yet (T_Nettle_*). Dry stems use M_Nettle_Dead.
+- Nettle gathering counts are not saved: a reload resets them (the growth stage itself is derived from the clock).
 
 ## FPS (Editor Game view ~1470×720, user's PC: Core Ultra 5, integrated GPU, adaptive scale off)
 | Quality | FPS |
