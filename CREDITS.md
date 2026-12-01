@@ -1,6 +1,6 @@
 # Credits
 
-Everything here allows redistribution (also commercial). Our own code and models: MIT, GIAMAT13.
+Our own code and models are MIT, GIAMAT13. The supplied hazelnut archives contain no license notice, so their redistribution rights have not been verified.
 
 ## Engine & packages
 - Unity 6 and Unity packages (URP, Input System, AI Navigation, Cinemachine, TextMeshPro, Localization, Timeline) – Unity Companion License.
