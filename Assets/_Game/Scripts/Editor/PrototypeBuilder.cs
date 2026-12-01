@@ -727,6 +727,8 @@ namespace LastEmber.EditorTools
                 var material = new[] { HazelnutVertexColorMaterial() };
                 var fruit = BlenderPart(fbx + $"_WithNuts_LOD{l}.fbx", $"_WithNuts_LOD{l}", $"Hazel_Fruiting_LOD{l}", fruiting.transform, material, l == 0).GetComponent<Renderer>();
                 var noNuts = BlenderPart(fbx + $"_WithoutNuts_LOD{l}.fbx", $"_WithoutNuts_LOD{l}", $"Hazel_WithoutNuts_LOD{l}", bare.transform, material, l == 0).GetComponent<Renderer>();
+                AssignHazelnutSubmeshMaterials(fruit);
+                AssignHazelnutSubmeshMaterials(noNuts);
                 fruitLods[l] = new[] { fruit };
                 bareLods[l] = new[] { noNuts };
             }
@@ -739,6 +741,12 @@ namespace LastEmber.EditorTools
             hv.displayName = "Hazelnut shrub"; hv.gives = b.items["hazelnuts"]; hv.minAmount = 2; hv.maxAmount = 5;
             hv.harvestsBeforeEmpty = 2; hv.regrowDays = 2f; hv.onlySummerAutumn = true; hv.fruitVisual = fruiting; hv.emptyVisual = bare; hv.holdSeconds = 0.9f;
             return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_Hazelnut.prefab");
+        }
+
+        private static void AssignHazelnutSubmeshMaterials(Renderer renderer)
+        {
+            var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
+            renderer.sharedMaterials = Enumerable.Repeat(renderer.sharedMaterial, mesh.subMeshCount).ToArray();
         }
 
         /// <summary>Tall grass from Blender (le_fiber.py). Gathering cuts the long blades and leaves the stubble.</summary>

@@ -77,7 +77,7 @@ namespace LastEmber.EditorTools
             if (shader == null) throw new Exception("[LastEmber] Missing Hazelnut Vertex Color shader");
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (mat == null) mat = BuildUtil.SaveAsset(new Material(shader), path);
-            mat.SetColor("_BaseColor", Color.white);
+            mat.SetColor("_BaseColor", new Color(0.7f, 0.7f, 0.7f, 1f));
             mat.enableInstancing = true;
             EditorUtility.SetDirty(mat);
             return mat;

@@ -4,6 +4,8 @@ Shader "Last Ember/Hazelnut Vertex Color"
     SubShader
     {
         Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" }
+        // All source plant meshes are double-sided; their leaves are thin cards.
+        Cull Off
         Pass
         {
             Name "UniversalForward"
