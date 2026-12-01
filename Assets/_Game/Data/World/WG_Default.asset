@@ -77,6 +77,7 @@ MonoBehaviour:
   - {fileID: 2592172003576339559, guid: e21eac20e0881ab469f2ec539f959754, type: 3}
   - {fileID: 8290864875340658450, guid: fe8c97fb42c0b074698fcfdcdaf1ea3c, type: 3}
   bushPrefab: {fileID: 8539357752111783497, guid: 48656ff5301ee2b48adcf85e54ca301b, type: 3}
+  hazelnutPrefab: {fileID: 7703747499409040858, guid: 9810b4160649217478f26713bf5e76b2, type: 3}
   tallGrassPrefab: {fileID: 6539514505431463392, guid: bf572c1aa5f04154eaab67cdfff9feae, type: 3}
   mudPrefab: {fileID: 357112950149418187, guid: c1d6f28dbc57ebd4a8c2d908d40e42de, type: 3}
   nettlePrefab: {fileID: 6209012372939285165, guid: b9feb7819c40d094c87632a9a5791ab5, type: 3}
@@ -85,6 +86,7 @@ MonoBehaviour:
   stonePrefab: {fileID: 1629777507290707435, guid: d0b9e93da466edc448536babb5140398, type: 3}
   rocksPerChunk: 7
   bushesPerChunk: 3
+  hazelnutsPerChunk: 3
   deadwoodPerChunk: 2
   tallGrassPatchesPerChunk: 5
   nettlePatchesPerChunk: 3

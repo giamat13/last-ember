@@ -20,6 +20,8 @@ namespace LastEmber.World
         public bool onlySummerAutumn;
         [Tooltip("Child objects shown only while there is something to gather (e.g. the berries).")]
         public GameObject fruitVisual;
+        [Tooltip("Optional alternate plant appearance shown when no harvest is available.")]
+        public GameObject emptyVisual;
         public float holdSeconds = 0.6f;
 
         private int harvestsLeft;
@@ -63,6 +65,7 @@ namespace LastEmber.World
                 emptySince = -1;
             }
             if (fruitVisual != null && fruitVisual.activeSelf != HasYield) fruitVisual.SetActive(HasYield);
+            if (emptyVisual != null && emptyVisual.activeSelf == HasYield) emptyVisual.SetActive(!HasYield);
         }
 
         public string GetDisplayName(PlayerContext p) => displayName;

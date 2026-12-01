@@ -61,3 +61,12 @@ crashlytics-buildid.txt
 # Secrets / local settings
 .env
 .claude/settings.local.json
+# Extracted source copies from the hazelnut ZIPs; the originals stay in the repository root.
+Blender/Plants/Hazelnut/source/
+# Unused first-pass exports; the active FBX assets are under Art/Models.
+Assets/_Game/Art/Plants/
+Assets/_Game/Art/Plants.meta
+Assets/_Game/Art/Models/Plants/Hazelnut/SM_Item_Hazelnut.fbx
+Assets/_Game/Art/Models/Plants/Hazelnut/SM_Item_Hazelnut.fbx.meta
+# Extracted source copies from the hazelnut ZIPs; the originals stay in the repository root.
+Blender/Plants/Hazelnut/source/

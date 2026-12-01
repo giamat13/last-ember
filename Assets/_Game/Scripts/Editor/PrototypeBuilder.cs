@@ -49,7 +49,7 @@ namespace LastEmber.EditorTools
             public QualityProfile[] quality;
             public readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
             public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
-            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bushPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
+            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
             public GameObject[] treePrefabs, rockPrefabs;
             public Material sky;
         }
@@ -161,6 +161,8 @@ namespace LastEmber.EditorTools
             spear.heldPosition = new Vector3(0f, 0.01f, 0.25f); spear.heldEuler = new Vector3(-8f, 0f, 0f);
             var berries = Item("berries", "Berries", ItemCategory.Food, 0.1f, 20, new Color(0.6f, 0.08f, 0.12f)); berries.damage = 1f;
             berries.hungerRestore = 6f; berries.thirstRestore = 2f; berries.spoilDays = 3f; berries.heldPosition = new Vector3(0f, 0.03f, 0.03f);
+            var hazelnuts = Item("hazelnuts", "Hazelnuts", ItemCategory.Food, 0.05f, 30, new Color(0.56f, 0.34f, 0.16f));
+            hazelnuts.damage = 1f; hazelnuts.hungerRestore = 9f; hazelnuts.spoilDays = 0f; hazelnuts.heldPosition = new Vector3(0f, 0.03f, 0.03f);
             var cooked = Item("cooked_meat", "Cooked meat", ItemCategory.Food, 0.4f, 5, new Color(0.45f, 0.25f, 0.12f)); cooked.damage = 10f;
             cooked.hungerRestore = 30f; cooked.spoilDays = 3f; cooked.heldPosition = new Vector3(0f, 0.035f, 0.05f);
             var raw = Item("raw_meat", "Raw meat", ItemCategory.Food, 0.5f, 5, new Color(0.7f, 0.15f, 0.15f)); raw.damage = 7f;
@@ -399,6 +401,7 @@ namespace LastEmber.EditorTools
             b.treePrefabs = BuildTrees(b);
             b.rockPrefabs = BuildRocks(b);
             b.bushPrefab = BuildBush(b);
+            b.hazelnutPrefab = BuildHazelnut(b);
             b.tallGrassPrefab = BuildTallGrass(b);
             b.mudPrefab = BuildMudBank(b);
             b.nettlePrefab = BuildNettle(b);
@@ -416,7 +419,9 @@ namespace LastEmber.EditorTools
             {
                 var item = b.items[id];
                 var go = new GameObject("PF_Item_" + id);
-                var part = BlenderPart($"Items/{model}.fbx", model, "Mesh", go.transform, new[] { mat ?? BlenderMaterial(bake) }, false);
+                var itemMaterials = mat != null ? new[] { mat } : string.IsNullOrEmpty(bake) ? null : new[] { BlenderMaterial(bake) };
+                if (id == "hazelnuts") itemMaterials = new[] { HazelnutShellMaterial() };
+                var part = BlenderPart($"Items/{model}.fbx", model, "Mesh", go.transform, itemMaterials, false);
                 var bounds = LocalBounds(part);
                 // Colliders are a little larger than the meshes so small things are easy to aim at.
                 var size = Vector3.Max(bounds.size + Vector3.one * 0.03f, Vector3.one * 0.08f);
@@ -443,6 +448,7 @@ namespace LastEmber.EditorTools
             BlenderMaterial("Item_Pyrite").SetFloat("_Metallic", 0.45f);
             Make("spear", "SM_Item_Spear", "Item_Spear", true);
             Make("berries", "SM_Item_Berries", "Berries_Bilberry", false);
+            Make("hazelnuts", "SM_Item_Hazelnut", null, false);
             Make("raw_meat", "SM_Item_Meat", "Meat_Raw", false);
             Make("cooked_meat", "SM_Item_Meat", "Meat_Cooked", false);
             Make("hide", "SM_Item_Hide", "Item_Hide", false);
@@ -704,6 +710,43 @@ namespace LastEmber.EditorTools
             hv.displayName = "Berry bush"; hv.gives = b.items["berries"]; hv.minAmount = 2; hv.maxAmount = 4;
             hv.harvestsBeforeEmpty = 2; hv.regrowDays = 2f; hv.onlySummerAutumn = false; hv.fruitVisual = berries; hv.holdSeconds = 0.8f;
             return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_BerryBush.prefab");
+        }
+
+        /// <summary>Hazel shrub from the supplied botanical model, with independent LOD meshes and harvest regrowth.</summary>
+        private static GameObject BuildHazelnut(Build b)
+        {
+            const string fbx = "Plants/Hazelnut/SM_Hazelnut";
+            var root = new GameObject("PF_Hazelnut");
+            var fruiting = BuildUtil.Child("Fruiting", root.transform, Vector3.zero);
+            var bare = BuildUtil.Child("WithoutNuts", root.transform, Vector3.zero);
+            var fruitLods = new Renderer[3][];
+            var bareLods = new Renderer[3][];
+            float[] thresholds = { 0.18f, 0.06f, 0.012f };
+            for (int l = 0; l < 3; l++)
+            {
+                var material = new[] { HazelnutVertexColorMaterial() };
+                var fruit = BlenderPart(fbx + $"_WithNuts_LOD{l}.fbx", $"_WithNuts_LOD{l}", $"Hazel_Fruiting_LOD{l}", fruiting.transform, material, l == 0).GetComponent<Renderer>();
+                var noNuts = BlenderPart(fbx + $"_WithoutNuts_LOD{l}.fbx", $"_WithoutNuts_LOD{l}", $"Hazel_WithoutNuts_LOD{l}", bare.transform, material, l == 0).GetComponent<Renderer>();
+                AssignHazelnutSubmeshMaterials(fruit);
+                AssignHazelnutSubmeshMaterials(noNuts);
+                fruitLods[l] = new[] { fruit };
+                bareLods[l] = new[] { noNuts };
+            }
+            BuildUtil.AddLods(fruiting, fruitLods, thresholds);
+            BuildUtil.AddLods(bare, bareLods, thresholds);
+            bare.SetActive(false);
+            var col = root.AddComponent<CapsuleCollider>();
+            col.isTrigger = true; col.center = new Vector3(0f, 1.2f, 0f); col.radius = 0.9f; col.height = 2.5f;
+            var hv = root.AddComponent<Harvestable>();
+            hv.displayName = "Hazelnut shrub"; hv.gives = b.items["hazelnuts"]; hv.minAmount = 2; hv.maxAmount = 5;
+            hv.harvestsBeforeEmpty = 2; hv.regrowDays = 2f; hv.onlySummerAutumn = true; hv.fruitVisual = fruiting; hv.emptyVisual = bare; hv.holdSeconds = 0.9f;
+            return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_Hazelnut.prefab");
+        }
+
+        private static void AssignHazelnutSubmeshMaterials(Renderer renderer)
+        {
+            var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
+            renderer.sharedMaterials = Enumerable.Repeat(renderer.sharedMaterial, mesh.subMeshCount).ToArray();
         }
 
         /// <summary>Tall grass from Blender (le_fiber.py). Gathering cuts the long blades and leaves the stubble.</summary>
