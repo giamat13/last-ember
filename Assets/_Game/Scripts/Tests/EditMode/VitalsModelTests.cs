@@ -93,6 +93,50 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void HideCoverSlowsWarmthLossInCold()
+        {
+            const float initialWarmth = 70f;
+            var uncovered = new VitalsModel(settings) { Warmth = initialWarmth };
+            var covered = new VitalsModel(settings) { Warmth = initialWarmth };
+            float coldTemperature = settings.comfortTemperatureC - 10f;
+
+            uncovered.Tick(Hours(1f, coldTemperature));
+            covered.Tick(new VitalsModel.TickInput
+            {
+                GameHours = 1f,
+                EffectiveTemperatureC = coldTemperature,
+                CoveredWithHide = true
+            });
+
+            float normalLoss = initialWarmth - uncovered.Warmth;
+            Assert.Greater(normalLoss, 0f);
+            Assert.AreEqual(normalLoss * settings.hideCoverWarmthRateMultiplier,
+                initialWarmth - covered.Warmth, 0.01f);
+        }
+
+        [Test]
+        public void HideCoverSlowsWarmthGainInHeat()
+        {
+            const float initialWarmth = 30f;
+            var uncovered = new VitalsModel(settings) { Warmth = initialWarmth };
+            var covered = new VitalsModel(settings) { Warmth = initialWarmth };
+            float hotTemperature = settings.comfortTemperatureC + 10f;
+
+            uncovered.Tick(Hours(1f, hotTemperature));
+            covered.Tick(new VitalsModel.TickInput
+            {
+                GameHours = 1f,
+                EffectiveTemperatureC = hotTemperature,
+                CoveredWithHide = true
+            });
+
+            float normalGain = uncovered.Warmth - initialWarmth;
+            Assert.Greater(normalGain, 0f);
+            Assert.AreEqual(normalGain * settings.hideCoverWarmthRateMultiplier,
+                covered.Warmth - initialWarmth, 0.01f);
+        }
+
+        [Test]
         public void SprintingUsesStaminaAndItComesBack()
         {
             var v = new VitalsModel(settings);

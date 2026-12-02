@@ -1,11 +1,13 @@
 # Progress
 
-Phase 2 – Prototype ("is it fun?"). Updated 2026-11-30.
+Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 
 ## Done
 - **World:** endless, seeded terrain streamed in chunks; river, slopes, rock/dirt/gravel layers; Blender trees (spruce, pine, birch, with LODs and billboards), rocks, bilberry bushes, deadwood, collectable tall grass, mud banks along the river; 3D Blender grass patches (GPU instanced); fog, day/night, wind, ambient sound.
 - **Player:** first-person movement, look, sprint/stamina, Blender arms with the held item, pick up, harvest, throw, interact.
+- **Debug commands:** in the Editor and Development Builds, press `/` to open the command box; `give <itemId> [count]` adds an existing database item to the player's bag.
 - **Survival:** health, hunger, thirst, warmth (cold at night, warmth by the fire), meat spoils, tools wear out, death screen.
+- **Hide cover (#171):** the existing hide item can be toggled in the inventory; covering reduces both warmth gain and loss by a configurable 0.6 multiplier, and the state is saved. Losing the last hide, death, and respawn clear it. Added tests for cold loss, hot gain and save round-trip; Unity tests and Play Mode have not yet been run for this change.
 - **Crafting & building:** inventory with slots and weight, recipes as data, "Ideas" (recipes appear when you hold the ingredients), build mode, campfire (Blender model, light, embers).
 - **Animals:** hare (flees) and wolf (stalks, attacks), Blender models, carcasses to butcher.
 - **UI:** round gauges around icons, hotbar, bag, ideas cards, skills panel (K; seven levels and progress bars), settings (4 quality levels + each option by hand), pause screen, main menu.

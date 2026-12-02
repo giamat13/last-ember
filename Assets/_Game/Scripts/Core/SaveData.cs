@@ -41,6 +41,7 @@ namespace LastEmber.Core
         public Vector3 position;
         public float yaw, pitch;
         public float hunger, thirst, warmth, health, stamina, wetness, poisonHoursLeft, brokenLegHoursLeft;
+        public bool isCoveredWithHide;
         public int selectedSlot;
         public List<SlotSave> slots = new List<SlotSave>();
         public List<string> recipes = new List<string>();

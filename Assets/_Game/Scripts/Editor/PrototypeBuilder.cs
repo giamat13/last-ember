@@ -132,6 +132,7 @@ namespace LastEmber.EditorTools
             sv.hungerDrainPerHour = 4f; sv.starvationDamagePerHour = 6f;
             sv.thirstDrainPerHour = 6f; sv.dehydrationDamagePerHour = 9f;
             sv.comfortTemperatureC = 5f; sv.warmthLossPerDegreeHour = 1.8f; sv.warmthGainPerDegreeHour = 3f;
+            sv.hideCoverWarmthRateMultiplier = 0.6f;
             sv.maxWarmthChangePerHour = 45f; sv.hypothermiaDamagePerHour = 16f;
             EditorUtility.SetDirty(sv);
 

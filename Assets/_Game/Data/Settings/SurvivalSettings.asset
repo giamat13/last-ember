@@ -22,6 +22,7 @@ MonoBehaviour:
   comfortTemperatureC: 5
   warmthLossPerDegreeHour: 1.8
   warmthGainPerDegreeHour: 3
+  hideCoverWarmthRateMultiplier: 0.6
   maxWarmthChangePerHour: 45
   hypothermiaDamagePerHour: 16
   wetColdMultiplier: 1.6

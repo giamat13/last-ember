@@ -21,7 +21,7 @@ namespace LastEmber.UI
         private int picked = -1;
         private TextMeshProUGUI title, details, weight, body, hint;
         private Image bigIcon;
-        private Button eatButton, dropButton;
+        private Button eatButton, dropButton, coverButton;
         private float spoilRefreshTimer;
         private static readonly Color RottenTint = new Color(0.58f, 0.72f, 0.43f, 1f);
 
@@ -99,6 +99,7 @@ namespace LastEmber.UI
             UIFactory.HorizontalList(buttons, 12f, TextAnchor.MiddleCenter);
             eatButton = UIFactory.Button("Eat", buttons, "Eat", Eat, 100f, 48f, 22f);
             dropButton = UIFactory.Button("Drop", buttons, "Drop", Drop, 100f, 48f, 22f);
+            coverButton = UIFactory.Button("Cover", buttons, Loc.Get("inv.cover"), ToggleHideCover, 145f, 48f, 18f);
 
             body = UIFactory.Text("Body", pr, "", 19f, UIFactory.InkDim, TextAlignmentOptions.TopLeft);
             body.fontStyle = FontStyles.Italic;
@@ -162,6 +163,13 @@ namespace LastEmber.UI
             Refresh();
         }
 
+        private void ToggleHideCover()
+        {
+            if (ctx == null) return;
+            ctx.Vitals.ToggleHideCover();
+            Refresh();
+        }
+
         private static string Feel(float c) =>
             c < -10f ? "bitter cold" : c < 0f ? "freezing" : c < 8f ? "cold" : c < 14f ? "cool" : c < 22f ? "mild" : c < 30f ? "warm" : "hot";
 
@@ -216,10 +224,17 @@ namespace LastEmber.UI
                 dropButton.gameObject.SetActive(false);
             }
 
+            bool covered = ctx.Vitals.IsCoveredWithHide;
+            bool selectedHide = ps != null && ps.item != null && ps.item.id == "hide";
+            coverButton.gameObject.SetActive(covered || selectedHide);
+            coverButton.GetComponentInChildren<TextMeshProUGUI>().text =
+                Loc.Get(covered ? "inv.removecover" : "inv.cover");
+
             var vit = ctx.Vitals;
             string state = vit.Model.IsPoisoned ? "\nYou feel sick." : "";
             if (vit.BrokenLeg) state += "\nYour leg is broken.";
             if (vit.Model.Wetness > 30f) state += "\nYou are wet.";
+            if (vit.IsCoveredWithHide) state += "\n" + Loc.Get("state.covered");
             body.text = $"The air feels {Feel(vit.AmbientTemperature)}." + (vit.NearFire ? "\nThe fire warms you." : "") + state;
         }
     }
