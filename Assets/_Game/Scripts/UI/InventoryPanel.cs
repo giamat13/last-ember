@@ -27,7 +27,7 @@ namespace LastEmber.UI
 
         private PlayerContext ctx;
         private SlotView[] views;
-        private readonly StatView[] stats = new StatView[4];
+        private readonly StatView[] stats = new StatView[6];
         private int picked = -1;
 
         private TextMeshProUGUI title, weight, bodyTitle, body, hint;
@@ -142,7 +142,7 @@ namespace LastEmber.UI
             sideImage.color = new Color(0.76f, 0.72f, 0.66f, 0.96f);
             var side = sideImage.rectTransform;
             side.Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-40f, -104f), new Vector2(390f, 460f));
+                new Vector2(-40f, -104f), new Vector2(390f, 440f));
 
             var artFrame = UIFactory.Image("ItemArtFrame", side, new Color(0.92f, 0.88f, 0.8f, 1f),
                 UIFactory.SlotFrame);
@@ -189,7 +189,7 @@ namespace LastEmber.UI
             statusFrame = UIFactory.Image("StatusFrame", side,
                 new Color(0.62f, 0.48f, 0.32f, 0.95f), UIFactory.SlotFrame);
             statusFrame.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0f, -344f), new Vector2(-36f, 34f));
+                new Vector2(0.5f, 1f), new Vector2(0f, -358f), new Vector2(-36f, 28f));
             statusText = UIFactory.Text("StatusText", statusFrame.rectTransform, "", 13f,
                 UIFactory.Ink, TextAlignmentOptions.Left);
             statusText.rectTransform.Stretch(9f);
@@ -197,11 +197,11 @@ namespace LastEmber.UI
 
             var buttons = UIFactory.Rect("Buttons", side);
             buttons.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
-                new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(-32f, 44f));
+                new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(-32f, 40f));
             UIFactory.HorizontalList(buttons, 8f, TextAnchor.MiddleCenter);
-            eatButton = UIFactory.Button("Eat", buttons, "EAT", Eat, 90f, 44f, 17f);
-            coverButton = UIFactory.Button("Cover", buttons, "COVER", ToggleHideCover, 120f, 44f, 16f);
-            dropButton = UIFactory.Button("Drop", buttons, "DROP", Drop, 90f, 44f, 17f);
+            eatButton = UIFactory.Button("Eat", buttons, "EAT", Eat, 90f, 40f, 16f);
+            coverButton = UIFactory.Button("Cover", buttons, "COVER", ToggleHideCover, 120f, 40f, 15f);
+            dropButton = UIFactory.Button("Drop", buttons, "DROP", Drop, 90f, 40f, 16f);
 
             // A separate footer keeps body condition and controls away from item details.
             var footerLine = UIFactory.Image("FooterDivider", pr,
@@ -248,21 +248,21 @@ namespace LastEmber.UI
             var frame = UIFactory.Image("Stat" + index, parent,
                 new Color(0.08f, 0.07f, 0.06f, 0.78f), UIFactory.SlotFrame);
             frame.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(18f + column * 176f, -238f - row * 52f),
-                new Vector2(170f, 46f));
+                new Vector2(0f, 1f), new Vector2(18f + column * 176f, -232f - row * 41f),
+                new Vector2(170f, 38f));
 
-            var label = UIFactory.Text("StatLabel" + index, frame.rectTransform, "", 11f,
+            var label = UIFactory.Text("StatLabel" + index, frame.rectTransform, "", 10f,
                 UIFactory.InkDim, TextAlignmentOptions.Left);
             label.fontStyle = FontStyles.SmallCaps;
             label.characterSpacing = 1.1f;
             label.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f), new Vector2(10f, -6f), new Vector2(-20f, 14f));
+                new Vector2(0f, 1f), new Vector2(10f, -4f), new Vector2(-20f, 12f));
 
-            var value = UIFactory.Text("StatValue" + index, frame.rectTransform, "", 16f,
+            var value = UIFactory.Text("StatValue" + index, frame.rectTransform, "", 14f,
                 UIFactory.Ink, TextAlignmentOptions.Left);
             value.fontStyle = FontStyles.Bold;
             value.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f), new Vector2(10f, -22f), new Vector2(-20f, 18f));
+                new Vector2(0f, 1f), new Vector2(10f, -17f), new Vector2(-20f, 16f));
 
             frame.gameObject.SetActive(false);
             return new StatView { Frame = frame, Label = label, Value = value };
@@ -434,8 +434,12 @@ namespace LastEmber.UI
                 {
                     statCount = AddStat(statCount, "HUNGER", it.hungerRestore.ToString("+0.##;-0.##;0"));
                     statCount = AddStat(statCount, "THIRST", it.thirstRestore.ToString("+0.##;-0.##;0"));
+                    if (Mathf.Abs(it.healthChange) > 0.01f)
+                        statCount = AddStat(statCount, "HEALTH", it.healthChange.ToString("+0.##;-0.##;0"));
                     statCount = AddStat(statCount, "SPOILS", it.spoilDays > 0f
                         ? it.spoilDays.ToString("0.#") + " days" : "Never");
+                    if (it.cookedResult != null)
+                        statCount = AddStat(statCount, "COOKED RESULT", it.cookedResult.displayName);
                 }
                 else
                 {
@@ -454,7 +458,7 @@ namespace LastEmber.UI
                         statCount = AddStat(statCount, "COOKED RESULT", it.cookedResult.displayName);
                 }
 
-                statCount = AddStat(statCount, "IN STACK", ps.count.ToString());
+                AddStat(statCount, "IN STACK", ps.count.ToString());
 
                 string status = "";
                 bool warning = false;
