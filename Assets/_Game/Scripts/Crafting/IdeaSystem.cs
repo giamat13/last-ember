@@ -44,6 +44,9 @@ namespace LastEmber.Crafting
             GameEvents.OnInventoryChanged -= CheckMaterials;
         }
 
+        // Re-check saved inventory after all player components have initialized.
+        private void Start() => CheckMaterials();
+
         private float Perception => ctx.Skills.Model.Perception01;
         private bool Hungry => ctx.Vitals.Model.Hunger < ctx.Vitals.Settings.lowThreshold;
         private bool Cold => ctx.Vitals.Model.Warmth < ctx.Vitals.Settings.lowThreshold;

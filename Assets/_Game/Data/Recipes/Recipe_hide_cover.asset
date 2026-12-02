@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b3dc0b167f716d44b2a445f4cc593d7, type: 3}
+  m_Name: Recipe_hide_cover
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.RecipeDefinition
+  id: hide_cover
+  displayName: Hide covering
+  idea: A hide can be wrapped around the body to slow the loss and gain of warmth.
+  tier: 2
+  prerequisites: []
+  ingredients:
+  - item: {fileID: 11400000, guid: 516c8b529d1a44c4e86b5a1a1a6a3087, type: 2}
+    count: 1
+  tools: []
+  output: {fileID: 0}
+  outputCount: 1
+  buildPrefab: {fileID: 0}
+  craftSeconds: 0
+  certain: 1
+  chance: 1
+  delayMinutes: 2
+  deadlineHours: 24
+  sleepFactor: 1
+  cues:
+  - type: 0
+    needsMaterials: 1

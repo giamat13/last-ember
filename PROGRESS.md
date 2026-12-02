@@ -3,6 +3,7 @@
 Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 
 ## Done
+- **Hide covering (#173):** added a discoverable "Hide covering" insight to the technology tree. The Cover action is locked until the insight is learned; old saves that are already covered can still remove the hide. Existing inventory is re-checked on startup so a hide in an older save can trigger the idea.
 - **World:** endless, seeded terrain streamed in chunks; river, slopes, rock/dirt/gravel layers; Blender trees (spruce, pine, birch, with LODs and billboards), rocks, bilberry bushes, deadwood, collectable tall grass, mud banks along the river; 3D Blender grass patches (GPU instanced); fog, day/night, wind, ambient sound.
 - **Player:** first-person movement, look, sprint/stamina, Blender arms with the held item, pick up, harvest, throw, interact.
 - **Debug commands:** in the Editor and Development Builds, press `/` to open the command box; `give <itemId> [count]` adds an existing database item to the player's bag.

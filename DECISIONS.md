@@ -91,3 +91,8 @@
 | 2026-11-30 | צעדים לפי קרקע (#57) | ארבעה צלילים: מים, עשב, אבן ושלג. שלג מזוהה באמצעות SurfaceTag.snow או TerrainLayer ששמו מכיל Snow; רעש השלג נוצר בקוד | המפה הנוכחית עדיין לא מייצרת שכבת שלג; החיבור מוכן למשטחי שלג כשיתווספו. |
 | 2026-12-01 | Hazelnuts | Add a new hazel shrub at 3 plants per chunk, matching berry-bush density; harvest 2–5 hazelnuts, fruit only in summer/autumn, regrow after 2 game days. Use the supplied with-nuts and without-nuts models; author new Unity integration code. | User request; keep the new food as common as berry bushes and reuse the game's harvest/save behavior. |
 | 2026-12-01 | Hazelnut appearance | Render every FBX submesh with the vertex-colour material, use two-sided faces, and apply a neutral darkening tint (70% white). | The single assigned material showed only branches; the source leaves use double-sided faces and the imported vertex colours were too pale in the game lighting. |
+
+
+## Technology tree and hide covering (2026-12-02)
+- The T screen uses a map-and-inspector layout: the tree stays on the left, selected technology details stay in a dedicated right panel, and status/progress are always visible.
+- Hide covering is learned as an insight by holding a hide. Equipping a hide as a cover stays locked until that insight is discovered; removing a cover restored by an older save remains possible.

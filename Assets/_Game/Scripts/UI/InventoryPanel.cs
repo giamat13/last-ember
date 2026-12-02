@@ -204,6 +204,8 @@ namespace LastEmber.UI
                 bool spoiled = it.IsFood && ctx.Bag.IsSpoiled(ps);
                 string extra = "";
                 if (spoiled) extra = "\n<color=#d9553f>" + Loc.Get("msg.spoiled") + "</color>";
+                if (it.id == "hide" && !ctx.Vitals.CanUseHideCover)
+                    extra += "\n<color=#e9b879>" + Loc.Get("inv.cover.hint") + "</color>";
                 if (it.durability > 0) extra += $"\nWear: {ps.durabilityLeft}/{it.durability}";
                 string hitLine = it.damage > 0f ? "\n<color=#ffffff88>" + Loc.Format("inv.hit", it.damage) + "</color>" : "";
                 string foodLine = it.IsFood
@@ -226,9 +228,11 @@ namespace LastEmber.UI
 
             bool covered = ctx.Vitals.IsCoveredWithHide;
             bool selectedHide = ps != null && ps.item != null && ps.item.id == "hide";
+            bool coverUnlocked = ctx.Vitals.CanUseHideCover;
             coverButton.gameObject.SetActive(covered || selectedHide);
+            coverButton.interactable = covered || coverUnlocked;
             coverButton.GetComponentInChildren<TextMeshProUGUI>().text =
-                Loc.Get(covered ? "inv.removecover" : "inv.cover");
+                Loc.Get(covered ? "inv.removecover" : coverUnlocked ? "inv.cover" : "inv.coverlocked");
 
             var vit = ctx.Vitals;
             string state = vit.Model.IsPoisoned ? "\nYou feel sick." : "";

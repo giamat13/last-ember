@@ -1,4 +1,6 @@
 using LastEmber.Survival;
+using LastEmber.Crafting;
+using LastEmber.Player;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -134,6 +136,24 @@ namespace LastEmber.Tests
             Assert.Greater(normalGain, 0f);
             Assert.AreEqual(normalGain * settings.hideCoverWarmthRateMultiplier,
                 covered.Warmth - initialWarmth, 0.01f);
+        }
+
+        [Test]
+        public void HideCoverRequiresTheTechnologyToBeDiscovered()
+        {
+            var technology = ScriptableObject.CreateInstance<RecipeDefinition>();
+            technology.id = PlayerVitals.HideCoverTechnologyId;
+            try
+            {
+                var book = new RecipeBook(new[] { technology });
+                Assert.IsFalse(PlayerVitals.HasHideCoverTechnology(book));
+                Assert.IsTrue(book.Learn(PlayerVitals.HideCoverTechnologyId));
+                Assert.IsTrue(PlayerVitals.HasHideCoverTechnology(book));
+            }
+            finally
+            {
+                Object.DestroyImmediate(technology);
+            }
         }
 
         [Test]
