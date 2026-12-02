@@ -15,7 +15,9 @@ MonoBehaviour:
   id: cooking
   displayName: Cooking
   idea: Meat held over the fire goes down better.
-  tier: 1
+  tier: 2
+  prerequisites:
+  - campfire
   ingredients:
   - item: {fileID: 11400000, guid: e0ce716de01623d4ca1996fcdec340be, type: 2}
     count: 1

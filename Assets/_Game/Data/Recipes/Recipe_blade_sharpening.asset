@@ -15,7 +15,9 @@ MonoBehaviour:
   id: blade_sharpening
   displayName: Keen edges
   idea: A dull edge could be made keen again against another stone.
-  tier: 1
+  tier: 2
+  prerequisites:
+  - sharp_stone
   ingredients:
   - item: {fileID: 11400000, guid: c0603ee0184795549a585923c61201fa, type: 2}
     count: 1

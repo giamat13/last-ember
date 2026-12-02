@@ -160,50 +160,113 @@ namespace LastEmber.UI
             spawned.Clear();
             nodeTops.Clear();
 
+            // The left-to-right column is the longest prerequisite chain. For vertical placement,
+            // each technology belongs to the branch of its deepest prerequisite. Extra prerequisites
+            // still draw their own connection lines, but do not duplicate a node in the layout.
             var depths = new Dictionary<string, int>();
-            var columns = new SortedDictionary<int, List<RecipeDefinition>>();
+            foreach (var recipe in byId.Values)
+                Depth(recipe, depths, new HashSet<string>());
+
+            var children = new Dictionary<string, List<RecipeDefinition>>();
+            var roots = new List<RecipeDefinition>();
+            foreach (var recipe in byId.Values)
+                children[recipe.id] = new List<RecipeDefinition>();
+
             foreach (var recipe in byId.Values)
             {
-                int depth = Depth(recipe, depths, new HashSet<string>());
-                if (!columns.TryGetValue(depth, out var list)) columns[depth] = list = new List<RecipeDefinition>();
-                list.Add(recipe);
-            }
-
-            int maxRows = 1, maxDepth = 0;
-            foreach (var pair in columns)
-            {
-                pair.Value.Sort((a, b) =>
+                RecipeDefinition primaryParent = null;
+                if (recipe.prerequisites != null)
                 {
-                    int tier = a.tier.CompareTo(b.tier);
-                    return tier != 0 ? tier : string.Compare(a.displayName, b.displayName, System.StringComparison.Ordinal);
-                });
-                maxRows = Mathf.Max(maxRows, pair.Value.Count);
-                maxDepth = Mathf.Max(maxDepth, pair.Key);
-                for (int row = 0; row < pair.Value.Count; row++)
-                {
-                    var recipe = pair.Value[row];
-                    nodeTops[recipe.id] = new Vector2(LeftMargin + pair.Key * ColumnSpacing, -TopMargin - row * RowSpacing);
+                    foreach (var prerequisite in recipe.prerequisites)
+                    {
+                        if (!byId.TryGetValue(prerequisite, out var candidate)) continue;
+                        if (primaryParent == null || depths[candidate.id] > depths[primaryParent.id] ||
+                            (depths[candidate.id] == depths[primaryParent.id] &&
+                             string.CompareOrdinal(candidate.id, primaryParent.id) < 0))
+                            primaryParent = candidate;
+                    }
                 }
+
+                if (primaryParent == null) roots.Add(recipe);
+                else children[primaryParent.id].Add(recipe);
             }
 
-            content.sizeDelta = new Vector2(LeftMargin * 2f + (maxDepth + 1) * ColumnSpacing,
-                TopMargin * 2f + maxRows * RowSpacing);
+            System.Comparison<RecipeDefinition> byName = (a, b) =>
+            {
+                int tier = a.tier.CompareTo(b.tier);
+                return tier != 0 ? tier : string.Compare(a.displayName, b.displayName, System.StringComparison.Ordinal);
+            };
+            roots.Sort(byName);
+            foreach (var list in children.Values) list.Sort(byName);
 
+            float nextLeafRow = 0f;
+            foreach (var root in roots)
+                LayoutBranch(root, children, depths, new HashSet<string>(), ref nextLeafRow);
+
+            // A malformed cycle has no root. Keep its nodes visible rather than dropping them;
+            // progression remains locked because its prerequisites can never all be discovered.
+            foreach (var recipe in byId.Values)
+                if (!nodeTops.ContainsKey(recipe.id))
+                    LayoutBranch(recipe, children, depths, new HashSet<string>(), ref nextLeafRow);
+
+            int maxDepth = 0;
+            foreach (var depth in depths.Values) maxDepth = Mathf.Max(maxDepth, depth);
+            content.sizeDelta = new Vector2(LeftMargin * 2f + (maxDepth + 1) * ColumnSpacing,
+                TopMargin * 2f + Mathf.Max(1f, nextLeafRow) * RowSpacing);
+
+            // Draw every prerequisite edge, including secondary edges on technologies with multiple parents.
             foreach (var recipe in byId.Values)
             {
                 if (recipe.prerequisites == null) continue;
                 foreach (var prerequisite in recipe.prerequisites)
                 {
                     if (!nodeTops.TryGetValue(prerequisite, out var parentTop) ||
-                        !nodeTops.TryGetValue(recipe.id, out var childTop)) continue;
-                    bool complete = crafting.Book.IsKnown(byId[prerequisite]) && crafting.Book.IsKnown(recipe);
+                        !nodeTops.TryGetValue(recipe.id, out var childTop) ||
+                        !byId.TryGetValue(prerequisite, out var parent)) continue;
+                    bool complete = crafting.Book.IsKnown(parent) && crafting.Book.IsKnown(recipe);
                     CreateConnection(parentTop, childTop, complete);
                 }
             }
 
-            foreach (var pair in columns)
-                foreach (var recipe in pair.Value)
-                    CreateNode(recipe, nodeTops[recipe.id]);
+            foreach (var recipe in byId.Values)
+                CreateNode(recipe, nodeTops[recipe.id]);
+        }
+
+        private float LayoutBranch(RecipeDefinition recipe,
+            Dictionary<string, List<RecipeDefinition>> children,
+            Dictionary<string, int> depths,
+            HashSet<string> visiting,
+            ref float nextLeafRow)
+        {
+            if (nodeTops.TryGetValue(recipe.id, out var existing))
+                return (-existing.y - TopMargin) / RowSpacing;
+
+            if (!visiting.Add(recipe.id))
+                return nextLeafRow++;
+
+            float row;
+            var descendants = children[recipe.id];
+            if (descendants.Count == 0)
+            {
+                row = nextLeafRow++;
+            }
+            else
+            {
+                float total = 0f;
+                int count = 0;
+                foreach (var child in descendants)
+                {
+                    total += LayoutBranch(child, children, depths, visiting, ref nextLeafRow);
+                    count++;
+                }
+                row = count > 0 ? total / count : nextLeafRow++;
+            }
+
+            visiting.Remove(recipe.id);
+            nodeTops[recipe.id] = new Vector2(
+                LeftMargin + depths[recipe.id] * ColumnSpacing,
+                -TopMargin - row * RowSpacing);
+            return row;
         }
 
         private void CreateConnection(Vector2 parentTop, Vector2 childTop, bool complete)

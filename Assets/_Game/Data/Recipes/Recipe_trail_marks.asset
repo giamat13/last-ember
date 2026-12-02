@@ -15,7 +15,9 @@ MonoBehaviour:
   id: trail_marks
   displayName: Trail marks
   idea: Marks cut into wood and stone stay. They could show the way.
-  tier: 1
+  tier: 2
+  prerequisites:
+  - sharp_stone
   ingredients:
   - item: {fileID: 11400000, guid: c0603ee0184795549a585923c61201fa, type: 2}
     count: 1

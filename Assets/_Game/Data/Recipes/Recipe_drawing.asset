@@ -15,7 +15,9 @@ MonoBehaviour:
   id: drawing
   displayName: Drawing
   idea: A line, and another... they begin to look like something seen.
-  tier: 1
+  tier: 3
+  prerequisites:
+  - trail_marks
   ingredients:
   - item: {fileID: 11400000, guid: c0603ee0184795549a585923c61201fa, type: 2}
     count: 1

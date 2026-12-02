@@ -80,6 +80,43 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void EveryPrerequisiteMustBeKnown()
+        {
+            var campfire = Make<RecipeDefinition>();
+            campfire.id = "campfire";
+            var cooking = Make<RecipeDefinition>();
+            cooking.id = "cooking";
+            cooking.prerequisites.Add("sharp_stone");
+            cooking.prerequisites.Add("campfire");
+
+            var book = new RecipeBook(new[] { sharpRecipe, campfire, cooking });
+            Assert.IsFalse(book.Learn("cooking"));
+            Assert.IsTrue(book.Learn("sharp_stone"));
+            Assert.IsFalse(book.Learn("cooking"));
+            Assert.IsTrue(book.Learn("campfire"));
+            Assert.IsTrue(book.CanDiscover(cooking));
+            Assert.IsTrue(book.Learn("cooking"));
+        }
+
+        [Test]
+        public void RestoringDeepTechnologyChainRestoresEveryParent()
+        {
+            var marks = Make<RecipeDefinition>();
+            marks.id = "trail_marks";
+            marks.prerequisites.Add("sharp_stone");
+            var drawing = Make<RecipeDefinition>();
+            drawing.id = "drawing";
+            drawing.prerequisites.Add("trail_marks");
+
+            var book = new RecipeBook(new[] { sharpRecipe, marks, drawing });
+            book.RestoreKnown(new[] { "drawing" });
+
+            Assert.IsTrue(book.IsKnown(sharpRecipe));
+            Assert.IsTrue(book.IsKnown(marks));
+            Assert.IsTrue(book.IsKnown(drawing));
+        }
+
+        [Test]
         public void OneOfEachIngredientAndToolCountsAsHavingTheMaterials()
         {
             var inv = new Inventory(6, 50f);
