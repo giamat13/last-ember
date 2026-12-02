@@ -15,6 +15,22 @@ namespace LastEmber.UI
         private TextMeshProUGUI loading;
         private TMP_InputField seedField;
         private string confirming;
+        private UnityEngine.UI.Button humanButton;
+        private TextMeshProUGUI humanInfo;
+        private int humanIndex;
+
+        private void NextHuman()
+        {
+            humanIndex = (humanIndex + 1) % HumanTypes.All.Length;
+            ShowHuman();
+        }
+
+        private void ShowHuman()
+        {
+            var type = HumanTypes.All[humanIndex];
+            humanButton.GetComponentInChildren<TextMeshProUGUI>().text = Loc.Get(type.LocKey + ".name");
+            humanInfo.text = Loc.Get(type.LocKey + ".desc");
+        }
 
         private void Awake()
         {
@@ -36,6 +52,11 @@ namespace LastEmber.UI
             if (SaveService.Store.HasSave) UIFactory.Button("Continue", main, Loc.Get("menu.load"), ContinueGame);
             var seedRow = UIFactory.Row(main, Loc.Get("menu.seed"), 700f, 48f);
             seedField = UIFactory.InputField("Seed", seedRow, Loc.Get("menu.seed.placeholder"), 340f);
+            var humanRow = UIFactory.Row(main, Loc.Get("menu.human"), 700f, 48f);
+            humanButton = UIFactory.Button("Human", humanRow, "", NextHuman, 340f, 48f, 24f);
+            humanInfo = UIFactory.Text("HumanInfo", main, "", 20f, UIFactory.InkDim, TextAlignmentOptions.Left);
+            humanInfo.rectTransform.sizeDelta = new Vector2(700f, 56f);
+            ShowHuman();
             UIFactory.Button("Start", main, Loc.Get("menu.start"), StartGame);
             UIFactory.Button("Import", main, Loc.Get("menu.import"), ImportGame);
             UIFactory.Button("Settings", main, Loc.Get("menu.settings"), () => { main.gameObject.SetActive(false); settings.gameObject.SetActive(true); });
@@ -64,7 +85,7 @@ namespace LastEmber.UI
         private void StartGame()
         {
             if (!Confirmed("new")) return;
-            GameSession.NewGame(GameSession.SeedFromText(seedField.text)); // empty = a random world
+            GameSession.NewGame(GameSession.SeedFromText(seedField.text), HumanTypes.All[humanIndex].species); // empty = a random world
             LoadWorld();
         }
 

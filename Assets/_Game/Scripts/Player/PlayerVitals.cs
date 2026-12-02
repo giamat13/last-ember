@@ -46,7 +46,15 @@ namespace LastEmber.Player
         private void Awake()
         {
             ctx = GetComponent<PlayerContext>();
-            Model = new VitalsModel(settings);
+            Model = new VitalsModel(settings)
+            {
+                ColdLossScale = GameSession.Human.coldLossMultiplier,
+                HungerScale = GameSession.Human.hungerMultiplier,
+                StaminaDrainScale = GameSession.Human.staminaDrainMultiplier,
+                StaminaRegenScale = GameSession.Human.staminaRegenMultiplier,
+                DamageTakenScale = GameSession.Human.damageTakenMultiplier,
+                HealScale = GameSession.Human.healMultiplier,
+            };
             AirRemaining = settings.breathSeconds;
             TemperatureService.Settings = temperature;
             RespawnPoint = transform.position;

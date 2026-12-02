@@ -94,6 +94,7 @@ namespace LastEmber.Player
             if (InWater) speed *= Mathf.Lerp(1f, settings.waterSpeedMultiplier, Mathf.Clamp01(WaterDepth / 0.8f));
             if (ctx.Vitals.IsLimping) speed *= settings.limpSpeedMultiplier;
             speed *= ctx.Vitals.MovementMultiplier;
+            speed *= LastEmber.Core.GameSession.Human.speedMultiplier;
 
             // Slopes: walking uphill, or fast down a steep slope, is slower (smoothed so it does not jump).
             Vector3 wish = (transform.right * move.x + transform.forward * move.y);

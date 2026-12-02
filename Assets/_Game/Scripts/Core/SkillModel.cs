@@ -50,17 +50,37 @@ namespace LastEmber.Core
         private readonly float[] xp = new float[Enum.GetValues(typeof(Skill)).Length];
         private readonly Dictionary<string, Habit> habits = new Dictionary<string, Habit>();
 
-        public SkillModel(SkillTuning tuning) => this.tuning = tuning;
+        private readonly SkillProfile profile;
+
+        /// <param name="profile">Start levels and XP cost per skill for the kind of person. Null = everyone equal.</param>
+        public SkillModel(SkillTuning tuning, SkillProfile profile = null)
+        {
+            this.tuning = tuning;
+            this.profile = profile ?? SkillProfile.Neutral;
+            ResetToStart();
+        }
+
+        /// <summary>XP one step of the level curve costs for this skill (people differ in how fast they learn).</summary>
+        private float PerLevel(Skill s) => tuning.xpPerLevel * profile.XpCost(s);
+
+        private void ResetToStart()
+        {
+            for (int i = 0; i < xp.Length; i++)
+            {
+                int start = Mathf.Clamp(profile.StartLevel((Skill)i), 0, tuning.maxLevel);
+                xp[i] = start * start * PerLevel((Skill)i);
+            }
+        }
 
         public float Xp(Skill s) => xp[(int)s];
         public int MaxLevel => tuning.maxLevel;
-        public int Level(Skill s) => Mathf.Min(tuning.maxLevel, Mathf.FloorToInt(Mathf.Sqrt(Xp(s) / tuning.xpPerLevel)));
+        public int Level(Skill s) => Mathf.Min(tuning.maxLevel, Mathf.FloorToInt(Mathf.Sqrt(Xp(s) / PerLevel(s))));
         public float Progress01(Skill s)
         {
             int level = Level(s);
             if (level >= tuning.maxLevel) return 1f;
-            float lower = level * level * tuning.xpPerLevel;
-            float upper = (level + 1) * (level + 1) * tuning.xpPerLevel;
+            float lower = level * level * PerLevel(s);
+            float upper = (level + 1) * (level + 1) * PerLevel(s);
             return upper <= lower ? 0f : Mathf.Clamp01((Xp(s) - lower) / (upper - lower));
         }
         /// <summary>0 = beginner, 1 = the highest level.</summary>
@@ -103,16 +123,17 @@ namespace LastEmber.Core
         public void Capture(List<SkillSave> into)
         {
             for (int i = 0; i < xp.Length; i++)
-                if (xp[i] > 0f) into.Add(new SkillSave { skill = ((Skill)i).ToString(), xp = xp[i] });
+                into.Add(new SkillSave { skill = ((Skill)i).ToString(), xp = xp[i] });
         }
 
         public void Restore(List<SkillSave> from)
         {
-            Array.Clear(xp, 0, xp.Length);
+            ResetToStart();
             habits.Clear();
             if (from == null) return;
             foreach (var s in from)
-                if (Enum.TryParse(s.skill, out Skill skill) && s.xp > 0f && !float.IsInfinity(s.xp)) xp[(int)skill] = s.xp;
+                if (Enum.TryParse(s.skill, out Skill skill) && s.xp > 0f && !float.IsInfinity(s.xp))
+                    xp[(int)skill] = Mathf.Max(xp[(int)skill], s.xp); // never below the level this kind of person starts at
         }
     }
 }

@@ -11,12 +11,21 @@ namespace LastEmber.Core
         /// <summary>World seed. 0 means "not chosen yet" (the world picks a random one).</summary>
         public static int Seed { get; set; }
 
+        /// <summary>What kind of person the player is in this game.</summary>
+        public static HumanSpecies Species { get; set; }
+
+        /// <summary>The effects of the chosen kind of person.</summary>
+        public static HumanType Human => HumanTypes.Get(Species);
+
         /// <summary>Starts a new game in a random world.</summary>
         public static void NewGame() => NewGame(0);
 
         /// <summary>Starts a new game in the world for this seed. 0 means a random world.</summary>
-        public static void NewGame(int seed)
+        public static void NewGame(int seed) => NewGame(seed, HumanSpecies.HomoSapiens);
+
+        public static void NewGame(int seed, HumanSpecies species)
         {
+            Species = species;
             Seed = seed != 0 ? seed : UnityEngine.Random.Range(1, int.MaxValue);
             SaveService.ForgetPending();
             GameClock.TotalHours = 0.0;

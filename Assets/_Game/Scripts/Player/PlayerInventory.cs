@@ -19,7 +19,7 @@ namespace LastEmber.Player
         private void Awake()
         {
             ctx = GetComponent<PlayerContext>();
-            Inventory = new Inventory(settings.bagSlots, settings.maxCarryKg);
+            Inventory = new Inventory(settings.bagSlots, settings.maxCarryKg * GameSession.Human.carryMultiplier);
             Inventory.Changed += GameEvents.InventoryChanged;
         }
 

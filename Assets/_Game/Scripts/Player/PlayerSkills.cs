@@ -22,7 +22,7 @@ namespace LastEmber.Player
         {
             ctx = GetComponent<PlayerContext>();
             settings = GetComponent<PlayerInventory>().Database.Progress;
-            Model = new SkillModel(settings.skills);
+            Model = new SkillModel(settings.skills, GameSession.Human.skills);
         }
 
         private void OnEnable() => GameEvents.OnSkillPractice += Practice;

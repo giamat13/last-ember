@@ -21,6 +21,7 @@ namespace LastEmber.Core
         public string savedAtUtc;
 
         public int seed;
+        public string species; // HumanSpecies name; empty in older saves = Homo sapiens
         public double totalHours;
         public int startDay;
         public bool firstNightWarned;

@@ -22,6 +22,15 @@ namespace LastEmber.Survival
 
         [NonSerialized] public float StaminaRegenCooldown;
 
+        /// <summary>Body type: scales how fast warmth is lost in the cold and how fast hunger drains. 1 = Homo sapiens.</summary>
+        [NonSerialized] public float ColdLossScale = 1f;
+        [NonSerialized] public float HungerScale = 1f;
+        /// <summary>Body type: sprint stamina cost, stamina regrowth, damage taken (toughness) and resting heal speed. 1 = Homo sapiens.</summary>
+        [NonSerialized] public float StaminaDrainScale = 1f;
+        [NonSerialized] public float StaminaRegenScale = 1f;
+        [NonSerialized] public float DamageTakenScale = 1f;
+        [NonSerialized] public float HealScale = 1f;
+
         public bool IsDead => Health <= 0f;
         public bool IsPoisoned => PoisonHoursLeft > 0f;
         /// <summary>0 above the low-thirst threshold, rising smoothly to 1 when thirst is empty.</summary>
@@ -55,7 +64,7 @@ namespace LastEmber.Survival
             if (IsDead) return r;
 
             // Hunger
-            float hungerRate = s.hungerDrainPerHour * (input.HardWork ? s.hungerHardWorkMultiplier : 1f);
+            float hungerRate = s.hungerDrainPerHour * HungerScale * (input.HardWork ? s.hungerHardWorkMultiplier : 1f);
             Hunger = Mathf.Clamp(Hunger - hungerRate * h, 0f, Max);
 
             // Thirst
@@ -71,7 +80,7 @@ namespace LastEmber.Survival
             float delta = input.EffectiveTemperatureC - s.comfortTemperatureC;
             float change = delta >= 0f
                 ? delta * s.warmthGainPerDegreeHour
-                : delta * s.warmthLossPerDegreeHour * Mathf.Lerp(1f, s.wetColdMultiplier, Wetness / Max);
+                : delta * s.warmthLossPerDegreeHour * ColdLossScale * Mathf.Lerp(1f, s.wetColdMultiplier, Wetness / Max);
             change = Mathf.Clamp(change, -s.maxWarmthChangePerHour, s.maxWarmthChangePerHour);
             if (input.CoveredWithHide)
                 change *= Mathf.Clamp01(s.hideCoverWarmthRateMultiplier);
@@ -87,12 +96,12 @@ namespace LastEmber.Survival
                 r.PoisonDamage = s.poisonHealthDamageTotal / Mathf.Max(0.01f, s.poisonDurationHours) * ph;
                 PoisonHoursLeft = Mathf.Max(0f, PoisonHoursLeft - h);
             }
-            Health = Mathf.Clamp(Health - r.Total, 0f, Max);
+            Health = Mathf.Clamp(Health - r.Total * DamageTakenScale, 0f, Max);
 
             // Rest healing
             if (r.Total <= 0f && Hunger > s.restHealThreshold && Thirst > s.restHealThreshold &&
                 Warmth > s.restHealThreshold && !IsPoisoned)
-                Health = Mathf.Min(Max, Health + s.restHealPerHour * h);
+                Health = Mathf.Min(Max, Health + s.restHealPerHour * HealScale * h);
 
             return r;
         }
@@ -102,13 +111,14 @@ namespace LastEmber.Survival
         {
             if (sprinting)
             {
-                Stamina = Mathf.Max(0f, Stamina - s.sprintStaminaPerSecond * realSeconds);
+                Stamina = Mathf.Max(0f, Stamina - s.sprintStaminaPerSecond * StaminaDrainScale * realSeconds);
                 StaminaRegenCooldown = s.staminaRegenDelay;
                 return;
             }
             if (StaminaRegenCooldown > 0f) { StaminaRegenCooldown -= realSeconds; return; }
             float regen = s.staminaRegenPerSecond * (Hunger < s.lowThreshold ? s.hungryRegenMultiplier : 1f);
             if (Health < s.lowThreshold) regen *= 0.6f;
+            regen *= StaminaRegenScale;
             Stamina = Mathf.Min(Max, Stamina + regen * realSeconds);
         }
 
@@ -133,7 +143,7 @@ namespace LastEmber.Survival
 
         public void Poison() => PoisonHoursLeft = s.poisonDurationHours;
 
-        public void Damage(float amount) => Health = Mathf.Clamp(Health - amount, 0f, Max);
+        public void Damage(float amount) => Health = Mathf.Clamp(Health - amount * DamageTakenScale, 0f, Max);
 
         public void ResetForRespawn()
         {
