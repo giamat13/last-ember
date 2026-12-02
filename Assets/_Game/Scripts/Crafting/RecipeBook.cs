@@ -42,6 +42,55 @@ namespace LastEmber.Crafting
             return known.Add(id);
         }
 
+        /// <summary>Finds a recipe by its stable technology ID.</summary>
+        public RecipeDefinition FindRecipe(string id) =>
+            all.Find(r => r != null && string.Equals(r.id, id, System.StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
+        /// Debug-only progression helper. Unlocks the requested technology and all its prerequisites,
+        /// in prerequisite-first order. A missing node or dependency cycle leaves the book unchanged.
+        /// </summary>
+        public List<RecipeDefinition> UnlockWithPrerequisites(string id)
+        {
+            var ordered = new List<RecipeDefinition>();
+            var visiting = new HashSet<string>();
+            var planned = new HashSet<string>();
+            var target = FindRecipe(id);
+            if (target == null || !CollectUnlockChain(target, visiting, planned, ordered))
+                return new List<RecipeDefinition>();
+
+            var unlocked = new List<RecipeDefinition>();
+            foreach (var recipe in ordered)
+                if (known.Add(recipe.id)) unlocked.Add(recipe);
+            return unlocked;
+        }
+
+        private bool CollectUnlockChain(RecipeDefinition recipe, HashSet<string> visiting,
+            HashSet<string> planned, List<RecipeDefinition> ordered)
+        {
+            if (recipe == null || string.IsNullOrWhiteSpace(recipe.id)) return false;
+            if (known.Contains(recipe.id) || planned.Contains(recipe.id)) return true;
+            if (!visiting.Add(recipe.id)) return false;
+
+            if (recipe.prerequisites != null)
+            {
+                foreach (var prerequisiteId in recipe.prerequisites)
+                {
+                    var prerequisite = FindRecipe(prerequisiteId);
+                    if (prerequisite == null ||
+                        !CollectUnlockChain(prerequisite, visiting, planned, ordered))
+                    {
+                        visiting.Remove(recipe.id);
+                        return false;
+                    }
+                }
+            }
+
+            visiting.Remove(recipe.id);
+            if (planned.Add(recipe.id)) ordered.Add(recipe);
+            return true;
+        }
+
         /// <summary>
         /// Restores saved progression. Older saves may contain a later recipe without its new prerequisite
         /// list, so its prerequisite chain is restored first as a compatibility migration.

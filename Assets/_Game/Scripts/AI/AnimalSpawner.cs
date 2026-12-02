@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using LastEmber.Core;
 using LastEmber.Player;
+using LastEmber.World;
 
 namespace LastEmber.AI
 {
@@ -29,6 +30,8 @@ namespace LastEmber.AI
         private readonly List<AnimalBrain> wolves = new List<AnimalBrain>();
         private readonly Dictionary<AnimalBrain, Stack<AnimalBrain>> pools = new Dictionary<AnimalBrain, Stack<AnimalBrain>>();
         private readonly Dictionary<AnimalBrain, AnimalBrain> prefabOf = new Dictionary<AnimalBrain, AnimalBrain>();
+        // Debug-spawned animals are deliberately exempt from the normal out-of-sight cleanup.
+        private readonly HashSet<AnimalBrain> debugSpawned = new HashSet<AnimalBrain>();
 
         private float timer;
         private float packAt = -1f;
@@ -146,7 +149,7 @@ namespace LastEmber.AI
                 for (int i = list.Count - 1; i >= 0; i--)
                 {
                     var a = list[i];
-                    if ((a.transform.position - me).sqrMagnitude > far && !Visible(ctx, a.transform.position)) a.Despawn();
+                    if (!debugSpawned.Contains(a) && (a.transform.position - me).sqrMagnitude > far && !Visible(ctx, a.transform.position)) a.Despawn();
                 }
 
             // Daytime: wolves that walked off out of sight are recycled.
@@ -154,7 +157,7 @@ namespace LastEmber.AI
                 for (int i = wolves.Count - 1; i >= 0; i--)
                 {
                     var w = wolves[i];
-                    if (!w.IsDead && Vector3.Distance(w.transform.position, ctx.transform.position) > 60f && !Visible(ctx, w.transform.position))
+                    if (!debugSpawned.Contains(w) && !w.IsDead && Vector3.Distance(w.transform.position, ctx.transform.position) > 60f && !Visible(ctx, w.transform.position))
                         w.Despawn();
                 }
         }
@@ -234,9 +237,64 @@ namespace LastEmber.AI
 
         private void Recycle(AnimalBrain a)
         {
+            debugSpawned.Remove(a);
             a.gameObject.SetActive(false);
             if (prefabOf.TryGetValue(a, out var prefab)) pools[prefab].Push(a);
             else Destroy(a.gameObject);
+        }
+
+        /// <summary>
+        /// Creates one debug animal on loaded walkable ground. The animal is registered with the normal
+        /// lists and save participant, and uses the same prefab and pooling path as natural spawns.
+        /// </summary>
+        public bool TrySpawnDebug(string animalId, Vector3 requestedPosition,
+            out AnimalBrain spawned, out string error)
+        {
+            spawned = null;
+            error = null;
+
+            string id = (animalId ?? string.Empty).Trim().ToLowerInvariant();
+            AnimalBrain prefab;
+            if (id == HareKind || id == "rabbit") prefab = harePrefab;
+            else if (id == WolfKind) prefab = wolfPrefab;
+            else
+            {
+                error = "Unknown animal. Use hare, rabbit or wolf.";
+                return false;
+            }
+
+            if (prefab == null)
+            {
+                error = "The animal prefab is not available in this scene.";
+                return false;
+            }
+
+            // Resolve X/Z to terrain height, then require a point on the local walkable NavMesh.
+            Vector3 rayOrigin = requestedPosition + Vector3.up * 250f;
+            if (!Physics.Raycast(rayOrigin, Vector3.down, out var ground, 500f,
+                ~LayerMask.GetMask("Water"), QueryTriggerInteraction.Ignore))
+            {
+                error = "No ground is loaded at that position.";
+                return false;
+            }
+
+            if (RiverWater.HasWater && ground.point.y < RiverWater.Level - 0.02f)
+            {
+                error = "Animals cannot spawn in water.";
+                return false;
+            }
+
+            if (!NavMesh.SamplePosition(ground.point, out var hit, 8f, NavMesh.AllAreas))
+            {
+                error = "No walkable ground is available there. Move closer or wait for the area to load.";
+                return false;
+            }
+
+            spawned = Spawn(prefab, hit.position);
+            if (prefab == harePrefab) hares.Add(spawned);
+            else wolves.Add(spawned);
+            debugSpawned.Add(spawned);
+            return true;
         }
 
         /// <summary>Removes every animal (used on respawn / load).</summary>

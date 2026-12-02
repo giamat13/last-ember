@@ -60,6 +60,49 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void DebugUnlockOpensRequestedTechnologyAndPrerequisitesInOrder()
+        {
+            var book = new RecipeBook(new[] { sharpRecipe, spearRecipe });
+            var unlocked = book.UnlockWithPrerequisites("spear");
+
+            Assert.AreEqual(2, unlocked.Count);
+            Assert.AreSame(sharpRecipe, unlocked[0]);
+            Assert.AreSame(spearRecipe, unlocked[1]);
+            Assert.IsTrue(book.IsKnown(sharpRecipe));
+            Assert.IsTrue(book.IsKnown(spearRecipe));
+            Assert.AreEqual(0, book.UnlockWithPrerequisites("spear").Count);
+        }
+
+        [Test]
+        public void DebugUnlockDoesNotPartiallyUnlockWhenPrerequisiteIsMissing()
+        {
+            var advanced = Make<RecipeDefinition>();
+            advanced.id = "advanced";
+            advanced.prerequisites.Add("missing_technology");
+            var book = new RecipeBook(new[] { sharpRecipe, advanced });
+
+            Assert.AreEqual(0, book.UnlockWithPrerequisites("advanced").Count);
+            Assert.IsFalse(book.IsKnown(sharpRecipe));
+            Assert.IsFalse(book.IsKnown(advanced));
+        }
+
+        [Test]
+        public void DebugUnlockRejectsDependencyCyclesWithoutPartialChanges()
+        {
+            var first = Make<RecipeDefinition>();
+            first.id = "first";
+            first.prerequisites.Add("second");
+            var second = Make<RecipeDefinition>();
+            second.id = "second";
+            second.prerequisites.Add("first");
+            var book = new RecipeBook(new[] { first, second });
+
+            Assert.AreEqual(0, book.UnlockWithPrerequisites("first").Count);
+            Assert.IsFalse(book.IsKnown(first));
+            Assert.IsFalse(book.IsKnown(second));
+        }
+
+        [Test]
         public void RestoringAnOlderSaveRestoresPrerequisitesFirst()
         {
             var book = new RecipeBook(new[] { sharpRecipe, spearRecipe });
