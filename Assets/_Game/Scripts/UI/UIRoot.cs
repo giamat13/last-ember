@@ -136,7 +136,7 @@ namespace LastEmber.UI
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 30f));
 
             debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 624f, 52f, 22f);
-            debugCommandInput.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
+            ((RectTransform)debugCommandInput.transform).Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(-56f, 52f));
             debugCommandInput.characterLimit = 160;
             debugCommandInput.targetGraphic = debugCommandInput.GetComponent<Image>();
