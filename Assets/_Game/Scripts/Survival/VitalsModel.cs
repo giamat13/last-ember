@@ -38,6 +38,7 @@ namespace LastEmber.Survival
             public bool HardWork;               // sprinting / chopping
             public bool InWater;
             public bool NearFire;
+            public bool CoveredWithHide;
             public float RealSeconds;           // for wetness in water
         }
 
@@ -72,6 +73,8 @@ namespace LastEmber.Survival
                 ? delta * s.warmthGainPerDegreeHour
                 : delta * s.warmthLossPerDegreeHour * Mathf.Lerp(1f, s.wetColdMultiplier, Wetness / Max);
             change = Mathf.Clamp(change, -s.maxWarmthChangePerHour, s.maxWarmthChangePerHour);
+            if (input.CoveredWithHide)
+                change *= Mathf.Clamp01(s.hideCoverWarmthRateMultiplier);
             Warmth = Mathf.Clamp(Warmth + change * h, 0f, Max);
 
             // Damage from empty vitals

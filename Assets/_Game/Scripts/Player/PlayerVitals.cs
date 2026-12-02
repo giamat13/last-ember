@@ -22,6 +22,7 @@ namespace LastEmber.Player
         public float EffectiveTemperature { get; private set; }
         public float AmbientTemperature { get; private set; }
         public bool NearFire { get; private set; }
+        public bool IsCoveredWithHide { get; private set; }
         public bool IsDead { get; private set; }
         public bool BrokenLeg => brokenLegHoursLeft > 0f;
         public bool IsLimping => BrokenLeg || Model.Health < settings.lowThreshold;
@@ -51,6 +52,33 @@ namespace LastEmber.Player
             RespawnPoint = transform.position;
         }
 
+        private void OnEnable() => GameEvents.OnInventoryChanged += ValidateHideCover;
+        private void OnDisable() => GameEvents.OnInventoryChanged -= ValidateHideCover;
+
+        /// <summary>Toggles the existing hide item as a reusable body cover.</summary>
+        public bool ToggleHideCover()
+        {
+            if (IsDead || Model.IsDead) return false;
+            bool cover = !IsCoveredWithHide;
+            if (cover && ctx.Bag.Inventory.Count("hide") <= 0)
+            {
+                GameEvents.Message(Loc.Get("msg.needhide"), MessageKind.Denied);
+                return false;
+            }
+
+            IsCoveredWithHide = cover;
+            GameEvents.Message(Loc.Get(cover ? "msg.covered" : "msg.uncovered"));
+            return true;
+        }
+
+        private void ValidateHideCover()
+        {
+            if (!IsCoveredWithHide || ctx == null || ctx.Bag == null ||
+                ctx.Bag.Inventory.Count("hide") > 0) return;
+
+            IsCoveredWithHide = false;
+        }
+
         private void Update()
         {
             if (IsDead) return;
@@ -62,7 +90,7 @@ namespace LastEmber.Player
             float heat = HeatSource.TotalHeatAt(pos + Vector3.up * 0.5f);
             NearFire = HeatSource.IsNearFire(pos);
             float water = ctx.Motor.InWater ? temperature.inWaterOffset * Mathf.Clamp01(ctx.Motor.WaterDepth / 0.6f) : 0f;
-            EffectiveTemperature = AmbientTemperature + heat + water; // + clothing insulation in phase 3
+            EffectiveTemperature = AmbientTemperature + heat + water; // Hide covering slows the rate of warmth change.
 
             var res = Model.Tick(new VitalsModel.TickInput
             {
@@ -71,6 +99,7 @@ namespace LastEmber.Player
                 HardWork = ctx.Motor.IsSprinting,
                 InWater = ctx.Motor.InWater,
                 NearFire = NearFire,
+                CoveredWithHide = IsCoveredWithHide,
                 RealSeconds = dt,
             });
             Model.TickStamina(dt, ctx.Motor.IsSprinting);
@@ -189,6 +218,7 @@ namespace LastEmber.Player
         private void Die()
         {
             if (IsDead) return;
+            IsCoveredWithHide = false;
             IsDead = true;
             GameEvents.PlayerDied();
         }
@@ -199,6 +229,7 @@ namespace LastEmber.Player
             s.health = Model.Health; s.stamina = Model.Stamina; s.wetness = Model.Wetness;
             s.poisonHoursLeft = Model.PoisonHoursLeft;
             s.brokenLegHoursLeft = brokenLegHoursLeft;
+            s.isCoveredWithHide = IsCoveredWithHide;
         }
 
         public void Restore(PlayerSave s)
@@ -208,6 +239,7 @@ namespace LastEmber.Player
             Model.Health = Mathf.Clamp(s.health, 1f, VitalsModel.Max); Model.Stamina = Level(s.stamina);
             Model.Wetness = s.wetness; Model.PoisonHoursLeft = s.poisonHoursLeft;
             brokenLegHoursLeft = s.brokenLegHoursLeft;
+            IsCoveredWithHide = s.isCoveredWithHide && ctx.Bag.Inventory.Count("hide") > 0;
             IsDead = false;
         }
 
@@ -218,6 +250,7 @@ namespace LastEmber.Player
             drowningDamageTimer = 0f;
             IsHeadUnderwater = false;
             brokenLegHoursLeft = 0f;
+            IsCoveredWithHide = false;
             IsDead = false;
             ctx.Motor.Teleport(RespawnPoint);
             GameEvents.PlayerRespawned();

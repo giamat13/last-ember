@@ -1,4 +1,10 @@
 using UnityEngine;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System;
+using TMPro;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+#endif
 using LastEmber.Building;
 using LastEmber.Core;
 using LastEmber.Crafting;
@@ -19,6 +25,10 @@ namespace LastEmber.UI
         private DeathScreen death;
         private SkillsPanel skills;
         private PlayerContext ctx;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private RectTransform debugCommandPanel;
+        private TMP_InputField debugCommandInput;
+#endif
 
         private void Awake()
         {
@@ -30,6 +40,9 @@ namespace LastEmber.UI
             skills = SkillsPanel.Create(canvas.transform);
             death = DeathScreen.Create(canvas.transform);
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            CreateDebugCommandPanel(canvas.transform);
+#endif
         }
 
         private void Start()
@@ -40,13 +53,47 @@ namespace LastEmber.UI
         }
 
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
-                                 skills.gameObject.activeSelf || pause.gameObject.activeSelf;
+                                 skills.gameObject.activeSelf || pause.gameObject.activeSelf
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                                 || (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf)
+#endif
+                                 ;
 
         private void Update()
         {
             if (ctx == null) { ctx = PlayerContext.Local; if (ctx == null) return; }
             var c = ctx.Controls;
             bool dead = ctx.Vitals.IsDead;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            var keyboard = Keyboard.current;
+            if (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf)
+            {
+                if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+                {
+                    CloseDebugCommand();
+                    ctx.InputBlocked = false;
+                    Cursor.lockState = CursorLockMode.Locked;
+                    Cursor.visible = false;
+                    return;
+                }
+                if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
+                {
+                    SubmitDebugCommand();
+                    ctx.InputBlocked = false;
+                    Cursor.lockState = CursorLockMode.Locked;
+                    Cursor.visible = false;
+                    return;
+                }
+
+                ctx.InputBlocked = true;
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                return;
+            }
+
+            if (!dead && !AnyPanel && !death.Showing && keyboard != null && keyboard.slashKey.wasPressedThisFrame)
+                OpenDebugCommand();
+#endif
 
             if (c.Menu.WasPressedThisFrame())
             {
@@ -75,6 +122,70 @@ namespace LastEmber.UI
             Cursor.visible = free;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private void CreateDebugCommandPanel(Transform parent)
+        {
+            var background = UIFactory.Image("DebugCommand", parent, Color.white, UIFactory.PanelFrame);
+            debugCommandPanel = background.rectTransform;
+            debugCommandPanel.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 164f));
+
+            var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
+            title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
+            var help = UIFactory.Text("Help", debugCommandPanel, "Enter a command  ·  Enter to run  ·  Esc to close", 16f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 30f));
+
+            debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 624f, 52f, 22f);
+            debugCommandInput.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
+                new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(-56f, 52f));
+            debugCommandInput.characterLimit = 160;
+            debugCommandInput.targetGraphic = debugCommandInput.GetComponent<Image>();
+            debugCommandPanel.gameObject.SetActive(false);
+        }
+
+        private void OpenDebugCommand()
+        {
+            CloseAll();
+            debugCommandInput.text = "";
+            debugCommandPanel.gameObject.SetActive(true);
+            debugCommandInput.ActivateInputField();
+            debugCommandInput.Select();
+        }
+
+        private void CloseDebugCommand()
+        {
+            debugCommandInput.DeactivateInputField();
+            debugCommandPanel.gameObject.SetActive(false);
+        }
+
+        private void SubmitDebugCommand()
+        {
+            string command = debugCommandInput.text.Trim();
+            CloseDebugCommand();
+            if (string.IsNullOrEmpty(command)) return;
+            string[] parts = command.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2 || !string.Equals(parts[0], "give", StringComparison.OrdinalIgnoreCase) || parts.Length > 3)
+            {
+                GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied);
+                return;
+            }
+            int count = 1;
+            if (parts.Length == 3 && (!int.TryParse(parts[2], out count) || count < 1 || count > 999))
+            {
+                GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied);
+                return;
+            }
+            string itemId = parts[1].ToLowerInvariant();
+            var item = ctx.Bag.Database != null ? ctx.Bag.Database.Get(itemId) : null;
+            if (item == null)
+            {
+                GameEvents.Message(Loc.Format("debug.command.unknown", itemId), MessageKind.Denied);
+                return;
+            }
+            int given = ctx.Bag.Give(item, count);
+            if (given > 0) GameEvents.Message(Loc.Format("debug.command.given", given, item.displayName));
+        }
+#endif
         private void Toggle(GameObject panel)
         {
             bool open = !panel.activeSelf;
