@@ -34,6 +34,7 @@ namespace LastEmber.Tests
             sharpRecipe.ingredients.Add(new ItemAmount { item = stone, count = 2 });
             spearRecipe = Make<RecipeDefinition>();
             spearRecipe.id = "spear"; spearRecipe.output = spear;
+            spearRecipe.prerequisites.Add("sharp_stone");
             spearRecipe.ingredients.Add(new ItemAmount { item = stick, count = 1 });
             spearRecipe.tools.Add(sharp);
         }
@@ -43,6 +44,39 @@ namespace LastEmber.Tests
         {
             foreach (var o in created) Object.DestroyImmediate(o);
             created.Clear();
+        }
+
+        [Test]
+        public void CannotLearnSpearBeforeSharpStoneButCanLearnItAfterwards()
+        {
+            var book = new RecipeBook(new[] { sharpRecipe, spearRecipe });
+            Assert.IsTrue(book.CanDiscover(sharpRecipe));
+            Assert.IsFalse(book.CanDiscover(spearRecipe));
+            Assert.IsFalse(book.Learn("spear"));
+            Assert.IsTrue(book.Learn("sharp_stone"));
+            Assert.IsTrue(book.CanDiscover(spearRecipe));
+            Assert.IsTrue(book.Learn("spear"));
+            Assert.IsTrue(book.IsKnown(spearRecipe));
+        }
+
+        [Test]
+        public void RestoringAnOlderSaveRestoresPrerequisitesFirst()
+        {
+            var book = new RecipeBook(new[] { sharpRecipe, spearRecipe });
+            book.RestoreKnown(new[] { "spear" });
+            Assert.IsTrue(book.IsKnown(sharpRecipe));
+            Assert.IsTrue(book.IsKnown(spearRecipe));
+        }
+
+        [Test]
+        public void UnknownPrerequisiteKeepsARecipeLocked()
+        {
+            var recipe = Make<RecipeDefinition>();
+            recipe.id = "advanced";
+            recipe.prerequisites.Add("missing_technology");
+            var book = new RecipeBook(new[] { sharpRecipe, recipe });
+            Assert.IsFalse(book.CanDiscover(recipe));
+            Assert.IsFalse(book.Learn("advanced"));
         }
 
         [Test]

@@ -42,7 +42,7 @@ namespace LastEmber.UI
             list.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(CardWidth, 570f));
             UIFactory.VerticalList(list, 12f, TextAnchor.UpperCenter);
 
-            empty = UIFactory.Text("Empty", pr, Loc.Get("hud.nothingknown"), 24f, UIFactory.InkDim);
+            empty = UIFactory.Text("Empty", pr, Loc.Get("hud.nothingcraftable"), 24f, UIFactory.InkDim);
             empty.rectTransform.Stretch(80f);
         }
 
@@ -51,10 +51,17 @@ namespace LastEmber.UI
             ctx = PlayerContext.Local;
             crafting = ctx != null ? ctx.GetComponent<CraftingSystem>() : null;
             GameEvents.OnInventoryChanged += Refresh;
+            GameEvents.OnRecipeLearned += OnRecipeLearned;
             Refresh();
         }
 
-        private void OnDisable() => GameEvents.OnInventoryChanged -= Refresh;
+        private void OnDisable()
+        {
+            GameEvents.OnInventoryChanged -= Refresh;
+            GameEvents.OnRecipeLearned -= OnRecipeLearned;
+        }
+
+        private void OnRecipeLearned(string id) => Refresh();
 
         private static Image Slot(string name, Transform parent, float size, Color tint)
         {
@@ -81,7 +88,7 @@ namespace LastEmber.UI
             rows.Clear();
             // OnEnable runs once inside AddComponent, before Build() has made the list.
             if (crafting == null || list == null) return;
-            var known = crafting.Book.Known;
+            var known = crafting.Book.Known.FindAll(r => !r.IsInsight);
             empty.enabled = known.Count == 0;
             // The window grows with the number of ideas instead of leaving an empty floor.
             panel.sizeDelta = new Vector2(panel.sizeDelta.x, Mathf.Clamp(130f + known.Count * (CardHeight + 12f), 320f, 1000f));

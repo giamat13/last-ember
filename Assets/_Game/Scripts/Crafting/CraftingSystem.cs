@@ -87,6 +87,7 @@ namespace LastEmber.Crafting
 
         // Save support
         public IEnumerable<string> KnownIds => book.KnownIds;
-        public void Learn(string id) => book.Learn(id);
+        public bool Learn(string id) => book.Learn(id);
+        public void RestoreKnown(IEnumerable<string> ids) => book.RestoreKnown(ids);
     }
 }

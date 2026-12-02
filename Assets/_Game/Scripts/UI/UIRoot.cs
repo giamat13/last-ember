@@ -21,6 +21,7 @@ namespace LastEmber.UI
         private HUD hud;
         private InventoryPanel inventory;
         private CraftingPanel crafting;
+        private TechnologyTreePanel technologyTree;
         private PauseMenu pause;
         private DeathScreen death;
         private SkillsPanel skills;
@@ -37,6 +38,7 @@ namespace LastEmber.UI
             hud = HUD.Create(canvas.transform);
             inventory = InventoryPanel.Create(canvas.transform);
             crafting = CraftingPanel.Create(canvas.transform, CloseAll);
+            technologyTree = TechnologyTreePanel.Create(canvas.transform);
             skills = SkillsPanel.Create(canvas.transform);
             death = DeathScreen.Create(canvas.transform);
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
@@ -53,7 +55,7 @@ namespace LastEmber.UI
         }
 
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
-                                 skills.gameObject.activeSelf || pause.gameObject.activeSelf
+                                 technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || pause.gameObject.activeSelf
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                                  || (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf)
 #endif
@@ -103,7 +105,7 @@ namespace LastEmber.UI
                     if (pause.SettingsOpen) pause.HideSettings();
                     else SetPause(false);
                 }
-                else if (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || skills.gameObject.activeSelf) CloseAll();
+                else if (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf) CloseAll();
                 else if (build != null && build.Active) build.Cancel();
                 else SetPause(true);
             }
@@ -111,9 +113,10 @@ namespace LastEmber.UI
             {
                 if (c.Inventory.WasPressedThisFrame()) Toggle(inventory.gameObject);
                 if (c.Crafting.WasPressedThisFrame()) Toggle(crafting.gameObject);
+                if (c.TechnologyTree.WasPressedThisFrame()) Toggle(technologyTree.gameObject);
                 if (c.Skills.WasPressedThisFrame()) Toggle(skills.gameObject);
             }
-            if (dead && (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || skills.gameObject.activeSelf)) CloseAll();
+            if (dead && (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf)) CloseAll();
 
             bool free = AnyPanel || death.Showing;
             ctx.InputBlocked = free;
@@ -202,6 +205,7 @@ namespace LastEmber.UI
         {
             inventory.gameObject.SetActive(false);
             crafting.gameObject.SetActive(false);
+            technologyTree.gameObject.SetActive(false);
             skills.gameObject.SetActive(false);
         }
 

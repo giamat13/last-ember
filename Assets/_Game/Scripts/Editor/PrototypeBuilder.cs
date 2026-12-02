@@ -199,6 +199,7 @@ namespace LastEmber.EditorTools
                 r.buildPrefab = null;
                 r.idea = ""; r.certain = false; r.chance = 0.3f; r.delayMinutes = 10f; r.deadlineHours = 36f; r.sleepFactor = 1f;
                 r.cues = new List<IdeaCue>();
+                r.prerequisites = new List<string>();
                 b.recipes[id] = r;
                 EditorUtility.SetDirty(r); // without this the asset stays blank on disk (empty rows in Ideas)
                 return r;
@@ -222,6 +223,9 @@ namespace LastEmber.EditorTools
             spearRecipe.tools.Add(sharp);
             Basic(spearRecipe, 8f, 8f, (CueType.HoldMaterials, true), (CueType.Combine, true),
                 (CueType.SeeHunter, false), (CueType.SeeOldTool, false));
+            // A spear depends on first learning to make a sharp stone edge.
+            spearRecipe.prerequisites.Add("sharp_stone");
+            spearRecipe.tier = 2;
             Basic(Recipe("campfire", "Campfire", 0f, null, (stone, 5), (stick, 3)), 2f, 6f,
                 (CueType.SeeFire, false), (CueType.Spark, false), (CueType.RubStick, false),
                 (CueType.Combine, true), (CueType.ColdNight, true));
