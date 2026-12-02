@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using LastEmber.Player;
@@ -30,6 +33,12 @@ namespace LastEmber.Core
         private bool firstNightWarned;
         private bool worldReady;
         private float sinceSave;
+        private bool cheatsUsed;
+        private readonly List<CheatHistoryEntrySave> cheatHistory = new List<CheatHistoryEntrySave>();
+
+        public bool CheatsUsed => cheatsUsed;
+        public IReadOnlyList<CheatHistoryEntrySave> CheatHistory => cheatHistory;
+        public CheatHistoryEntrySave LastCheat => cheatHistory.Count > 0 ? cheatHistory[cheatHistory.Count - 1] : null;
 
         private void Awake()
         {
@@ -74,12 +83,33 @@ namespace LastEmber.Core
         {
             data.startDay = StartDay;
             data.firstNightWarned = firstNightWarned;
+            data.cheatsUsed = cheatsUsed;
+            data.cheatHistory = new List<CheatHistoryEntrySave>(cheatHistory);
         }
 
         public void Restore(SaveData data)
         {
             StartDay = data.startDay;
             firstNightWarned = data.firstNightWarned;
+            cheatHistory.Clear();
+            if (data.cheatHistory != null) cheatHistory.AddRange(data.cheatHistory);
+            cheatsUsed = data.cheatsUsed || cheatHistory.Count > 0;
+        }
+
+        /// <summary>Records each cheat command against this world, using local real time and game time.</summary>
+        public void RecordCheat(string command)
+        {
+            if (string.IsNullOrWhiteSpace(command)) return;
+            int gameHour = Mathf.FloorToInt(GameClock.Hour);
+            int gameMinute = Mathf.Clamp(Mathf.FloorToInt((GameClock.Hour - gameHour) * 60f), 0, 59);
+            cheatHistory.Add(new CheatHistoryEntrySave
+            {
+                realDateTime = DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture),
+                gameDay = GameClock.Day + 1,
+                gameTime = string.Format(CultureInfo.InvariantCulture, "{0:00}:{1:00}", gameHour, gameMinute),
+                command = command.Trim()
+            });
+            cheatsUsed = true;
         }
 
         private void OnEnable()

@@ -1,11 +1,11 @@
-using UnityEngine;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 using TMPro;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
-#endif
 using LastEmber.AI;
 using LastEmber.Building;
 using LastEmber.Core;
@@ -28,10 +28,18 @@ namespace LastEmber.UI
         private DeathScreen death;
         private SkillsPanel skills;
         private PlayerContext ctx;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private RectTransform debugCommandPanel;
         private TMP_InputField debugCommandInput;
-#endif
+        private TextMeshProUGUI debugSuggestionText;
+        private bool applyingAutocomplete;
+        private bool autocompleteActive;
+        private string autocompleteBaseText;
+        private string[] autocompleteMatches;
+        private int autocompleteTokenStart, autocompleteTokenEnd, autocompleteIndex = -1;
+        private RectTransform cheatHistoryPanel;
+        private RectTransform cheatHistoryContent;
+        private TextMeshProUGUI cheatHistoryBody;
+        private ScrollRect cheatHistoryScroll;
 
         private void Awake()
         {
@@ -44,9 +52,8 @@ namespace LastEmber.UI
             skills = SkillsPanel.Create(canvas.transform);
             death = DeathScreen.Create(canvas.transform);
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             CreateDebugCommandPanel(canvas.transform);
-#endif
+            CreateCheatHistoryPanel(canvas.transform);
         }
 
         private void Start()
@@ -57,19 +64,27 @@ namespace LastEmber.UI
         }
 
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
-                                 technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || pause.gameObject.activeSelf
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                                 || (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf)
-#endif
-                                 ;
+                                 technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || pause.gameObject.activeSelf ||
+                                 (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf) ||
+                                 (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf);
 
         private void Update()
         {
             if (ctx == null) { ctx = PlayerContext.Local; if (ctx == null) return; }
             var c = ctx.Controls;
             bool dead = ctx.Vitals.IsDead;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             var keyboard = Keyboard.current;
+            if (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf)
+            {
+                if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+                    CloseCheatHistory();
+
+                ctx.InputBlocked = true;
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                return;
+            }
+
             if (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf)
             {
                 if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
@@ -78,6 +93,14 @@ namespace LastEmber.UI
                     ctx.InputBlocked = false;
                     Cursor.lockState = CursorLockMode.Locked;
                     Cursor.visible = false;
+                    return;
+                }
+                if (keyboard != null && keyboard.tabKey.wasPressedThisFrame)
+                {
+                    CompleteDebugCommand();
+                    ctx.InputBlocked = true;
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
                     return;
                 }
                 if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
@@ -97,7 +120,6 @@ namespace LastEmber.UI
 
             if (!dead && !AnyPanel && !death.Showing && keyboard != null && keyboard.slashKey.wasPressedThisFrame)
                 OpenDebugCommand();
-#endif
 
             if (c.Menu.WasPressedThisFrame())
             {
@@ -127,32 +149,91 @@ namespace LastEmber.UI
             Cursor.visible = free;
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private void CreateDebugCommandPanel(Transform parent)
         {
             var background = UIFactory.Image("DebugCommand", parent, Color.white, UIFactory.PanelFrame);
             debugCommandPanel = background.rectTransform;
             debugCommandPanel.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 164f));
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(720f, 208f));
 
-            var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
+            var title = UIFactory.Text("Title", debugCommandPanel, "COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
-            var help = UIFactory.Text("Help", debugCommandPanel, "give  ·  unlock  ·  spawn  ·  skill    |    Enter to run  ·  Esc to close", 15f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
-            help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 30f));
+            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · skill · cheats · cheat history  |  TAB = complete", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 28f));
 
-            debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 624f, 52f, 22f);
+            debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 664f, 52f, 22f);
             ((RectTransform)debugCommandInput.transform).Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
-                new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(-56f, 52f));
+                new Vector2(0.5f, 0f), new Vector2(0f, 54f), new Vector2(-56f, 52f));
             debugCommandInput.characterLimit = 160;
             debugCommandInput.targetGraphic = debugCommandInput.GetComponent<Image>();
+            debugCommandInput.onValueChanged.AddListener(OnDebugCommandChanged);
+
+            debugSuggestionText = UIFactory.Text("Suggestions", debugCommandPanel, "", 14f, UIFactory.InkDim, TextAlignmentOptions.TopLeft);
+            debugSuggestionText.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
+                new Vector2(0f, 0f), new Vector2(28f, 14f), new Vector2(-56f, 30f));
             debugCommandPanel.gameObject.SetActive(false);
+        }
+
+        private void CreateCheatHistoryPanel(Transform parent)
+        {
+            var background = UIFactory.Image("CheatHistory", parent, new Color(0.96f, 0.94f, 0.88f, 1f), UIFactory.PanelFrame);
+            cheatHistoryPanel = background.rectTransform;
+            cheatHistoryPanel.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1040f, 760f));
+
+            var title = UIFactory.Text("Title", cheatHistoryPanel, Loc.Get("debug.command.cheat.history.title"),
+                27f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
+            title.fontStyle = FontStyles.Bold;
+            title.characterSpacing = 3f;
+            title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0f, 1f), new Vector2(30f, -24f), new Vector2(-60f, 38f));
+
+            var hint = UIFactory.Text("Hint", cheatHistoryPanel, Loc.Get("debug.command.cheat.history.hint"),
+                15f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            hint.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(1f, 1f), new Vector2(-30f, -30f), new Vector2(-60f, 30f));
+
+            var viewport = UIFactory.Rect("HistoryViewport", cheatHistoryPanel);
+            viewport.Anchor(Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -18f), new Vector2(-64f, -132f));
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            cheatHistoryContent = UIFactory.Rect("HistoryContent", viewport);
+            cheatHistoryContent.anchorMin = new Vector2(0f, 1f);
+            cheatHistoryContent.anchorMax = new Vector2(1f, 1f);
+            cheatHistoryContent.pivot = new Vector2(0.5f, 1f);
+            cheatHistoryContent.anchoredPosition = Vector2.zero;
+            cheatHistoryContent.sizeDelta = new Vector2(0f, 600f);
+
+            cheatHistoryBody = UIFactory.Text("HistoryText", cheatHistoryContent, "", 18f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
+            cheatHistoryBody.rectTransform.anchorMin = new Vector2(0f, 1f);
+            cheatHistoryBody.rectTransform.anchorMax = new Vector2(1f, 1f);
+            cheatHistoryBody.rectTransform.pivot = new Vector2(0f, 1f);
+            cheatHistoryBody.rectTransform.anchoredPosition = new Vector2(16f, -12f);
+            cheatHistoryBody.rectTransform.sizeDelta = new Vector2(-32f, 570f);
+            cheatHistoryBody.textWrappingMode = TextWrappingModes.Normal;
+            cheatHistoryBody.lineSpacing = 5f;
+
+            cheatHistoryScroll = viewport.gameObject.AddComponent<ScrollRect>();
+            cheatHistoryScroll.viewport = viewport;
+            cheatHistoryScroll.content = cheatHistoryContent;
+            cheatHistoryScroll.horizontal = false;
+            cheatHistoryScroll.vertical = true;
+            cheatHistoryScroll.movementType = ScrollRect.MovementType.Clamped;
+            cheatHistoryScroll.scrollSensitivity = 36f;
+            cheatHistoryScroll.verticalNormalizedPosition = 1f;
+            cheatHistoryPanel.gameObject.SetActive(false);
         }
 
         private void OpenDebugCommand()
         {
             CloseAll();
-            debugCommandInput.text = "";
+            autocompleteActive = false;
+            autocompleteMatches = null;
+            autocompleteIndex = -1;
+            debugCommandInput.SetTextWithoutNotify("");
             debugCommandPanel.gameObject.SetActive(true);
+            RefreshDebugSuggestions();
             debugCommandInput.ActivateInputField();
             debugCommandInput.Select();
         }
@@ -161,6 +242,183 @@ namespace LastEmber.UI
         {
             debugCommandInput.DeactivateInputField();
             debugCommandPanel.gameObject.SetActive(false);
+            autocompleteActive = false;
+            autocompleteMatches = null;
+            debugSuggestionText.text = "";
+        }
+
+        private void OnDebugCommandChanged(string value)
+        {
+            if (applyingAutocomplete) return;
+            autocompleteActive = false;
+            autocompleteMatches = null;
+            autocompleteIndex = -1;
+            RefreshDebugSuggestions();
+        }
+
+        private void RefreshDebugSuggestions()
+        {
+            if (debugSuggestionText == null || debugCommandInput == null) return;
+            if (autocompleteActive)
+            {
+                RenderAutocompleteMatches();
+                return;
+            }
+
+            GetDebugCompletions(debugCommandInput.text, out _, out _, out _, out string[] matches);
+            debugSuggestionText.text = matches.Length == 0
+                ? ""
+                : "TAB: " + string.Join("   ·   ", matches, 0, Mathf.Min(matches.Length, 6));
+        }
+
+        private void RenderAutocompleteMatches()
+        {
+            if (autocompleteMatches == null || autocompleteMatches.Length == 0)
+            {
+                debugSuggestionText.text = "";
+                return;
+            }
+
+            var shown = new List<string>();
+            int count = Mathf.Min(autocompleteMatches.Length, 6);
+            for (int i = 0; i < count; i++)
+            {
+                int index = (autocompleteIndex + i) % autocompleteMatches.Length;
+                string value = autocompleteMatches[index];
+                shown.Add(index == autocompleteIndex ? "<color=#E58A43><b>" + value + "</b></color>" : value);
+            }
+            debugSuggestionText.text = "TAB: " + string.Join("   ·   ", shown);
+        }
+
+        private void CompleteDebugCommand()
+        {
+            if (debugCommandInput.caretPosition != debugCommandInput.text.Length) return;
+
+            if (!autocompleteActive)
+            {
+                autocompleteBaseText = debugCommandInput.text;
+                GetDebugCompletions(autocompleteBaseText, out autocompleteTokenStart,
+                    out autocompleteTokenEnd, out _, out autocompleteMatches);
+                autocompleteIndex = -1;
+                autocompleteActive = autocompleteMatches.Length > 0;
+                if (!autocompleteActive) return;
+            }
+
+            autocompleteIndex = (autocompleteIndex + 1) % autocompleteMatches.Length;
+            string completed = autocompleteBaseText.Substring(0, autocompleteTokenStart) +
+                               autocompleteMatches[autocompleteIndex] +
+                               autocompleteBaseText.Substring(autocompleteTokenEnd);
+            if (completed.Length == 0 || !char.IsWhiteSpace(completed[completed.Length - 1]))
+                completed += " ";
+
+            applyingAutocomplete = true;
+            debugCommandInput.SetTextWithoutNotify(completed);
+            debugCommandInput.caretPosition = completed.Length;
+            debugCommandInput.stringPosition = completed.Length;
+            applyingAutocomplete = false;
+            RenderAutocompleteMatches();
+        }
+
+        private void GetDebugCompletions(string input, out int tokenStart, out int tokenEnd,
+            out string prefix, out string[] matches)
+        {
+            input = input ?? "";
+            bool trailingSpace = input.Length > 0 && char.IsWhiteSpace(input[input.Length - 1]);
+            tokenEnd = input.Length;
+            tokenStart = trailingSpace ? input.Length : input.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
+            prefix = input.Substring(tokenStart, tokenEnd - tokenStart);
+
+            string prior = input.Substring(0, tokenStart);
+            string[] tokens = prior.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+            var options = new List<string>();
+
+            if (tokens.Length == 0)
+                options.AddRange(new[] { "give", "unlock", "spawn", "skill", "cheats", "cheat" });
+            else if (tokens.Length == 1)
+            {
+                string command = tokens[0].ToLowerInvariant();
+                if (command == "give" && ctx != null && ctx.Bag.Database != null)
+                {
+                    foreach (var item in ctx.Bag.Database.items)
+                        if (item != null && !string.IsNullOrWhiteSpace(item.id)) options.Add(item.id);
+                }
+                else if (command == "unlock" && ctx != null && ctx.Bag.Database != null)
+                {
+                    foreach (var recipe in ctx.Bag.Database.recipes)
+                        if (recipe != null && !string.IsNullOrWhiteSpace(recipe.id)) options.Add(recipe.id);
+                }
+                else if (command == "spawn")
+                    options.AddRange(new[] { "hare", "rabbit", "wolf" });
+                else if (command == "skill")
+                    options.AddRange(new[] { "xp", "level" });
+                else if (command == "cheat")
+                    options.AddRange(new[] { "hist", "history" });
+            }
+            else if (tokens.Length == 2)
+            {
+                string command = tokens[0].ToLowerInvariant();
+                if (command == "spawn")
+                    options.AddRange(new[] { "distance", "at" });
+                else if (command == "skill")
+                    options.AddRange(new[] { "add", "set" });
+            }
+            else if (tokens.Length == 3 && tokens[0].Equals("skill", StringComparison.OrdinalIgnoreCase) &&
+                     (tokens[1].Equals("xp", StringComparison.OrdinalIgnoreCase) ||
+                      tokens[1].Equals("level", StringComparison.OrdinalIgnoreCase)) &&
+                     (tokens[2].Equals("add", StringComparison.OrdinalIgnoreCase) ||
+                      tokens[2].Equals("set", StringComparison.OrdinalIgnoreCase)))
+                options.AddRange(Enum.GetNames(typeof(Skill)));
+
+            var unique = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var filtered = new List<string>();
+            foreach (string option in options)
+                if (!string.IsNullOrWhiteSpace(option) && option.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && unique.Add(option))
+                    filtered.Add(option);
+            filtered.Sort(StringComparer.OrdinalIgnoreCase);
+            matches = filtered.ToArray();
+        }
+
+        private void CreateCheatHistoryText()
+        {
+            var manager = GameManager.Instance;
+            var entries = manager != null ? manager.CheatHistory : null;
+            if (entries == null || entries.Count == 0)
+            {
+                cheatHistoryBody.text = Loc.Get("debug.command.cheat.history.none");
+                cheatHistoryContent.sizeDelta = new Vector2(0f, 120f);
+                cheatHistoryBody.rectTransform.sizeDelta = new Vector2(-32f, 96f);
+                return;
+            }
+
+            var text = new StringBuilder();
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var entry = entries[i];
+                if (entry == null) continue;
+                text.Append('#').Append(i + 1).Append("  ")
+                    .Append(entry.realDateTime).Append("  ·  DAY ").Append(entry.gameDay)
+                    .Append(" (").Append(entry.gameTime).AppendLine(")");
+                text.Append("    ").AppendLine(entry.command);
+                text.AppendLine();
+            }
+
+            float height = Mathf.Max(620f, entries.Count * 62f + 24f);
+            cheatHistoryBody.text = text.ToString();
+            cheatHistoryContent.sizeDelta = new Vector2(0f, height);
+            cheatHistoryBody.rectTransform.sizeDelta = new Vector2(-32f, height - 24f);
+        }
+
+        private void OpenCheatHistory()
+        {
+            CloseAll();
+            CreateCheatHistoryText();
+            cheatHistoryPanel.gameObject.SetActive(true);
+            cheatHistoryScroll.verticalNormalizedPosition = 1f;
+        }
+
+        private void CloseCheatHistory()
+        {
+            cheatHistoryPanel.gameObject.SetActive(false);
         }
 
         private void SubmitDebugCommand()
@@ -172,24 +430,58 @@ namespace LastEmber.UI
             string[] parts = command.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0) return;
 
-            switch (parts[0].ToLowerInvariant())
+            string commandName = parts[0].ToLowerInvariant();
+            if (commandName == "cheats")
             {
-                case "give":
-                    RunGiveCommand(parts);
-                    break;
-                case "unlock":
-                    RunUnlockCommand(parts);
-                    break;
-                case "spawn":
-                    RunSpawnCommand(parts);
-                    break;
-                case "skill":
-                    RunSkillCommand(parts);
-                    break;
-                default:
-                    GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied);
-                    break;
+                RunCheatsStatus(parts);
+                return;
             }
+            if (commandName == "cheat")
+            {
+                if (parts.Length == 2 &&
+                    (parts[1].Equals("hist", StringComparison.OrdinalIgnoreCase) ||
+                     parts[1].Equals("history", StringComparison.OrdinalIgnoreCase)))
+                    OpenCheatHistory();
+                else
+                    GameEvents.Message(Loc.Get("debug.command.cheat.usage"), MessageKind.Denied);
+                return;
+            }
+
+            bool isCheatCommand = commandName == "give" || commandName == "unlock" ||
+                                  commandName == "spawn" || commandName == "skill";
+            if (isCheatCommand) GameManager.Instance?.RecordCheat(command);
+
+            switch (commandName)
+            {
+                case "give": RunGiveCommand(parts); break;
+                case "unlock": RunUnlockCommand(parts); break;
+                case "spawn": RunSpawnCommand(parts); break;
+                case "skill": RunSkillCommand(parts); break;
+                default: GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied); break;
+            }
+
+            // Persist the CHEATS ON flag and history immediately after the command has run.
+            if (isCheatCommand) GameManager.Instance?.Autosave();
+        }
+
+        private void RunCheatsStatus(string[] parts)
+        {
+            if (parts.Length != 1)
+            {
+                GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied);
+                return;
+            }
+
+            var manager = GameManager.Instance;
+            var last = manager != null ? manager.LastCheat : null;
+            if (last == null)
+            {
+                GameEvents.Message(Loc.Get("debug.command.cheats.none"), MessageKind.Ambient);
+                return;
+            }
+
+            GameEvents.Message(Loc.Format("debug.command.cheats.last",
+                last.realDateTime, last.gameDay, last.gameTime, last.command), MessageKind.Ambient);
         }
 
         private void RunGiveCommand(string[] parts)
@@ -426,7 +718,6 @@ namespace LastEmber.UI
         private static bool TryParseDebugNumber(string value, out float number) =>
             float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number) &&
             !float.IsNaN(number) && !float.IsInfinity(number);
-#endif
         private void Toggle(GameObject panel)
         {
             bool open = !panel.activeSelf;
