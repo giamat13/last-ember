@@ -4,14 +4,49 @@ using UnityEngine;
 
 namespace LastEmber.Core
 {
-    /// <summary>What the body and the head get better at. Each grows only from doing that thing.</summary>
-    public enum Skill { Running, Strength, Swimming, Throwing, Hands, Gathering, Perception }
+    // Creativity is appended so the names and numeric values of existing skills remain stable.
+    /// <summary>What the body and mind get better at. Each grows only from doing that thing.</summary>
+    public enum Skill { Running, Strength, Swimming, Throwing, Hands, Gathering, Perception, Creativity }
+
+    [Serializable]
+    public class SkillProgression
+    {
+        [Min(0.01f)] public float xpPerLevel = 20f;
+        [Min(1)] public int maxLevel = 10;
+    }
 
     [Serializable]
     public class SkillTuning
     {
-        public float xpPerLevel = 20f;
-        public int maxLevel = 10;
+        [Header("XP required and maximum level for each skill")]
+        public SkillProgression running = new SkillProgression { xpPerLevel = 14f, maxLevel = 8 };
+        public SkillProgression strength = new SkillProgression { xpPerLevel = 22f, maxLevel = 6 };
+        public SkillProgression swimming = new SkillProgression { xpPerLevel = 8f, maxLevel = 5 };
+        public SkillProgression throwing = new SkillProgression { xpPerLevel = 12f, maxLevel = 7 };
+        public SkillProgression hands = new SkillProgression { xpPerLevel = 18f, maxLevel = 9 };
+        public SkillProgression gathering = new SkillProgression { xpPerLevel = 10f, maxLevel = 10 };
+        public SkillProgression perception = new SkillProgression { xpPerLevel = 26f, maxLevel = 4 };
+        public SkillProgression creativity = new SkillProgression { xpPerLevel = 20f, maxLevel = 3 };
+
+        private static readonly SkillProgression Fallback = new SkillProgression { xpPerLevel = 20f, maxLevel = 5 };
+
+        public SkillProgression GetProgression(Skill skill)
+        {
+            SkillProgression progression;
+            switch (skill)
+            {
+                case Skill.Running: progression = running; break;
+                case Skill.Strength: progression = strength; break;
+                case Skill.Swimming: progression = swimming; break;
+                case Skill.Throwing: progression = throwing; break;
+                case Skill.Hands: progression = hands; break;
+                case Skill.Gathering: progression = gathering; break;
+                case Skill.Perception: progression = perception; break;
+                case Skill.Creativity: progression = creativity; break;
+                default: progression = null; break;
+            }
+            return progression ?? Fallback;
+        }
         [Tooltip("Each repeat of the same action gives less: gain = amount / (1 + repeats * this).")]
         public float repeatFalloff = 0.15f;
         [Tooltip("Game hours until one repeat is forgotten.")]
@@ -61,30 +96,89 @@ namespace LastEmber.Core
         }
 
         /// <summary>XP one step of the level curve costs for this skill (people differ in how fast they learn).</summary>
-        private float PerLevel(Skill s) => tuning.xpPerLevel * profile.XpCost(s);
+        private float PerLevel(Skill s) => Mathf.Max(0.01f, Progression(s).xpPerLevel) * profile.XpCost(s);
 
         private void ResetToStart()
         {
             for (int i = 0; i < xp.Length; i++)
             {
-                int start = Mathf.Clamp(profile.StartLevel((Skill)i), 0, tuning.maxLevel);
+                int start = Mathf.Clamp(profile.StartLevel((Skill)i), 0, MaxLevel((Skill)i));
                 xp[i] = start * start * PerLevel((Skill)i);
             }
         }
 
         public float Xp(Skill s) => xp[(int)s];
-        public int MaxLevel => tuning.maxLevel;
-        public int Level(Skill s) => Mathf.Min(tuning.maxLevel, Mathf.FloorToInt(Mathf.Sqrt(Xp(s) / PerLevel(s))));
+
+        /// <summary>Adds raw experience without simulating an in-game action.</summary>
+        public void AddXp(Skill s, float amount)
+        {
+            if (amount == 0f || float.IsNaN(amount) || float.IsInfinity(amount)) return;
+            float total = xp[(int)s] + amount;
+            if (float.IsNaN(total) || float.IsInfinity(total)) return;
+            xp[(int)s] = Mathf.Max(0f, total);
+        }
+
+        /// <summary>Sets the exact raw XP value for a skill.</summary>
+        public void SetXp(Skill s, float amount)
+        {
+            if (amount < 0f || float.IsNaN(amount) || float.IsInfinity(amount)) return;
+            xp[(int)s] = amount;
+        }
+
+        /// <summary>Adds or removes levels while retaining progress within the current level.</summary>
+        public bool AddLevels(Skill s, int amount)
+        {
+            if (amount == 0) return false;
+
+            int currentLevel = Level(s);
+            long targetLong = (long)currentLevel + amount;
+            if (targetLong < 0 || targetLong > MaxLevel(s)) return false;
+
+            int targetLevel = (int)targetLong;
+            // At the maximum level there is no meaningful progress toward another level.
+            float progress = currentLevel >= MaxLevel(s) ? 0f : Progress01(s);
+            SetLevel(s, targetLevel);
+
+            if (targetLevel < MaxLevel(s))
+            {
+                float xpPerLevel = PerLevel(s);
+                float lower = targetLevel * (float)targetLevel * xpPerLevel;
+                float upper = (targetLevel + 1f) * (targetLevel + 1f) * xpPerLevel;
+                xp[(int)s] = Mathf.Lerp(lower, upper, progress);
+            }
+            return true;
+        }
+
+        /// <summary>Sets an exact level and clears progress toward the next level.</summary>
+        public void SetLevel(Skill s, int level)
+        {
+            int targetLevel = Mathf.Clamp(level, 0, MaxLevel(s));
+            float xpPerLevel = PerLevel(s);
+            xp[(int)s] = targetLevel * (float)targetLevel * xpPerLevel;
+        }
+        private SkillProgression Progression(Skill s) => tuning.GetProgression(s);
+        public int MaxLevel(Skill s) => Mathf.Max(1, Progression(s).maxLevel);
+        public int Level(Skill s)
+        {
+            float xpPerLevel = PerLevel(s);
+            return Mathf.Min(MaxLevel(s), Mathf.FloorToInt(Mathf.Sqrt(Xp(s) / xpPerLevel)));
+        }
         public float Progress01(Skill s)
         {
+            float xpPerLevel = PerLevel(s);
+            int maxLevel = MaxLevel(s);
             int level = Level(s);
-            if (level >= tuning.maxLevel) return 1f;
-            float lower = level * level * PerLevel(s);
-            float upper = (level + 1) * (level + 1) * PerLevel(s);
+            if (level >= maxLevel) return 1f;
+            float lower = level * level * xpPerLevel;
+            float upper = (level + 1) * (level + 1) * xpPerLevel;
             return upper <= lower ? 0f : Mathf.Clamp01((Xp(s) - lower) / (upper - lower));
         }
-        /// <summary>0 = beginner, 1 = the highest level.</summary>
-        public float Level01(Skill s) => tuning.maxLevel <= 0 ? 0f : Level(s) / (float)tuning.maxLevel;
+        /// <summary>0 = beginner, 1 = the highest level for this skill.</summary>
+        public float Level01(Skill s)
+        {
+            int maxLevel = MaxLevel(s);
+            return maxLevel <= 0 ? 0f : Level(s) / (float)maxLevel;
+        }
 
         public float SprintFactor => 1f + Level01(Skill.Running) * tuning.sprintBonus;
         public float CarryFactor => 1f + Level01(Skill.Strength) * tuning.carryBonus;

@@ -49,12 +49,12 @@ namespace LastEmber.Core
 
     /// <summary>
     /// Per skill: the level you start at, and how much XP a level costs compared with normal (below 1 = learns faster).
-    /// Arrays follow the order of <see cref="Skill"/>: Running, Strength, Swimming, Throwing, Hands, Gathering, Perception.
+    /// Arrays follow the order of <see cref="Skill"/>: Running, Strength, Swimming, Throwing, Hands, Gathering, Perception, Creativity.
     /// </summary>
     public class SkillProfile
     {
         public static readonly SkillProfile Neutral = new SkillProfile(
-            new[] { 0, 0, 0, 0, 0, 0, 0 }, new[] { 1f, 1f, 1f, 1f, 1f, 1f, 1f });
+            new[] { 0, 0, 0, 0, 0, 0, 0, 0 }, new[] { 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f });
 
         private readonly int[] startLevel;
         private readonly float[] xpCost;
@@ -76,13 +76,13 @@ namespace LastEmber.Core
         {
             // Balanced, quick-fingered, tireless walkers: good hands, throwing, running and eyes.
             new HumanType(HumanSpecies.HomoSapiens, 1f, 1f, 1f, 1f, 0.9f, 1f, 1f, 1f,
-                new SkillProfile(new[] { 0, 0, 0, 1, 1, 0, 1 }, new[] { 0.9f, 1.1f, 1f, 0.85f, 0.85f, 1f, 0.85f })),
+                new SkillProfile(new[] { 0, 0, 0, 1, 1, 0, 1, 0 }, new[] { 0.9f, 1.1f, 1f, 0.85f, 0.85f, 1f, 0.85f, 0.85f })),
             // Powerful, stocky, built for cold: strong and tough, but short of breath and less nimble.
             new HumanType(HumanSpecies.Neanderthal, 0.95f, 1.25f, 0.75f, 1.2f, 1.15f, 1f, 0.85f, 1f,
-                new SkillProfile(new[] { 0, 2, 0, 0, 0, 0, 0 }, new[] { 1.2f, 0.7f, 1.1f, 1.1f, 1.15f, 1f, 1.1f })),
+                new SkillProfile(new[] { 0, 2, 0, 0, 0, 0, 0, 0 }, new[] { 1.2f, 0.7f, 1.1f, 1.1f, 1.15f, 1f, 1.1f, 1.15f })),
             // High-altitude people: good lungs, sharp senses and foraging, quick healing.
             new HumanType(HumanSpecies.Denisovan, 0.98f, 1.1f, 0.8f, 1.1f, 1f, 1.15f, 0.95f, 1.1f,
-                new SkillProfile(new[] { 0, 1, 0, 0, 0, 1, 1 }, new[] { 1f, 0.9f, 1.1f, 1.1f, 1.05f, 0.85f, 0.85f })),
+                new SkillProfile(new[] { 0, 1, 0, 0, 0, 1, 1, 0 }, new[] { 1f, 0.9f, 1.1f, 1.1f, 1.05f, 0.85f, 0.85f, 1f })),
         };
 
         public static HumanType Get(HumanSpecies species)

@@ -3,6 +3,7 @@
 Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 
 ## Done
+- **Hide covering (#173):** added a discoverable "Hide covering" insight to the technology tree. The Cover action is locked until the insight is learned; old saves that are already covered can still remove the hide. Existing inventory is re-checked on startup so a hide in an older save can trigger the idea.
 - **World:** endless, seeded terrain streamed in chunks; river, slopes, rock/dirt/gravel layers; Blender trees (spruce, pine, birch, with LODs and billboards), rocks, bilberry bushes, deadwood, collectable tall grass, mud banks along the river; 3D Blender grass patches (GPU instanced); fog, day/night, wind, ambient sound.
 - **Player:** first-person movement, look, sprint/stamina, Blender arms with the held item, pick up, harvest, throw, interact.
 - **Debug commands:** in the Editor and Development Builds, press `/` to open the command box; `give <itemId> [count]` adds an existing database item to the player's bag.
@@ -10,9 +11,9 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - **Hide cover (#171):** the existing hide item can be toggled in the inventory; covering reduces both warmth gain and loss by a configurable 0.6 multiplier, and the state is saved. Losing the last hide, death, and respawn clear it. Added tests for cold loss, hot gain and save round-trip; Unity tests and Play Mode have not yet been run for this change.
 - **Crafting & building:** inventory with slots and weight, recipes as data, "Ideas" (recipes appear when you hold the ingredients), build mode, campfire (Blender model, light, embers).
 - **Animals:** hare (flees) and wolf (stalks, attacks), Blender models, carcasses to butcher.
-- **UI:** round gauges around icons, hotbar, bag, ideas cards, skills panel (K; seven levels and progress bars), settings (4 quality levels + each option by hand), pause screen, main menu.
+- **UI:** round gauges around icons, hotbar, bag, ideas cards, skills panel (K; eight skills with individual level caps and progress bars), settings (4 quality levels + each option by hand), pause screen, main menu.
 - **Quality:** Low / Medium / High / Ultra, adaptive render scale, FPS counter.
-- **Tests:** 79 project edit-mode tests pass (inventory, recipes, vitals, save files, ground scatter, animal endurance, tree trunks, slope speed, game session and world seed, skills and ideas).
+- **Tests:** 79 Edit Mode tests were previously confirmed passing. New tests now cover independent per-skill progression, Creativity save/load and hide-cover timing; they have not yet been run in Unity.
 - **Save / load (2026-11-28):** "Save game" and "Export to file" in the pause menu, "Continue" and "Load from file" in the main menu. Versioned JSON (`.ember`), one slot with a backup. Saves the seed, time, player, what was picked up, broken or gathered, structures and fires, dropped items and bags, nearby animals. Autosaves every 10 real minutes, on leaving the game and after waking from death; a damaged file falls back to the backup.
 - **Small fixes (2026-11-28):** small branches can be broken off trees for sticks (#10); animals wading in shallow water stand on the river bed instead of the surface (#17); drinking needs a long press and is offered only when thirsty (#19).
 - **Animals avoid all water (#165):** the animal NavMesh excludes the water column up to the surface, including shallow water; sampled destinations below the surface are rejected.
@@ -28,7 +29,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - **Slopes (2026-11-28, #22):** walking uphill is slower (45% of the grade), downhill slightly slower (35%), never below 35% speed, changes smoothly. Checked in game on a dry slope of 26.6° (grade 0.5), no water: uphill 2.48 m/s (formula 2.46), downhill 2.64 m/s (formula 2.62); on a gentle 7.5° slope: uphill 3.05 m/s (formula 3.04), downhill 3.08 m/s (formula 3.07). An earlier steep walk near the river was slower than the formula (about 1.4 m/s instead of 2.5); the cause is not checked yet.
 - **Swimming and underwater view (2026-11-28, #5, partly verified):** deep water (over 1.1 m at the feet) swims: Space rises, Ctrl sinks, the head floats about 10 cm above the water. Underwater: blue-green fog, tint, muffled sound. Checked in game: Space rises, Ctrl dives, the head floats at the surface, and the underwater tint turns on below the surface.
 - **Settings (2026-11-28, #150, #149, #88):** "Invert vertical look" switch; "Sound effects" and "Ambience" sliders next to Volume; "World seed" box on the main menu (a number is used as is, other text becomes a fixed seed, empty means random). Checked in game: the text "hello" gave the same seed and the same ground heights in two runs; "other" gave a different world. The Ambience slider took the wind sound from 0.18 to 0; the Effects slider changed the value and was saved (its sound not heard yet). Invert: look moved up with mouse-up before, and down after the switch.
-- **Skills and ideas (2026-11-29, #156–#161, partly verified):** seven skills grow by doing and change sprint, carry weight, swimming, throwing, crafting, gathering and noticing; no numbers on screen. Ideas come from cues (seeing, trying, combining, cold, hunger) with a per-recipe deadline. New: sticks falling from trees, pyrite, sparks, stick rubbing, scratch marks, hints in the world. Checked in game: delayed ideas, scratching a rock, sparks lighting a cold fire pit, hints appearing and the idea panel.
+- **Skills and ideas (2026-11-29, #156–#161, partly verified):** eight skills grow by doing and change sprint, carry weight, swimming, throwing, crafting, gathering and noticing; no numbers on screen. Ideas come from cues (seeing, trying, combining, cold, hunger) with a per-recipe deadline. New: sticks falling from trees, pyrite, sparks, stick rubbing, scratch marks, hints in the world. Checked in game: delayed ideas, scratching a rock, sparks lighting a cold fire pit, hints appearing and the idea panel.
 
 ## Left (moved to phase 3)
 - Grass and leaves swaying in the wind.
@@ -49,7 +50,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - Ground textures are generated in code.
 - Arms and animals move with code (no skeletal animation yet).
 - Item icons are baked from the 3D models in the editor.
-- The cooking, blade sharpening, trail marks and drawing ideas are knowledge cards with no new action.
+- The cooking idea is a knowledge card with no new action.
 - Rope and mud have no use yet.
 - Nettle has plain-colour materials (M_Nettle_Placeholder_*): no Blender textures baked yet (T_Nettle_*). Dry stems use M_Nettle_Dead.
 - Nettle gathering counts are not saved: a reload resets them (the growth stage itself is derived from the clock).
@@ -69,3 +70,5 @@ Editor numbers are a rough guide; a Windows build is usually faster.
 
 FPS was not measured again after the skills and ideas work (2026-11-29).
 - **Hazelnuts (2026-12-01):** added a gatherable hazel shrub (3 per chunk, same setting count as berry bushes), a hazelnut food item and icon, seasonal fruiting, a no-nuts appearance while empty or out of season, and three mesh LODs. Old scatter IDs remain stable because hazelnuts are appended after existing chunk objects. Unity prototype build succeeded; 79 project edit-mode tests passed, and a pre-change save file opened successfully through `SaveStore.ReadFile`. The first Unity prefab assigned one material to multi-submesh FBXs, so Unity displayed only the branch submesh. Fixed material assignment for every submesh, enabled two-sided rendering to match the source model, and darkened the vertex-colour tint. Confirmed the leafy green shrub in Play Mode; FPS was not reprofiled after this addition.
+
+- **Creativity (2026-12-02):** added as a separate K skill. Discovering a new recipe grants Creativity XP instead of Perception XP; Perception remains tied to noticing clues and still controls idea timing.

@@ -93,3 +93,13 @@
 | 2026-12-01 | Hazelnut appearance | Render every FBX submesh with the vertex-colour material, use two-sided faces, and apply a neutral darkening tint (70% white). | The single assigned material showed only branches; the source leaves use double-sided faces and the imported vertex colours were too pale in the game lighting. |
 | 2026-12-02 | סוג בן אדם בתחילת משחק | בתפריט הראשי בוחרים בין Homo sapiens, ניאנדרטלי ודניסובן (לפי רצון המשתמש, אף שהניאנדרטלים נעלמו לפני כ-40 אלף שנה). ההבדלים: מהירות, משקל נשיאה, איבוד חום בקור, קצב רעב. הערכים בטבלה אחת ב-HumanType.cs. הבחירה נשמרת בקובץ השמירה; שמירה ישנה בלי השדה נטענת כ-Homo sapiens | סוג חדש = שורה בטבלה + שתי מחרוזות Loc. |
 | 2026-12-02 | סוג בן אדם משנה גוף וכישורים | כל סוג משנה גם סיבולת (עלות ריצה והתאוששות), עמידות לנזק, מהירות ריפוי, רמת התחלה בכל כישור (K) וכמה XP עולה כל רמה (כפל; מתחת ל-1 = לומד מהר). Sapiens: ידיים, זריקה, ראייה, ריצה. ניאנדרטל: כוח ועמידות. דניסובן: ראייה, איסוף, ריפוי, ריאות. שמירה ישנה נטענת כ-Sapiens ו-XP לא יורד מתחת לרמת ההתחלה | נשאר 100 חיים לכולם (ה-HUD תלוי בזה); עמידות = פחות נזק | המשחק כבר שומר XP לכל כישור, ושמירה ישנה לא נשברת.
+
+
+## Technology tree and hide covering (2026-12-02)
+- The T screen uses a map-and-inspector layout: the tree stays on the left, selected technology details stay in a dedicated right panel, and status/progress are always visible.
+- Hide covering is learned as an insight by holding a hide. The base wait is 30 game minutes; Perception reduces it linearly by up to 90% (3 game minutes at maximum Perception). Equipping a hide as a cover stays locked until that insight is discovered; removing a cover restored by an older save remains possible.
+
+## Skills and Creativity (2026-12-02)
+- K shows eight separate skills. Each has its own XP progression threshold and its own maximum level: Running 14 XP / 8 levels; Strength 22 / 6; Swimming 8 / 5; Throwing 12 / 7; Handwork 18 / 9; Gathering 10 / 10; Perception 26 / 4; Creativity 20 / 3.
+- Discovering a recipe grants Creativity XP. Perception XP remains for noticing relevant clues, and Perception continues to influence idea timing; Creativity does not replace or control Perception.
+- Skill XP remains saved by skill name. Older saves keep all existing skill XP; Creativity starts at zero in saves made before it existed.

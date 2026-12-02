@@ -84,8 +84,7 @@ namespace LastEmber.Player
             // Recipes first, so putting the things back in the bag brings no "new idea" messages.
             Skills.Restore(s.skills);
             if (ideas != null) ideas.Model.Restore(s.ideas);
-            if (TryGetComponent<CraftingSystem>(out var crafting))
-                foreach (var id in s.recipes) crafting.Learn(id);
+            if (TryGetComponent<CraftingSystem>(out var crafting)) crafting.RestoreKnown(s.recipes);
             var inventory = Bag.Inventory;
             inventory.Clear();
             foreach (var slot in s.slots)

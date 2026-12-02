@@ -30,7 +30,7 @@ namespace LastEmber.Tests
         [Test]
         public void SkillProfile_SetsStartLevelAndXpCost()
         {
-            var tuning = new SkillTuning { xpPerLevel = 20f, maxLevel = 10 };
+            var tuning = new SkillTuning();
             var neanderthal = HumanTypes.Get(HumanSpecies.Neanderthal);
             var strong = new SkillModel(tuning, neanderthal.skills);
             var plain = new SkillModel(tuning);
@@ -38,13 +38,13 @@ namespace LastEmber.Tests
             Assert.AreEqual(0, plain.Level(Skill.Strength));
             Assert.Greater(strong.Level01(Skill.Strength), plain.Level01(Skill.Strength));
             // Cheaper levels: the same XP gets further.
-            Assert.Less(strong.Xp(Skill.Strength) / 4f, 20f);
+            Assert.Less(strong.Xp(Skill.Strength) / 4f, tuning.strength.xpPerLevel);
         }
 
         [Test]
         public void SavedSkillsNeverFallBelowStartLevel()
         {
-            var tuning = new SkillTuning { xpPerLevel = 20f, maxLevel = 10 };
+            var tuning = new SkillTuning();
             var profile = HumanTypes.Get(HumanSpecies.Neanderthal).skills;
             var m = new SkillModel(tuning, profile);
             m.Restore(new System.Collections.Generic.List<SkillSave> { new SkillSave { skill = "Strength", xp = 1f } });

@@ -1,5 +1,6 @@
 using UnityEngine;
 using LastEmber.Core;
+using LastEmber.Crafting;
 using LastEmber.Survival;
 using LastEmber.World;
 
@@ -23,7 +24,17 @@ namespace LastEmber.Player
         public float AmbientTemperature { get; private set; }
         public bool NearFire { get; private set; }
         public bool IsCoveredWithHide { get; private set; }
+        public bool CanUseHideCover => IsCoveredWithHide ||
+            HasHideCoverTechnology(GetComponent<CraftingSystem>()?.Book);
         public bool IsDead { get; private set; }
+
+        public const string HideCoverTechnologyId = "hide_cover";
+
+        public static bool HasHideCoverTechnology(RecipeBook book)
+        {
+            var recipe = book != null ? book.FindRecipe(HideCoverTechnologyId) : null;
+            return recipe != null && book.IsKnown(recipe);
+        }
         public bool BrokenLeg => brokenLegHoursLeft > 0f;
         public bool IsLimping => BrokenLeg || Model.Health < settings.lowThreshold;
         public float MovementMultiplier => BrokenLeg ? 0.55f : Model.Warmth <= 0f ? 0.75f : 1f;
@@ -68,6 +79,11 @@ namespace LastEmber.Player
         {
             if (IsDead || Model.IsDead) return false;
             bool cover = !IsCoveredWithHide;
+            if (cover && !CanUseHideCover)
+            {
+                GameEvents.Message(Loc.Get("msg.needcovertech"), MessageKind.Denied);
+                return false;
+            }
             if (cover && ctx.Bag.Inventory.Count("hide") <= 0)
             {
                 GameEvents.Message(Loc.Get("msg.needhide"), MessageKind.Denied);

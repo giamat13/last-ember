@@ -44,6 +44,9 @@ namespace LastEmber.Crafting
             GameEvents.OnInventoryChanged -= CheckMaterials;
         }
 
+        // Re-check saved inventory after all player components have initialized.
+        private void Start() => CheckMaterials();
+
         private float Perception => ctx.Skills.Model.Perception01;
         private bool Hungry => ctx.Vitals.Model.Hunger < ctx.Vitals.Settings.lowThreshold;
         private bool Cold => ctx.Vitals.Model.Warmth < ctx.Vitals.Settings.lowThreshold;
@@ -168,12 +171,14 @@ namespace LastEmber.Crafting
             if (arrived == null) return;
             foreach (var r in arrived)
             {
-                crafting.Learn(r.id);
+                if (!crafting.Learn(r.id)) continue;
                 Model.Forget(r);
                 GameEvents.Message(Loc.Get("msg.idea"));
                 GameEvents.RecipeLearned(r.id);
-                GameEvents.SkillPractice(Skill.Perception, "idea:" + r.id, 3f);
+                GameEvents.SkillPractice(Skill.Creativity, "idea:" + r.id, 3f);
             }
+            // A newly discovered technology may unlock a recipe whose materials are already in the bag.
+            CheckMaterials();
         }
     }
 }

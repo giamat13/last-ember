@@ -30,6 +30,8 @@ namespace LastEmber.Crafting
         [TextArea] public string idea;
         [Tooltip("Progress tier (1-5). For ordering and future gating.")]
         public int tier = 2;
+        [Tooltip("Recipe IDs that must already be known before this idea can be discovered or used.")]
+        public List<string> prerequisites = new List<string>();
         public List<ItemAmount> ingredients = new List<ItemAmount>();
         [Tooltip("Needed but not used up (e.g. sharp stone to carve a spear).")]
         public List<ItemDefinition> tools = new List<ItemDefinition>();

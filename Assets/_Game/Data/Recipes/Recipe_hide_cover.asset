@@ -10,31 +10,26 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b3dc0b167f716d44b2a445f4cc593d7, type: 3}
-  m_Name: Recipe_blade_sharpening
+  m_Name: Recipe_hide_cover
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.RecipeDefinition
-  id: blade_sharpening
-  displayName: Keen edges
-  idea: A dull edge could be made keen again against another stone.
-  tier: 1
+  id: hide_cover
+  displayName: Hide covering
+  idea: A hide can be wrapped around the body to slow the loss and gain of warmth.
+  tier: 2
+  prerequisites: []
   ingredients:
-  - item: {fileID: 11400000, guid: c0603ee0184795549a585923c61201fa, type: 2}
-    count: 1
-  - item: {fileID: 11400000, guid: fdfcc9d4a3ecff54185340bfa30e0902, type: 2}
+  - item: {fileID: 11400000, guid: 516c8b529d1a44c4e86b5a1a1a6a3087, type: 2}
     count: 1
   tools: []
   output: {fileID: 0}
   outputCount: 1
   buildPrefab: {fileID: 0}
   craftSeconds: 0
-  certain: 0
-  chance: 0.3
-  delayMinutes: 20
-  deadlineHours: 48
-  sleepFactor: 0.5
+  certain: 1
+  chance: 1
+  delayMinutes: 30
+  deadlineHours: 24
+  sleepFactor: 1
   cues:
-  - type: 5
-    needsMaterials: 0
-  - type: 2
-    needsMaterials: 1
-  - type: 1
+  - type: 0
     needsMaterials: 1

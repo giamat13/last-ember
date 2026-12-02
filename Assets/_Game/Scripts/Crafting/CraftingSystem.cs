@@ -87,6 +87,15 @@ namespace LastEmber.Crafting
 
         // Save support
         public IEnumerable<string> KnownIds => book.KnownIds;
-        public void Learn(string id) => book.Learn(id);
+        public bool Learn(string id) => book.Learn(id);
+        public void RestoreKnown(IEnumerable<string> ids) => book.RestoreKnown(ids);
+
+        /// <summary>Debug unlocks a technology and its prerequisites, then refreshes every listening UI.</summary>
+        public List<RecipeDefinition> UnlockWithPrerequisites(string id)
+        {
+            var unlocked = book.UnlockWithPrerequisites(id);
+            foreach (var recipe in unlocked) GameEvents.RecipeLearned(recipe.id);
+            return unlocked;
+        }
     }
 }
