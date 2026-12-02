@@ -92,8 +92,41 @@ namespace LastEmber.Core
         /// <summary>Adds raw experience without simulating an in-game action.</summary>
         public void AddXp(Skill s, float amount)
         {
-            if (amount <= 0f || float.IsNaN(amount) || float.IsInfinity(amount)) return;
-            xp[(int)s] += amount;
+            if (amount == 0f || float.IsNaN(amount) || float.IsInfinity(amount)) return;
+            float total = xp[(int)s] + amount;
+            if (float.IsNaN(total) || float.IsInfinity(total)) return;
+            xp[(int)s] = Mathf.Max(0f, total);
+        }
+
+        /// <summary>Sets the exact raw XP value for a skill.</summary>
+        public void SetXp(Skill s, float amount)
+        {
+            if (amount < 0f || float.IsNaN(amount) || float.IsInfinity(amount)) return;
+            xp[(int)s] = amount;
+        }
+
+        /// <summary>Adds or removes levels while retaining progress within the current level.</summary>
+        public bool AddLevels(Skill s, int amount)
+        {
+            if (amount == 0) return false;
+
+            int currentLevel = Level(s);
+            long targetLong = (long)currentLevel + amount;
+            if (targetLong < 0 || targetLong > MaxLevel(s)) return false;
+
+            int targetLevel = (int)targetLong;
+            // At the maximum level there is no meaningful progress toward another level.
+            float progress = currentLevel >= MaxLevel(s) ? 0f : Progress01(s);
+            SetLevel(s, targetLevel);
+
+            if (targetLevel < MaxLevel(s))
+            {
+                float xpPerLevel = Mathf.Max(0.01f, Progression(s).xpPerLevel);
+                float lower = targetLevel * (float)targetLevel * xpPerLevel;
+                float upper = (targetLevel + 1f) * (targetLevel + 1f) * xpPerLevel;
+                xp[(int)s] = Mathf.Lerp(lower, upper, progress);
+            }
+            return true;
         }
 
         /// <summary>Sets an exact level and clears progress toward the next level.</summary>

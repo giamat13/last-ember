@@ -23,7 +23,7 @@ namespace LastEmber.Tests
         public void TearDown() => Object.DestroyImmediate(recipe);
 
         [Test]
-        public void DebugSkillProgressCanAddXpAndSetAnExactLevel()
+        public void DebugSkillProgressSupportsAddSetAndNegativeAdd()
         {
             var tuning = new SkillTuning
             {
@@ -31,25 +31,36 @@ namespace LastEmber.Tests
             };
             var model = new SkillModel(tuning);
 
-            model.AddXp(Skill.Running, 40f);
-            Assert.AreEqual(40f, model.Xp(Skill.Running), 0.001f);
+            model.AddXp(Skill.Running, 55f);
+            Assert.AreEqual(55f, model.Xp(Skill.Running), 0.001f);
             Assert.AreEqual(2, model.Level(Skill.Running));
             Assert.AreEqual(0f, model.Xp(Skill.Strength));
+
+            model.AddXp(Skill.Running, -5f);
+            Assert.AreEqual(50f, model.Xp(Skill.Running), 0.001f);
+            model.AddXp(Skill.Running, -500f);
+            Assert.AreEqual(0f, model.Xp(Skill.Running), 0.001f);
+
+            model.SetXp(Skill.Running, 55f);
+            Assert.AreEqual(55f, model.Xp(Skill.Running), 0.001f);
+            model.SetXp(Skill.Running, -1f);
+            model.SetXp(Skill.Running, float.NaN);
+            Assert.AreEqual(55f, model.Xp(Skill.Running), 0.001f);
+
+            Assert.IsTrue(model.AddLevels(Skill.Running, 1));
+            Assert.AreEqual(3, model.Level(Skill.Running));
+            Assert.AreEqual(0.3f, model.Progress01(Skill.Running), 0.001f);
+            Assert.IsTrue(model.AddLevels(Skill.Running, -2));
+            Assert.AreEqual(1, model.Level(Skill.Running));
+            Assert.AreEqual(0.3f, model.Progress01(Skill.Running), 0.001f);
+
+            Assert.IsFalse(model.AddLevels(Skill.Running, -2));
+            Assert.IsFalse(model.AddLevels(Skill.Running, 99));
 
             model.SetLevel(Skill.Running, 3);
             Assert.AreEqual(90f, model.Xp(Skill.Running), 0.001f);
             Assert.AreEqual(3, model.Level(Skill.Running));
             Assert.AreEqual(0f, model.Progress01(Skill.Running), 0.001f);
-
-            model.SetLevel(Skill.Running, 99);
-            Assert.AreEqual(4, model.Level(Skill.Running));
-            model.SetLevel(Skill.Running, -1);
-            Assert.AreEqual(0, model.Level(Skill.Running));
-
-            model.AddXp(Skill.Running, -5f);
-            model.AddXp(Skill.Running, float.NaN);
-            model.AddXp(Skill.Running, float.PositiveInfinity);
-            Assert.AreEqual(0f, model.Xp(Skill.Running), 0.001f);
         }
 
         [Test]

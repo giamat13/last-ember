@@ -255,17 +255,25 @@ namespace LastEmber.UI
 
         private void RunSkillCommand(string[] parts)
         {
-            if (parts.Length != 4)
+            if (parts.Length != 5)
             {
                 GameEvents.Message(Loc.Get("debug.command.skill.usage"), MessageKind.Denied);
                 return;
             }
 
-            if (!Enum.TryParse(parts[2], true, out Skill skill) ||
-                !Enum.IsDefined(typeof(Skill), skill) ||
-                !string.Equals(skill.ToString(), parts[2], StringComparison.OrdinalIgnoreCase))
+            string type = parts[1].ToLowerInvariant();
+            string operation = parts[2].ToLowerInvariant();
+            if ((type != "xp" && type != "level") || (operation != "add" && operation != "set"))
             {
-                GameEvents.Message(Loc.Format("debug.command.skill.unknown", parts[2]), MessageKind.Denied);
+                GameEvents.Message(Loc.Get("debug.command.skill.usage"), MessageKind.Denied);
+                return;
+            }
+
+            if (!Enum.TryParse(parts[3], true, out Skill skill) ||
+                !Enum.IsDefined(typeof(Skill), skill) ||
+                !string.Equals(skill.ToString(), parts[3], StringComparison.OrdinalIgnoreCase))
+            {
+                GameEvents.Message(Loc.Format("debug.command.skill.unknown", parts[3]), MessageKind.Denied);
                 return;
             }
 
@@ -277,36 +285,62 @@ namespace LastEmber.UI
             }
 
             string skillName = Loc.Get("skill." + skill);
-            switch (parts[1].ToLowerInvariant())
+            if (type == "xp")
             {
-                case "xp":
-                    if (!TryParseDebugNumber(parts[3], out float amount) || amount <= 0f || amount > 1000000f)
-                    {
-                        GameEvents.Message(Loc.Get("debug.command.skill.xp.invalid"), MessageKind.Denied);
-                        return;
-                    }
+                if (!TryParseDebugNumber(parts[4], out float amount) ||
+                    amount < -1000000f || amount > 1000000f ||
+                    (operation == "add" && amount == 0f) ||
+                    (operation == "set" && amount < 0f))
+                {
+                    GameEvents.Message(Loc.Get("debug.command.skill.xp.invalid"), MessageKind.Denied);
+                    return;
+                }
 
+                if (operation == "add")
+                {
                     model.AddXp(skill, amount);
                     GameEvents.Message(Loc.Format("debug.command.skill.xp.added",
-                        amount, skillName, model.Level(skill), model.MaxLevel(skill)));
-                    break;
+                        amount, skillName, model.Xp(skill), model.Level(skill), model.MaxLevel(skill)));
+                }
+                else
+                {
+                    model.SetXp(skill, amount);
+                    GameEvents.Message(Loc.Format("debug.command.skill.xp.set",
+                        skillName, model.Xp(skill), model.Level(skill), model.MaxLevel(skill)));
+                }
+                return;
+            }
 
-                case "level":
-                    if (!int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int level) ||
-                        level < 0 || level > model.MaxLevel(skill))
-                    {
-                        GameEvents.Message(Loc.Format("debug.command.skill.level.invalid", model.MaxLevel(skill)), MessageKind.Denied);
-                        return;
-                    }
+            if (!int.TryParse(parts[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int levelValue) ||
+                (operation == "add" && levelValue == 0))
+            {
+                GameEvents.Message(Loc.Format("debug.command.skill.level.invalid", model.MaxLevel(skill)), MessageKind.Denied);
+                return;
+            }
 
-                    model.SetLevel(skill, level);
-                    GameEvents.Message(Loc.Format("debug.command.skill.level.set",
-                        skillName, model.Level(skill), model.MaxLevel(skill)));
-                    break;
+            if (operation == "add")
+            {
+                if (!model.AddLevels(skill, levelValue))
+                {
+                    GameEvents.Message(Loc.Format("debug.command.skill.level.add.invalid",
+                        levelValue, model.Level(skill), model.MaxLevel(skill)), MessageKind.Denied);
+                    return;
+                }
 
-                default:
-                    GameEvents.Message(Loc.Get("debug.command.skill.usage"), MessageKind.Denied);
-                    break;
+                GameEvents.Message(Loc.Format("debug.command.skill.level.added",
+                    levelValue, skillName, model.Level(skill), model.MaxLevel(skill)));
+            }
+            else
+            {
+                if (levelValue < 0 || levelValue > model.MaxLevel(skill))
+                {
+                    GameEvents.Message(Loc.Format("debug.command.skill.level.invalid", model.MaxLevel(skill)), MessageKind.Denied);
+                    return;
+                }
+
+                model.SetLevel(skill, levelValue);
+                GameEvents.Message(Loc.Format("debug.command.skill.level.set",
+                    skillName, model.Level(skill), model.MaxLevel(skill)));
             }
         }
 
