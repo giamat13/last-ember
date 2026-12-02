@@ -156,7 +156,7 @@ namespace LastEmber.UI
             debugCommandPanel.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(720f, 208f));
 
-            var title = UIFactory.Text("Title", debugCommandPanel, "COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
+            var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
             var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · skill · cheats · cheat history  |  TAB = complete", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 28f));
@@ -402,7 +402,7 @@ namespace LastEmber.UI
                 text.AppendLine();
             }
 
-            float height = Mathf.Max(620f, entries.Count * 62f + 24f);
+            float height = Mathf.Max(620f, entries.Count * 80f + 24f);
             cheatHistoryBody.text = text.ToString();
             cheatHistoryContent.sizeDelta = new Vector2(0f, height);
             cheatHistoryBody.rectTransform.sizeDelta = new Vector2(-32f, height - 24f);
