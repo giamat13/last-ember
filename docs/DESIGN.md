@@ -20,6 +20,7 @@ LMB hit/use · RMB aim/draw bow/ready spear throw · Tab inventory · C crafting
 Ambient = season base + zone + time of day + weather. e.g. winter -15°C, night -6, mountains -8, strong wind -5, snow -4.
 Fire: up to +25°C within 4 m, falling off with distance. Shelter +5 and blocks wind. Cave +8.
 Clothing insulation: none 0, hide +6, fur +12, double fur + hat +20. Wet clothes insulate half.
+An active hide cover reduces the rate of warmth change to 0.6× in both directions (configurable); it does not change the effective air temperature.
 Wetness rises in water / rain, dries near fire or in sun.
 
 ## Food

@@ -23,6 +23,8 @@ namespace LastEmber.Survival
         public float warmthLossPerDegreeHour = 1.1f;
         [Tooltip("Warmth gained per game hour per degree above comfort.")]
         public float warmthGainPerDegreeHour = 1.6f;
+        [Tooltip("Multiplier on body-warmth change while wrapped in a hide; applies to both warming and cooling.")]
+        [Range(0f, 1f)] public float hideCoverWarmthRateMultiplier = 0.6f;
         public float maxWarmthChangePerHour = 45f;
         public float hypothermiaDamagePerHour = 5f;
         [Tooltip("Extra cold when wet (multiplier on loss).")]

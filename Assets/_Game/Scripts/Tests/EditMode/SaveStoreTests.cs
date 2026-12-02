@@ -26,6 +26,7 @@ namespace LastEmber.Tests
             var d = new SaveData { seed = seed, totalHours = 51.25 };
             d.player.position = new Vector3(12.5f, 3f, -400f);
             d.player.health = 63f;
+            d.player.isCoveredWithHide = true;
             d.player.slots.Add(new SlotSave { slot = 2, stack = new StackSave { item = "stick", count = 4, collectedAtHour = 30.5 } });
             var chunk = new ChunkSave { x = -1, y = 7 };
             chunk.taken.Add(14);
@@ -43,10 +44,20 @@ namespace LastEmber.Tests
             Assert.AreEqual(99, d.seed);
             Assert.AreEqual(51.25, d.totalHours);
             Assert.AreEqual(new Vector3(12.5f, 3f, -400f), d.player.position);
+            Assert.IsTrue(d.player.isCoveredWithHide);
             Assert.AreEqual("stick", d.player.slots[0].stack.item);
             Assert.AreEqual(14, d.world.chunks[0].taken[0]);
             Assert.AreEqual(2, d.world.chunks[0].branches[0].count);
             Assert.IsTrue(d.structures[0].lit);
+        }
+
+        [Test]
+        public void LegacySaveWithoutHideCoverDefaultsToUncovered()
+        {
+            const string json = "{\"format\":\"last-ember-save\",\"version\":1,\"player\":{\"health\":70}}";
+            var data = JsonUtility.FromJson<SaveData>(json);
+            Assert.IsNotNull(data.player);
+            Assert.IsFalse(data.player.isCoveredWithHide);
         }
 
         [Test]
