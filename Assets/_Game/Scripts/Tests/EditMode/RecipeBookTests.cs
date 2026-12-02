@@ -99,21 +99,21 @@ namespace LastEmber.Tests
         }
 
         [Test]
-        public void RestoringDeepTechnologyChainRestoresEveryParent()
+        public void RestoringDeepPrerequisiteChainRestoresEveryParent()
         {
-            var marks = Make<RecipeDefinition>();
-            marks.id = "trail_marks";
-            marks.prerequisites.Add("sharp_stone");
-            var drawing = Make<RecipeDefinition>();
-            drawing.id = "drawing";
-            drawing.prerequisites.Add("trail_marks");
+            var intermediate = Make<RecipeDefinition>();
+            intermediate.id = "intermediate_technology";
+            intermediate.prerequisites.Add("sharp_stone");
+            var advanced = Make<RecipeDefinition>();
+            advanced.id = "advanced_technology";
+            advanced.prerequisites.Add("intermediate_technology");
 
-            var book = new RecipeBook(new[] { sharpRecipe, marks, drawing });
-            book.RestoreKnown(new[] { "drawing" });
+            var book = new RecipeBook(new[] { sharpRecipe, intermediate, advanced });
+            book.RestoreKnown(new[] { "advanced_technology" });
 
             Assert.IsTrue(book.IsKnown(sharpRecipe));
-            Assert.IsTrue(book.IsKnown(marks));
-            Assert.IsTrue(book.IsKnown(drawing));
+            Assert.IsTrue(book.IsKnown(intermediate));
+            Assert.IsTrue(book.IsKnown(advanced));
         }
 
         [Test]

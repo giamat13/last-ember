@@ -49,7 +49,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - Ground textures are generated in code.
 - Arms and animals move with code (no skeletal animation yet).
 - Item icons are baked from the 3D models in the editor.
-- The cooking, blade sharpening, trail marks and drawing ideas are knowledge cards with no new action.
+- The cooking idea is a knowledge card with no new action.
 - Rope and mud have no use yet.
 - Nettle has plain-colour materials (M_Nettle_Placeholder_*): no Blender textures baked yet (T_Nettle_*). Dry stems use M_Nettle_Dead.
 - Nettle gathering counts are not saved: a reload resets them (the growth stage itself is derived from the clock).

@@ -248,24 +248,6 @@ namespace LastEmber.EditorTools
             cooking.tier = 2;
             Basic(cooking, 3f, 12f, (CueType.Hunger, true), (CueType.SeeFire, true), (CueType.Combine, true));
 
-            var sharpening = Recipe("blade_sharpening", "Keen edges", 0f, null, (sharp, 1), (stone, 1));
-            sharpening.idea = "A dull edge could be made keen again against another stone.";
-            sharpening.prerequisites.Add("sharp_stone");
-            sharpening.tier = 2;
-            Bonus(sharpening, 0.3f, 20f, 48f, (CueType.Scratch, false), (CueType.StrikeStone, true), (CueType.Combine, true));
-
-            var marks = Recipe("trail_marks", "Trail marks", 0f, null, (sharp, 1));
-            marks.idea = "Marks cut into wood and stone stay. They could show the way.";
-            marks.prerequisites.Add("sharp_stone");
-            marks.tier = 2;
-            Bonus(marks, 0.25f, 30f, 48f, (CueType.Scratch, false), (CueType.SeeScratch, false));
-
-            var drawing = Recipe("drawing", "Drawing", 0f, null, (sharp, 1));
-            drawing.idea = "A line, and another... they begin to look like something seen.";
-            drawing.prerequisites.Add("trail_marks");
-            drawing.tier = 3;
-            Bonus(drawing, 0.15f, 40f, 48f, (CueType.Scratch, false), (CueType.SeeScratch, false));
-
             b.db = BuildUtil.LoadOrCreate<ItemDatabase>(DataDir + "/ItemDatabase.asset");
             b.db.items = b.items.Values.ToList();
             b.db.recipes = b.recipes.Values.ToList();
