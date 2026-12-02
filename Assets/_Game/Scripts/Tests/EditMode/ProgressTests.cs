@@ -23,6 +23,36 @@ namespace LastEmber.Tests
         public void TearDown() => Object.DestroyImmediate(recipe);
 
         [Test]
+        public void DebugSkillProgressCanAddXpAndSetAnExactLevel()
+        {
+            var tuning = new SkillTuning
+            {
+                running = new SkillProgression { xpPerLevel = 10f, maxLevel = 4 }
+            };
+            var model = new SkillModel(tuning);
+
+            model.AddXp(Skill.Running, 40f);
+            Assert.AreEqual(40f, model.Xp(Skill.Running), 0.001f);
+            Assert.AreEqual(2, model.Level(Skill.Running));
+            Assert.AreEqual(0f, model.Xp(Skill.Strength));
+
+            model.SetLevel(Skill.Running, 3);
+            Assert.AreEqual(90f, model.Xp(Skill.Running), 0.001f);
+            Assert.AreEqual(3, model.Level(Skill.Running));
+            Assert.AreEqual(0f, model.Progress01(Skill.Running), 0.001f);
+
+            model.SetLevel(Skill.Running, 99);
+            Assert.AreEqual(4, model.Level(Skill.Running));
+            model.SetLevel(Skill.Running, -1);
+            Assert.AreEqual(0, model.Level(Skill.Running));
+
+            model.AddXp(Skill.Running, -5f);
+            model.AddXp(Skill.Running, float.NaN);
+            model.AddXp(Skill.Running, float.PositiveInfinity);
+            Assert.AreEqual(0f, model.Xp(Skill.Running), 0.001f);
+        }
+
+        [Test]
         public void RepeatingAnActionTeachesLessAndHardshipTeachesMore()
         {
             var m = new SkillModel(new SkillTuning());

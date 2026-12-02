@@ -137,7 +137,7 @@ namespace LastEmber.UI
 
             var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
-            var help = UIFactory.Text("Help", debugCommandPanel, "give  ·  unlock  ·  spawn    |    Enter to run  ·  Esc to close", 15f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            var help = UIFactory.Text("Help", debugCommandPanel, "give  ·  unlock  ·  spawn  ·  skill    |    Enter to run  ·  Esc to close", 15f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 30f));
 
             debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 624f, 52f, 22f);
@@ -182,6 +182,9 @@ namespace LastEmber.UI
                     break;
                 case "spawn":
                     RunSpawnCommand(parts);
+                    break;
+                case "skill":
+                    RunSkillCommand(parts);
                     break;
                 default:
                     GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied);
@@ -248,6 +251,63 @@ namespace LastEmber.UI
             }
 
             GameEvents.Message(Loc.Format("debug.command.unlocked", recipe.displayName, unlocked.Count));
+        }
+
+        private void RunSkillCommand(string[] parts)
+        {
+            if (parts.Length != 4)
+            {
+                GameEvents.Message(Loc.Get("debug.command.skill.usage"), MessageKind.Denied);
+                return;
+            }
+
+            if (!Enum.TryParse(parts[2], true, out Skill skill) ||
+                !Enum.IsDefined(typeof(Skill), skill) ||
+                !string.Equals(skill.ToString(), parts[2], StringComparison.OrdinalIgnoreCase))
+            {
+                GameEvents.Message(Loc.Format("debug.command.skill.unknown", parts[2]), MessageKind.Denied);
+                return;
+            }
+
+            var model = ctx.Skills != null ? ctx.Skills.Model : null;
+            if (model == null)
+            {
+                GameEvents.Message(Loc.Get("debug.command.skill.unavailable"), MessageKind.Denied);
+                return;
+            }
+
+            string skillName = Loc.Get("skill." + skill);
+            switch (parts[1].ToLowerInvariant())
+            {
+                case "xp":
+                    if (!TryParseDebugNumber(parts[3], out float amount) || amount <= 0f || amount > 1000000f)
+                    {
+                        GameEvents.Message(Loc.Get("debug.command.skill.xp.invalid"), MessageKind.Denied);
+                        return;
+                    }
+
+                    model.AddXp(skill, amount);
+                    GameEvents.Message(Loc.Format("debug.command.skill.xp.added",
+                        amount, skillName, model.Level(skill), model.MaxLevel(skill)));
+                    break;
+
+                case "level":
+                    if (!int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int level) ||
+                        level < 0 || level > model.MaxLevel(skill))
+                    {
+                        GameEvents.Message(Loc.Format("debug.command.skill.level.invalid", model.MaxLevel(skill)), MessageKind.Denied);
+                        return;
+                    }
+
+                    model.SetLevel(skill, level);
+                    GameEvents.Message(Loc.Format("debug.command.skill.level.set",
+                        skillName, model.Level(skill), model.MaxLevel(skill)));
+                    break;
+
+                default:
+                    GameEvents.Message(Loc.Get("debug.command.skill.usage"), MessageKind.Denied);
+                    break;
+            }
         }
 
         private void RunSpawnCommand(string[] parts)

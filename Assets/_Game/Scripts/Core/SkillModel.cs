@@ -88,6 +88,21 @@ namespace LastEmber.Core
         public SkillModel(SkillTuning tuning) => this.tuning = tuning;
 
         public float Xp(Skill s) => xp[(int)s];
+
+        /// <summary>Adds raw experience without simulating an in-game action.</summary>
+        public void AddXp(Skill s, float amount)
+        {
+            if (amount <= 0f || float.IsNaN(amount) || float.IsInfinity(amount)) return;
+            xp[(int)s] += amount;
+        }
+
+        /// <summary>Sets an exact level and clears progress toward the next level.</summary>
+        public void SetLevel(Skill s, int level)
+        {
+            int targetLevel = Mathf.Clamp(level, 0, MaxLevel(s));
+            float xpPerLevel = Mathf.Max(0.01f, Progression(s).xpPerLevel);
+            xp[(int)s] = targetLevel * (float)targetLevel * xpPerLevel;
+        }
         private SkillProgression Progression(Skill s) => tuning.GetProgression(s);
         public int MaxLevel(Skill s) => Mathf.Max(1, Progression(s).maxLevel);
         public int Level(Skill s)
