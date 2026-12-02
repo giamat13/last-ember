@@ -169,7 +169,7 @@ namespace LastEmber.Core
             {"debug.command.unknown.technology", "Unknown technology: {0}"},
             {"debug.command.already.unlocked", "{0} is already unlocked."},
             {"debug.command.unlock.failed", "Could not unlock this technology. Check its prerequisite chain."},
-            {"debug.command.unlocked", "Unlocked {0} and its prerequisites ({1} technologies)."},
+            {"debug.command.unlocked", "Unlocked {0} and any missing prerequisites ({1} technologies added)."},
             {"debug.command.spawn.usage", "Usage: spawn <hare|rabbit|wolf> [distance <1-100> [direction <degrees>] | at <x> <y> <z>]"},
             {"debug.command.spawn.distance.usage", "Usage: spawn <animal> distance <1-100> [direction <degrees>]"},
             {"debug.command.spawn.position.usage", "Usage: spawn <animal> at <x> <y> <z>"},
