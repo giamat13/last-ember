@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Campfire
   idea: 
   tier: 1
+  prerequisites: []
   ingredients:
   - item: {fileID: 11400000, guid: fdfcc9d4a3ecff54185340bfa30e0902, type: 2}
     count: 5

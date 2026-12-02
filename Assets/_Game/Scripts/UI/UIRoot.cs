@@ -1,10 +1,12 @@
 using UnityEngine;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
+using System.Globalization;
 using TMPro;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 #endif
+using LastEmber.AI;
 using LastEmber.Building;
 using LastEmber.Core;
 using LastEmber.Crafting;
@@ -21,6 +23,7 @@ namespace LastEmber.UI
         private HUD hud;
         private InventoryPanel inventory;
         private CraftingPanel crafting;
+        private TechnologyTreePanel technologyTree;
         private PauseMenu pause;
         private DeathScreen death;
         private SkillsPanel skills;
@@ -37,6 +40,7 @@ namespace LastEmber.UI
             hud = HUD.Create(canvas.transform);
             inventory = InventoryPanel.Create(canvas.transform);
             crafting = CraftingPanel.Create(canvas.transform, CloseAll);
+            technologyTree = TechnologyTreePanel.Create(canvas.transform, CloseAll);
             skills = SkillsPanel.Create(canvas.transform);
             death = DeathScreen.Create(canvas.transform);
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
@@ -53,7 +57,7 @@ namespace LastEmber.UI
         }
 
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
-                                 skills.gameObject.activeSelf || pause.gameObject.activeSelf
+                                 technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || pause.gameObject.activeSelf
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                                  || (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf)
 #endif
@@ -103,7 +107,7 @@ namespace LastEmber.UI
                     if (pause.SettingsOpen) pause.HideSettings();
                     else SetPause(false);
                 }
-                else if (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || skills.gameObject.activeSelf) CloseAll();
+                else if (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf) CloseAll();
                 else if (build != null && build.Active) build.Cancel();
                 else SetPause(true);
             }
@@ -111,9 +115,10 @@ namespace LastEmber.UI
             {
                 if (c.Inventory.WasPressedThisFrame()) Toggle(inventory.gameObject);
                 if (c.Crafting.WasPressedThisFrame()) Toggle(crafting.gameObject);
+                if (c.TechnologyTree.WasPressedThisFrame()) Toggle(technologyTree.gameObject);
                 if (c.Skills.WasPressedThisFrame()) Toggle(skills.gameObject);
             }
-            if (dead && (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || skills.gameObject.activeSelf)) CloseAll();
+            if (dead && (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf)) CloseAll();
 
             bool free = AnyPanel || death.Showing;
             ctx.InputBlocked = free;
@@ -132,7 +137,7 @@ namespace LastEmber.UI
 
             var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
-            var help = UIFactory.Text("Help", debugCommandPanel, "Enter a command  ·  Enter to run  ·  Esc to close", 16f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            var help = UIFactory.Text("Help", debugCommandPanel, "give  ·  unlock  ·  spawn    |    Enter to run  ·  Esc to close", 15f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 30f));
 
             debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 624f, 52f, 22f);
@@ -163,28 +168,170 @@ namespace LastEmber.UI
             string command = debugCommandInput.text.Trim();
             CloseDebugCommand();
             if (string.IsNullOrEmpty(command)) return;
+
             string[] parts = command.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length < 2 || !string.Equals(parts[0], "give", StringComparison.OrdinalIgnoreCase) || parts.Length > 3)
+            if (parts.Length == 0) return;
+
+            switch (parts[0].ToLowerInvariant())
             {
-                GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied);
+                case "give":
+                    RunGiveCommand(parts);
+                    break;
+                case "unlock":
+                    RunUnlockCommand(parts);
+                    break;
+                case "spawn":
+                    RunSpawnCommand(parts);
+                    break;
+                default:
+                    GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied);
+                    break;
+            }
+        }
+
+        private void RunGiveCommand(string[] parts)
+        {
+            if (parts.Length < 2 || parts.Length > 3)
+            {
+                GameEvents.Message(Loc.Get("debug.command.give.usage"), MessageKind.Denied);
                 return;
             }
+
             int count = 1;
             if (parts.Length == 3 && (!int.TryParse(parts[2], out count) || count < 1 || count > 999))
             {
-                GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied);
+                GameEvents.Message(Loc.Get("debug.command.give.usage"), MessageKind.Denied);
                 return;
             }
+
             string itemId = parts[1].ToLowerInvariant();
             var item = ctx.Bag.Database != null ? ctx.Bag.Database.Get(itemId) : null;
             if (item == null)
             {
-                GameEvents.Message(Loc.Format("debug.command.unknown", itemId), MessageKind.Denied);
+                GameEvents.Message(Loc.Format("debug.command.unknown.item", itemId), MessageKind.Denied);
                 return;
             }
+
             int given = ctx.Bag.Give(item, count);
             if (given > 0) GameEvents.Message(Loc.Format("debug.command.given", given, item.displayName));
+            else GameEvents.Message(Loc.Get("debug.command.give.failed"), MessageKind.Denied);
         }
+
+        private void RunUnlockCommand(string[] parts)
+        {
+            if (parts.Length != 2)
+            {
+                GameEvents.Message(Loc.Get("debug.command.unlock.usage"), MessageKind.Denied);
+                return;
+            }
+
+            var craftingSystem = ctx.GetComponent<CraftingSystem>();
+            var recipe = craftingSystem != null && craftingSystem.Book != null
+                ? craftingSystem.Book.FindRecipe(parts[1].ToLowerInvariant()) : null;
+            if (recipe == null)
+            {
+                GameEvents.Message(Loc.Format("debug.command.unknown.technology", parts[1]), MessageKind.Denied);
+                return;
+            }
+
+            if (craftingSystem.Book.IsKnown(recipe))
+            {
+                GameEvents.Message(Loc.Format("debug.command.already.unlocked", recipe.displayName), MessageKind.Ambient);
+                return;
+            }
+
+            var unlocked = craftingSystem.UnlockWithPrerequisites(recipe.id);
+            if (unlocked.Count == 0)
+            {
+                GameEvents.Message(Loc.Get("debug.command.unlock.failed"), MessageKind.Denied);
+                return;
+            }
+
+            GameEvents.Message(Loc.Format("debug.command.unlocked", recipe.displayName, unlocked.Count));
+        }
+
+        private void RunSpawnCommand(string[] parts)
+        {
+            if (parts.Length < 2)
+            {
+                GameEvents.Message(Loc.Get("debug.command.spawn.usage"), MessageKind.Denied);
+                return;
+            }
+
+            Vector3 target;
+            if (parts.Length == 2)
+            {
+                Vector3 forward = ctx.Camera != null ? ctx.Camera.transform.forward : ctx.transform.forward;
+                forward.y = 0f;
+                if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
+                target = ctx.transform.position + forward.normalized * 5f;
+            }
+            else if (string.Equals(parts[2], "distance", StringComparison.OrdinalIgnoreCase))
+            {
+                if ((parts.Length != 4 && parts.Length != 6) ||
+                    !TryParseDebugNumber(parts[3], out float distance) || distance < 1f || distance > 100f)
+                {
+                    GameEvents.Message(Loc.Get("debug.command.spawn.distance.usage"), MessageKind.Denied);
+                    return;
+                }
+
+                float directionAngle = UnityEngine.Random.Range(0f, 360f);
+                if (parts.Length == 6)
+                {
+                    if (!string.Equals(parts[4], "direction", StringComparison.OrdinalIgnoreCase) ||
+                        !TryParseDebugNumber(parts[5], out directionAngle))
+                    {
+                        GameEvents.Message(Loc.Get("debug.command.spawn.distance.usage"), MessageKind.Denied);
+                        return;
+                    }
+                }
+
+                Vector3 forward = ctx.Camera != null ? ctx.Camera.transform.forward : ctx.transform.forward;
+                forward.y = 0f;
+                if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
+                forward.Normalize();
+                Vector3 direction = Quaternion.AngleAxis(directionAngle, Vector3.up) * forward;
+                target = ctx.transform.position + direction * distance;
+            }
+            else if (string.Equals(parts[2], "at", StringComparison.OrdinalIgnoreCase))
+            {
+                if (parts.Length != 6 ||
+                    !TryParseDebugNumber(parts[3], out float x) ||
+                    !TryParseDebugNumber(parts[4], out float y) ||
+                    !TryParseDebugNumber(parts[5], out float z))
+                {
+                    GameEvents.Message(Loc.Get("debug.command.spawn.position.usage"), MessageKind.Denied);
+                    return;
+                }
+                target = new Vector3(x, y, z);
+            }
+            else
+            {
+                GameEvents.Message(Loc.Get("debug.command.spawn.usage"), MessageKind.Denied);
+                return;
+            }
+
+            var spawner = FindObjectOfType<AnimalSpawner>();
+            if (spawner == null)
+            {
+                GameEvents.Message(Loc.Get("debug.command.spawn.unavailable"), MessageKind.Denied);
+                return;
+            }
+
+            if (!spawner.TrySpawnDebug(parts[1], target, out var animal, out string error))
+            {
+                GameEvents.Message(Loc.Format("debug.command.spawn.failed", error), MessageKind.Denied);
+                return;
+            }
+
+            Vector3 position = animal.transform.position;
+            GameEvents.Message(Loc.Format("debug.command.spawned",
+                animal.Definition.displayName, position.x, position.y, position.z));
+        }
+
+        private static bool TryParseDebugNumber(string value, out float number) =>
+            float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number) &&
+            !float.IsNaN(number) && !float.IsInfinity(number);
 #endif
         private void Toggle(GameObject panel)
         {
@@ -202,6 +349,7 @@ namespace LastEmber.UI
         {
             inventory.gameObject.SetActive(false);
             crafting.gameObject.SetActive(false);
+            technologyTree.gameObject.SetActive(false);
             skills.gameObject.SetActive(false);
         }
 

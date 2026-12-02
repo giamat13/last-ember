@@ -34,7 +34,7 @@ Steps:
 
 ## Controls
 WASD move · Shift sprint · Ctrl sneak · Space jump · E interact · Left mouse use · Right mouse aim ·
-Tab inventory · C crafting · B build · 1–6 / wheel switch item · Esc menu
+Tab inventory · C crafting · T technology tree · K skills · B build · 1–6 / wheel switch item · Esc menu
 
 ## Tech
 Unity 6 + URP, new Input System, AI Navigation, Cinemachine, TextMeshPro, Localization. Models made in Blender.

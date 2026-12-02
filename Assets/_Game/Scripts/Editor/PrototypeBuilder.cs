@@ -199,6 +199,7 @@ namespace LastEmber.EditorTools
                 r.buildPrefab = null;
                 r.idea = ""; r.certain = false; r.chance = 0.3f; r.delayMinutes = 10f; r.deadlineHours = 36f; r.sleepFactor = 1f;
                 r.cues = new List<IdeaCue>();
+                r.prerequisites = new List<string>();
                 b.recipes[id] = r;
                 EditorUtility.SetDirty(r); // without this the asset stays blank on disk (empty rows in Ideas)
                 return r;
@@ -215,32 +216,37 @@ namespace LastEmber.EditorTools
                 r.chance = chance; r.delayMinutes = minutes; r.deadlineHours = deadline; r.sleepFactor = 0.5f;
                 r.cues = cues.Select(c => new IdeaCue(c.type, c.materials)).ToList();
             }
-            Basic(Recipe("sharp_stone", "Sharp stone", 4f, sharp, (stone, 2)), 5f, 4f,
+            var sharpStoneRecipe = Recipe("sharp_stone", "Sharp stone", 4f, sharp, (stone, 2));
+            sharpStoneRecipe.tier = 1;
+            Basic(sharpStoneRecipe, 5f, 4f,
                 (CueType.HoldMaterials, true), (CueType.Combine, true), (CueType.StrikeStone, false),
                 (CueType.SeeSharpStone, false), (CueType.Scratch, false), (CueType.SeeScratch, false));
+
+            // The first tools and survival methods form the base of the tree.
             var spearRecipe = Recipe("spear", "Wooden spear", 6f, spear, (stick, 1));
             spearRecipe.tools.Add(sharp);
+            spearRecipe.prerequisites.Add("sharp_stone");
+            spearRecipe.tier = 2;
             Basic(spearRecipe, 8f, 8f, (CueType.HoldMaterials, true), (CueType.Combine, true),
                 (CueType.SeeHunter, false), (CueType.SeeOldTool, false));
-            Basic(Recipe("campfire", "Campfire", 0f, null, (stone, 5), (stick, 3)), 2f, 6f,
+
+            var campfireRecipe = Recipe("campfire", "Campfire", 0f, null, (stone, 5), (stick, 3));
+            campfireRecipe.tier = 1;
+            Basic(campfireRecipe, 2f, 6f,
                 (CueType.SeeFire, false), (CueType.Spark, false), (CueType.RubStick, false),
                 (CueType.Combine, true), (CueType.ColdNight, true));
-            Bonus(Recipe("rope", "Rope", 5f, rope, (grass, 4)), 0.35f, 20f, 36f,
+
+            var ropeRecipe = Recipe("rope", "Rope", 5f, rope, (grass, 4));
+            ropeRecipe.tier = 1;
+            Bonus(ropeRecipe, 0.35f, 20f, 36f,
                 (CueType.Combine, true), (CueType.HoldMaterials, true));
 
-            // Insights: something understood, nothing to make.
+            // Insights are also technologies: later knowledge depends on earlier discoveries.
             var cooking = Recipe("cooking", "Cooking", 0f, null, (raw, 1));
             cooking.idea = "Meat held over the fire goes down better.";
+            cooking.prerequisites.Add("campfire");
+            cooking.tier = 2;
             Basic(cooking, 3f, 12f, (CueType.Hunger, true), (CueType.SeeFire, true), (CueType.Combine, true));
-            var sharpening = Recipe("blade_sharpening", "Keen edges", 0f, null, (sharp, 1), (stone, 1));
-            sharpening.idea = "A dull edge could be made keen again against another stone.";
-            Bonus(sharpening, 0.3f, 20f, 48f, (CueType.Scratch, false), (CueType.StrikeStone, true), (CueType.Combine, true));
-            var marks = Recipe("trail_marks", "Trail marks", 0f, null, (sharp, 1));
-            marks.idea = "Marks cut into wood and stone stay. They could show the way.";
-            Bonus(marks, 0.25f, 30f, 48f, (CueType.Scratch, false), (CueType.SeeScratch, false));
-            var drawing = Recipe("drawing", "Drawing", 0f, null, (sharp, 1));
-            drawing.idea = "A line, and another... they begin to look like something seen.";
-            Bonus(drawing, 0.15f, 40f, 48f, (CueType.Scratch, false), (CueType.SeeScratch, false));
 
             b.db = BuildUtil.LoadOrCreate<ItemDatabase>(DataDir + "/ItemDatabase.asset");
             b.db.items = b.items.Values.ToList();
