@@ -137,7 +137,7 @@ namespace LastEmber.UI
 
             var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
-            var help = UIFactory.Text("Help", debugCommandPanel, "give  ·  unlock  ·  spawn    |    Enter to run  ·  Esc to close", 15f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            var help = UIFactory.Text("Help", debugCommandPanel, "give  ·  unlock  ·  spawn  ·  skill    |    Enter to run  ·  Esc to close", 15f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 30f));
 
             debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 624f, 52f, 22f);
@@ -182,6 +182,9 @@ namespace LastEmber.UI
                     break;
                 case "spawn":
                     RunSpawnCommand(parts);
+                    break;
+                case "skill":
+                    RunSkillCommand(parts);
                     break;
                 default:
                     GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied);
@@ -248,6 +251,97 @@ namespace LastEmber.UI
             }
 
             GameEvents.Message(Loc.Format("debug.command.unlocked", recipe.displayName, unlocked.Count));
+        }
+
+        private void RunSkillCommand(string[] parts)
+        {
+            if (parts.Length != 5)
+            {
+                GameEvents.Message(Loc.Get("debug.command.skill.usage"), MessageKind.Denied);
+                return;
+            }
+
+            string type = parts[1].ToLowerInvariant();
+            string operation = parts[2].ToLowerInvariant();
+            if ((type != "xp" && type != "level") || (operation != "add" && operation != "set"))
+            {
+                GameEvents.Message(Loc.Get("debug.command.skill.usage"), MessageKind.Denied);
+                return;
+            }
+
+            if (!Enum.TryParse(parts[3], true, out Skill skill) ||
+                !Enum.IsDefined(typeof(Skill), skill) ||
+                !string.Equals(skill.ToString(), parts[3], StringComparison.OrdinalIgnoreCase))
+            {
+                GameEvents.Message(Loc.Format("debug.command.skill.unknown", parts[3]), MessageKind.Denied);
+                return;
+            }
+
+            var model = ctx.Skills != null ? ctx.Skills.Model : null;
+            if (model == null)
+            {
+                GameEvents.Message(Loc.Get("debug.command.skill.unavailable"), MessageKind.Denied);
+                return;
+            }
+
+            string skillName = Loc.Get("skill." + skill);
+            if (type == "xp")
+            {
+                if (!TryParseDebugNumber(parts[4], out float amount) ||
+                    amount < -1000000f || amount > 1000000f ||
+                    (operation == "add" && amount == 0f) ||
+                    (operation == "set" && amount < 0f))
+                {
+                    GameEvents.Message(Loc.Get("debug.command.skill.xp.invalid"), MessageKind.Denied);
+                    return;
+                }
+
+                if (operation == "add")
+                {
+                    model.AddXp(skill, amount);
+                    GameEvents.Message(Loc.Format("debug.command.skill.xp.added",
+                        amount, skillName, model.Xp(skill), model.Level(skill), model.MaxLevel(skill)));
+                }
+                else
+                {
+                    model.SetXp(skill, amount);
+                    GameEvents.Message(Loc.Format("debug.command.skill.xp.set",
+                        skillName, model.Xp(skill), model.Level(skill), model.MaxLevel(skill)));
+                }
+                return;
+            }
+
+            if (!int.TryParse(parts[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int levelValue) ||
+                (operation == "add" && levelValue == 0))
+            {
+                GameEvents.Message(Loc.Format("debug.command.skill.level.invalid", model.MaxLevel(skill)), MessageKind.Denied);
+                return;
+            }
+
+            if (operation == "add")
+            {
+                if (!model.AddLevels(skill, levelValue))
+                {
+                    GameEvents.Message(Loc.Format("debug.command.skill.level.add.invalid",
+                        levelValue, model.Level(skill), model.MaxLevel(skill)), MessageKind.Denied);
+                    return;
+                }
+
+                GameEvents.Message(Loc.Format("debug.command.skill.level.added",
+                    levelValue, skillName, model.Level(skill), model.MaxLevel(skill)));
+            }
+            else
+            {
+                if (levelValue < 0 || levelValue > model.MaxLevel(skill))
+                {
+                    GameEvents.Message(Loc.Format("debug.command.skill.level.invalid", model.MaxLevel(skill)), MessageKind.Denied);
+                    return;
+                }
+
+                model.SetLevel(skill, levelValue);
+                GameEvents.Message(Loc.Format("debug.command.skill.level.set",
+                    skillName, model.Level(skill), model.MaxLevel(skill)));
+            }
         }
 
         private void RunSpawnCommand(string[] parts)
