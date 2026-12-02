@@ -175,7 +175,7 @@ namespace LastEmber.Crafting
                 Model.Forget(r);
                 GameEvents.Message(Loc.Get("msg.idea"));
                 GameEvents.RecipeLearned(r.id);
-                GameEvents.SkillPractice(Skill.Perception, "idea:" + r.id, 3f);
+                GameEvents.SkillPractice(Skill.Creativity, "idea:" + r.id, 3f);
             }
             // A newly discovered technology may unlock a recipe whose materials are already in the bag.
             CheckMaterials();

@@ -11,7 +11,7 @@ namespace LastEmber.UI
     {
         private sealed class SkillRow { public TextMeshProUGUI Label; public Image Fill; }
         private static readonly Skill[] AllSkills = (Skill[])System.Enum.GetValues(typeof(Skill));
-        private readonly SkillRow[] rows = new SkillRow[7];
+        private readonly SkillRow[] rows = new SkillRow[AllSkills.Length];
         private PlayerContext ctx;
 
         public static SkillsPanel Create(Transform parent)
@@ -31,7 +31,7 @@ namespace LastEmber.UI
                 new Vector2(0f, -88f), new Vector2(-80f, 34f));
             for (int i = 0; i < rows.Length; i++)
             {
-                float y = -145f - i * 66f;
+                float y = -145f - i * 60f;
                 var label = UIFactory.Text("Skill" + i, panel, "", 25f, UIFactory.Ink, TextAlignmentOptions.Left);
                 label.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f),
                     new Vector2(52f, y), new Vector2(-104f, 30f));
@@ -56,7 +56,7 @@ namespace LastEmber.UI
             {
                 Skill skill = AllSkills[i];
                 rows[i].Label.text = Loc.Get("skill." + skill) + "    " +
-                    Loc.Format("skills.level", model.Level(skill), model.MaxLevel);
+                    Loc.Format("skills.level", model.Level(skill), model.MaxLevel(skill));
                 rows[i].Fill.fillAmount = model.Progress01(skill);
             }
         }

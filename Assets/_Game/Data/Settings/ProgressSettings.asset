@@ -13,8 +13,30 @@ MonoBehaviour:
   m_Name: ProgressSettings
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ProgressSettings
   skills:
-    xpPerLevel: 20
-    maxLevel: 10
+    running:
+      xpPerLevel: 14
+      maxLevel: 8
+    strength:
+      xpPerLevel: 22
+      maxLevel: 6
+    swimming:
+      xpPerLevel: 8
+      maxLevel: 5
+    throwing:
+      xpPerLevel: 12
+      maxLevel: 7
+    hands:
+      xpPerLevel: 18
+      maxLevel: 9
+    gathering:
+      xpPerLevel: 10
+      maxLevel: 10
+    perception:
+      xpPerLevel: 26
+      maxLevel: 4
+    creativity:
+      xpPerLevel: 20
+      maxLevel: 3
     repeatFalloff: 0.15
     repeatForgetHours: 1
     minShare: 0.15

@@ -96,3 +96,8 @@
 ## Technology tree and hide covering (2026-12-02)
 - The T screen uses a map-and-inspector layout: the tree stays on the left, selected technology details stay in a dedicated right panel, and status/progress are always visible.
 - Hide covering is learned as an insight by holding a hide. The base wait is 30 game minutes; Perception reduces it linearly by up to 90% (3 game minutes at maximum Perception). Equipping a hide as a cover stays locked until that insight is discovered; removing a cover restored by an older save remains possible.
+
+## Skills and Creativity (2026-12-02)
+- K shows eight separate skills. Each has its own XP progression threshold and its own maximum level: Running 14 XP / 8 levels; Strength 22 / 6; Swimming 8 / 5; Throwing 12 / 7; Handwork 18 / 9; Gathering 10 / 10; Perception 26 / 4; Creativity 20 / 3.
+- Discovering a recipe grants Creativity XP. Perception XP remains for noticing relevant clues, and Perception continues to influence idea timing; Creativity does not replace or control Perception.
+- Skill XP remains saved by skill name. Older saves keep all existing skill XP; Creativity starts at zero in saves made before it existed.

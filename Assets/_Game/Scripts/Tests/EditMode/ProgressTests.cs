@@ -38,7 +38,7 @@ namespace LastEmber.Tests
         [Test]
         public void SkillLevelsAreCappedAndSurviveSaving()
         {
-            var tuning = new SkillTuning { xpPerLevel = 1f, maxLevel = 3 };
+            var tuning = new SkillTuning { running = new SkillProgression { xpPerLevel = 1f, maxLevel = 3 } };
             var m = new SkillModel(tuning);
             Assert.AreEqual(0, m.Level(Skill.Running));
             m.Practice(Skill.Running, "run", 1000f, 0);
@@ -54,7 +54,7 @@ namespace LastEmber.Tests
         [Test]
         public void SkillProgressMeasuresTheCurrentLevelAndStopsAtMaximum()
         {
-            var tuning = new SkillTuning { xpPerLevel = 10f, maxLevel = 3, firstTimeFactor = 1f };
+            var tuning = new SkillTuning { running = new SkillProgression { xpPerLevel = 10f, maxLevel = 3 }, firstTimeFactor = 1f };
             var model = new SkillModel(tuning);
             Assert.AreEqual(0f, model.Progress01(Skill.Running), 0.001f);
             model.Practice(Skill.Running, "first", 7.5f, 0);
@@ -88,6 +88,51 @@ namespace LastEmber.Tests
             Assert.IsTrue(m.Cue(recipe, CueType.ColdNight, true, 0, 0f, 1f, () => 0f));
         }
 
+
+        [Test]
+        public void EverySkillHasItsOwnXpThresholdAndMaximumLevel()
+        {
+            var tuning = new SkillTuning();
+            var xpThresholds = new HashSet<float>();
+            var maximumLevels = new HashSet<int>();
+
+            foreach (Skill skill in System.Enum.GetValues(typeof(Skill)))
+            {
+                SkillProgression progression = tuning.GetProgression(skill);
+                Assert.IsTrue(xpThresholds.Add(progression.xpPerLevel), skill + " must have a unique XP threshold.");
+                Assert.IsTrue(maximumLevels.Add(progression.maxLevel), skill + " must have a unique maximum level.");
+            }
+
+            Assert.AreEqual(8, xpThresholds.Count);
+            Assert.AreEqual(8, maximumLevels.Count);
+        }
+
+        [Test]
+        public void CreativityIsSeparateFromPerceptionAndSurvivesSaving()
+        {
+            var model = new SkillModel(new SkillTuning());
+            model.Practice(Skill.Creativity, "idea:hide_cover", 3f, 0);
+
+            Assert.Greater(model.Xp(Skill.Creativity), 0f);
+            Assert.AreEqual(0f, model.Xp(Skill.Perception));
+
+            var saved = new List<SkillSave>();
+            model.Capture(saved);
+            var loaded = new SkillModel(new SkillTuning());
+            loaded.Restore(saved);
+
+            Assert.AreEqual(model.Xp(Skill.Creativity), loaded.Xp(Skill.Creativity));
+            Assert.AreEqual(0f, loaded.Xp(Skill.Perception));
+
+            // A save created before Creativity existed still restores every old skill by name.
+            var oldSave = new List<SkillSave>
+            {
+                new SkillSave { skill = "Perception", xp = 13f }
+            };
+            loaded.Restore(oldSave);
+            Assert.AreEqual(13f, loaded.Xp(Skill.Perception));
+            Assert.AreEqual(0f, loaded.Xp(Skill.Creativity));
+        }
 
         [Test]
         public void HigherPerceptionBringsHideCoverIdeaSooner()

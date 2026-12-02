@@ -197,11 +197,11 @@ namespace LastEmber.Core
             {"vital.stamina", "Stamina"},
             {"vital.air", "Breath"},
             {"skills.title", "Skills"},
-            {"skills.hint", "Your body learns from what you do. Progress is saved automatically."},
+            {"skills.hint", "Your skills grow from experience. Progress is saved automatically."},
             {"skills.level", "Level {0} / {1}"},
             {"skill.Running", "Running"}, {"skill.Strength", "Strength"}, {"skill.Swimming", "Swimming"},
             {"skill.Throwing", "Throwing"}, {"skill.Hands", "Handwork"}, {"skill.Gathering", "Gathering"},
-            {"skill.Perception", "Perception"},
+            {"skill.Perception", "Perception"}, {"skill.Creativity", "Creativity"},
         };
 
         public static string Get(string key)
