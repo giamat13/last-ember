@@ -31,7 +31,7 @@ MonoBehaviour:
     gatherSpeedBonus: 0.3
   ideas:
     perceptionChanceBonus: 1
-    perceptionDelayCut: 0.6
+    perceptionDelayCut: 0.9
     perceptionDeadlineCut: 0.4
     missBonus: 0.1
     repeatHours: 0.5

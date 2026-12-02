@@ -27,7 +27,7 @@ MonoBehaviour:
   craftSeconds: 0
   certain: 1
   chance: 1
-  delayMinutes: 2
+  delayMinutes: 180
   deadlineHours: 24
   sleepFactor: 1
   cues:

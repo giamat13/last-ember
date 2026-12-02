@@ -95,4 +95,4 @@
 
 ## Technology tree and hide covering (2026-12-02)
 - The T screen uses a map-and-inspector layout: the tree stays on the left, selected technology details stay in a dedicated right panel, and status/progress are always visible.
-- Hide covering is learned as an insight by holding a hide. Equipping a hide as a cover stays locked until that insight is discovered; removing a cover restored by an older save remains possible.
+- Hide covering is learned as an insight by holding a hide. The base wait is 3 game hours; Perception reduces it linearly by up to 90% (18 game minutes at maximum Perception). Equipping a hide as a cover stays locked until that insight is discovered; removing a cover restored by an older save remains possible.
