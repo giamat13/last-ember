@@ -40,7 +40,7 @@ namespace LastEmber.UI
             hud = HUD.Create(canvas.transform);
             inventory = InventoryPanel.Create(canvas.transform);
             crafting = CraftingPanel.Create(canvas.transform, CloseAll);
-            technologyTree = TechnologyTreePanel.Create(canvas.transform);
+            technologyTree = TechnologyTreePanel.Create(canvas.transform, CloseAll);
             skills = SkillsPanel.Create(canvas.transform);
             death = DeathScreen.Create(canvas.transform);
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false));

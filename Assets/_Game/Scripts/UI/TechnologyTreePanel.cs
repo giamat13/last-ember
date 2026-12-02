@@ -26,6 +26,9 @@ namespace LastEmber.UI
 
         private PlayerContext ctx;
         private CraftingSystem crafting;
+        private System.Action closePanel;
+        private Button makeButton;
+        private RecipeDefinition selectedRecipe;
         private RectTransform panel, viewport, content, details;
         private TextMeshProUGUI detailTitle, detailStatus, detailDescription, detailRequirements, detailClues;
         private readonly List<GameObject> spawned = new List<GameObject>();
@@ -33,13 +36,14 @@ namespace LastEmber.UI
         private readonly Dictionary<string, Vector2> nodeTops = new Dictionary<string, Vector2>();
         private string selectedId;
 
-        public static TechnologyTreePanel Create(Transform parent)
+        public static TechnologyTreePanel Create(Transform parent, System.Action close)
         {
             var root = UIFactory.Rect("TechnologyTree", parent).Stretch();
             var shade = UIFactory.Image("Shade", root, new Color(0f, 0f, 0f, 0.62f));
             shade.rectTransform.Stretch();
             shade.raycastTarget = true;
             var tree = root.gameObject.AddComponent<TechnologyTreePanel>();
+            tree.closePanel = close;
             tree.Build(root);
             root.gameObject.SetActive(false);
             return tree;
@@ -85,7 +89,12 @@ namespace LastEmber.UI
                 new Vector2(12f, -48f), new Vector2(-36f, 30f));
             detailClues = UIFactory.Text("Clues", details, "", 15f, UIFactory.InkDim, TextAlignmentOptions.TopLeft);
             detailClues.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f),
-                new Vector2(24f, 10f), new Vector2(-48f, 24f));
+                new Vector2(24f, 10f), new Vector2(-250f, 24f));
+
+            makeButton = UIFactory.Button("Make", details, Loc.Get("hud.craft"), MakeSelected, 170f, 56f, 22f);
+            ((RectTransform)makeButton.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(1f, 0.5f), new Vector2(-18f, 0f), new Vector2(170f, 56f));
+            makeButton.gameObject.SetActive(false);
 
             var hint = UIFactory.Text("Hint", panel, Loc.Get("tree.hint"), 15f, UIFactory.InkDim, TextAlignmentOptions.Bottom);
             hint.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
@@ -97,12 +106,22 @@ namespace LastEmber.UI
             ctx = PlayerContext.Local;
             crafting = ctx != null ? ctx.GetComponent<CraftingSystem>() : null;
             GameEvents.OnRecipeLearned += OnRecipeLearned;
+            GameEvents.OnInventoryChanged += OnInventoryChanged;
             Refresh();
         }
 
-        private void OnDisable() => GameEvents.OnRecipeLearned -= OnRecipeLearned;
+        private void OnDisable()
+        {
+            GameEvents.OnRecipeLearned -= OnRecipeLearned;
+            GameEvents.OnInventoryChanged -= OnInventoryChanged;
+        }
 
         private void OnRecipeLearned(string id) => Refresh();
+
+        private void OnInventoryChanged()
+        {
+            if (selectedRecipe != null) UpdateMakeButton(selectedRecipe);
+        }
 
         private void Refresh()
         {
@@ -340,10 +359,13 @@ namespace LastEmber.UI
                 detailDescription.text = "";
                 detailRequirements.text = "";
                 detailClues.text = "";
+                selectedRecipe = null;
+                UpdateMakeButton(null);
                 return;
             }
 
             selectedId = recipe.id;
+            selectedRecipe = recipe;
             bool known = crafting.Book.IsKnown(recipe);
             bool available = !known && crafting.Book.CanDiscover(recipe);
             detailTitle.text = recipe.displayName;
@@ -379,6 +401,29 @@ namespace LastEmber.UI
                 }
             }
             detailClues.text = clues.ToString();
+            UpdateMakeButton(recipe);
+        }
+
+        /// <summary>
+        /// Match CraftingPanel: only known, non-insight recipes get a Make button; materials and tools
+        /// determine whether the button is currently usable.
+        /// </summary>
+        private void UpdateMakeButton(RecipeDefinition recipe)
+        {
+            if (makeButton == null) return;
+            bool canShow = recipe != null && crafting != null && crafting.Book.IsKnown(recipe) && !recipe.IsInsight;
+            makeButton.gameObject.SetActive(canShow);
+            if (canShow) makeButton.interactable = !crafting.IsCrafting && crafting.CanCraft(recipe);
+        }
+
+        private void MakeSelected()
+        {
+            var recipe = selectedRecipe;
+            if (recipe == null || crafting == null || recipe.IsInsight ||
+                !crafting.Book.IsKnown(recipe) || crafting.IsCrafting || !crafting.CanCraft(recipe)) return;
+
+            crafting.Begin(recipe);
+            closePanel?.Invoke();
         }
     }
 }
