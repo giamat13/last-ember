@@ -93,7 +93,7 @@ namespace LastEmber.Tests
         public void HigherPerceptionBringsHideCoverIdeaSooner()
         {
             recipe.certain = true;
-            recipe.delayMinutes = 180f;
+            recipe.delayMinutes = 30f;
             recipe.cues = new List<IdeaCue> { new IdeaCue(CueType.HoldMaterials, true) };
 
             var tuning = new IdeaTuning { perceptionDelayCut = 0.9f };
@@ -105,17 +105,17 @@ namespace LastEmber.Tests
             Assert.IsTrue(intermediate.Cue(recipe, CueType.HoldMaterials, true, 0, 0.5f, 1f, () => 0f));
             Assert.IsTrue(expert.Cue(recipe, CueType.HoldMaterials, true, 0, 1f, 1f, () => 0f));
 
-            // Low Perception: 3 game hours.
-            Assert.IsFalse(beginner.Arrived(recipe, false, 2.99, 0f));
-            Assert.IsTrue(beginner.Arrived(recipe, false, 3.0, 0f));
+            // Low Perception: 30 game minutes.
+            Assert.IsFalse(beginner.Arrived(recipe, false, 0.49, 0f));
+            Assert.IsTrue(beginner.Arrived(recipe, false, 0.5, 0f));
 
-            // Mid Perception: 1 hour and 39 game minutes.
-            Assert.IsFalse(intermediate.Arrived(recipe, false, 1.64, 0.5f));
-            Assert.IsTrue(intermediate.Arrived(recipe, false, 1.66, 0.5f));
+            // Mid Perception: 16.5 game minutes.
+            Assert.IsFalse(intermediate.Arrived(recipe, false, 0.274, 0.5f));
+            Assert.IsTrue(intermediate.Arrived(recipe, false, 0.276, 0.5f));
 
-            // Maximum Perception: 90% reduction, leaving 18 game minutes.
-            Assert.IsFalse(expert.Arrived(recipe, false, 0.29, 1f));
-            Assert.IsTrue(expert.Arrived(recipe, false, 0.31, 1f));
+            // Maximum Perception: 90% reduction, leaving 3 game minutes.
+            Assert.IsFalse(expert.Arrived(recipe, false, 0.049, 1f));
+            Assert.IsTrue(expert.Arrived(recipe, false, 0.051, 1f));
         }
 
         [Test]
