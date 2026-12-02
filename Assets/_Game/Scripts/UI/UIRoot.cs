@@ -266,9 +266,15 @@ namespace LastEmber.UI
             }
 
             GetDebugCompletions(debugCommandInput.text, out _, out _, out _, out string[] matches);
-            debugSuggestionText.text = matches.Length == 0
-                ? ""
-                : "TAB: " + string.Join("   ·   ", matches, 0, Mathf.Min(matches.Length, 6));
+            if (matches.Length == 0)
+            {
+                debugSuggestionText.text = "";
+                return;
+            }
+
+            var preview = new List<string>();
+            for (int i = 0; i < Mathf.Min(matches.Length, 6); i++) preview.Add(matches[i]);
+            debugSuggestionText.text = "TAB: " + string.Join("   ·   ", preview);
         }
 
         private void RenderAutocompleteMatches()
@@ -314,7 +320,6 @@ namespace LastEmber.UI
             applyingAutocomplete = true;
             debugCommandInput.SetTextWithoutNotify(completed);
             debugCommandInput.caretPosition = completed.Length;
-            debugCommandInput.stringPosition = completed.Length;
             applyingAutocomplete = false;
             RenderAutocompleteMatches();
         }
