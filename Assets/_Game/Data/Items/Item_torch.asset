@@ -21,8 +21,8 @@ MonoBehaviour:
   icon: {fileID: 761149854859083964, guid: 09b9a6c3d875e1446a6d1ef33932009c, type: 3}
   iconColor: {r: 0.7, g: 0.55, b: 0.3, a: 1}
   worldPrefab: {fileID: 4823533928188123648, guid: 6cfc15f8cc41d9340b840c541c11a920, type: 3}
-  heldPosition: {x: 0, y: 0.16, z: 0.14}
-  heldEuler: {x: -50, y: 0, z: 0}
+  heldPosition: {x: -0.199, y: 0, z: -0.065}
+  heldEuler: {x: 0, y: -110, z: 0}
   heldScale: 1
   hungerRestore: 0
   thirstRestore: 0
@@ -42,6 +42,7 @@ MonoBehaviour:
   placedPrefab: {fileID: 0}
   carryFactor: 1
   damagePerKg: 0
+  grip: 1
   burnMinutes: 90
   burntResult: {fileID: 11400000, guid: 8965bae0b40f1224ba5deee38f31fb37, type: 2}
   handDamageOnGather: 0

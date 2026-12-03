@@ -215,8 +215,8 @@ namespace LastEmber.EditorTools
             var torch = Item("torch", "Torch", ItemCategory.Tool, 0.35f, 1, new Color(0.7f, 0.55f, 0.3f));
             // one torch per slot: each keeps its own burn
             torch.damage = 6f; torch.reach = 1.6f; torch.burnMinutes = 90f; torch.burntResult = charred;
-            // gripped low on the stick, head up and forward like a raised torch
-            torch.heldPosition = new Vector3(0f, 0.16f, 0.14f); torch.heldEuler = new Vector3(-50f, 0f, 0f);
+            // through the fist's hole (hand X), head to the thumb side, gripped low on the stick (Blender grip study)
+            torch.grip = HandGrip.Torch; torch.heldEuler = new Vector3(0f, -110f, 0f); torch.heldPosition = new Vector3(-0.199f, 0f, -0.065f); // fits SM_FP_Arm_R_Torch (wrist cocked 20°)
             var stoneSpear = Item("stone_spear", "Stone spear", ItemCategory.Weapon, 1.4f, 1, new Color(0.55f, 0.5f, 0.45f));
             stoneSpear.toolType = ToolType.Spear; stoneSpear.damage = 34f; stoneSpear.reach = 2.4f; stoneSpear.throwable = true;
             stoneSpear.throwSpeed = 24f; stoneSpear.durability = 60;
@@ -1093,13 +1093,17 @@ namespace LastEmber.EditorTools
             var armMats = new[] { BlenderMaterial("FP_Arms") };
             const string armFbx = "FP/SM_FP_Arms.fbx";
             var right = BuildUtil.Child("RightArm", handsGo.transform, new Vector3(0.18f, -0.175f, 0.35f), Quaternion.Euler(-4f, -10f, -28f));
-            BlenderPart(armFbx, "SM_FP_Arm_R", "Mesh", right.transform, armMats, false);
+            var rightMesh = BlenderPart(armFbx, "SM_FP_Arm_R", "Mesh", right.transform, armMats, false);
+            // same arm, posed in Blender round a torch stick (wrist cocked, fingers closed)
+            var torchMesh = BlenderPart("FP/SM_FP_Arm_R_Torch.fbx", "SM_FP_Arm_R_Torch", "TorchGripMesh", right.transform, armMats, false);
+            torchMesh.SetActive(false);
             // the hollow inside the curled fingers (le_arms.py: palm centre at 0, fingers curl down toward -Y)
             var anchor = BuildUtil.Child("HandAnchor", right.transform, new Vector3(0f, -0.034f, 0.084f));
             var left = BuildUtil.Child("LeftArm", handsGo.transform, new Vector3(-0.2f, -0.205f, 0.32f), Quaternion.Euler(0f, 12f, 24f));
             BlenderPart(armFbx, "SM_FP_Arm_L", "Mesh", left.transform, armMats, false);
             var hands = handsGo.AddComponent<FirstPersonHands>();
             BuildUtil.Set(hands, "rightArm", right.transform);
+            BuildUtil.Set(hands, "rightHandMesh", rightMesh); BuildUtil.Set(hands, "rightTorchHandMesh", torchMesh);
             BuildUtil.Set(hands, "leftArm", left.transform);
             BuildUtil.SetLayerRecursive(handsGo, LayerFP);
 

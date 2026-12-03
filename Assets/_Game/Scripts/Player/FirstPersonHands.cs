@@ -30,7 +30,16 @@ namespace LastEmber.Player
         private float throwT = -1f;
         private bool aiming;
         private bool holding;
-        private float aimBlend, holdBlend;
+        private float aimBlend, holdBlend, torchBlend;
+        private HandGrip grip;
+        [Header("Torch grip (designed in Blender against the arm mesh)")]
+        [Tooltip("Camera-space move of the arm while holding a torch.")]
+        [SerializeField] private Vector3 torchGripOffset = new Vector3(0f, 0.04f, 0f);
+        [Tooltip("Turn of the arm: the roll stands the fist's hole (and the torch in it) upright, the pitch leans it forward.")]
+        [SerializeField] private Vector3 torchGripEuler = new Vector3(0f, 0f, -62f);
+        [Tooltip("The same right arm with the fingers closed round a stick and the wrist cocked (le_arms torch pose); shown instead of the normal hand while the grip is Torch.")]
+        [SerializeField] private GameObject rightHandMesh;
+        [SerializeField] private GameObject rightTorchHandMesh;
         [Header("Working (preparing an item)")]
         [Tooltip("How far the right hand moves and tilts at each beat of work.")]
         [SerializeField] private Vector3 workTapOffset = new Vector3(0f, -0.03f, 0.05f);
@@ -53,6 +62,7 @@ namespace LastEmber.Player
         public void PlayThrow() => throwT = 0f;
         public void SetAiming(bool a) => aiming = a;
         public void SetHolding(bool h) => holding = h;
+        public void SetGrip(HandGrip g) => grip = g;
 
         /// <summary>
         /// A blow's shape over t 0..1: a short pull back (to -wind) until windEnd, a fast strike to 1 by hitEnd,
@@ -93,6 +103,7 @@ namespace LastEmber.Player
             float aim = Mathf.SmoothStep(0f, 1f, aimBlend);
             sprintBlend = Mathf.MoveTowards(sprintBlend, m.IsSprinting && m.HorizontalSpeed > 4f ? 1f : 0f, dt * 3f);
             holdBlend = Mathf.MoveTowards(holdBlend, holding ? 1f : 0f, dt * 4f);
+            torchBlend = Mathf.MoveTowards(torchBlend, holding && grip == HandGrip.Torch ? 1f : 0f, dt * 4f);
 
             // Right arm: offsets in camera space, turns about the elbow.
             Vector3 rOff = new Vector3(sway.x, sway.y, 0f) + bob + shiver + Vector3.up * breathe * 0.004f;
@@ -100,6 +111,14 @@ namespace LastEmber.Player
             rTurn *= Quaternion.Euler(new Vector3(15f, -10f, 10f) * sprintBlend);
             rOff += new Vector3(0.05f, 0.12f, -0.15f) * aim;          // raise spear over shoulder
             rTurn *= Quaternion.Euler(-35f * aim, 0f, 0f);
+            float tg = Mathf.SmoothStep(0f, 1f, torchBlend);
+            rOff += torchGripOffset * tg;
+            rTurn *= Quaternion.Euler(torchGripEuler * tg);
+            if (rightTorchHandMesh != null && rightTorchHandMesh.activeSelf != (tg > 0.5f))
+            {
+                rightTorchHandMesh.SetActive(tg > 0.5f);
+                rightHandMesh.SetActive(tg <= 0.5f);
+            }
             ApplyWork(ref rOff, ref rTurn);
 
             if (swing >= 0f)

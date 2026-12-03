@@ -151,6 +151,7 @@ namespace LastEmber.Player
             if (heldVisual != null) Destroy(heldVisual);
             heldVisual = null;
             visualItem = item;
+            hands.SetGrip(item != null ? item.grip : HandGrip.Fist);
             if (item == null || item.worldPrefab == null) { hands.SetHolding(false); return; }
             heldVisual = Instantiate(item.worldPrefab, handAnchor);
             heldVisual.name = "Held_" + item.id;

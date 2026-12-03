@@ -3,6 +3,8 @@ using UnityEngine;
 namespace LastEmber.Crafting
 {
     public enum ItemCategory { Material, Food, Tool, Weapon }
+    /// <summary>How the first-person hand holds the item (the arm pose; the item sits in the fist either way).</summary>
+    public enum HandGrip { Fist, Torch }
     public enum ToolType { None, SharpStone, Spear, Axe, Knife, FishingRod }
 
     [CreateAssetMenu(menuName = "Last Ember/Item", fileName = "Item_")]
@@ -60,6 +62,8 @@ namespace LastEmber.Crafting
         [Range(0f, 1f)] public float carryFactor = 1f;
         [Tooltip("Extra hit damage per kg of the held container with what is in it.")]
         public float damagePerKg;
+        [Tooltip("Arm pose while held. Torch: fist turned so the hole points up, the item standing upright in it.")]
+        public HandGrip grip;
         [Header("Torch")]
         [Tooltip("Game minutes it burns in all, held or lying on the ground. 0 = cannot burn.")]
         public float burnMinutes;

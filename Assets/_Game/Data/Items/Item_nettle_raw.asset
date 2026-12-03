@@ -42,6 +42,7 @@ MonoBehaviour:
   placedPrefab: {fileID: 0}
   carryFactor: 1
   damagePerKg: 0
+  grip: 0
   burnMinutes: 0
   burntResult: {fileID: 0}
   handDamageOnGather: 4

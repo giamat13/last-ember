@@ -515,6 +515,8 @@ namespace LastEmber.UI
 
         private void RunGiveCommand(string[] parts)
         {
+            // before the count check: the third word is a recipe here, not a number
+            if (parts.Length >= 2 && parts[1].ToLowerInvariant() == "ingredients") { GiveIngredients(parts); return; }
             if (parts.Length < 2 || parts.Length > 3)
             {
                 GameEvents.Message(Loc.Get("debug.command.give.usage"), MessageKind.Denied);
@@ -527,8 +529,6 @@ namespace LastEmber.UI
                 GameEvents.Message(Loc.Get("debug.command.give.usage"), MessageKind.Denied);
                 return;
             }
-
-            if (parts[1].ToLowerInvariant() == "ingredients") { GiveIngredients(parts); return; }
 
             string itemId = parts[1].ToLowerInvariant();
             var item = ctx.Bag.Database != null ? ctx.Bag.Database.Get(itemId) : null;
