@@ -353,7 +353,12 @@ namespace LastEmber.UI
                         if (recipe != null && !string.IsNullOrWhiteSpace(recipe.id)) options.Add(recipe.id);
                 }
                 else if (command == "spawn")
-                    options.AddRange(new[] { "hare", "rabbit", "wolf", "bear", "fish", "salmon", "trout", "pike", "grayling", "burbot" });
+                {
+                    var animals = FindObjectOfType<AnimalSpawner>();
+                    if (animals != null) options.AddRange(animals.DebugIds);
+                    var fish = FindObjectOfType<FishSpawner>();
+                    if (fish != null) options.AddRange(fish.DebugIds);
+                }
                 else if (command == "skill")
                     options.AddRange(new[] { "xp", "level" });
                 else if (command == "cheat")
@@ -703,10 +708,9 @@ namespace LastEmber.UI
             }
 
             string kind = parts[1].ToLowerInvariant();
-            if (kind == "fish" || kind == "salmon" || kind == "trout" || kind == "pike" || kind == "grayling" || kind == "burbot")
+            var fishSpawner = FindObjectOfType<FishSpawner>();
+            if (fishSpawner != null && System.Linq.Enumerable.Contains(fishSpawner.DebugIds, kind))
             {
-                var fishSpawner = FindObjectOfType<FishSpawner>();
-                if (fishSpawner == null) { GameEvents.Message(Loc.Get("debug.command.spawn.unavailable"), MessageKind.Denied); return; }
                 if (!fishSpawner.TrySpawnDebug(kind, target, 40f, out string fishError))
                     GameEvents.Message(Loc.Format("debug.command.spawn.failed", fishError), MessageKind.Denied);
                 else GameEvents.Message(Loc.Format("debug.command.spawned", kind, target.x, target.y, target.z));

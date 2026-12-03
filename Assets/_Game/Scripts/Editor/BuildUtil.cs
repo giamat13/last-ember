@@ -18,8 +18,16 @@ namespace LastEmber.EditorTools
             {
                 if (existing is Mesh em && asset is Mesh nm)
                 {
+                    // CopySerialized dropped the vertices of skinned meshes (only indices survived): copy the arrays
                     em.Clear();
-                    EditorUtility.CopySerialized(nm, em);
+                    em.indexFormat = nm.indexFormat;
+                    em.vertices = nm.vertices; em.normals = nm.normals; em.tangents = nm.tangents;
+                    em.uv = nm.uv; em.uv2 = nm.uv2; em.colors = nm.colors;
+                    em.subMeshCount = nm.subMeshCount;
+                    for (int s = 0; s < nm.subMeshCount; s++) em.SetTriangles(nm.GetTriangles(s), s);
+                    em.boneWeights = nm.boneWeights; em.bindposes = nm.bindposes;
+                    em.bounds = nm.bounds;
+                    EditorUtility.SetDirty(em);
                     return existing;
                 }
                 if (existing is Material || existing is ScriptableObject)

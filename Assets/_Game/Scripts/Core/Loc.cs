@@ -237,7 +237,7 @@ namespace LastEmber.Core
             {"debug.command.already.unlocked", "{0} is already unlocked."},
             {"debug.command.unlock.failed", "Could not unlock this technology. Check its prerequisite chain."},
             {"debug.command.unlocked", "Unlocked {0} and any missing prerequisites ({1} technologies added)."},
-            {"debug.command.spawn.usage", "Usage: spawn <hare|rabbit|wolf|bear|fish|salmon|trout|pike|grayling|burbot> [distance <1-100> [direction <degrees>] | at <x> <y> <z>]"},
+            {"debug.command.spawn.usage", "Usage: spawn <animal or fish (TAB lists them)> [distance <1-100> [direction <degrees>] | at <x> <y> <z>]"},
             {"debug.command.spawn.distance.usage", "Usage: spawn <animal> distance <1-100> [direction <degrees>]"},
             {"debug.command.spawn.position.usage", "Usage: spawn <animal> at <x> <y> <z>"},
             {"debug.command.spawn.unavailable", "The animal spawner is not available in this scene."},

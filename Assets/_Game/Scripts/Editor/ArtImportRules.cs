@@ -28,7 +28,8 @@ namespace LastEmber.EditorTools
             m.importNormals = ModelImporterNormals.Import;
             m.importTangents = ModelImporterTangents.CalculateMikk;
             m.meshCompression = ModelImporterMeshCompression.Off;
-            m.isReadable = false;
+            // fish meshes are re-skinned by the builder (SkinFish), which needs their vertices
+            m.isReadable = System.IO.Path.GetFileName(assetPath).StartsWith("SM_Fish_");
             m.addCollider = false;
             if (!skinned)
             {

@@ -277,6 +277,17 @@ namespace LastEmber.AI
         /// Creates one debug animal on loaded walkable ground. The animal is registered with the normal
         /// lists and save participant, and uses the same prefab and pooling path as natural spawns.
         /// </summary>
+        private IEnumerable<AnimalBrain> Prefabs
+        {
+            get { foreach (var p in new[] { harePrefab, wolfPrefab, bearPrefab }) if (p != null) yield return p; }
+        }
+
+        /// <summary>Ids the debug spawn command accepts: every animal this spawner has a prefab for.</summary>
+        public IEnumerable<string> DebugIds
+        {
+            get { foreach (var p in Prefabs) if (p.Definition != null) yield return p.Definition.id; }
+        }
+
         public bool TrySpawnDebug(string animalId, Vector3 requestedPosition,
             out AnimalBrain spawned, out string error)
         {
@@ -284,13 +295,12 @@ namespace LastEmber.AI
             error = null;
 
             string id = (animalId ?? string.Empty).Trim().ToLowerInvariant();
-            AnimalBrain prefab;
-            if (id == HareKind || id == "rabbit") prefab = harePrefab;
-            else if (id == WolfKind) prefab = wolfPrefab;
-            else if (id == BearKind) prefab = bearPrefab;
-            else
+            if (id == "rabbit") id = HareKind;
+            AnimalBrain prefab = null;
+            foreach (var p in Prefabs) if (p.Definition != null && p.Definition.id == id) prefab = p;
+            if (prefab == null)
             {
-                error = "Unknown animal. Use hare, rabbit, wolf or bear.";
+                error = "Unknown animal. Use " + string.Join(", ", DebugIds) + ".";
                 return false;
             }
 

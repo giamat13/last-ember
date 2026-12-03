@@ -161,7 +161,14 @@ namespace LastEmber.EditorTools
         {
             var mf = part.GetComponent<MeshFilter>();
             var mr = part.GetComponent<MeshRenderer>();
-            var mesh = Object.Instantiate(mf.sharedMesh);
+            // a plain copy of the arrays: an instantiated imported mesh kept only its indices when saved
+            var src = mf.sharedMesh;
+            var mesh = new Mesh { indexFormat = src.indexFormat };
+            mesh.vertices = src.vertices; mesh.normals = src.normals; mesh.tangents = src.tangents;
+            mesh.uv = src.uv; if (src.colors.Length > 0) mesh.colors = src.colors;
+            mesh.subMeshCount = src.subMeshCount;
+            for (int s = 0; s < src.subMeshCount; s++) mesh.SetTriangles(src.GetTriangles(s), s);
+            mesh.bounds = src.bounds;
             mesh.name = "SK_Fish_" + key;
             var toRoot = part.transform.localToWorldMatrix; // the prefab root sits at the origin while building
             var verts = mesh.vertices;
@@ -203,7 +210,9 @@ namespace LastEmber.EditorTools
             }
             mesh.boneWeights = weights;
             mesh.bindposes = bind;
+
             mesh = SaveMesh(mesh);
+
 
             var mats = mr.sharedMaterials;
             var shadows = mr.shadowCastingMode;

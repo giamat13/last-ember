@@ -145,6 +145,12 @@ namespace LastEmber.AI
         /// Debug: a school in the water nearest to a point (rings out to searchRadius). Species by id, or any in
         /// season ("fish"), or any species at all when none is in season.
         /// </summary>
+        /// <summary>"fish" plus every species id, for the debug spawn command.</summary>
+        public IEnumerable<string> DebugIds
+        {
+            get { yield return "fish"; foreach (var s in species) if (s != null) yield return s.id; }
+        }
+
         public bool TrySpawnDebug(string id, Vector3 near, float searchRadius, out string error)
         {
             error = null;
