@@ -14,7 +14,9 @@
 
 # IDE / tooling
 .vs/
-.vscode/
+/.vscode/*
+!/.vscode/launch.json
+!/.vscode/extensions.json
 .idea/
 .gradle/
 ExportedObj/
@@ -56,7 +58,8 @@ crashlytics-buildid.txt
 .agent-dashboard/
 /Screenshots/tmp/
 /Screenshots/
-/Tools/dev/
+/Tools/dev/*
+!/Tools/dev/start-unity-play.ps1
 
 # Secrets / local settings
 .env
