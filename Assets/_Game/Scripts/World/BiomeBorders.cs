@@ -16,21 +16,25 @@ namespace LastEmber.World
         private Mesh mesh;
         private Vector3 builtAt = new Vector3(float.MaxValue, 0f, 0f);
 
+        /// <summary>Colour of each biome, in the order of <see cref="Biome"/>.</summary>
         private static readonly Color[] Colors =
         {
-            new Color(0.2f, 0.6f, 1f),   // river valley: blue
-            new Color(1f, 0.85f, 0.2f),  // steppe: yellow
-            new Color(0.1f, 0.8f, 0.2f), // forest: green
+            new Color(0.2f, 0.6f, 1f),     // river: blue
+            new Color(1f, 0.85f, 0.2f),    // steppe: yellow
+            new Color(0.1f, 0.7f, 0.15f),  // forest: green
             new Color(0.75f, 0.75f, 0.8f), // mountains: grey
+            new Color(0.65f, 0.9f, 0.3f),  // forest steppe: light green
+            new Color(0.95f, 0.95f, 1f),   // tundra: white
         };
 
-        /// <summary>Turns the view on or off; returns true when it is now on.</summary>
-        public static bool Toggle()
+        public static bool IsOn => instance != null;
+
+        /// <summary>Turns the view on or off; returns whether it is on now.</summary>
+        public static bool Show(bool on)
         {
-            if (instance != null) { Destroy(instance.gameObject); instance = null; return false; }
-            var go = new GameObject("BiomeBorders");
-            instance = go.AddComponent<BiomeBorders>();
-            return true;
+            if (!on && instance != null) { Destroy(instance.gameObject); instance = null; }
+            if (on && instance == null) instance = new GameObject("BiomeBorders").AddComponent<BiomeBorders>();
+            return on;
         }
 
         private void Awake()

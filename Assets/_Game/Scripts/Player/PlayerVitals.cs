@@ -279,9 +279,10 @@ namespace LastEmber.Player
 
         public void Restore(PlayerSave s)
         {
-            float Level(float v) => Mathf.Clamp(v, 0f, VitalsModel.Max);
+            // above Max only when a debug command put it there; it is kept, as in the game
+            float Level(float v) => Mathf.Clamp(v, 0f, VitalsModel.DebugLimit);
             Model.Hunger = Level(s.hunger); Model.Thirst = Level(s.thirst); Model.Warmth = Level(s.warmth);
-            Model.Health = Mathf.Clamp(s.health, 1f, VitalsModel.Max); Model.Stamina = Level(s.stamina);
+            Model.Health = Mathf.Clamp(s.health, 1f, VitalsModel.DebugLimit); Model.Stamina = Mathf.Clamp(s.stamina, 0f, VitalsModel.Max);
             Model.Wetness = s.wetness; Model.PoisonHoursLeft = s.poisonHoursLeft;
             brokenLegHoursLeft = s.brokenLegHoursLeft;
             IsCoveredWithHide = s.isCoveredWithHide && ctx.Bag.Inventory.Count("hide") > 0;

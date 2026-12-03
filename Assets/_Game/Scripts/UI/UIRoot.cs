@@ -11,6 +11,7 @@ using LastEmber.Building;
 using LastEmber.Core;
 using LastEmber.Crafting;
 using LastEmber.Player;
+using LastEmber.Survival;
 
 namespace LastEmber.UI
 {
@@ -158,7 +159,7 @@ namespace LastEmber.UI
 
             var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
-            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · cheats  |  TAB = complete", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · health · warmth · hunger · thirst · cheats  |  TAB", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 28f));
 
             debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 664f, 52f, 22f);
@@ -338,7 +339,7 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -374,6 +375,8 @@ namespace LastEmber.UI
                     { options.AddRange(Enum.GetNames(typeof(LastEmber.World.Biome))); options.Add("visual"); }
                 else if (command == "tp")
                     options.AddRange(new[] { "10", "100", "1000" });
+                else if (IsNeedCommand(command))
+                    options.AddRange(new[] { "add", "set" });
                 else if (command == "cheat")
                     options.AddRange(new[] { "hist", "history" });
             }
@@ -384,6 +387,8 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "distance", "at" });
                 else if (command == "skill")
                     options.AddRange(new[] { "add", "set" });
+                else if (command == "biome" && tokens[1].Equals("visual", StringComparison.OrdinalIgnoreCase))
+                    options.AddRange(new[] { "on", "off" });
                 else if (command == "biome")
                     options.Add("tp");
                 else if (command == "tp")
@@ -486,7 +491,7 @@ namespace LastEmber.UI
             }
 
             bool isCheatCommand = commandName == "give" || commandName == "unlock" ||
-                                  commandName == "spawn" || commandName == "place" || commandName == "skill" || commandName == "time" || commandName == "tp" ||
+                                  commandName == "spawn" || commandName == "place" || commandName == "skill" || commandName == "time" || commandName == "tp" || IsNeedCommand(commandName) ||
                                   (commandName == "biome" && parts.Length == 3);
             if (isCheatCommand) GameManager.Instance?.RecordCheat(command);
 
@@ -500,6 +505,7 @@ namespace LastEmber.UI
                 case "time": RunTimeCommand(parts); break;
                 case "biome": RunBiomeCommand(parts); break;
                 case "tp": RunTeleportCommand(parts); break;
+                case "health": case "warmth": case "hunger": case "thirst": RunNeedCommand(parts); break;
                 default: GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied); break;
             }
 
@@ -772,9 +778,16 @@ namespace LastEmber.UI
                 GameEvents.Message(Loc.Format("debug.command.biome.here", noise.BiomeAt(here.x, here.z)), MessageKind.Ambient);
                 return;
             }
-            if (parts.Length == 2 && parts[1].Equals("visual", StringComparison.OrdinalIgnoreCase))
+            if (parts.Length >= 2 && parts.Length <= 3 && parts[1].Equals("visual", StringComparison.OrdinalIgnoreCase))
             {
-                bool on = LastEmber.World.BiomeBorders.Toggle();
+                bool want = !LastEmber.World.BiomeBorders.IsOn;
+                if (parts.Length == 3)
+                {
+                    if (parts[2].Equals("on", StringComparison.OrdinalIgnoreCase)) want = true;
+                    else if (parts[2].Equals("off", StringComparison.OrdinalIgnoreCase)) want = false;
+                    else { GameEvents.Message(Loc.Format("debug.command.biome.usage", string.Join(", ", Enum.GetNames(typeof(LastEmber.World.Biome)))), MessageKind.Denied); return; }
+                }
+                bool on = LastEmber.World.BiomeBorders.Show(want);
                 GameEvents.Message(Loc.Format("debug.command.biome.visual", on ? "ON" : "OFF"), MessageKind.Ambient);
                 return;
             }
@@ -798,6 +811,33 @@ namespace LastEmber.UI
             float turn = offset.sqrMagnitude < 1f ? 0f : Vector3.SignedAngle(view, offset, Vector3.up);
             GameEvents.Message(Loc.Format("debug.command.biome.found", biome, offset.magnitude, compass, Mathf.Abs(turn),
                 Loc.Get(turn >= 0f ? "debug.command.right" : "debug.command.left")), MessageKind.Ambient);
+        }
+
+        private static bool IsNeedCommand(string c) => c == "health" || c == "warmth" || c == "hunger" || c == "thirst";
+
+        /// <summary>
+        /// health|warmth|hunger|thirst [add|set] &lt;value&gt;: add (default, may be negative) or set. Going above the
+        /// normal maximum (100) is allowed; the value then only falls from there.
+        /// </summary>
+        private void RunNeedCommand(string[] parts)
+        {
+            string need = parts[0].ToLowerInvariant();
+            bool set = parts.Length == 3 && parts[1].Equals("set", StringComparison.OrdinalIgnoreCase);
+            bool add = parts.Length == 3 && parts[1].Equals("add", StringComparison.OrdinalIgnoreCase);
+            if (ctx == null || ctx.Vitals == null || (parts.Length != 2 && !set && !add) ||
+                !TryParseDebugNumber(parts[parts.Length - 1], out float value))
+            {
+                GameEvents.Message(Loc.Format("debug.command.need.usage", need), MessageKind.Denied);
+                return;
+            }
+            var m = ctx.Vitals.Model;
+            float current = need == "health" ? m.Health : need == "warmth" ? m.Warmth : need == "hunger" ? m.Hunger : m.Thirst;
+            float next = Mathf.Clamp(set ? value : current + value, 0f, VitalsModel.DebugLimit);
+            if (need == "health") m.Health = next;
+            else if (need == "warmth") m.Warmth = next;
+            else if (need == "hunger") m.Hunger = next;
+            else m.Thirst = next;
+            GameEvents.Message(Loc.Format("debug.command.need.done", need, current, next, VitalsModel.Max), MessageKind.Ambient);
         }
 
         /// <summary>tp &lt;metres&gt; [direction]: direction is degrees from where you look (90 = right) or n/ne/e/se/s/sw/w/nw.</summary>

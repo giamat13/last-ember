@@ -92,6 +92,8 @@ namespace LastEmber.Core
     [Serializable]
     public class WorldSave
     {
+        /// <summary>World generator that made the land (0 = before biomes). Older land is rebuilt and things are put back on it.</summary>
+        public int generator;
         public List<ChunkSave> chunks = new List<ChunkSave>();
     }
 

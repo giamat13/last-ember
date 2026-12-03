@@ -15,7 +15,7 @@ namespace LastEmber.Tests
         [SetUp]
         public void SetUp()
         {
-            settings = ScriptableObject.CreateInstance<WorldGenSettings>();
+            settings = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<WorldGenSettings>(BiomeTests.SettingsPath));
             noise = new WorldNoise(12345, settings);
         }
 

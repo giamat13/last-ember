@@ -17,6 +17,19 @@ namespace LastEmber.Tests
             new VitalsModel.TickInput { GameHours = h, EffectiveTemperatureC = tempC };
 
         [Test]
+        public void NeedsAboveMaxStayUntilSpent()
+        {
+            var v = new VitalsModel(settings) { Hunger = 500f, Health = 300f };
+            v.Eat(10f); // food never pushes a need further above its max
+            Assert.AreEqual(500f, v.Hunger, 0.01f);
+            v.Damage(1f);
+            Assert.Greater(v.Health, VitalsModel.Max);
+            v.Hunger = 50f;
+            v.Eat(80f);
+            Assert.AreEqual(VitalsModel.Max, v.Hunger, 0.01f);
+        }
+
+        [Test]
         public void HungerAndThirstDrainOverTime()
         {
             var v = new VitalsModel(settings);

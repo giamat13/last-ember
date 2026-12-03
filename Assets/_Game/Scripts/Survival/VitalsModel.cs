@@ -11,6 +11,8 @@ namespace LastEmber.Survival
     public class VitalsModel
     {
         public const float Max = 100f;
+        /// <summary>Highest a debug command may set a need to (far above Max).</summary>
+        public const float DebugLimit = 100000f;
 
         public float Hunger = Max;   // 100 = full
         public float Thirst = Max;   // 100 = not thirsty
@@ -65,12 +67,12 @@ namespace LastEmber.Survival
 
             // Hunger
             float hungerRate = s.hungerDrainPerHour * HungerScale * (input.HardWork ? s.hungerHardWorkMultiplier : 1f);
-            Hunger = Mathf.Clamp(Hunger - hungerRate * h, 0f, Max);
+            Hunger = Cap(Hunger - hungerRate * h, Hunger);
 
             // Thirst
             float thirstRate = s.thirstDrainPerHour * (input.EffectiveTemperatureC >= s.hotTemperatureC ? s.thirstHotMultiplier : 1f);
             if (IsPoisoned) thirstRate += s.poisonThirstDrainPerHour;
-            Thirst = Mathf.Clamp(Thirst - thirstRate * h, 0f, Max);
+            Thirst = Cap(Thirst - thirstRate * h, Thirst);
 
             // Wetness
             if (input.InWater) Wetness = Mathf.Min(Max, Wetness + s.wetnessGainInWaterPerSecond * input.RealSeconds);
@@ -84,7 +86,7 @@ namespace LastEmber.Survival
             change = Mathf.Clamp(change, -s.maxWarmthChangePerHour, s.maxWarmthChangePerHour);
             if (input.CoveredWithHide)
                 change *= Mathf.Clamp01(s.hideCoverWarmthRateMultiplier);
-            Warmth = Mathf.Clamp(Warmth + change * h, 0f, Max);
+            Warmth = Cap(Warmth + change * h, Warmth);
 
             // Damage from empty vitals
             if (Hunger <= 0f) r.StarvationDamage = s.starvationDamagePerHour * h;
@@ -96,12 +98,12 @@ namespace LastEmber.Survival
                 r.PoisonDamage = s.poisonHealthDamageTotal / Mathf.Max(0.01f, s.poisonDurationHours) * ph;
                 PoisonHoursLeft = Mathf.Max(0f, PoisonHoursLeft - h);
             }
-            Health = Mathf.Clamp(Health - r.Total * DamageTakenScale, 0f, Max);
+            Health = Cap(Health - r.Total * DamageTakenScale, Health);
 
             // Rest healing
             if (r.Total <= 0f && Hunger > s.restHealThreshold && Thirst > s.restHealThreshold &&
                 Warmth > s.restHealThreshold && !IsPoisoned)
-                Health = Mathf.Min(Max, Health + s.restHealPerHour * HealScale * h);
+                Health = Cap(Health + s.restHealPerHour * HealScale * h, Health);
 
             return r;
         }
@@ -134,16 +136,22 @@ namespace LastEmber.Survival
 
         public void Eat(float hunger, float thirst = 0f, float health = 0f)
         {
-            Hunger = Mathf.Clamp(Hunger + hunger, 0f, Max);
-            Thirst = Mathf.Clamp(Thirst + thirst, 0f, Max);
-            Health = Mathf.Clamp(Health + health, 0f, Max);
+            Hunger = Cap(Hunger + hunger, Hunger);
+            Thirst = Cap(Thirst + thirst, Thirst);
+            Health = Cap(Health + health, Health);
         }
 
-        public void Drink(float amount) => Thirst = Mathf.Clamp(Thirst + amount, 0f, Max);
+        public void Drink(float amount) => Thirst = Cap(Thirst + amount, Thirst);
 
         public void Poison() => PoisonHoursLeft = s.poisonDurationHours;
 
-        public void Damage(float amount) => Health = Mathf.Clamp(Health - amount * DamageTakenScale, 0f, Max);
+        public void Damage(float amount) => Health = Cap(Health - amount * DamageTakenScale, Health);
+
+        /// <summary>
+        /// Keeps a value from 0 to Max, except that a value already above Max (set by a debug command) may stay there:
+        /// it only goes down from it, never up past it.
+        /// </summary>
+        private static float Cap(float value, float before) => Mathf.Clamp(value, 0f, Mathf.Max(Max, before));
 
         public void ResetForRespawn()
         {

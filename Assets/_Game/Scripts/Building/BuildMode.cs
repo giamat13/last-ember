@@ -60,8 +60,10 @@ namespace LastEmber.Building
         public void Restore(SaveData data)
         {
             PlacedStructures.Clear();
+            var world = LastEmber.World.WorldStreamer.Instance;
             foreach (var s in data.structures)
             {
+                if (world != null) s.position = world.OnNewGround(s.position, 0f);
                 var placed = ctx.Bag.Database.Get(s.recipe);
                 if (placed != null && placed.placedPrefab != null)
                 {

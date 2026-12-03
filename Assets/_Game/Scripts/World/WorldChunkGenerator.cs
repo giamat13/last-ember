@@ -4,84 +4,16 @@ using UnityEngine;
 
 namespace LastEmber.World
 {
-    /// <summary>The kinds of land in the world.</summary>
-    public enum Biome : byte { RiverValley, Steppe, Forest, Mountains }
-
-    /// <summary>What can lie on the ground of a chunk.</summary>
-    public enum GroundObjectKind : byte { Rock, Bush, Deadwood, Stick, Stone, TallGrass, Mud, Nettle, Hazelnut, FallenTree }
-
-    /// <summary>One thing to place in a chunk. Plain data, made on a worker thread.</summary>
-    public struct GroundObject
-    {
-        public GroundObjectKind kind;
-        public int variant;
-        public int id;
-        public Vector3 position;
-        public float yaw, tiltX, tiltZ, scale;
-    }
-
-    /// <summary>Main-thread values the generator needs (it must not touch Unity objects itself).</summary>
-    public struct ChunkGenContext
-    {
-        public int treeKinds;
-        public int rockKinds;
-        /// <summary>Rock variant small enough to pick up as a stone, or -1.</summary>
-        public int pickableRockVariant;
-        public Vector3 spawn;
-        public Vector3 spawnToWater;
-        public float clearRadius;
-    }
-
-    /// <summary>Everything one chunk needs, ready to hand to a TerrainData on the main thread.</summary>
-    public sealed class ChunkData
-    {
-        public int cx, cz;
-        public Vector3 origin;
-        public int res;
-        public float spacing;
-        /// <summary>Heights in metres, [z, x], with one extra sample around the edge (index 0 and res+1 are outside).</summary>
-        public float[,] heightsExt;
-        /// <summary>Distance to the nearest river centre at each height sample, [z, x], same layout.</summary>
-        public float[,] riverExt;
-        public float[,] heights01;
-        public float[,,] alpha;
-        public int[,] detail;
-        public TreeInstance[] trees;
-        public readonly List<GroundObject> objects = new List<GroundObject>();
-        public float minHeight, maxHeight;
-
-        /// <summary>Ground height (m) at a world point inside the chunk, matching the terrain closely.</summary>
-        public float HeightAt(float wx, float wz) => Bilinear(heightsExt, wx, wz);
-
-        public float RiverDistanceAt(float wx, float wz) => Bilinear(riverExt, wx, wz);
-
-        public float SlopeAt(float wx, float wz)
-        {
-            float d = spacing;
-            float dx = HeightAt(wx + d, wz) - HeightAt(wx - d, wz);
-            float dz = HeightAt(wx, wz + d) - HeightAt(wx, wz - d);
-            return Mathf.Atan(Mathf.Sqrt(dx * dx + dz * dz) / (2f * d)) * Mathf.Rad2Deg;
-        }
-
-        private float Bilinear(float[,] g, float wx, float wz)
-        {
-            float fx = (wx - origin.x) / spacing + 1f, fz = (wz - origin.z) / spacing + 1f;
-            int max = res; // highest valid index for the lower corner is res (array is res + 2 wide)
-            int x0 = Mathf.Clamp((int)Math.Floor(fx), 0, max), z0 = Mathf.Clamp((int)Math.Floor(fz), 0, max);
-            float tx = Mathf.Clamp01(fx - x0), tz = Mathf.Clamp01(fz - z0);
-            float a = g[z0, x0] + (g[z0, x0 + 1] - g[z0, x0]) * tx;
-            float b = g[z0 + 1, x0] + (g[z0 + 1, x0 + 1] - g[z0 + 1, x0]) * tx;
-            return a + (b - a) * tz;
-        }
-    }
-
     /// <summary>
-    /// Builds the data of one terrain chunk from the world noise: heights, ground layers, grass, trees and
-    /// things on the ground. Pure C#: safe to run on a worker thread. The same seed and chunk always give the same result.
+    /// Builds the data of one terrain chunk from the world noise and the biome map: heights, ground layers, grass, trees
+    /// and things on the ground. Every biome brings its own land shape, ground, trees and scatter (see BiomeDefinition).
+    /// Pure C#: safe to run on a worker thread. The same seed and chunk always give the same result.
     /// </summary>
     public static class WorldChunkGenerator
     {
         private const int Grass = 0, Dirt = 1, Rock = 2, Gravel = 3;
+        /// <summary>Biome samples per chunk side (every 8 m on a 128 m chunk).</summary>
+        private const int BiomeRes = 17;
 
         public static ChunkData Generate(WorldNoise noise, WorldGenSettings s, ChunkGenContext ctx, int cx, int cz)
         {
@@ -95,6 +27,7 @@ namespace LastEmber.World
             };
 
             Heights(noise, s, d);
+            BiomeShares(noise, s, d);
             Splat(noise, s, d);
             Details(noise, s, d);
             Trees(noise, s, ctx, d);
@@ -114,6 +47,12 @@ namespace LastEmber.World
 
         private static float Next(System.Random r) => (float)r.NextDouble();
         private static float Range(System.Random r, float a, float b) => a + (float)r.NextDouble() * (b - a);
+
+        private static bool Near(Vector3 p, float x, float z, float r)
+        {
+            float dx = p.x - x, dz = p.z - z;
+            return dx * dx + dz * dz < r * r;
+        }
 
         // ---------- Heights ----------
 
@@ -141,6 +80,28 @@ namespace LastEmber.World
                 }
         }
 
+        // ---------- Biomes ----------
+
+        private static void BiomeShares(WorldNoise noise, WorldGenSettings s, ChunkData d)
+        {
+            d.biomeRes = BiomeRes;
+            d.biomes = new float[BiomeRes, BiomeRes, BiomeMap.Count];
+            d.defs = new BiomeDefinition[BiomeMap.Count];
+            for (int b = 0; b < BiomeMap.Count; b++) d.defs[b] = noise.Biomes.Get((Biome)b);
+            var w = new float[BiomeMap.Count];
+            float step = s.chunkSize / (BiomeRes - 1), reach = noise.RiverBiomeReach;
+            for (int z = 0; z < BiomeRes; z++)
+                for (int x = 0; x < BiomeRes; x++)
+                {
+                    float wx = d.origin.x + x * step, wz = d.origin.z + z * step;
+                    noise.Biomes.LandWeights(wx, wz, s.edgeBlend, w);
+                    // the river biome follows the water, softly over a few metres
+                    float river = 1f - WorldNoise.SmoothStep(reach - 3f, reach + 3f, d.RiverDistanceAt(wx, wz));
+                    for (int b = 0; b < BiomeMap.Count; b++) d.biomes[z, x, b] = w[b] * (1f - river);
+                    d.biomes[z, x, (int)Biome.River] += river;
+                }
+        }
+
         // ---------- Ground layers ----------
 
         private static void Splat(WorldNoise noise, WorldGenSettings s, ChunkData d)
@@ -156,22 +117,31 @@ namespace LastEmber.World
                     float slope = d.SlopeAt(wx, wz);
                     float rd = d.RiverDistanceAt(wx, wz);
 
-                    float rock = WorldNoise.SmoothStep(s.rockSlopeDegrees - 6f, s.rockSlopeDegrees + 6f, slope)
-                                 + WorldNoise.SmoothStep(water + 70f, water + 100f, h) * 0.7f;
-                    rock = Mathf.Clamp01(rock);
-                    float shore = 1f - WorldNoise.SmoothStep(water + 0.2f, water + 1.2f, h);
-                    float bank = 1f - WorldNoise.SmoothStep(half + 1f, half + 4.5f, rd);
-                    float gravel = Mathf.Max(shore, bank) * (1f - rock);
-                    float dirt = WorldNoise.SmoothStep(0.25f, 0.45f, noise.Dirt(wx, wz)) * (1f - rock) * (1f - gravel)
-                                 + WorldNoise.SmoothStep(s.dirtSlopeDegrees - 4f, s.dirtSlopeDegrees + 6f, slope) * (1f - rock) * 0.6f;
-                    dirt = Mathf.Clamp01(dirt);
-                    float grass = Mathf.Max(0f, 1f - rock - gravel - dirt);
-                    float sum = grass + dirt + rock + gravel;
+                    // the biome's own ground, broken into patches...
+                    float grass = d.Biome(wx, wz, b => b.grass), dirt = d.Biome(wx, wz, b => b.dirt);
+                    float gravel = d.Biome(wx, wz, b => b.gravel), rock = d.Biome(wx, wz, b => b.rock);
+                    dirt *= 0.4f + 1.2f * WorldNoise.SmoothStep(-0.2f, 0.4f, noise.Dirt(wx, wz));
+                    gravel *= 0.4f + 1.2f * WorldNoise.SmoothStep(0.4f, -0.2f, noise.Dirt(wx + 91f, wz - 57f));
+                    float sum = grass + dirt + gravel + rock;
                     if (sum <= 0.0001f) { grass = 1f; sum = 1f; }
-                    d.alpha[y, x, Grass] = grass / sum;
-                    d.alpha[y, x, Dirt] = dirt / sum;
-                    d.alpha[y, x, Rock] = rock / sum;
-                    d.alpha[y, x, Gravel] = gravel / sum;
+                    float g = grass / sum, di = dirt / sum, gr = gravel / sum, ro = rock / sum;
+
+                    // ...then rock on steep and high ground, gravel at the water, bare earth on slopes
+                    float steep = WorldNoise.SmoothStep(s.rockSlopeDegrees - 6f, s.rockSlopeDegrees + 6f, slope)
+                                  + WorldNoise.SmoothStep(water + 70f, water + 100f, h) * 0.7f;
+                    float shore = Mathf.Max(1f - WorldNoise.SmoothStep(water + 0.2f, water + 1.2f, h),
+                                            1f - WorldNoise.SmoothStep(half + 1f, half + 4.5f, rd));
+                    float bare = WorldNoise.SmoothStep(s.dirtSlopeDegrees - 4f, s.dirtSlopeDegrees + 6f, slope) * 0.6f;
+                    ro = Mathf.Clamp01(ro + steep);
+                    gr = Mathf.Lerp(gr, 1f, shore) * (1f - ro);
+                    di = Mathf.Clamp01(di + bare) * (1f - ro) * (1f - shore);
+                    g = Mathf.Max(0f, g * (1f - ro) * (1f - shore) * (1f - bare));
+                    sum = g + di + ro + gr;
+                    if (sum <= 0.0001f) { g = 1f; sum = 1f; }
+                    d.alpha[y, x, Grass] = g / sum;
+                    d.alpha[y, x, Dirt] = di / sum;
+                    d.alpha[y, x, Rock] = ro / sum;
+                    d.alpha[y, x, Gravel] = gr / sum;
                 }
         }
 
@@ -186,20 +156,30 @@ namespace LastEmber.World
                 for (int x = 0; x < dr; x++)
                 {
                     float g = d.alpha[Mathf.Min(ar - 1, y * ar / dr), Mathf.Min(ar - 1, x * ar / dr), Grass];
-                    if (g < 0.55f) continue;
+                    if (g < 0.4f) continue;
                     float wx = d.origin.x + (x + 0.5f) / dr * size, wz = d.origin.z + (y + 0.5f) / dr * size;
-                    float n = noise.GrassPatch(wx, wz);
+                    float n = noise.GrassPatch(wx, wz) * d.Biome(wx, wz, b => b.grassDensity);
                     d.detail[y, x] = Mathf.RoundToInt(Mathf.Lerp(0f, s.maxGrassPerCell, n) * g);
                 }
         }
 
         // ---------- Trees ----------
 
+        /// <summary>Chance (0..1) of a tree on a tree spot: the biome's density inside its groves, none above the tree line.</summary>
+        public static float TreeChance(WorldNoise noise, WorldGenSettings s, ChunkData d, float wx, float wz)
+        {
+            float grove = noise.Grove(wx, wz);
+            float p = d.Biome(wx, wz, b => b.treeDensity * (b.groveThreshold <= -1f ? 1f
+                : WorldNoise.SmoothStep(b.groveThreshold - 0.06f, b.groveThreshold + 0.06f, grove)));
+            float treeLine = s.waterLevel + s.treeLine;
+            return p * (1f - WorldNoise.SmoothStep(treeLine - 25f, treeLine, d.HeightAt(wx, wz)));
+        }
+
         private static void Trees(WorldNoise noise, WorldGenSettings s, ChunkGenContext ctx, ChunkData d)
         {
             var list = new List<TreeInstance>();
             float size = s.chunkSize, cell = Mathf.Max(2f, s.treeMinSpacing * 1.4f);
-            float water = s.waterLevel, half = s.riverHalfWidth, treeLine = water + s.treeLine;
+            float water = s.waterLevel, half = s.riverHalfWidth;
             int gx0 = (int)Math.Floor(d.origin.x / cell), gz0 = (int)Math.Floor(d.origin.z / cell);
             int gx1 = (int)Math.Floor((d.origin.x + size) / cell), gz1 = (int)Math.Floor((d.origin.z + size) / cell);
             int kinds = Math.Max(1, ctx.treeKinds);
@@ -208,29 +188,23 @@ namespace LastEmber.World
                 for (int gx = gx0; gx <= gx1; gx++)
                 {
                     var r = new System.Random(Hash(noise.Seed, gx, gz, 7));
-                    float wx = (gx + Range(r, 0.2f, 0.8f)) * cell, wz = (gz + Range(r, 0.2f, 0.8f)) * cell;
+                    float wx = (gx + Range(r, 0.15f, 0.85f)) * cell, wz = (gz + Range(r, 0.15f, 0.85f)) * cell;
                     // Each cell belongs to the chunk its tree stands in, so chunk edges join without gaps or doubles.
                     if (wx < d.origin.x || wx >= d.origin.x + size || wz < d.origin.z || wz >= d.origin.z + size) continue;
 
                     float h = d.HeightAt(wx, wz);
                     if (h < water + 0.6f) continue;
-                    float rd = d.RiverDistanceAt(wx, wz);
-                    if (rd < half + 4f) continue;
+                    if (d.RiverDistanceAt(wx, wz) < half + 4f) continue;
                     if (d.SlopeAt(wx, wz) > 32f) continue;
                     if (Near(ctx.spawn, wx, wz, ctx.clearRadius)) continue;
+                    if (Next(r) > TreeChance(noise, s, d, wx, wz)) continue;
 
-                    float forest = noise.Forest(wx, wz);
-                    float p = WorldNoise.SmoothStep(-0.05f, 0.2f, forest) * 0.85f
-                              + Mathf.Lerp(s.loneTreeChance.x, s.loneTreeChance.y, noise.ForestRegion(wx, wz));
-                    p *= 1f - WorldNoise.SmoothStep(treeLine - 25f, treeLine, h);
-                    if (Next(r) > p) continue;
-
-                    // Spruce up the slopes, pine on dry ground, birch in the lowland near water.
-                    float high = Mathf.InverseLerp(water, water + 60f, h);
-                    bool wet = rd < half + 30f || h < water + 3f;
-                    int species = wet && Next(r) < 0.6f ? 2 : Next(r) < 0.35f + high * 0.5f ? 0 : (Next(r) < 0.55f ? 1 : 2);
+                    var biome = d.defs[(int)d.MainBiome(wx, wz)];
+                    var sp = biome.treeSpecies;
+                    float pick = Next(r) * Mathf.Max(0.001f, sp.x + sp.y + sp.z);
+                    int species = pick < sp.x ? 0 : pick < sp.x + sp.y ? 1 : 2;
                     int proto = (species + (Next(r) < 0.5f ? 0 : 3)) % kinds;
-                    float sc = Range(r, 0.75f, 1.25f);
+                    float sc = Range(r, biome.treeScale.x, biome.treeScale.y);
                     list.Add(new TreeInstance
                     {
                         position = new Vector3((wx - d.origin.x) / size, h / s.terrainHeight, (wz - d.origin.z) / size),
@@ -241,93 +215,143 @@ namespace LastEmber.World
                         color = Color.Lerp(Color.white, new Color(0.85f, 0.9f, 0.8f), Next(r)),
                         lightmapColor = Color.white,
                     });
-                    if (list.Count >= s.maxTreesPerChunk) { d.trees = list.ToArray(); return; }
                 }
+
+            // Over the budget: thin evenly over the whole chunk (never cut off one side).
+            if (list.Count > s.maxTreesPerChunk)
+            {
+                var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 8));
+                for (int i = list.Count - 1; i > 0; i--)
+                {
+                    int j = r.Next(i + 1);
+                    (list[i], list[j]) = (list[j], list[i]);
+                }
+                list.RemoveRange(s.maxTreesPerChunk, list.Count - s.maxTreesPerChunk);
+            }
             d.trees = list.ToArray();
         }
 
-        private static bool Near(Vector3 p, float x, float z, float r)
+        // ---------- Things on the ground ----------
+
+        /// <summary>Average of a biome value over the chunk (and its highest value).</summary>
+        private static float ChunkAverage(ChunkData d, Func<BiomeDefinition, float> value, out float max)
         {
-            float dx = p.x - x, dz = p.z - z;
-            return dx * dx + dz * dz < r * r;
+            float step = (d.spacing * (d.res - 1)) / (d.biomeRes - 1), sum = 0f;
+            int n = 0;
+            max = 0f;
+            for (int z = 0; z < d.biomeRes; z += 2)
+                for (int x = 0; x < d.biomeRes; x += 2)
+                {
+                    float m = d.Biome(d.origin.x + x * step, d.origin.z + z * step, value);
+                    sum += m; n++;
+                    if (m > max) max = m;
+                }
+            return sum / n;
         }
 
-        // ---------- Rocks, bushes, pickups ----------
+        /// <summary>
+        /// Puts down about baseCount x the biome multiplier (averaged over the chunk) of one kind, more where the
+        /// multiplier is high. Each kind has its own random stream and id range, so adding a kind never moves the others.
+        /// </summary>
+        private static void Scatter(WorldNoise noise, WorldGenSettings s, ChunkData d, int salt, int firstId, float baseCount,
+            Func<BiomeDefinition, float> multiplier, Func<System.Random, Vector2, GroundObject?> make, int triesPerItem = 12)
+        {
+            if (baseCount <= 0f) return;
+            var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, salt));
+            float size = s.chunkSize;
+            float want = baseCount * ChunkAverage(d, multiplier, out float max);
+            if (max <= 0f) return;
+            int count = (int)want + (Next(r) < want % 1f ? 1 : 0);
+            int id = firstId;
+            for (int i = 0, placed = 0; i < count * triesPerItem && placed < count; i++)
+            {
+                var p = new Vector2(d.origin.x + Range(r, 1f, size - 1f), d.origin.z + Range(r, 1f, size - 1f));
+                if (Next(r) * max > d.Biome(p.x, p.y, multiplier)) continue;
+                var o = make(r, p);
+                if (o == null) continue;
+                var g = o.Value;
+                g.id = id++;
+                d.objects.Add(g);
+                placed++;
+            }
+        }
 
         private static void Objects(WorldNoise noise, WorldGenSettings s, ChunkGenContext ctx, ChunkData d)
         {
-            var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 11));
-            float size = s.chunkSize, water = s.waterLevel, half = s.riverHalfWidth;
-            int id = 0;
-
-            void Add(GroundObjectKind kind, int variant, float x, float z, float lift, float yaw, float scale, float tilt)
-            {
-                d.objects.Add(new GroundObject
-                {
-                    kind = kind, variant = variant, id = id++,
-                    position = new Vector3(x, d.HeightAt(x, z) + lift, z),
-                    yaw = yaw, scale = scale, tiltX = Range(r, -tilt, tilt), tiltZ = Range(r, -tilt, tilt),
-                });
-            }
-            Vector2 Point() => new Vector2(d.origin.x + Range(r, 1f, size - 1f), d.origin.z + Range(r, 1f, size - 1f));
+            float water = s.waterLevel, half = s.riverHalfWidth;
             bool Dry(float x, float z) => d.HeightAt(x, z) > water + 0.25f;
+            GroundObject On(GroundObjectKind kind, int variant, float x, float z, float lift, float yaw, float scale, float tiltX = 0f, float tiltZ = 0f) =>
+                new GroundObject { kind = kind, variant = variant, position = new Vector3(x, d.HeightAt(x, z) + lift, z), yaw = yaw, scale = scale, tiltX = tiltX, tiltZ = tiltZ };
 
-            // Rocks: boulders on slopes and in the mountains, smaller ones everywhere.
-            float mountains = noise.MountainMask(d.origin.x + size * 0.5f, d.origin.z + size * 0.5f);
-            int want = Mathf.RoundToInt(s.rocksPerChunk * (1f + mountains * 2f));
-            for (int i = 0, placed = 0; i < want * 8 && placed < want; i++)
+            // Boulders on slopes, smaller ones on the flat; the smallest kind can be carried off as a stone.
+            Scatter(noise, s, d, 11, 0, s.rocksPerChunk, b => b.rocks, (r, p) =>
             {
-                var p = Point();
-                if (!Dry(p.x, p.y) || Near(ctx.spawn, p.x, p.y, 6f)) continue;
+                if (!Dry(p.x, p.y) || Near(ctx.spawn, p.x, p.y, 6f)) return null;
                 bool slope = d.SlopeAt(p.x, p.y) > 14f;
-                if (!slope && Next(r) > 0.25f) continue;
+                if (!slope && Next(r) > 0.35f) return null;
                 float sc = slope ? Range(r, 0.8f, 3.6f) : Range(r, 0.35f, 1.4f);
                 int variant = r.Next(Math.Max(1, ctx.rockKinds));
-                // The smallest kind is carried off as a stone, so it never grows past what a person can lift.
                 bool loose = variant == ctx.pickableRockVariant;
                 if (loose) sc = Range(r, s.pickableRockScale.x, s.pickableRockScale.y);
                 // Big rocks sit sunk into the ground; one that can be lifted lies on top, where it is seen.
-                Add(GroundObjectKind.Rock, variant, p.x, p.y, loose ? 0f : -0.2f * sc, Range(r, 0f, 360f), sc, 8f);
-                placed++;
-            }
+                return On(GroundObjectKind.Rock, variant, p.x, p.y, loose ? 0f : -0.2f * sc, Range(r, 0f, 360f), sc, Range(r, -8f, 8f), Range(r, -8f, 8f));
+            }, 8);
 
-            // Extra small rocks that can be picked up.
             if (ctx.pickableRockVariant >= 0)
-                for (int i = 0, placed = 0; i < s.smallRocksPerChunk * 6 && placed < s.smallRocksPerChunk; i++)
+                Scatter(noise, s, d, 12, 100000, s.smallRocksPerChunk, b => b.smallRocks, (r, p) =>
                 {
-                    var p = Point();
-                    if (!Dry(p.x, p.y) || d.SlopeAt(p.x, p.y) > 35f) continue;
-                    float sc = Range(r, s.pickableRockScale.x, s.pickableRockScale.y);
-                    Add(GroundObjectKind.Rock, ctx.pickableRockVariant, p.x, p.y, 0f, Range(r, 0f, 360f), sc, 8f);
-                    placed++;
-                }
+                    if (!Dry(p.x, p.y) || d.SlopeAt(p.x, p.y) > 35f) return null;
+                    return On(GroundObjectKind.Rock, ctx.pickableRockVariant, p.x, p.y, 0f, Range(r, 0f, 360f),
+                        Range(r, s.pickableRockScale.x, s.pickableRockScale.y), Range(r, -8f, 8f), Range(r, -8f, 8f));
+                }, 6);
 
-            // Berry bushes in meadows and at forest edges, not too far from water.
-            for (int i = 0, placed = 0; i < s.bushesPerChunk * 12 && placed < s.bushesPerChunk; i++)
+            // Berry bushes and hazel on dry, fairly flat ground.
+            GroundObject? Shrub(System.Random r, Vector2 p, GroundObjectKind kind)
             {
-                var p = Point();
-                float rd = d.RiverDistanceAt(p.x, p.y);
-                if (rd < half + 3f || rd > 220f || !Dry(p.x, p.y) || d.SlopeAt(p.x, p.y) > 18f) continue;
-                Add(GroundObjectKind.Bush, 0, p.x, p.y, 0f, Range(r, 0f, 360f), Range(r, 0.8f, 1.2f), 0f);
-                placed++;
+                if (d.RiverDistanceAt(p.x, p.y) < half + 3f || !Dry(p.x, p.y) || d.SlopeAt(p.x, p.y) > 18f) return null;
+                return On(kind, 0, p.x, p.y, 0f, Range(r, 0f, 360f), Range(r, 0.8f, 1.2f));
             }
+            Scatter(noise, s, d, 15, 200000, s.bushesPerChunk, b => b.berryBushes, (r, p) => Shrub(r, p, GroundObjectKind.Bush));
+            Scatter(noise, s, d, 16, 300000, s.hazelnutsPerChunk, b => b.hazelnuts, (r, p) => Shrub(r, p, GroundObjectKind.Hazelnut));
 
-            // Dead branch piles in the forest.
-            for (int i = 0, placed = 0; i < s.deadwoodPerChunk * 12 && placed < s.deadwoodPerChunk; i++)
+            // Dead branch piles and blown-down trees: only where trees stand.
+            Scatter(noise, s, d, 18, 400000, s.deadwoodPerChunk, b => b.deadwood, (r, p) =>
             {
-                var p = Point();
-                if (noise.Forest(p.x, p.y) < 0.05f || !Dry(p.x, p.y) || d.SlopeAt(p.x, p.y) > 25f) continue;
-                Add(GroundObjectKind.Deadwood, 0, p.x, p.y, 0f, Range(r, 0f, 360f), 1f, 0f);
-                placed++;
-            }
+                if (TreeChance(noise, s, d, p.x, p.y) < 0.15f || !Dry(p.x, p.y) || d.SlopeAt(p.x, p.y) > 25f) return null;
+                return On(GroundObjectKind.Deadwood, 0, p.x, p.y, 0f, Range(r, 0f, 360f), 1f);
+            });
+            Scatter(noise, s, d, 23, 5000000, s.fallenTreesPerChunk, b => b.fallenTrees, (r, p) =>
+            {
+                if (TreeChance(noise, s, d, p.x, p.y) < 0.2f || d.RiverDistanceAt(p.x, p.y) < half + 6f || d.SlopeAt(p.x, p.y) > 12f) return null;
+                if (d.HeightAt(p.x, p.y) < water + 0.5f) return null;
+                // lying on the ground from its roots
+                return On(GroundObjectKind.FallenTree, r.Next(64), p.x, p.y, 0.1f, Range(r, 0f, 360f), Range(r, 0.7f, 1f), Range(r, 84f, 88f));
+            }, 30);
 
-            // Fallen branches: a few around every tree, now and then one in the open.
+            Sticks(noise, s, d);
+            Stones(noise, s, d);
+            StarterKit(s, ctx, d, new System.Random(Hash(noise.Seed, d.cx, d.cz, 19)));
+            TallGrass(noise, s, ctx, d);
+            BankPlants(noise, s, d, 14, 3000000, GroundObjectKind.Mud, s.mudPerChunk, true);
+            BankPlants(noise, s, d, 17, 4000000, GroundObjectKind.Nettle, s.nettlePatchesPerChunk, false);
+        }
+
+        /// <summary>Fallen branches: a few around every tree, now and then one in the open.</summary>
+        private static void Sticks(WorldNoise noise, WorldGenSettings s, ChunkData d)
+        {
+            var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 20));
+            float size = s.chunkSize;
+            int id = 600000;
             void Stick(float x, float z)
             {
                 x = Mathf.Clamp(x, d.origin.x + 0.3f, d.origin.x + size - 0.3f);
                 z = Mathf.Clamp(z, d.origin.z + 0.3f, d.origin.z + size - 0.3f);
-                if (!Dry(x, z) || d.SlopeAt(x, z) > 35f) return;
-                Add(GroundObjectKind.Stick, 0, x, z, 0.03f, Range(r, 0f, 360f), Range(r, s.stickScale.x, s.stickScale.y), 0f);
+                if (d.HeightAt(x, z) <= s.waterLevel + 0.25f || d.SlopeAt(x, z) > 35f) return;
+                d.objects.Add(new GroundObject
+                {
+                    kind = GroundObjectKind.Stick, id = id++, position = new Vector3(x, d.HeightAt(x, z) + 0.03f, z),
+                    yaw = Range(r, 0f, 360f), scale = Range(r, s.stickScale.x, s.stickScale.y),
+                });
             }
             foreach (var tree in d.trees)
             {
@@ -339,58 +363,55 @@ namespace LastEmber.World
                     Stick(tx + Mathf.Cos(angle) * dist, tz + Mathf.Sin(angle) * dist);
                 }
             }
-            Grid(s.openStickCell, (x, z) => { if (Next(r) < s.openStickChance) Stick(x, z); });
+            Grid(s, d, r, s.openStickCell, (x, z) => { if (Next(r) < s.openStickChance * d.Biome(x, z, b => b.sticks)) Stick(x, z); });
+        }
 
-            // Stones everywhere: thick on river banks and shores, common on slopes and in the mountains, scattered elsewhere.
-            float openStones = Mathf.Lerp(s.stoneChanceOpen, s.stoneChanceSlope, mountains);
-            Grid(s.stoneCell, (x, z) =>
+        /// <summary>Stones: thick on river banks and shores, then as many as the biome has (more on slopes).</summary>
+        private static void Stones(WorldNoise noise, WorldGenSettings s, ChunkData d)
+        {
+            var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 21));
+            float half = s.riverHalfWidth, water = s.waterLevel;
+            int id = 700000;
+            Grid(s, d, r, s.stoneCell, (x, z) =>
             {
-                if (!Dry(x, z)) return;
+                if (d.HeightAt(x, z) <= water + 0.25f) return;
                 float rd = d.RiverDistanceAt(x, z);
                 bool wet = (rd > half + 0.8f && rd < half + 6f) || d.HeightAt(x, z) < water + 1.2f;
-                float chance = wet ? s.stoneChanceWater : d.SlopeAt(x, z) > 16f ? s.stoneChanceSlope : openStones;
+                float biome = d.Biome(x, z, b => b.stones);
+                float chance = wet ? s.stoneChanceWater : (d.SlopeAt(x, z) > 16f ? s.stoneChanceSlope : s.stoneChanceOpen) * biome;
                 if (Next(r) >= chance) return;
                 float sc = Range(r, s.stoneScale.x, s.stoneScale.y);
-                Add(GroundObjectKind.Stone, 0, x, z, 0.03f * sc, Range(r, 0f, 360f), sc, 0f);
+                d.objects.Add(new GroundObject
+                {
+                    kind = GroundObjectKind.Stone, id = id++, position = new Vector3(x, d.HeightAt(x, z) + 0.03f * sc, z),
+                    yaw = Range(r, 0f, 360f), scale = sc,
+                });
             });
-
-            // One random point in every square of a grid over the chunk.
-            void Grid(float cell, Action<float, float> visit)
-            {
-                int n = Mathf.Max(1, Mathf.RoundToInt(size / Mathf.Max(1f, cell)));
-                float step = size / n;
-                for (int gz = 0; gz < n; gz++)
-                    for (int gx = 0; gx < n; gx++)
-                        visit(d.origin.x + (gx + Range(r, 0.05f, 0.95f)) * step, d.origin.z + (gz + Range(r, 0.05f, 0.95f)) * step);
-            }
-
-            StarterKit(s, ctx, d, r);
-            TallGrass(noise, s, ctx, d);
-            Nettle(noise, s, ctx, d);
-            FallenTrees(noise, s, d);
-            MudBanks(noise, s, d);
-
-            // Append new object kinds after the old scatter so existing saved chunk object IDs stay stable.
-            for (int i = 0, placed = 0; i < s.hazelnutsPerChunk * 12 && placed < s.hazelnutsPerChunk; i++)
-            {
-                var p = Point();
-                float rd = d.RiverDistanceAt(p.x, p.y);
-                if (rd < half + 3f || rd > 220f || !Dry(p.x, p.y) || d.SlopeAt(p.x, p.y) > 18f) continue;
-                Add(GroundObjectKind.Hazelnut, 0, p.x, p.y, 0f, Range(r, 0f, 360f), Range(r, 0.8f, 1.2f), 0f);
-                placed++;
-            }
         }
 
-        /// <summary>Mud along the river, lying on the slope of the bank. Own random stream and id range, like the grass.</summary>
-        private static void MudBanks(WorldNoise noise, WorldGenSettings s, ChunkData d)
+        /// <summary>One random point in every square of a grid over the chunk.</summary>
+        private static void Grid(WorldGenSettings s, ChunkData d, System.Random r, float cell, Action<float, float> visit)
         {
-            var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 14));
-            float size = s.chunkSize, half = s.riverHalfWidth, spacing = s.mudSpacing * s.mudSpacing;
-            int id = 3000000;
-            var placed = new List<Vector2>();
+            float size = s.chunkSize;
+            int n = Mathf.Max(1, Mathf.RoundToInt(size / Mathf.Max(1f, cell)));
+            float step = size / n;
+            for (int gz = 0; gz < n; gz++)
+                for (int gx = 0; gx < n; gx++)
+                    visit(d.origin.x + (gx + Range(r, 0.05f, 0.95f)) * step, d.origin.z + (gz + Range(r, 0.05f, 0.95f)) * step);
+        }
 
+        /// <summary>Mud or nettle along the water's edge, as much as the river biome asks for.</summary>
+        private static void BankPlants(WorldNoise noise, WorldGenSettings s, ChunkData d, int salt, int firstId,
+            GroundObjectKind kind, int perChunk, bool lieOnSlope)
+        {
+            int want = Mathf.RoundToInt(perChunk * d.defs[(int)Biome.River].riverBank);
+            if (want <= 0) return;
+            var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, salt));
+            float size = s.chunkSize, half = s.riverHalfWidth, spacing = s.mudSpacing * s.mudSpacing;
+            int id = firstId;
+            var placed = new List<Vector2>();
             // the bank is a thin strip, so most random points miss it
-            for (int i = 0; i < s.mudPerChunk * 80 && placed.Count < s.mudPerChunk; i++)
+            for (int i = 0; i < want * 80 && placed.Count < want; i++)
             {
                 float x = d.origin.x + Range(r, 1f, size - 1f), z = d.origin.z + Range(r, 1f, size - 1f);
                 float rd = d.RiverDistanceAt(x, z) - half, h = d.HeightAt(x, z);
@@ -400,79 +421,27 @@ namespace LastEmber.World
                 if (placed.Exists(q => (q - p).sqrMagnitude < spacing)) continue;
                 placed.Add(p);
 
-                const float e = 0.5f;
-                var normal = new Vector3(d.HeightAt(x - e, z) - d.HeightAt(x + e, z), 2f * e,
-                    d.HeightAt(x, z - e) - d.HeightAt(x, z + e)).normalized;
-                float yaw = Range(r, 0f, 360f);
-                var local = Quaternion.Euler(0f, -yaw, 0f) * normal;
+                float yaw = Range(r, 0f, 360f), tiltX = 0f, tiltZ = 0f, scale;
+                if (lieOnSlope)
+                {
+                    // mud lies on the slope of the bank
+                    const float e = 0.5f;
+                    var normal = new Vector3(d.HeightAt(x - e, z) - d.HeightAt(x + e, z), 2f * e,
+                        d.HeightAt(x, z - e) - d.HeightAt(x, z + e)).normalized;
+                    var local = Quaternion.Euler(0f, -yaw, 0f) * normal;
+                    tiltX = Mathf.Atan2(local.z, local.y) * Mathf.Rad2Deg;
+                    tiltZ = -Mathf.Asin(local.x) * Mathf.Rad2Deg;
+                    scale = Range(r, 0.75f, 1.2f);
+                }
+                else scale = Range(r, 0.9f, 1.1f);
                 d.objects.Add(new GroundObject
                 {
-                    kind = GroundObjectKind.Mud, id = id++, position = new Vector3(x, h, z), yaw = yaw,
-                    scale = Range(r, 0.75f, 1.2f),
-                    tiltX = Mathf.Atan2(local.z, local.y) * Mathf.Rad2Deg, tiltZ = -Mathf.Asin(local.x) * Mathf.Rad2Deg,
+                    kind = kind, id = id++, position = new Vector3(x, h, z), yaw = yaw, scale = scale, tiltX = tiltX, tiltZ = tiltZ,
                 });
             }
         }
 
-        /// <summary>
-        /// Tall grass in open ground, a few tufts together, and some within sight of the start. It has its own random
-        /// stream and id range and comes after everything else, so worlds saved before it keep their object ids.
-        /// </summary>
-        /// <summary>
-        /// Trees blown down in the forest, lying on the ground from their roots. Own random stream and id range,
-        /// so older worlds keep their object ids (and get the new fallen trees too).
-        /// </summary>
-        private static void FallenTrees(WorldNoise noise, WorldGenSettings s, ChunkData d)
-        {
-            if (s.fallenTreesPerChunk <= 0f) return;
-            var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 23));
-            // a fraction per chunk: e.g. 0.6 means a fallen tree in about 3 chunks of 5
-            int count = (int)s.fallenTreesPerChunk + (r.NextDouble() < s.fallenTreesPerChunk % 1f ? 1 : 0);
-            float size = s.chunkSize, half = s.riverHalfWidth;
-            int id = 5000000;
-            for (int i = 0, placed = 0; i < count * 30 && placed < count; i++)
-            {
-                float x = d.origin.x + Range(r, 4f, size - 4f), z = d.origin.z + Range(r, 4f, size - 4f);
-                if (noise.Forest(x, z) < 0.1f || d.RiverDistanceAt(x, z) < half + 6f || d.SlopeAt(x, z) > 12f) continue;
-                if (d.HeightAt(x, z) < s.waterLevel + 0.5f) continue;
-                d.objects.Add(new GroundObject
-                {
-                    kind = GroundObjectKind.FallenTree, variant = r.Next(64), id = id++,
-                    position = new Vector3(x, d.HeightAt(x, z) + 0.1f, z),
-                    yaw = Range(r, 0f, 360f), tiltX = Range(r, 84f, 88f), tiltZ = 0f, scale = Range(r, 0.7f, 1f),
-                });
-                placed++;
-            }
-        }
-
-        /// <summary>
-        /// Nettle on the river banks, a few patches per chunk, with its own random stream and id range
-        /// (like tall grass), so older worlds keep their object ids.
-        /// </summary>
-        private static void Nettle(WorldNoise noise, WorldGenSettings s, ChunkGenContext ctx, ChunkData d)
-        {
-            if (s.nettlePatchesPerChunk <= 0) return;
-            var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 17));
-            float size = s.chunkSize, half = s.riverHalfWidth, spacing = s.mudSpacing * s.mudSpacing;
-            int id = 4000000;
-            var placed = new List<Vector2>();
-            for (int i = 0; i < s.nettlePatchesPerChunk * 80 && placed.Count < s.nettlePatchesPerChunk; i++)
-            {
-                float x = d.origin.x + Range(r, 1f, size - 1f), z = d.origin.z + Range(r, 1f, size - 1f);
-                float rd = d.RiverDistanceAt(x, z) - half, h = d.HeightAt(x, z);
-                if (rd < s.mudBankDistance.x || rd > s.mudBankDistance.y) continue;
-                if (h < s.waterLevel + 0.05f || h > s.waterLevel + s.mudMaxHeight || d.SlopeAt(x, z) > s.mudMaxSlope) continue;
-                var p = new Vector2(x, z);
-                if (placed.Exists(q => (q - p).sqrMagnitude < spacing)) continue;
-                placed.Add(p);
-                d.objects.Add(new GroundObject
-                {
-                    kind = GroundObjectKind.Nettle, id = id++, position = new Vector3(x, h, z),
-                    yaw = Range(r, 0f, 360f), scale = Range(r, 0.9f, 1.1f),
-                });
-            }
-        }
-
+        /// <summary>Tall grass in open ground, a few tufts together, and one patch within sight of the start.</summary>
         private static void TallGrass(WorldNoise noise, WorldGenSettings s, ChunkGenContext ctx, ChunkData d)
         {
             var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 13));
@@ -496,12 +465,19 @@ namespace LastEmber.World
                 }
             }
 
-            for (int i = 0, placed = 0; i < s.tallGrassPatchesPerChunk * 8 && placed < s.tallGrassPatchesPerChunk; i++)
+            // patches as the biomes ask (like Scatter, but each one is a cluster), only out of the trees
+            float want = s.tallGrassPatchesPerChunk * ChunkAverage(d, b => b.tallGrass, out float max);
+            if (max > 0f)
             {
-                float x = d.origin.x + Range(r, 1f, size - 1f), z = d.origin.z + Range(r, 1f, size - 1f);
-                if (noise.Forest(x, z) > s.tallGrassMaxForest || d.HeightAt(x, z) <= s.waterLevel + 0.25f) continue;
-                Patch(x, z);
-                placed++;
+                int count = (int)want + (Next(r) < want % 1f ? 1 : 0);
+                for (int i = 0, placed = 0; i < count * 10 && placed < count; i++)
+                {
+                    float x = d.origin.x + Range(r, 1f, size - 1f), z = d.origin.z + Range(r, 1f, size - 1f);
+                    if (Next(r) * max > d.Biome(x, z, b => b.tallGrass)) continue;
+                    if (TreeChance(noise, s, d, x, z) > s.tallGrassMaxTrees || d.HeightAt(x, z) <= s.waterLevel + 0.25f) continue;
+                    Patch(x, z);
+                    placed++;
+                }
             }
 
             Vector3 sp = ctx.spawn;

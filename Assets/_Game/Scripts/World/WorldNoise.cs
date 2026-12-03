@@ -69,26 +69,33 @@ namespace LastEmber.World
     }
 
     /// <summary>
-    /// The shape of the endless world for one seed: land height, rivers, forests. Deterministic and thread-safe.
+    /// The shape of the endless world for one seed: biomes, land height, rivers. Deterministic and thread-safe.
     /// </summary>
     public sealed class WorldNoise
     {
+        /// <summary>
+        /// Which world generator made the land. Saves remember it; a save from an older generator gets its
+        /// player and buildings put back on the new ground (see WorldStreamer). Raise it when the land changes.
+        /// </summary>
+        public const int Generator = 2;
+
         private readonly WorldGenSettings s;
-        private readonly Perlin2 continental, hills, mountainMask, ridges, detail, river, warpX, warpZ, forest, dirt, region;
+        private readonly Perlin2 continental, hills, ridges, detail, river, warpX, warpZ, groves, dirt;
 
         public int Seed { get; }
         public float WaterLevel => s.waterLevel;
         public float RiverHalfWidth => s.riverHalfWidth;
+        public BiomeMap Biomes { get; }
 
         public WorldNoise(int seed, WorldGenSettings settings)
         {
             Seed = seed;
             s = settings;
             var r = new System.Random(seed);
-            continental = new Perlin2(r.Next()); hills = new Perlin2(r.Next()); mountainMask = new Perlin2(r.Next());
+            continental = new Perlin2(r.Next()); hills = new Perlin2(r.Next()); r.Next();
             ridges = new Perlin2(r.Next()); detail = new Perlin2(r.Next()); river = new Perlin2(r.Next());
-            warpX = new Perlin2(r.Next()); warpZ = new Perlin2(r.Next()); forest = new Perlin2(r.Next()); dirt = new Perlin2(r.Next());
-            region = new Perlin2(r.Next()); // after the others, so old seeds keep their land
+            warpX = new Perlin2(r.Next()); warpZ = new Perlin2(r.Next()); groves = new Perlin2(r.Next()); dirt = new Perlin2(r.Next());
+            Biomes = new BiomeMap(seed, settings, this);
         }
 
         public static float SmoothStep(float e0, float e1, float x)
@@ -98,21 +105,58 @@ namespace LastEmber.World
             return t * t * (3f - 2f * t);
         }
 
-        /// <summary>0..1 where mountains rise.</summary>
-        public float MountainMask(float x, float z) =>
-            SmoothStep(0.08f, 0.38f, mountainMask.Fbm(x + 3100f, z - 2700f, s.mountainMaskFrequency, 2));
+        // ---------- Biomes ----------
 
-        /// <summary>Height of the land before rivers cut into it.</summary>
+        /// <summary>Metres from a river's centre that count as the river biome.</summary>
+        public float RiverBiomeReach => s.riverHalfWidth + s.riverBiomeWidth;
+
+        public Biome BiomeAt(float x, float z) => BiomeAt(x, z, RiverDistance(x, z));
+
+        public Biome BiomeAt(float x, float z, float riverDistance) =>
+            riverDistance < RiverBiomeReach ? Biome.River : Biomes.LandBiomeAt(x, z);
+
+        /// <summary>
+        /// Nearest point of a biome, searched in rings around a point (32 m apart), a few metres inside its edge.
+        /// Returns false when none is within maxDistance.
+        /// </summary>
+        public bool FindNearestBiome(float x, float z, Biome biome, float maxDistance, out Vector2 point)
+        {
+            const float step = 32f;
+            point = new Vector2(x, z);
+            if (BiomeAt(x, z) == biome) return true;
+            for (float r = step; r <= maxDistance; r += step)
+            {
+                int n = Math.Max(8, (int)(2f * Math.PI * r / step));
+                for (int i = 0; i < n; i++)
+                {
+                    float a = i * 2f * (float)Math.PI / n, sx = (float)Math.Sin(a), cz = (float)Math.Cos(a);
+                    float px = x + sx * r, pz = z + cz * r;
+                    if (BiomeAt(px, pz) != biome) continue;
+                    // step a little further in, so you land inside it, not on its edge
+                    for (int k = 0; k < 3 && BiomeAt(px + sx * 4f, pz + cz * 4f) == biome; k++) { px += sx * 4f; pz += cz * 4f; }
+                    point = new Vector2(px, pz);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // ---------- Land ----------
+
+        /// <summary>Height of the land before rivers cut into it: a gentle base everywhere, shaped by the biomes.</summary>
         public float LandHeight(float x, float z)
         {
+            Biomes.Shape(x, z, out float offset, out float hillAmp, out float ridgeAmp, out float rough);
             float cont = continental.Fbm(x, z, s.continentalFrequency, 3);
             float hill = hills.Fbm(x + 917f, z - 613f, s.hillFrequency, 4);
-            float m = MountainMask(x, z);
-            float ridge = 1f - Math.Abs(ridges.Fbm(x - 211f, z + 377f, s.mountainFrequency, 3));
-            ridge *= ridge;
+            float ridge = 0f;
+            if (ridgeAmp > 0.01f)
+            {
+                ridge = 1f - Math.Abs(ridges.Fbm(x - 211f, z + 377f, s.mountainFrequency, 3));
+                ridge *= ridge * (0.5f + 0.5f * Biomes.Elevation(x, z));
+            }
             float d = detail.Noise(x * s.detailFrequency, z * s.detailFrequency);
-            return s.waterLevel + s.baseHeight + cont * s.continentalAmplitude + hill * s.hillAmplitude * (1f + m)
-                   + m * ridge * s.mountainAmplitude + d * s.detailAmplitude;
+            return s.waterLevel + s.baseHeight + offset + cont * s.continentalAmplitude + hill * hillAmp + ridge * ridgeAmp + d * rough;
         }
 
         /// <summary>Approximate distance in metres to the nearest river centre.</summary>
@@ -146,60 +190,8 @@ namespace LastEmber.World
             return h < 0.5f ? 0.5f : h > s.terrainHeight - 1f ? s.terrainHeight - 1f : h;
         }
 
-        /// <summary>0 = open steppe, 1 = forest: wide regions with soft edges between them.</summary>
-        public float ForestRegion(float x, float z) =>
-            SmoothStep(s.forestRegionThreshold - s.biomeBlend, s.forestRegionThreshold + s.biomeBlend,
-                region.Fbm(x - 7919f, z + 6271f, s.biomeFrequency, 3));
-
-        /// <summary>The biome at a point: mountains first, then the valley along a river, then forest or steppe.</summary>
-        public Biome BiomeAt(float x, float z) => BiomeAt(x, z, RiverDistance(x, z));
-
-        public Biome BiomeAt(float x, float z, float riverDistance)
-        {
-            if (MountainMask(x, z) >= s.mountainBiomeMask) return Biome.Mountains;
-            if (riverDistance < s.riverHalfWidth + s.riverValleyWidth) return Biome.RiverValley;
-            return ForestRegion(x, z) >= 0.5f ? Biome.Forest : Biome.Steppe;
-        }
-
-        /// <summary>
-        /// Nearest point of a biome, searched in rings around a point (64 m apart), then stepped a little
-        /// inside it so the point is not on the very edge. Returns false when none is within maxDistance.
-        /// </summary>
-        public bool FindNearestBiome(float x, float z, Biome biome, float maxDistance, out Vector2 point)
-        {
-            const float step = 64f;
-            point = new Vector2(x, z);
-            if (BiomeAt(x, z) == biome) return true;
-            for (float r = step; r <= maxDistance; r += step)
-            {
-                int n = Math.Max(8, (int)(2f * Math.PI * r / step));
-                float best = -1f;
-                for (int i = 0; i < n; i++)
-                {
-                    float a = i * 2f * (float)Math.PI / n;
-                    float px = x + (float)Math.Sin(a) * r, pz = z + (float)Math.Cos(a) * r;
-                    if (BiomeAt(px, pz) != biome) continue;
-                    // of the hits on this ring, take the one deepest inside (the next point out is the biome too)
-                    float depth = BiomeAt(px + (float)Math.Sin(a) * step, pz + (float)Math.Cos(a) * step) == biome ? 1f : 0f;
-                    if (depth > best) { best = depth; point = new Vector2(px, pz); }
-                    if (best >= 1f) break;
-                }
-                if (best >= 0f) return true;
-            }
-            return false;
-        }
-
-        /// <summary>
-        /// Roughly -0.7..0.7; trees grow where this is high. Small groves and clearings on top of the biome:
-        /// thick in the forest, a strip of trees along rivers, almost none on the steppe.
-        /// </summary>
-        public float Forest(float x, float z)
-        {
-            float local = forest.Fbm(x + 5003f, z - 4001f, s.forestFrequency, 3);
-            float bias = s.steppeTreeBias + (s.forestTreeBias - s.steppeTreeBias) * ForestRegion(x, z);
-            float valley = 1f - SmoothStep(s.riverHalfWidth + 8f, s.riverHalfWidth + s.riverValleyWidth, RiverDistance(x, z));
-            return local * 0.5f + bias + valley * s.riverTreeBias;
-        }
+        /// <summary>Roughly -0.7..0.7: where groves stand and clearings open (each biome sets its own threshold).</summary>
+        public float Grove(float x, float z) => groves.Fbm(x + 5003f, z - 4001f, s.forestFrequency, 3);
 
         public float Dirt(float x, float z) => dirt.Fbm(x, z, 0.05f, 2);
 
@@ -221,7 +213,8 @@ namespace LastEmber.World
         }
 
         /// <summary>
-        /// Start point: dry, fairly flat ground a short walk from a river, searched in a spiral from the origin.
+        /// Start point: dry, fairly flat ground a short walk from a river, in a mild biome (not mountains or tundra),
+        /// searched in a spiral from the origin.
         /// </summary>
         public Vector3 FindSpawn()
         {
@@ -235,8 +228,10 @@ namespace LastEmber.World
                 float d = RiverDistance(wx, wz);
                 if (d > min && d < max)
                 {
+                    var land = Biomes.LandBiomeAt(wx, wz);
                     float h = Height(wx, wz, d);
-                    if (h > s.waterLevel + 0.8f && h < s.waterLevel + 12f && SlopeDegrees(wx, wz) < 12f && MountainMask(wx, wz) < 0.3f)
+                    if (land != Biome.Mountains && land != Biome.Tundra &&
+                        h > s.waterLevel + 0.8f && h < s.waterLevel + 12f && SlopeDegrees(wx, wz) < 12f)
                         return new Vector3(wx, h, wz);
                 }
                 x += dx; z += dz;

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f6b1c2d9e8a4b7c8d1e2f3a4b5c6d7e, type: 3}
+  m_Name: BIO_Mountains
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.BiomeDefinition
+  biome: 3
+  temperature: {x: 0, y: 1}
+  moisture: {x: 0, y: 1}
+  elevation: {x: 0.82, y: 1}
+  weight: 6
+  riverChance: 0.5
+  cannotTouch: []
+  mustTouchOneOf: []
+  heightOffset: 8
+  hillAmplitude: 12
+  ridgeAmplitude: 60
+  roughness: 1
+  grass: 0.6
+  dirt: 0.3
+  gravel: 0.15
+  rock: 0.3
+  grassDensity: 0.5
+  treeDensity: 0.3
+  groveThreshold: -0.2
+  treeSpecies: {x: 1, y: 0.4, z: 0.1}
+  treeScale: {x: 0.75, y: 1.2}
+  rocks: 3
+  smallRocks: 1.5
+  stones: 2
+  sticks: 0.5
+  berryBushes: 0.2
+  hazelnuts: 0
+  deadwood: 0.3
+  fallenTrees: 0.3
+  tallGrass: 0.1
+  riverBank: 0

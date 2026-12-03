@@ -165,9 +165,9 @@ namespace LastEmber.UI
             cheatsLabel.characterSpacing = 4f;
             cheatsLabel.rectTransform.Stretch(4f);
             cheatsBannerRoot.gameObject.SetActive(false);
-            // with cheats on, the biome you stand in, left of the banner
-            biomeText = UIFactory.Text("Biome", cheatsBannerRoot, "", 19f, new Color(1f, 0.58f, 0.24f), TextAlignmentOptions.Right);
-            biomeText.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-12f, 0f), new Vector2(300f, 42f));
+            // with "biome visual" on: the biome you stand in, left of the CHEATS ON banner
+            biomeText = UIFactory.Text("Biome", root, "", 19f, new Color(1f, 0.58f, 0.24f), TextAlignmentOptions.Right);
+            biomeText.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-250f, -48f), new Vector2(320f, 42f));
 
             fpsText = UIFactory.Text("Fps", root, "", 20f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             fpsText.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-20f, -94f), new Vector2(300f, 30f));
@@ -297,7 +297,9 @@ namespace LastEmber.UI
             bool cheatsOn = GameManager.Instance != null && GameManager.Instance.CheatsUsed;
             if (cheatsBannerRoot != null && cheatsBannerRoot.gameObject.activeSelf != cheatsOn)
                 cheatsBannerRoot.gameObject.SetActive(cheatsOn);
-            if (cheatsOn && biomeText != null && Time.unscaledTime >= biomeCheckAt && PlayerContext.Local != null)
+            bool showBiome = LastEmber.World.BiomeBorders.IsOn;
+            if (biomeText != null && biomeText.gameObject.activeSelf != showBiome) biomeText.gameObject.SetActive(showBiome);
+            if (showBiome && biomeText != null && Time.unscaledTime >= biomeCheckAt && PlayerContext.Local != null)
             {
                 biomeCheckAt = Time.unscaledTime + 0.5f;
                 var world = LastEmber.World.WorldStreamer.Instance;

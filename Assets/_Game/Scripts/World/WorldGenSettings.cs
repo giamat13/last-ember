@@ -33,10 +33,8 @@ namespace LastEmber.World
         public float continentalFrequency = 0.0016f;
         public float continentalAmplitude = 13f;
         public float hillFrequency = 0.006f;
-        public float hillAmplitude = 8f;
-        public float mountainMaskFrequency = 0.0008f;
+        [Tooltip("Size of mountain ridges (their height comes from the biome).")]
         public float mountainFrequency = 0.004f;
-        public float mountainAmplitude = 60f;
         public float detailFrequency = 0.05f;
         public float detailAmplitude = 0.7f;
 
@@ -51,22 +49,33 @@ namespace LastEmber.World
         public float bankHeight = 0.8f;
 
         [Header("Biomes")]
-        [Tooltip("Size of forest and steppe regions: lower = bigger (0.0005 = about 2 km across).")]
-        public float biomeFrequency = 0.0005f;
-        [Tooltip("Higher = less forest, more steppe. Tuned so the steppe is the biggest biome, as at the end of the Ice Age.")]
-        public float forestRegionThreshold = 0.06f;
-        [Tooltip("How soft the edge between forest and steppe is.")]
-        public float biomeBlend = 0.06f;
-        [Tooltip("Where the mountain mask passes this, the land counts as the mountains biome.")]
-        [Range(0f, 1f)] public float mountainBiomeMask = 0.5f;
-        [Tooltip("Metres from the river's edge that count as the river valley biome.")]
-        public float riverValleyWidth = 45f;
-        [Tooltip("Added to the tree noise: forest, steppe, near a river.")]
-        public float forestTreeBias = 0.15f;
-        public float steppeTreeBias = -0.4f;
-        public float riverTreeBias = 0.25f;
-        [Tooltip("Lone trees between the groves: on the steppe, in the forest.")]
-        public Vector2 loneTreeChance = new Vector2(0.004f, 0.03f);
+        [Tooltip("One of each biome.")]
+        public BiomeDefinition[] biomes = new BiomeDefinition[0];
+        [Tooltip("Takes the place of a biome that breaks a neighbour rule. Must touch anything and allow rivers.")]
+        public Biome bufferBiome = Biome.Steppe;
+        [Tooltip("Average size of one biome region (m). Neighbouring regions of the same biome join into bigger ones.")]
+        public float biomeCellSize = 640f;
+        [Range(0f, 1f)] public float biomeCellJitter = 0.8f;
+        [Tooltip("How much region edges wind (m) and how fine the winding is.")]
+        public float biomeWarpAmplitude = 110f;
+        public float biomeWarpFrequency = 0.0025f;
+        [Tooltip("Width over which the land shape changes from one biome to the next (m).")]
+        public float landBlend = 220f;
+        [Tooltip("Width over which plants and things change from one biome to the next (m).")]
+        public float edgeBlend = 30f;
+        [Tooltip("Metres beyond the water's edge that still count as the river biome.")]
+        public float riverBiomeWidth = 9f;
+
+        [Header("Climate")]
+        [Tooltip("Lower = bigger warm and cold areas.")]
+        public float temperatureFrequency = 0.00012f;
+        public float moistureFrequency = 0.0002f;
+        [Tooltip("Where mountains rise.")]
+        public float elevationFrequency = 0.0004f;
+        [Tooltip("How much colder (0 to 1) the highest ground is.")]
+        public float elevationCooling = 0.35f;
+        [Tooltip("Spreads the climate values towards 0 and 1.")]
+        public float climateContrast = 1.8f;
 
         [Header("Start")]
         public float spawnMinRiverDistance = 10f;
@@ -95,6 +104,7 @@ namespace LastEmber.World
         public GameObject[] treePrefabs = new GameObject[6];
         public int maxTreesPerChunk = 90;
         public float treeMinSpacing = 3.6f;
+        [Tooltip("Size of groves and clearings.")]
         public float forestFrequency = 0.004f;
         [Tooltip("Metres above the water where trees thin out (tree line).")]
         public float treeLine = 85f;
@@ -122,8 +132,8 @@ namespace LastEmber.World
         public Vector2Int tallGrassPerPatch = new Vector2Int(3, 6);
         public float tallGrassPatchRadius = 3f;
         public float tallGrassMaxSlope = 25f;
-        [Tooltip("No tall grass where the forest is denser than this (0 to 1).")]
-        public float tallGrassMaxForest = 0.2f;
+        [Tooltip("No tall grass where the chance of a tree is higher than this (0 to 1).")]
+        public float tallGrassMaxTrees = 0.25f;
         [Tooltip("Mud that can be dug, only on river banks.")]
         public int mudPerChunk = 6;
         [Tooltip("How far from the river's edge (m) mud lies: from, to.")]

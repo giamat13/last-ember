@@ -51,6 +51,9 @@ namespace LastEmber.World
         {
             OnDestroy();
             marks.Clear(); data.Clear(); next = 0;
+            // marks were cut into the old land's rocks and trees; after the land changed they would float
+            var world = WorldStreamer.Instance;
+            if (world != null && world.GroundChangedOnLoad) return;
             foreach (var s in save.scratches) Place(s);
         }
     }

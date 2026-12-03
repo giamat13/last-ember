@@ -141,7 +141,7 @@ namespace LastEmber.World
             var start = spawn;
             if (load != null)
             {
-                start = load.player.position;
+                start = OnNewGround(load.player.position, 0.2f);
                 EnsureAround(start, Size);
             }
             PlacePlayer(start, toWater);

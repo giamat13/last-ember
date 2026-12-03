@@ -33,8 +33,20 @@ namespace LastEmber.World
             }
         }
 
+        /// <summary>True when the loaded save was made by an older world generator: the ground under it has changed.</summary>
+        public bool GroundChangedOnLoad { get; private set; }
+
+        /// <summary>A saved point moved onto today's ground when the land changed since the save; otherwise as it was.</summary>
+        public Vector3 OnNewGround(Vector3 p, float lift = 0.05f)
+        {
+            if (!GroundChangedOnLoad || Noise == null) return p;
+            p.y = Mathf.Max(Noise.Height(p.x, p.z), settings.waterLevel) + lift;
+            return p;
+        }
+
         public void Capture(SaveData data)
         {
+            data.world.generator = WorldNoise.Generator;
             foreach (var chunk in chunks.Values)
             {
                 if (chunk.stage == Stage.Done) RememberTaken(chunk);
@@ -65,6 +77,9 @@ namespace LastEmber.World
         /// <summary>The part that must be in place before chunks are built (called from Awake).</summary>
         private void RestoreMemory(WorldSave world)
         {
+            // Picked items and broken branches belong to the old land's objects, which are gone.
+            GroundChangedOnLoad = world.generator < WorldNoise.Generator;
+            if (GroundChangedOnLoad) return;
             foreach (var s in world.chunks)
             {
                 var c = new Vector2Int(s.x, s.y);
@@ -90,7 +105,7 @@ namespace LastEmber.World
 
             foreach (var s in data.droppedItems)
             {
-                var item = WorldItem.Spawn(s.stack.ToStack(database), s.position, s.rotation);
+                var item = WorldItem.Spawn(s.stack.ToStack(database), OnNewGround(s.position, 0.3f), s.rotation);
                 if (item == null) continue;
                 var body = item.GetComponent<Rigidbody>();
                 item.stuckInGround = s.stuckInGround;
@@ -107,7 +122,8 @@ namespace LastEmber.World
                     var stack = saved.ToStack(database);
                     if (stack != null) stacks.Add(stack);
                 }
-                if (stacks.Count > 0) DroppedBag.Spawn(s.position, stacks).transform.position = s.position;
+                var at = OnNewGround(s.position);
+                if (stacks.Count > 0) DroppedBag.Spawn(at, stacks).transform.position = at;
             }
         }
 

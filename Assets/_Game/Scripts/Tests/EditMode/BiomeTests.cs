@@ -6,63 +6,94 @@ namespace LastEmber.Tests
 {
     public class BiomeTests
     {
+        public const string SettingsPath = "Assets/_Game/Data/World/WG_Default.asset";
         private WorldGenSettings settings;
 
-        [SetUp] public void SetUp() => settings = ScriptableObject.CreateInstance<WorldGenSettings>();
+        [SetUp] public void SetUp() => settings = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<WorldGenSettings>(SettingsPath));
         [TearDown] public void TearDown() => Object.DestroyImmediate(settings);
 
-        /// <summary>Share of land per biome over a 12 km square, averaged over a few seeds.</summary>
-        private float[] Shares()
+        /// <summary>Share of each biome over a big area, averaged over a few seeds.</summary>
+        private float[] Shares(float area = 30000f, float step = 150f)
         {
-            var count = new float[4];
-            int total = 0;
-            foreach (int seed in new[] { 1, 777, 12345, 98765 })
+            var s = new float[BiomeMap.Count];
+            int n = 0;
+            foreach (int seed in new[] { 1, 777, 424242 })
             {
                 var noise = new WorldNoise(seed, settings);
-                for (float z = -6000f; z < 6000f; z += 60f)
-                    for (float x = -6000f; x < 6000f; x += 60f) { count[(int)noise.BiomeAt(x, z)]++; total++; }
+                for (float z = -area / 2; z < area / 2; z += step)
+                    for (float x = -area / 2; x < area / 2; x += step) { s[(int)noise.BiomeAt(x, z)]++; n++; }
             }
-            for (int i = 0; i < 4; i++) count[i] /= total;
-            return count;
+            for (int i = 0; i < s.Length; i++) s[i] /= n;
+            return s;
         }
 
         [Test]
-        public void BiomeSharesFollowTheLateIceAge()
+        public void EveryBiomeAppearsInRealisticShares()
         {
             var s = Shares();
-            Debug.Log($"RiverValley {s[0]:P0}  Steppe {s[1]:P0}  Forest {s[2]:P0}  Mountains {s[3]:P0}");
-            Assert.That(s[(int)Biome.Steppe], Is.InRange(0.37f, 0.53f));
-            Assert.That(s[(int)Biome.Forest], Is.InRange(0.18f, 0.32f));
-            Assert.That(s[(int)Biome.Mountains], Is.InRange(0.09f, 0.21f));
-            Assert.That(s[(int)Biome.RiverValley], Is.InRange(0.09f, 0.21f));
+            string log = "";
+            for (int i = 0; i < s.Length; i++) log += $"{(Biome)i} {s[i]:P0}  ";
+            Debug.Log(log);
+            Assert.That(s[(int)Biome.Steppe], Is.InRange(0.22f, 0.5f), log);
+            Assert.That(s[(int)Biome.Forest], Is.InRange(0.12f, 0.32f), log);
+            Assert.That(s[(int)Biome.ForestSteppe], Is.InRange(0.07f, 0.25f), log);
+            Assert.That(s[(int)Biome.Tundra], Is.InRange(0.04f, 0.2f), log);
+            Assert.That(s[(int)Biome.Mountains], Is.InRange(0.04f, 0.2f), log);
+            Assert.That(s[(int)Biome.River], Is.InRange(0.005f, 0.08f), log);
         }
 
         [Test]
-        public void SteppeHasFarFewerTreesThanForest()
+        public void ForbiddenNeighboursNeverTouch()
         {
             var noise = new WorldNoise(12345, settings);
-            float steppe = 0f, forest = 0f; int ns = 0, nf = 0;
-            for (float z = -4000f; z < 4000f; z += 40f)
-                for (float x = -4000f; x < 4000f; x += 40f)
+            const float step = 16f, area = 12000f;
+            for (float z = -area / 2; z < area / 2; z += step)
+                for (float x = -area / 2; x < area / 2; x += step)
                 {
-                    var b = noise.BiomeAt(x, z);
-                    float trees = noise.Forest(x, z) > 0.05f ? 1f : 0f;
-                    if (b == Biome.Steppe) { steppe += trees; ns++; }
-                    else if (b == Biome.Forest) { forest += trees; nf++; }
+                    var a = noise.Biomes.LandBiomeAt(x, z);
+                    var def = noise.Biomes.Get(a);
+                    foreach (var b in new[] { noise.Biomes.LandBiomeAt(x + step, z), noise.Biomes.LandBiomeAt(x, z + step) })
+                        Assert.IsFalse(def.Forbids(b) || noise.Biomes.Get(b).Forbids(a), $"{a} touches {b} at {x},{z}");
                 }
-            Assert.That(steppe / ns, Is.LessThan(0.1f));
-            Assert.That(forest / nf, Is.GreaterThan(0.6f));
         }
 
         [Test]
-        public void FindsEveryBiomeAndThePointIsThatBiome()
+        public void EveryBiomeCanBeFound()
         {
             var noise = new WorldNoise(12345, settings);
-            foreach (Biome b in System.Enum.GetValues(typeof(Biome)))
+            for (int b = 0; b < BiomeMap.Count; b++)
             {
-                Assert.That(noise.FindNearestBiome(0f, 0f, b, 12000f, out var p), Is.True, b.ToString());
-                Assert.That(noise.BiomeAt(p.x, p.y), Is.EqualTo(b));
+                Assert.IsTrue(noise.FindNearestBiome(0f, 0f, (Biome)b, 20000f, out var p), $"{(Biome)b} not found");
+                Assert.AreEqual((Biome)b, noise.BiomeAt(p.x, p.y));
             }
+        }
+
+        [Test]
+        public void ForestIsFullOfTreesAndSteppeIsOpen()
+        {
+            var noise = new WorldNoise(12345, settings);
+            var ctx = new ChunkGenContext { treeKinds = 6, rockKinds = 6, pickableRockVariant = -1, spawn = new Vector3(1e6f, 0f, 1e6f), spawnToWater = Vector3.forward };
+            float Trees(Biome b)
+            {
+                Assert.IsTrue(noise.FindNearestBiome(0f, 0f, b, 30000f, out var p));
+                // a point deep inside: the nearest point plus a step away from where we came from
+                float size = settings.chunkSize;
+                int cx = Mathf.FloorToInt(p.x / size), cz = Mathf.FloorToInt(p.y / size);
+                float best = 0f;
+                for (int dz = -3; dz <= 3; dz++)
+                    for (int dx = -3; dx <= 3; dx++)
+                    {
+                        var d = WorldChunkGenerator.Generate(noise, settings, ctx, cx + dx, cz + dz);
+                        bool inside = true; // the whole chunk in this biome, not on a border
+                        for (int k = 0; k <= 4; k++) inside &= d.MainBiome(d.origin.x + size * (k == 4 ? 0.5f : k % 2), d.origin.z + size * (k == 4 ? 0.5f : k / 2)) == b;
+                        if (inside) best = Mathf.Max(best, d.trees.Length);
+                    }
+                return best;
+            }
+            float forest = Trees(Biome.Forest), steppe = Trees(Biome.Steppe);
+            Debug.Log($"trees per chunk: forest {forest}, steppe {steppe}");
+            Assert.That(forest, Is.GreaterThan(120f));
+            Assert.That(steppe, Is.LessThan(25f)); // a few lone trees
         }
     }
 }

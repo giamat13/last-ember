@@ -65,7 +65,7 @@ MonoBehaviour:
   - {fileID: 7396393395273805775, guid: d0add74f370c3714b8d899dd15214d94, type: 3}
   - {fileID: 7819871231387382815, guid: 438b03e734e452d4aa74b83871461fb9, type: 3}
   - {fileID: 462314056760908425, guid: 2af827a94762248439ffd0abd47b9d8e, type: 3}
-  maxTreesPerChunk: 90
+  maxTreesPerChunk: 280
   treeMinSpacing: 3.6
   forestFrequency: 0.004
   treeLine: 85
@@ -120,3 +120,10 @@ MonoBehaviour:
   stoneChanceSlope: 0.3
   stoneChanceOpen: 0.08
   stoneScale: {x: 1.5, y: 2.3}
+  biomes:
+  - {fileID: 11400000, guid: 64bb52e7a4665dd7bfac8ce411cdf4fe, type: 2}
+  - {fileID: 11400000, guid: 59f9721799e255a4be49a116445dfdf1, type: 2}
+  - {fileID: 11400000, guid: 53181f41184c537bb2a64fe6fdc8cab5, type: 2}
+  - {fileID: 11400000, guid: 07811738c2815d6e99b3fa8d2115908c, type: 2}
+  - {fileID: 11400000, guid: 3a7e0025e3ca555f8a6ee357a8ebb5ae, type: 2}
+  - {fileID: 11400000, guid: 83f879e17e27524891ef11a79a0b40e8, type: 2}

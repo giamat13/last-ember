@@ -93,7 +93,8 @@ namespace LastEmber.Player
             foreach (var slot in s.slots)
                 if (slot.slot >= 0 && slot.slot < inventory.SlotCount) inventory.PutInSlot(slot.slot, slot.stack.ToStack(Bag.Database));
             Equipment.Select(s.selectedSlot);
-            Motor.Teleport(s.position);
+            var world = LastEmber.World.WorldStreamer.Instance;
+            Motor.Teleport(world != null ? world.OnNewGround(s.position, 0.2f) : s.position);
             transform.rotation = Quaternion.Euler(0f, s.yaw, 0f);
             Look.Pitch = s.pitch;
             Vitals.Restore(s);
