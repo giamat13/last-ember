@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_fish_salmon_smoked
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: fish_salmon_smoked
+  displayName: Smoked salmon
+  description: 
+  category: 1
+  weightKg: 1.75
+  maxStack: 4
+  icon: {fileID: -1160488213479540600, guid: 7a18ac61383401e4390427aa293b8de7, type: 3}
+  iconColor: {r: 0.2475, g: 0.26099998, b: 0.27899998, a: 0.45}
+  worldPrefab: {fileID: 2634524459541569996, guid: 0c5c396b4c34f7a4fadab2da6cc4dc6f, type: 3}
+  heldPosition: {x: 0, y: 0.03, z: 0.08}
+  heldEuler: {x: 0, y: 90, z: 0}
+  heldScale: 0.35
+  hungerRestore: 54
+  thirstRestore: 0
+  healthChange: 0
+  poisonChance: 0
+  spoilDays: 30
+  cookedResult: {fileID: 0}
+  smokedResult: {fileID: 0}
+  toolType: 0
+  damage: 2
+  reach: 2
+  throwable: 0
+  throwSpeed: 22
+  durability: 0
+  fuelMinutes: 0
+  handDamageOnGather: 0
+  protectsHands: 0

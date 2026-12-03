@@ -278,6 +278,14 @@ namespace LastEmber.EditorTools
             return new Color(1f, 1f, 1f, Mathf.Clamp01(a));
         }, alpha: true, maxSize: 128, clamp: true);
 
+        /// <summary>A thin bright ring on transparent: a ripple seen from above.</summary>
+        public static Texture2D RippleRing() => Make("T_RippleRing", 128, (u, v) =>
+        {
+            float d = Vector2.Distance(new Vector2(u, v), new Vector2(0.5f, 0.5f)) * 2f;
+            float ring = Mathf.Exp(-Mathf.Pow((d - 0.82f) / 0.07f, 2f)) + 0.35f * Mathf.Exp(-Mathf.Pow((d - 0.62f) / 0.05f, 2f));
+            return new Color(1f, 1f, 1f, Mathf.Clamp01(ring) * (0.8f + Fbm(u, v, 3, 77, 4) * 0.4f));
+        }, alpha: true, maxSize: 128, clamp: true);
+
         public const int FlameTiles = 4;
 
         /// <summary>

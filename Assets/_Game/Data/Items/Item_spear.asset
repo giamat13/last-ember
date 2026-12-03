@@ -30,6 +30,7 @@ MonoBehaviour:
   poisonChance: 0
   spoilDays: 0
   cookedResult: {fileID: 0}
+  smokedResult: {fileID: 0}
   toolType: 2
   damage: 22
   reach: 2.4

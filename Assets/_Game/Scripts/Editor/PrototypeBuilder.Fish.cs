@@ -1,6 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 using LastEmber.AI;
+using LastEmber.Building;
 using LastEmber.Core;
 using LastEmber.Crafting;
 using LastEmber.World;
@@ -20,29 +21,32 @@ namespace LastEmber.EditorTools
             public float health, minDepth, swim, dart, flee, home;
             public float kg; public int stack; public float cookedHunger;
             public Color icon;
+            public float jump;
         }
 
         // Seasons follow each species' real spawning run in the rivers of Late Glacial Europe.
         private static readonly FishSpec[] FishSpecs =
         {
-            new FishSpec { key = "Salmon", name = "Salmon", season = Season.Autumn, abundance = 3f, school = new Vector2Int(2, 4),
+            new FishSpec { key = "Salmon", jump = 0.45f, name = "Salmon", season = Season.Autumn, abundance = 3f, school = new Vector2Int(2, 4),
                 health = 16f, minDepth = 0.6f, swim = 0.7f, dart = 5f, flee = 3.5f, home = 10f, kg = 3.5f, stack = 2, cookedHunger = 60f,
                 icon = new Color(0.55f, 0.58f, 0.62f) },
-            new FishSpec { key = "Grayling", name = "Grayling", season = Season.Spring, abundance = 3f, school = new Vector2Int(3, 6),
+            new FishSpec { key = "Grayling", jump = 0.15f, name = "Grayling", season = Season.Spring, abundance = 3f, school = new Vector2Int(3, 6),
                 health = 6f, minDepth = 0.3f, swim = 0.5f, dart = 4f, flee = 3.5f, home = 6f, kg = 0.5f, stack = 5, cookedHunger = 20f,
                 icon = new Color(0.45f, 0.44f, 0.5f) },
-            new FishSpec { key = "Pike", name = "Pike", season = Season.Summer, abundance = 2f, school = new Vector2Int(1, 1),
+            new FishSpec { key = "Pike", jump = 0.05f, name = "Pike", season = Season.Summer, abundance = 2f, school = new Vector2Int(1, 1),
                 health = 14f, minDepth = 0.5f, swim = 0.25f, dart = 6f, flee = 2.5f, home = 4f, kg = 3f, stack = 2, cookedHunger = 50f,
                 icon = new Color(0.25f, 0.32f, 0.12f) },
-            new FishSpec { key = "Burbot", name = "Burbot", season = Season.Winter, abundance = 2f, school = new Vector2Int(1, 2),
+            new FishSpec { key = "Burbot", jump = 0f, name = "Burbot", season = Season.Winter, abundance = 2f, school = new Vector2Int(1, 2),
                 health = 9f, minDepth = 0.6f, swim = 0.3f, dart = 3f, flee = 3f, home = 5f, kg = 1f, stack = 3, cookedHunger = 30f,
                 icon = new Color(0.3f, 0.26f, 0.12f) },
-            new FishSpec { key = "Trout", name = "Brown trout", allYear = true, abundance = 1f, school = new Vector2Int(1, 2),
+            new FishSpec { key = "Trout", jump = 0.3f, name = "Brown trout", allYear = true, abundance = 1f, school = new Vector2Int(1, 2),
                 health = 7f, minDepth = 0.3f, swim = 0.5f, dart = 4.5f, flee = 3.5f, home = 6f, kg = 0.6f, stack = 5, cookedHunger = 22f,
                 icon = new Color(0.55f, 0.42f, 0.18f) },
         };
 
         private static string FishItemId(FishSpec s, bool cooked) => "fish_" + s.key.ToLowerInvariant() + (cooked ? "_cooked" : "");
+        private static string SmokedFishId(FishSpec s) => "fish_" + s.key.ToLowerInvariant() + "_smoked";
+        private static readonly Color SmokedTint = new Color(0.62f, 0.48f, 0.36f);
 
         /// <summary>Data step: the fish items (so the item database lists them).</summary>
         private static void BuildFishItems(Build b)
@@ -71,12 +75,23 @@ namespace LastEmber.EditorTools
                 var cookedItem = Make(true);
                 var raw = Make(false);
                 raw.cookedResult = cookedItem;
+
+                // Smoked on a rack by the fire: dry, half the weight, keeps for weeks (how fish runs were stored).
+                string sid = SmokedFishId(s);
+                var smoked = BuildUtil.LoadOrCreate<ItemDefinition>($"{DataDir}/Items/Item_{sid}.asset");
+                smoked.id = sid; smoked.displayName = "Smoked " + s.name.ToLowerInvariant();
+                smoked.category = ItemCategory.Food; smoked.weightKg = s.kg * 0.5f; smoked.maxStack = s.stack * 2;
+                smoked.iconColor = s.icon * 0.45f; smoked.damage = 2f;
+                smoked.hungerRestore = s.cookedHunger * 0.9f; smoked.poisonChance = 0f; smoked.spoilDays = 30f;
+                smoked.heldPosition = cookedItem.heldPosition; smoked.heldEuler = cookedItem.heldEuler; smoked.heldScale = cookedItem.heldScale;
+                b.items[sid] = smoked;
+                raw.smokedResult = smoked;
             }
         }
 
-        private static GameObject FishMesh(FishSpec s, bool cooked, Transform parent, bool shadows)
+        private static GameObject FishMesh(FishSpec s, bool cooked, Transform parent, bool shadows, Material mat = null)
         {
-            var mat = BlenderMaterial("Fish_" + s.key + (cooked ? "_Cooked" : ""));
+            mat = mat ?? BlenderMaterial("Fish_" + s.key + (cooked ? "_Cooked" : ""));
             return BlenderPart($"Animals/SM_Fish_{s.key}.fbx", "SM_Fish_" + s.key, "Mesh", parent, new[] { mat }, shadows);
         }
 
@@ -84,11 +99,13 @@ namespace LastEmber.EditorTools
         private static void BuildFishItemPrefabs(Build b)
         {
             foreach (var s in FishSpecs)
-                foreach (bool cooked in new[] { false, true })
+                for (int v = 0; v < 3; v++)
                 {
-                    var item = b.items[FishItemId(s, cooked)];
+                    bool cooked = v > 0, smoked = v == 2;
+                    var item = b.items[smoked ? SmokedFishId(s) : FishItemId(s, cooked)];
                     var go = new GameObject("PF_Item_" + item.id);
-                    var part = FishMesh(s, cooked, go.transform, false);
+                    var part = FishMesh(s, cooked, go.transform, false,
+                        smoked ? Tinted("Fish_" + s.key + "_Cooked", "Fish_" + s.key + "_Smoked", SmokedTint) : null);
                     // lying on its side
                     part.transform.localRotation = Quaternion.Euler(0f, 0f, 90f) * part.transform.localRotation;
                     var bounds = LocalBounds(part);
@@ -115,6 +132,7 @@ namespace LastEmber.EditorTools
                 var col = root.AddComponent<CapsuleCollider>();
                 col.direction = 2; col.center = bounds.center;
                 col.radius = Mathf.Max(bounds.size.x, bounds.size.y) * 0.6f; col.height = bounds.size.z;
+                SkinFish(part, s.key);
                 root.AddComponent<Fish>();
                 BuildUtil.SetLayerRecursive(root, LayerAnimal);
                 var prefab = BuildUtil.SavePrefab(root, $"{PrefabDir}/Animals/PF_Fish_{s.key}.prefab");
@@ -125,10 +143,159 @@ namespace LastEmber.EditorTools
                 d.item = b.items[FishItemId(s, false)];
                 d.season = s.season; d.allYear = s.allYear; d.abundance = s.abundance; d.schoolSize = s.school;
                 d.health = s.health; d.minDepth = s.minDepth;
+                d.jumpChance = s.jump;
                 d.swimSpeed = s.swim; d.dartSpeed = s.dart; d.fleeRange = s.flee; d.homeRadius = s.home;
                 EditorUtility.SetDirty(d);
             }
             return defs;
+        }
+
+        // Spine bones as a fraction of the body length from the snout: a stiff head, a bending rear half.
+        private static readonly float[] SpineAt = { 0.28f, 0.45f, 0.6f, 0.74f, 0.87f };
+
+        /// <summary>
+        /// Turns the static fish mesh into a skinned one with a chain of spine bones from head to tail,
+        /// so Fish can bend its body in a swimming wave. Weights blend linearly between neighbouring bones.
+        /// </summary>
+        private static void SkinFish(GameObject part, string key)
+        {
+            var mf = part.GetComponent<MeshFilter>();
+            var mr = part.GetComponent<MeshRenderer>();
+            var mesh = Object.Instantiate(mf.sharedMesh);
+            mesh.name = "SK_Fish_" + key;
+            var toRoot = part.transform.localToWorldMatrix; // the prefab root sits at the origin while building
+            var verts = mesh.vertices;
+            var t = new float[verts.Length];
+            float zMin = float.MaxValue, zMax = float.MinValue;
+            var centre = Vector3.zero;
+            for (int i = 0; i < verts.Length; i++)
+            {
+                var w = toRoot.MultiplyPoint3x4(verts[i]);
+                t[i] = w.z; centre += w;
+                zMin = Mathf.Min(zMin, w.z); zMax = Mathf.Max(zMax, w.z);
+            }
+            centre /= Mathf.Max(1, verts.Length);
+            float length = zMax - zMin;
+
+            var bones = new Transform[SpineAt.Length];
+            var bind = new Matrix4x4[SpineAt.Length];
+            Transform parent = part.transform;
+            for (int k = 0; k < bones.Length; k++)
+            {
+                var bone = new GameObject("Spine" + k).transform;
+                bone.SetParent(parent, false);
+                bone.position = new Vector3(centre.x, centre.y, zMax - SpineAt[k] * length);
+                bone.rotation = Quaternion.identity;
+                bind[k] = bone.worldToLocalMatrix * part.transform.localToWorldMatrix;
+                bones[k] = parent = bone;
+            }
+
+            var weights = new BoneWeight[verts.Length];
+            for (int i = 0; i < verts.Length; i++)
+            {
+                float f = (zMax - t[i]) / length;
+                int j = 0;
+                while (j < SpineAt.Length - 1 && f > SpineAt[j + 1]) j++;
+                float u = j < SpineAt.Length - 1 ? Mathf.Clamp01((f - SpineAt[j]) / (SpineAt[j + 1] - SpineAt[j])) : 0f;
+                u = u * u * (3f - 2f * u);
+                int j1 = Mathf.Min(j + 1, SpineAt.Length - 1);
+                weights[i] = new BoneWeight { boneIndex0 = j, weight0 = 1f - u, boneIndex1 = j1, weight1 = u };
+            }
+            mesh.boneWeights = weights;
+            mesh.bindposes = bind;
+            mesh = SaveMesh(mesh);
+
+            var mats = mr.sharedMaterials;
+            var shadows = mr.shadowCastingMode;
+            Object.DestroyImmediate(mr);
+            Object.DestroyImmediate(mf);
+            var skin = part.AddComponent<SkinnedMeshRenderer>();
+            skin.sharedMesh = mesh;
+            skin.sharedMaterials = mats;
+            skin.shadowCastingMode = shadows;
+            skin.bones = bones;
+            skin.rootBone = bones[0];
+            skin.quality = SkinQuality.Bone2;
+            float local = length * 1.4f / Mathf.Max(0.0001f, bones[0].lossyScale.x);
+            skin.localBounds = new Bounds(Vector3.zero, Vector3.one * local);
+        }
+
+        /// <summary>A stick from the item model stretched between two points (rack poles).</summary>
+        private static void Pole(Transform parent, Vector3 a, Vector3 c)
+        {
+            var pivot = BuildUtil.Child("Pole", parent, (a + c) * 0.5f).transform;
+            pivot.localRotation = Quaternion.LookRotation(c - a);
+            var part = BlenderPart("Items/SM_Item_Stick.fbx", "SM_Item_Stick", "Stick", pivot, new[] { BlenderMaterial("Item_Stick") }, true);
+            var mb = part.GetComponent<MeshFilter>().sharedMesh.bounds;
+            var sz = mb.size;
+            var axis = sz.x >= sz.y && sz.x >= sz.z ? Vector3.right : sz.y >= sz.z ? Vector3.up : Vector3.forward;
+            float scale = (c - a).magnitude / Vector3.Dot(sz, axis);
+            part.transform.localRotation = Quaternion.FromToRotation(axis, Vector3.forward);
+            part.transform.localScale = Vector3.one * scale;
+            part.transform.localPosition = -(part.transform.localRotation * (mb.center * scale));
+        }
+
+        /// <summary>Two crossed pairs of legs and a bar on top, lashed with rope; four hooks along the bar.</summary>
+        private static GameObject BuildSmokingRack(Build b)
+        {
+            var root = new GameObject("PF_SmokingRack");
+            foreach (float x in new[] { -0.75f, 0.75f })
+            {
+                Pole(root.transform, new Vector3(x, 0f, -0.4f), new Vector3(x, 1.45f, 0.1f));
+                Pole(root.transform, new Vector3(x, 0f, 0.4f), new Vector3(x, 1.45f, -0.1f));
+            }
+            Pole(root.transform, new Vector3(-0.95f, 1.32f, 0f), new Vector3(0.95f, 1.32f, 0f));
+            var hooks = new Transform[4];
+            for (int i = 0; i < hooks.Length; i++)
+                hooks[i] = BuildUtil.Child("Hook" + i, root.transform, new Vector3(-0.45f + 0.3f * i, 1.29f, 0f)).transform;
+            var col = root.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 0.72f, 0f); col.size = new Vector3(1.8f, 1.45f, 0.8f);
+            var rack = root.AddComponent<SmokingRack>();
+            BuildUtil.Set(rack, "hooks", hooks);
+            return BuildUtil.SavePrefab(root, PrefabDir + "/Structures/PF_SmokingRack.prefab");
+        }
+
+        /// <summary>Flat rings spreading on the surface where a fish rises.</summary>
+        private static ParticleSystem BuildRipples(Build b)
+        {
+            var root = new GameObject("PF_FishRipples");
+            var mat = BuildUtil.TransparentMaterial(MatDir + "/M_RippleRing.mat", BuildUtil.ParticlesUnlit, Color.white, false, ProcTextures.RippleRing());
+            var ps = Particles(root.transform, "Particles", Vector3.zero, mat, 40, s =>
+            {
+                var m = s.main;
+                m.startLifetime = new ParticleSystem.MinMaxCurve(1.8f, 2.8f);
+                m.startSpeed = 0f;
+                m.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.4f);
+                m.startColor = new Color(0.85f, 0.9f, 0.95f, 0.55f);
+                var e = s.emission; e.rateOverTime = 0f;
+                var sh = s.shape; sh.enabled = false;
+                var sz = s.sizeOverLifetime; sz.enabled = true;
+                sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.25f, 0f, 4f), new Keyframe(1f, 4f, 1.5f, 0f)));
+                var c = s.colorOverLifetime; c.enabled = true; c.color = FadeGradient(Color.white, Color.white);
+                s.GetComponent<ParticleSystemRenderer>().renderMode = ParticleSystemRenderMode.HorizontalBillboard;
+            });
+            return SaveEffect(root, ps);
+        }
+
+        /// <summary>Water thrown up when a fish leaps out and falls back.</summary>
+        private static ParticleSystem BuildSplash(Build b)
+        {
+            var root = new GameObject("PF_FishSplash");
+            var ps = Particles(root.transform, "Particles", Vector3.zero, b.mats["Smoke"], 80, s =>
+            {
+                var m = s.main;
+                m.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.9f);
+                m.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 3.2f);
+                m.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.08f);
+                m.startColor = new Color(0.88f, 0.92f, 0.95f, 0.8f);
+                m.gravityModifier = 1f;
+                var e = s.emission; e.rateOverTime = 0f;
+                var sh = s.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 28f; sh.radius = 0.08f; sh.rotation = new Vector3(-90f, 0f, 0f);
+                var c = s.colorOverLifetime; c.enabled = true; c.color = FadeGradient(Color.white, new Color(0.8f, 0.86f, 0.9f));
+                var r = s.GetComponent<ParticleSystemRenderer>();
+                r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.04f; r.lengthScale = 1.5f;
+            });
+            return SaveEffect(root, ps);
         }
     }
 }

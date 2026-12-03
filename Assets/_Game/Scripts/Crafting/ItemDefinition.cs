@@ -36,6 +36,8 @@ namespace LastEmber.Crafting
         public float spoilDays;
         [Tooltip("What this becomes when cooked at a fire (optional).")]
         public ItemDefinition cookedResult;
+        [Tooltip("What this becomes when hung over a fire's smoke on a rack (optional).")]
+        public ItemDefinition smokedResult;
 
         [Header("Tool / weapon")]
         public ToolType toolType;

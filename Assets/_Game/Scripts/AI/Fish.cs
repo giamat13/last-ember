@@ -15,9 +15,15 @@ namespace LastEmber.AI
         [Tooltip("Keeps the fish this far (m) above the bed and below the surface.")]
         [SerializeField] private float waterMargin = 0.12f;
         [SerializeField] private float turnSpeed = 4f;
-        [Tooltip("Body sway while swimming: degrees and beats per metre.")]
-        [SerializeField] private float swayDegrees = 9f;
-        [SerializeField] private float swayPerMetre = 2.2f;
+        [Tooltip("Body wave while swimming: tail beats per second when holding still and per m/s of speed.")]
+        [SerializeField] private float beatsAtRest = 0.9f;
+        [SerializeField] private float beatsPerMetre = 1.6f;
+        [Tooltip("Bend (degrees) of the last spine bone at full swimming speed; the head swings a little the other way.")]
+        [SerializeField] private float bendDegrees = 14f;
+        [Tooltip("Phase delay (radians) of the wave from one spine bone to the next: the wave runs head to tail.")]
+        [SerializeField] private float waveLag = 0.9f;
+        [Tooltip("Upward speed (m/s) of a leap out of the water.")]
+        [SerializeField] private float jumpSpeed = 3.6f;
         [SerializeField] private float fleeSeconds = 1.6f;
         [Tooltip("A player moving faster than this (m/s) near the fish scares it.")]
         [SerializeField] private float scarePlayerSpeed = 1.2f;
@@ -27,12 +33,34 @@ namespace LastEmber.AI
         private FishDefinition definition;
         private float health;
         private Vector3 home, target, heading;
-        private float speed, swayPhase, fleeUntil, retargetAt;
+        private float speed, beatPhase, fleeUntil, retargetAt;
+        private bool jumping;
+        private Vector3 jumpVelocity;
+        private Transform[] spine;
+        private Quaternion[] spineRest;
+        private Vector3[] spineAxis;
         private Vector3 lastPlayerPos;
         private static int groundMask;
 
         public FishDefinition Definition => definition;
         public System.Action<Fish> Despawned;
+        /// <summary>Raised when a leaping fish falls back into the water.</summary>
+        public System.Action<Fish> Landed;
+        public bool Jumping => jumping;
+
+        private void Awake()
+        {
+            var skin = GetComponentInChildren<SkinnedMeshRenderer>();
+            if (skin == null || skin.bones.Length == 0) return;
+            spine = skin.bones;
+            spineRest = new Quaternion[spine.Length];
+            spineAxis = new Vector3[spine.Length];
+            for (int i = 0; i < spine.Length; i++)
+            {
+                spineRest[i] = spine[i].localRotation;
+                spineAxis[i] = spine[i].InverseTransformDirection(transform.up);
+            }
+        }
 
         public void Spawn(FishDefinition def, Vector3 pos)
         {
@@ -43,6 +71,7 @@ namespace LastEmber.AI
             heading = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
             transform.rotation = Quaternion.LookRotation(heading);
             fleeUntil = 0f;
+            jumping = false;
             PickTarget();
             if (PlayerContext.Local != null) lastPlayerPos = PlayerContext.Local.transform.position;
             if (groundMask == 0) groundMask = ~LayerMask.GetMask("Water", "Player", "FirstPerson", "Animal");
@@ -78,6 +107,7 @@ namespace LastEmber.AI
             if (definition == null || !RiverWater.HasWater) return;
             float dt = Time.deltaTime;
             Vector3 pos = transform.position;
+            if (jumping) { UpdateJump(dt); return; }
 
             var player = PlayerContext.Local;
             if (player != null && dt > 0f)
@@ -112,9 +142,47 @@ namespace LastEmber.AI
             next.y = Mathf.Clamp(Mathf.Lerp(pos.y, mid, dt), bed.Value + waterMargin, RiverWater.Level - waterMargin);
             transform.position = next;
 
-            swayPhase += speed * dt * swayPerMetre * Mathf.PI * 2f;
-            float sway = Mathf.Sin(swayPhase) * swayDegrees * Mathf.Clamp01(speed / Mathf.Max(0.01f, definition.swimSpeed));
-            transform.rotation = Quaternion.LookRotation(heading) * Quaternion.Euler(0f, sway, 0f);
+            float effort = Mathf.Lerp(0.3f, 1f, Mathf.Clamp01(speed / Mathf.Max(0.01f, definition.swimSpeed)));
+            Swim(dt, effort * (fleeing ? 1.4f : 1f), Quaternion.LookRotation(heading));
+        }
+
+        /// <summary>A travelling wave along the spine: small at the head, strongest at the tail.</summary>
+        private void Swim(float dt, float effort, Quaternion facing)
+        {
+            beatPhase += dt * Mathf.PI * 2f * (beatsAtRest + speed * beatsPerMetre);
+            float bend = bendDegrees * effort;
+            transform.rotation = facing * Quaternion.Euler(0f, -Mathf.Sin(beatPhase) * bend * 0.2f, 0f);
+            if (spine == null) return;
+            for (int i = 0; i < spine.Length; i++)
+            {
+                float k = (i + 1f) / spine.Length;
+                spine[i].localRotation = spineRest[i] * Quaternion.AngleAxis(Mathf.Sin(beatPhase - i * waveLag) * bend * k, spineAxis[i]);
+            }
+        }
+
+        /// <summary>Leaps out of the water (a salmon on its run, a trout after a fly). False when the spot is not right.</summary>
+        public bool Jump()
+        {
+            if (jumping || definition == null || !RiverWater.HasWater) return false;
+            float flight = 2f * jumpSpeed / -Physics.gravity.y;
+            Vector3 landing = transform.position + heading * (speed + 1f) * flight;
+            if (!DeepEnough(landing)) return false;
+            jumping = true;
+            var p = transform.position; p.y = RiverWater.Level - 0.05f;
+            transform.position = p;
+            jumpVelocity = heading * (speed + 1f) + Vector3.up * jumpSpeed * Random.Range(0.8f, 1.1f);
+            return true;
+        }
+
+        private void UpdateJump(float dt)
+        {
+            jumpVelocity += Physics.gravity * dt;
+            transform.position += jumpVelocity * dt;
+            speed = definition.dartSpeed;
+            Swim(dt, 1.6f, Quaternion.LookRotation(jumpVelocity));
+            if (jumpVelocity.y >= 0f || transform.position.y > RiverWater.Level - 0.1f) return;
+            jumping = false;
+            Landed?.Invoke(this);
         }
 
         private void Scare(Vector3 away)

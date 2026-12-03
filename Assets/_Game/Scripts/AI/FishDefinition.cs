@@ -36,6 +36,9 @@ namespace LastEmber.AI
         [Tooltip("How far (m) a fish wanders from where it was spawned.")]
         public float homeRadius = 8f;
 
+        [Tooltip("Chance that a sign of this fish in the water is a leap out of it, not just a ring.")]
+        public float jumpChance = 0.15f;
+
         public bool InSeason(Season s) => allYear || s == season;
     }
 }

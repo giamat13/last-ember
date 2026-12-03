@@ -47,6 +47,7 @@ namespace LastEmber.EditorTools
             public readonly Dictionary<string, RecipeDefinition> recipes = new Dictionary<string, RecipeDefinition>();
             public AnimalDefinition hare, wolf;
             public FishDefinition[] fish;
+            public ParticleSystem fishRipples, fishSplash;
             public QualityProfile[] quality;
             public readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
             public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
@@ -250,6 +251,12 @@ namespace LastEmber.EditorTools
             cooking.tier = 2;
             Basic(cooking, 3f, 12f, (CueType.Hunger, true), (CueType.SeeFire, true), (CueType.Combine, true));
 
+            var rackRecipe = Recipe("smoking_rack", "Smoking rack", 0f, null, (stick, 5), (rope, 2));
+            rackRecipe.idea = "Fish hung in the smoke beside the fire dries and keeps for many days.";
+            rackRecipe.prerequisites.Add("cooking");
+            rackRecipe.tier = 2;
+            Bonus(rackRecipe, 0.4f, 20f, 48f, (CueType.SeeFire, true), (CueType.HoldMaterials, true), (CueType.Combine, true));
+
             b.db = BuildUtil.LoadOrCreate<ItemDatabase>(DataDir + "/ItemDatabase.asset");
             b.db.items = b.items.Values.ToList();
             b.db.recipes = b.recipes.Values.ToList();
@@ -418,6 +425,10 @@ namespace LastEmber.EditorTools
             b.harePrefab = BuildHare(b);
             b.wolfPrefab = BuildWolf(b);
             b.fish = BuildFish(b);
+            b.recipes["smoking_rack"].buildPrefab = BuildSmokingRack(b);
+            EditorUtility.SetDirty(b.recipes["smoking_rack"]);
+            b.fishRipples = BuildRipples(b);
+            b.fishSplash = BuildSplash(b);
             b.playerPrefab = BuildPlayer(b);
             BuildProgressPrefabs(b);
         }

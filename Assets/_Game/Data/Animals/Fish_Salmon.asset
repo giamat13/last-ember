@@ -26,3 +26,4 @@ MonoBehaviour:
   dartSpeed: 5
   fleeRange: 3.5
   homeRadius: 10
+  jumpChance: 0.45

@@ -21,9 +21,19 @@ namespace LastEmber.AI
         [SerializeField] private float checkInterval = 1.5f;
         [SerializeField] private int spotTries = 8;
 
+        [Header("Signs in the water")]
+        [Tooltip("Rings where a fish touches the surface; a splash where one leaps. Fished by reading the water.")]
+        [SerializeField] private ParticleSystem ripplePrefab;
+        [SerializeField] private ParticleSystem splashPrefab;
+        [Tooltip("Real seconds between two signs (random in this range).")]
+        [SerializeField] private Vector2 signSeconds = new Vector2(3f, 9f);
+        [SerializeField] private float signRange = 40f;
+        [SerializeField] private float splashVolume = 0.6f;
+
         private readonly List<Fish> alive = new List<Fish>();
         private readonly Dictionary<FishDefinition, Stack<Fish>> pools = new Dictionary<FishDefinition, Stack<Fish>>();
-        private float timer;
+        private float timer, nextSign;
+        private ParticleSystem ripples, splashes;
         private int groundMask;
 
         public IReadOnlyList<Fish> Alive => alive;
@@ -44,10 +54,24 @@ namespace LastEmber.AI
             return null;
         }
 
-        private void Awake() => groundMask = ~LayerMask.GetMask("Water", "Player", "FirstPerson", "Animal");
+        private void Awake()
+        {
+            groundMask = ~LayerMask.GetMask("Water", "Player", "FirstPerson", "Animal");
+            ripples = MakeEffect(ripplePrefab);
+            splashes = MakeEffect(splashPrefab);
+        }
+
+        private ParticleSystem MakeEffect(ParticleSystem prefab)
+        {
+            if (prefab == null) return null;
+            var ps = Instantiate(prefab, transform);
+            ps.Play();
+            return ps;
+        }
 
         private void Update()
         {
+            if (Time.time >= nextSign) ShowSign();
             timer -= Time.deltaTime;
             if (timer > 0f) return;
             timer = checkInterval;
@@ -67,6 +91,32 @@ namespace LastEmber.AI
             }
 
             if (alive.Count < maxFish) TrySpawnSchool(pp, season);
+        }
+
+        /// <summary>A random fish near the player rises: a ring on the surface, sometimes a leap with a splash.</summary>
+        private void ShowSign()
+        {
+            nextSign = Time.time + Random.Range(signSeconds.x, signSeconds.y);
+            var player = PlayerContext.Local;
+            if (player == null || alive.Count == 0) return;
+            var f = alive[Random.Range(0, alive.Count)];
+            if (f == null || f.Jumping || (f.transform.position - player.transform.position).sqrMagnitude > signRange * signRange) return;
+            if (Random.value < f.Definition.jumpChance && f.Jump()) Splash(f.transform.position, 0.6f);
+            else Emit(ripples, f.transform.position, Random.Range(1, 3));
+        }
+
+        private void Splash(Vector3 p, float size)
+        {
+            Emit(splashes, p, Mathf.RoundToInt(16 * size));
+            Emit(ripples, p, 3);
+            PlayerAudio.PlayNamedAt("step_water", p, splashVolume * size);
+        }
+
+        private static void Emit(ParticleSystem ps, Vector3 p, int count)
+        {
+            if (ps == null) return;
+            ps.transform.position = new Vector3(p.x, RiverWater.Level + 0.01f, p.z);
+            ps.Emit(count);
         }
 
         private void TrySpawnSchool(Vector3 around, Season season)
@@ -106,6 +156,7 @@ namespace LastEmber.AI
             Fish f = pool.Count > 0 ? pool.Pop() : Instantiate(def.prefab, transform);
             f.gameObject.SetActive(true);
             f.Despawned = Recycle;
+            f.Landed = x => Splash(x.transform.position, 1f);
             f.Spawn(def, pos);
             alive.Add(f);
         }

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b3dc0b167f716d44b2a445f4cc593d7, type: 3}
+  m_Name: Recipe_smoking_rack
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.RecipeDefinition
+  id: smoking_rack
+  displayName: Smoking rack
+  idea: Fish hung in the smoke beside the fire dries and keeps for many days.
+  tier: 2
+  prerequisites:
+  - cooking
+  ingredients:
+  - item: {fileID: 11400000, guid: e7b0d02257fc60e4595c105d84156e92, type: 2}
+    count: 5
+  - item: {fileID: 11400000, guid: 6af470fbde85fc9428b9a9e56758f08e, type: 2}
+    count: 2
+  tools: []
+  output: {fileID: 0}
+  outputCount: 1
+  buildPrefab: {fileID: 4096343702598911982, guid: 9c2ea002b2fc1fb4b99a01e1d2b8ce75, type: 3}
+  craftSeconds: 0
+  certain: 0
+  chance: 0.4
+  delayMinutes: 20
+  deadlineHours: 48
+  sleepFactor: 0.5
+  cues:
+  - type: 6
+    needsMaterials: 1
+  - type: 0
+    needsMaterials: 1
+  - type: 1
+    needsMaterials: 1
