@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 
 namespace LastEmber.Core
@@ -18,11 +17,9 @@ namespace LastEmber.Core
     public static class SaveService
     {
         private static readonly List<ISaveParticipant> participants = new List<ISaveParticipant>();
-        private static SaveStore store;
 
-        // Playing inside the Unity editor (development tests) must never touch the player's own save.
-        public static SaveStore Store => store ??=
-            new SaveStore(Path.Combine(Application.persistentDataPath, Application.isEditor ? "SavesEditor" : "Saves"));
+        // The active slot is selected by the world list; no selected world falls back to the legacy slot.
+        public static SaveStore Store => WorldLibrary.ActiveStore;
 
         /// <summary>The save being loaded, until the world scene has taken it all in.</summary>
         public static SaveData Pending { get; private set; }
@@ -37,7 +34,13 @@ namespace LastEmber.Core
             return data;
         }
 
-        public static SaveResult SaveGame() => Store.Write(Capture());
+        public static SaveResult SaveGame()
+        {
+            var data = Capture();
+            var result = Store.Write(data);
+            if (result == SaveResult.Ok) WorldLibrary.UpdateActiveFrom(data);
+            return result;
+        }
 
         /// <summary>Call before loading the world scene.</summary>
         public static void BeginLoad(SaveData data)

@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Open Last Ember in Unity",
+            "type": "PowerShell",
+            "request": "launch",
+            "script": "${workspaceFolder}/Tools/dev/start-unity-play.ps1",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Attach to Unity",
+            "type": "vstuc",
+            "request": "attach"
+        }
+    ]
+}

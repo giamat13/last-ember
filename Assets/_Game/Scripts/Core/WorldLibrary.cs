@@ -1,0 +1,342 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+
+namespace LastEmber.Core
+{
+    [Serializable]
+    public sealed class WorldRecord
+    {
+        public string id;
+        public string name;
+        public string createdAtUtc;
+        public string lastPlayedUtc;
+        public string savedAtUtc;
+        public int seed;
+        public string species;
+        public double totalHours;
+    }
+
+    [Serializable]
+    internal sealed class WorldCatalog
+    {
+        public string format;
+        public int version;
+        public List<WorldRecord> worlds = new List<WorldRecord>();
+    }
+
+    /// <summary>
+    /// Index of independent worlds. Each entry owns its own SaveStore, backup and metadata.
+    /// The old single-slot save is copied into the library on first launch and is never deleted.
+    /// </summary>
+    public static class WorldLibrary
+    {
+        private const string CatalogFormat = "last-ember-worlds";
+        private const int CatalogVersion = 1;
+
+        private static WorldCatalog catalog;
+        private static string activeWorldId;
+        private static bool catalogIsNewer;
+
+        private static string SaveRoot => Path.Combine(Application.persistentDataPath,
+            Application.isEditor ? "SavesEditor" : "Saves");
+        private static string WorldsFolder => Path.Combine(SaveRoot, "Worlds");
+        private static string CatalogPath => Path.Combine(SaveRoot, "worlds.json");
+        private static string ActiveId => activeWorldId;
+
+        /// <summary>The save used by SaveService in the world currently being played.</summary>
+        public static SaveStore ActiveStore
+        {
+            get
+            {
+                EnsureLoaded();
+                return string.IsNullOrEmpty(ActiveId) ? new SaveStore(SaveRoot) : StoreForId(ActiveId);
+            }
+        }
+
+        public static string ActiveWorldName
+        {
+            get
+            {
+                EnsureLoaded();
+                var entry = Find(ActiveId);
+                return entry != null ? entry.name : string.Empty;
+            }
+        }
+
+        public static IReadOnlyList<WorldRecord> GetWorlds()
+        {
+            EnsureLoaded();
+            var result = new List<WorldRecord>();
+            foreach (var world in catalog.worlds) result.Add(Clone(world));
+            result.Sort((a, b) => string.CompareOrdinal(SortDate(b), SortDate(a)));
+            return result;
+        }
+
+        public static WorldRecord CreateWorld(string name, int seed, HumanSpecies species)
+        {
+            EnsureLoaded();
+            var entry = new WorldRecord
+            {
+                id = Guid.NewGuid().ToString("N"),
+                name = CleanName(name),
+                createdAtUtc = DateTime.UtcNow.ToString("o"),
+                lastPlayedUtc = DateTime.UtcNow.ToString("o"),
+                seed = seed == 0 ? UnityEngine.Random.Range(1, int.MaxValue) : seed,
+                species = species.ToString(),
+                totalHours = 0
+            };
+            catalog.worlds.Add(entry);
+            activeWorldId = entry.id;
+            Persist();
+            return Clone(entry);
+        }
+
+        public static bool ActivateWorld(string id)
+        {
+            EnsureLoaded();
+            var entry = Find(id);
+            if (entry == null) return false;
+            activeWorldId = entry.id;
+            entry.lastPlayedUtc = DateTime.UtcNow.ToString("o");
+            Persist();
+            return true;
+        }
+
+        public static bool RenameWorld(string id, string name)
+        {
+            EnsureLoaded();
+            if (string.IsNullOrWhiteSpace(name)) return false;
+            var entry = Find(id);
+            if (entry == null) return false;
+            entry.name = CleanName(name);
+            Persist();
+            return true;
+        }
+
+        public static bool DeleteWorld(string id)
+        {
+            EnsureLoaded();
+            var entry = Find(id);
+            if (entry == null) return false;
+
+            try
+            {
+                string folder = WorldFolder(entry.id);
+                if (Directory.Exists(folder)) Directory.Delete(folder, true);
+                catalog.worlds.Remove(entry);
+                if (activeWorldId == id) activeWorldId = null;
+                Persist();
+                return true;
+            }
+            catch (Exception e) when (IsFileError(e))
+            {
+                Debug.LogWarning("Could not delete world: " + e.Message);
+                return false;
+            }
+        }
+
+        /// <summary>Imports a validated .ember save as a new world without replacing another world.</summary>
+        public static SaveResult ImportWorld(string source, out WorldRecord imported)
+        {
+            imported = null;
+            EnsureLoaded();
+            var read = SaveStore.ReadFile(source, out var data);
+            if (read != SaveResult.Ok) return read;
+
+            string id = Guid.NewGuid().ToString("N");
+            var store = StoreForId(id);
+            var result = store.Write(data);
+            if (result != SaveResult.Ok) return result;
+
+            string name = Path.GetFileNameWithoutExtension(source);
+            if (string.IsNullOrWhiteSpace(name)) name = "Imported World";
+            var entry = new WorldRecord
+            {
+                id = id,
+                name = CleanName(name),
+                createdAtUtc = DateTime.UtcNow.ToString("o"),
+                lastPlayedUtc = string.Empty,
+                savedAtUtc = data.savedAtUtc ?? string.Empty,
+                seed = data.seed,
+                species = HumanTypes.Parse(data.species).ToString(),
+                totalHours = data.totalHours
+            };
+            catalog.worlds.Add(entry);
+            Persist();
+            imported = Clone(entry);
+            return SaveResult.Ok;
+        }
+
+        public static SaveResult ExportWorld(string id, string destination)
+        {
+            EnsureLoaded();
+            if (Find(id) == null) return SaveResult.Missing;
+            return StoreForId(id).Export(destination);
+        }
+
+        /// <summary>Updates the selected world's list metadata after a successful save.</summary>
+        public static void UpdateActiveFrom(SaveData data)
+        {
+            EnsureLoaded();
+            var entry = Find(ActiveId);
+            if (entry == null || data == null) return;
+            entry.seed = data.seed;
+            entry.species = HumanTypes.Parse(data.species).ToString();
+            entry.totalHours = data.totalHours;
+            entry.savedAtUtc = data.savedAtUtc ?? DateTime.UtcNow.ToString("o");
+            Persist();
+        }
+
+        /// <summary>Use when returning to the title screen or starting a flow with no selected world.</summary>
+        public static void ClearActiveWorld() => activeWorldId = null;
+
+        private static void EnsureLoaded()
+        {
+            if (catalog != null) return;
+
+            try { Directory.CreateDirectory(SaveRoot); }
+            catch (Exception e) when (IsFileError(e)) { Debug.LogWarning("Could not create save folder: " + e.Message); }
+
+            catalog = ReadCatalog(CatalogPath) ?? ReadCatalog(CatalogPath + ".bak");
+            if (catalog != null)
+            {
+                catalogIsNewer = false;
+                if (catalog.worlds == null) catalog.worlds = new List<WorldRecord>();
+                catalog.worlds.RemoveAll(w => w == null || !IsSafeId(w.id));
+                return;
+            }
+
+            catalog = new WorldCatalog { format = CatalogFormat, version = CatalogVersion };
+            if (catalogIsNewer)
+            {
+                Debug.LogError("This world list was created by a newer version of Last Ember. It will not be overwritten.");
+                return;
+            }
+            MigrateLegacySave();
+            Persist();
+        }
+
+        private static WorldCatalog ReadCatalog(string path)
+        {
+            if (!File.Exists(path)) return null;
+            try
+            {
+                var data = JsonUtility.FromJson<WorldCatalog>(File.ReadAllText(path));
+                if (data == null || data.format != CatalogFormat || data.version < 1 || data.worlds == null)
+                    return null;
+                if (data.version > CatalogVersion)
+                {
+                    catalogIsNewer = true;
+                    return null;
+                }
+                return data;
+            }
+            catch (Exception e) when (e is ArgumentException || IsFileError(e))
+            {
+                Debug.LogWarning("Could not read world list: " + e.Message);
+                return null;
+            }
+        }
+
+        private static void MigrateLegacySave()
+        {
+            // If an interrupted migration already copied the data, reuse it rather than duplicating it.
+            const string legacyId = "legacy-world";
+            var migratedStore = StoreForId(legacyId);
+            SaveData data = null;
+            SaveResult result = migratedStore.TryRead(out data);
+
+            if (result != SaveResult.Ok)
+            {
+                var legacyStore = new SaveStore(SaveRoot);
+                result = legacyStore.TryRead(out data);
+                if (result != SaveResult.Ok) return;
+                result = migratedStore.Write(data);
+                if (result != SaveResult.Ok) return;
+            }
+
+            catalog.worlds.Add(new WorldRecord
+            {
+                id = legacyId,
+                name = "Survival World",
+                createdAtUtc = DateTime.UtcNow.ToString("o"),
+                lastPlayedUtc = data.savedAtUtc ?? string.Empty,
+                savedAtUtc = data.savedAtUtc ?? string.Empty,
+                seed = data.seed,
+                species = HumanTypes.Parse(data.species).ToString(),
+                totalHours = data.totalHours
+            });
+        }
+
+        private static void Persist()
+        {
+            if (catalogIsNewer) return;
+            try
+            {
+                Directory.CreateDirectory(SaveRoot);
+                var json = JsonUtility.ToJson(catalog, true);
+                string temp = CatalogPath + ".tmp";
+                File.WriteAllText(temp, json, new UTF8Encoding(false));
+                if (File.Exists(CatalogPath)) File.Replace(temp, CatalogPath, CatalogPath + ".bak");
+                else File.Move(temp, CatalogPath);
+            }
+            catch (Exception e) when (IsFileError(e))
+            {
+                Debug.LogWarning("Could not save world list: " + e.Message);
+            }
+        }
+
+        private static SaveStore StoreForId(string id)
+        {
+            if (!IsSafeId(id)) throw new ArgumentException("Invalid world id.", nameof(id));
+            return new SaveStore(WorldFolder(id));
+        }
+
+        private static string WorldFolder(string id) => Path.Combine(WorldsFolder, id);
+
+        private static WorldRecord Find(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            foreach (var world in catalog.worlds)
+                if (world.id == id) return world;
+            return null;
+        }
+
+        private static bool IsSafeId(string id)
+        {
+            if (string.IsNullOrEmpty(id) || id.Length > 80) return false;
+            foreach (char c in id)
+                if (!(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z') &&
+                    !(c >= '0' && c <= '9') && c != '-' && c != '_') return false;
+            return true;
+        }
+
+        private static string CleanName(string name)
+        {
+            string value = string.IsNullOrWhiteSpace(name) ? "New World" : name.Trim();
+            return value.Length > 48 ? value.Substring(0, 48) : value;
+        }
+
+        private static string SortDate(WorldRecord world) =>
+            !string.IsNullOrEmpty(world.lastPlayedUtc) ? world.lastPlayedUtc : world.createdAtUtc ?? string.Empty;
+
+        private static WorldRecord Clone(WorldRecord source) => new WorldRecord
+        {
+            id = source.id,
+            name = source.name,
+            createdAtUtc = source.createdAtUtc,
+            lastPlayedUtc = source.lastPlayedUtc,
+            savedAtUtc = source.savedAtUtc,
+            seed = source.seed,
+            species = source.species,
+            totalHours = source.totalHours
+        };
+
+        private static bool IsFileError(Exception e) =>
+            e is IOException || e is UnauthorizedAccessException || e is NotSupportedException ||
+            e is System.Security.SecurityException;
+    }
+}

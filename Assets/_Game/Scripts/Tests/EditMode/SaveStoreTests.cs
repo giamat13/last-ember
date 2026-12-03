@@ -104,6 +104,19 @@ namespace LastEmber.Tests
             Assert.AreEqual(5, d.seed);
         }
 
+        [Test]
+        public void ExportFallsBackToBackupWhenMainSaveIsCorrupt()
+        {
+            store.Write(Sample(1));
+            store.Write(Sample(2));
+            File.WriteAllText(store.MainPath, "damaged save");
+
+            string exported = Path.Combine(folder, "backup-export.ember");
+            Assert.AreEqual(SaveResult.Ok, store.Export(exported));
+            Assert.AreEqual(SaveResult.Ok, SaveStore.ReadFile(exported, out var data));
+            Assert.AreEqual(1, data.seed);
+        }
+
         [TestCase("hello")]
         [TestCase("{}")]
         [TestCase("{\"format\":\"last-ember-save\",\"version\":1,\"seed\":0}")]
