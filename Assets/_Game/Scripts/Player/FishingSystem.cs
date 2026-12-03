@@ -9,7 +9,8 @@ namespace LastEmber.Player
 {
     /// <summary>
     /// Fishing with a rod: E on the water casts, a twig float waits on the surface, it goes under on a bite
-    /// and E within the strike window lands a fish of this season. E before the bite pulls the line out.
+    /// and E within the strike window lands a fish of this season, or sometimes junk that fell in the water
+    /// (more of what the river or lake and the land biomes around it drop; food is always rotten). E before the bite pulls the line out.
     /// Not saved: a loaded game starts with the line in.
     /// </summary>
     public class FishingSystem : MonoBehaviour
@@ -18,7 +19,8 @@ namespace LastEmber.Player
         private PlayerContext ctx;
         private FishingSettings settings;
         private FishSpawner spawner;
-        private FishDefinition hooked;
+        private ItemDefinition hooked;
+        private bool hookedJunk;
         private Transform bobber;
         private LineRenderer line;
         private Vector3 floatPoint;
@@ -55,8 +57,10 @@ namespace LastEmber.Player
             }
 
             if (spawner == null) spawner = FindAnyObjectByType<FishSpawner>();
-            hooked = spawner != null ? FishSpawner.PickSpecies(spawner.Species, GameClock.Season, Random.value, RiverWater.IsLakeAt(floatPoint)) : null;
-            // Nothing swims this season: the float just sits there.
+            hookedJunk = Random.value < settings.junkChance;
+            hooked = hookedJunk ? PickJunk()
+                : spawner != null ? FishSpawner.PickSpecies(spawner.Species, GameClock.Season, Random.value, RiverWater.IsLakeAt(floatPoint))?.item : null;
+            // Nothing swims this season and no junk: the float just sits there.
             float delay = hooked != null ? Random.Range(settings.biteSeconds.x, settings.biteSeconds.y) : float.PositiveInfinity;
             cast.Cast(delay, settings.strikeWindow);
             castFrame = Time.frameCount;
@@ -98,14 +102,56 @@ namespace LastEmber.Player
 
         private void Land()
         {
-            var item = hooked.item;
+            var item = hooked;
+            PlayerAudio.PlayNamedAt("step_water", floatPoint, 0.7f);
+            if (hookedJunk)
+            {
+                GiveJunk(item);
+                GameEvents.SkillPractice(Skill.Gathering, "fish", settings.junkXp);
+                return;
+            }
             int n = Random.value < ctx.Skills.Model.ExtraYieldChance ? 2 : 1;
             int given = ctx.Bag.Give(item, n);
-            if (given < n)
-                WorldItem.Spawn(new ItemStack(item, n - given, GameClock.TotalHours), transform.position + transform.forward * 0.6f + Vector3.up * 0.3f, Quaternion.identity);
-            PlayerAudio.PlayNamedAt("step_water", floatPoint, 0.7f);
+            if (given < n) Drop(new ItemStack(item, n - given, GameClock.TotalHours));
             GameEvents.Message(Loc.Format("msg.fishcaught", item.displayName));
             GameEvents.SkillPractice(Skill.Gathering, "fish", settings.catchXp);
+        }
+
+        private void Drop(ItemStack s) =>
+            WorldItem.Spawn(s, transform.position + transform.forward * 0.6f + Vector3.up * 0.3f, Quaternion.identity);
+
+        /// <summary>Junk from the fishing list, more likely what the water here and the land biomes around it drop.</summary>
+        private ItemDefinition PickJunk()
+        {
+            var bonuses = new System.Collections.Generic.List<JunkCatch[]>();
+            var shares = new System.Collections.Generic.List<float>();
+            var noise = WorldStreamer.Instance != null ? WorldStreamer.Instance.Noise : null;
+            if (noise != null)
+            {
+                var map = noise.Biomes;
+                bonuses.Add(map.Get(RiverWater.IsLakeAt(floatPoint) ? Biome.Lake : Biome.River).waterJunk);
+                shares.Add(settings.junkWaterShare);
+                var land = new float[BiomeMap.Count];
+                map.LandWeights(floatPoint.x, floatPoint.z, settings.junkBiomeBlend, land);
+                for (int i = 0; i < land.Length; i++)
+                    if (land[i] > 0f) { bonuses.Add(map.Get((Biome)i).waterJunk); shares.Add(land[i] * (1f - settings.junkWaterShare)); }
+            }
+            return FishingJunk.Pick(settings.junk, bonuses, shares, Random.value);
+        }
+
+        /// <summary>Food comes out already rotten, in a slot of its own so it never spoils a fresh stack.</summary>
+        private void GiveJunk(ItemDefinition item)
+        {
+            double now = GameClock.TotalHours, at = FishingJunk.CollectedAt(item, now);
+            var stack = new ItemStack(item, 1, at);
+            bool rotten = at < now;
+            GameEvents.Message(Loc.Format(rotten ? "msg.junkrotten" : "msg.junkcaught", item.displayName.ToLowerInvariant()));
+            if (!rotten) { if (ctx.Bag.Give(item, 1) < 1) Drop(stack); return; }
+            var inv = ctx.Bag.Inventory;
+            if (inv.TotalWeight + item.weightKg <= inv.MaxWeightKg)
+                for (int i = 0; i < inv.SlotCount; i++)
+                    if (inv[i] == null) { inv.PutInSlot(i, stack); GameEvents.ItemCollected(item.id); return; }
+            Drop(stack);
         }
 
         private Transform tipOf;

@@ -21,3 +21,54 @@ MonoBehaviour:
   floatScale: 0.1
   lineWidth: 0.004
   lineColor: {r: 0.32, g: 0.27, b: 0.18, a: 1}
+  junkChance: 0.25
+  junkWaterShare: 0.5
+  junkBiomeBlend: 60
+  junkXp: 0.4
+  junk:
+  - item: {fileID: 11400000, guid: e7b0d02257fc60e4595c105d84156e92, type: 2}
+    weight: 6
+  - item: {fileID: 11400000, guid: dd98491c54ba7c643b79c2dbcb950037, type: 2}
+    weight: 5
+  - item: {fileID: 11400000, guid: fdfcc9d4a3ecff54185340bfa30e0902, type: 2}
+    weight: 4
+  - item: {fileID: 11400000, guid: cc13a1a1bb3f45540b7acf4d74b592fd, type: 2}
+    weight: 3
+  - item: {fileID: 11400000, guid: 47e783f87e3efbc4ab4c18f351cc6bbc, type: 2}
+    weight: 2
+  - item: {fileID: 11400000, guid: 8965bae0b40f1224ba5deee38f31fb37, type: 2}
+    weight: 0.5
+  - item: {fileID: 11400000, guid: 9992ca6cf2790b045a963e212b8aa2b9, type: 2}
+    weight: 1
+  - item: {fileID: 11400000, guid: 42d26c795fc34514f832528f1a22825e, type: 2}
+    weight: 1
+  - item: {fileID: 11400000, guid: e0ce716de01623d4ca1996fcdec340be, type: 2}
+    weight: 0.5
+  - item: {fileID: 11400000, guid: 11a65819aea9f1c40a73652357ca6c01, type: 2}
+    weight: 0.2
+  - item: {fileID: 11400000, guid: d0c793ca8eb86ff4387524a7731b48cb, type: 2}
+    weight: 0.5
+  - item: {fileID: 11400000, guid: 43120221d43144d46bb435339aa87d34, type: 2}
+    weight: 0.2
+  - item: {fileID: 11400000, guid: 558e38c0225a8ee4e806b02a46c1933c, type: 2}
+    weight: 0.3
+  - item: {fileID: 11400000, guid: 9c22999e6b712614f8c3a63a4d338c5d, type: 2}
+    weight: 0.2
+  - item: {fileID: 11400000, guid: b6956ff43ad46c54cbb87b76333facdb, type: 2}
+    weight: 0.2
+  - item: {fileID: 11400000, guid: 92be49cddeb0c904596ab547bbf60be2, type: 2}
+    weight: 0.2
+  - item: {fileID: 11400000, guid: dd326ffdbda049343af29fa660b3d47e, type: 2}
+    weight: 0.2
+  - item: {fileID: 11400000, guid: e729eecf7c18ddf45bc79a0988c65158, type: 2}
+    weight: 0.2
+  - item: {fileID: 11400000, guid: 2584094be7782a24cb6072692f3f6c52, type: 2}
+    weight: 0.2
+  - item: {fileID: 11400000, guid: c0603ee0184795549a585923c61201fa, type: 2}
+    weight: 0.3
+  - item: {fileID: 11400000, guid: 516c8b529d1a44c4e86b5a1a1a6a3087, type: 2}
+    weight: 0.2
+  - item: {fileID: 11400000, guid: 4a649c9fd3616f24ea31c7d9851ffd6f, type: 2}
+    weight: 0.2
+  - item: {fileID: 11400000, guid: 6af470fbde85fc9428b9a9e56758f08e, type: 2}
+    weight: 0.1

@@ -18,6 +18,17 @@ namespace LastEmber.Survival
         public float biteDip = 0.07f;
         public float catchXp = 1.5f;
 
+        [Header("Junk (things that fell in the water)")]
+        [Tooltip("Chance a cast hooks junk instead of a fish.")]
+        [Range(0f, 1f)] public float junkChance = 0.25f;
+        [Tooltip("Share of the junk bonus from the water itself (river or lake); the rest comes from the land biomes around.")]
+        [Range(0f, 1f)] public float junkWaterShare = 0.5f;
+        [Tooltip("Land biomes this far (m) from their edge still add their junk.")]
+        public float junkBiomeBlend = 60f;
+        public float junkXp = 0.4f;
+        [Tooltip("Everything that can come up anywhere. Biomes raise the chances of their own items.")]
+        public JunkCatch[] junk = new JunkCatch[0];
+
         [Header("Look")]
         [Tooltip("Size of the twig float against the stick model.")]
         public float floatScale = 0.1f;

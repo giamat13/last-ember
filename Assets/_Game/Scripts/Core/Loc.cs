@@ -188,6 +188,8 @@ namespace LastEmber.Core
             {"msg.fishbite", "The float goes under - pull now!"},
             {"msg.fishcaught", "You land a {0}."},
             {"msg.fishescaped", "The fish got away."},
+            {"msg.junkcaught", "Something else on the hook: {0}."},
+            {"msg.junkrotten", "Something else on the hook: rotten {0}."},
             {"msg.eat", "You eat the {0}."},
             {"msg.killed", "The {0} is dead."},
             {"msg.butchered", "You cut up the {0}."},

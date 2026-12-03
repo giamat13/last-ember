@@ -48,3 +48,12 @@ MonoBehaviour:
   hares: 0.6
   wolves: 0.8
   bears: 1
+  waterJunk:
+  - item: {fileID: 11400000, guid: e7b0d02257fc60e4595c105d84156e92, type: 2}
+    weight: 3
+  - item: {fileID: 11400000, guid: 8965bae0b40f1224ba5deee38f31fb37, type: 2}
+    weight: 2
+  - item: {fileID: 11400000, guid: 9992ca6cf2790b045a963e212b8aa2b9, type: 2}
+    weight: 1
+  - item: {fileID: 11400000, guid: 42d26c795fc34514f832528f1a22825e, type: 2}
+    weight: 1

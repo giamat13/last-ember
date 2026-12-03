@@ -77,6 +77,8 @@ namespace LastEmber.World
         public float reeds;
         public float waterWeed;
         public float lakeBedRocks;
+        [Tooltip("Junk more likely to come up on a fishing hook in or near this biome (bonus on top of the fishing list).")]
+        public LastEmber.Survival.JunkCatch[] waterJunk = new LastEmber.Survival.JunkCatch[0];
 
         [Header("Animals (chance, 0 to 1, that one may appear here)")]
         [Range(0f, 1f)] public float hares = 1f;
