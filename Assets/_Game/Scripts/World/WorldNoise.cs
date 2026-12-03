@@ -77,7 +77,7 @@ namespace LastEmber.World
         /// Which world generator made the land. Saves remember it; a save from an older generator gets its
         /// player and buildings put back on the new ground (see WorldStreamer). Raise it when the land changes.
         /// </summary>
-        public const int Generator = 2;
+        public const int Generator = 3;
 
         private readonly WorldGenSettings s;
         private readonly Perlin2 continental, hills, ridges, detail, river, warpX, warpZ, groves, dirt;
@@ -230,7 +230,7 @@ namespace LastEmber.World
                 {
                     var land = Biomes.LandBiomeAt(wx, wz);
                     float h = Height(wx, wz, d);
-                    if (land != Biome.Mountains && land != Biome.Tundra &&
+                    if (land != Biome.Mountains && land != Biome.Tundra && land != Biome.Lake &&
                         h > s.waterLevel + 0.8f && h < s.waterLevel + 12f && SlopeDegrees(wx, wz) < 12f)
                         return new Vector3(wx, h, wz);
                 }

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace LastEmber.World
 {
     /// <summary>The kinds of land. New ones go at the end (the number is used in the world map cache).</summary>
-    public enum Biome { River, Steppe, Forest, Mountains, ForestSteppe, Tundra }
+    public enum Biome { River, Steppe, Forest, Mountains, ForestSteppe, Tundra, Lake }
 
     /// <summary>
     /// One biome: where it may appear (climate), what it may border, the shape of its land, and what grows and lies in it.

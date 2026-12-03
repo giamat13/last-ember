@@ -25,6 +25,7 @@ namespace LastEmber.World
             new Color(0.75f, 0.75f, 0.8f), // mountains: grey
             new Color(0.65f, 0.9f, 0.3f),  // forest steppe: light green
             new Color(0.95f, 0.95f, 1f),   // tundra: white
+            new Color(0f, 0.25f, 0.8f),    // lake: deep blue
         };
 
         public static bool IsOn => instance != null;

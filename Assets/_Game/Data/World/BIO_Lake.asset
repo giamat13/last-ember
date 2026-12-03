@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f6b1c2d9e8a4b7c8d1e2f3a4b5c6d7e, type: 3}
+  m_Name: BIO_Lake
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.BiomeDefinition
+  biome: 6
+  temperature: {x: 0.1, y: 1}
+  moisture: {x: 0.55, y: 1}
+  elevation: {x: 0, y: 0.4}
+  weight: 0.45
+  riverChance: 1
+  cannotTouch: 
+  - 3
+  mustTouchOneOf: []
+  heightOffset: -14
+  hillAmplitude: 1.5
+  ridgeAmplitude: 0
+  roughness: 0.4
+  grass: 0.7
+  dirt: 0.2
+  gravel: 0.8
+  rock: 0
+  grassDensity: 0.8
+  grassHealthy: {r: 0.9, g: 1.05, b: 0.85, a: 1}
+  grassDry: {r: 1, g: 1, b: 0.8, a: 1}
+  treeDensity: 0.12
+  groveThreshold: -0.1
+  treeSpecies: {x: 0.3, y: 0.3, z: 1}
+  treeScale: {x: 0.7, y: 1.1}
+  rocks: 0.4
+  smallRocks: 1.2
+  stones: 1.5
+  sticks: 0.8
+  berryBushes: 0.8
+  hazelnuts: 0.3
+  deadwood: 0.3
+  fallenTrees: 0
+  tallGrass: 1.5
+  riverBank: 0
+  hares: 0.6
+  wolves: 0.6
+  bears: 0.8

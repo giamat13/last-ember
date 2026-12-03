@@ -12,7 +12,7 @@ namespace LastEmber.World
     /// </summary>
     public sealed class BiomeMap
     {
-        public const int Count = 6;
+        public const int Count = 7;
 
         private readonly WorldGenSettings s;
         private readonly WorldNoise noise;

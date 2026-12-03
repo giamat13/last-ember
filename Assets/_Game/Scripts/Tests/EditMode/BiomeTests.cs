@@ -58,6 +58,18 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void LakesHoldWater()
+        {
+            var noise = new WorldNoise(12345, settings);
+            int lake = 0, wet = 0;
+            for (float z = -6000f; z < 6000f; z += 40f)
+                for (float x = -6000f; x < 6000f; x += 40f)
+                    if (noise.BiomeAt(x, z) == Biome.Lake) { lake++; if (noise.IsUnderWater(x, z)) wet++; }
+            Assert.Greater(lake, 0, "no lake");
+            Assert.Greater(wet / (float)lake, 0.4f, $"only {wet} of {lake} lake points are under water");
+        }
+
+        [Test]
         public void EveryBiomeCanBeFound()
         {
             var noise = new WorldNoise(12345, settings);

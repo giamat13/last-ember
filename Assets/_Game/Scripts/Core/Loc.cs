@@ -230,6 +230,7 @@ namespace LastEmber.Core
             {"debug.command.need.done", "{0}: {1:0.#} -> {2:0.#} (normal max {3:0})"},
             {"biome.ForestSteppe", "Forest steppe"},
             {"biome.Tundra", "Tundra"},
+            {"biome.Lake", "Lake"},
             {"biome.River", "River"},
             {"biome.Steppe", "Steppe"},
             {"biome.Forest", "Forest"},
