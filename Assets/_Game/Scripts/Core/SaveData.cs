@@ -26,6 +26,8 @@ namespace LastEmber.Core
         public int startDay;
         public bool firstNightWarned;
         public bool packSentTonight;
+        public bool cheatsUsed;
+        public List<CheatHistoryEntrySave> cheatHistory = new List<CheatHistoryEntrySave>();
 
         public PlayerSave player = new PlayerSave();
         public WorldSave world = new WorldSave();
@@ -34,6 +36,16 @@ namespace LastEmber.Core
         public List<BagSave> bags = new List<BagSave>();
         public List<AnimalSave> animals = new List<AnimalSave>();
         public List<ScratchSave> scratches = new List<ScratchSave>();
+    }
+
+    /// <summary>A cheat command recorded for this world.</summary>
+    [Serializable]
+    public class CheatHistoryEntrySave
+    {
+        public string realDateTime;
+        public int gameDay;
+        public string gameTime;
+        public string command;
     }
 
     [Serializable]

@@ -63,6 +63,7 @@ namespace LastEmber.UI
         private TextMeshProUGUI prompt, promptName, buildHint, craftText, fpsText, startHint;
         private Image craftRing;
         private TextMeshProUGUI eventText, deniedText, titleText;
+        private RectTransform cheatsBannerRoot;
         private float eventUntil, deniedUntil, titleBorn = -100f, heartFlash;
         private IconRow health, warmth, hunger, thirst, stamina, air;
         private readonly HotbarSlot[] slots = new HotbarSlot[Inventory.HotbarSize];
@@ -154,8 +155,17 @@ namespace LastEmber.UI
             craftRing.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64f, 64f));
             craftRing.enabled = false;
 
+            var cheatsBanner = UIFactory.Image("CheatsBanner", root, new Color(0.20f, 0.075f, 0.035f, 0.96f), UIFactory.PanelFrame);
+            cheatsBannerRoot = cheatsBanner.rectTransform;
+            cheatsBannerRoot.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-20f, -48f), new Vector2(218f, 42f));
+            var cheatsLabel = UIFactory.Text("CheatsLabel", cheatsBannerRoot, "CHEATS ON", 21f, new Color(1f, 0.58f, 0.24f));
+            cheatsLabel.fontStyle = FontStyles.Bold;
+            cheatsLabel.characterSpacing = 4f;
+            cheatsLabel.rectTransform.Stretch(4f);
+            cheatsBannerRoot.gameObject.SetActive(false);
+
             fpsText = UIFactory.Text("Fps", root, "", 20f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
-            fpsText.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-20f, -14f), new Vector2(300f, 30f));
+            fpsText.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-20f, -94f), new Vector2(300f, 30f));
 
             startHint = UIFactory.Text("StartHint", root, Loc.Get("hud.hint.start"), 20f, UIFactory.InkDim);
             startHint.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1200f, 30f));
@@ -279,6 +289,10 @@ namespace LastEmber.UI
 
         private void Update()
         {
+            bool cheatsOn = GameManager.Instance != null && GameManager.Instance.CheatsUsed;
+            if (cheatsBannerRoot != null && cheatsBannerRoot.gameObject.activeSelf != cheatsOn)
+                cheatsBannerRoot.gameObject.SetActive(cheatsOn);
+
             if (ctx == null)
             {
                 ctx = PlayerContext.Local;

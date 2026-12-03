@@ -52,6 +52,29 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void CheatFlagAndHistorySurviveSaveLoad()
+        {
+            var sample = Sample(123);
+            sample.cheatsUsed = true;
+            sample.cheatHistory.Add(new CheatHistoryEntrySave
+            {
+                realDateTime = "2026-12-02 21:35:12 +02:00",
+                gameDay = 4,
+                gameTime = "06:15",
+                command = "give hide 2"
+            });
+
+            Assert.AreEqual(SaveResult.Ok, store.Write(sample));
+            Assert.AreEqual(SaveResult.Ok, store.TryRead(out var loaded));
+            Assert.IsTrue(loaded.cheatsUsed);
+            Assert.AreEqual(1, loaded.cheatHistory.Count);
+            Assert.AreEqual("2026-12-02 21:35:12 +02:00", loaded.cheatHistory[0].realDateTime);
+            Assert.AreEqual(4, loaded.cheatHistory[0].gameDay);
+            Assert.AreEqual("06:15", loaded.cheatHistory[0].gameTime);
+            Assert.AreEqual("give hide 2", loaded.cheatHistory[0].command);
+        }
+
+        [Test]
         public void LegacySaveWithoutHideCoverDefaultsToUncovered()
         {
             const string json = "{\"format\":\"last-ember-save\",\"version\":1,\"player\":{\"health\":70}}";
