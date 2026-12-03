@@ -24,6 +24,12 @@ namespace LastEmber.AI
         protected float health;
         protected Endurance endurance;
         private float thinkTimer;
+        [Tooltip("Flames shown while it burns (built by PrototypeBuilder).")]
+        [SerializeField] private ParticleSystem onFire;
+        private float burnLeft;
+        private Vector3 waterSpot;
+        private bool hasWaterSpot;
+        public bool IsBurning => burnLeft > 0f;
         private bool restoring;
 
         public AnimalDefinition Definition => definition;
@@ -47,6 +53,7 @@ namespace LastEmber.AI
         {
             health = definition.health;
             IsDead = false;
+            Douse();
             endurance = new Endurance(definition.sprintSeconds, definition.recoverySeconds, definition.recoveredFraction);
             senses?.Dispose();
             senses = new AnimalSenses(definition, transform);
@@ -69,6 +76,7 @@ namespace LastEmber.AI
         protected virtual void Update()
         {
             if (IsDead) return;
+            if (burnLeft > 0f) { TickBurning(Time.deltaTime); return; }
             if (player == null && PlayerContext.Local != null) player = PlayerContext.Local.transform;
             senses.SetTarget(player != null && !PlayerDead ? player : null);
 
@@ -100,8 +108,66 @@ namespace LastEmber.AI
             health -= hit.Damage;
             PlayerAudio.PlayNamedAt(definition.predator ? "growl" : "squeak", transform.position, 0.8f, 40f);
             if (health <= 0f) { Die(); return; }
+            if (hit.Fire && definition.burnSeconds > 0f) { Ignite(); return; }
             senses.Alert(hit.Source != null ? hit.Source.transform.position : hit.Point - hit.Direction * 5f);
             OnHurt(hit);
+        }
+
+        /// <summary>Set alight: it runs to the nearest shallow water, the fire goes out there, then it carries on.</summary>
+        private void Ignite()
+        {
+            burnLeft = definition.burnSeconds;
+            if (onFire != null) onFire.Play();
+            hasWaterSpot = FindWater(out waterSpot);
+            if (hasWaterSpot && agent.enabled) { agent.speed = definition.runSpeed; agent.SetDestination(waterSpot); }
+            PlayerAudio.PlayNamedAt(definition.predator ? "growl" : "squeak", transform.position, 1f, 40f);
+        }
+
+        private void TickBurning(float dt)
+        {
+            health -= definition.burnDamagePerSecond * dt;
+            if (health <= 0f) { Douse(); Die(); return; }
+            burnLeft -= dt;
+            bool wet = RiverWater.DepthAt(transform.position) > 0.05f ||
+                       (hasWaterSpot && (transform.position - waterSpot).sqrMagnitude < 1.5f * 1.5f);
+            if (wet || burnLeft <= 0f)
+            {
+                Douse();
+                // in and straight out again: back to the land it came from, then its usual self
+                if (wet && agent.enabled) agent.SetDestination(transform.position - transform.forward * 6f);
+                return;
+            }
+            if (!hasWaterSpot && agent.enabled && !agent.hasPath)
+                agent.SetDestination(transform.position + Random.insideUnitSphere.normalized * 15f); // nowhere to go: runs about wildly
+        }
+
+        private void Douse()
+        {
+            burnLeft = 0f;
+            if (onFire != null) onFire.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        /// <summary>The closest walkable spot at the water's edge, searched on a ring of directions.</summary>
+        private bool FindWater(out Vector3 spot)
+        {
+            spot = default;
+            if (!RiverWater.HasWater) return false;
+            float best = float.MaxValue;
+            for (float r = 6f; r <= definition.waterSearchRadius; r += 6f)
+            {
+                for (int i = 0; i < 12; i++)
+                {
+                    float a = i * Mathf.PI / 6f;
+                    var p = transform.position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
+                    p.y = RiverWater.Level;
+                    if (!NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas)) continue;
+                    if (hit.position.y - RiverWater.Level > 0.3f) continue;
+                    float d = (hit.position - transform.position).sqrMagnitude;
+                    if (d < best) { best = d; spot = hit.position; }
+                }
+                if (best < float.MaxValue) return true;
+            }
+            return false;
         }
 
         protected virtual void Die()

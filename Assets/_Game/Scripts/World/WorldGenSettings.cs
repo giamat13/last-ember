@@ -99,6 +99,8 @@ namespace LastEmber.World
         public int tallGrassPatchesPerChunk = 5;
         [Tooltip("Nettle patches per chunk on the river banks. Set to half the mud count.")]
         public int nettlePatchesPerChunk = 3;
+        [Tooltip("Fallen trees in the forest per chunk (fractions are a chance).")]
+        public float fallenTreesPerChunk = 0.6f;
         public Vector2Int tallGrassPerPatch = new Vector2Int(3, 6);
         public float tallGrassPatchRadius = 3f;
         public float tallGrassMaxSlope = 25f;

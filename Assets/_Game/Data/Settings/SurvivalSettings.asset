@@ -56,3 +56,6 @@ MonoBehaviour:
   fireBurnRadius: 0.9
   fireBurnDamagePerSecond: 6
   fireMessageCooldown: 2
+  onFireSeconds: 6
+  onFireDamagePerSecond: 4
+  douseDepth: 0.15

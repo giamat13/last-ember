@@ -338,7 +338,7 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "skill", "time", "cheats", "cheat" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -359,6 +359,8 @@ namespace LastEmber.UI
                     foreach (var recipe in ctx.Bag.Database.recipes)
                         if (recipe != null && !string.IsNullOrWhiteSpace(recipe.id)) options.Add(recipe.id);
                 }
+                else if (command == "place")
+                    options.AddRange(PlaceableThings().Keys);
                 else if (command == "spawn")
                 {
                     var animals = FindObjectOfType<AnimalSpawner>();
@@ -476,7 +478,7 @@ namespace LastEmber.UI
             }
 
             bool isCheatCommand = commandName == "give" || commandName == "unlock" ||
-                                  commandName == "spawn" || commandName == "skill" || commandName == "time";
+                                  commandName == "spawn" || commandName == "place" || commandName == "skill" || commandName == "time";
             if (isCheatCommand) GameManager.Instance?.RecordCheat(command);
 
             switch (commandName)
@@ -484,6 +486,7 @@ namespace LastEmber.UI
                 case "give": RunGiveCommand(parts); break;
                 case "unlock": RunUnlockCommand(parts); break;
                 case "spawn": RunSpawnCommand(parts); break;
+                case "place": RunPlaceCommand(parts); break;
                 case "skill": RunSkillCommand(parts); break;
                 case "time": RunTimeCommand(parts); break;
                 default: GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied); break;
@@ -704,6 +707,46 @@ namespace LastEmber.UI
                 GameEvents.Message(Loc.Format("debug.command.skill.level.set",
                     skillName, model.Level(skill), model.MaxLevel(skill)));
             }
+        }
+
+        /// <summary>Everything `place` can put down: world plants and rocks, and every buildable structure.</summary>
+        private Dictionary<string, (GameObject prefab, string recipeId)> PlaceableThings()
+        {
+            var all = new Dictionary<string, (GameObject, string)>();
+            var streamer = FindObjectOfType<LastEmber.World.WorldStreamer>();
+            var s = streamer != null ? streamer.Settings : null;
+            if (s != null)
+            {
+                for (int i = 0; i < s.treePrefabs.Length; i++) if (s.treePrefabs[i] != null) all["tree" + (i + 1)] = (s.treePrefabs[i], null);
+                for (int i = 0; i < s.rockPrefabs.Length; i++) if (s.rockPrefabs[i] != null) all["rock" + (i + 1)] = (s.rockPrefabs[i], null);
+                void Add(string id, GameObject p) { if (p != null) all[id] = (p, null); }
+                Add("bush", s.bushPrefab); Add("hazelnut", s.hazelnutPrefab); Add("tallgrass", s.tallGrassPrefab);
+                Add("mud", s.mudPrefab); Add("nettle", s.nettlePrefab); Add("deadwood", s.deadwoodPrefab);
+            }
+            if (ctx != null && ctx.Bag.Database != null)
+                foreach (var r in ctx.Bag.Database.recipes)
+                    if (r != null && r.buildPrefab != null && !string.IsNullOrWhiteSpace(r.id)) all[r.id] = (r.buildPrefab, r.id);
+            return all;
+        }
+
+        /// <summary>place &lt;thing&gt;: puts it on the ground 4 m in front of the player.</summary>
+        private void RunPlaceCommand(string[] parts)
+        {
+            var things = PlaceableThings();
+            if (parts.Length != 2 || !things.TryGetValue(parts[1].ToLowerInvariant(), out var thing))
+            {
+                GameEvents.Message(Loc.Format("debug.command.place.usage", string.Join(", ", things.Keys)), MessageKind.Denied);
+                return;
+            }
+            Vector3 forward = ctx.Camera != null ? ctx.Camera.transform.forward : ctx.transform.forward;
+            forward.y = 0f;
+            if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
+            Vector3 p = ctx.transform.position + forward.normalized * 4f;
+            if (Physics.Raycast(p + Vector3.up * 50f, Vector3.down, out var hit, 100f, ~0, QueryTriggerInteraction.Ignore)) p = hit.point;
+            var go = Instantiate(thing.prefab, p, Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f));
+            // structures are saved with the world; plants and rocks placed this way are not (the world regrows its own)
+            if (thing.recipeId != null) PlacedStructures.Register(go, thing.recipeId);
+            GameEvents.Message(Loc.Format("debug.command.placed", parts[1], p.x, p.y, p.z));
         }
 
         private void RunSpawnCommand(string[] parts)

@@ -86,5 +86,11 @@ namespace LastEmber.Survival
         public float fireBurnDamagePerSecond = 6f;
         [Tooltip("Minimum seconds between 'the fire burns you' warnings.")]
         public float fireMessageCooldown = 2f;
+        [Tooltip("Seconds the player keeps burning after stepping into a fire, unless they get into water.")]
+        public float onFireSeconds = 6f;
+        [Tooltip("Health lost per second while burning away from the fire.")]
+        public float onFireDamagePerSecond = 4f;
+        [Tooltip("Water this deep (m) puts the fire out.")]
+        public float douseDepth = 0.15f;
     }
 }

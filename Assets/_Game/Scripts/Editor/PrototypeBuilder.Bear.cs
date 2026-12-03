@@ -79,6 +79,7 @@ namespace LastEmber.EditorTools
 
             var brain = root.AddComponent<BearBrain>();
             BuildUtil.Set(brain, "definition", b.bear);
+            BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 0.9f));
             BuildUtil.Set(brain, "fishLeftover", b.items["fish_salmon"]);
             var gait = root.AddComponent<AnimalGait>();
             BuildUtil.Set(gait, "body", body);

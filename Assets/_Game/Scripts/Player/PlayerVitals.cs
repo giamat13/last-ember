@@ -138,7 +138,8 @@ namespace LastEmber.Player
             }
 
             if (brokenLegHoursLeft > 0f) brokenLegHoursLeft -= hours;
-            if (HeatSource.IsWithinFireReach(pos, settings.fireBurnRadius)) Burn(dt);
+            if (HeatSource.IsWithinFireReach(pos, settings.fireBurnRadius)) { Burn(dt); onFireLeft = settings.onFireSeconds; }
+            else if (onFireLeft > 0f) BurnOn(dt);
 
             WarnLowVitals(dt);
             WarnVomit();
@@ -210,6 +211,26 @@ namespace LastEmber.Player
             burnMessageCooldown = settings.fireMessageCooldown;
             GameEvents.Message(Loc.Get("msg.burn"), MessageKind.Denied);
         }
+
+        /// <summary>Burning clothes keep burning after leaving the fire, until they burn out or the player gets into water.</summary>
+        private void BurnOn(float dt)
+        {
+            if (ctx.Motor.WaterDepth > settings.douseDepth)
+            {
+                onFireLeft = 0f;
+                GameEvents.Message(Loc.Get("msg.doused"), MessageKind.Event);
+                return;
+            }
+            onFireLeft -= dt;
+            TakeDamage(settings.onFireDamagePerSecond * dt, DamageType.Burn);
+            burnMessageCooldown -= dt;
+            if (burnMessageCooldown > 0f || IsDead) return;
+            burnMessageCooldown = settings.fireMessageCooldown;
+            GameEvents.Message(Loc.Get("msg.onfire"), MessageKind.Denied);
+        }
+
+        private float onFireLeft;
+        public bool IsOnFire => onFireLeft > 0f;
 
         public void OnLanded(float landSpeed, float fallHeight, bool intoWater)
         {

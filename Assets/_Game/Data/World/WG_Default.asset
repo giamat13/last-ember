@@ -90,6 +90,7 @@ MonoBehaviour:
   deadwoodPerChunk: 2
   tallGrassPatchesPerChunk: 5
   nettlePatchesPerChunk: 3
+  fallenTreesPerChunk: 0.6
   tallGrassPerPatch: {x: 3, y: 6}
   tallGrassPatchRadius: 3
   tallGrassMaxSlope: 25

@@ -537,6 +537,7 @@ namespace LastEmber.World
                     case GroundObjectKind.TallGrass: prefab = settings.tallGrassPrefab; parent = chunk.plants; break;
                     case GroundObjectKind.Mud: prefab = settings.mudPrefab; parent = chunk.plants; break;
                     case GroundObjectKind.Nettle: prefab = settings.nettlePrefab; parent = chunk.plants; break;
+                    case GroundObjectKind.FallenTree: prefab = FallenTreePrefab(o.variant); parent = chunk.plants; break;
                 }
                 if (prefab == null) continue;
                 bool pickup = prefab.GetComponent<WorldItem>() != null;
@@ -550,6 +551,16 @@ namespace LastEmber.World
             }
 
             if (d.minHeight < settings.waterLevel) BuildWater(chunk);
+        }
+
+        private GameObject FallenTreePrefab(int variant)
+        {
+            int n = 0;
+            foreach (var t in settings.treePrefabs) if (t != null) n++;
+            if (n == 0) return null;
+            int k = variant % n;
+            foreach (var t in settings.treePrefabs) if (t != null && k-- == 0) return t;
+            return null;
         }
 
         private GameObject RockPrefab(int variant)

@@ -696,6 +696,29 @@ namespace LastEmber.EditorTools
             return new ParticleSystem.MinMaxGradient(g);
         }
 
+        /// <summary>Flames over an animal's back while it burns (stopped until a lit torch sets it alight).</summary>
+        private static ParticleSystem OnFireFx(Build b, Transform root, float size)
+        {
+            return Particles(root, "OnFire", new Vector3(0f, size * 1.1f, 0f), b.mats["FlameSheet"], 40, ps =>
+            {
+                var m = ps.main;
+                m.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.6f);
+                m.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 0.6f);
+                m.startSize = new ParticleSystem.MinMaxCurve(size * 0.4f, size * 0.7f);
+                m.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.92f, 0.82f, 1f), new Color(1f, 0.7f, 0.5f, 1f));
+                m.gravityModifier = -0.05f;
+                var e = ps.emission; e.rateOverTime = 40f;
+                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(size * 0.5f, 0.05f, size * 1.4f);
+                var g = new Gradient();
+                g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.42f, 0.22f), 1f) },
+                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
+                var c = ps.colorOverLifetime; c.enabled = true; c.color = new ParticleSystem.MinMaxGradient(g);
+                var tsa = ps.textureSheetAnimation; tsa.enabled = true;
+                tsa.numTilesX = ProcTextures.FlameTiles; tsa.numTilesY = ProcTextures.FlameTiles;
+                tsa.startFrame = new ParticleSystem.MinMaxCurve(0f, ProcTextures.FlameTiles * ProcTextures.FlameTiles - 1);
+            });
+        }
+
         private static ParticleSystem Particles(Transform parent, string name, Vector3 pos, Material mat, int max, System.Action<ParticleSystem> cfg)
         {
             var go = BuildUtil.Child(name, parent, pos);
@@ -886,7 +909,11 @@ namespace LastEmber.EditorTools
             var green = BuildUtil.Child("Green", root.transform, Vector3.zero);
             var lods = new Renderer[2][];
             for (int l = 0; l < 2; l++)
-                lods[l] = new[] { BlenderPart(fbx, $"_LOD{l}", $"SM_Nettle_LOD{l}", green.transform, new[] { greenMat }, l == 0).GetComponent<Renderer>() };
+            {
+                var part = BlenderPart(fbx, $"_LOD{l}", $"SM_Nettle_LOD{l}", green.transform, new[] { greenMat }, l == 0);
+                part.transform.localRotation = Quaternion.identity; // the FBX node carries a -90° X turn on top of Y-up mesh data: it lay flat
+                lods[l] = new[] { part.GetComponent<Renderer>() };
+            }
             BuildUtil.AddLods(root, lods, new[] { 0.1f, 0.015f });
             var dry = BuildUtil.Child("Dry", root.transform, Vector3.zero);
             BuildUtil.MeshObject("DryStems", dry.transform, DryNettleMesh(), new[] { DryNettleMaterial() }, Vector3.zero, null, false);
@@ -1008,6 +1035,7 @@ namespace LastEmber.EditorTools
 
             var brain = root.AddComponent<HareBrain>();
             BuildUtil.Set(brain, "definition", b.hare);
+            BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 0.25f));
             var gait = root.AddComponent<AnimalGait>();
             BuildUtil.Set(gait, "body", body);
             BuildUtil.Set(gait, "head", head);
@@ -1053,6 +1081,7 @@ namespace LastEmber.EditorTools
             AddClue(root, CueType.SeeHunter, 0.6f);
             var brain = root.AddComponent<WolfBrain>();
             BuildUtil.Set(brain, "definition", b.wolf);
+            BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 0.55f));
             BuildUtil.Set(brain, "eyes", eyes.Cast<Object>().ToArray());
             var gait = root.AddComponent<AnimalGait>();
             BuildUtil.Set(gait, "body", body);

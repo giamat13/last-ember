@@ -53,6 +53,12 @@ namespace LastEmber.AI
         [Tooltip("Distance kept from the player while circling before an attack.")]
         public float circleRadius = 7f;
         public bool fearsFire = true;
+        [Tooltip("Seconds it keeps burning after a hit with a lit torch, unless it reaches water first.")]
+        public float burnSeconds = 8f;
+        [Tooltip("Health lost per second while burning.")]
+        public float burnDamagePerSecond = 3f;
+        [Tooltip("How far it looks for a river bank to put the fire out (m).")]
+        public float waterSearchRadius = 40f;
 
         [Header("Drops (butchering)")]
         public ItemAmount[] drops;

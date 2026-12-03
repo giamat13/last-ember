@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LastEmber.World
 {
     /// <summary>What can lie on the ground of a chunk.</summary>
-    public enum GroundObjectKind : byte { Rock, Bush, Deadwood, Stick, Stone, TallGrass, Mud, Nettle, Hazelnut }
+    public enum GroundObjectKind : byte { Rock, Bush, Deadwood, Stick, Stone, TallGrass, Mud, Nettle, Hazelnut, FallenTree }
 
     /// <summary>One thing to place in a chunk. Plain data, made on a worker thread.</summary>
     public struct GroundObject
@@ -363,6 +363,7 @@ namespace LastEmber.World
             StarterKit(s, ctx, d, r);
             TallGrass(noise, s, ctx, d);
             Nettle(noise, s, ctx, d);
+            FallenTrees(noise, s, d);
             MudBanks(noise, s, d);
 
             // Append new object kinds after the old scatter so existing saved chunk object IDs stay stable.
@@ -413,6 +414,33 @@ namespace LastEmber.World
         /// Tall grass in open ground, a few tufts together, and some within sight of the start. It has its own random
         /// stream and id range and comes after everything else, so worlds saved before it keep their object ids.
         /// </summary>
+        /// <summary>
+        /// Trees blown down in the forest, lying on the ground from their roots. Own random stream and id range,
+        /// so older worlds keep their object ids (and get the new fallen trees too).
+        /// </summary>
+        private static void FallenTrees(WorldNoise noise, WorldGenSettings s, ChunkData d)
+        {
+            if (s.fallenTreesPerChunk <= 0f) return;
+            var r = new System.Random(Hash(noise.Seed, d.cx, d.cz, 23));
+            // a fraction per chunk: e.g. 0.6 means a fallen tree in about 3 chunks of 5
+            int count = (int)s.fallenTreesPerChunk + (r.NextDouble() < s.fallenTreesPerChunk % 1f ? 1 : 0);
+            float size = s.chunkSize, half = s.riverHalfWidth;
+            int id = 5000000;
+            for (int i = 0, placed = 0; i < count * 30 && placed < count; i++)
+            {
+                float x = d.origin.x + Range(r, 4f, size - 4f), z = d.origin.z + Range(r, 4f, size - 4f);
+                if (noise.Forest(x, z) < 0.1f || d.RiverDistanceAt(x, z) < half + 6f || d.SlopeAt(x, z) > 12f) continue;
+                if (d.HeightAt(x, z) < s.waterLevel + 0.5f) continue;
+                d.objects.Add(new GroundObject
+                {
+                    kind = GroundObjectKind.FallenTree, variant = r.Next(64), id = id++,
+                    position = new Vector3(x, d.HeightAt(x, z) + 0.1f, z),
+                    yaw = Range(r, 0f, 360f), tiltX = Range(r, 84f, 88f), tiltZ = 0f, scale = Range(r, 0.7f, 1f),
+                });
+                placed++;
+            }
+        }
+
         /// <summary>
         /// Nettle on the river banks, a few patches per chunk, with its own random stream and id range
         /// (like tall grass), so older worlds keep their object ids.

@@ -38,6 +38,9 @@ MonoBehaviour:
   attackCooldown: 1.8
   circleRadius: 8
   fearsFire: 1
+  burnSeconds: 8
+  burnDamagePerSecond: 3
+  waterSearchRadius: 40
   drops:
   - item: {fileID: 11400000, guid: e0ce716de01623d4ca1996fcdec340be, type: 2}
     count: 12
