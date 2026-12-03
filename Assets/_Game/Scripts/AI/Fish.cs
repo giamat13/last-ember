@@ -138,8 +138,9 @@ namespace LastEmber.AI
                 heading = -heading; fleeUntil = 0f; PickTarget();
                 return;
             }
-            float mid = (bed.Value + RiverWater.Level) * 0.5f;
-            next.y = Mathf.Clamp(Mathf.Lerp(pos.y, mid, dt), bed.Value + waterMargin, RiverWater.Level - waterMargin);
+            // fleeing fish dive to the bottom, calm ones cruise near the surface
+            float wantY = fleeing ? bed.Value + waterMargin : RiverWater.Level - definition.cruiseDepth;
+            next.y = Mathf.Clamp(Mathf.Lerp(pos.y, wantY, dt), bed.Value + waterMargin, RiverWater.Level - waterMargin);
             transform.position = next;
 
             float effort = Mathf.Lerp(0.3f, 1f, Mathf.Clamp01(speed / Mathf.Max(0.01f, definition.swimSpeed)));

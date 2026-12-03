@@ -22,6 +22,7 @@ MonoBehaviour:
   schoolSize: {x: 1, y: 2}
   health: 9
   minDepth: 0.6
+  cruiseDepth: 0.35
   swimSpeed: 0.3
   dartSpeed: 3
   fleeRange: 3

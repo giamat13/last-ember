@@ -353,7 +353,7 @@ namespace LastEmber.UI
                         if (recipe != null && !string.IsNullOrWhiteSpace(recipe.id)) options.Add(recipe.id);
                 }
                 else if (command == "spawn")
-                    options.AddRange(new[] { "hare", "rabbit", "wolf", "bear" });
+                    options.AddRange(new[] { "hare", "rabbit", "wolf", "bear", "fish", "salmon", "trout", "pike", "grayling", "burbot" });
                 else if (command == "skill")
                     options.AddRange(new[] { "xp", "level" });
                 else if (command == "cheat")
@@ -699,6 +699,17 @@ namespace LastEmber.UI
             else
             {
                 GameEvents.Message(Loc.Get("debug.command.spawn.usage"), MessageKind.Denied);
+                return;
+            }
+
+            string kind = parts[1].ToLowerInvariant();
+            if (kind == "fish" || kind == "salmon" || kind == "trout" || kind == "pike" || kind == "grayling" || kind == "burbot")
+            {
+                var fishSpawner = FindObjectOfType<FishSpawner>();
+                if (fishSpawner == null) { GameEvents.Message(Loc.Get("debug.command.spawn.unavailable"), MessageKind.Denied); return; }
+                if (!fishSpawner.TrySpawnDebug(kind, target, 40f, out string fishError))
+                    GameEvents.Message(Loc.Format("debug.command.spawn.failed", fishError), MessageKind.Denied);
+                else GameEvents.Message(Loc.Format("debug.command.spawned", kind, target.x, target.y, target.z));
                 return;
             }
 

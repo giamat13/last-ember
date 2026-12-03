@@ -141,6 +141,39 @@ namespace LastEmber.AI
             }
         }
 
+        /// <summary>
+        /// Debug: a school in the water nearest to a point (rings out to searchRadius). Species by id, or any in
+        /// season ("fish"), or any species at all when none is in season.
+        /// </summary>
+        public bool TrySpawnDebug(string id, Vector3 near, float searchRadius, out string error)
+        {
+            error = null;
+            if (!RiverWater.HasWater) { error = "There is no water in this world."; return false; }
+            FishDefinition def = null;
+            if (id == "fish") def = PickSpecies(species, GameClock.Season, Random.value) ?? species[Random.Range(0, species.Length)];
+            else foreach (var s in species) if (s != null && (s.id == id || s.id == "fish_" + id)) def = s;
+            if (def == null || def.prefab == null) { error = "Unknown fish."; return false; }
+            for (float r = 0f; r <= searchRadius; r += 2f)
+                for (int a = 0; a < (r == 0f ? 1 : 16); a++)
+                {
+                    var p = near + Quaternion.Euler(0f, a * 22.5f, 0f) * Vector3.forward * r;
+                    if (!WaterAt(p, def.minDepth, out var bed)) continue;
+                    int n = Random.Range(def.schoolSize.x, def.schoolSize.y + 1);
+                    for (int k = 0; k < n; k++)
+                    {
+                        var o = Random.insideUnitCircle * 1f;
+                        var q = p + new Vector3(o.x, 0f, o.y);
+                        if (!WaterAt(q, def.minDepth, out var b)) q = p;
+                        else bed = b;
+                        q.y = Mathf.Max(bed + 0.1f, RiverWater.Level - def.cruiseDepth);
+                        Spawn(def, q);
+                    }
+                    return true;
+                }
+            error = "No water deep enough nearby.";
+            return false;
+        }
+
         private bool WaterAt(Vector3 p, float minDepth, out float bed)
         {
             bed = 0f;

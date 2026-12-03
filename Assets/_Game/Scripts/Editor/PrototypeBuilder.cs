@@ -386,7 +386,7 @@ namespace LastEmber.EditorTools
             L("Eyes", new Color(0.05f, 0.05f, 0.02f), null, 0.9f, new Color(0.9f, 0.8f, 0.3f) * 1.2f);
             L("Ground", Color.white, "dirt", 0.05f, null, 6f);
 
-            var water = BuildUtil.TransparentMaterial(MatDir + "/M_Water.mat", BuildUtil.Lit, new Color(0.08f, 0.16f, 0.18f, 0.72f), false, null, 0.92f);
+            var water = BuildUtil.TransparentMaterial(MatDir + "/M_Water.mat", BuildUtil.Lit, new Color(0.1f, 0.19f, 0.2f, 0.5f), false, null, 0.92f);
             b.mats["Water"] = water;
             b.mats["Ghost_Valid"] = BuildUtil.TransparentMaterial(MatDir + "/M_Ghost_Valid.mat", BuildUtil.Unlit, new Color(0.3f, 1f, 0.4f, 0.35f), false);
             b.mats["Ghost_Invalid"] = BuildUtil.TransparentMaterial(MatDir + "/M_Ghost_Invalid.mat", BuildUtil.Unlit, new Color(1f, 0.25f, 0.2f, 0.35f), false);

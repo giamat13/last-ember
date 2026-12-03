@@ -27,6 +27,8 @@ namespace LastEmber.AI
         public float health = 8f;
         [Tooltip("Water this shallow (m) is too shallow for the species.")]
         public float minDepth = 0.35f;
+        [Tooltip("Usual depth (m) under the surface it cruises at: shallow enough to be seen from the bank.")]
+        public float cruiseDepth = 0.35f;
 
         [Header("Swimming")]
         public float swimSpeed = 0.6f;
