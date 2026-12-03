@@ -383,7 +383,7 @@ namespace LastEmber.UI
             modalInput = UIFactory.InputField("RenameInput", panel, Loc.Get("world.name.placeholder"), 520f, 58f, 26f);
             modalInput.text = world.name;
             modalInput.characterLimit = 48;
-            modalInput.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            modalInput.GetComponent<RectTransform>().Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, 12f), new Vector2(520f, 58f));
 
             var buttons = UIFactory.Rect("RenameButtons", panel);
