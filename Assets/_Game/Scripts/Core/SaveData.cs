@@ -90,6 +90,8 @@ namespace LastEmber.Core
         public Vector3 normal;
         public int size;
         public string pixels;
+        public float width;  // m along the bark; 0 = the default carving size
+        public float radius; // trunk radius (m) it wraps around; 0 = flat
     }
 
     [Serializable]

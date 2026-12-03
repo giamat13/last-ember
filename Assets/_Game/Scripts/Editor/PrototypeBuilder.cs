@@ -154,7 +154,9 @@ namespace LastEmber.EditorTools
                 return it;
             }
             var stick = Item("stick", "Stick", ItemCategory.Material, 0.4f, 20, new Color(0.55f, 0.4f, 0.25f));
-            stick.fuelMinutes = 60f; stick.damage = 6f; stick.heldPosition = new Vector3(0f, 0.1f, 0.07f); stick.heldEuler = new Vector3(-55f, 0f, 0f);
+            stick.fuelMinutes = 60f; stick.damage = 6f;
+            // held upright like the torch (same fist pose), user request
+            stick.grip = HandGrip.Torch; stick.heldEuler = new Vector3(0f, -110f, 0f); stick.heldPosition = new Vector3(-0.199f, 0f, -0.065f);
             var stone = Item("stone", "Stone", ItemCategory.Material, 0.6f, 10, new Color(0.55f, 0.55f, 0.55f));
             stone.throwable = true; stone.damage = 5f; stone.throwSpeed = 20f; stone.heldPosition = Vector3.zero;
             var sharp = Item("sharp_stone", "Sharp stone", ItemCategory.Tool, 0.3f, 5, new Color(0.75f, 0.75f, 0.8f));
@@ -296,7 +298,6 @@ namespace LastEmber.EditorTools
 
             var cairnRecipe = Recipe("cairn", "Stone pile", 0f, null, (stone, 5));
             SetUpCairnRecipe(cairnRecipe);
-            Basic(cairnRecipe, 3f, 4f, (CueType.HoldMaterials, true), (CueType.Combine, true));
 
             var hookRecipe = Recipe("bone_hook", "Bone fish hook", 8f, hook, (bone, 1));
             hookRecipe.tools.Add(sharp);
@@ -759,16 +760,17 @@ namespace LastEmber.EditorTools
 
         /// <summary>
         /// Blender trees (Blender/tools/le_plants.py). Order matters: world spawn props index this list.
-        /// Materials follow the FBX material slots; trunk = collider radius in metres.
+        /// Materials follow the FBX material slots; trunk = collider radius in metres, the bark's mean radius at eye height
+        /// (AgentScripts/TrunkCheck.cs), so carvings and scratches sit on the bark, not inside it.
         /// </summary>
         private static readonly (string key, string[] mats, float trunk)[] TreeModels =
         {
             ("Spruce_A", new[] { "Bark_Spruce", "Foliage_Spruce" }, 0.26f),
-            ("Pine_A", new[] { "Bark_PineLower", "Bark_PineUpper", "Foliage_Pine" }, 0.3f),
-            ("Birch_A", new[] { "Bark_BirchBase", "Bark_Birch", "Foliage_Birch" }, 0.15f),
+            ("Pine_A", new[] { "Bark_PineLower", "Bark_PineUpper", "Foliage_Pine" }, 0.36f),
+            ("Birch_A", new[] { "Bark_BirchBase", "Bark_Birch", "Foliage_Birch" }, 0.17f),
             ("Spruce_B", new[] { "Bark_Spruce", "Foliage_Spruce" }, 0.19f),
-            ("Pine_B", new[] { "Bark_PineLower", "Bark_PineUpper", "Foliage_Pine" }, 0.2f),
-            ("Birch_B", new[] { "Bark_BirchBase", "Bark_Birch", "Foliage_Birch" }, 0.11f),
+            ("Pine_B", new[] { "Bark_PineLower", "Bark_PineUpper", "Foliage_Pine" }, 0.24f),
+            ("Birch_B", new[] { "Bark_BirchBase", "Bark_Birch", "Foliage_Birch" }, 0.125f),
         };
 
         private static GameObject[] BuildTrees(Build b)

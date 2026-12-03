@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Stone pile
   idea: Stones piled high stand out from far away. A pile could show the way back.
   tier: 1
+  knownFromStart: 1
   prerequisites: []
   ingredients:
   - item: {fileID: 11400000, guid: fdfcc9d4a3ecff54185340bfa30e0902, type: 2}
@@ -25,13 +26,9 @@ MonoBehaviour:
   outputCount: 1
   buildPrefab: {fileID: 244368041523259976, guid: 6143d32a648dcfc4d991ea0b4835c8df, type: 3}
   craftSeconds: 0
-  certain: 1
+  certain: 0
   chance: 0.3
-  delayMinutes: 3
-  deadlineHours: 4
+  delayMinutes: 10
+  deadlineHours: 36
   sleepFactor: 1
-  cues:
-  - type: 0
-    needsMaterials: 1
-  - type: 1
-    needsMaterials: 1
+  cues: []

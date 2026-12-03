@@ -45,6 +45,41 @@ namespace LastEmber.World
                 }
         }
 
+        /// <summary>
+        /// A square patch of the given width bent around an axis at the origin (along Y), facing +Z, radius in m.
+        /// UV u runs to the right of someone facing it.
+        /// </summary>
+        public static Mesh BarkPatch(float width, float radius, int columns = 12)
+        {
+            float arc = width / radius;
+            var verts = new Vector3[(columns + 1) * 2];
+            var normals = new Vector3[verts.Length];
+            var uvs = new Vector2[verts.Length];
+            for (int i = 0; i <= columns; i++)
+            {
+                float u = (float)i / columns, a = (u - 0.5f) * arc;
+                // facing -Z (looking at the patch), right is -X
+                var n = new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a));
+                for (int j = 0; j < 2; j++)
+                {
+                    int k = i * 2 + j;
+                    verts[k] = n * radius + Vector3.up * (j - 0.5f) * width;
+                    normals[k] = n;
+                    uvs[k] = new Vector2(u, j);
+                }
+            }
+            var tris = new int[columns * 6];
+            for (int i = 0; i < columns; i++)
+            {
+                int bl = i * 2, tl = bl + 1, br = bl + 2, tr = bl + 3, t = i * 6;
+                tris[t] = bl; tris[t + 1] = tl; tris[t + 2] = tr;
+                tris[t + 3] = bl; tris[t + 4] = tr; tris[t + 5] = br;
+            }
+            var mesh = new Mesh { name = "BarkPatch", vertices = verts, normals = normals, uv = uvs, triangles = tris };
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
         /// <summary>A texture of the drawing: carved squares in wood colour, the rest in the given background.</summary>
         public static Texture2D ToTexture(bool[] pixels, int size, Color carved, Color background, Texture2D reuse = null)
         {

@@ -13,6 +13,7 @@ namespace LastEmber.EditorTools
         private static void SetUpCairnRecipe(RecipeDefinition r)
         {
             r.tier = 1;
+            r.knownFromStart = true;
             r.idea = "Stones piled high stand out from far away. A pile could show the way back.";
         }
 
@@ -35,8 +36,8 @@ namespace LastEmber.EditorTools
             r.id = "cairn"; r.displayName = "Stone pile"; r.craftSeconds = 0f; r.output = null; r.outputCount = 1;
             r.ingredients = new List<ItemAmount> { new ItemAmount { item = stone, count = 5 } };
             r.tools = new List<ItemDefinition>(); r.prerequisites = new List<string>();
-            r.certain = true; r.delayMinutes = 3f; r.deadlineHours = 4f; r.sleepFactor = 1f; r.chance = 0.3f;
-            r.cues = new List<IdeaCue> { new IdeaCue(CueType.HoldMaterials, true), new IdeaCue(CueType.Combine, true) };
+            r.certain = false; r.delayMinutes = 10f; r.deadlineHours = 36f; r.sleepFactor = 1f; r.chance = 0.3f;
+            r.cues = new List<IdeaCue>();
             SetUpCairnRecipe(r);
             r.buildPrefab = BuildCairn();
             EditorUtility.SetDirty(r);

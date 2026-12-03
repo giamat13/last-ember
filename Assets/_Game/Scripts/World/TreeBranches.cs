@@ -75,7 +75,8 @@ namespace LastEmber.World
                 if (CanCarve(p))
                 {
                     var point = owner.lastPoint;
-                    p.GetComponent<TreeCarvings>().Begin(point, owner.OutFromTrunk(index, point));
+                    var t = owner.data.trees[index];
+                    p.GetComponent<TreeCarvings>().Begin(point, owner.OutFromTrunk(index, point), owner.radii[t.prototypeIndex] * t.widthScale);
                     return;
                 }
                 if (owner.BranchesLeft(index) <= 0) return;
