@@ -329,9 +329,15 @@ namespace LastEmber.World
             Scatter(noise, s, d, 23, 5000000, s.fallenTreesPerChunk, b => b.fallenTrees, (r, p) =>
             {
                 if (TreeChance(noise, s, d, p.x, p.y) < 0.2f || d.RiverDistanceAt(p.x, p.y) < half + 6f || d.SlopeAt(p.x, p.y) > 12f) return null;
-                if (d.HeightAt(p.x, p.y) < water + 0.5f) return null;
-                // lying on the ground from its roots
-                return On(GroundObjectKind.FallenTree, r.Next(64), p.x, p.y, 0.1f, Range(r, 0f, 360f), Range(r, 0.7f, 1f), Range(r, 84f, 88f));
+                // lying on the ground from its roots, along yaw; the whole trunk must lie on dry land
+                float yaw = Range(r, 0f, 360f), sc = Range(r, 0.7f, 1f);
+                var along = new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
+                for (float k = 0f; k <= s.fallenTreeLength * sc; k += 3f)
+                {
+                    var q = p + along * k;
+                    if (noise.Height(q.x, q.y) < water + 0.5f) return null;
+                }
+                return On(GroundObjectKind.FallenTree, r.Next(64), p.x, p.y, 0.1f, yaw, sc, Range(r, 84f, 88f));
             }, 30);
 
             Sticks(noise, s, d);
@@ -340,6 +346,41 @@ namespace LastEmber.World
             TallGrass(noise, s, ctx, d);
             BankPlants(noise, s, d, 14, 3000000, GroundObjectKind.Mud, s.mudPerChunk, true);
             BankPlants(noise, s, d, 17, 4000000, GroundObjectKind.Nettle, s.nettlePatchesPerChunk, false);
+            LakeBed(noise, s, ctx, d);
+        }
+
+        /// <summary>Reeds in the shallows; pondweed and boulders on the lake floor.</summary>
+        private static void LakeBed(WorldNoise noise, WorldGenSettings s, ChunkGenContext ctx, ChunkData d)
+        {
+            if (d.minHeight > s.waterLevel + s.reedDepth.x) return;
+            float half = s.riverHalfWidth;
+            float Depth(Vector2 p) => s.waterLevel - d.HeightAt(p.x, p.y);
+            bool InLake(Vector2 p) => d.RiverDistanceAt(p.x, p.y) > half + 2f; // still water only, not the river's current
+            GroundObject Put(GroundObjectKind kind, int variant, Vector2 p, float lift, float yaw, float scale, float tiltX = 0f, float tiltZ = 0f) =>
+                new GroundObject { kind = kind, variant = variant, position = new Vector3(p.x, d.HeightAt(p.x, p.y) + lift, p.y), yaw = yaw, scale = scale, tiltX = tiltX, tiltZ = tiltZ };
+
+            Scatter(noise, s, d, 31, 6000000, s.reedsPerChunk, b => b.reeds, (r, p) =>
+            {
+                float dep = Depth(p);
+                if (dep < s.reedDepth.x || dep > s.reedDepth.y || !InLake(p)) return null;
+                return Put(GroundObjectKind.Reeds, 0, p, -0.05f, Range(r, 0f, 360f), Range(r, 0.75f, 1.2f), Range(r, -4f, 4f), Range(r, -4f, 4f));
+            }, 60);
+            Scatter(noise, s, d, 32, 6100000, s.pondweedPerChunk, b => b.waterWeed, (r, p) =>
+            {
+                float dep = Depth(p);
+                if (dep < s.pondweedDepth.x || dep > s.pondweedDepth.y || !InLake(p)) return null;
+                // never taller than the water above it
+                float sc = Mathf.Min(Range(r, 0.6f, 1.4f), (dep - 0.15f) / 1.3f);
+                return Put(GroundObjectKind.Pondweed, 0, p, -0.05f, Range(r, 0f, 360f), Mathf.Max(0.3f, sc));
+            }, 40);
+            Scatter(noise, s, d, 33, 6200000, s.lakeBedRocksPerChunk, b => b.lakeBedRocks, (r, p) =>
+            {
+                if (Depth(p) < 0.3f || !InLake(p)) return null;
+                float sc = Range(r, 0.5f, 2.2f);
+                int variant = r.Next(Math.Max(1, ctx.rockKinds));
+                if (variant == ctx.pickableRockVariant) variant = (variant + 1) % Math.Max(1, ctx.rockKinds);
+                return Put(GroundObjectKind.Rock, variant, p, -0.25f * sc, Range(r, 0f, 360f), sc, Range(r, -10f, 10f), Range(r, -10f, 10f));
+            }, 10);
         }
 
         /// <summary>Fallen branches: a few around every tree, now and then one in the open.</summary>

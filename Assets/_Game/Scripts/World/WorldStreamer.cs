@@ -91,6 +91,7 @@ namespace LastEmber.World
             if (GameSession.Seed == 0) GameSession.Seed = Random.Range(1, int.MaxValue);
             Noise = new WorldNoise(GameSession.Seed, settings);
             RiverWater.Level = settings.waterLevel;
+            RiverWater.LakeTest = p => Noise.RiverDistance(p.x, p.z) > settings.riverHalfWidth + 2f;
 
             var trees = new List<TreePrototype>();
             foreach (var p in settings.treePrefabs) if (p != null) trees.Add(new TreePrototype { prefab = p });
@@ -177,6 +178,7 @@ namespace LastEmber.World
         {
             if (Instance == this) Instance = null;
             RiverWater.Level = float.NegativeInfinity;
+            RiverWater.LakeTest = null;
             foreach (var c in chunks.Values) DestroyChunkObjects(c);
             chunks.Clear();
         }
@@ -541,6 +543,8 @@ namespace LastEmber.World
                     case GroundObjectKind.TallGrass: prefab = settings.tallGrassPrefab; parent = chunk.plants; break;
                     case GroundObjectKind.Mud: prefab = settings.mudPrefab; parent = chunk.plants; break;
                     case GroundObjectKind.Nettle: prefab = settings.nettlePrefab; parent = chunk.plants; break;
+                    case GroundObjectKind.Reeds: prefab = settings.reedsPrefab; parent = chunk.plants; break;
+                    case GroundObjectKind.Pondweed: prefab = settings.pondweedPrefab; parent = chunk.plants; break;
                     case GroundObjectKind.FallenTree: prefab = FallenTreePrefab(o.variant); parent = chunk.plants; break;
                 }
                 if (prefab == null) continue;

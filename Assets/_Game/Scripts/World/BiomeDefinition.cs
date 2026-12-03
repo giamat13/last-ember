@@ -73,6 +73,11 @@ namespace LastEmber.World
         [Tooltip("Mud and nettle on the water's edge.")]
         public float riverBank;
 
+        [Header("In the water (multiplies the per-chunk counts)")]
+        public float reeds;
+        public float waterWeed;
+        public float lakeBedRocks;
+
         [Header("Animals (chance, 0 to 1, that one may appear here)")]
         [Range(0f, 1f)] public float hares = 1f;
         [Range(0f, 1f)] public float wolves = 1f;

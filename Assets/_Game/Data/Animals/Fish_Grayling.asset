@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: grayling
   prefab: {fileID: 5489107626435594856, guid: f8f0af79b09f34a4f95c5249f4d19584, type: 3}
   item: {fileID: 11400000, guid: b6956ff43ad46c54cbb87b76333facdb, type: 2}
+  water: 1
   season: 0
   allYear: 0
   abundance: 3

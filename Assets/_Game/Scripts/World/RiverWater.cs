@@ -16,6 +16,11 @@ namespace LastEmber.World
 
         public static bool HasWater => !float.IsNegativeInfinity(Level);
 
+        /// <summary>Tells still water (lake) from flowing river at a point; set by the world. Unset = river.</summary>
+        public static System.Func<Vector3, bool> LakeTest { get; set; }
+
+        public static bool IsLakeAt(Vector3 p) => LakeTest != null && LakeTest(p);
+
         /// <summary>Water depth above a point's feet (0 when dry). Ground below the water level is always under water.</summary>
         public static float DepthAt(Vector3 feet) => HasWater ? Mathf.Max(0f, Level - feet.y) : 0f;
 

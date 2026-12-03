@@ -29,6 +29,22 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void LakeAndRiverHoldDifferentFish()
+        {
+            var pike = Fish("pike", Season.Summer); pike.water = FishWater.Lake;
+            var grayling = Fish("grayling", Season.Summer); grayling.water = FishWater.River;
+            var trout = Fish("trout", Season.Summer);
+            var all = new[] { pike, grayling, trout };
+            for (float r = 0f; r < 1f; r += 0.05f)
+            {
+                Assert.AreNotEqual(grayling, FishSpawner.PickSpecies(all, Season.Summer, r, lake: true));
+                Assert.AreNotEqual(pike, FishSpawner.PickSpecies(all, Season.Summer, r, lake: false));
+            }
+            Assert.AreEqual(pike, FishSpawner.PickSpecies(all, Season.Summer, 0.1f, lake: true));
+            Assert.AreEqual(grayling, FishSpawner.PickSpecies(all, Season.Summer, 0.1f, lake: false));
+        }
+
+        [Test]
         public void AllYearSpeciesSharesByAbundance()
         {
             var pike = Fish("pike", Season.Summer, abundance: 3f);

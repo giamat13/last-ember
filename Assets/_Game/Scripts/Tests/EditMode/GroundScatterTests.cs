@@ -154,5 +154,24 @@ namespace LastEmber.Tests
             Assert.IsNotEmpty(small);
             foreach (var o in small) Assert.LessOrEqual(o.scale, settings.pickableRockScale.y);
         }
+
+        [Test]
+        public void LakeFloorHasWeedRocksAndReeds()
+        {
+            Assert.IsTrue(noise.FindNearestBiome(0f, 0f, Biome.Lake, 20000f, out var lake), "no lake");
+            var ctx = new ChunkGenContext { treeKinds = 6, rockKinds = 6, pickableRockVariant = PickableRock,
+                spawn = new Vector3(-100000f, 0f, -100000f), spawnToWater = Vector3.forward };
+            int cx = Mathf.FloorToInt(lake.x / settings.chunkSize), cz = Mathf.FloorToInt(lake.y / settings.chunkSize);
+            var objs = new List<GroundObject>();
+            for (int z = -3; z <= 3; z++)
+                for (int x = -3; x <= 3; x++)
+                    objs.AddRange(WorldChunkGenerator.Generate(noise, settings, ctx, cx + x, cz + z).objects);
+            float water = settings.waterLevel;
+            var weed = objs.Where(o => o.kind == GroundObjectKind.Pondweed).ToList();
+            Assert.Greater(weed.Count, 20, "pondweed");
+            Assert.IsTrue(weed.All(o => o.position.y < water), "pondweed above water");
+            Assert.Greater(objs.Count(o => o.kind == GroundObjectKind.Reeds), 5, "reeds");
+            Assert.Greater(objs.Count(o => o.kind == GroundObjectKind.Rock && o.position.y < water - 0.3f), 5, "lake-bed rocks");
+        }
     }
 }

@@ -26,10 +26,7 @@ MonoBehaviour:
   continentalFrequency: 0.0016
   continentalAmplitude: 13
   hillFrequency: 0.006
-  hillAmplitude: 8
-  mountainMaskFrequency: 0.0008
   mountainFrequency: 0.004
-  mountainAmplitude: 60
   detailFrequency: 0.05
   detailAmplitude: 0.7
   riverFrequency: 0.0008
@@ -39,6 +36,27 @@ MonoBehaviour:
   riverDepth: 1.8
   valleyWidth: 70
   bankHeight: 0.8
+  biomes:
+  - {fileID: 11400000, guid: 64bb52e7a4665dd7bfac8ce411cdf4fe, type: 2}
+  - {fileID: 11400000, guid: 59f9721799e255a4be49a116445dfdf1, type: 2}
+  - {fileID: 11400000, guid: 53181f41184c537bb2a64fe6fdc8cab5, type: 2}
+  - {fileID: 11400000, guid: 07811738c2815d6e99b3fa8d2115908c, type: 2}
+  - {fileID: 11400000, guid: 3a7e0025e3ca555f8a6ee357a8ebb5ae, type: 2}
+  - {fileID: 11400000, guid: 83f879e17e27524891ef11a79a0b40e8, type: 2}
+  - {fileID: 11400000, guid: bc23a1ad0c834be9bd57ebce4a7df963, type: 2}
+  bufferBiome: 1
+  biomeCellSize: 640
+  biomeCellJitter: 0.8
+  biomeWarpAmplitude: 110
+  biomeWarpFrequency: 0.0025
+  landBlend: 220
+  edgeBlend: 30
+  riverBiomeWidth: 9
+  temperatureFrequency: 0.00012
+  moistureFrequency: 0.0002
+  elevationFrequency: 0.0004
+  elevationCooling: 0.35
+  climateContrast: 1.8
   spawnMinRiverDistance: 10
   spawnMaxRiverDistance: 28
   spawnSearchRadius: 4000
@@ -81,6 +99,8 @@ MonoBehaviour:
   tallGrassPrefab: {fileID: 6539514505431463392, guid: bf572c1aa5f04154eaab67cdfff9feae, type: 3}
   mudPrefab: {fileID: 357112950149418187, guid: c1d6f28dbc57ebd4a8c2d908d40e42de, type: 3}
   nettlePrefab: {fileID: 6209012372939285165, guid: b9feb7819c40d094c87632a9a5791ab5, type: 3}
+  reedsPrefab: {fileID: 887681291019882709, guid: 6d309998b5a0c344fa33fe2dbcb05a11, type: 3}
+  pondweedPrefab: {fileID: 4936020240757325700, guid: f97822917d3264e4fa17f5f4c1db1eb1, type: 3}
   deadwoodPrefab: {fileID: 5472665454580165448, guid: eea3e42172a08cd44969b50ee50d17ec, type: 3}
   stickPrefab: {fileID: 3990934436853653011, guid: 808f0361a115de8408410911eac59007, type: 3}
   stonePrefab: {fileID: 1629777507290707435, guid: d0b9e93da466edc448536babb5140398, type: 3}
@@ -94,7 +114,12 @@ MonoBehaviour:
   tallGrassPerPatch: {x: 3, y: 6}
   tallGrassPatchRadius: 3
   tallGrassMaxSlope: 25
-  tallGrassMaxForest: 0.2
+  tallGrassMaxTrees: 0.25
+  reedsPerChunk: 90
+  reedDepth: {x: -0.15, y: 0.8}
+  pondweedPerChunk: 240
+  pondweedDepth: {x: 0.5, y: 4}
+  lakeBedRocksPerChunk: 10
   mudPerChunk: 6
   mudBankDistance: {x: 0.5, y: 3.5}
   mudMaxHeight: 1.3
@@ -120,11 +145,3 @@ MonoBehaviour:
   stoneChanceSlope: 0.3
   stoneChanceOpen: 0.08
   stoneScale: {x: 1.5, y: 2.3}
-  biomes:
-  - {fileID: 11400000, guid: 64bb52e7a4665dd7bfac8ce411cdf4fe, type: 2}
-  - {fileID: 11400000, guid: 59f9721799e255a4be49a116445dfdf1, type: 2}
-  - {fileID: 11400000, guid: 53181f41184c537bb2a64fe6fdc8cab5, type: 2}
-  - {fileID: 11400000, guid: 07811738c2815d6e99b3fa8d2115908c, type: 2}
-  - {fileID: 11400000, guid: 3a7e0025e3ca555f8a6ee357a8ebb5ae, type: 2}
-  - {fileID: 11400000, guid: 83f879e17e27524891ef11a79a0b40e8, type: 2}
-  - {fileID: 11400000, guid: bc23a1ad0c834be9bd57ebce4a7df963, type: 2}

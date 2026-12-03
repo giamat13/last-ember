@@ -4,6 +4,8 @@ using LastEmber.Crafting;
 
 namespace LastEmber.AI
 {
+    public enum FishWater { RiverAndLake, River, Lake }
+
     /// <summary>One species of river fish: when it runs, how it swims and what it gives.</summary>
     [CreateAssetMenu(menuName = "Last Ember/Fish", fileName = "Fish_")]
     public class FishDefinition : ScriptableObject
@@ -13,6 +15,10 @@ namespace LastEmber.AI
         public Fish prefab;
         [Tooltip("The whole fish you get when it is caught (raw, spoils, cooks on the fire).")]
         public ItemDefinition item;
+
+        [Header("Water")]
+        [Tooltip("Where it lives: flowing rivers, still lakes, or both.")]
+        public FishWater water = FishWater.RiverAndLake;
 
         [Header("Season")]
         [Tooltip("The season the species comes up the river (spawning run).")]
@@ -42,5 +48,8 @@ namespace LastEmber.AI
         public float jumpChance = 0.15f;
 
         public bool InSeason(Season s) => allYear || s == season;
+
+        /// <summary>Lives in this water? null = either kind.</summary>
+        public bool LivesIn(bool? lake) => lake == null || water == FishWater.RiverAndLake || (water == FishWater.Lake) == lake.Value;
     }
 }

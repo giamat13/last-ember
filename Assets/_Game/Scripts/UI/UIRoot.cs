@@ -492,29 +492,27 @@ namespace LastEmber.UI
                 return;
             }
 
-            bool isCheatCommand = commandName == "give" || commandName == "unlock" ||
-                                  commandName == "spawn" || commandName == "place" || commandName == "skill" || commandName == "time" || commandName == "tp" || IsNeedCommand(commandName) ||
-                                  (commandName == "human" && parts.Length == 2) ||
-                                  (commandName == "biome" && parts.Length == 3);
-            if (isCheatCommand) GameManager.Instance?.RecordCheat(command);
-
+            Action<string[]> run;
             switch (commandName)
             {
-                case "give": RunGiveCommand(parts); break;
-                case "unlock": RunUnlockCommand(parts); break;
-                case "spawn": RunSpawnCommand(parts); break;
-                case "place": RunPlaceCommand(parts); break;
-                case "skill": RunSkillCommand(parts); break;
-                case "time": RunTimeCommand(parts); break;
-                case "biome": RunBiomeCommand(parts); break;
-                case "tp": RunTeleportCommand(parts); break;
-                case "health": case "warmth": case "hunger": case "thirst": RunNeedCommand(parts); break;
-                case "human": RunHumanCommand(parts); break;
-                default: GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied); break;
+                case "give": run = RunGiveCommand; break;
+                case "unlock": run = RunUnlockCommand; break;
+                case "spawn": run = RunSpawnCommand; break;
+                case "place": run = RunPlaceCommand; break;
+                case "skill": run = RunSkillCommand; break;
+                case "time": run = RunTimeCommand; break;
+                case "biome": run = RunBiomeCommand; break;
+                case "tp": run = RunTeleportCommand; break;
+                case "health": case "warmth": case "hunger": case "thirst": run = RunNeedCommand; break;
+                case "human": run = RunHumanCommand; break;
+                default: GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied); return;
             }
 
+            // Every command except "cheats" / "cheat history" turns CHEATS ON, so a new command counts too.
+            GameManager.Instance?.RecordCheat(command);
+            run(parts);
             // Persist the CHEATS ON flag and history immediately after the command has run.
-            if (isCheatCommand) GameManager.Instance?.Autosave();
+            GameManager.Instance?.Autosave();
         }
 
         private void RunCheatsStatus(string[] parts)

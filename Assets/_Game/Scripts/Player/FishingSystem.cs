@@ -55,7 +55,7 @@ namespace LastEmber.Player
             }
 
             if (spawner == null) spawner = FindAnyObjectByType<FishSpawner>();
-            hooked = spawner != null ? FishSpawner.PickSpecies(spawner.Species, GameClock.Season, Random.value) : null;
+            hooked = spawner != null ? FishSpawner.PickSpecies(spawner.Species, GameClock.Season, Random.value, RiverWater.IsLakeAt(floatPoint)) : null;
             // Nothing swims this season: the float just sits there.
             float delay = hooked != null ? Random.Range(settings.biteSeconds.x, settings.biteSeconds.y) : float.PositiveInfinity;
             cast.Cast(delay, settings.strikeWindow);

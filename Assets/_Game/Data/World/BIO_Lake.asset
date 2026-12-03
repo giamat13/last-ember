@@ -46,6 +46,9 @@ MonoBehaviour:
   fallenTrees: 0
   tallGrass: 1.5
   riverBank: 0
+  reeds: 1
+  waterWeed: 1
+  lakeBedRocks: 1
   hares: 0.6
   wolves: 0.6
   bears: 0.8

@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: pike
   prefab: {fileID: 6428886298350665147, guid: 356d0eef6bf24d941abaa7f10b13dfc4, type: 3}
   item: {fileID: 11400000, guid: 92be49cddeb0c904596ab547bbf60be2, type: 2}
+  water: 2
   season: 1
   allYear: 0
   abundance: 2

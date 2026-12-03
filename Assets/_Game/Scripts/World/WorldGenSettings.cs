@@ -116,6 +116,8 @@ namespace LastEmber.World
         public GameObject tallGrassPrefab;
         public GameObject mudPrefab;
         public GameObject nettlePrefab;
+        public GameObject reedsPrefab;
+        public GameObject pondweedPrefab;
         public GameObject deadwoodPrefab;
         public GameObject stickPrefab;
         public GameObject stonePrefab;
@@ -129,11 +131,22 @@ namespace LastEmber.World
         public int nettlePatchesPerChunk = 3;
         [Tooltip("Fallen trees in the forest per chunk (fractions are a chance).")]
         public float fallenTreesPerChunk = 0.6f;
+        [Tooltip("Length (m) of a fallen tree at scale 1, so the whole trunk is kept on dry land.")]
+        public float fallenTreeLength = 20f;
         public Vector2Int tallGrassPerPatch = new Vector2Int(3, 6);
         public float tallGrassPatchRadius = 3f;
         public float tallGrassMaxSlope = 25f;
         [Tooltip("No tall grass where the chance of a tree is higher than this (0 to 1).")]
         public float tallGrassMaxTrees = 0.25f;
+        [Tooltip("Reed clumps in the shallows per chunk (times the biome's reeds).")]
+        public float reedsPerChunk = 90f;
+        [Tooltip("Water depth (m) where reeds stand: from (negative = on the wet shore), to.")]
+        public Vector2 reedDepth = new Vector2(-0.15f, 0.8f);
+        [Tooltip("Pondweed clumps on the lake floor per chunk (times the biome's water weed).")]
+        public float pondweedPerChunk = 240f;
+        public Vector2 pondweedDepth = new Vector2(0.5f, 4f);
+        [Tooltip("Boulders on the lake floor per chunk (times the biome's lake-bed rocks).")]
+        public float lakeBedRocksPerChunk = 10f;
         [Tooltip("Mud that can be dug, only on river banks.")]
         public int mudPerChunk = 6;
         [Tooltip("How far from the river's edge (m) mud lies: from, to.")]

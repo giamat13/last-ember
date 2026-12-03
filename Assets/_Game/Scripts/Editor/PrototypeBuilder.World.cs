@@ -110,6 +110,7 @@ namespace LastEmber.EditorTools
             s.tallGrassPrefab = b.tallGrassPrefab;
             s.mudPrefab = b.mudPrefab;
             s.nettlePrefab = b.nettlePrefab;
+            BuildLakePlants(s);
             s.deadwoodPrefab = b.deadwoodPrefab;
             s.stickPrefab = b.items["stick"].worldPrefab;
             s.stonePrefab = b.items["stone"].worldPrefab;

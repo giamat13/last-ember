@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LastEmber.World
 {
     /// <summary>What can lie on the ground of a chunk.</summary>
-    public enum GroundObjectKind : byte { Rock, Bush, Deadwood, Stick, Stone, TallGrass, Mud, Nettle, Hazelnut, FallenTree }
+    public enum GroundObjectKind : byte { Rock, Bush, Deadwood, Stick, Stone, TallGrass, Mud, Nettle, Hazelnut, FallenTree, Reeds, Pondweed }
 
     /// <summary>One thing to place in a chunk. Plain data, made on a worker thread.</summary>
     public struct GroundObject
