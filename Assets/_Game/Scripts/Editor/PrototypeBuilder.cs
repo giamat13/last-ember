@@ -288,8 +288,8 @@ namespace LastEmber.EditorTools
             Bonus(hookRecipe, 0.4f, 15f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true), (CueType.Hunger, true));
 
             var rodRecipe = Recipe("fishing_rod", "Fishing rod", 6f, rod, (stick, 1), (str, 1), (hook, 1));
+            // Only the hook: a second link to String would cross the whole tree (string is still an ingredient).
             rodRecipe.prerequisites.Add("bone_hook");
-            rodRecipe.prerequisites.Add("string");
             rodRecipe.tier = 2;
             Basic(rodRecipe, 5f, 12f, (CueType.HoldMaterials, true), (CueType.Combine, true));
 
