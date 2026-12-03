@@ -21,6 +21,18 @@ namespace LastEmber.Player
             ctx = GetComponent<PlayerContext>();
             Inventory = new Inventory(settings.bagSlots, settings.maxCarryKg * GameSession.Human.carryMultiplier);
             Inventory.Changed += GameEvents.InventoryChanged;
+            Inventory.Changed += FitSlots;
+        }
+
+        public int BaseSlots => settings.bagSlots;
+
+        /// <summary>A basket in the bag adds its slots (baskets do not add up); when it leaves, what does not fit falls out.</summary>
+        private void FitSlots()
+        {
+            int extra = 0;
+            foreach (var s in Inventory.Slots) if (s != null && s.item != null) extra = Mathf.Max(extra, s.item.extraSlots);
+            foreach (var s in Inventory.Resize(settings.bagSlots + extra))
+                WorldItem.Spawn(s, transform.position + transform.forward * 0.8f + Vector3.up, Random.rotation);
         }
 
         private void OnEnable() => GameEvents.OnPlayerDied += DropBagOnDeath;
@@ -61,9 +73,28 @@ namespace LastEmber.Player
         {
             var s = Inventory[index];
             if (s == null) return;
+            if (s.item.placedPrefab != null) { PlaceContainer(index); return; }
             var taken = Inventory.TakeSlot(index, s.count);
             Vector3 pos = transform.position + transform.forward * 0.8f + Vector3.up * 1.0f;
             WorldItem.Spawn(taken, pos, Random.rotation);
+        }
+
+        /// <summary>Sets a basket down in front of the player with everything in the slots it added.</summary>
+        private void PlaceContainer(int index)
+        {
+            var item = Inventory[index].item;
+            Vector3 pos = transform.position + transform.forward * 0.9f + Vector3.up;
+            if (Physics.Raycast(pos, Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore)) pos = hit.point;
+            var go = Instantiate(item.placedPrefab, pos, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
+            var box = go.GetComponent<IItemContainer>().Contents;
+            int to = 0;
+            for (int i = settings.bagSlots; i < Inventory.SlotCount && to < box.SlotCount; i++)
+            {
+                if (i == index || Inventory[i] == null) continue;
+                box.PutInSlot(to++, Inventory.TakeSlot(i, Inventory[i].count));
+            }
+            Inventory.TakeSlot(index, 1);
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, pos);
         }
 
         private void DropBagOnDeath()

@@ -51,6 +51,11 @@ namespace LastEmber.Crafting
         [Header("Fire")]
         [Tooltip("Game minutes of burning added when used as fuel. 0 = not fuel.")]
         public float fuelMinutes;
+        [Header("Container")]
+        [Tooltip("Bag slots added while this is in the bag (a basket). 0 = none.")]
+        public int extraSlots;
+        [Tooltip("Dropped from the bag, it stands on the ground as this prefab and keeps what was in the added slots.")]
+        public GameObject placedPrefab;
         [Header("Hands")]
         [Tooltip("Damage dealt when gathering a nettle patch bare-handed.")]
         public float handDamageOnGather;

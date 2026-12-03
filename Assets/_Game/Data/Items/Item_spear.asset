@@ -38,5 +38,7 @@ MonoBehaviour:
   throwSpeed: 24
   durability: 25
   fuelMinutes: 0
+  extraSlots: 0
+  placedPrefab: {fileID: 0}
   handDamageOnGather: 0
   protectsHands: 0

@@ -128,6 +128,8 @@ namespace LastEmber.Core
         // smoking rack: item ids hung on it and game hours each has smoked (added with the rack; empty in old saves)
         public List<string> hung = new List<string>();
         public List<float> hungHours = new List<float>();
+        // placed basket: what is in it (added with the basket; empty in old saves)
+        public List<SlotSave> contents = new List<SlotSave>();
     }
 
     [Serializable]

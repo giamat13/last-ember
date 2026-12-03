@@ -25,6 +25,23 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void ShrinkMovesItemsIntoFreeSlotsAndReturnsTheRest()
+        {
+            var stone = Item("stone", 1f, 1);
+            var inv = new Inventory(4, 100f);
+            inv.PutInSlot(0, new ItemStack(stone, 1, 0));
+            inv.PutInSlot(2, new ItemStack(stone, 1, 0));
+            inv.PutInSlot(3, new ItemStack(stone, 1, 0));
+            var overflow = inv.Resize(2);
+            Assert.AreEqual(2, inv.SlotCount);
+            Assert.AreEqual(2, inv.Count(stone));
+            Assert.AreEqual(1, overflow.Count);
+            Assert.AreEqual(0, inv.Resize(4).Count);
+            Assert.AreEqual(4, inv.SlotCount);
+            Assert.AreEqual(2, inv.Count(stone));
+        }
+
+        [Test]
         public void AddStacksIntoExistingSlots()
         {
             var stick = Item("stick", 0.3f, 10);

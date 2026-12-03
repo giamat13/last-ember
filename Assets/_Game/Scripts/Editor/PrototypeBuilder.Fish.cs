@@ -245,6 +245,16 @@ namespace LastEmber.EditorTools
         }
 
         /// <summary>Two crossed pairs of legs and a bar on top, lashed with rope; four hooks along the bar.</summary>
+        private static GameObject BuildPlacedBasket(Build b)
+        {
+            var root = new GameObject("PF_Basket");
+            BlenderPart("Items/SM_Item_Basket.fbx", "SM_Item_Basket", "Mesh", root.transform, new[] { BlenderMaterial("Item_Basket") }, true);
+            var col = root.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 0.2f, 0f); col.size = new Vector3(0.44f, 0.4f, 0.44f);
+            BuildUtil.Set(root.AddComponent<Basket>(), "item", b.items["basket"]);
+            return BuildUtil.SavePrefab(root, PrefabDir + "/Structures/PF_Basket.prefab");
+        }
+
         private static GameObject BuildSmokingRack(Build b)
         {
             var root = new GameObject("PF_SmokingRack");

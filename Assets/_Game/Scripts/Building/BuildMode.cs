@@ -52,6 +52,7 @@ namespace LastEmber.Building
                 var s = new StructureSave { recipe = e.RecipeId, position = t.position, yaw = t.eulerAngles.y };
                 if (e.Instance.TryGetComponent<Campfire>(out var fire)) fire.Capture(s);
                 if (e.Instance.TryGetComponent<SmokingRack>(out var rack)) rack.Capture(s);
+                if (e.Instance.TryGetComponent<Basket>(out var basket)) basket.Capture(s);
                 data.structures.Add(s);
             }
         }
@@ -61,6 +62,13 @@ namespace LastEmber.Building
             PlacedStructures.Clear();
             foreach (var s in data.structures)
             {
+                var placed = ctx.Bag.Database.Get(s.recipe);
+                if (placed != null && placed.placedPrefab != null)
+                {
+                    var b = Instantiate(placed.placedPrefab, s.position, Quaternion.Euler(0f, s.yaw, 0f));
+                    b.GetComponent<Basket>().Restore(s, ctx.Bag.Database);
+                    continue;
+                }
                 var r = ctx.Bag.Database.recipes.Find(x => x != null && x.id == s.recipe);
                 if (r == null || r.buildPrefab == null) continue;
                 var go = Spawn(r, s.position, s.yaw);

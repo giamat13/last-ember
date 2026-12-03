@@ -32,7 +32,7 @@ namespace LastEmber.Crafting
     {
         public const int HotbarSize = 6;
 
-        private readonly ItemStack[] slots;
+        private ItemStack[] slots;
         public float MaxWeightKg { get; set; }
         public event Action Changed;
 
@@ -168,6 +168,22 @@ namespace LastEmber.Crafting
         {
             slots[index] = stack;
             Changed?.Invoke();
+        }
+
+        /// <summary>Changes the slot count. Stacks in removed slots move to free kept slots; what does not fit is returned.</summary>
+        public List<ItemStack> Resize(int count)
+        {
+            var overflow = new List<ItemStack>();
+            if (count == slots.Length) return overflow;
+            for (int i = count; i < slots.Length; i++)
+            {
+                if (slots[i] == null) continue;
+                int free = Array.IndexOf(slots, null);
+                if (free >= 0 && free < count) slots[free] = slots[i]; else overflow.Add(slots[i]);
+            }
+            Array.Resize(ref slots, count);
+            Changed?.Invoke();
+            return overflow;
         }
 
         public void Clear()

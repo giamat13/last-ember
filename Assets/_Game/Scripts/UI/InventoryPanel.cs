@@ -87,7 +87,7 @@ namespace LastEmber.UI
             hands.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(0f, 0f), new Vector2(42f, -102f), new Vector2(260f, 24f));
 
-            const int count = 20;
+            const int count = 26; // 20 bag slots + 6 from a basket
             views = new SlotView[count];
             for (int i = 0; i < count; i++)
             {

@@ -204,6 +204,8 @@ namespace LastEmber.EditorTools
             var rod = Item("fishing_rod", "Fishing rod", ItemCategory.Tool, 0.5f, 1, new Color(0.5f, 0.38f, 0.22f));
             rod.toolType = ToolType.FishingRod; rod.durability = 10; rod.damage = 0f;
             rod.heldPosition = new Vector3(0f, 0.45f, 0.75f); // the mesh is centred on the fist: slide the 2.2 m rod forward so the hand grips the butt rod.heldEuler = new Vector3(-35f, 0f, 0f);
+            var basket = Item("basket", "Basket", ItemCategory.Tool, 0.7f, 1, new Color(0.62f, 0.5f, 0.3f)); basket.damage = 3f;
+            basket.extraSlots = 6; basket.heldPosition = Vector3.zero;
             var stoneSpear = Item("stone_spear", "Stone spear", ItemCategory.Weapon, 1.4f, 1, new Color(0.55f, 0.5f, 0.45f));
             stoneSpear.toolType = ToolType.Spear; stoneSpear.damage = 34f; stoneSpear.reach = 2.4f; stoneSpear.throwable = true;
             stoneSpear.throwSpeed = 24f; stoneSpear.durability = 60;
@@ -299,6 +301,12 @@ namespace LastEmber.EditorTools
             stoneSpearRecipe.prerequisites.Add("rope");
             stoneSpearRecipe.tier = 4;
             Bonus(stoneSpearRecipe, 0.35f, 20f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true), (CueType.SeeHunter, false));
+
+            var basketRecipe = Recipe("basket", "Basket", 25f, basket, (rope, 3));
+            basketRecipe.idea = "Rope coiled round and round and sewn to itself would hold many things at once.";
+            basketRecipe.prerequisites.Add("rope");
+            basketRecipe.tier = 2;
+            Bonus(basketRecipe, 0.35f, 20f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true));
 
             b.db = BuildUtil.LoadOrCreate<ItemDatabase>(DataDir + "/ItemDatabase.asset");
             b.db.items = b.items.Values.ToList();
@@ -528,6 +536,8 @@ namespace LastEmber.EditorTools
             Make("bone_hook", "SM_Item_BoneHook", "Item_BoneHook", false);
             Make("fishing_rod", "SM_Item_FishingRod", "Item_FishingRod", true);
             Make("stone_spear", "SM_Item_StoneSpear", "Item_StoneSpear", true);
+            Make("basket", "SM_Item_Basket", "Item_Basket", false);
+            b.items["basket"].placedPrefab = BuildPlacedBasket(b);
             // no Blender textures for nettle yet: plain colours until they are baked (see PROGRESS.md placeholders)
             Make("nettle_raw", "SM_Item_Nettle_Raw", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Raw", new Color(0.3f, 0.5f, 0.2f)));
             Make("nettle_cooked", "SM_Item_Nettle_Cooked", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Cooked", new Color(0.38f, 0.52f, 0.18f)));
