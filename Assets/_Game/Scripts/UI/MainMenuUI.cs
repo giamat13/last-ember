@@ -28,7 +28,8 @@ namespace LastEmber.UI
         private TMP_InputField seedField;
         private TMP_InputField modalInput;
         private UnityEngine.UI.Button humanButton;
-        private TextMeshProUGUI humanInfo;
+        private TextMeshProUGUI[] humanSkillLevels;
+        private Image[] humanSkillBars;
         private int humanIndex;
         private string modalWorldId;
 
@@ -154,11 +155,37 @@ namespace LastEmber.UI
             var humanRow = UIFactory.Row(form, Loc.Get("menu.human"), 860f, 58f);
             humanButton = UIFactory.Button("Human", humanRow, "", NextHuman, 475f, 54f, 24f);
 
-            humanInfo = UIFactory.Text("HumanInfo", form, "", 19f, UIFactory.InkDim, TextAlignmentOptions.Center);
-            humanInfo.rectTransform.sizeDelta = new Vector2(840f, 100f);
-            var infoLayout = humanInfo.gameObject.AddComponent<LayoutElement>();
+            // Mini copy of the K skills screen: start level per skill, bar = how fast it is learned.
+            var info = UIFactory.Rect("HumanInfo", form);
+            info.sizeDelta = new Vector2(840f, 124f);
+            var infoLayout = info.gameObject.AddComponent<LayoutElement>();
             infoLayout.preferredWidth = 840f;
-            infoLayout.preferredHeight = 100f;
+            infoLayout.preferredHeight = 124f;
+            var skills = (Skill[])Enum.GetValues(typeof(Skill));
+            humanSkillLevels = new TextMeshProUGUI[skills.Length];
+            humanSkillBars = new Image[skills.Length];
+            for (int i = 0; i < skills.Length; i++)
+            {
+                Color accent = SkillsPanel.Accents[i % SkillsPanel.Accents.Length];
+                var card = UIFactory.Image("HumanSkill" + i, info, new Color(0.12f, 0.105f, 0.09f, 0.94f), UIFactory.SlotFrame);
+                card.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2((i % 4) * 212f, -(i / 4) * 64f), new Vector2(204f, 58f));
+                var label = UIFactory.Text("Name", card.rectTransform, Loc.Get("skill." + skills[i]), 15f, UIFactory.Ink, TextAlignmentOptions.Left);
+                label.fontStyle = FontStyles.SmallCaps;
+                label.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0.75f, 1f), new Vector2(0f, 1f),
+                    new Vector2(12f, -6f), new Vector2(0f, 24f));
+                humanSkillLevels[i] = UIFactory.Text("Level", card.rectTransform, "", 17f, accent, TextAlignmentOptions.Right);
+                humanSkillLevels[i].fontStyle = FontStyles.Bold;
+                humanSkillLevels[i].rectTransform.Anchor(new Vector2(0.75f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
+                    new Vector2(-10f, -6f), new Vector2(0f, 24f));
+                var track = UIFactory.Image("Track", card.rectTransform, new Color(1f, 1f, 1f, 0.11f), UIFactory.SlotFrame);
+                track.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
+                    new Vector2(0f, 12f), new Vector2(-24f, 7f));
+                humanSkillBars[i] = UIFactory.Image("Fill", track.rectTransform, accent);
+                humanSkillBars[i].type = Image.Type.Filled;
+                humanSkillBars[i].fillMethod = Image.FillMethod.Horizontal;
+                humanSkillBars[i].rectTransform.Stretch();
+            }
 
             var actions = UIFactory.Rect("CreateActions", form);
             actions.sizeDelta = new Vector2(680f, 62f);
@@ -184,10 +211,16 @@ namespace LastEmber.UI
 
         private void ShowHuman()
         {
-            if (humanButton == null || humanInfo == null) return;
+            if (humanButton == null || humanSkillBars == null) return;
             var type = HumanTypes.All[humanIndex];
             humanButton.SetLabel(Loc.Get(type.LocKey + ".name"));
-            humanInfo.text = Loc.Get(type.LocKey + ".desc");
+            for (int i = 0; i < humanSkillBars.Length; i++)
+            {
+                var skill = (Skill)i;
+                humanSkillLevels[i].text = type.skills.StartLevel(skill).ToString();
+                // XP cost 0.7..1.3 -> full..empty bar; 1 (normal) is half.
+                humanSkillBars[i].fillAmount = Mathf.Clamp01(0.5f + (1f - type.skills.XpCost(skill)) * 1.6f);
+            }
         }
 
         private void ShowMain()

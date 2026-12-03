@@ -21,7 +21,7 @@ namespace LastEmber.UI
         }
 
         private static readonly Skill[] AllSkills = (Skill[])System.Enum.GetValues(typeof(Skill));
-        private static readonly Color[] Accents =
+        internal static readonly Color[] Accents =
         {
             new Color(0.95f, 0.58f, 0.27f), new Color(0.82f, 0.48f, 0.32f),
             new Color(0.35f, 0.68f, 0.78f), new Color(0.78f, 0.65f, 0.38f),
