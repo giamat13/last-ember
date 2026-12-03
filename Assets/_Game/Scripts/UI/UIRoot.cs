@@ -345,7 +345,11 @@ namespace LastEmber.UI
                 if (command == "give" && ctx != null && ctx.Bag.Database != null)
                 {
                     foreach (var item in ctx.Bag.Database.items)
-                        if (item != null && !string.IsNullOrWhiteSpace(item.id)) options.Add(item.id);
+                        if (item != null && !string.IsNullOrWhiteSpace(item.id))
+                        {
+                            options.Add(item.id);
+                            if (!string.IsNullOrWhiteSpace(item.displayName)) options.Add(item.displayName.ToLowerInvariant().Replace(' ', '_'));
+                        }
                 }
                 else if (command == "unlock" && ctx != null && ctx.Bag.Database != null)
                 {
@@ -353,7 +357,12 @@ namespace LastEmber.UI
                         if (recipe != null && !string.IsNullOrWhiteSpace(recipe.id)) options.Add(recipe.id);
                 }
                 else if (command == "spawn")
-                    options.AddRange(new[] { "hare", "rabbit", "wolf" });
+                {
+                    var animals = FindObjectOfType<AnimalSpawner>();
+                    if (animals != null) options.AddRange(animals.DebugIds);
+                    var fish = FindObjectOfType<FishSpawner>();
+                    if (fish != null) options.AddRange(fish.DebugIds);
+                }
                 else if (command == "skill")
                     options.AddRange(new[] { "xp", "level" });
                 else if (command == "cheat")
@@ -380,6 +389,14 @@ namespace LastEmber.UI
                 if (!string.IsNullOrWhiteSpace(option) && option.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && unique.Add(option))
                     filtered.Add(option);
             filtered.Sort(StringComparer.OrdinalIgnoreCase);
+            // then anything containing what was typed ("salmon" finds fish_salmon, raw_salmon, smoked_salmon...)
+            var inside = new List<string>();
+            if (prefix.Length > 0)
+                foreach (string option in options)
+                    if (!string.IsNullOrWhiteSpace(option) && option.IndexOf(prefix, StringComparison.OrdinalIgnoreCase) > 0 && unique.Add(option))
+                        inside.Add(option);
+            inside.Sort(StringComparer.OrdinalIgnoreCase);
+            filtered.AddRange(inside);
             matches = filtered.ToArray();
         }
 
@@ -506,6 +523,10 @@ namespace LastEmber.UI
 
             string itemId = parts[1].ToLowerInvariant();
             var item = ctx.Bag.Database != null ? ctx.Bag.Database.Get(itemId) : null;
+            // also by the name shown in game, spaces as underscores ("raw_salmon" = "Raw salmon")
+            if (item == null && ctx.Bag.Database != null)
+                foreach (var it in ctx.Bag.Database.items)
+                    if (it != null && it.displayName != null && it.displayName.ToLowerInvariant().Replace(' ', '_') == itemId) item = it;
             if (item == null)
             {
                 GameEvents.Message(Loc.Format("debug.command.unknown.item", itemId), MessageKind.Denied);
@@ -699,6 +720,16 @@ namespace LastEmber.UI
             else
             {
                 GameEvents.Message(Loc.Get("debug.command.spawn.usage"), MessageKind.Denied);
+                return;
+            }
+
+            string kind = parts[1].ToLowerInvariant();
+            var fishSpawner = FindObjectOfType<FishSpawner>();
+            if (fishSpawner != null && System.Linq.Enumerable.Contains(fishSpawner.DebugIds, kind))
+            {
+                if (!fishSpawner.TrySpawnDebug(kind, target, 40f, out string fishError))
+                    GameEvents.Message(Loc.Format("debug.command.spawn.failed", fishError), MessageKind.Denied);
+                else GameEvents.Message(Loc.Format("debug.command.spawned", kind, target.x, target.y, target.z));
                 return;
             }
 

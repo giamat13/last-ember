@@ -54,6 +54,10 @@ def dark_material(name, col=(0.02, 0.018, 0.016), rough=0.25):
 WOLF_COAT = dict(scale=8.0, side=((0.13, 0.115, 0.095), (0.3, 0.26, 0.2)), back=(0.035, 0.032, 0.03),
                  back_z=(0.66, 0.82), back_amt=0.85, belly=(0.5, 0.46, 0.39), belly_z=(0.5, 0.4),
                  belly_amt=0.6, strand=900.0, bump=0.003)
+# Brown bear: dark chocolate legs and belly, lighter grizzled hump and back, coarse long guard hair.
+BEAR_COAT = dict(scale=5.0, side=((0.035, 0.022, 0.014), (0.11, 0.068, 0.038)), back=(0.2, 0.135, 0.075),
+                 back_z=(1.02, 1.22), back_amt=0.6, belly=(0.035, 0.024, 0.017), belly_z=(0.66, 0.38),
+                 belly_amt=0.85, strand=420.0, bump=0.006)
 HARE_COAT = dict(scale=20.0, side=((0.24, 0.18, 0.12), (0.4, 0.31, 0.21)), back=(0.16, 0.12, 0.085),
                  back_z=(0.22, 0.3), back_amt=0.5, belly=(0.6, 0.55, 0.47), belly_z=(0.1, 0.06),
                  belly_amt=0.7, strand=1800.0, bump=0.0015, tip_z=0.415)
@@ -108,6 +112,57 @@ def wolf_parts():
     P['SK_Wolf_Tail'] = ((0.0, 0.7, -0.5), [
         ((0, 0.7, -0.5), (0, 0.56, -0.61), (0.05, 0.05), (0.07, 0.07)),
         ((0, 0.56, -0.61), (0, 0.38, -0.68), (0.07, 0.07), (0.035, 0.035)),
+    ], [])
+    return P
+
+
+def bear_parts():
+    """Brown bear (Ursus arctos), a big male: ~1.05 m at the shoulder hump, ~2 m long, plantigrade feet with
+    long pale front claws, dished face, small round ears."""
+    P = {}
+    P['SK_Bear_Body'] = ((0.0, 0.85, 0.0), [
+        ((0, 0.82, 0.45), (0, 0.84, -0.1), (0.34, 0.36), (0.36, 0.38)),      # chest and ribs
+        ((0, 0.84, -0.1), (0, 0.87, -0.6), (0.36, 0.38), (0.31, 0.34)),      # belly and loins
+        ((0, 1.08, 0.42), (0, 1.12, 0.2), (0.22, 0.17), (0.2, 0.15)),        # shoulder hump (digging muscle)
+        ((0, 0.86, -0.55), (0, 0.8, -0.74), (0.27, 0.26), (0.18, 0.19)),     # rump, lower than the hump
+        ((0, 0.95, 0.55), (0, 0.86, 0.84), (0.25, 0.27), (0.2, 0.22)),       # thick neck, carried low
+        ((0.21, 0.8, 0.42), (0.21, 0.56, 0.45), (0.14, 0.17), (0.12, 0.12)), # shoulders
+        ((-0.21, 0.8, 0.42), (-0.21, 0.56, 0.45), (0.14, 0.17), (0.12, 0.12)),
+        ((0.2, 0.84, -0.55), (0.2, 0.56, -0.52), (0.16, 0.21), (0.12, 0.13)),  # thighs
+        ((-0.2, 0.84, -0.55), (-0.2, 0.56, -0.52), (0.16, 0.21), (0.12, 0.13)),
+        ((0, 0.6, 0.25), (0, 0.62, -0.4), (0.25, 0.1), (0.25, 0.1)),          # shaggy belly fringe
+    ], [])
+    hx, hy, hz = 0.0, 0.86, 0.93
+    H = lambda x, y, z: (hx + x, hy + y, hz + z)
+    P['SK_Bear_Head'] = ((hx, hy, hz), [
+        (H(0, 0.02, -0.07), H(0, 0.03, 0.1), (0.2, 0.18), (0.17, 0.155)),          # broad skull
+        (H(0.1, -0.03, -0.01), H(0.09, -0.05, 0.08), (0.08, 0.08), (0.06, 0.06)),   # cheek fur
+        (H(-0.1, -0.03, -0.01), H(-0.09, -0.05, 0.08), (0.08, 0.08), (0.06, 0.06)),
+        (H(0, -0.02, 0.12), H(0, -0.055, 0.33), (0.09, 0.085), (0.058, 0.056)),     # long muzzle
+        (H(0, -0.095, 0.1), H(0, -0.09, 0.25), (0.06, 0.04), (0.04, 0.028)),       # lower jaw
+        (H(0.12, 0.15, -0.05), H(0.14, 0.23, -0.06), (0.055, 0.03), (0.05, 0.028)),  # small round ears
+        (H(-0.12, 0.15, -0.05), H(-0.14, 0.23, -0.06), (0.055, 0.03), (0.05, 0.028)),
+    ], [
+        (H(0, -0.045, 0.365), H(0, -0.05, 0.385), (0.042, 0.03), (0.034, 0.025)),     # nose, out past the fur
+        (H(0.086, 0.058, 0.226), H(0.084, 0.058, 0.23), (0.016, 0.015), (0.016, 0.015)),  # eyes on the skull's face
+        (H(-0.086, 0.058, 0.226), H(-0.084, 0.058, 0.23), (0.016, 0.015), (0.016, 0.015)),
+    ])
+    for s in (1, -1):
+        n = 'L' if s < 0 else 'R'
+        fx = 0.21 * s
+        claws = [((fx + o, 0.04, 0.58), (fx + o * 1.1, 0.012, 0.66), (0.012, 0.01), (0.005, 0.004))
+                 for o in (-0.06, -0.03, 0.0, 0.03, 0.06)]
+        P['Leg_F' + n] = ((fx, 0.6, 0.45), _leg(fx, 0.6, [(fx, 0.6, 0.45), (fx, 0.32, 0.46), (fx, 0.09, 0.47)],
+                                                 [0.125, 0.095, 0.08],
+                                                 ((fx, 0.055, 0.45), (fx, 0.045, 0.57), (0.095, 0.055), (0.085, 0.04))), claws)
+        bx = 0.2 * s
+        P['Leg_B' + n] = ((bx, 0.62, -0.55), _leg(bx, 0.62, [(bx, 0.62, -0.55), (bx, 0.35, -0.49), (bx, 0.1, -0.56)],
+                                                   [0.14, 0.1, 0.08],
+                                                   ((bx, 0.05, -0.6), (bx, 0.042, -0.4), (0.085, 0.05), (0.08, 0.04))),
+                                  [((bx + o, 0.03, -0.38), (bx + o, 0.015, -0.35), (0.01, 0.008), (0.005, 0.004))
+                                   for o in (-0.05, -0.025, 0.0, 0.025, 0.05)])
+    P['SK_Bear_Tail'] = ((0.0, 0.86, -0.78), [
+        ((0, 0.86, -0.78), (0, 0.8, -0.86), (0.055, 0.05), (0.04, 0.035)),
     ], [])
     return P
 
@@ -170,8 +225,8 @@ def _part_id(ob, pid):
 
 def build_animal(kind, voxel, fur_disp, budget, bake_size):
     reset_scene()
-    parts = wolf_parts() if kind == "wolf" else hare_parts()
-    fur = animal_fur_material("M_tmp_Fur_" + kind, WOLF_COAT if kind == "wolf" else HARE_COAT)
+    parts = {"wolf": wolf_parts, "hare": hare_parts, "bear": bear_parts}[kind]()
+    fur = animal_fur_material("M_tmp_Fur_" + kind, {"wolf": WOLF_COAT, "hare": HARE_COAT, "bear": BEAR_COAT}[kind])
     dark = dark_material("M_tmp_Dark_" + kind)
     tex = noise_tex("fur_clumps_" + kind, 'CLOUDS', size=fur_disp[1])
     total_area = 0.0
@@ -242,6 +297,8 @@ def split_parts(low, names):
 def make_animal(kind):
     if kind == "wolf":
         low, names = build_animal("wolf", 0.0042, (0.01, 0.035), 24000, 2048)
+    elif kind == "bear":
+        low, names = build_animal("bear", 0.0065, (0.03, 0.07), 28000, 2048)
     else:
         low, names = build_animal("hare", 0.0028, (0.004, 0.015), 5000, 1024)
     parts = split_parts(low, names)

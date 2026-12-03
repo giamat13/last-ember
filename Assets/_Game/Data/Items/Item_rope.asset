@@ -21,14 +21,16 @@ MonoBehaviour:
   icon: {fileID: -4277725967139259360, guid: 67bdd4d6f03240749b272844c441ae42, type: 3}
   iconColor: {r: 0.6, g: 0.48, b: 0.26, a: 1}
   worldPrefab: {fileID: 8163969182276898515, guid: 1f3028953af4b344eafe58826053fd67, type: 3}
-  heldPosition: {x: 0, y: 0.03, z: 0.08}
+  heldPosition: {x: 0, y: 0, z: 0}
   heldEuler: {x: 0, y: 0, z: 0}
   heldScale: 1
   hungerRestore: 0
   thirstRestore: 0
+  healthChange: 0
   poisonChance: 0
   spoilDays: 0
   cookedResult: {fileID: 0}
+  smokedResult: {fileID: 0}
   toolType: 0
   damage: 13
   reach: 2
@@ -36,3 +38,5 @@ MonoBehaviour:
   throwSpeed: 22
   durability: 0
   fuelMinutes: 0
+  handDamageOnGather: 0
+  protectsHands: 0

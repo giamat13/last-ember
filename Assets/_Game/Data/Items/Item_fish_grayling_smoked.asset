@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_fish_grayling_smoked
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: fish_grayling_smoked
+  displayName: Smoked grayling
+  description: 
+  category: 1
+  weightKg: 0.25
+  maxStack: 10
+  icon: {fileID: 864694050428945733, guid: 5e07c2f93e6fe144384618f45dc4b576, type: 3}
+  iconColor: {r: 0.20249999, g: 0.198, b: 0.225, a: 0.45}
+  worldPrefab: {fileID: 1680153371112450029, guid: a34e996a17ddf974ba7840c089bc2184, type: 3}
+  heldPosition: {x: 0, y: 0, z: 0}
+  heldEuler: {x: 0, y: 90, z: 0}
+  heldScale: 0.82352936
+  hungerRestore: 18
+  thirstRestore: 0
+  healthChange: 0
+  poisonChance: 0
+  spoilDays: 30
+  cookedResult: {fileID: 0}
+  smokedResult: {fileID: 0}
+  toolType: 0
+  damage: 2
+  reach: 2
+  throwable: 0
+  throwSpeed: 22
+  durability: 0
+  fuelMinutes: 0
+  handDamageOnGather: 0
+  protectsHands: 0

@@ -15,6 +15,11 @@ namespace LastEmber.AI
     {
         [SerializeField] private AnimalBrain harePrefab;
         [SerializeField] private AnimalBrain wolfPrefab;
+        [Tooltip("A lone brown bear now and then, away in winter (asleep in its den).")]
+        [SerializeField] private AnimalBrain bearPrefab;
+        [Tooltip("Chance per check (every checkInterval s) that a bear wanders in; higher in autumn, when the salmon run.")]
+        [SerializeField] private float bearChance = 0.015f;
+        [SerializeField] private float autumnBearChance = 0.04f;
         [SerializeField] private int hareCount = 6;
         [SerializeField] private int wolfPackMin = 2;
         [SerializeField] private int wolfPackMax = 3;
@@ -28,6 +33,7 @@ namespace LastEmber.AI
 
         private readonly List<AnimalBrain> hares = new List<AnimalBrain>();
         private readonly List<AnimalBrain> wolves = new List<AnimalBrain>();
+        private readonly List<AnimalBrain> bears = new List<AnimalBrain>();
         private readonly Dictionary<AnimalBrain, Stack<AnimalBrain>> pools = new Dictionary<AnimalBrain, Stack<AnimalBrain>>();
         private readonly Dictionary<AnimalBrain, AnimalBrain> prefabOf = new Dictionary<AnimalBrain, AnimalBrain>();
         // Debug-spawned animals are deliberately exempt from the normal out-of-sight cleanup.
@@ -39,16 +45,18 @@ namespace LastEmber.AI
         private static bool firstHowlDone;
         /// <summary>Saved animals waiting for the walkable ground around them to be built.</summary>
         private readonly List<AnimalSave> waiting = new List<AnimalSave>();
-        private const string HareKind = "hare", WolfKind = "wolf";
+        private const string HareKind = "hare", WolfKind = "wolf", BearKind = "bear";
 
         public IReadOnlyList<AnimalBrain> Hares => hares;
         public IReadOnlyList<AnimalBrain> Wolves => wolves;
+        public IReadOnlyList<AnimalBrain> Bears => bears;
 
         public void Capture(SaveData data)
         {
             data.packSentTonight = packSentTonight;
             foreach (var h in hares) if (h != null && h.gameObject.activeSelf) data.animals.Add(h.Capture(HareKind));
             foreach (var w in wolves) if (w != null && w.gameObject.activeSelf) data.animals.Add(w.Capture(WolfKind));
+            foreach (var w in bears) if (w != null && w.gameObject.activeSelf) data.animals.Add(w.Capture(BearKind));
             data.animals.AddRange(waiting);
         }
 
@@ -64,12 +72,12 @@ namespace LastEmber.AI
             for (int i = waiting.Count - 1; i >= 0; i--)
             {
                 var s = waiting[i];
-                var prefab = s.kind == HareKind ? harePrefab : s.kind == WolfKind ? wolfPrefab : null;
+                var prefab = s.kind == HareKind ? harePrefab : s.kind == WolfKind ? wolfPrefab : s.kind == BearKind ? bearPrefab : null;
                 if (prefab == null) { waiting.RemoveAt(i); continue; }
                 if (!NavMesh.SamplePosition(s.position, out var hit, 4f, NavMesh.AllAreas)) continue;
                 var a = Spawn(prefab, hit.position);
                 a.Restore(s);
-                (prefab == harePrefab ? hares : wolves).Add(a);
+                ListFor(prefab).Add(a);
                 if (!s.dead && !GameClock.IsNight && a is WolfBrain wolf) wolf.Leave();
                 waiting.RemoveAt(i);
             }
@@ -135,6 +143,8 @@ namespace LastEmber.AI
 
             hares.RemoveAll(h => h == null || !h.gameObject.activeSelf);
             wolves.RemoveAll(w => w == null || !w.gameObject.activeSelf);
+            bears.RemoveAll(w => w == null || !w.gameObject.activeSelf);
+            TrySpawnBear(ctx);
 
             int aliveHares = 0;
             foreach (var h in hares) if (!h.IsDead) aliveHares++;
@@ -145,7 +155,7 @@ namespace LastEmber.AI
             // The world goes on forever: animals left far behind are put away (far animals don't think).
             Vector3 me = ctx.transform.position;
             float far = despawnDistance * despawnDistance;
-            foreach (var list in new[] { hares, wolves })
+            foreach (var list in new[] { hares, wolves, bears })
                 for (int i = list.Count - 1; i >= 0; i--)
                 {
                     var a = list[i];
@@ -160,6 +170,26 @@ namespace LastEmber.AI
                     if (!debugSpawned.Contains(w) && !w.IsDead && Vector3.Distance(w.transform.position, ctx.transform.position) > 60f && !Visible(ctx, w.transform.position))
                         w.Despawn();
                 }
+        }
+
+        private List<AnimalBrain> ListFor(AnimalBrain prefab) =>
+            prefab == harePrefab ? hares : prefab == bearPrefab ? bears : wolves;
+
+        /// <summary>At most one bear around. In winter bears sleep: a living one out of sight goes to its den.</summary>
+        private void TrySpawnBear(PlayerContext ctx)
+        {
+            if (bearPrefab == null) return;
+            bool winter = GameClock.Season == Season.Winter;
+            if (winter)
+            {
+                for (int i = bears.Count - 1; i >= 0; i--)
+                    if (!bears[i].IsDead && !debugSpawned.Contains(bears[i]) && !Visible(ctx, bears[i].transform.position)) bears[i].Despawn();
+                return;
+            }
+            foreach (var bear in bears) if (!bear.IsDead) return;
+            foreach (var s in waiting) if (s.kind == BearKind && !s.dead) return;
+            float chance = GameClock.Season == Season.Autumn ? autumnBearChance : bearChance;
+            if (Random.value < chance && TryFindSpawnPoint(ctx, out var p)) bears.Add(Spawn(bearPrefab, p));
         }
 
         private void SpawnPack(PlayerContext ctx)
@@ -247,6 +277,17 @@ namespace LastEmber.AI
         /// Creates one debug animal on loaded walkable ground. The animal is registered with the normal
         /// lists and save participant, and uses the same prefab and pooling path as natural spawns.
         /// </summary>
+        private IEnumerable<AnimalBrain> Prefabs
+        {
+            get { foreach (var p in new[] { harePrefab, wolfPrefab, bearPrefab }) if (p != null) yield return p; }
+        }
+
+        /// <summary>Ids the debug spawn command accepts: every animal this spawner has a prefab for.</summary>
+        public IEnumerable<string> DebugIds
+        {
+            get { foreach (var p in Prefabs) if (p.Definition != null) yield return p.Definition.id; }
+        }
+
         public bool TrySpawnDebug(string animalId, Vector3 requestedPosition,
             out AnimalBrain spawned, out string error)
         {
@@ -254,12 +295,12 @@ namespace LastEmber.AI
             error = null;
 
             string id = (animalId ?? string.Empty).Trim().ToLowerInvariant();
-            AnimalBrain prefab;
-            if (id == HareKind || id == "rabbit") prefab = harePrefab;
-            else if (id == WolfKind) prefab = wolfPrefab;
-            else
+            if (id == "rabbit") id = HareKind;
+            AnimalBrain prefab = null;
+            foreach (var p in Prefabs) if (p.Definition != null && p.Definition.id == id) prefab = p;
+            if (prefab == null)
             {
-                error = "Unknown animal. Use hare, rabbit or wolf.";
+                error = "Unknown animal. Use " + string.Join(", ", DebugIds) + ".";
                 return false;
             }
 
@@ -291,8 +332,7 @@ namespace LastEmber.AI
             }
 
             spawned = Spawn(prefab, hit.position);
-            if (prefab == harePrefab) hares.Add(spawned);
-            else wolves.Add(spawned);
+            ListFor(prefab).Add(spawned);
             debugSpawned.Add(spawned);
             return true;
         }
@@ -302,7 +342,8 @@ namespace LastEmber.AI
         {
             foreach (var h in hares) if (h != null && h.gameObject.activeSelf) Recycle(h);
             foreach (var w in wolves) if (w != null && w.gameObject.activeSelf) Recycle(w);
-            hares.Clear(); wolves.Clear(); waiting.Clear();
+            foreach (var w in bears) if (w != null && w.gameObject.activeSelf) Recycle(w);
+            hares.Clear(); wolves.Clear(); bears.Clear(); waiting.Clear();
         }
 
         /// <summary>Debug / tests: force the pack now.</summary>

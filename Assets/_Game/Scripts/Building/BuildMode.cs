@@ -51,6 +51,7 @@ namespace LastEmber.Building
                 var t = e.Instance.transform;
                 var s = new StructureSave { recipe = e.RecipeId, position = t.position, yaw = t.eulerAngles.y };
                 if (e.Instance.TryGetComponent<Campfire>(out var fire)) fire.Capture(s);
+                if (e.Instance.TryGetComponent<SmokingRack>(out var rack)) rack.Capture(s);
                 data.structures.Add(s);
             }
         }
@@ -64,6 +65,7 @@ namespace LastEmber.Building
                 if (r == null || r.buildPrefab == null) continue;
                 var go = Spawn(r, s.position, s.yaw);
                 if (go.TryGetComponent<Campfire>(out var fire)) fire.Restore(s);
+                if (go.TryGetComponent<SmokingRack>(out var rack)) rack.Restore(s, ctx.Bag.Database);
             }
         }
 

@@ -73,3 +73,7 @@ Assets/_Game/Art/Models/Plants/Hazelnut/SM_Item_Hazelnut.fbx
 Assets/_Game/Art/Models/Plants/Hazelnut/SM_Item_Hazelnut.fbx.meta
 # Extracted source copies from the hazelnut ZIPs; the originals stay in the repository root.
 Blender/Plants/Hazelnut/source/
+
+# Temporary model render helper (not part of the game)
+/Assets/_Game/Scripts/Editor/ModelShot.cs
+/Assets/_Game/Scripts/Editor/ModelShot.cs.meta

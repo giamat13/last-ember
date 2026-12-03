@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25317d0fe326cf648b271476fff88445, type: 3}
+  m_Name: Animal_Bear
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.AI.AnimalDefinition
+  id: bear
+  displayName: Brown bear
+  health: 160
+  walkSpeed: 1.3
+  runSpeed: 8.5
+  turnSpeed: 200
+  sprintSeconds: 0
+  recoverySeconds: 20
+  recoveredFraction: 0.5
+  tiredRunSpeed: 4
+  sightRange: 20
+  sightAngle: 200
+  nightSightMultiplier: 0.5
+  hearing: 1
+  smellRange: 40
+  suspicionSeconds: 1
+  wanderRadius: 30
+  fleeDistance: 50
+  fleeHealthFraction: 0.25
+  predator: 1
+  attackDamage: 35
+  hungryWinterStalkMultiplier: 0.6
+  attackRange: 2.1
+  attackCooldown: 1.8
+  circleRadius: 8
+  fearsFire: 1
+  drops:
+  - item: {fileID: 11400000, guid: e0ce716de01623d4ca1996fcdec340be, type: 2}
+    count: 12
+  - item: {fileID: 11400000, guid: e8b8652ac24a618409019c586875b71a, type: 2}
+    count: 1
+  butcherSeconds: 12

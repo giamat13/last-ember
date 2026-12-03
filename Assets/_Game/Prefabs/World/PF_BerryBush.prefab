@@ -374,4 +374,5 @@ MonoBehaviour:
   regrowDays: 2
   onlySummerAutumn: 0
   fruitVisual: {fileID: 2903849321410241074}
+  emptyVisual: {fileID: 0}
   holdSeconds: 0.8

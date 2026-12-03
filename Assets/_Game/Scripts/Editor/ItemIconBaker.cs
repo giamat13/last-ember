@@ -20,6 +20,14 @@ namespace LastEmber.EditorTools
         public static void Bake(ItemDefinition item)
         {
             if (item == null || item.worldPrefab == null) return;
+            // Without a graphics device (-nographics) every render is a flat grey square: keep the existing icon.
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+            {
+                Debug.LogWarning($"No graphics device: icon for {item.id} not rebaked (run the build without -nographics).");
+                var old = AssetDatabase.LoadAssetAtPath<Sprite>($"{Folder}/T_Icon_{item.id}.png");
+                if (old != null) item.icon = old;
+                return;
+            }
             ProjectSetup.EnsureFolder(Folder);
 
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(item.worldPrefab);

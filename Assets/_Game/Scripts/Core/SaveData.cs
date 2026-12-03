@@ -125,6 +125,9 @@ namespace LastEmber.Core
         public bool lit;
         public float fuelMinutes;
         public float emberMinutesLeft;
+        // smoking rack: item ids hung on it and game hours each has smoked (added with the rack; empty in old saves)
+        public List<string> hung = new List<string>();
+        public List<float> hungHours = new List<float>();
     }
 
     [Serializable]
