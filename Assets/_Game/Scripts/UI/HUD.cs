@@ -166,7 +166,7 @@ namespace LastEmber.UI
             cheatsLabel.rectTransform.Stretch(4f);
             cheatsBannerRoot.gameObject.SetActive(false);
             // with "biome visual" on: the biome you stand in, left of the CHEATS ON banner
-            biomeText = UIFactory.Text("Biome", root, "", 19f, new Color(1f, 0.58f, 0.24f), TextAlignmentOptions.Right);
+            biomeText = UIFactory.Text("Biome", root, "", 26f, new Color(1f, 0.58f, 0.24f), TextAlignmentOptions.Right);
             biomeText.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-250f, -48f), new Vector2(320f, 42f));
 
             fpsText = UIFactory.Text("Fps", root, "", 20f, UIFactory.InkDim, TextAlignmentOptions.TopRight);

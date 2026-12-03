@@ -17,12 +17,14 @@ namespace LastEmber.Player
         private float runMetres, carryMetres, swimSeconds;
 
         public SkillModel Model { get; private set; }
+        private SkillProfile profile;
 
         private void Awake()
         {
             ctx = GetComponent<PlayerContext>();
             settings = GetComponent<PlayerInventory>().Database.Progress;
-            Model = new SkillModel(settings.skills, GameSession.Human.skills);
+            profile = GameSession.Human.skills;
+            Model = new SkillModel(settings.skills, profile);
         }
 
         private void OnEnable() => GameEvents.OnSkillPractice += Practice;
@@ -44,8 +46,17 @@ namespace LastEmber.Player
         {
             var saved = new List<SkillSave>();
             Model.Capture(saved);
-            Model = new SkillModel(settings.skills, GameSession.Human.skills);
+            var oldStart = new SkillModel(settings.skills, profile);
+            profile = GameSession.Human.skills;
+            var old = Model;
+            Model = new SkillModel(settings.skills, profile);
             Model.Restore(saved);
+            // only XP you earned moves over; the start bonus is the new person's, not the old one's
+            for (int i = 0; i < SkillModel.Count; i++)
+            {
+                var k = (Skill)i;
+                Model.SetXp(k, Model.StartXp(k) + Mathf.Max(0f, old.Xp(k) - oldStart.Xp(k)));
+            }
             baseCarry = ctx.Bag.BaseCarryKg;
             ApplyCarry();
         }

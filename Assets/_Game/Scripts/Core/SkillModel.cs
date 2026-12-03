@@ -98,13 +98,18 @@ namespace LastEmber.Core
         /// <summary>XP one step of the level curve costs for this skill (people differ in how fast they learn).</summary>
         private float PerLevel(Skill s) => Mathf.Max(0.01f, Progression(s).xpPerLevel) * profile.XpCost(s);
 
+        public static readonly int Count = Enum.GetValues(typeof(Skill)).Length;
+
+        /// <summary>XP this kind of person starts with in a skill (their head start).</summary>
+        public float StartXp(Skill s)
+        {
+            int start = Mathf.Clamp(profile.StartLevel(s), 0, MaxLevel(s));
+            return start * start * PerLevel(s);
+        }
+
         private void ResetToStart()
         {
-            for (int i = 0; i < xp.Length; i++)
-            {
-                int start = Mathf.Clamp(profile.StartLevel((Skill)i), 0, MaxLevel((Skill)i));
-                xp[i] = start * start * PerLevel((Skill)i);
-            }
+            for (int i = 0; i < xp.Length; i++) xp[i] = StartXp((Skill)i);
         }
 
         public float Xp(Skill s) => xp[(int)s];
