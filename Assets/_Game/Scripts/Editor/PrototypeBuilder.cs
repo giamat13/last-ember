@@ -194,6 +194,20 @@ namespace LastEmber.EditorTools
             foreach (var it in b.items.Values)
                 if (it.heldPosition == new Vector3(0.25f, -0.25f, 0.5f)) it.heldPosition = Vector3.zero;
             BuildBearItems(b);
+            // Fishing and tier-4 gear (Blender/tools/le_fishing.py)
+            var str = Item("string", "String", ItemCategory.Material, 0.02f, 40, new Color(0.62f, 0.52f, 0.3f)); str.damage = 1f;
+            str.heldPosition = Vector3.zero;
+            var bone = Item("bone", "Bone", ItemCategory.Material, 0.15f, 10, new Color(0.8f, 0.74f, 0.6f)); bone.damage = 5f;
+            bone.heldPosition = Vector3.zero;
+            var hook = Item("bone_hook", "Bone fish hook", ItemCategory.Material, 0.01f, 10, new Color(0.85f, 0.8f, 0.66f)); hook.damage = 1f;
+            hook.heldPosition = Vector3.zero; hook.heldScale = 1.6f;
+            var rod = Item("fishing_rod", "Fishing rod", ItemCategory.Tool, 0.5f, 1, new Color(0.5f, 0.38f, 0.22f));
+            rod.toolType = ToolType.FishingRod; rod.durability = 10; rod.damage = 0f;
+            rod.heldPosition = new Vector3(0f, 0.035f, 0.25f); rod.heldEuler = new Vector3(-35f, 0f, 0f);
+            var stoneSpear = Item("stone_spear", "Stone-tipped spear", ItemCategory.Weapon, 1.4f, 1, new Color(0.55f, 0.5f, 0.45f));
+            stoneSpear.toolType = ToolType.Spear; stoneSpear.damage = 34f; stoneSpear.reach = 2.4f; stoneSpear.throwable = true;
+            stoneSpear.throwSpeed = 24f; stoneSpear.durability = 60;
+            stoneSpear.heldPosition = spear.heldPosition; stoneSpear.heldEuler = spear.heldEuler;
             foreach (var it in b.items.Values) EditorUtility.SetDirty(it);
 
             // --- Recipes
@@ -243,7 +257,12 @@ namespace LastEmber.EditorTools
                 (CueType.SeeFire, false), (CueType.Spark, false), (CueType.RubStick, false),
                 (CueType.Combine, true), (CueType.ColdNight, true));
 
-            var ropeRecipe = Recipe("rope", "Rope", 5f, rope, (grass, 4));
+            var stringRecipe = Recipe("string", "String", 2f, str, (grass, 1));
+            stringRecipe.tier = 1;
+            Bonus(stringRecipe, 0.35f, 20f, 36f, (CueType.Combine, true), (CueType.HoldMaterials, true));
+
+            var ropeRecipe = Recipe("rope", "Rope", 5f, rope, (str, 4));
+            ropeRecipe.prerequisites.Add("string");
             ropeRecipe.tier = 1;
             Bonus(ropeRecipe, 0.35f, 20f, 36f,
                 (CueType.Combine, true), (CueType.HoldMaterials, true));
@@ -261,6 +280,25 @@ namespace LastEmber.EditorTools
             rackRecipe.tier = 2;
             Bonus(rackRecipe, 0.4f, 20f, 48f, (CueType.SeeFire, true), (CueType.HoldMaterials, true), (CueType.Combine, true));
 
+            var hookRecipe = Recipe("bone_hook", "Bone fish hook", 8f, hook, (bone, 1));
+            hookRecipe.tools.Add(sharp);
+            hookRecipe.prerequisites.Add("sharp_stone");
+            hookRecipe.tier = 2;
+            hookRecipe.idea = "A sliver of bone, carved into a bent point, would catch in a fish's mouth.";
+            Bonus(hookRecipe, 0.4f, 15f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true), (CueType.Hunger, true));
+
+            var rodRecipe = Recipe("fishing_rod", "Fishing rod", 6f, rod, (stick, 1), (str, 1), (hook, 1));
+            rodRecipe.prerequisites.Add("bone_hook");
+            rodRecipe.prerequisites.Add("string");
+            rodRecipe.tier = 2;
+            Basic(rodRecipe, 5f, 12f, (CueType.HoldMaterials, true), (CueType.Combine, true));
+
+            var stoneSpearRecipe = Recipe("stone_spear", "Stone-tipped spear", 12f, stoneSpear, (stick, 1), (sharp, 1), (rope, 1));
+            stoneSpearRecipe.prerequisites.Add("spear");
+            stoneSpearRecipe.prerequisites.Add("rope");
+            stoneSpearRecipe.tier = 4;
+            Bonus(stoneSpearRecipe, 0.35f, 20f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true), (CueType.SeeHunter, false));
+
             b.db = BuildUtil.LoadOrCreate<ItemDatabase>(DataDir + "/ItemDatabase.asset");
             b.db.items = b.items.Values.ToList();
             b.db.recipes = b.recipes.Values.ToList();
@@ -269,6 +307,8 @@ namespace LastEmber.EditorTools
             progress.pyrite = pyrite; progress.tinder = grass;
             EditorUtility.SetDirty(progress);
             b.db.Progress = progress;
+            b.db.Fishing = BuildUtil.LoadOrCreate<FishingSettings>(s + "/FishingSettings.asset");
+            EditorUtility.SetDirty(b.db.Fishing);
             EditorUtility.SetDirty(b.db);
 
             // --- Animals
@@ -277,7 +317,7 @@ namespace LastEmber.EditorTools
             h.sprintSeconds = 5f; h.recoverySeconds = 20f; h.recoveredFraction = 0.5f; h.tiredRunSpeed = 4f;
             h.sightRange = 22f; h.sightAngle = 300f; h.nightSightMultiplier = 0.5f; h.hearing = 1.3f; h.smellRange = 12f; h.suspicionSeconds = 0.4f;
             h.wanderRadius = 12f; h.fleeDistance = 40f; h.fleeHealthFraction = 1f; h.predator = false; h.fearsFire = true;
-            h.drops = new[] { new ItemAmount { item = raw, count = 1 }, new ItemAmount { item = hide, count = 1 } };
+            h.drops = new[] { new ItemAmount { item = raw, count = 1 }, new ItemAmount { item = hide, count = 1 }, new ItemAmount { item = bone, count = 1 } };
             h.butcherSeconds = 3f; h.attackDamage = 9f;
             EditorUtility.SetDirty(h);
 
@@ -286,7 +326,7 @@ namespace LastEmber.EditorTools
             w.sightRange = 30f; w.sightAngle = 200f; w.nightSightMultiplier = 0.9f; w.hearing = 1.2f; w.smellRange = 30f; w.suspicionSeconds = 0.8f;
             w.wanderRadius = 25f; w.fleeDistance = 60f; w.fleeHealthFraction = 0.4f; w.predator = true;
             w.attackDamage = 12f; w.attackRange = 1.7f; w.attackCooldown = 1.6f; w.circleRadius = 9f; w.fearsFire = true;
-            w.drops = new[] { new ItemAmount { item = raw, count = 4 }, new ItemAmount { item = hide, count = 1 } };
+            w.drops = new[] { new ItemAmount { item = raw, count = 4 }, new ItemAmount { item = hide, count = 1 }, new ItemAmount { item = bone, count = 2 } };
             w.butcherSeconds = 6f;
             EditorUtility.SetDirty(w);
 
@@ -482,6 +522,11 @@ namespace LastEmber.EditorTools
             Make("grass", "SM_Item_Grass", "TallGrass", false);
             Make("rope", "SM_Item_Rope", "Item_Rope", false);
             Make("mud", "SM_Item_Mud", "Item_Mud", false);
+            Make("string", "SM_Item_String", "Item_String", false);
+            Make("bone", "SM_Item_Bone", "Item_Bone", false);
+            Make("bone_hook", "SM_Item_BoneHook", "Item_BoneHook", false);
+            Make("fishing_rod", "SM_Item_FishingRod", "Item_FishingRod", true);
+            Make("stone_spear", "SM_Item_StoneSpear", "Item_StoneSpear", true);
             // no Blender textures for nettle yet: plain colours until they are baked (see PROGRESS.md placeholders)
             Make("nettle_raw", "SM_Item_Nettle_Raw", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Raw", new Color(0.3f, 0.5f, 0.2f)));
             Make("nettle_cooked", "SM_Item_Nettle_Cooked", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Cooked", new Color(0.38f, 0.52f, 0.18f)));

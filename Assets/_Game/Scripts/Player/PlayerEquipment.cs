@@ -81,6 +81,7 @@ namespace LastEmber.Player
                 cooldown = 1f;
                 return;
             }
+            if (FishingSystem.IsRod(item)) return; // a rod is for fishing (E at the water), not for hitting
             if (item != null && item.throwable && IsAiming)
             {
                 Throw(item);

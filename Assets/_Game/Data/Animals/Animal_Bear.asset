@@ -43,4 +43,6 @@ MonoBehaviour:
     count: 12
   - item: {fileID: 11400000, guid: e8b8652ac24a618409019c586875b71a, type: 2}
     count: 1
+  - item: {fileID: 11400000, guid: 47e783f87e3efbc4ab4c18f351cc6bbc, type: 2}
+    count: 3
   butcherSeconds: 12

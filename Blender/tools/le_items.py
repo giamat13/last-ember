@@ -529,7 +529,7 @@ def item_sharp_stone(seed=9):
     return ob
 
 
-def item_spear(seed=4):
+def item_spear(seed=4, name="SM_Item_Spear", head_size=(0.02, 0.058, 0.0075), lash_mat=None):
     rnd = random.Random(seed)
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new("UVMap")
@@ -551,21 +551,21 @@ def item_spear(seed=4):
     _cap(bm, list(bm.verts)[n0 + 24 * 12:], Vector((pts[-1].x, -0.898, pts[-1].z)), 1)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     # flint point, tip at -y
-    head = flint_piece(0.02, 0.058, 0.0075, seed + 10, leaf=True, bifacial=True, n_big=9, n_small=34, angles=64, rings=10)
+    head = flint_piece(*head_size, seed + 10, leaf=True, bifacial=True, n_big=9, n_small=34, angles=64, rings=10)
     bmesh.ops.rotate(head, verts=head.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi, 3, 'Z'))
-    bmesh.ops.translate(head, verts=head.verts, vec=(pts[-1].x, -0.94, pts[-1].z))
+    bmesh.ops.translate(head, verts=head.verts, vec=(pts[-1].x, -0.94 - (head_size[1] - 0.058), pts[-1].z))
     hm = bpy.data.meshes.new("tmp_head")
     head.to_mesh(hm)
     head.free()
     hob = link(bpy.data.objects.new("tmp_head", hm), collection("Items"))
     for p in hob.data.polygons:
         p.material_index = 2
-    _clear("SM_Item_Spear")
-    me = bpy.data.meshes.new("SM_Item_Spear")
+    _clear(name)
+    me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
     ob = link(bpy.data.objects.new(me.name, me), collection("Items"))
-    for m in (shaft_material("SRC_Shaft"), sinew_material("SRC_Sinew"), flint_material("SRC_Flint_Head", cortex_y=10.0)):
+    for m in (shaft_material("SRC_Shaft"), lash_mat or sinew_material("SRC_Sinew"), flint_material("SRC_Flint_Head", cortex_y=10.0)):
         ob.data.materials.append(m)
         hob.data.materials.append(m)
     select_only(ob, hob)
@@ -574,7 +574,7 @@ def item_spear(seed=4):
     ob.data.polygons.foreach_set("use_smooth", [True] * len(ob.data.polygons))
     select_only(ob)
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(30), keep_sharp_edges=False)
-    _bake_item("Item_Spear", ob, 2048, max_smooth=0.6)
+    _bake_item(name[3:], ob, 2048, max_smooth=0.6)
     return ob
 
 

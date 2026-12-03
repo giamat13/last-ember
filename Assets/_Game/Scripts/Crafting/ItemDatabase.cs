@@ -11,6 +11,14 @@ namespace LastEmber.Crafting
         public List<RecipeDefinition> recipes = new List<RecipeDefinition>();
 
         [SerializeField] private ProgressSettings progress;
+        [SerializeField] private LastEmber.Survival.FishingSettings fishing;
+
+        /// <summary>Rod fishing tuning. Falls back to the defaults when none is assigned.</summary>
+        public LastEmber.Survival.FishingSettings Fishing
+        {
+            get => fishing != null ? fishing : fishing = CreateInstance<LastEmber.Survival.FishingSettings>();
+            set => fishing = value;
+        }
 
         private Dictionary<string, ItemDefinition> byId;
 

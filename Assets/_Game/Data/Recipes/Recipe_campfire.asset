@@ -25,7 +25,7 @@ MonoBehaviour:
   tools: []
   output: {fileID: 0}
   outputCount: 1
-  buildPrefab: {fileID: 0}
+  buildPrefab: {fileID: 3950743671844125122, guid: f72ac94a48b6aed40b38620b64d34cc1, type: 3}
   craftSeconds: 0
   certain: 1
   chance: 0.3

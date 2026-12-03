@@ -22,6 +22,7 @@ namespace LastEmber.Player
         public PlayerControls Controls { get; private set; }
         public Camera Camera { get; private set; }
         public PlayerSkills Skills { get; private set; }
+        public FishingSystem Fishing { get; private set; }
         private IdeaSystem ideas;
 
         /// <summary>True while a menu/panel owns the mouse.</summary>
@@ -41,6 +42,7 @@ namespace LastEmber.Player
             // Added here, so the existing player prefab does not need to change.
             if (!TryGetComponent<UnderwaterView>(out _)) gameObject.AddComponent<UnderwaterView>();
             Skills = gameObject.AddComponent<PlayerSkills>();
+            Fishing = gameObject.AddComponent<FishingSystem>();
             if (TryGetComponent<CraftingSystem>(out _))
             {
                 ideas = gameObject.AddComponent<IdeaSystem>();

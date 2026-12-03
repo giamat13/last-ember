@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b3dc0b167f716d44b2a445f4cc593d7, type: 3}
+  m_Name: Recipe_string
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.RecipeDefinition
+  id: string
+  displayName: String
+  idea: 
+  tier: 1
+  prerequisites: []
+  ingredients:
+  - item: {fileID: 11400000, guid: dd98491c54ba7c643b79c2dbcb950037, type: 2}
+    count: 1
+  tools: []
+  output: {fileID: 11400000, guid: 4a649c9fd3616f24ea31c7d9851ffd6f, type: 2}
+  outputCount: 1
+  buildPrefab: {fileID: 0}
+  craftSeconds: 2
+  certain: 0
+  chance: 0.35
+  delayMinutes: 20
+  deadlineHours: 36
+  sleepFactor: 0.5
+  cues:
+  - type: 1
+    needsMaterials: 1
+  - type: 0
+    needsMaterials: 1

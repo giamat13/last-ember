@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01ceef12b96089b488546f1bb81ed12e, type: 3}
+  m_Name: FishingSettings
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Survival.FishingSettings
+  biteSeconds: {x: 5, y: 10}
+  strikeWindow: 3
+  castRange: 6
+  leaveDistance: 9
+  biteDip: 0.07
+  catchXp: 1.5
+  floatScale: 0.1
+  lineWidth: 0.004
+  lineColor: {r: 0.32, g: 0.27, b: 0.18, a: 1}

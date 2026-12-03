@@ -21,12 +21,17 @@ namespace LastEmber.World
 
         // --- Drinking ---
         public string GetDisplayName(PlayerContext p) => "Water";
-        public string GetActionLabel(PlayerContext p) =>
-            p.Vitals.Model.Thirst < VitalsModel.Max - 1f ? Loc.Get("hud.drink") : null;
-        public float GetHoldSeconds(PlayerContext p) => p.Vitals.Settings.drinkHoldSeconds;
+        public string GetActionLabel(PlayerContext p)
+        {
+            if (FishingSystem.IsRod(p.HeldItem)) return p.Fishing.CanCast ? Loc.Get("hud.cast") : null;
+            return p.Vitals.Model.Thirst < VitalsModel.Max - 1f ? Loc.Get("hud.drink") : null;
+        }
+
+        public float GetHoldSeconds(PlayerContext p) => FishingSystem.IsRod(p.HeldItem) ? 0f : p.Vitals.Settings.drinkHoldSeconds;
 
         public void Interact(PlayerContext p)
         {
+            if (FishingSystem.IsRod(p.HeldItem)) { p.Fishing.TryCast(p.Interactor.CurrentPoint); return; }
             p.Vitals.DrinkRiverWater();
             PlayerAudio.Play(PlayerAudio.Sfx.Drink);
             GameEvents.Message(Loc.Get("msg.drink"));

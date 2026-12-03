@@ -3,7 +3,7 @@ using UnityEngine;
 namespace LastEmber.Crafting
 {
     public enum ItemCategory { Material, Food, Tool, Weapon }
-    public enum ToolType { None, SharpStone, Spear, Axe, Knife }
+    public enum ToolType { None, SharpStone, Spear, Axe, Knife, FishingRod }
 
     [CreateAssetMenu(menuName = "Last Ember/Item", fileName = "Item_")]
     public class ItemDefinition : ScriptableObject

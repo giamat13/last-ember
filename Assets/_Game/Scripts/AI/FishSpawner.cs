@@ -37,6 +37,7 @@ namespace LastEmber.AI
         private int groundMask;
 
         public IReadOnlyList<Fish> Alive => alive;
+        public IList<FishDefinition> Species => species;
 
         /// <summary>A species for this season, weighted by abundance; null when none swims now. r01 in [0,1).</summary>
         public static FishDefinition PickSpecies(IList<FishDefinition> all, Season season, float r01)

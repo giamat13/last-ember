@@ -16,9 +16,10 @@ MonoBehaviour:
   displayName: Rope
   idea: 
   tier: 1
-  prerequisites: []
+  prerequisites:
+  - string
   ingredients:
-  - item: {fileID: 11400000, guid: dd98491c54ba7c643b79c2dbcb950037, type: 2}
+  - item: {fileID: 11400000, guid: 4a649c9fd3616f24ea31c7d9851ffd6f, type: 2}
     count: 4
   tools: []
   output: {fileID: 11400000, guid: 6af470fbde85fc9428b9a9e56758f08e, type: 2}

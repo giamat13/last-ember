@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_bone_hook
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: bone_hook
+  displayName: Bone fish hook
+  description: 
+  category: 0
+  weightKg: 0.01
+  maxStack: 10
+  icon: {fileID: -8714493002794842113, guid: ae8d5aa0a64b781479ad764a8f59dc06, type: 3}
+  iconColor: {r: 0.85, g: 0.8, b: 0.66, a: 1}
+  worldPrefab: {fileID: 6637486819849477205, guid: 1b2f0fd3a52a7374a8deac1b073648eb, type: 3}
+  heldPosition: {x: 0, y: 0, z: 0}
+  heldEuler: {x: 0, y: 0, z: 0}
+  heldScale: 1.6
+  hungerRestore: 0
+  thirstRestore: 0
+  healthChange: 0
+  poisonChance: 0
+  spoilDays: 0
+  cookedResult: {fileID: 0}
+  smokedResult: {fileID: 0}
+  toolType: 0
+  damage: 1
+  reach: 2
+  throwable: 0
+  throwSpeed: 22
+  durability: 0
+  fuelMinutes: 0
+  handDamageOnGather: 0
+  protectsHands: 0

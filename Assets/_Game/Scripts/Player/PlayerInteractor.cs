@@ -28,7 +28,8 @@ namespace LastEmber.Player
         private void Update()
         {
             Current = null; CurrentName = null; CurrentAction = null;
-            if (ctx.InputBlocked || ctx.Vitals.IsDead) { ResetHold(); return; }
+            // While a line is out, E belongs to the rod (strike or pull in).
+            if (ctx.InputBlocked || ctx.Vitals.IsDead || ctx.Fishing.Active) { ResetHold(); return; }
 
             var cam = ctx.Camera.transform;
             if (TryFindTarget(cam, out var interactable, out var hit) &&
