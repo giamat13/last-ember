@@ -259,7 +259,8 @@ namespace LastEmber.EditorTools
 
             var stringRecipe = Recipe("string", "String", 2f, str, (grass, 1));
             stringRecipe.tier = 1;
-            Bonus(stringRecipe, 0.35f, 20f, 36f, (CueType.Combine, true), (CueType.HoldMaterials, true));
+            // certain: grass in the bag always brings it soon, since rope and the rod need string
+            Basic(stringRecipe, 5f, 2f, (CueType.Combine, true), (CueType.HoldMaterials, true));
 
             var ropeRecipe = Recipe("rope", "Rope", 5f, rope, (str, 4));
             ropeRecipe.prerequisites.Add("string");
