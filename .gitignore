@@ -77,3 +77,6 @@ Blender/Plants/Hazelnut/source/
 # Temporary model render helper (not part of the game)
 /Assets/_Game/Scripts/Editor/ModelShot.cs
 /Assets/_Game/Scripts/Editor/ModelShot.cs.meta
+
+# Unity test run output
+/test-results.xml
