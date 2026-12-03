@@ -204,7 +204,7 @@ namespace LastEmber.EditorTools
             var rod = Item("fishing_rod", "Fishing rod", ItemCategory.Tool, 0.5f, 1, new Color(0.5f, 0.38f, 0.22f));
             rod.toolType = ToolType.FishingRod; rod.durability = 10; rod.damage = 0f;
             rod.heldPosition = new Vector3(0f, 0.45f, 0.75f); // the mesh is centred on the fist: slide the 2.2 m rod forward so the hand grips the butt rod.heldEuler = new Vector3(-35f, 0f, 0f);
-            var stoneSpear = Item("stone_spear", "Stone-tipped spear", ItemCategory.Weapon, 1.4f, 1, new Color(0.55f, 0.5f, 0.45f));
+            var stoneSpear = Item("stone_spear", "Stone spear", ItemCategory.Weapon, 1.4f, 1, new Color(0.55f, 0.5f, 0.45f));
             stoneSpear.toolType = ToolType.Spear; stoneSpear.damage = 34f; stoneSpear.reach = 2.4f; stoneSpear.throwable = true;
             stoneSpear.throwSpeed = 24f; stoneSpear.durability = 60;
             stoneSpear.heldPosition = spear.heldPosition; stoneSpear.heldEuler = spear.heldEuler;
@@ -294,7 +294,7 @@ namespace LastEmber.EditorTools
             rodRecipe.tier = 2;
             Basic(rodRecipe, 5f, 12f, (CueType.HoldMaterials, true), (CueType.Combine, true));
 
-            var stoneSpearRecipe = Recipe("stone_spear", "Stone-tipped spear", 12f, stoneSpear, (stick, 1), (sharp, 1), (rope, 1));
+            var stoneSpearRecipe = Recipe("stone_spear", "Stone spear", 12f, stoneSpear, (stick, 1), (sharp, 1), (rope, 1));
             stoneSpearRecipe.prerequisites.Add("spear");
             stoneSpearRecipe.prerequisites.Add("rope");
             stoneSpearRecipe.tier = 4;

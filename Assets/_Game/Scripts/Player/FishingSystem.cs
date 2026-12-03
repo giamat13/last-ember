@@ -108,10 +108,27 @@ namespace LastEmber.Player
             GameEvents.SkillPractice(Skill.Gathering, "fish", settings.catchXp);
         }
 
+        private Transform tipOf;
+        private Vector3 tipLocal;
+
+        /// <summary>The rod's tip on the model in the hand: the vertex farthest from the butt (the mesh origin).</summary>
         private Vector3 RodTip()
         {
-            var cam = ctx.Camera.transform;
-            return cam.position + cam.right * 0.3f + cam.up * 0.55f + cam.forward * 1.7f;
+            var held = ctx.Equipment.HeldVisual;
+            var mf = held != null ? held.GetComponentInChildren<MeshFilter>() : null;
+            if (mf == null || mf.sharedMesh == null)
+            {
+                var cam = ctx.Camera.transform;
+                return cam.position + cam.forward * 1.7f + cam.up * 0.5f;
+            }
+            if (tipOf != mf.transform)
+            {
+                tipOf = mf.transform;
+                tipLocal = Vector3.zero;
+                foreach (var v in mf.sharedMesh.vertices)
+                    if (v.sqrMagnitude > tipLocal.sqrMagnitude) tipLocal = v;
+            }
+            return mf.transform.TransformPoint(tipLocal);
         }
 
         private void UpdateLine()

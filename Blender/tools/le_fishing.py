@@ -92,12 +92,13 @@ def item_fishing_rod(seed=14):
     pts = [Vector((math.sin(k * 0.6) * 0.004, L * k / n, -0.09 * (k / n) ** 2.2)) for k in range(n + 1)]
     emit_log(bm, uvl, pts, [0.016 - 0.0125 * (k / n) ** 0.8 for k in range(n + 1)], 10, 0, rnd)
     tip = pts[-1]
-    # string: tied round the tip, hangs down; slight sag
-    line = [tip + Vector((0.0, 0.004 * k, -0.35 * k / 10)) for k in range(11)]
-    emit_tube(bm, uvl, line, lambda k, a: 0.0011, 5, 1)
-    wrap = [tip + Vector((0.0, -0.03 + 0.03 * k / 6, 0.0)) for k in range(7)]
-    emit_tube(bm, uvl, wrap, lambda k, a: 0.0045 + 0.0007 * (k % 2), 8, 1)
-    emit_hook(bm, uvl, 0.8, line[-1] + Vector((0.0, 0.0, -0.022)), 2)
+    # string knotted at the tip; the spare line is wound on the rod above the grip, the hook stuck in the
+    # wrap. When cast, the game draws the line from the tip (the vertex farthest from the butt).
+    knot = [tip + Vector((0.0, -0.025 + 0.025 * k / 4, 0.0)) for k in range(5)]
+    emit_tube(bm, uvl, knot, lambda k, a: 0.0042 + 0.0006 * (k % 2), 8, 1)
+    coil = [pts[0] + Vector((0.0, 0.42 + 0.09 * k / 6, 0.0)) for k in range(7)]
+    emit_tube(bm, uvl, coil, lambda k, a: 0.0185 + 0.0012 * (k % 2), 10, 1)
+    emit_hook(bm, uvl, 0.8, Vector((0.012, 0.47, 0.012)), 2)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     ob = _new("SM_Item_FishingRod", bm, [stick_material("SRC_RodWood"), rope_material("SRC_String"), bone_material("SRC_Bone")])
     _bake_item("Item_FishingRod", ob, 1024, max_smooth=0.2)
@@ -106,7 +107,7 @@ def item_fishing_rod(seed=14):
 
 def item_stone_spear(seed=16):
     """Tier 4: the spear shaft with a longer, finer pressure-flaked flint point, lashed with grass rope."""
-    return item_spear(seed, "SM_Item_StoneSpear", (0.016, 0.08, 0.0065), rope_material("SRC_Lash"))
+    return item_spear(seed, "SM_Item_StoneSpear", (0.024, 0.09, 0.009), rope_material("SRC_Lash"))
 
 
 ITEMS.update({"string": item_string, "bone": item_bone, "bone_hook": item_bone_hook,

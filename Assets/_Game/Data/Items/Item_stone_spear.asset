@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_stone_spear
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
   id: stone_spear
-  displayName: Stone-tipped spear
+  displayName: Stone spear
   description: 
   category: 3
   weightKg: 1.4

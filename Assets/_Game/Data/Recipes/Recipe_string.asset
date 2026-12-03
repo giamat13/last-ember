@@ -26,7 +26,7 @@ MonoBehaviour:
   buildPrefab: {fileID: 0}
   craftSeconds: 2
   certain: 1
-  chance: 0.35
+  chance: 0.3
   delayMinutes: 5
   deadlineHours: 2
   sleepFactor: 1

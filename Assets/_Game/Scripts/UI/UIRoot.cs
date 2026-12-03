@@ -158,7 +158,7 @@ namespace LastEmber.UI
 
             var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
-            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · skill · cheats · cheat history  |  TAB = complete", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · skill · time · cheats · cheat history  |  TAB = complete", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 28f));
 
             debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 664f, 52f, 22f);
@@ -338,11 +338,13 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "skill", "cheats", "cheat" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "skill", "time", "cheats", "cheat" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
-                if (command == "give" && ctx != null && ctx.Bag.Database != null)
+                if (command == "time")
+                    options.AddRange(new[] { "morning", "day", "evening", "night" });
+                else if (command == "give" && ctx != null && ctx.Bag.Database != null)
                 {
                     foreach (var item in ctx.Bag.Database.items)
                         if (item != null && !string.IsNullOrWhiteSpace(item.id))
@@ -470,7 +472,7 @@ namespace LastEmber.UI
             }
 
             bool isCheatCommand = commandName == "give" || commandName == "unlock" ||
-                                  commandName == "spawn" || commandName == "skill";
+                                  commandName == "spawn" || commandName == "skill" || commandName == "time";
             if (isCheatCommand) GameManager.Instance?.RecordCheat(command);
 
             switch (commandName)
@@ -479,6 +481,7 @@ namespace LastEmber.UI
                 case "unlock": RunUnlockCommand(parts); break;
                 case "spawn": RunSpawnCommand(parts); break;
                 case "skill": RunSkillCommand(parts); break;
+                case "time": RunTimeCommand(parts); break;
                 default: GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied); break;
             }
 
@@ -569,6 +572,26 @@ namespace LastEmber.UI
             }
 
             GameEvents.Message(Loc.Format("debug.command.unlocked", recipe.displayName, unlocked.Count));
+        }
+
+        /// <summary>time morning|day|evening|night jumps forward to that hour; time N moves the clock N game minutes ahead.</summary>
+        private void RunTimeCommand(string[] parts)
+        {
+            var clock = FindAnyObjectByType<TimeOfDay>();
+            if (parts.Length != 2 || clock == null) { GameEvents.Message(Loc.Get("debug.command.time.usage"), MessageKind.Denied); return; }
+            double now = GameClock.TotalHours, target;
+            float hour = parts[1].ToLowerInvariant() switch { "morning" => 7f, "day" => 12f, "evening" => 19f, "night" => 23f, _ => -1f };
+            if (hour >= 0f)
+            {
+                // Always forward, so food spoils and fires burn as if the time really passed.
+                target = System.Math.Floor(now / 24.0) * 24.0 + hour;
+                if (target <= now) target += 24.0;
+            }
+            else if (float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float minutes) && minutes > 0f && minutes <= 60f * 24f * 30f)
+                target = now + minutes / 60.0;
+            else { GameEvents.Message(Loc.Get("debug.command.time.usage"), MessageKind.Denied); return; }
+            clock.SetTime(target);
+            GameEvents.Message(Loc.Format("debug.command.time.done", Mathf.FloorToInt((float)(target % 24.0)), Mathf.FloorToInt((float)(target % 1.0 * 60.0))), MessageKind.Ambient);
         }
 
         private void RunSkillCommand(string[] parts)

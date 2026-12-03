@@ -40,7 +40,9 @@ namespace LastEmber.UI
             var pr = panel = UIFactory.Panel("Panel", root, new Vector2(980f, 700f), Loc.Get("hud.crafting"));
             // Scroll view: more recipes than fit in the panel (mouse wheel / drag).
             var viewport = UIFactory.Rect("Viewport", pr);
-            viewport.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(CardWidth + 24f, 570f));
+            // Stretches with the panel: the list uses all of the window, which grows to fill the screen.
+            viewport.anchorMin = new Vector2(0.5f, 0f); viewport.anchorMax = new Vector2(0.5f, 1f); viewport.pivot = new Vector2(0.5f, 1f);
+            viewport.anchoredPosition = new Vector2(0f, -100f); viewport.sizeDelta = new Vector2(CardWidth + 24f, -130f);
             viewport.gameObject.AddComponent<RectMask2D>();
             viewport.gameObject.AddComponent<Image>().color = Color.clear; // catches the wheel between cards
             list = UIFactory.Rect("List", viewport);
@@ -103,7 +105,7 @@ namespace LastEmber.UI
             var known = crafting.Book.Known.FindAll(r => !r.IsInsight);
             empty.enabled = known.Count == 0;
             // The window grows with the number of ideas instead of leaving an empty floor.
-            panel.sizeDelta = new Vector2(panel.sizeDelta.x, Mathf.Clamp(130f + known.Count * (CardHeight + 12f), 320f, 1000f));
+            panel.sizeDelta = new Vector2(panel.sizeDelta.x, Mathf.Clamp(130f + known.Count * (CardHeight + 12f), 320f, 940f));
             var inv = ctx.Bag.Inventory;
             foreach (var r in known)
             {

@@ -529,6 +529,29 @@ def item_sharp_stone(seed=9):
     return ob
 
 
+def item_wooden_spear(seed=4):
+    """Tier 2: a straight sapling whittled to a long point with the sharp stone and hardened in the fire
+    (scorched, darker tip). No stone on it - that is the tier-4 stone spear."""
+    rnd = random.Random(seed)
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    n = 18
+    ys = [1.0 - 2.0 * k / n for k in range(n + 1)]
+    pts = [Vector((math.sin(k * 0.5) * 0.004 + rnd.uniform(-0.0015, 0.0015), y, math.cos(k * 0.6) * 0.004)) for k, y in enumerate(ys)]
+    def r(k):
+        base = (0.0165 - 0.0025 * k / n) * (1.0 + 0.05 * noise.noise(Vector((k * 0.9, seed, 1.0))))
+        t = max(0.0, (k - (n - 4)) / 4.0)                      # last 4 rings: the whittled point
+        return max(0.0012, base * (1.0 - t ** 0.8))
+    emit_tube(bm, uvl, pts, lambda k, a: r(k) * (1.0 + (0.08 if k > n - 4 else 0.025) * math.sin(a * 5.0 + k)), 12, 0)
+    vs = list(bm.verts)
+    _cap(bm, vs[:12], Vector((pts[0].x, 1.006, pts[0].z)), 0)
+    _cap(bm, vs[-12:], pts[-1] + Vector((0.0, -0.012, 0.0)), 0)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = _new("SM_Item_Spear", bm, [shaft_material("SRC_Shaft")], 35)
+    _bake_item("Item_Spear", ob, 2048, max_smooth=0.6)
+    return ob
+
+
 def item_spear(seed=4, name="SM_Item_Spear", head_size=(0.02, 0.058, 0.0075), lash_mat=None):
     rnd = random.Random(seed)
     bm = bmesh.new()
@@ -848,7 +871,7 @@ def item_pyrite(seed=15):
     return ob
 
 
-ITEMS = {"stick": item_stick, "stone": item_stone, "sharp_stone": item_sharp_stone, "spear": item_spear,
+ITEMS = {"stick": item_stick, "stone": item_stone, "sharp_stone": item_sharp_stone, "spear": item_wooden_spear,
          "pyrite": item_pyrite,
          "berries": item_berries, "meat": item_meat, "hide": item_hide}
 

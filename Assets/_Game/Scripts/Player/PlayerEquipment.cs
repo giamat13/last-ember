@@ -21,6 +21,8 @@ namespace LastEmber.Player
         private PlayerContext ctx;
         private int selected;
         private GameObject heldVisual;
+        /// <summary>The model in the hand (null when empty).</summary>
+        public Transform HeldVisual => heldVisual != null ? heldVisual.transform : null;
         private ItemDefinition visualItem;
         private float cooldown;
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Recipe_stone_spear
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.RecipeDefinition
   id: stone_spear
-  displayName: Stone-tipped spear
+  displayName: Stone spear
   idea: 
   tier: 4
   prerequisites:
