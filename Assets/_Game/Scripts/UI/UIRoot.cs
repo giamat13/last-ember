@@ -511,6 +511,10 @@ namespace LastEmber.UI
 
             string itemId = parts[1].ToLowerInvariant();
             var item = ctx.Bag.Database != null ? ctx.Bag.Database.Get(itemId) : null;
+            // also by the name shown in game, spaces as underscores ("raw_salmon" = "Raw salmon")
+            if (item == null && ctx.Bag.Database != null)
+                foreach (var it in ctx.Bag.Database.items)
+                    if (it != null && it.displayName != null && it.displayName.ToLowerInvariant().Replace(' ', '_') == itemId) item = it;
             if (item == null)
             {
                 GameEvents.Message(Loc.Format("debug.command.unknown.item", itemId), MessageKind.Denied);
