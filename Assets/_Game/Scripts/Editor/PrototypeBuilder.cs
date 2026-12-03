@@ -257,9 +257,10 @@ namespace LastEmber.EditorTools
                 (CueType.SeeSharpStone, false), (CueType.Scratch, false), (CueType.SeeScratch, false));
 
             // The first tools and survival methods form the base of the tree.
+            // Prerequisites are ideas the new idea builds on, never its materials: needing rope to make a torch
+            // is checked when crafting, not when the idea comes.
             var spearRecipe = Recipe("spear", "Wooden spear", 6f, spear, (stick, 1));
             spearRecipe.tools.Add(sharp);
-            spearRecipe.prerequisites.Add("sharp_stone");
             spearRecipe.tier = 2;
             Basic(spearRecipe, 8f, 8f, (CueType.HoldMaterials, true), (CueType.Combine, true),
                 (CueType.SeeHunter, false), (CueType.SeeOldTool, false));
@@ -276,7 +277,6 @@ namespace LastEmber.EditorTools
             Basic(stringRecipe, 5f, 2f, (CueType.Combine, true), (CueType.HoldMaterials, true));
 
             var ropeRecipe = Recipe("rope", "Rope", 5f, rope, (str, 4));
-            ropeRecipe.prerequisites.Add("string");
             ropeRecipe.tier = 1;
             Bonus(ropeRecipe, 0.35f, 20f, 36f,
                 (CueType.Combine, true), (CueType.HoldMaterials, true));
@@ -296,33 +296,28 @@ namespace LastEmber.EditorTools
 
             var hookRecipe = Recipe("bone_hook", "Bone fish hook", 8f, hook, (bone, 1));
             hookRecipe.tools.Add(sharp);
-            hookRecipe.prerequisites.Add("sharp_stone");
             hookRecipe.tier = 2;
             hookRecipe.idea = "A sliver of bone, carved into a bent point, would catch in a fish's mouth.";
             Bonus(hookRecipe, 0.4f, 15f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true), (CueType.Hunger, true));
 
             var rodRecipe = Recipe("fishing_rod", "Fishing rod", 6f, rod, (stick, 1), (str, 1), (hook, 1));
             // Only the hook: a second link to String would cross the whole tree (string is still an ingredient).
-            rodRecipe.prerequisites.Add("bone_hook");
             rodRecipe.tier = 2;
             Basic(rodRecipe, 5f, 12f, (CueType.HoldMaterials, true), (CueType.Combine, true));
 
             var stoneSpearRecipe = Recipe("stone_spear", "Stone spear", 12f, stoneSpear, (stick, 1), (sharp, 1), (rope, 1));
             stoneSpearRecipe.prerequisites.Add("spear");
-            stoneSpearRecipe.prerequisites.Add("rope");
             stoneSpearRecipe.tier = 4;
             Bonus(stoneSpearRecipe, 0.35f, 20f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true), (CueType.SeeHunter, false));
 
             var basketRecipe = Recipe("basket", "Basket", 25f, basket, (rope, 3));
             basketRecipe.idea = "Rope coiled round and round and sewn to itself would hold many things at once.";
-            basketRecipe.prerequisites.Add("rope");
             basketRecipe.tier = 2;
             Bonus(basketRecipe, 0.35f, 20f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true));
 
             var torchRecipe = Recipe("torch", "Torch", 10f, torch, (stick, 1), (grass, 3), (rope, 1));
             torchRecipe.idea = "Dry grass bound to the end of a stick would carry the fire away from the pit.";
             torchRecipe.prerequisites.Add("campfire");
-            torchRecipe.prerequisites.Add("rope");
             torchRecipe.tier = 2;
             Bonus(torchRecipe, 0.35f, 20f, 48f, (CueType.SeeFire, true), (CueType.HoldMaterials, true), (CueType.Combine, true));
 

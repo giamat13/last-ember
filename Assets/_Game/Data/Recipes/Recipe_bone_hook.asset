@@ -16,8 +16,7 @@ MonoBehaviour:
   displayName: Bone fish hook
   idea: A sliver of bone, carved into a bent point, would catch in a fish's mouth.
   tier: 2
-  prerequisites:
-  - sharp_stone
+  prerequisites: []
   ingredients:
   - item: {fileID: 11400000, guid: 47e783f87e3efbc4ab4c18f351cc6bbc, type: 2}
     count: 1

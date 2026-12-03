@@ -17,8 +17,7 @@ MonoBehaviour:
   idea: Rope coiled round and round and sewn to itself would hold many things at
     once.
   tier: 2
-  prerequisites:
-  - rope
+  prerequisites: []
   ingredients:
   - item: {fileID: 11400000, guid: 6af470fbde85fc9428b9a9e56758f08e, type: 2}
     count: 3

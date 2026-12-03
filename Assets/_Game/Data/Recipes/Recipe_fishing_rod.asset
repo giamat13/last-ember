@@ -16,8 +16,7 @@ MonoBehaviour:
   displayName: Fishing rod
   idea: 
   tier: 2
-  prerequisites:
-  - bone_hook
+  prerequisites: []
   ingredients:
   - item: {fileID: 11400000, guid: e7b0d02257fc60e4595c105d84156e92, type: 2}
     count: 1
