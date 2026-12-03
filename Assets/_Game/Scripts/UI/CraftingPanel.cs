@@ -38,9 +38,21 @@ namespace LastEmber.UI
         private void Build(RectTransform root)
         {
             var pr = panel = UIFactory.Panel("Panel", root, new Vector2(980f, 700f), Loc.Get("hud.crafting"));
-            list = UIFactory.Rect("List", pr);
-            list.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(CardWidth, 570f));
+            // Scroll view: more recipes than fit in the panel (mouse wheel / drag).
+            var viewport = UIFactory.Rect("Viewport", pr);
+            viewport.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(CardWidth + 24f, 570f));
+            viewport.gameObject.AddComponent<RectMask2D>();
+            viewport.gameObject.AddComponent<Image>().color = Color.clear; // catches the wheel between cards
+            list = UIFactory.Rect("List", viewport);
+            list.anchorMin = new Vector2(0.5f, 1f); list.anchorMax = new Vector2(0.5f, 1f); list.pivot = new Vector2(0.5f, 1f);
+            list.anchoredPosition = Vector2.zero; list.sizeDelta = new Vector2(CardWidth, 0f);
             UIFactory.VerticalList(list, 12f, TextAnchor.UpperCenter);
+            list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.content = list; scroll.viewport = viewport;
+            scroll.horizontal = false; scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 45f;
 
             empty = UIFactory.Text("Empty", pr, Loc.Get("hud.nothingcraftable"), 24f, UIFactory.InkDim);
             empty.rectTransform.Stretch(80f);
