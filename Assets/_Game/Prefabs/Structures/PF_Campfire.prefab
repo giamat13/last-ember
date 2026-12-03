@@ -10071,6 +10071,7 @@ MonoBehaviour:
   output: 1
   fearRadius: 9
   dryRadius: 3
+  burns: 1
 --- !u!114 &2572066683100723743
 MonoBehaviour:
   m_ObjectHideFlags: 0

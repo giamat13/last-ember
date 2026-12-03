@@ -111,6 +111,7 @@ namespace LastEmber.EditorTools
             bool first = true;
             foreach (var r in rs)
             {
+                if (r is ParticleSystemRenderer) continue; // a torch's flame must not shrink the item out of the icon
                 if (first) { b = r.bounds; first = false; } else b.Encapsulate(r.bounds);
             }
             return b;

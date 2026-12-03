@@ -215,7 +215,8 @@ namespace LastEmber.EditorTools
             var torch = Item("torch", "Torch", ItemCategory.Tool, 0.35f, 1, new Color(0.7f, 0.55f, 0.3f));
             // one torch per slot: each keeps its own burn
             torch.damage = 6f; torch.reach = 1.6f; torch.burnMinutes = 90f; torch.burntResult = charred;
-            torch.heldPosition = new Vector3(0f, 0.1f, 0.07f); torch.heldEuler = new Vector3(-55f, 0f, 0f);
+            // gripped low on the stick, head up and forward like a raised torch
+            torch.heldPosition = new Vector3(0f, 0.16f, 0.14f); torch.heldEuler = new Vector3(-50f, 0f, 0f);
             var stoneSpear = Item("stone_spear", "Stone spear", ItemCategory.Weapon, 1.4f, 1, new Color(0.55f, 0.5f, 0.45f));
             stoneSpear.toolType = ToolType.Spear; stoneSpear.damage = 34f; stoneSpear.reach = 2.4f; stoneSpear.throwable = true;
             stoneSpear.throwSpeed = 24f; stoneSpear.durability = 60;

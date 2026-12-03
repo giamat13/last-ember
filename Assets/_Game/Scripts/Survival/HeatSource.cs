@@ -16,6 +16,8 @@ namespace LastEmber.Survival
         public float fearRadius = 9f;
         [Tooltip("Radius within which wetness dries quickly.")]
         public float dryRadius = 3f;
+        [Tooltip("Standing in it burns (a campfire; not a torch).")]
+        public bool burns = true;
 
         public bool IsActive => isActiveAndEnabled && output > 0.01f;
         public float Radius => radius;
@@ -58,7 +60,7 @@ namespace LastEmber.Survival
             for (int i = 0; i < All.Count; i++)
             {
                 var h = All[i];
-                if (!h.IsActive) continue;
+                if (!h.IsActive || !h.burns) continue;
                 var p = h.transform.position;
                 float dx = feet.x - p.x, dz = feet.z - p.z;
                 if (dx * dx + dz * dz < reach * reach) return true;

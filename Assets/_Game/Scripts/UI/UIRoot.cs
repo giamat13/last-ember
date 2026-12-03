@@ -346,11 +346,12 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "morning", "day", "evening", "night" });
                 else if (command == "give" && ctx != null && ctx.Bag.Database != null)
                 {
+                    options.Add("ingredients");
                     foreach (var item in ctx.Bag.Database.items)
                         if (item != null && !string.IsNullOrWhiteSpace(item.id))
                         {
+                            // the id only: the shown name still works when typed, but listing both looked like two items
                             options.Add(item.id);
-                            if (!string.IsNullOrWhiteSpace(item.displayName)) options.Add(item.displayName.ToLowerInvariant().Replace(' ', '_'));
                         }
                 }
                 else if (command == "unlock" && ctx != null && ctx.Bag.Database != null)
@@ -377,6 +378,9 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "distance", "at" });
                 else if (command == "skill")
                     options.AddRange(new[] { "add", "set" });
+                else if (command == "give" && tokens[1].ToLowerInvariant() == "ingredients" && ctx != null && ctx.Bag.Database != null)
+                    foreach (var recipe in ctx.Bag.Database.recipes)
+                        if (recipe != null && !string.IsNullOrWhiteSpace(recipe.id)) options.Add(recipe.id);
             }
             else if (tokens.Length == 3 && tokens[0].Equals("skill", StringComparison.OrdinalIgnoreCase) &&
                      (tokens[1].Equals("xp", StringComparison.OrdinalIgnoreCase) ||
@@ -524,6 +528,8 @@ namespace LastEmber.UI
                 return;
             }
 
+            if (parts[1].ToLowerInvariant() == "ingredients") { GiveIngredients(parts); return; }
+
             string itemId = parts[1].ToLowerInvariant();
             var item = ctx.Bag.Database != null ? ctx.Bag.Database.Get(itemId) : null;
             // also by the name shown in game, spaces as underscores ("raw_salmon" = "Raw salmon")
@@ -539,6 +545,21 @@ namespace LastEmber.UI
             int given = ctx.Bag.Give(item, count);
             if (given > 0) GameEvents.Message(Loc.Format("debug.command.given", given, item.displayName));
             else GameEvents.Message(Loc.Get("debug.command.give.failed"), MessageKind.Denied);
+        }
+
+        /// <summary>give ingredients &lt;recipe&gt; [times]: everything a recipe uses, tools included.</summary>
+        private void GiveIngredients(string[] parts)
+        {
+            var recipe = parts.Length >= 3 && ctx.Bag.Database != null
+                ? ctx.Bag.Database.recipes.Find(r => r != null && r.id == parts[2].ToLowerInvariant()) : null;
+            if (recipe == null)
+            {
+                GameEvents.Message(Loc.Format("debug.command.unknown.item", parts.Length >= 3 ? parts[2] : ""), MessageKind.Denied);
+                return;
+            }
+            foreach (var i in recipe.ingredients) if (i.item != null) ctx.Bag.Give(i.item, i.count);
+            foreach (var t in recipe.tools) if (t != null && !ctx.Bag.Inventory.Has(t)) ctx.Bag.Give(t, 1);
+            GameEvents.Message(Loc.Format("debug.command.given", 1, recipe.displayName));
         }
 
         private void RunUnlockCommand(string[] parts)

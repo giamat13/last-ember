@@ -239,7 +239,7 @@ namespace LastEmber.Core
             {"debug.command.skill.level.add.invalid", "Cannot change {0} levels from the current level {1}/{2}."},
             {"debug.command.skill.level.added", "Changed {0} levels for {1}. Current level: {2}/{3}."},
             {"debug.command.skill.level.set", "Set {0} to level {1}/{2}."},
-            {"debug.command.give.usage", "Usage: give <itemId> [count]"},
+            {"debug.command.give.usage", "Usage: give <itemId> [count]  or  give ingredients <recipeId>"},
             {"debug.command.unknown.item", "Unknown item: {0}"},
             {"debug.command.given", "Gave {0} × {1}."},
             {"debug.command.give.failed", "Could not add that item. Check bag capacity."},

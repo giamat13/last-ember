@@ -296,7 +296,7 @@ namespace LastEmber.EditorTools
             // warms the hands a little; wolves keep their distance from it
             BuildUtil.Set(heat, "maxHeatC", 6f);
             BuildUtil.Set(heat, "radius", 1.5f);
-            heat.fearRadius = 5f; heat.dryRadius = 0f;
+            heat.fearRadius = 5f; heat.dryRadius = 0f; heat.burns = false;
             light.enabled = false; heat.enabled = false; // lit only while burning (TorchFlame)
             var tf = flame.gameObject.AddComponent<TorchFlame>();
             BuildUtil.Set(tf, "flameLight", light);
