@@ -7,9 +7,8 @@ namespace LastEmber.Core
     public enum SaveResult { Ok, Missing, Corrupt, Newer, Failed }
 
     /// <summary>
-    /// The save file on disk: one slot, written safely (a crash or power cut never leaves half a file), the previous
-    /// one kept as a backup and used if the main file is damaged. Export copies it anywhere; import checks a file
-    /// before it replaces the slot.
+    /// One world's save file, written safely. The previous version is kept as a backup.
+    /// Export copies a valid save to a file the player chose; import validates before replacing this slot.
     /// </summary>
     public sealed class SaveStore
     {
@@ -40,13 +39,17 @@ namespace LastEmber.Core
             return ReadFile(BackupPath, out data) == SaveResult.Ok ? SaveResult.Ok : result;
         }
 
-        /// <summary>Copies the current save to a file the player chose.</summary>
+        /// <summary>Copies the newest valid save, falling back to the backup if needed.</summary>
         public SaveResult Export(string destination)
         {
-            if (!File.Exists(MainPath)) return SaveResult.Missing;
+            var result = TryRead(out _);
+            if (result != SaveResult.Ok) return result;
+
+            // The main file can be missing or corrupt while the backup is still recoverable.
+            string source = ReadFile(MainPath, out _) == SaveResult.Ok ? MainPath : BackupPath;
             try
             {
-                File.Copy(MainPath, destination, true);
+                File.Copy(source, destination, true);
                 return SaveResult.Ok;
             }
             catch (Exception e) when (IsFileError(e))
@@ -56,7 +59,7 @@ namespace LastEmber.Core
             }
         }
 
-        /// <summary>Makes a file the player chose the current save. A bad file changes nothing.</summary>
+        /// <summary>Makes a file the player chose this slot's save. A bad file changes nothing.</summary>
         public SaveResult Import(string source)
         {
             var result = ReadFile(source, out _);
@@ -88,7 +91,7 @@ namespace LastEmber.Core
             }
             catch (ArgumentException)
             {
-                return SaveResult.Corrupt; // not JSON
+                return SaveResult.Corrupt;
             }
             catch (Exception e) when (IsFileError(e))
             {
@@ -105,7 +108,6 @@ namespace LastEmber.Core
                 string temp = MainPath + ".tmp";
                 WriteToDisk(temp, json);
                 if (!File.Exists(MainPath)) File.Move(temp, MainPath);
-                // A damaged file must not push the good backup out.
                 else File.Replace(temp, MainPath, ReadFile(MainPath, out _) == SaveResult.Ok ? BackupPath : null);
                 return SaveResult.Ok;
             }
@@ -126,7 +128,8 @@ namespace LastEmber.Core
         }
 
         private static bool IsFileError(Exception e) =>
-            e is IOException || e is UnauthorizedAccessException || e is NotSupportedException || e is System.Security.SecurityException;
+            e is IOException || e is UnauthorizedAccessException || e is NotSupportedException ||
+            e is System.Security.SecurityException;
 
         private static bool IsFinite(double v) => !double.IsNaN(v) && !double.IsInfinity(v);
         private static bool IsFinite(Vector3 v) => IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z);

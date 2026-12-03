@@ -1,23 +1,180 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using LastEmber.Core;
 
 namespace LastEmber.UI
 {
-    /// <summary>Title screen: Start, Settings (graphics levels and options), Quit. A small fire burns behind it.</summary>
+    /// <summary>Title, world list and world creation screens. Worlds are independent save slots.</summary>
     public class MainMenuUI : MonoBehaviour
     {
         [SerializeField] private string worldScene = "World";
 
+        private RectTransform root;
         private RectTransform main;
+        private RectTransform worldsScreen;
+        private RectTransform createScreen;
+        private RectTransform modal;
         private SettingsPanel settings;
+
         private TextMeshProUGUI loading;
+        private TextMeshProUGUI worldMessage;
+        private TextMeshProUGUI createMessage;
+        private TMP_InputField worldNameField;
         private TMP_InputField seedField;
-        private string confirming;
+        private TMP_InputField modalInput;
         private UnityEngine.UI.Button humanButton;
         private TextMeshProUGUI humanInfo;
         private int humanIndex;
+        private string modalWorldId;
+
+        private void Awake()
+        {
+            var canvas = UIFactory.CreateCanvas("MenuUI", 10);
+            canvas.transform.SetParent(transform, false);
+            root = (RectTransform)canvas.transform;
+
+            BuildMainScreen();
+            BuildWorldsScreen();
+            BuildCreateScreen();
+
+            loading = UIFactory.Text("Loading", root, "", 24f, UIFactory.InkDim, TextAlignmentOptions.BottomLeft);
+            loading.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(72f, 34f), new Vector2(900f, 36f));
+
+            settings = SettingsPanel.Create(root, HideSettings);
+            ShowMain();
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            Time.timeScale = 1f;
+            AudioListener.volume = PlayerPrefs.GetFloat("le.volume", 0.9f);
+        }
+
+        private void BuildMainScreen()
+        {
+            main = UIFactory.Rect("MainScreen", root);
+            main.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(115f, 0f), new Vector2(760f, 750f));
+            UIFactory.VerticalList(main, 15f, TextAnchor.MiddleLeft);
+
+            var title = UIFactory.Text("Title", main, Loc.Get("game.title"), 88f, UIFactory.Ink, TextAlignmentOptions.Left);
+            title.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
+            title.characterSpacing = 16f;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            title.rectTransform.sizeDelta = new Vector2(740f, 112f);
+
+            var tagline = UIFactory.Text("Tagline", main, Loc.Get("game.tagline"), 23f, UIFactory.InkDim, TextAlignmentOptions.Left);
+            tagline.rectTransform.sizeDelta = new Vector2(730f, 72f);
+
+            UIFactory.Button("Play", main, Loc.Get("world.menu.play"), ShowWorlds, 390f, 66f, 30f);
+            UIFactory.Button("Settings", main, Loc.Get("menu.settings"), ShowSettings, 390f, 58f, 26f);
+            UIFactory.Button("Quit", main, Loc.Get("menu.quit"), GameManager.QuitGame, 390f, 58f, 26f);
+        }
+
+        private void BuildWorldsScreen()
+        {
+            worldsScreen = UIFactory.Rect("WorldsScreen", root).Stretch();
+            var panel = UIFactory.Panel("WorldsPanel", worldsScreen, new Vector2(1510f, 850f), Loc.Get("world.menu.title"));
+
+            var subtitle = UIFactory.Text("Subtitle", panel, Loc.Get("world.menu.subtitle"), 20f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            subtitle.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -82f), new Vector2(-100f, 34f));
+
+            var viewportImage = UIFactory.Image("WorldViewport", panel, new Color(0f, 0f, 0f, 0.12f));
+            var viewport = viewportImage.rectTransform;
+            viewport.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -12f), new Vector2(1370f, 590f));
+            viewportImage.raycastTarget = true;
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            var content = UIFactory.Rect("WorldList", viewport);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(0f, 0f);
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 10f;
+            layout.padding = new RectOffset(8, 8, 8, 8);
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.content = content;
+            scroll.viewport = viewport;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.inertia = true;
+            scroll.scrollSensitivity = 45f;
+            worldListContent = content;
+
+            var footer = UIFactory.Rect("WorldActions", panel);
+            footer.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 55f), new Vector2(940f, 62f));
+            UIFactory.HorizontalList(footer, 12f, TextAnchor.MiddleCenter);
+            UIFactory.Button("CreateWorld", footer, Loc.Get("world.create"), ShowCreate, 245f, 58f, 22f);
+            UIFactory.Button("ImportWorld", footer, Loc.Get("world.import"), ImportWorld, 245f, 58f, 22f);
+            UIFactory.Button("Back", footer, Loc.Get("menu.back"), ShowMain, 190f, 58f, 22f);
+
+            worldMessage = UIFactory.Text("WorldMessage", panel, "", 18f, UIFactory.Ember, TextAlignmentOptions.Center);
+            worldMessage.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 16f), new Vector2(900f, 30f));
+        }
+
+        private RectTransform worldListContent;
+
+        private void BuildCreateScreen()
+        {
+            createScreen = UIFactory.Rect("CreateWorldScreen", root).Stretch();
+            var panel = UIFactory.Panel("CreateWorldPanel", createScreen, new Vector2(1120f, 820f), Loc.Get("world.create.title"));
+
+            var form = UIFactory.Rect("CreateWorldForm", panel);
+            form.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -12f), new Vector2(900f, 555f));
+            UIFactory.VerticalList(form, 20f, TextAnchor.MiddleCenter);
+
+            var nameRow = UIFactory.Row(form, Loc.Get("world.name"), 860f, 58f);
+            worldNameField = UIFactory.InputField("WorldName", nameRow, Loc.Get("world.name.placeholder"), 475f, 54f, 26f);
+            worldNameField.characterLimit = 48;
+
+            var seedRow = UIFactory.Row(form, Loc.Get("menu.seed"), 860f, 58f);
+            seedField = UIFactory.InputField("WorldSeed", seedRow, Loc.Get("menu.seed.placeholder"), 475f, 54f, 26f);
+
+            var humanRow = UIFactory.Row(form, Loc.Get("menu.human"), 860f, 58f);
+            humanButton = UIFactory.Button("Human", humanRow, "", NextHuman, 475f, 54f, 24f);
+
+            humanInfo = UIFactory.Text("HumanInfo", form, "", 19f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            humanInfo.rectTransform.sizeDelta = new Vector2(840f, 100f);
+            var infoLayout = humanInfo.gameObject.AddComponent<LayoutElement>();
+            infoLayout.preferredWidth = 840f;
+            infoLayout.preferredHeight = 100f;
+
+            var actions = UIFactory.Rect("CreateActions", form);
+            actions.sizeDelta = new Vector2(680f, 62f);
+            var actionLayout = actions.gameObject.AddComponent<LayoutElement>();
+            actionLayout.preferredWidth = 680f;
+            actionLayout.preferredHeight = 62f;
+            UIFactory.HorizontalList(actions, 14f, TextAnchor.MiddleCenter);
+            UIFactory.Button("Create", actions, Loc.Get("world.create.action"), CreateWorld, 290f, 60f, 25f);
+            UIFactory.Button("Cancel", actions, Loc.Get("menu.back"), ShowWorlds, 220f, 60f, 24f);
+
+            createMessage = UIFactory.Text("CreateMessage", panel, "", 18f, UIFactory.Ember, TextAlignmentOptions.Center);
+            createMessage.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 20f), new Vector2(900f, 32f));
+
+            ShowHuman();
+        }
 
         private void NextHuman()
         {
@@ -27,93 +184,283 @@ namespace LastEmber.UI
 
         private void ShowHuman()
         {
+            if (humanButton == null || humanInfo == null) return;
             var type = HumanTypes.All[humanIndex];
-            humanButton.GetComponentInChildren<TextMeshProUGUI>().text = Loc.Get(type.LocKey + ".name");
+            humanButton.SetLabel(Loc.Get(type.LocKey + ".name"));
             humanInfo.text = Loc.Get(type.LocKey + ".desc");
         }
 
-        private void Awake()
+        private void ShowMain()
         {
-            var canvas = UIFactory.CreateCanvas("MenuUI", 10);
-            canvas.transform.SetParent(transform, false);
-            var root = (RectTransform)canvas.transform;
+            CloseModal();
+            main.gameObject.SetActive(true);
+            worldsScreen.gameObject.SetActive(false);
+            createScreen.gameObject.SetActive(false);
+            if (settings != null) settings.gameObject.SetActive(false);
+            loading.text = "";
+        }
 
-            main = UIFactory.Rect("Main", root);
-            main.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(160f, 0f), new Vector2(700f, 640f));
-            UIFactory.VerticalList(main, 16f, TextAnchor.MiddleLeft);
+        private void ShowWorlds()
+        {
+            CloseModal();
+            main.gameObject.SetActive(false);
+            createScreen.gameObject.SetActive(false);
+            worldsScreen.gameObject.SetActive(true);
+            if (settings != null) settings.gameObject.SetActive(false);
+            worldMessage.text = "";
+            RefreshWorldList();
+        }
 
-            var title = UIFactory.Text("Title", main, Loc.Get("game.title"), 96f, UIFactory.Ink, TextAlignmentOptions.Left);
-            title.characterSpacing = 18f;
-            title.textWrappingMode = TextWrappingModes.NoWrap;
-            title.rectTransform.sizeDelta = new Vector2(700f, 120f);
-            var tag = UIFactory.Text("Tagline", main, Loc.Get("game.tagline"), 24f, UIFactory.InkDim, TextAlignmentOptions.Left);
-            tag.rectTransform.sizeDelta = new Vector2(700f, 70f);
-
-            if (SaveService.Store.HasSave) UIFactory.Button("Continue", main, Loc.Get("menu.load"), ContinueGame);
-            var seedRow = UIFactory.Row(main, Loc.Get("menu.seed"), 700f, 48f);
-            seedField = UIFactory.InputField("Seed", seedRow, Loc.Get("menu.seed.placeholder"), 340f);
-            var humanRow = UIFactory.Row(main, Loc.Get("menu.human"), 700f, 48f);
-            humanButton = UIFactory.Button("Human", humanRow, "", NextHuman, 340f, 48f, 24f);
-            humanInfo = UIFactory.Text("HumanInfo", main, "", 20f, UIFactory.InkDim, TextAlignmentOptions.Left);
-            humanInfo.rectTransform.sizeDelta = new Vector2(700f, 56f);
+        private void ShowCreate()
+        {
+            CloseModal();
+            main.gameObject.SetActive(false);
+            worldsScreen.gameObject.SetActive(false);
+            createScreen.gameObject.SetActive(true);
+            if (settings != null) settings.gameObject.SetActive(false);
+            worldNameField.text = Loc.Get("world.name.default");
+            seedField.text = "";
+            createMessage.text = "";
+            humanIndex = 0;
             ShowHuman();
-            UIFactory.Button("Start", main, Loc.Get("menu.start"), StartGame);
-            UIFactory.Button("Import", main, Loc.Get("menu.import"), ImportGame);
-            UIFactory.Button("Settings", main, Loc.Get("menu.settings"), () => { main.gameObject.SetActive(false); settings.gameObject.SetActive(true); });
-            UIFactory.Button("Quit", main, Loc.Get("menu.quit"), GameManager.QuitGame);
-
-            loading = UIFactory.Text("Loading", root, "", 26f, UIFactory.InkDim, TextAlignmentOptions.BottomLeft);
-            loading.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(160f, 60f), new Vector2(900f, 40f));
-
-            settings = SettingsPanel.Create(root, () => { settings.gameObject.SetActive(false); main.gameObject.SetActive(true); });
-
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-            Time.timeScale = 1f;
-            AudioListener.volume = PlayerPrefs.GetFloat("le.volume", 0.9f);
         }
 
-        /// <summary>The first press only warns, when there is a saved game to lose.</summary>
-        private bool Confirmed(string choice)
+        private void ShowSettings()
         {
-            if (!SaveService.Store.HasSave || confirming == choice) return true;
-            confirming = choice;
-            loading.text = Loc.Get("save.replace");
-            return false;
+            main.gameObject.SetActive(false);
+            worldsScreen.gameObject.SetActive(false);
+            createScreen.gameObject.SetActive(false);
+            settings.gameObject.SetActive(true);
         }
 
-        private void StartGame()
+        private void HideSettings()
         {
-            if (!Confirmed("new")) return;
-            GameSession.NewGame(GameSession.SeedFromText(seedField.text), HumanTypes.All[humanIndex].species); // empty = a random world
-            LoadWorld();
+            if (settings != null) settings.gameObject.SetActive(false);
+            ShowMain();
         }
 
-        private void ContinueGame()
+        private void RefreshWorldList()
         {
+            foreach (Transform child in worldListContent) Destroy(child.gameObject);
+
+            var entries = WorldLibrary.GetWorlds();
+            if (entries.Count == 0)
+            {
+                var empty = UIFactory.Text("NoWorlds", worldListContent, Loc.Get("world.empty"), 30f,
+                    UIFactory.InkDim, TextAlignmentOptions.Center);
+                empty.rectTransform.sizeDelta = new Vector2(1200f, 150f);
+                var le = empty.gameObject.AddComponent<LayoutElement>();
+                le.preferredWidth = 1200f;
+                le.preferredHeight = 150f;
+                return;
+            }
+
+            foreach (var entry in entries) CreateWorldRow(entry);
+        }
+
+        private void CreateWorldRow(WorldRecord world)
+        {
+            var rowImage = UIFactory.Image("World_" + world.id, worldListContent,
+                new Color(0.08f, 0.07f, 0.06f, 0.88f), UIFactory.SlotFrame);
+            var row = rowImage.rectTransform;
+            row.sizeDelta = new Vector2(1320f, 124f);
+            var le = row.gameObject.AddComponent<LayoutElement>();
+            le.preferredWidth = 1320f;
+            le.preferredHeight = 124f;
+            le.minHeight = 124f;
+
+            var name = UIFactory.Text("WorldName", row, world.name, 29f, UIFactory.Ink, TextAlignmentOptions.Left);
+            name.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
+            name.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0.48f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(28f, 20f), new Vector2(600f, 42f));
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+
+            var details = UIFactory.Text("WorldDetails", row, WorldDetails(world), 18f, UIFactory.InkDim, TextAlignmentOptions.Left);
+            details.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0.48f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(30f, -22f), new Vector2(600f, 34f));
+            details.textWrappingMode = TextWrappingModes.NoWrap;
+
+            var actions = UIFactory.Rect("WorldActions", row);
+            actions.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(-14f, 0f), new Vector2(650f, 60f));
+            UIFactory.HorizontalList(actions, 7f, TextAnchor.MiddleRight);
+            UIFactory.Button("Play", actions, Loc.Get("world.play"), () => PlayWorld(world), 126f, 52f, 19f);
+            UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 126f, 52f, 18f);
+            UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 126f, 52f, 18f);
+            UIFactory.Button("Delete", actions, Loc.Get("world.delete"), () => ShowDelete(world), 126f, 52f, 18f);
+        }
+
+        private static string WorldDetails(WorldRecord world)
+        {
+            string humanKey = "human." + HumanTypes.Parse(world.species).ToString().ToLowerInvariant() + ".name";
+            string progress = string.IsNullOrEmpty(world.savedAtUtc)
+                ? Loc.Get("world.notstarted")
+                : Loc.Format("world.days", Math.Max(1, (int)Math.Floor(world.totalHours / 24.0) + 1));
+            return Loc.Format("world.details", world.seed, Loc.Get(humanKey), progress);
+        }
+
+        private void PlayWorld(WorldRecord world)
+        {
+            if (!WorldLibrary.ActivateWorld(world.id))
+            {
+                worldMessage.text = Loc.Get("save.error.Missing");
+                return;
+            }
+
             var result = SaveService.Store.TryRead(out var data);
-            if (result != SaveResult.Ok) { ShowError(result); return; }
-            SaveService.BeginLoad(data);
+            if (result == SaveResult.Ok)
+            {
+                SaveService.BeginLoad(data);
+                LoadWorld();
+                return;
+            }
+
+            // A world created in the menu has metadata but no save until its first in-game save.
+            if (result == SaveResult.Missing && !SaveService.Store.HasSave)
+            {
+                GameSession.NewGame(world.seed, HumanTypes.Parse(world.species));
+                SaveService.ForgetPending();
+                LoadWorld();
+                return;
+            }
+
+            worldMessage.text = Loc.Get("save.error." + result);
+        }
+
+        private void CreateWorld()
+        {
+            string name = worldNameField.text.Trim();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                createMessage.text = Loc.Get("world.name.required");
+                return;
+            }
+
+            var species = HumanTypes.All[humanIndex].species;
+            GameSession.NewGame(GameSession.SeedFromText(seedField.text), species);
+            WorldLibrary.CreateWorld(name, GameSession.Seed, species);
+            SaveService.ForgetPending();
             LoadWorld();
         }
 
-        /// <summary>A file the player picks becomes the saved game and is played at once.</summary>
-        private void ImportGame()
+        private void ImportWorld()
         {
-            if (!Confirmed("import")) return;
-            var path = FileDialog.Open(Loc.Get("save.dialog.import"), SaveStore.Extension);
+            string path = FileDialog.Open(Loc.Get("save.dialog.import"), SaveStore.Extension);
             if (path == null) return;
-            var result = SaveService.Store.Import(path);
-            if (result != SaveResult.Ok) { ShowError(result); return; }
-            ContinueGame();
+
+            var result = WorldLibrary.ImportWorld(path, out var world);
+            if (result != SaveResult.Ok)
+            {
+                worldMessage.text = Loc.Get("save.error." + result);
+                return;
+            }
+
+            worldMessage.text = Loc.Format("world.imported", world.name);
+            RefreshWorldList();
+            worldMessage.text = Loc.Format("world.imported", world.name);
+        }
+
+        private void ExportWorld(WorldRecord world)
+        {
+            string fileName = SafeFileName(world.name) + "." + SaveStore.Extension;
+            string path = FileDialog.Save(Loc.Get("world.export.title"), SaveStore.Extension, fileName);
+            if (path == null) return;
+
+            var result = WorldLibrary.ExportWorld(world.id, path);
+            worldMessage.text = Loc.Get(result == SaveResult.Ok ? "save.exported" : "save.error." + result);
+        }
+
+        private void ShowRename(WorldRecord world)
+        {
+            CloseModal();
+            modalWorldId = world.id;
+            modal = UIFactory.Rect("RenameModal", root).Stretch();
+            var shade = UIFactory.Image("Shade", modal, new Color(0f, 0f, 0f, 0.72f));
+            shade.rectTransform.Stretch();
+            shade.raycastTarget = true;
+
+            var panel = UIFactory.Panel("RenamePanel", modal, new Vector2(700f, 350f), Loc.Get("world.rename.title"));
+            modalInput = UIFactory.InputField("RenameInput", panel, Loc.Get("world.name.placeholder"), 520f, 58f, 26f);
+            modalInput.text = world.name;
+            modalInput.characterLimit = 48;
+            modalInput.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 12f), new Vector2(520f, 58f));
+
+            var buttons = UIFactory.Rect("RenameButtons", panel);
+            buttons.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 42f), new Vector2(500f, 58f));
+            UIFactory.HorizontalList(buttons, 12f, TextAnchor.MiddleCenter);
+            UIFactory.Button("SaveRename", buttons, Loc.Get("menu.save"), () =>
+            {
+                if (!WorldLibrary.RenameWorld(modalWorldId, modalInput.text))
+                {
+                    worldMessage.text = Loc.Get("world.name.required");
+                    return;
+                }
+                CloseModal();
+                RefreshWorldList();
+            }, 220f, 56f, 22f);
+            UIFactory.Button("CancelRename", buttons, Loc.Get("menu.back"), CloseModal, 180f, 56f, 22f);
+        }
+
+        private void ShowDelete(WorldRecord world)
+        {
+            CloseModal();
+            modalWorldId = world.id;
+            modal = UIFactory.Rect("DeleteModal", root).Stretch();
+            var shade = UIFactory.Image("Shade", modal, new Color(0f, 0f, 0f, 0.72f));
+            shade.rectTransform.Stretch();
+            shade.raycastTarget = true;
+
+            var panel = UIFactory.Panel("DeletePanel", modal, new Vector2(720f, 340f), Loc.Get("world.delete.title"));
+            var warning = UIFactory.Text("DeleteWarning", panel, Loc.Format("world.delete.warning", world.name),
+                22f, UIFactory.Ink, TextAlignmentOptions.Center);
+            warning.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 18f), new Vector2(620f, 78f));
+
+            var buttons = UIFactory.Rect("DeleteButtons", panel);
+            buttons.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 42f), new Vector2(520f, 58f));
+            UIFactory.HorizontalList(buttons, 12f, TextAnchor.MiddleCenter);
+            UIFactory.Button("ConfirmDelete", buttons, Loc.Get("world.delete.confirm"), () =>
+            {
+                if (!WorldLibrary.DeleteWorld(modalWorldId))
+                {
+                    worldMessage.text = Loc.Get("save.error.Failed");
+                    CloseModal();
+                    return;
+                }
+                CloseModal();
+                RefreshWorldList();
+            }, 250f, 56f, 21f);
+            UIFactory.Button("CancelDelete", buttons, Loc.Get("menu.back"), CloseModal, 190f, 56f, 22f);
+        }
+
+        private void CloseModal()
+        {
+            if (modal != null) Destroy(modal.gameObject);
+            modal = null;
+            modalInput = null;
+            modalWorldId = null;
+        }
+
+        private static string SafeFileName(string name)
+        {
+            foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
+            name = name.Replace('/', '_').Replace('\\', '_');
+            return string.IsNullOrWhiteSpace(name) ? "last-ember-world" : name;
         }
 
         private void ShowError(SaveResult result) => loading.text = Loc.Get("save.error." + result);
 
         private void LoadWorld()
         {
-            loading.text = "...";
+            loading.text = Loc.Get("world.loading");
             main.gameObject.SetActive(false);
+            worldsScreen.gameObject.SetActive(false);
+            createScreen.gameObject.SetActive(false);
+            if (settings != null) settings.gameObject.SetActive(false);
+            CloseModal();
             GameEvents.ClearAll();
             SceneManager.LoadSceneAsync(worldScene);
         }
