@@ -65,7 +65,7 @@ namespace LastEmber.EditorTools
                     it.hungerRestore = cooked ? s.cookedHunger : s.cookedHunger * 0.4f;
                     it.poisonChance = cooked ? 0f : 0.2f;
                     it.spoilDays = cooked ? 2f : 1f;
-                    it.heldPosition = new Vector3(0f, 0.03f, 0.08f);
+                    it.heldPosition = Vector3.zero;
                     it.heldEuler = new Vector3(0f, 90f, 0f);
                     // a big fish is carried smaller in the hand view
                     it.heldScale = Mathf.Clamp(0.35f / Mathf.Max(0.3f, s.kg * 0.25f + 0.3f), 0.35f, 1f);

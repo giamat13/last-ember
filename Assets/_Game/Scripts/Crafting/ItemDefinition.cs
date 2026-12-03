@@ -21,8 +21,8 @@ namespace LastEmber.Crafting
         public Color iconColor = Color.gray;
         [Tooltip("Prefab dropped in the world / shown in hand.")]
         public GameObject worldPrefab;
-        [Tooltip("Local offset/rotation/scale when held in the first-person hand.")]
-        public Vector3 heldPosition = new Vector3(0.25f, -0.25f, 0.5f);
+        [Tooltip("Held in the first-person fist: offset of the mesh's middle from the hollow of the fingers, rotation and scale.")]
+        public Vector3 heldPosition = Vector3.zero;
         public Vector3 heldEuler = Vector3.zero;
         public float heldScale = 1f;
 

@@ -146,9 +146,7 @@ namespace LastEmber.Player
             if (item == null || item.worldPrefab == null) { hands.SetHolding(false); return; }
             heldVisual = Instantiate(item.worldPrefab, handAnchor);
             heldVisual.name = "Held_" + item.id;
-            heldVisual.transform.localPosition = item.heldPosition;
-            heldVisual.transform.localRotation = Quaternion.Euler(item.heldEuler);
-            heldVisual.transform.localScale = Vector3.one * item.heldScale;
+            HeldItemPose.Apply(heldVisual.transform, item);
             foreach (var col in heldVisual.GetComponentsInChildren<Collider>()) Destroy(col);
             foreach (var rb in heldVisual.GetComponentsInChildren<Rigidbody>()) Destroy(rb);
             foreach (var mb in heldVisual.GetComponentsInChildren<MonoBehaviour>()) Destroy(mb);

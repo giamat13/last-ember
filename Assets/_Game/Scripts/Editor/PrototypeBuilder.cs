@@ -154,42 +154,45 @@ namespace LastEmber.EditorTools
                 return it;
             }
             var stick = Item("stick", "Stick", ItemCategory.Material, 0.4f, 20, new Color(0.55f, 0.4f, 0.25f));
-            stick.fuelMinutes = 60f; stick.damage = 6f; stick.heldPosition = new Vector3(0f, 0.01f, 0.12f); stick.heldEuler = new Vector3(-55f, 0f, 0f);
+            stick.fuelMinutes = 60f; stick.damage = 6f; stick.heldPosition = new Vector3(0f, 0.1f, 0.07f); stick.heldEuler = new Vector3(-55f, 0f, 0f);
             var stone = Item("stone", "Stone", ItemCategory.Material, 0.6f, 10, new Color(0.55f, 0.55f, 0.55f));
-            stone.throwable = true; stone.damage = 5f; stone.throwSpeed = 20f; stone.heldPosition = new Vector3(0f, 0.035f, 0.04f);
+            stone.throwable = true; stone.damage = 5f; stone.throwSpeed = 20f; stone.heldPosition = Vector3.zero;
             var sharp = Item("sharp_stone", "Sharp stone", ItemCategory.Tool, 0.3f, 5, new Color(0.75f, 0.75f, 0.8f));
-            sharp.toolType = ToolType.SharpStone; sharp.damage = 8f; sharp.reach = 1.4f; sharp.durability = 40; sharp.heldPosition = new Vector3(0f, 0.03f, 0.05f);
+            sharp.toolType = ToolType.SharpStone; sharp.damage = 8f; sharp.reach = 1.4f; sharp.durability = 40; sharp.heldPosition = Vector3.zero;
             var spear = Item("spear", "Wooden spear", ItemCategory.Weapon, 1.2f, 1, new Color(0.7f, 0.55f, 0.35f));
             spear.toolType = ToolType.Spear; spear.damage = 22f; spear.reach = 2.4f; spear.throwable = true; spear.throwSpeed = 24f; spear.durability = 25;
-            spear.heldPosition = new Vector3(0f, 0.01f, 0.25f); spear.heldEuler = new Vector3(-8f, 0f, 0f);
+            spear.heldPosition = new Vector3(0f, 0.035f, 0.25f); spear.heldEuler = new Vector3(-8f, 0f, 0f);
             var berries = Item("berries", "Berries", ItemCategory.Food, 0.1f, 20, new Color(0.6f, 0.08f, 0.12f)); berries.damage = 1f;
-            berries.hungerRestore = 6f; berries.thirstRestore = 2f; berries.spoilDays = 3f; berries.heldPosition = new Vector3(0f, 0.03f, 0.03f);
+            berries.hungerRestore = 6f; berries.thirstRestore = 2f; berries.spoilDays = 3f; berries.heldPosition = Vector3.zero;
             var hazelnuts = Item("hazelnuts", "Hazelnuts", ItemCategory.Food, 0.05f, 30, new Color(0.56f, 0.34f, 0.16f));
-            hazelnuts.damage = 1f; hazelnuts.hungerRestore = 9f; hazelnuts.spoilDays = 0f; hazelnuts.heldPosition = new Vector3(0f, 0.03f, 0.03f);
+            hazelnuts.damage = 1f; hazelnuts.hungerRestore = 9f; hazelnuts.spoilDays = 0f; hazelnuts.heldPosition = Vector3.zero;
             var cooked = Item("cooked_meat", "Cooked meat", ItemCategory.Food, 0.4f, 5, new Color(0.45f, 0.25f, 0.12f)); cooked.damage = 10f;
-            cooked.hungerRestore = 30f; cooked.spoilDays = 3f; cooked.heldPosition = new Vector3(0f, 0.035f, 0.05f);
+            cooked.hungerRestore = 30f; cooked.spoilDays = 3f; cooked.heldPosition = Vector3.zero;
             var raw = Item("raw_meat", "Raw meat", ItemCategory.Food, 0.5f, 5, new Color(0.7f, 0.15f, 0.15f)); raw.damage = 7f;
-            raw.hungerRestore = 12f; raw.poisonChance = 0.35f; raw.spoilDays = 1.5f; raw.cookedResult = cooked; raw.heldPosition = new Vector3(0f, 0.035f, 0.05f);
+            raw.hungerRestore = 12f; raw.poisonChance = 0.35f; raw.spoilDays = 1.5f; raw.cookedResult = cooked; raw.heldPosition = Vector3.zero;
             var hide = Item("hide", "Hide", ItemCategory.Material, 1.0f, 5, new Color(0.5f, 0.42f, 0.32f)); hide.damage = 11f;
-            hide.heldPosition = new Vector3(0f, 0.03f, 0.08f);
+            hide.heldPosition = Vector3.zero;
             var grass = Item("grass", "Grass", ItemCategory.Material, 0.05f, 40, new Color(0.72f, 0.62f, 0.32f)); grass.damage = 2f;
-            grass.heldPosition = new Vector3(0f, 0.02f, 0.1f); grass.heldEuler = new Vector3(-35f, 0f, 0f);
+            grass.heldPosition = Vector3.zero; grass.heldEuler = new Vector3(-35f, 0f, 0f);
             var rope = Item("rope", "Rope", ItemCategory.Material, 0.2f, 10, new Color(0.6f, 0.48f, 0.26f)); rope.damage = 13f;
-            rope.heldPosition = new Vector3(0f, 0.03f, 0.08f);
+            rope.heldPosition = Vector3.zero;
             var mud = Item("mud", "Mud", ItemCategory.Material, 1.0f, 10, new Color(0.3f, 0.21f, 0.13f)); mud.damage = 1.5f;
-            mud.heldPosition = new Vector3(0f, 0.035f, 0.05f);
+            mud.heldPosition = Vector3.zero;
             var pyrite = Item("pyrite", "Pyrite", ItemCategory.Material, 0.5f, 5, new Color(0.8f, 0.68f, 0.28f)); pyrite.damage = 3f;
-            pyrite.heldPosition = new Vector3(0f, 0.035f, 0.05f);
+            pyrite.heldPosition = Vector3.zero;
             // raw nettle has no hunger value (not food) and must be cooked; cooking removes the sting
             var nettleRaw = Item("nettle_raw", "Raw nettle", ItemCategory.Food, 0.1f, 20, new Color(0.3f, 0.5f, 0.2f));
-            nettleRaw.healthChange = -10f; nettleRaw.handDamageOnGather = 4f; nettleRaw.spoilDays = 1f; nettleRaw.heldPosition = new Vector3(0f, 0.03f, 0.05f);
+            nettleRaw.healthChange = -10f; nettleRaw.handDamageOnGather = 4f; nettleRaw.spoilDays = 1f; nettleRaw.heldPosition = Vector3.zero;
             var nettleCooked = Item("nettle_cooked", "Cooked nettle", ItemCategory.Food, 0.1f, 20, new Color(0.38f, 0.52f, 0.18f));
-            nettleCooked.hungerRestore = 4f; nettleCooked.thirstRestore = 3f; nettleCooked.spoilDays = 2f; nettleCooked.heldPosition = new Vector3(0f, 0.03f, 0.05f);
+            nettleCooked.hungerRestore = 4f; nettleCooked.thirstRestore = 3f; nettleCooked.spoilDays = 2f; nettleCooked.heldPosition = Vector3.zero;
             nettleRaw.cookedResult = nettleCooked;
             // dry stems burn fast, like tinder
             var dryNettle = Item("dry_nettle", "Dry nettle stems", ItemCategory.Material, 0.05f, 20, new Color(0.55f, 0.5f, 0.3f));
-            dryNettle.fuelMinutes = 8f; dryNettle.heldPosition = new Vector3(0f, 0.02f, 0.1f);
+            dryNettle.fuelMinutes = 8f; dryNettle.heldPosition = Vector3.zero;
             BuildFishItems(b);
+            // heldPosition is now a nudge from the fist (HeldItemPose centres the mesh); clear the old far default
+            foreach (var it in b.items.Values)
+                if (it.heldPosition == new Vector3(0.25f, -0.25f, 0.5f)) it.heldPosition = Vector3.zero;
             BuildBearItems(b);
             foreach (var it in b.items.Values) EditorUtility.SetDirty(it);
 
@@ -1012,10 +1015,11 @@ namespace LastEmber.EditorTools
             var handsGo = BuildUtil.Child("Hands", camGo.transform, Vector3.zero);
             var armMats = new[] { BlenderMaterial("FP_Arms") };
             const string armFbx = "FP/SM_FP_Arms.fbx";
-            var right = BuildUtil.Child("RightArm", handsGo.transform, new Vector3(0.19f, -0.195f, 0.34f), Quaternion.Euler(0f, -10f, -8f));
+            var right = BuildUtil.Child("RightArm", handsGo.transform, new Vector3(0.18f, -0.175f, 0.35f), Quaternion.Euler(-4f, -10f, -28f));
             BlenderPart(armFbx, "SM_FP_Arm_R", "Mesh", right.transform, armMats, false);
-            var anchor = BuildUtil.Child("HandAnchor", right.transform, new Vector3(0f, 0.02f, 0.03f));
-            var left = BuildUtil.Child("LeftArm", handsGo.transform, new Vector3(-0.21f, -0.225f, 0.32f), Quaternion.Euler(4f, 12f, 8f));
+            // the hollow inside the curled fingers (le_arms.py: palm centre at 0, fingers curl down toward -Y)
+            var anchor = BuildUtil.Child("HandAnchor", right.transform, new Vector3(0f, -0.034f, 0.084f));
+            var left = BuildUtil.Child("LeftArm", handsGo.transform, new Vector3(-0.2f, -0.205f, 0.32f), Quaternion.Euler(0f, 12f, 24f));
             BlenderPart(armFbx, "SM_FP_Arm_L", "Mesh", left.transform, armMats, false);
             var hands = handsGo.AddComponent<FirstPersonHands>();
             BuildUtil.Set(hands, "rightArm", right.transform);

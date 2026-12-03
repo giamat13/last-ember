@@ -21,7 +21,7 @@ MonoBehaviour:
   icon: {fileID: -1160488213479540600, guid: 7a18ac61383401e4390427aa293b8de7, type: 3}
   iconColor: {r: 0.2475, g: 0.26099998, b: 0.27899998, a: 0.45}
   worldPrefab: {fileID: 2634524459541569996, guid: 0c5c396b4c34f7a4fadab2da6cc4dc6f, type: 3}
-  heldPosition: {x: 0, y: 0.03, z: 0.08}
+  heldPosition: {x: 0, y: 0, z: 0}
   heldEuler: {x: 0, y: 90, z: 0}
   heldScale: 0.35
   hungerRestore: 54
