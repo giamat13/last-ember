@@ -29,7 +29,7 @@ Steps:
 3. Open the cloned folder in Unity Hub (Add → Add project from disk, or `unity open .`).
 4. The first open takes several minutes. Unity imports all assets and packages and creates the `Library` folder, which is not stored in git.
 5. Optional, once: in Unity, Edit → Preferences → External Tools → External Script Editor → Visual Studio Code. Scripts then open in VS Code.
-6. To launch from VS Code, install its recommended extensions and press **F5**, then choose **Open Last Ember in Unity**. This opens the `World` scene and starts Play Mode; Unity CLI (`unity`) must be available.
+6. To launch from VS Code, install its recommended extensions and press **F5**, then choose **Open Last Ember in Unity**. This opens the `MainMenu` scene and starts Play Mode; Unity CLI (`unity`) must be available.
 7. Or open `Assets/_Game/Scenes/MainMenu.unity` and press Play in Unity.
 8. To run the automatic tests: Window → General → Test Runner → EditMode → Run All.
 

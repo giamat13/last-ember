@@ -34,15 +34,15 @@ if ($LASTEXITCODE -ne 0) {
     throw "Unity Editor did not become ready (exit code $LASTEXITCODE). Check the Unity Editor window for import or compile errors."
 }
 
-Write-Host 'Opening the gameplay scene...'
+Write-Host 'Opening the main menu scene...'
 & $unityCli command editor.playmode stop --project-path $projectPath
 if ($LASTEXITCODE -ne 0) {
     throw "Unity could not leave Play Mode before changing scenes (exit code $LASTEXITCODE)."
 }
 
-& $unityCli command scene open Assets/_Game/Scenes/World.unity --project-path $projectPath
+& $unityCli command scene open Assets/_Game/Scenes/MainMenu.unity --project-path $projectPath
 if ($LASTEXITCODE -ne 0) {
-    throw "Unity could not open the gameplay scene (exit code $LASTEXITCODE)."
+    throw "Unity could not open the main menu scene (exit code $LASTEXITCODE)."
 }
 
 Write-Host 'Starting Play Mode...'
