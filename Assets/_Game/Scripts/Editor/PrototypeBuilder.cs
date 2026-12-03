@@ -906,7 +906,7 @@ namespace LastEmber.EditorTools
             for (int l = 0; l < 2; l++)
             {
                 var part = BlenderPart(fbx, $"_LOD{l}", $"SM_Nettle_LOD{l}", green.transform, new[] { greenMat }, l == 0);
-                part.transform.localRotation = Quaternion.identity; // the FBX node carries a -90° X turn on top of Y-up mesh data: it lay flat
+                part.transform.localRotation = Quaternion.Euler(180f, 0f, 0f); // the mesh data grows down -Y (the FBX node turned it -90° X, so it lay flat): flip it upright
                 lods[l] = new[] { part.GetComponent<Renderer>() };
             }
             BuildUtil.AddLods(root, lods, new[] { 0.1f, 0.015f });
