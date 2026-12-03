@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_charred_stick
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: charred_stick
+  displayName: Charred stick
+  description: 
+  category: 0
+  weightKg: 0.15
+  maxStack: 10
+  icon: {fileID: 1091519192524261712, guid: 6b4761ccc8795ce4cb3e45b8edb3479e, type: 3}
+  iconColor: {r: 0.15, g: 0.13, b: 0.12, a: 1}
+  worldPrefab: {fileID: 6646234217436296998, guid: fdec0f0486cc77a49bf69b5890166bff, type: 3}
+  heldPosition: {x: 0, y: 0.1, z: 0.07}
+  heldEuler: {x: -55, y: 0, z: 0}
+  heldScale: 1
+  hungerRestore: 0
+  thirstRestore: 0
+  healthChange: 0
+  poisonChance: 0
+  spoilDays: 0
+  cookedResult: {fileID: 0}
+  smokedResult: {fileID: 0}
+  toolType: 0
+  damage: 5
+  reach: 2
+  throwable: 0
+  throwSpeed: 22
+  durability: 0
+  fuelMinutes: 30
+  extraSlots: 0
+  placedPrefab: {fileID: 0}
+  carryFactor: 1
+  damagePerKg: 0
+  burnMinutes: 0
+  burntResult: {fileID: 0}
+  handDamageOnGather: 0
+  protectsHands: 0

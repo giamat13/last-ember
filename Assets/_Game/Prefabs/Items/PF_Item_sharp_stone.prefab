@@ -162,6 +162,8 @@ MonoBehaviour:
   count: 1
   durabilityLeft: 0
   collectedAtHour: -1
+  burnedMinutes: 0
+  lit: 0
   stuckInGround: 0
 --- !u!114 &8219540072648792326
 MonoBehaviour:

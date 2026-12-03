@@ -60,6 +60,11 @@ namespace LastEmber.Crafting
         [Range(0f, 1f)] public float carryFactor = 1f;
         [Tooltip("Extra hit damage per kg of the held container with what is in it.")]
         public float damagePerKg;
+        [Header("Torch")]
+        [Tooltip("Game minutes it burns in all, held or lying on the ground. 0 = cannot burn.")]
+        public float burnMinutes;
+        [Tooltip("What is left when it has burnt down (null = nothing).")]
+        public ItemDefinition burntResult;
         [Header("Hands")]
         [Tooltip("Damage dealt when gathering a nettle patch bare-handed.")]
         public float handDamageOnGather;

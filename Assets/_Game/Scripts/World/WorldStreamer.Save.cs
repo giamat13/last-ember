@@ -118,7 +118,7 @@ namespace LastEmber.World
                 if (w == null || w.item == null || w.count <= 0) continue;
                 data.droppedItems.Add(new DroppedItemSave
                 {
-                    stack = new StackSave { item = w.item.id, count = w.count, durabilityLeft = w.durabilityLeft, collectedAtHour = w.collectedAtHour },
+                    stack = new StackSave { item = w.item.id, count = w.count, durabilityLeft = w.durabilityLeft, collectedAtHour = w.collectedAtHour, burnedMinutes = w.burnedMinutes, lit = w.lit },
                     position = w.transform.position, rotation = w.transform.rotation, stuckInGround = w.stuckInGround,
                 });
             }

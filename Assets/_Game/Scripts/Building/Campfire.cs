@@ -162,9 +162,17 @@ namespace LastEmber.Building
 
         public string GetDisplayName(PlayerContext p) => lit ? "Campfire" : EmbersHot ? "Glowing embers" : "Fire pit";
 
+        private static ItemStack Torch(PlayerContext p)
+        {
+            var s = p.Equipment.HeldStack;
+            return s != null && s.item.burnMinutes > 0f ? s : null;
+        }
+
         public string GetActionLabel(PlayerContext p)
         {
             var held = p.HeldItem;
+            var torch = Torch(p);
+            if (lit && torch != null && !torch.lit) return Loc.Get("hud.lighttorch");
             if (lit)
             {
                 if (held != null && held.cookedResult != null) return Loc.Get("hud.cook");
@@ -181,12 +189,29 @@ namespace LastEmber.Building
                 var held = p.HeldItem;
                 return held != null && held.cookedResult != null ? cookSeconds : 0f;
             }
+            var torch = Torch(p);
+            if (torch != null && torch.lit) return emberRelightSeconds;
             return EmbersHot ? emberRelightSeconds : drillSeconds;
         }
 
         public void Interact(PlayerContext p)
         {
             var inv = p.Bag.Inventory;
+            var torch = Torch(p);
+            if (lit && torch != null && !torch.lit)
+            {
+                torch.lit = true;
+                PlayerAudio.PlayAt(PlayerAudio.Sfx.Ignite, transform.position);
+                GameEvents.Message(Loc.Get("msg.torchlit"));
+                return;
+            }
+            if (!lit && torch != null && torch.lit)
+            {
+                // a burning torch pushed into the tinder lights the pit, no drilling
+                if (fuelMinutes <= 0f) fuelMinutes = startFuelMinutes * 0.5f;
+                Ignite();
+                return;
+            }
             if (lit)
             {
                 var held = p.HeldItem;

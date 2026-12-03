@@ -172,7 +172,7 @@ namespace LastEmber.AI
 
         protected override void OnHurt(HitInfo hit)
         {
-            if (Health01 < definition.fleeHealthFraction)
+            if (Health01 < definition.fleeHealthFraction || (hit.Fire && definition.fearsFire))
             {
                 fleeFrom = player != null ? player.position : hit.Point;
                 SetState(State.Flee);

@@ -4,6 +4,7 @@ using LastEmber.AI;
 using LastEmber.Building;
 using LastEmber.Core;
 using LastEmber.Crafting;
+using LastEmber.Survival;
 using LastEmber.World;
 
 namespace LastEmber.EditorTools
@@ -245,6 +246,67 @@ namespace LastEmber.EditorTools
         }
 
         /// <summary>Two crossed pairs of legs and a bar on top, lashed with rope; four hooks along the bar.</summary>
+        /// <summary>Flame, smoke, light and a little heat at the torch's head (its -Z end... the model's +Z after import).</summary>
+        private static void AddTorchFlame(Build b, GameObject prefab)
+        {
+            var path = AssetDatabase.GetAssetPath(prefab);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            var bounds = LocalBounds(root.transform.Find("Mesh").gameObject);
+            var flame = new GameObject("Flame").transform;
+            flame.SetParent(root.transform, false);
+            flame.localPosition = new Vector3(0f, 0f, bounds.max.z - 0.06f);
+            var flames = Particles(flame, "Flames", Vector3.zero, b.mats["FlameSheet"], 24, ps =>
+            {
+                var m = ps.main;
+                m.simulationSpace = ParticleSystemSimulationSpace.World;
+                m.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.5f);
+                m.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 0.45f);
+                m.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.15f);
+                m.startRotation = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
+                m.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.92f, 0.82f, 1f), new Color(1f, 0.78f, 0.6f, 1f));
+                m.gravityModifier = -0.05f;
+                var e = ps.emission; e.rateOverTime = 30f;
+                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 6f; sh.radius = 0.03f; sh.rotation = new Vector3(-90f, 0, 0);
+                var sz = ps.sizeOverLifetime; sz.enabled = true;
+                sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.55f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.3f)));
+                var g = new Gradient();
+                g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.72f, 0.5f), 0.6f), new GradientColorKey(new Color(1f, 0.42f, 0.22f), 1f) },
+                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.85f, 0.6f), new GradientAlphaKey(0f, 1f) });
+                var c = ps.colorOverLifetime; c.enabled = true; c.color = new ParticleSystem.MinMaxGradient(g);
+            });
+            var smoke = Particles(flame, "Smoke", new Vector3(0f, 0.12f, 0f), b.mats["Smoke"], 20, ps =>
+            {
+                var m = ps.main;
+                m.simulationSpace = ParticleSystemSimulationSpace.World;
+                m.startLifetime = new ParticleSystem.MinMaxCurve(1.5f, 2.5f);
+                m.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 0.4f);
+                m.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.16f);
+                m.startColor = new Color(0.8f, 0.8f, 0.8f, 0.35f);
+                m.gravityModifier = -0.03f;
+                var e = ps.emission; e.rateOverTime = 5f;
+                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 10f; sh.radius = 0.03f; sh.rotation = new Vector3(-90f, 0, 0);
+                var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 2.4f));
+            });
+            var light = new GameObject("Light").AddComponent<Light>();
+            light.transform.SetParent(flame, false);
+            light.transform.localPosition = new Vector3(0f, 0.1f, 0f);
+            light.type = LightType.Point; light.color = new Color(1f, 0.62f, 0.32f); light.range = 8f; light.intensity = 1.8f;
+            light.renderMode = LightRenderMode.ForcePixel;
+            var heat = flame.gameObject.AddComponent<HeatSource>();
+            // warms the hands a little; wolves keep their distance from it
+            BuildUtil.Set(heat, "maxHeatC", 6f);
+            BuildUtil.Set(heat, "radius", 1.5f);
+            heat.fearRadius = 5f; heat.dryRadius = 0f;
+            light.enabled = false; heat.enabled = false; // lit only while burning (TorchFlame)
+            var tf = flame.gameObject.AddComponent<TorchFlame>();
+            BuildUtil.Set(tf, "flameLight", light);
+            BuildUtil.Set(tf, "flames", flames);
+            BuildUtil.Set(tf, "smoke", smoke);
+            BuildUtil.Set(tf, "heat", heat);
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
         private static GameObject BuildPlacedBasket(Build b)
         {
             var root = new GameObject("PF_Basket");

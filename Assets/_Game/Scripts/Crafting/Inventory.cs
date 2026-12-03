@@ -12,6 +12,9 @@ namespace LastEmber.Crafting
         public int durabilityLeft;
         [Tooltip("Game hour the oldest item in the stack was collected (for spoiling).")]
         public double collectedAtHour;
+        [Tooltip("Torch: game minutes it has burnt, and whether it is burning now.")]
+        public float burnedMinutes;
+        public bool lit;
 
         public ItemStack(ItemDefinition item, int count, double now)
         {
@@ -165,7 +168,7 @@ namespace LastEmber.Crafting
             var s = slots[index];
             if (s == null) return null;
             int n = Mathf.Clamp(count, 1, s.count);
-            var taken = new ItemStack(s.item, n, s.collectedAtHour) { durabilityLeft = s.durabilityLeft };
+            var taken = new ItemStack(s.item, n, s.collectedAtHour) { durabilityLeft = s.durabilityLeft, burnedMinutes = s.burnedMinutes, lit = s.lit };
             s.count -= n;
             if (s.count <= 0) slots[index] = null;
             Touch();

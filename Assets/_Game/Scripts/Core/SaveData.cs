@@ -69,6 +69,9 @@ namespace LastEmber.Core
         public int count;
         public int durabilityLeft;
         public double collectedAtHour;
+        // torch (added with the torch; 0/false in old saves = a fresh torch, not burning)
+        public float burnedMinutes;
+        public bool lit;
     }
 
     [Serializable]

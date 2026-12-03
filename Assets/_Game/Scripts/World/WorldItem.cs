@@ -14,6 +14,9 @@ namespace LastEmber.World
         [Tooltip("Durability left for tools (0 = full).")]
         public int durabilityLeft;
         public double collectedAtHour = -1;
+        [Tooltip("Torch: game minutes burnt, and whether it burns where it lies.")]
+        public float burnedMinutes;
+        public bool lit;
         [HideInInspector] public bool stuckInGround;
 
         private static readonly List<WorldItem> dropped = new List<WorldItem>();
@@ -32,6 +35,13 @@ namespace LastEmber.World
             var inv = p.Bag.Inventory;
             int added = p.Bag.Give(item, count);
             if (added <= 0) return;
+            if (item.burnMinutes > 0f && (burnedMinutes > 0f || lit))
+            {
+                // the torch we just added: a fresh one, given this one's burn
+                for (int i = inv.SlotCount - 1; i >= 0; i--)
+                    if (inv[i] != null && inv[i].item == item && inv[i].burnedMinutes <= 0f && !inv[i].lit)
+                    { inv[i].burnedMinutes = burnedMinutes; inv[i].lit = lit; break; }
+            }
             if (durabilityLeft > 0 && item.durability > 0)
             {
                 // Restore the durability on the stack we just added to.
@@ -53,6 +63,8 @@ namespace LastEmber.World
             wi.item = stack.item; wi.count = stack.count;
             wi.durabilityLeft = stack.durabilityLeft;
             wi.collectedAtHour = stack.collectedAtHour;
+            wi.burnedMinutes = stack.burnedMinutes;
+            wi.lit = stack.lit;
             if (go.GetComponent<Rigidbody>() == null)
             {
                 var rb = go.AddComponent<Rigidbody>();

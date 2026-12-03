@@ -43,6 +43,7 @@ namespace LastEmber.Player
             if (!TryGetComponent<UnderwaterView>(out _)) gameObject.AddComponent<UnderwaterView>();
             Skills = gameObject.AddComponent<PlayerSkills>();
             Fishing = gameObject.AddComponent<FishingSystem>();
+            gameObject.AddComponent<PlayerTorch>();
             if (TryGetComponent<CraftingSystem>(out _))
             {
                 ideas = gameObject.AddComponent<IdeaSystem>();

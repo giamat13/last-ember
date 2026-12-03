@@ -3,6 +3,7 @@ using LastEmber.Core;
 using LastEmber.Crafting;
 using LastEmber.World;
 using LastEmber.AI;
+using LastEmber.Survival;
 
 namespace LastEmber.Player
 {
@@ -113,7 +114,8 @@ namespace LastEmber.Player
                 if (target != null)
                 {
                     bool vital = hit.collider.CompareTag("VitalSpot");
-                    target.TakeHit(new HitInfo { Damage = vital ? dmg * 2f : dmg, Point = hit.point, Direction = cam.forward, Source = gameObject });
+                    target.TakeHit(new HitInfo { Damage = vital ? dmg * 2f : dmg, Point = hit.point, Direction = cam.forward, Source = gameObject,
+                        Fire = HeldStack != null && HeldStack.lit });
                     PlayerAudio.PlayAt(PlayerAudio.Sfx.HitFlesh, hit.point);
                     ctx.Look.Shake(0.08f);
                     if (item != null && ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Get("msg.spearbroke"));
@@ -155,7 +157,9 @@ namespace LastEmber.Player
             HeldItemPose.Apply(heldVisual.transform, item);
             foreach (var col in heldVisual.GetComponentsInChildren<Collider>()) Destroy(col);
             foreach (var rb in heldVisual.GetComponentsInChildren<Rigidbody>()) Destroy(rb);
-            foreach (var mb in heldVisual.GetComponentsInChildren<MonoBehaviour>()) Destroy(mb);
+            // a torch keeps its flame (light, heat, fear) in the hand
+            foreach (var mb in heldVisual.GetComponentsInChildren<MonoBehaviour>())
+                if (!(mb is TorchFlame) && !(mb is HeatSource)) Destroy(mb);
             SetLayerRecursive(heldVisual, LayerMask.NameToLayer("FirstPerson"));
             hands.SetHolding(true);
         }

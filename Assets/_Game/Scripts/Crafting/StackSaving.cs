@@ -9,6 +9,7 @@ namespace LastEmber.Crafting
         public static StackSave ToSave(this ItemStack s) => new StackSave
         {
             item = s.item.id, count = s.count, durabilityLeft = s.durabilityLeft, collectedAtHour = s.collectedAtHour,
+            burnedMinutes = s.burnedMinutes, lit = s.lit,
         };
 
         /// <summary>Null if the item no longer exists or the stack is empty.</summary>
@@ -19,6 +20,8 @@ namespace LastEmber.Crafting
             return new ItemStack(item, Mathf.Min(s.count, Mathf.Max(1, item.maxStack)), s.collectedAtHour)
             {
                 durabilityLeft = Mathf.Clamp(s.durabilityLeft, 0, item.durability),
+                burnedMinutes = Mathf.Max(0f, s.burnedMinutes),
+                lit = s.lit && item.burnMinutes > 0f,
             };
         }
     }

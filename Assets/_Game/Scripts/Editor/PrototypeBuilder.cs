@@ -209,6 +209,13 @@ namespace LastEmber.EditorTools
             basket.extraSlots = 6; basket.carryFactor = 0.75f; basket.damagePerKg = 2.5f; basket.reach = 1.1f;
             // hangs from the fist by its handle: handle top in the hand, handle running through the fist
             basket.heldEuler = new Vector3(0f, 90f, 0f); basket.heldPosition = new Vector3(0f, -0.17f, 0f);
+            var charred = Item("charred_stick", "Charred stick", ItemCategory.Material, 0.15f, 10, new Color(0.15f, 0.13f, 0.12f));
+            charred.fuelMinutes = 30f; charred.damage = 5f;
+            charred.heldPosition = new Vector3(0f, 0.1f, 0.07f); charred.heldEuler = new Vector3(-55f, 0f, 0f);
+            var torch = Item("torch", "Torch", ItemCategory.Tool, 0.35f, 1, new Color(0.7f, 0.55f, 0.3f));
+            // one torch per slot: each keeps its own burn
+            torch.damage = 6f; torch.reach = 1.6f; torch.burnMinutes = 90f; torch.burntResult = charred;
+            torch.heldPosition = new Vector3(0f, 0.1f, 0.07f); torch.heldEuler = new Vector3(-55f, 0f, 0f);
             var stoneSpear = Item("stone_spear", "Stone spear", ItemCategory.Weapon, 1.4f, 1, new Color(0.55f, 0.5f, 0.45f));
             stoneSpear.toolType = ToolType.Spear; stoneSpear.damage = 34f; stoneSpear.reach = 2.4f; stoneSpear.throwable = true;
             stoneSpear.throwSpeed = 24f; stoneSpear.durability = 60;
@@ -310,6 +317,13 @@ namespace LastEmber.EditorTools
             basketRecipe.prerequisites.Add("rope");
             basketRecipe.tier = 2;
             Bonus(basketRecipe, 0.35f, 20f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true));
+
+            var torchRecipe = Recipe("torch", "Torch", 10f, torch, (stick, 1), (grass, 3), (rope, 1));
+            torchRecipe.idea = "Dry grass bound to the end of a stick would carry the fire away from the pit.";
+            torchRecipe.prerequisites.Add("campfire");
+            torchRecipe.prerequisites.Add("rope");
+            torchRecipe.tier = 2;
+            Bonus(torchRecipe, 0.35f, 20f, 48f, (CueType.SeeFire, true), (CueType.HoldMaterials, true), (CueType.Combine, true));
 
             b.db = BuildUtil.LoadOrCreate<ItemDatabase>(DataDir + "/ItemDatabase.asset");
             b.db.items = b.items.Values.ToList();
@@ -541,6 +555,9 @@ namespace LastEmber.EditorTools
             Make("stone_spear", "SM_Item_StoneSpear", "Item_StoneSpear", true);
             Make("basket", "SM_Item_Basket", "Item_Basket", false);
             b.items["basket"].placedPrefab = BuildPlacedBasket(b);
+            Make("charred_stick", "SM_Item_Stick", null, true, mat: Tinted("Item_Stick", "CharredStick", new Color(0.22f, 0.19f, 0.17f)));
+            Make("torch", "SM_Item_Torch", "Item_Torch", true);
+            AddTorchFlame(b, b.items["torch"].worldPrefab);
             // no Blender textures for nettle yet: plain colours until they are baked (see PROGRESS.md placeholders)
             Make("nettle_raw", "SM_Item_Nettle_Raw", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Raw", new Color(0.3f, 0.5f, 0.2f)));
             Make("nettle_cooked", "SM_Item_Nettle_Cooked", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Cooked", new Color(0.38f, 0.52f, 0.18f)));

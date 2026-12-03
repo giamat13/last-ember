@@ -71,6 +71,8 @@ MonoBehaviour:
   count: 1
   durabilityLeft: 0
   collectedAtHour: -1
+  burnedMinutes: 0
+  lit: 0
   stuckInGround: 0
 --- !u!1 &7947452577381331882
 GameObject:

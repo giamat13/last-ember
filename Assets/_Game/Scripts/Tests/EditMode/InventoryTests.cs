@@ -92,6 +92,21 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void ATorchKeepsItsBurnWhenTakenAndSaved()
+        {
+            var torch = Item("torch", 0.35f, 1);
+            torch.burnMinutes = 90f;
+            var inv = new Inventory(2, 100f);
+            inv.PutInSlot(0, new ItemStack(torch, 1, 0) { burnedMinutes = 40f, lit = true });
+            var taken = inv.TakeSlot(0, 1);
+            Assert.AreEqual(40f, taken.burnedMinutes);
+            Assert.IsTrue(taken.lit);
+            var save = taken.ToSave();
+            Assert.AreEqual(40f, save.burnedMinutes);
+            Assert.IsTrue(save.lit);
+        }
+
+        [Test]
         public void AddStacksIntoExistingSlots()
         {
             var stick = Item("stick", 0.3f, 10);
