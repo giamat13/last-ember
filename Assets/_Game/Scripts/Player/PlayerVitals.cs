@@ -54,18 +54,23 @@ namespace LastEmber.Player
         private float burnMessageCooldown;
         private int vomitStage = -1;
 
+        /// <summary>Takes the body of the current kind of person (also when it changes during play).</summary>
+        public void ApplyHumanType()
+        {
+            var h = GameSession.Human;
+            Model.ColdLossScale = h.coldLossMultiplier;
+            Model.HungerScale = h.hungerMultiplier;
+            Model.StaminaDrainScale = h.staminaDrainMultiplier;
+            Model.StaminaRegenScale = h.staminaRegenMultiplier;
+            Model.DamageTakenScale = h.damageTakenMultiplier;
+            Model.HealScale = h.healMultiplier;
+        }
+
         private void Awake()
         {
             ctx = GetComponent<PlayerContext>();
-            Model = new VitalsModel(settings)
-            {
-                ColdLossScale = GameSession.Human.coldLossMultiplier,
-                HungerScale = GameSession.Human.hungerMultiplier,
-                StaminaDrainScale = GameSession.Human.staminaDrainMultiplier,
-                StaminaRegenScale = GameSession.Human.staminaRegenMultiplier,
-                DamageTakenScale = GameSession.Human.damageTakenMultiplier,
-                HealScale = GameSession.Human.healMultiplier,
-            };
+            Model = new VitalsModel(settings);
+            ApplyHumanType();
             AirRemaining = settings.breathSeconds;
             TemperatureService.Settings = temperature;
             RespawnPoint = transform.position;

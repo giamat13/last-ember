@@ -149,7 +149,7 @@ namespace LastEmber.AI
             int aliveHares = 0;
             foreach (var h in hares) if (!h.IsDead) aliveHares++;
             foreach (var s in waiting) if (!s.dead && s.kind == HareKind) aliveHares++;
-            if (aliveHares < hareCount && harePrefab != null && TryFindSpawnPoint(ctx, out var p))
+            if (aliveHares < hareCount && harePrefab != null && TryFindSpawnPoint(ctx, out var p, b => b.hares))
                 hares.Add(Spawn(harePrefab, p));
 
             // The world goes on forever: animals left far behind are put away (far animals don't think).
@@ -189,12 +189,12 @@ namespace LastEmber.AI
             foreach (var bear in bears) if (!bear.IsDead) return;
             foreach (var s in waiting) if (s.kind == BearKind && !s.dead) return;
             float chance = GameClock.Season == Season.Autumn ? autumnBearChance : bearChance;
-            if (Random.value < chance && TryFindSpawnPoint(ctx, out var p)) bears.Add(Spawn(bearPrefab, p));
+            if (Random.value < chance && TryFindSpawnPoint(ctx, out var p, b => b.bears)) bears.Add(Spawn(bearPrefab, p));
         }
 
         private void SpawnPack(PlayerContext ctx)
         {
-            if (!TryFindSpawnPoint(ctx, out var center)) return;
+            if (!TryFindSpawnPoint(ctx, out var center, b => b.wolves)) return;
             int n = Random.Range(wolfPackMin, wolfPackMax + 1);
             for (int i = 0; i < n; i++)
             {
@@ -210,8 +210,10 @@ namespace LastEmber.AI
             }
         }
 
-        private bool TryFindSpawnPoint(PlayerContext ctx, out Vector3 point)
+        /// <summary>A hidden spot on the ground near the player; each biome lets the animal appear by its own chance.</summary>
+        private bool TryFindSpawnPoint(PlayerContext ctx, out Vector3 point, System.Func<BiomeDefinition, float> biomeChance)
         {
+            var noise = WorldStreamer.Instance != null ? WorldStreamer.Instance.Noise : null;
             Vector3 origin = ctx.transform.position;
             for (int i = 0; i < 12; i++)
             {
@@ -223,6 +225,7 @@ namespace LastEmber.AI
                 else continue; // no ground built there yet
                 if (!NavMesh.SamplePosition(p, out var hit, 4f, NavMesh.AllAreas)) continue;
                 if (Visible(ctx, hit.position)) continue;
+                if (noise != null && Random.value >= biomeChance(noise.Biomes.Get(noise.BiomeAt(hit.position.x, hit.position.z)))) continue;
                 point = hit.position;
                 return true;
             }

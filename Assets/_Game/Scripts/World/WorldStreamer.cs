@@ -95,24 +95,28 @@ namespace LastEmber.World
             var trees = new List<TreePrototype>();
             foreach (var p in settings.treePrefabs) if (p != null) trees.Add(new TreePrototype { prefab = p });
             treePrototypes = trees.ToArray();
-            detailPrototypes = new[]
+            // one grass layer per biome, each with the biome's grass colour
+            DetailPrototype Grass(Color healthy, Color dry) => settings.grassPrefab != null
+                ? new DetailPrototype
+                {
+                    prototype = settings.grassPrefab, usePrototypeMesh = true, useInstancing = true,
+                    renderMode = DetailRenderMode.VertexLit,
+                    healthyColor = healthy, dryColor = dry,
+                    minWidth = settings.grassTuftWidth.x, maxWidth = settings.grassTuftWidth.y,
+                    minHeight = settings.grassTuftHeight.x, maxHeight = settings.grassTuftHeight.y, noiseSpread = 0.4f,
+                }
+                : new DetailPrototype
+                {
+                    prototypeTexture = settings.grassTexture, renderMode = DetailRenderMode.Grass, usePrototypeMesh = false,
+                    healthyColor = healthy, dryColor = dry,
+                    minWidth = 0.5f, maxWidth = 0.9f, minHeight = 0.25f, maxHeight = 0.55f, noiseSpread = 0.4f,
+                };
+            detailPrototypes = new DetailPrototype[BiomeMap.Count];
+            for (int b = 0; b < BiomeMap.Count; b++)
             {
-                settings.grassPrefab != null
-                    ? new DetailPrototype
-                    {
-                        prototype = settings.grassPrefab, usePrototypeMesh = true, useInstancing = true,
-                        renderMode = DetailRenderMode.VertexLit,
-                        healthyColor = settings.grassHealthy, dryColor = settings.grassDry,
-                        minWidth = settings.grassTuftWidth.x, maxWidth = settings.grassTuftWidth.y,
-                        minHeight = settings.grassTuftHeight.x, maxHeight = settings.grassTuftHeight.y, noiseSpread = 0.4f,
-                    }
-                    : new DetailPrototype
-                    {
-                        prototypeTexture = settings.grassTexture, renderMode = DetailRenderMode.Grass, usePrototypeMesh = false,
-                        healthyColor = settings.grassHealthy, dryColor = settings.grassDry,
-                        minWidth = 0.5f, maxWidth = 0.9f, minHeight = 0.25f, maxHeight = 0.55f, noiseSpread = 0.4f,
-                    }
-            };
+                var def = Noise.Biomes.Get((Biome)b);
+                detailPrototypes[b] = Grass(MultiplyRgb(settings.grassHealthy, def.grassHealthy), MultiplyRgb(settings.grassDry, def.grassDry));
+            }
 
             var spawn = Noise.FindSpawn();
             var toWater = FindWaterDirection(spawn);
@@ -483,7 +487,7 @@ namespace LastEmber.World
             td.SetDetailResolution(settings.detailResolution, settings.detailPatch);
             td.detailPrototypes = detailPrototypes;
             td.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
-            td.SetDetailLayer(0, 0, 0, d.detail);
+            for (int b = 0; b < d.details.Length; b++) td.SetDetailLayer(0, 0, b, d.details[b]);
             GrassClearer.ApplyAll(chunk.root.GetComponent<Terrain>());
             td.wavingGrassStrength = 0.25f; td.wavingGrassAmount = 0.3f; td.wavingGrassSpeed = 0.4f;
             td.wavingGrassTint = new Color(0.8f, 0.8f, 0.7f);
@@ -752,5 +756,7 @@ namespace LastEmber.World
                 }
             return found;
         }
+
+        private static Color MultiplyRgb(Color a, Color b) => new Color(a.r * b.r, a.g * b.g, a.b * b.b, a.a);
     }
 }

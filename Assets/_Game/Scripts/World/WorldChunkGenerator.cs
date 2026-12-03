@@ -150,7 +150,8 @@ namespace LastEmber.World
         private static void Details(WorldNoise noise, WorldGenSettings s, ChunkData d)
         {
             int dr = s.detailResolution, ar = s.alphamapResolution;
-            d.detail = new int[dr, dr];
+            d.details = new int[BiomeMap.Count][,];
+            for (int b = 0; b < BiomeMap.Count; b++) d.details[b] = new int[dr, dr];
             float size = s.chunkSize;
             for (int y = 0; y < dr; y++)
                 for (int x = 0; x < dr; x++)
@@ -159,7 +160,11 @@ namespace LastEmber.World
                     if (g < 0.4f) continue;
                     float wx = d.origin.x + (x + 0.5f) / dr * size, wz = d.origin.z + (y + 0.5f) / dr * size;
                     float n = noise.GrassPatch(wx, wz) * d.Biome(wx, wz, b => b.grassDensity);
-                    d.detail[y, x] = Mathf.RoundToInt(Mathf.Lerp(0f, s.maxGrassPerCell, n) * g);
+                    int count = Mathf.RoundToInt(Mathf.Lerp(0f, s.maxGrassPerCell, n) * g);
+                    if (count == 0) continue;
+                    // the cell's tufts take the colour of one biome, picked by its share: borders blend tuft by tuft
+                    uint h = (uint)Hash(noise.Seed, d.cx * dr + x, d.cz * dr + y, 9);
+                    d.details[d.PickBiome(wx, wz, (h & 0xFFFF) / 65536f)][y, x] = count;
                 }
         }
 
@@ -200,7 +205,8 @@ namespace LastEmber.World
                     if (Next(r) > TreeChance(noise, s, d, wx, wz)) continue;
 
                     var biome = d.defs[(int)d.MainBiome(wx, wz)];
-                    var sp = biome.treeSpecies;
+                    // species mix blended over the border, so forests change gradually
+                    var sp = new Vector3(d.Biome(wx, wz, b => b.treeSpecies.x), d.Biome(wx, wz, b => b.treeSpecies.y), d.Biome(wx, wz, b => b.treeSpecies.z));
                     float pick = Next(r) * Mathf.Max(0.001f, sp.x + sp.y + sp.z);
                     int species = pick < sp.x ? 0 : pick < sp.x + sp.y ? 1 : 2;
                     int proto = (species + (Next(r) < 0.5f ? 0 : 3)) % kinds;

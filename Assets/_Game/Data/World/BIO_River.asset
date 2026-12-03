@@ -29,6 +29,8 @@ MonoBehaviour:
   gravel: 0.6
   rock: 0
   grassDensity: 0.6
+  grassHealthy: {r: 0.85, g: 1.05, b: 0.8, a: 1}
+  grassDry: {r: 0.95, g: 1, b: 0.8, a: 1}
   treeDensity: 0.3
   groveThreshold: -1
   treeSpecies: {x: 0.1, y: 0.15, z: 1}
@@ -43,3 +45,6 @@ MonoBehaviour:
   fallenTrees: 0
   tallGrass: 1
   riverBank: 1
+  hares: 0.7
+  wolves: 0.8
+  bears: 1

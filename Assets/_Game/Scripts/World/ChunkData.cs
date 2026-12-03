@@ -42,7 +42,8 @@ namespace LastEmber.World
         public float[,] riverExt;
         public float[,] heights01;
         public float[,,] alpha;
-        public int[,] detail;
+        /// <summary>Grass tufts per biome (one detail layer each, so each biome has its own grass colour), [biome][z, x].</summary>
+        public int[][,] details;
         public TreeInstance[] trees;
         public readonly List<GroundObject> objects = new List<GroundObject>();
         public float minHeight, maxHeight;
@@ -78,6 +79,25 @@ namespace LastEmber.World
                 if (w > 0.0001f) sum += w * value(defs[b]);
             }
             return sum;
+        }
+
+        /// <summary>A biome picked at a point by its share there (u = random 0..1), so borders mix gradually.</summary>
+        public int PickBiome(float wx, float wz, float u)
+        {
+            float step = spacing * (res - 1) / (biomeRes - 1);
+            float fx = Mathf.Clamp((wx - origin.x) / step, 0f, biomeRes - 1.001f), fz = Mathf.Clamp((wz - origin.z) / step, 0f, biomeRes - 1.001f);
+            int x0 = (int)fx, z0 = (int)fz, last = 0;
+            float tx = fx - x0, tz = fz - z0;
+            for (int b = 0; b < BiomeMap.Count; b++)
+            {
+                float w = (biomes[z0, x0, b] * (1f - tx) + biomes[z0, x0 + 1, b] * tx) * (1f - tz)
+                          + (biomes[z0 + 1, x0, b] * (1f - tx) + biomes[z0 + 1, x0 + 1, b] * tx) * tz;
+                if (w <= 0f) continue;
+                last = b;
+                u -= w;
+                if (u < 0f) return b;
+            }
+            return last;
         }
 
         /// <summary>The biome with the biggest share at a point.</summary>

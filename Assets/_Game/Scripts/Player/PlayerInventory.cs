@@ -26,6 +26,9 @@ namespace LastEmber.Player
 
         public int BaseSlots => Inventory.BaseSlots;
 
+        /// <summary>Carry limit of the current kind of person, before Strength (PlayerSkills adds that).</summary>
+        public float BaseCarryKg => settings.maxCarryKg * GameSession.Human.carryMultiplier;
+
         /// <summary>What fell out of a basket that left the bag, with no free slot for it, drops in front of the player.</summary>
         private void FitSlots()
         {

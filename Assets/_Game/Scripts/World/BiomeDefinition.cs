@@ -47,6 +47,9 @@ namespace LastEmber.World
         public float rock;
         [Tooltip("Short grass tufts, 0 to 1.")]
         [Range(0f, 1f)] public float grassDensity = 1f;
+        [Tooltip("Tint on the grass tufts (white = as painted). Each tuft is somewhere between these two.")]
+        public Color grassHealthy = Color.white;
+        public Color grassDry = Color.white;
 
         [Header("Trees")]
         [Tooltip("Chance of a tree on each tree spot inside groves (0 to 1).")]
@@ -69,6 +72,11 @@ namespace LastEmber.World
         public float tallGrass;
         [Tooltip("Mud and nettle on the water's edge.")]
         public float riverBank;
+
+        [Header("Animals (chance, 0 to 1, that one may appear here)")]
+        [Range(0f, 1f)] public float hares = 1f;
+        [Range(0f, 1f)] public float wolves = 1f;
+        [Range(0f, 1f)] public float bears = 1f;
 
         public bool Fits(float t, float m, float e) =>
             t >= temperature.x && t <= temperature.y && m >= moisture.x && m <= moisture.y && e >= elevation.x && e <= elevation.y;

@@ -339,7 +339,7 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "human" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -379,6 +379,8 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "add", "set" });
                 else if (command == "cheat")
                     options.AddRange(new[] { "hist", "history" });
+                else if (command == "human")
+                    options.AddRange(Enum.GetNames(typeof(HumanSpecies)));
             }
             else if (tokens.Length == 2)
             {
@@ -492,6 +494,7 @@ namespace LastEmber.UI
 
             bool isCheatCommand = commandName == "give" || commandName == "unlock" ||
                                   commandName == "spawn" || commandName == "place" || commandName == "skill" || commandName == "time" || commandName == "tp" || IsNeedCommand(commandName) ||
+                                  (commandName == "human" && parts.Length == 2) ||
                                   (commandName == "biome" && parts.Length == 3);
             if (isCheatCommand) GameManager.Instance?.RecordCheat(command);
 
@@ -506,6 +509,7 @@ namespace LastEmber.UI
                 case "biome": RunBiomeCommand(parts); break;
                 case "tp": RunTeleportCommand(parts); break;
                 case "health": case "warmth": case "hunger": case "thirst": RunNeedCommand(parts); break;
+                case "human": RunHumanCommand(parts); break;
                 default: GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied); break;
             }
 
@@ -838,6 +842,31 @@ namespace LastEmber.UI
             else if (need == "hunger") m.Hunger = next;
             else m.Thirst = next;
             GameEvents.Message(Loc.Format("debug.command.need.done", need, current, next, VitalsModel.Max), MessageKind.Ambient);
+        }
+
+        /// <summary>human: which kind of person you are; human &lt;kind&gt;: become that kind now (body, carry and learning speed change, XP stays).</summary>
+        private void RunHumanCommand(string[] parts)
+        {
+            string Name(HumanSpecies s) => Loc.Get(HumanTypes.Get(s).LocKey + ".name");
+            if (parts.Length == 1)
+            {
+                GameEvents.Message(Loc.Format("debug.command.human.now", Name(GameSession.Species)), MessageKind.Ambient);
+                return;
+            }
+            HumanSpecies? found = null;
+            foreach (HumanSpecies s in Enum.GetValues(typeof(HumanSpecies)))
+                if (s.ToString().Equals(parts[1], StringComparison.OrdinalIgnoreCase) ||
+                    s.ToString().IndexOf(parts[1], StringComparison.OrdinalIgnoreCase) >= 0 && parts[1].Length >= 4)
+                    found = s;
+            if (parts.Length != 2 || found == null || ctx == null)
+            {
+                GameEvents.Message(Loc.Format("debug.command.human.usage", string.Join(", ", Enum.GetNames(typeof(HumanSpecies)))), MessageKind.Denied);
+                return;
+            }
+            GameSession.Species = found.Value;
+            ctx.Vitals.ApplyHumanType();
+            ctx.Skills.ApplyHumanType();
+            GameEvents.Message(Loc.Format("debug.command.human.done", Name(found.Value)), MessageKind.Ambient);
         }
 
         /// <summary>tp &lt;metres&gt; [direction]: direction is degrees from where you look (90 = right) or n/ne/e/se/s/sw/w/nw.</summary>

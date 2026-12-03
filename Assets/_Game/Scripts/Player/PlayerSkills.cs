@@ -36,6 +36,20 @@ namespace LastEmber.Player
             if (skill == Skill.Strength) ApplyCarry();
         }
 
+        /// <summary>
+        /// The kind of person changed during play: XP stays, but levels now follow the new person's learning speed,
+        /// and the carry limit their body.
+        /// </summary>
+        public void ApplyHumanType()
+        {
+            var saved = new List<SkillSave>();
+            Model.Capture(saved);
+            Model = new SkillModel(settings.skills, GameSession.Human.skills);
+            Model.Restore(saved);
+            baseCarry = ctx.Bag.BaseCarryKg;
+            ApplyCarry();
+        }
+
         public void Restore(List<SkillSave> saved)
         {
             Model.Restore(saved);
