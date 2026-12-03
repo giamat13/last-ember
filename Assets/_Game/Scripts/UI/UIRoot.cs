@@ -28,6 +28,7 @@ namespace LastEmber.UI
         private PauseMenu pause;
         private DeathScreen death;
         private SkillsPanel skills;
+        private CarvingPanel carving;
         private PlayerContext ctx;
         private RectTransform debugCommandPanel;
         private TMP_InputField debugCommandInput;
@@ -51,10 +52,20 @@ namespace LastEmber.UI
             crafting = CraftingPanel.Create(canvas.transform, CloseAll);
             technologyTree = TechnologyTreePanel.Create(canvas.transform, CloseAll);
             skills = SkillsPanel.Create(canvas.transform);
+            carving = CarvingPanel.Create(canvas.transform);
+            GameEvents.OnCarvingRequested += OpenCarving;
             death = DeathScreen.Create(canvas.transform);
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
             CreateDebugCommandPanel(canvas.transform);
             CreateCheatHistoryPanel(canvas.transform);
+        }
+
+        private void OnDestroy() => GameEvents.OnCarvingRequested -= OpenCarving;
+
+        private void OpenCarving(int size, Action<bool[]> done)
+        {
+            if (AnyPanel || death.Showing) return;
+            carving.Open(size, done);
         }
 
         private void Start()
@@ -66,6 +77,7 @@ namespace LastEmber.UI
 
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
                                  technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || pause.gameObject.activeSelf ||
+                                 carving.Showing ||
                                  (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf) ||
                                  (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf);
 
@@ -130,6 +142,7 @@ namespace LastEmber.UI
                     if (pause.SettingsOpen) pause.HideSettings();
                     else SetPause(false);
                 }
+                else if (carving.Showing) carving.Close(false);
                 else if (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf) CloseAll();
                 else if (build != null && build.Active) build.Cancel();
                 else SetPause(true);
@@ -141,6 +154,7 @@ namespace LastEmber.UI
                 if (c.TechnologyTree.WasPressedThisFrame()) Toggle(technologyTree.gameObject);
                 if (c.Skills.WasPressedThisFrame()) Toggle(skills.gameObject);
             }
+            if (dead && carving.Showing) carving.Close(false);
             if (dead && (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf)) CloseAll();
 
             bool free = AnyPanel || death.Showing;

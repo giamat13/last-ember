@@ -37,6 +37,18 @@ namespace LastEmber.Crafting
         public float rubStaminaPerSecond = 4f;
         public int maxScratches = 64;
 
+        [Header("Carving on trees")]
+        [Tooltip("Squares per side of the drawing grid.")]
+        public int carvingPixels = 64;
+        [Tooltip("Width of the carved patch on the trunk (m).")]
+        public float carvingSize = 0.3f;
+        [Tooltip("Brush radius in grid squares.")]
+        public float carvingBrush = 1.4f;
+        [Tooltip("A new carving this close (m) on the same side of a tree replaces the old one.")]
+        public float carvingSameSpot = 0.5f;
+        public Color carvingColor = new Color(0.86f, 0.76f, 0.58f, 1f);
+        public Color carvingBarkColor = new Color(0.27f, 0.22f, 0.17f, 1f);
+
         [Header("Sticks falling from trees")]
         [Tooltip("Game hours before the first one falls, and between falls.")]
         public float firstFallHours = 3f;
@@ -55,6 +67,7 @@ namespace LastEmber.Crafting
         public GameObject scratchedRockPrefab;
         public GameObject oldSpearPrefab;
         public GameObject scratchPrefab;
+        public GameObject carvingPrefab;
         public ParticleSystem sparkPrefab;
         public ParticleSystem smokePuffPrefab;
     }

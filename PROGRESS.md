@@ -36,6 +36,8 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - **Torch (2026-12-03, #21):** stick + 3 grass + rope (idea after Campfire and Rope). Lit at a burning campfire (E); a burning torch lights an unlit pit at once. Burns 90 game minutes in hand or on the ground, then leaves a charred stick (fuel). Goes out in deep water or when put away. Small light (shadows follow the shadow setting), a little heat, wolves keep back and flee when hit with it. Burn time and lit state are saved. Model from Blender (`le_torch.py`). Play-mode check left to the user.
 - 2026-12-03 World generator 2: six biomes (River, Steppe, Forest-steppe, Forest, Tundra, Mountains) chosen per ~640 m region by temperature, moisture and elevation, with neighbour rules; land shape and all content come from the biome. Shares (30 km, 3 seeds): Steppe 35%, Forest-steppe 17%, Forest 15%, Tundra 15%, Mountains 12%, River 6%. Old saves load (player and buildings moved onto the new ground). Debug: `biome visual [on|off]`, `health|warmth|hunger|thirst <n>|set <v>`.
 
+- **Trail marks (2026-12-03, #98):** carve your own drawing into a tree (sharp stone in hand, E on a trunk opens a drawing screen; saved), and a stone pile from 5 stones (tier-1 idea, Blender model `le_cairn.py`, 3 LODs). Play-mode check left to the user.
+
 ## Left (moved to phase 3)
 - Grass and leaves swaying in the wind.
 

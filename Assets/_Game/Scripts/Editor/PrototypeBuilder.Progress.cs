@@ -20,6 +20,7 @@ namespace LastEmber.EditorTools
         {
             var p = b.progress;
             p.scratchPrefab = BuildScratch(b);
+            p.carvingPrefab = BuildCarving();
             p.oldFirePrefab = BuildOldFire();
             p.smoulderPrefab = BuildSmoulder(b);
             p.scratchedRockPrefab = BuildScratchedRock(b, p.scratchPrefab);
@@ -50,6 +51,19 @@ namespace LastEmber.EditorTools
             go.name = "PF_Scratch";
             Object.DestroyImmediate(go.GetComponent<Collider>());
             go.transform.localScale = Vector3.one * 0.18f;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            return SaveHint(go);
+        }
+
+        /// <summary>A quad for a drawing carved into bark; each carving gets its own texture at runtime.</summary>
+        private static GameObject BuildCarving()
+        {
+            var mat = BuildUtil.TransparentMaterial(MatDir + "/M_Carving.mat", BuildUtil.Lit, Color.white, false, null, 0.1f);
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            go.name = "PF_Carving";
+            Object.DestroyImmediate(go.GetComponent<Collider>());
             var r = go.GetComponent<MeshRenderer>();
             r.sharedMaterial = mat;
             r.shadowCastingMode = ShadowCastingMode.Off;

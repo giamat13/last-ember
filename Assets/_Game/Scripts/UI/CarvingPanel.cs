@@ -1,0 +1,119 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using LastEmber.Core;
+using LastEmber.Player;
+using LastEmber.World;
+
+namespace LastEmber.UI
+{
+    /// <summary>A patch of bark the player draws on with the mouse before it is carved into a tree.</summary>
+    public class CarvingPanel : MonoBehaviour, IPointerDownHandler, IDragHandler
+    {
+        private const float BoardSide = 512f;
+
+        private RawImage board;
+        private Texture2D texture;
+        private bool[] pixels;
+        private int size;
+        private Vector2 last;
+        private Action<bool[]> done;
+
+        public static CarvingPanel Create(Transform parent)
+        {
+            var root = UIFactory.Rect("CarvingPanel", parent);
+            root.Stretch();
+            var panel = root.gameObject.AddComponent<CarvingPanel>();
+            panel.Build(root);
+            root.gameObject.SetActive(false);
+            return panel;
+        }
+
+        private void Build(RectTransform root)
+        {
+            var frame = UIFactory.Panel("CarvingFrame", root, new Vector2(640f, 780f), Loc.Get("carving.title"));
+            var hint = UIFactory.Text("Hint", frame, Loc.Get("carving.hint"), 16f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            hint.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(0f, 26f));
+
+            board = new GameObject("Board", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            board.transform.SetParent(frame, false);
+            board.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -118f), Vector2.one * BoardSide);
+
+            var buttons = UIFactory.Rect("Buttons", frame);
+            buttons.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 36f), new Vector2(0f, 56f));
+            UIFactory.HorizontalList(buttons, 20f);
+            UIFactory.Button("Carve", buttons, Loc.Get("carving.carve"), () => Close(true), 170f, 52f, 24f);
+            UIFactory.Button("Clear", buttons, Loc.Get("carving.clear"), Clear, 170f, 52f, 24f);
+            UIFactory.Button("Cancel", buttons, Loc.Get("carving.cancel"), () => Close(false), 170f, 52f, 24f);
+        }
+
+        public bool Showing => gameObject.activeSelf;
+
+        public void Open(int gridSize, Action<bool[]> onCarved)
+        {
+            size = gridSize;
+            done = onCarved;
+            pixels = new bool[size * size];
+            if (texture != null && texture.width != size) { Destroy(texture); texture = null; }
+            Redraw();
+            gameObject.SetActive(true);
+        }
+
+        /// <summary>Carve = hand the drawing over; otherwise it is dropped.</summary>
+        public void Close(bool carve)
+        {
+            var callback = done;
+            done = null;
+            gameObject.SetActive(false);
+            if (carve) callback?.Invoke(pixels);
+        }
+
+        private void Clear()
+        {
+            Array.Clear(pixels, 0, pixels.Length);
+            Redraw();
+        }
+
+        private void Redraw()
+        {
+            var s = PlayerContext.Local.Bag.Database.Progress;
+            texture = CarvingPixels.ToTexture(pixels, size, s.carvingColor, s.carvingBarkColor, texture);
+            board.texture = texture;
+        }
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            if (ToGrid(e, out last)) Paint(last);
+        }
+
+        public void OnDrag(PointerEventData e)
+        {
+            if (!ToGrid(e, out var p)) return;
+            Paint(p);
+            last = p;
+        }
+
+        private void Paint(Vector2 to)
+        {
+            CarvingPixels.Stroke(pixels, size, last, to, PlayerContext.Local.Bag.Database.Progress.carvingBrush);
+            Redraw();
+        }
+
+        private bool ToGrid(PointerEventData e, out Vector2 grid)
+        {
+            grid = default;
+            var rt = board.rectTransform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, e.position, e.pressEventCamera, out var local)) return false;
+            var r = rt.rect;
+            grid = new Vector2((local.x - r.xMin) / r.width, (local.y - r.yMin) / r.height) * size;
+            return grid.x >= 0f && grid.y >= 0f && grid.x <= size && grid.y <= size;
+        }
+
+        private void OnDestroy()
+        {
+            if (texture != null) Destroy(texture);
+        }
+    }
+}

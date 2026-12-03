@@ -294,6 +294,10 @@ namespace LastEmber.EditorTools
             rackRecipe.tier = 2;
             Bonus(rackRecipe, 0.4f, 20f, 48f, (CueType.SeeFire, true), (CueType.HoldMaterials, true), (CueType.Combine, true));
 
+            var cairnRecipe = Recipe("cairn", "Stone pile", 0f, null, (stone, 5));
+            SetUpCairnRecipe(cairnRecipe);
+            Basic(cairnRecipe, 3f, 4f, (CueType.HoldMaterials, true), (CueType.Combine, true));
+
             var hookRecipe = Recipe("bone_hook", "Bone fish hook", 8f, hook, (bone, 1));
             hookRecipe.tools.Add(sharp);
             hookRecipe.tier = 2;
@@ -494,6 +498,8 @@ namespace LastEmber.EditorTools
             b.bearPrefab = BuildBear(b);
             b.recipes["smoking_rack"].buildPrefab = BuildSmokingRack(b);
             EditorUtility.SetDirty(b.recipes["smoking_rack"]);
+            b.recipes["cairn"].buildPrefab = BuildCairn();
+            EditorUtility.SetDirty(b.recipes["cairn"]);
             b.fishRipples = BuildRipples(b);
             b.fishSplash = BuildSplash(b);
             b.playerPrefab = BuildPlayer(b);

@@ -88,6 +88,12 @@ MonoBehaviour:
   rubSeconds: 3
   rubStaminaPerSecond: 4
   maxScratches: 64
+  carvingPixels: 64
+  carvingSize: 0.3
+  carvingBrush: 1.4
+  carvingSameSpot: 0.5
+  carvingColor: {r: 0.86, g: 0.76, b: 0.58, a: 1}
+  carvingBarkColor: {r: 0.27, g: 0.22, b: 0.17, a: 1}
   firstFallHours: 3
   fallEveryHours: 8
   treeRadius: 14
@@ -99,5 +105,6 @@ MonoBehaviour:
   scratchedRockPrefab: {fileID: 1808987344929658576, guid: 49b5745c1d2c36f48a1000f8da041304, type: 3}
   oldSpearPrefab: {fileID: 7766173500715381652, guid: 2bd1df0d5aa93a747bea971c4f4f6b0d, type: 3}
   scratchPrefab: {fileID: 1005463057198303639, guid: 8d5e516b06bab4241900091610c77977, type: 3}
+  carvingPrefab: {fileID: 6716020429466820175, guid: e1ecdf33c69606f4f885ce0c24149091, type: 3}
   sparkPrefab: {fileID: 8570327772542315914, guid: 15689751d8e111b4ea86c3412d1b6a28, type: 3}
   smokePuffPrefab: {fileID: 6663656579285899915, guid: 16cc3c2aecd1cdb43ae387b65c9ba495, type: 3}

@@ -36,6 +36,7 @@ namespace LastEmber.Core
         public List<BagSave> bags = new List<BagSave>();
         public List<AnimalSave> animals = new List<AnimalSave>();
         public List<ScratchSave> scratches = new List<ScratchSave>();
+        public List<CarvingSave> carvings = new List<CarvingSave>();
     }
 
     /// <summary>A cheat command recorded for this world.</summary>
@@ -79,6 +80,16 @@ namespace LastEmber.Core
     {
         public int slot;
         public StackSave stack = new StackSave();
+    }
+
+    /// <summary>A drawing carved into a tree's bark. pixels = CarvingPixels.Pack of a size x size grid.</summary>
+    [Serializable]
+    public class CarvingSave
+    {
+        public Vector3 position;
+        public Vector3 normal;
+        public int size;
+        public string pixels;
     }
 
     [Serializable]

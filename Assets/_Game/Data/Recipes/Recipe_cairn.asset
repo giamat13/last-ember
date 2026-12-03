@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b3dc0b167f716d44b2a445f4cc593d7, type: 3}
+  m_Name: Recipe_cairn
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.RecipeDefinition
+  id: cairn
+  displayName: Stone pile
+  idea: Stones piled high stand out from far away. A pile could show the way back.
+  tier: 1
+  prerequisites: []
+  ingredients:
+  - item: {fileID: 11400000, guid: fdfcc9d4a3ecff54185340bfa30e0902, type: 2}
+    count: 5
+  tools: []
+  output: {fileID: 0}
+  outputCount: 1
+  buildPrefab: {fileID: 244368041523259976, guid: 6143d32a648dcfc4d991ea0b4835c8df, type: 3}
+  craftSeconds: 0
+  certain: 1
+  chance: 0.3
+  delayMinutes: 3
+  deadlineHours: 4
+  sleepFactor: 1
+  cues:
+  - type: 0
+    needsMaterials: 1
+  - type: 1
+    needsMaterials: 1
