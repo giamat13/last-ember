@@ -18,8 +18,8 @@ namespace LastEmber.AI
         [Tooltip("A lone brown bear now and then, away in winter (asleep in its den).")]
         [SerializeField] private AnimalBrain bearPrefab;
         [Tooltip("Chance per check (every checkInterval s) that a bear wanders in; higher in autumn, when the salmon run.")]
-        [SerializeField] private float bearChance = 0.008f;
-        [SerializeField] private float autumnBearChance = 0.025f;
+        [SerializeField] private float bearChance = 0.015f;
+        [SerializeField] private float autumnBearChance = 0.04f;
         [SerializeField] private int hareCount = 6;
         [SerializeField] private int wolfPackMin = 2;
         [SerializeField] private int wolfPackMax = 3;

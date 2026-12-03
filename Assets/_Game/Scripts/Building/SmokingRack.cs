@@ -15,7 +15,7 @@ namespace LastEmber.Building
         [Tooltip("Where hung food dangles, one item per hook.")]
         [SerializeField] private Transform[] hooks;
         [Tooltip("Game hours in the smoke of a lit fire until hung food is smoked.")]
-        [SerializeField] private float smokeHours = 8f;
+        [SerializeField] private float smokeHours = 3f;
         [Tooltip("A lit campfire this close (m) smokes the rack.")]
         [SerializeField] private float fireRadius = 2.8f;
         [SerializeField] private float checkSeconds = 2f;

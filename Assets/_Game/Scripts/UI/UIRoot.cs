@@ -345,7 +345,11 @@ namespace LastEmber.UI
                 if (command == "give" && ctx != null && ctx.Bag.Database != null)
                 {
                     foreach (var item in ctx.Bag.Database.items)
-                        if (item != null && !string.IsNullOrWhiteSpace(item.id)) options.Add(item.id);
+                        if (item != null && !string.IsNullOrWhiteSpace(item.id))
+                        {
+                            options.Add(item.id);
+                            if (!string.IsNullOrWhiteSpace(item.displayName)) options.Add(item.displayName.ToLowerInvariant().Replace(' ', '_'));
+                        }
                 }
                 else if (command == "unlock" && ctx != null && ctx.Bag.Database != null)
                 {
@@ -385,6 +389,14 @@ namespace LastEmber.UI
                 if (!string.IsNullOrWhiteSpace(option) && option.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && unique.Add(option))
                     filtered.Add(option);
             filtered.Sort(StringComparer.OrdinalIgnoreCase);
+            // then anything containing what was typed ("salmon" finds fish_salmon, raw_salmon, smoked_salmon...)
+            var inside = new List<string>();
+            if (prefix.Length > 0)
+                foreach (string option in options)
+                    if (!string.IsNullOrWhiteSpace(option) && option.IndexOf(prefix, StringComparison.OrdinalIgnoreCase) > 0 && unique.Add(option))
+                        inside.Add(option);
+            inside.Sort(StringComparer.OrdinalIgnoreCase);
+            filtered.AddRange(inside);
             matches = filtered.ToArray();
         }
 
