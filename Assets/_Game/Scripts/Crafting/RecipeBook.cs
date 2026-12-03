@@ -8,12 +8,7 @@ namespace LastEmber.Crafting
         private readonly List<RecipeDefinition> all;
         private readonly HashSet<string> known = new HashSet<string>();
 
-        public RecipeBook(IEnumerable<RecipeDefinition> recipes)
-        {
-            all = new List<RecipeDefinition>(recipes);
-            // also reaches old saves: loading only adds to what is known
-            foreach (var r in all) if (r != null && r.knownFromStart) known.Add(r.id);
-        }
+        public RecipeBook(IEnumerable<RecipeDefinition> recipes) { all = new List<RecipeDefinition>(recipes); }
 
         public IReadOnlyCollection<string> KnownIds => known;
         public bool IsKnown(RecipeDefinition r) => r != null && known.Contains(r.id);

@@ -53,29 +53,33 @@ namespace LastEmber.World
         {
             float arc = width / radius;
             var verts = new Vector3[(columns + 1) * 2];
-            var normals = new Vector3[verts.Length];
-            var uvs = new Vector2[verts.Length];
             for (int i = 0; i <= columns; i++)
             {
-                float u = (float)i / columns, a = (u - 0.5f) * arc;
+                float a = ((float)i / columns - 0.5f) * arc;
                 // facing -Z (looking at the patch), right is -X
                 var n = new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a));
-                for (int j = 0; j < 2; j++)
-                {
-                    int k = i * 2 + j;
-                    verts[k] = n * radius + Vector3.up * (j - 0.5f) * width;
-                    normals[k] = n;
-                    uvs[k] = new Vector2(u, j);
-                }
+                for (int j = 0; j < 2; j++) verts[i * 2 + j] = n * radius + Vector3.up * (j - 0.5f) * width;
             }
-            var tris = new int[columns * 6];
+            return Patch(verts, columns, 1);
+        }
+
+        /// <summary>A grid mesh over the given corners (index = column * (rows + 1) + row), u to the right, v up.</summary>
+        public static Mesh Patch(Vector3[] verts, int columns, int rows)
+        {
+            var uvs = new Vector2[verts.Length];
+            for (int i = 0; i <= columns; i++)
+                for (int j = 0; j <= rows; j++) uvs[i * (rows + 1) + j] = new Vector2((float)i / columns, (float)j / rows);
+            var tris = new int[columns * rows * 6];
+            int t = 0;
             for (int i = 0; i < columns; i++)
-            {
-                int bl = i * 2, tl = bl + 1, br = bl + 2, tr = bl + 3, t = i * 6;
-                tris[t] = bl; tris[t + 1] = tl; tris[t + 2] = tr;
-                tris[t + 3] = bl; tris[t + 4] = tr; tris[t + 5] = br;
-            }
-            var mesh = new Mesh { name = "BarkPatch", vertices = verts, normals = normals, uv = uvs, triangles = tris };
+                for (int j = 0; j < rows; j++)
+                {
+                    int bl = i * (rows + 1) + j, tl = bl + 1, br = bl + rows + 1, tr = br + 1;
+                    tris[t++] = bl; tris[t++] = tl; tris[t++] = tr;
+                    tris[t++] = bl; tris[t++] = tr; tris[t++] = br;
+                }
+            var mesh = new Mesh { name = "BarkPatch", vertices = verts, uv = uvs, triangles = tris };
+            mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;
         }

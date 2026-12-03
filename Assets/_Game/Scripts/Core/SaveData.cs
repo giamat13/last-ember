@@ -92,6 +92,8 @@ namespace LastEmber.Core
         public string pixels;
         public float width;  // m along the bark; 0 = the default carving size
         public float radius; // trunk radius (m) it wraps around; 0 = flat
+        public int columns, rows;
+        public List<Vector3> patch = new List<Vector3>(); // world corners on the real bark; empty = bent by radius
     }
 
     [Serializable]

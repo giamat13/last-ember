@@ -298,6 +298,7 @@ namespace LastEmber.EditorTools
 
             var cairnRecipe = Recipe("cairn", "Stone pile", 0f, null, (stone, 5));
             SetUpCairnRecipe(cairnRecipe);
+            Basic(cairnRecipe, 3f, 4f, (CueType.HoldMaterials, true), (CueType.Combine, true));
 
             var hookRecipe = Recipe("bone_hook", "Bone fish hook", 8f, hook, (bone, 1));
             hookRecipe.tools.Add(sharp);
@@ -792,6 +793,7 @@ namespace LastEmber.EditorTools
                         c.radius = trunk;
                         c.height = Mathf.Min(8f, bounds.size.y * 0.5f);
                         c.center = new Vector3(0f, c.height * 0.5f, 0f);
+                        AddBarkProfile(g, matNames);
                     }));
             }
             return list.ToArray();

@@ -502,13 +502,15 @@ namespace LastEmber.World
             ground.enabled = true;
 
             var radii = new float[treePrototypes.Length];
+            var barks = new BarkProfile[treePrototypes.Length];
             for (int i = 0; i < radii.Length; i++)
             {
+                barks[i] = treePrototypes[i].prefab.GetComponent<BarkProfile>();
                 var trunk = treePrototypes[i].prefab.GetComponent<CapsuleCollider>();
                 radii[i] = trunk != null ? trunk.radius : 0f;
             }
             if (!broken.TryGetValue(chunk.coord, out var perTree)) broken[chunk.coord] = perTree = new Dictionary<int, int>();
-            chunk.root.AddComponent<TreeBranches>().Init(settings, GameSession.Seed, d, radii, perTree);
+            chunk.root.AddComponent<TreeBranches>().Init(settings, GameSession.Seed, d, radii, barks, perTree);
         }
 
         private void BuildObjects(Chunk chunk)

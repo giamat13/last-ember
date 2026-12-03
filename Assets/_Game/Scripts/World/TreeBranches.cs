@@ -15,14 +15,16 @@ namespace LastEmber.World
         private WorldGenSettings settings;
         private ChunkData data;
         private float[] radii;
+        private BarkProfile[] barks;
         private int seed;
         private Dictionary<int, int> broken;
         private readonly Dictionary<int, Tree> trees = new Dictionary<int, Tree>();
         private Vector3 lastPoint;
 
         public void Init(WorldGenSettings worldSettings, int worldSeed, ChunkData chunk, float[] trunkRadii,
-            Dictionary<int, int> brokenPerTree)
+            BarkProfile[] barkProfiles, Dictionary<int, int> brokenPerTree)
         {
+            barks = barkProfiles;
             settings = worldSettings; seed = worldSeed; data = chunk; radii = trunkRadii; broken = brokenPerTree;
         }
 
@@ -76,7 +78,11 @@ namespace LastEmber.World
                 {
                     var point = owner.lastPoint;
                     var t = owner.data.trees[index];
-                    p.GetComponent<TreeCarvings>().Begin(point, owner.OutFromTrunk(index, point), owner.radii[t.prototypeIndex] * t.widthScale);
+                    var d = owner.data;
+                    var treeBase = new Vector3(d.origin.x + t.position.x * owner.settings.chunkSize, 0f, d.origin.z + t.position.z * owner.settings.chunkSize);
+                    treeBase.y = d.HeightAt(treeBase.x, treeBase.z);
+                    p.GetComponent<TreeCarvings>().Begin(point, owner.OutFromTrunk(index, point), owner.radii[t.prototypeIndex] * t.widthScale,
+                        owner.barks[t.prototypeIndex], treeBase, t.rotation, t.widthScale, t.heightScale);
                     return;
                 }
                 if (owner.BranchesLeft(index) <= 0) return;

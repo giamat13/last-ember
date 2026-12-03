@@ -13,7 +13,6 @@ namespace LastEmber.EditorTools
         private static void SetUpCairnRecipe(RecipeDefinition r)
         {
             r.tier = 1;
-            r.knownFromStart = true;
             r.idea = "Stones piled high stand out from far away. A pile could show the way back.";
         }
 
@@ -27,6 +26,38 @@ namespace LastEmber.EditorTools
                     g.AddComponent<SurfaceTag>().stone = true;
                 });
 
+        /// <summary>The bark's shape near the ground (up to 3 m), from the LOD0 mesh's bark materials, for carvings.</summary>
+        public static void AddBarkProfile(GameObject tree, string[] matNames)
+        {
+            var mf = System.Array.Find(tree.GetComponentsInChildren<MeshFilter>(), f => f.name.EndsWith("_LOD0"));
+            if (mf == null) return;
+            var mesh = mf.sharedMesh;
+            var toTree = tree.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+            var verts = System.Array.ConvertAll(mesh.vertices, v => toTree.MultiplyPoint3x4(v));
+            var bark = new List<int>();
+            for (int sm = 0; sm < mesh.subMeshCount && sm < matNames.Length; sm++)
+                if (matNames[sm].StartsWith("Bark_")) bark.AddRange(mesh.GetTriangles(sm));
+            var p = tree.GetComponent<BarkProfile>() ?? tree.AddComponent<BarkProfile>();
+            p.radius = BarkProfile.Bake(verts, bark, p.angles, p.step, 3f, 0.8f);
+        }
+
+        /// <summary>For script run: bark profiles onto the existing tree prefabs only.</summary>
+        public static string AddBarkProfilesOnly()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var (key, mats, _) in TreeModels)
+            {
+                string path = $"{PrefabDir}/World/PF_Tree_{key}.prefab";
+                var root = PrefabUtility.LoadPrefabContents(path);
+                AddBarkProfile(root, mats);
+                var p = root.GetComponent<BarkProfile>();
+                sb.Append($"{key}: r@1.5m={p.RadiusAt(0f, 1.5f):F3}/{p.RadiusAt(Mathf.PI, 1.5f):F3} ");
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+            return sb.ToString();
+        }
+
         /// <summary>For -executeMethod / script run: only the trail-mark assets, without rebuilding the whole prototype.</summary>
         public static void BuildTrailMarksOnly()
         {
@@ -36,8 +67,9 @@ namespace LastEmber.EditorTools
             r.id = "cairn"; r.displayName = "Stone pile"; r.craftSeconds = 0f; r.output = null; r.outputCount = 1;
             r.ingredients = new List<ItemAmount> { new ItemAmount { item = stone, count = 5 } };
             r.tools = new List<ItemDefinition>(); r.prerequisites = new List<string>();
-            r.certain = false; r.delayMinutes = 10f; r.deadlineHours = 36f; r.sleepFactor = 1f; r.chance = 0.3f;
-            r.cues = new List<IdeaCue>();
+            // certain: stones in the bag bring it within minutes (any stone counts, see IdeaSystem)
+            r.certain = true; r.delayMinutes = 3f; r.deadlineHours = 4f; r.sleepFactor = 1f; r.chance = 0.3f;
+            r.cues = new List<IdeaCue> { new IdeaCue(CueType.HoldMaterials, true), new IdeaCue(CueType.Combine, true) };
             SetUpCairnRecipe(r);
             r.buildPrefab = BuildCairn();
             EditorUtility.SetDirty(r);

@@ -91,9 +91,10 @@ MonoBehaviour:
   carvingPixels: 64
   carvingSize: 0.3
   carvingMaxArc: 120
+  carvingGrid: 12
   carvingBrush: 1.4
   carvingSameSpot: 0.5
-  carvingOutset: 0.02
+  carvingOutset: 0.008
   carvingColor: {r: 0.86, g: 0.76, b: 0.58, a: 1}
   carvingBarkColor: {r: 0.27, g: 0.22, b: 0.17, a: 1}
   firstFallHours: 3

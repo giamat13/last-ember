@@ -44,12 +44,14 @@ namespace LastEmber.Crafting
         public float carvingSize = 0.3f;
         [Tooltip("The carving wraps around the trunk, at most this far around it (degrees).")]
         public float carvingMaxArc = 120f;
+        [Tooltip("Squares per side of the mesh that follows the bark.")]
+        public int carvingGrid = 12;
         [Tooltip("Brush radius in grid squares.")]
         public float carvingBrush = 1.4f;
         [Tooltip("A new carving this close (m) on the same side of a tree replaces the old one.")]
         public float carvingSameSpot = 0.5f;
         [Tooltip("How far (m) the carving stands off the trunk's collider, so bark bumps don't hide it.")]
-        public float carvingOutset = 0.02f;
+        public float carvingOutset = 0.008f;
         public Color carvingColor = new Color(0.86f, 0.76f, 0.58f, 1f);
         public Color carvingBarkColor = new Color(0.27f, 0.22f, 0.17f, 1f);
 
