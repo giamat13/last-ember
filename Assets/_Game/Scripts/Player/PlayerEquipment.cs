@@ -100,6 +100,9 @@ namespace LastEmber.Player
             PlayerAudio.Play(PlayerAudio.Sfx.Swing);
             float reach = item != null ? item.reach : 1.6f;
             float dmg = item != null && item.damage > 0f ? item.damage : bareHandDamage;
+            // a basket hits as hard as it is heavy, with what is in it
+            if (item != null && item.damagePerKg > 0f)
+                dmg = item.damagePerKg * (item.weightKg + ctx.Bag.Inventory.ContentsWeight(selected));
             var cam = ctx.Camera.transform;
             GameEvents.SkillPractice(Skill.Strength, "swing", 0.5f);
             bool touched = Physics.SphereCast(cam.position, 0.15f, cam.forward, out var hit, reach, hitMask, QueryTriggerInteraction.Ignore);

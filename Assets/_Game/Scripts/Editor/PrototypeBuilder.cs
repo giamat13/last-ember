@@ -204,8 +204,11 @@ namespace LastEmber.EditorTools
             var rod = Item("fishing_rod", "Fishing rod", ItemCategory.Tool, 0.5f, 1, new Color(0.5f, 0.38f, 0.22f));
             rod.toolType = ToolType.FishingRod; rod.durability = 10; rod.damage = 0f;
             rod.heldPosition = new Vector3(0f, 0.45f, 0.75f); // the mesh is centred on the fist: slide the 2.2 m rod forward so the hand grips the butt rod.heldEuler = new Vector3(-35f, 0f, 0f);
-            var basket = Item("basket", "Basket", ItemCategory.Tool, 0.7f, 1, new Color(0.62f, 0.5f, 0.3f)); basket.damage = 3f;
-            basket.extraSlots = 6; basket.heldPosition = Vector3.zero;
+            var basket = Item("basket", "Basket", ItemCategory.Tool, 0.7f, 1, new Color(0.62f, 0.5f, 0.3f)); basket.damage = 1f;
+            // short reach, hits by its weight; what is in it counts 25% lighter against carrying
+            basket.extraSlots = 6; basket.carryFactor = 0.75f; basket.damagePerKg = 2.5f; basket.reach = 1.1f;
+            // hangs from the fist by its handle: handle top in the hand, handle running through the fist
+            basket.heldEuler = new Vector3(0f, 90f, 0f); basket.heldPosition = new Vector3(0f, -0.17f, 0f);
             var stoneSpear = Item("stone_spear", "Stone spear", ItemCategory.Weapon, 1.4f, 1, new Color(0.55f, 0.5f, 0.45f));
             stoneSpear.toolType = ToolType.Spear; stoneSpear.damage = 34f; stoneSpear.reach = 2.4f; stoneSpear.throwable = true;
             stoneSpear.throwSpeed = 24f; stoneSpear.durability = 60;

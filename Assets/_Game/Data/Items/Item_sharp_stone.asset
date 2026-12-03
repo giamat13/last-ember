@@ -40,5 +40,7 @@ MonoBehaviour:
   fuelMinutes: 0
   extraSlots: 0
   placedPrefab: {fileID: 0}
+  carryFactor: 1
+  damagePerKg: 0
   handDamageOnGather: 0
   protectsHands: 0

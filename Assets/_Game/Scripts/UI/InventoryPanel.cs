@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,7 +27,7 @@ namespace LastEmber.UI
         }
 
         private PlayerContext ctx;
-        private SlotView[] views;
+        private List<SlotView> views;
         private readonly StatView[] stats = new StatView[6];
         private int picked = -1;
 
@@ -52,6 +53,12 @@ namespace LastEmber.UI
             return p;
         }
 
+        private const float Cell = 66f, Gap = 8f, LabelGap = 28f, GridHeight = 436f;
+        private static readonly Color[] BasketTints = { new Color(0.86f, 0.7f, 0.42f, 1f), new Color(0.72f, 0.82f, 0.5f, 1f) };
+        private RectTransform grid;
+        private readonly List<TextMeshProUGUI> basketLabels = new List<TextMeshProUGUI>();
+        private readonly List<int> basketOf = new List<int>(); // per slot: which basket's slots (-1 = bag)
+
         private void Build(RectTransform root)
         {
             var pr = UIFactory.Panel("Panel", root, new Vector2(1060f, 660f), Loc.Get("hud.inventory"));
@@ -75,10 +82,20 @@ namespace LastEmber.UI
             weightFill.rectTransform.Stretch();
 
             // Hands (slots 1-6) on top, the bag below, with a clear label between the two groups.
-            const float cell = 82f, gap = 10f;
-            var grid = UIFactory.Rect("Grid", pr);
-            grid.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(40f, -104f), new Vector2(6 * cell + 5 * gap, 480f));
+            const float cell = Cell, gap = Gap;
+            // Scrolls when baskets add more slots than fit (mouse wheel / drag).
+            var viewport = UIFactory.Rect("Viewport", pr);
+            viewport.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(40f, -104f), new Vector2(6 * cell + 5 * gap, GridHeight));
+            viewport.gameObject.AddComponent<RectMask2D>();
+            viewport.gameObject.AddComponent<Image>().color = Color.clear; // catches the wheel between slots
+            grid = UIFactory.Rect("Grid", viewport);
+            grid.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(6 * cell + 5 * gap, GridHeight));
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.content = grid; scroll.viewport = viewport;
+            scroll.horizontal = false; scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 45f;
 
             var hands = UIFactory.Text("HandsLabel", pr, "IN HAND  ·  1–6", 17f, UIFactory.InkDim,
                 TextAlignmentOptions.BottomLeft);
@@ -87,55 +104,16 @@ namespace LastEmber.UI
             hands.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(0f, 0f), new Vector2(42f, -102f), new Vector2(260f, 24f));
 
-            const int count = 26; // 20 bag slots + 6 from a basket
-            views = new SlotView[count];
-            for (int i = 0; i < count; i++)
-            {
-                int index = i;
-                int row = i / 6, col = i % 6;
-                float y = -(row * (cell + gap) + (row > 0 ? 30f : 0f));
-                var frame = UIFactory.Image("Slot" + i, grid, Color.white, UIFactory.SlotFrame);
-                frame.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(0f, 1f), new Vector2(col * (cell + gap), y), new Vector2(cell, cell));
-                frame.raycastTarget = true;
-
-                var btn = frame.gameObject.AddComponent<Button>();
-                btn.targetGraphic = frame;
-                var bc = btn.colors;
-                bc.highlightedColor = new Color(1f, 0.85f, 0.65f);
-                bc.pressedColor = new Color(1f, 0.6f, 0.3f);
-                btn.colors = bc;
-                btn.onClick.AddListener(() => Click(index));
-
-                var v = new SlotView { Frame = frame };
-                v.Icon = UIFactory.Image("Icon", frame.rectTransform, Color.clear);
-                v.Icon.rectTransform.Stretch(9f);
-                v.Icon.preserveAspect = true;
-
-                v.Letters = UIFactory.Text("Letters", frame.rectTransform, "", 18f,
-                    new Color(0f, 0f, 0f, 0.75f));
-                v.Letters.rectTransform.Stretch(4f);
-
-                v.Count = UIFactory.Text("Count", frame.rectTransform, "", 18f,
-                    UIFactory.Ink, TextAlignmentOptions.BottomRight);
-                v.Count.fontStyle = FontStyles.Bold;
-                v.Count.rectTransform.Stretch(6f);
-
-                if (i < Inventory.HotbarSize)
-                {
-                    var key = UIFactory.Text("Key", frame.rectTransform, (i + 1).ToString(),
-                        14f, UIFactory.InkDim, TextAlignmentOptions.TopLeft);
-                    key.rectTransform.Stretch(7f);
-                }
-                views[i] = v;
-            }
+            views = new List<SlotView>();
+            for (int i = 0; i < 26; i++) views.Add(MakeSlot(i));
 
             var bagLabel = UIFactory.Text("BagLabel", grid, "BAG", 17f, UIFactory.InkDim,
                 TextAlignmentOptions.BottomLeft);
             bagLabel.fontStyle = FontStyles.SmallCaps;
             bagLabel.characterSpacing = 1.8f;
             bagLabel.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 0f), new Vector2(2f, -(cell + gap) - 28f), new Vector2(200f, 24f));
+                new Vector2(0f, 0f), new Vector2(2f, -(cell + gap) - LabelGap + 2f), new Vector2(200f, 24f));
+
 
             // Selected item card.
             var sideImage = UIFactory.Image("Side", pr, Color.white, UIFactory.SlotFrame);
@@ -355,13 +333,92 @@ namespace LastEmber.UI
             }
         }
 
+        private SlotView MakeSlot(int i)
+        {
+            int index = i;
+            var frame = UIFactory.Image("Slot" + i, grid, Color.white, UIFactory.SlotFrame);
+            frame.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), Vector2.zero, new Vector2(Cell, Cell));
+            frame.raycastTarget = true;
+
+            var btn = frame.gameObject.AddComponent<Button>();
+            btn.targetGraphic = frame;
+            var bc = btn.colors;
+            bc.highlightedColor = new Color(1f, 0.85f, 0.65f);
+            bc.pressedColor = new Color(1f, 0.6f, 0.3f);
+            btn.colors = bc;
+            btn.onClick.AddListener(() => Click(index));
+
+            var v = new SlotView { Frame = frame };
+            v.Icon = UIFactory.Image("Icon", frame.rectTransform, Color.clear);
+            v.Icon.rectTransform.Stretch(9f);
+            v.Icon.preserveAspect = true;
+
+            v.Letters = UIFactory.Text("Letters", frame.rectTransform, "", 18f,
+                new Color(0f, 0f, 0f, 0.75f));
+            v.Letters.rectTransform.Stretch(4f);
+
+            v.Count = UIFactory.Text("Count", frame.rectTransform, "", 18f,
+                UIFactory.Ink, TextAlignmentOptions.BottomRight);
+            v.Count.fontStyle = FontStyles.Bold;
+            v.Count.rectTransform.Stretch(6f);
+
+            if (i < Inventory.HotbarSize)
+            {
+                var key = UIFactory.Text("Key", frame.rectTransform, (i + 1).ToString(),
+                    14f, UIFactory.InkDim, TextAlignmentOptions.TopLeft);
+                key.rectTransform.Stretch(7f);
+            }
+            return v;
+        }
+
+        /// <summary>Hands, the bag, then each basket's slots under a label of their own, all in the scrolling grid.</summary>
+        private void Layout(Inventory inv)
+        {
+            while (views.Count < inv.SlotCount) views.Add(MakeSlot(views.Count));
+            basketOf.Clear();
+            for (int i = 0; i < views.Count; i++) basketOf.Add(-1);
+            const int w = Inventory.HotbarSize;
+            float row = Cell + Gap;
+            void Put(int i, int k, float top) => views[i].Frame.rectTransform.anchoredPosition = new Vector2(k % w * row, top - k / w * row);
+            for (int i = 0; i < w; i++) Put(i, i, 0f);
+            float y = -row - LabelGap;
+            for (int i = w; i < inv.BaseSlots; i++) Put(i, i - w, y);
+            y -= Mathf.CeilToInt((inv.BaseSlots - w) / (float)w) * row;
+            int g = 0;
+            for (int b = 0; b < inv.BaseSlots; b++)
+            {
+                if (!inv.TryGetGroup(b, out int start, out int count)) continue;
+                y -= LabelGap;
+                if (g == basketLabels.Count)
+                {
+                    var l = UIFactory.Text("BasketLabel", grid, "", 17f, Color.white, TextAlignmentOptions.BottomLeft);
+                    l.fontStyle = FontStyles.SmallCaps;
+                    l.characterSpacing = 1.8f;
+                    l.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 0f), Vector2.zero, new Vector2(300f, 24f));
+                    basketLabels.Add(l);
+                }
+                var label = basketLabels[g];
+                label.gameObject.SetActive(true);
+                label.text = $"BASKET  ·  IN SLOT {b + 1}";
+                label.color = BasketTints[g % BasketTints.Length];
+                label.rectTransform.anchoredPosition = new Vector2(2f, y + 2f);
+                for (int k = 0; k < count; k++) { Put(start + k, k, y); basketOf[start + k] = g; }
+                y -= Mathf.CeilToInt(count / (float)w) * row;
+                g++;
+            }
+            for (int i = g; i < basketLabels.Count; i++) basketLabels[i].gameObject.SetActive(false);
+            grid.sizeDelta = new Vector2(grid.sizeDelta.x, Mathf.Max(GridHeight, -y));
+        }
+
         private void Refresh()
         {
             if (ctx == null) ctx = PlayerContext.Local;
             if (ctx == null || ctx.Bag == null || views == null) return;
 
             var inv = ctx.Bag.Inventory;
-            for (int i = 0; i < views.Length; i++)
+            Layout(inv);
+            for (int i = 0; i < views.Count; i++)
             {
                 var v = views[i];
                 var s = i < inv.SlotCount ? inv[i] : null;
@@ -378,6 +435,7 @@ namespace LastEmber.UI
                 v.Frame.color = i == picked ? new Color(1f, 0.62f, 0.3f, 1f)
                     : spoiled ? new Color(0.62f, 0.48f, 0.32f, 0.95f)
                     : i < Inventory.HotbarSize ? new Color(1f, 0.93f, 0.82f, 1f)
+                    : basketOf[i] >= 0 ? BasketTints[basketOf[i] % BasketTints.Length]
                     : new Color(0.85f, 0.85f, 0.85f, 0.9f);
                 v.Frame.gameObject.SetActive(i < inv.SlotCount);
             }

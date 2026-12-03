@@ -33,11 +33,16 @@ namespace LastEmber.Crafting
         public const int HotbarSize = 6;
 
         private ItemStack[] slots;
+        private readonly List<ItemStack> groups = new List<ItemStack>();
+        private readonly List<ItemStack> spilled = new List<ItemStack>();
         public float MaxWeightKg { get; set; }
         public event Action Changed;
 
+        /// <summary>Slots the bag has without a basket; slots past these are the basket's.</summary>
+        public int BaseSlots { get; }
         public Inventory(int slotCount, float maxWeightKg)
         {
+            BaseSlots = slotCount;
             slots = new ItemStack[slotCount];
             MaxWeightKg = maxWeightKg;
         }
@@ -46,9 +51,31 @@ namespace LastEmber.Crafting
         public ItemStack this[int i] => slots[i];
         public IReadOnlyList<ItemStack> Slots => slots;
 
+        /// <summary>Weight against carrying: a basket and its slots count by its carryFactor.</summary>
         public float TotalWeight
         {
-            get { float w = 0f; foreach (var s in slots) if (s != null) w += s.Weight; return w; }
+            get
+            {
+                float w = 0f;
+                for (int i = 0; i < BaseSlots; i++)
+                    if (slots[i] != null) w += slots[i].Weight * (IsContainer(slots[i]) ? slots[i].item.carryFactor : 1f);
+                int at = BaseSlots;
+                foreach (var g in groups)
+                {
+                    for (int k = 0; k < g.item.extraSlots; k++) if (slots[at + k] != null) w += slots[at + k].Weight * g.item.carryFactor;
+                    at += g.item.extraSlots;
+                }
+                return w;
+            }
+        }
+
+        /// <summary>Real weight of what is in the slots of the basket in a bag slot (0 when it is not a basket).</summary>
+        public float ContentsWeight(int slotIndex)
+        {
+            if (!TryGetGroup(slotIndex, out int start, out int count)) return 0f;
+            float w = 0f;
+            for (int k = start; k < start + count; k++) if (slots[k] != null) w += slots[k].Weight;
+            return w;
         }
 
         /// <summary>0 when light, 1 when at max weight (used to slow the player).</summary>
@@ -112,7 +139,7 @@ namespace LastEmber.Crafting
                 left -= n;
             }
             int added = toAdd - left;
-            if (added > 0) Changed?.Invoke();
+            if (added > 0) Touch();
             return added;
         }
 
@@ -129,7 +156,7 @@ namespace LastEmber.Crafting
                 s.count -= n; left -= n;
                 if (s.count <= 0) slots[i] = null;
             }
-            Changed?.Invoke();
+            Touch();
             return true;
         }
 
@@ -141,7 +168,7 @@ namespace LastEmber.Crafting
             var taken = new ItemStack(s.item, n, s.collectedAtHour) { durabilityLeft = s.durabilityLeft };
             s.count -= n;
             if (s.count <= 0) slots[index] = null;
-            Changed?.Invoke();
+            Touch();
             return taken;
         }
 
@@ -154,42 +181,93 @@ namespace LastEmber.Crafting
             if (s.durabilityLeft > 0) { Changed?.Invoke(); return false; }
             s.count--;
             if (s.count <= 0) slots[index] = null; else s.durabilityLeft = s.item.durability;
-            Changed?.Invoke();
+            Touch();
             return true;
         }
 
         public void Swap(int a, int b)
         {
             (slots[a], slots[b]) = (slots[b], slots[a]);
-            Changed?.Invoke();
+            Touch();
         }
 
         public void PutInSlot(int index, ItemStack stack)
         {
             slots[index] = stack;
+            Touch();
+        }
+
+        private static bool IsContainer(ItemStack s) => s != null && s.item != null && s.item.extraSlots > 0;
+
+        /// <summary>The slots a basket in a bag slot adds. Baskets carried in basket slots add none.</summary>
+        public bool TryGetGroup(int slotIndex, out int start, out int count)
+        {
+            start = BaseSlots; count = 0;
+            if (slotIndex < 0 || slotIndex >= BaseSlots || !IsContainer(slots[slotIndex])) return false;
+            foreach (var g in groups)
+            {
+                if (g == slots[slotIndex]) { count = g.item.extraSlots; return true; }
+                start += g.item.extraSlots;
+            }
+            return false;
+        }
+
+        /// <summary>Stacks that fell out when a basket left the bag and found no free slot; the owner drops them.</summary>
+        public List<ItemStack> TakeSpilled()
+        {
+            var s = new List<ItemStack>(spilled);
+            spilled.Clear();
+            return s;
+        }
+
+        private void Touch()
+        {
+            while (Relayout()) { }
             Changed?.Invoke();
         }
 
-        /// <summary>Changes the slot count. Stacks in removed slots move to free kept slots; what does not fit is returned.</summary>
-        public List<ItemStack> Resize(int count)
+        /// <summary>
+        /// Every basket in a bag slot adds its slots after the bag's, in the order of the baskets' slots, and keeps
+        /// what is in them when baskets move. When a basket leaves, its things go to free bag slots or spill.
+        /// Returns true when it changed (a spilled basket may then need slots of its own).
+        /// </summary>
+        private bool Relayout()
         {
-            var overflow = new List<ItemStack>();
-            if (count == slots.Length) return overflow;
-            for (int i = count; i < slots.Length; i++)
+            var want = new List<ItemStack>();
+            for (int i = 0; i < BaseSlots; i++) if (IsContainer(slots[i])) want.Add(slots[i]);
+            bool same = want.Count == groups.Count;
+            for (int i = 0; same && i < want.Count; i++) same = want[i] == groups[i];
+            if (same) return false;
+            var oldStart = new Dictionary<ItemStack, int>();
+            var loose = new List<ItemStack>();
+            int at = BaseSlots;
+            foreach (var g in groups)
             {
-                if (slots[i] == null) continue;
-                int free = Array.IndexOf(slots, null);
-                if (free >= 0 && free < count) slots[free] = slots[i]; else overflow.Add(slots[i]);
+                oldStart[g] = at;
+                if (!want.Contains(g))
+                    for (int k = 0; k < g.item.extraSlots; k++) if (slots[at + k] != null) loose.Add(slots[at + k]);
+                at += g.item.extraSlots;
             }
-            Array.Resize(ref slots, count);
-            Changed?.Invoke();
-            return overflow;
+            var next = new List<ItemStack>(slots.Length);
+            for (int i = 0; i < BaseSlots; i++) next.Add(slots[i]);
+            foreach (var w in want)
+                for (int k = 0; k < w.item.extraSlots; k++)
+                    next.Add(oldStart.TryGetValue(w, out int s) ? slots[s + k] : null);
+            foreach (var l in loose)
+            {
+                int free = next.IndexOf(null);
+                if (free >= 0) next[free] = l; else spilled.Add(l);
+            }
+            slots = next.ToArray();
+            groups.Clear();
+            groups.AddRange(want);
+            return true;
         }
 
         public void Clear()
         {
             for (int i = 0; i < slots.Length; i++) slots[i] = null;
-            Changed?.Invoke();
+            Touch();
         }
     }
 }

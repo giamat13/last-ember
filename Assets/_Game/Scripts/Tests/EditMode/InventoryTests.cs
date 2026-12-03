@@ -24,21 +24,71 @@ namespace LastEmber.Tests
             created.Clear();
         }
 
+        private ItemDefinition Basket(string id)
+        {
+            var b = Item(id, 1f, 1);
+            b.extraSlots = 2; b.carryFactor = 0.75f;
+            return b;
+        }
+
         [Test]
-        public void ShrinkMovesItemsIntoFreeSlotsAndReturnsTheRest()
+        public void EveryBasketAddsItsOwnSlots()
+        {
+            var inv = new Inventory(3, 100f);
+            inv.PutInSlot(0, new ItemStack(Basket("a"), 1, 0));
+            inv.PutInSlot(1, new ItemStack(Basket("b"), 1, 0));
+            Assert.AreEqual(3 + 2 + 2, inv.SlotCount);
+            Assert.IsTrue(inv.TryGetGroup(1, out int start, out int count));
+            Assert.AreEqual(5, start);
+            Assert.AreEqual(2, count);
+        }
+
+        [Test]
+        public void ThingsStayWithTheirBasketWhenBasketsSwap()
         {
             var stone = Item("stone", 1f, 1);
-            var inv = new Inventory(4, 100f);
-            inv.PutInSlot(0, new ItemStack(stone, 1, 0));
+            var inv = new Inventory(3, 100f);
+            var a = new ItemStack(Basket("a"), 1, 0);
+            inv.PutInSlot(0, a);
+            inv.PutInSlot(1, new ItemStack(Basket("b"), 1, 0));
+            inv.PutInSlot(3, new ItemStack(stone, 1, 0));   // first slot of basket a
+            inv.Swap(0, 1);
+            Assert.IsTrue(inv.TryGetGroup(1, out int start, out _));
+            Assert.AreSame(a, inv[1]);
+            Assert.AreEqual(stone, inv[start].item);
+        }
+
+        [Test]
+        public void ThingsFallIntoTheBagOrOutWhenABasketLeaves()
+        {
+            var stone = Item("stone", 1f, 1);
+            var inv = new Inventory(2, 100f);
+            inv.PutInSlot(0, new ItemStack(Basket("a"), 1, 0));
             inv.PutInSlot(2, new ItemStack(stone, 1, 0));
             inv.PutInSlot(3, new ItemStack(stone, 1, 0));
-            var overflow = inv.Resize(2);
+            inv.TakeSlot(0, 1);
             Assert.AreEqual(2, inv.SlotCount);
             Assert.AreEqual(2, inv.Count(stone));
-            Assert.AreEqual(1, overflow.Count);
-            Assert.AreEqual(0, inv.Resize(4).Count);
-            Assert.AreEqual(4, inv.SlotCount);
-            Assert.AreEqual(2, inv.Count(stone));
+            Assert.AreEqual(0, inv.TakeSpilled().Count);
+            inv.Clear();
+            inv.PutInSlot(0, new ItemStack(Basket("a"), 1, 0));
+            inv.PutInSlot(1, new ItemStack(stone, 1, 0));
+            inv.PutInSlot(2, new ItemStack(stone, 1, 0));
+            inv.PutInSlot(3, new ItemStack(stone, 1, 0));
+            inv.TakeSlot(0, 1);                              // only slot 0 is free for the two stones
+            Assert.AreEqual(1, inv.TakeSpilled().Count);
+        }
+
+        [Test]
+        public void BasketAndItsSlotsWeighLessAgainstCarrying()
+        {
+            var stone = Item("stone", 1f, 1);
+            var inv = new Inventory(2, 100f);
+            inv.PutInSlot(0, new ItemStack(Basket("a"), 1, 0));
+            inv.PutInSlot(1, new ItemStack(stone, 1, 0));
+            inv.PutInSlot(2, new ItemStack(stone, 1, 0));
+            Assert.AreEqual(0.75f + 1f + 0.75f, inv.TotalWeight, 1e-4f);
+            Assert.AreEqual(1f, inv.ContentsWeight(0), 1e-4f);
         }
 
         [Test]

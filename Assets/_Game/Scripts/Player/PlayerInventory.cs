@@ -24,14 +24,12 @@ namespace LastEmber.Player
             Inventory.Changed += FitSlots;
         }
 
-        public int BaseSlots => settings.bagSlots;
+        public int BaseSlots => Inventory.BaseSlots;
 
-        /// <summary>A basket in the bag adds its slots (baskets do not add up); when it leaves, what does not fit falls out.</summary>
+        /// <summary>What fell out of a basket that left the bag, with no free slot for it, drops in front of the player.</summary>
         private void FitSlots()
         {
-            int extra = 0;
-            foreach (var s in Inventory.Slots) if (s != null && s.item != null) extra = Mathf.Max(extra, s.item.extraSlots);
-            foreach (var s in Inventory.Resize(settings.bagSlots + extra))
+            foreach (var s in Inventory.TakeSpilled())
                 WorldItem.Spawn(s, transform.position + transform.forward * 0.8f + Vector3.up, Random.rotation);
         }
 
@@ -87,12 +85,10 @@ namespace LastEmber.Player
             if (Physics.Raycast(pos, Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore)) pos = hit.point;
             var go = Instantiate(item.placedPrefab, pos, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
             var box = go.GetComponent<IItemContainer>().Contents;
-            int to = 0;
-            for (int i = settings.bagSlots; i < Inventory.SlotCount && to < box.SlotCount; i++)
-            {
-                if (i == index || Inventory[i] == null) continue;
-                box.PutInSlot(to++, Inventory.TakeSlot(i, Inventory[i].count));
-            }
+            // its own slots go with it (a basket carried in another basket's slot has none)
+            if (Inventory.TryGetGroup(index, out int start, out int count))
+                for (int k = 0; k < count && k < box.SlotCount; k++)
+                    if (Inventory[start + k] != null) box.PutInSlot(k, Inventory.TakeSlot(start + k, Inventory[start + k].count));
             Inventory.TakeSlot(index, 1);
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, pos);
         }

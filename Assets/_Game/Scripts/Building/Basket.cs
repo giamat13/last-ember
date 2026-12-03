@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using LastEmber.Core;
 using LastEmber.Crafting;
@@ -13,6 +14,9 @@ namespace LastEmber.Building
     public class Basket : MonoBehaviour, IInteractable, IItemContainer
     {
         [SerializeField] private ItemDefinition item;
+        [Tooltip("Inner radius and height of the rim (m), for heaping what is in it.")]
+        [SerializeField] private float rimRadius = 0.17f;
+        [SerializeField] private float rimHeight = 0.24f;
 
         public Inventory Contents { get; private set; }
 
@@ -21,6 +25,32 @@ namespace LastEmber.Building
             Contents = new Inventory(item.extraSlots, float.MaxValue);
             // registered here, not by BuildMode: a basket is set down from the bag, not built
             PlacedStructures.Register(gameObject, item.id);
+            Contents.Changed += ShowContents;
+        }
+
+        private readonly List<GameObject> views = new List<GameObject>();
+
+        /// <summary>One look per stack, heaped in the basket; long things stand leaning out of it.</summary>
+        private void ShowContents()
+        {
+            foreach (var v in views) Destroy(v);
+            views.Clear();
+            float floor = rimHeight * 0.12f;
+            for (int i = 0; i < Contents.SlotCount; i++)
+            {
+                var s = Contents[i];
+                if (s == null) continue;
+                var view = ItemLook.Create(s.item, transform);
+                float yaw = i * 137f;
+                bool tall = ItemLook.TryBounds(view, out var b) && Mathf.Max(b.size.x, b.size.z) > rimRadius * 1.6f;
+                // models lie along Z: stand long ones up, leaning a little
+                view.transform.localRotation = tall ? Quaternion.Euler(-75f, yaw, 0f) : Quaternion.Euler(0f, yaw, 0f);
+                float r = tall ? rimRadius * 0.35f : rimRadius * 0.4f * (i % 3) / 2f;
+                view.transform.localPosition = Quaternion.Euler(0f, yaw, 0f) * new Vector3(r, 0f, 0f);
+                if (ItemLook.TryBounds(view, out b)) view.transform.position += Vector3.up * (transform.position.y + floor - b.min.y);
+                floor += tall ? 0f : Mathf.Min(b.size.y, rimHeight * 0.25f) * 0.6f;
+                views.Add(view);
+            }
         }
 
         private int Count()
@@ -42,17 +72,21 @@ namespace LastEmber.Building
 
         public void Interact(PlayerContext p)
         {
-            if (p.Bag.Give(item, 1) != 1) return;
             var bag = p.Bag.Inventory;
+            // it goes in a bag slot, so it brings its own slots for what is in it
+            int free = -1;
+            for (int i = 0; i < bag.BaseSlots && free < 0; i++) if (bag[i] == null) free = i;
+            if (free < 0) { GameEvents.Message(Loc.Get("msg.bagfull"), MessageKind.Denied); return; }
+            bag.PutInSlot(free, new ItemStack(item, 1, GameClock.TotalHours));
             // Weight is not checked: you carry what you picked up, even when it slows you down.
-            foreach (var s in Contents.Slots)
-            {
-                if (s == null) continue;
-                int free = -1;
-                for (int i = 0; i < bag.SlotCount && free < 0; i++) if (bag[i] == null) free = i;
-                if (free >= 0) bag.PutInSlot(free, s);
-                else WorldItem.Spawn(s, transform.position + Vector3.up * 0.5f, Random.rotation);
-            }
+            if (bag.TryGetGroup(free, out int start, out int count))
+                for (int k = 0; k < Contents.SlotCount; k++)
+                {
+                    var s = Contents[k];
+                    if (s == null) continue;
+                    if (k < count) bag.PutInSlot(start + k, s);
+                    else WorldItem.Spawn(s, transform.position + Vector3.up * 0.5f, Random.rotation);
+                }
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
             Destroy(gameObject);
         }

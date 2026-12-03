@@ -56,6 +56,10 @@ namespace LastEmber.Crafting
         public int extraSlots;
         [Tooltip("Dropped from the bag, it stands on the ground as this prefab and keeps what was in the added slots.")]
         public GameObject placedPrefab;
+        [Tooltip("Share of the container's weight (with what is in it) that counts against carrying.")]
+        [Range(0f, 1f)] public float carryFactor = 1f;
+        [Tooltip("Extra hit damage per kg of the held container with what is in it.")]
+        public float damagePerKg;
         [Header("Hands")]
         [Tooltip("Damage dealt when gathering a nettle patch bare-handed.")]
         public float handDamageOnGather;

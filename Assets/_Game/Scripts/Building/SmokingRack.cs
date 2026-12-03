@@ -114,26 +114,10 @@ namespace LastEmber.Building
         {
             var s = slots[i];
             if (s.view != null) Destroy(s.view);
-            s.view = new GameObject(s.item.id);
-            s.view.transform.SetParent(hooks[i], false);
+            s.view = ItemLook.Create(s.item, hooks[i]);
             s.view.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            if (s.item.worldPrefab == null) return;
-            var root = s.item.worldPrefab.transform;
-            foreach (var mf in s.item.worldPrefab.GetComponentsInChildren<MeshFilter>())
-            {
-                var part = new GameObject(mf.name, typeof(MeshFilter), typeof(MeshRenderer));
-                part.transform.SetParent(s.view.transform, false);
-                part.transform.localPosition = root.InverseTransformPoint(mf.transform.position);
-                part.transform.localRotation = Quaternion.Inverse(root.rotation) * mf.transform.rotation;
-                part.transform.localScale = mf.transform.lossyScale;
-                part.GetComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
-                part.GetComponent<MeshRenderer>().sharedMaterials = mf.GetComponent<MeshRenderer>().sharedMaterials;
-            }
             // tie the tail end to the hook: the top of the item meets the bar
-            var renderers = s.view.GetComponentsInChildren<Renderer>();
-            if (renderers.Length == 0) return;
-            var bounds = renderers[0].bounds;
-            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+            if (!ItemLook.TryBounds(s.view, out var bounds)) return;
             s.view.transform.position += Vector3.down * (bounds.max.y - hooks[i].position.y);
         }
 

@@ -68,6 +68,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Building.Basket
   item: {fileID: 11400000, guid: 55e6c1b865766db48accde3f7eea1308, type: 2}
+  rimRadius: 0.17
+  rimHeight: 0.24
 --- !u!1 &2700793988665863993
 GameObject:
   m_ObjectHideFlags: 0
