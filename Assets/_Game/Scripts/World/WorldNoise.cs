@@ -74,7 +74,7 @@ namespace LastEmber.World
     public sealed class WorldNoise
     {
         private readonly WorldGenSettings s;
-        private readonly Perlin2 continental, hills, mountainMask, ridges, detail, river, warpX, warpZ, forest, dirt;
+        private readonly Perlin2 continental, hills, mountainMask, ridges, detail, river, warpX, warpZ, forest, dirt, region;
 
         public int Seed { get; }
         public float WaterLevel => s.waterLevel;
@@ -88,6 +88,7 @@ namespace LastEmber.World
             continental = new Perlin2(r.Next()); hills = new Perlin2(r.Next()); mountainMask = new Perlin2(r.Next());
             ridges = new Perlin2(r.Next()); detail = new Perlin2(r.Next()); river = new Perlin2(r.Next());
             warpX = new Perlin2(r.Next()); warpZ = new Perlin2(r.Next()); forest = new Perlin2(r.Next()); dirt = new Perlin2(r.Next());
+            region = new Perlin2(r.Next()); // after the others, so old seeds keep their land
         }
 
         public static float SmoothStep(float e0, float e1, float x)
@@ -145,8 +146,60 @@ namespace LastEmber.World
             return h < 0.5f ? 0.5f : h > s.terrainHeight - 1f ? s.terrainHeight - 1f : h;
         }
 
-        /// <summary>Roughly -0.7..0.7; trees grow where this is high.</summary>
-        public float Forest(float x, float z) => forest.Fbm(x + 5003f, z - 4001f, s.forestFrequency, 3);
+        /// <summary>0 = open steppe, 1 = forest: wide regions with soft edges between them.</summary>
+        public float ForestRegion(float x, float z) =>
+            SmoothStep(s.forestRegionThreshold - s.biomeBlend, s.forestRegionThreshold + s.biomeBlend,
+                region.Fbm(x - 7919f, z + 6271f, s.biomeFrequency, 3));
+
+        /// <summary>The biome at a point: mountains first, then the valley along a river, then forest or steppe.</summary>
+        public Biome BiomeAt(float x, float z) => BiomeAt(x, z, RiverDistance(x, z));
+
+        public Biome BiomeAt(float x, float z, float riverDistance)
+        {
+            if (MountainMask(x, z) >= s.mountainBiomeMask) return Biome.Mountains;
+            if (riverDistance < s.riverHalfWidth + s.riverValleyWidth) return Biome.RiverValley;
+            return ForestRegion(x, z) >= 0.5f ? Biome.Forest : Biome.Steppe;
+        }
+
+        /// <summary>
+        /// Nearest point of a biome, searched in rings around a point (64 m apart), then stepped a little
+        /// inside it so the point is not on the very edge. Returns false when none is within maxDistance.
+        /// </summary>
+        public bool FindNearestBiome(float x, float z, Biome biome, float maxDistance, out Vector2 point)
+        {
+            const float step = 64f;
+            point = new Vector2(x, z);
+            if (BiomeAt(x, z) == biome) return true;
+            for (float r = step; r <= maxDistance; r += step)
+            {
+                int n = Math.Max(8, (int)(2f * Math.PI * r / step));
+                float best = -1f;
+                for (int i = 0; i < n; i++)
+                {
+                    float a = i * 2f * (float)Math.PI / n;
+                    float px = x + (float)Math.Sin(a) * r, pz = z + (float)Math.Cos(a) * r;
+                    if (BiomeAt(px, pz) != biome) continue;
+                    // of the hits on this ring, take the one deepest inside (the next point out is the biome too)
+                    float depth = BiomeAt(px + (float)Math.Sin(a) * step, pz + (float)Math.Cos(a) * step) == biome ? 1f : 0f;
+                    if (depth > best) { best = depth; point = new Vector2(px, pz); }
+                    if (best >= 1f) break;
+                }
+                if (best >= 0f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Roughly -0.7..0.7; trees grow where this is high. Small groves and clearings on top of the biome:
+        /// thick in the forest, a strip of trees along rivers, almost none on the steppe.
+        /// </summary>
+        public float Forest(float x, float z)
+        {
+            float local = forest.Fbm(x + 5003f, z - 4001f, s.forestFrequency, 3);
+            float bias = s.steppeTreeBias + (s.forestTreeBias - s.steppeTreeBias) * ForestRegion(x, z);
+            float valley = 1f - SmoothStep(s.riverHalfWidth + 8f, s.riverHalfWidth + s.riverValleyWidth, RiverDistance(x, z));
+            return local * 0.5f + bias + valley * s.riverTreeBias;
+        }
 
         public float Dirt(float x, float z) => dirt.Fbm(x, z, 0.05f, 2);
 

@@ -50,6 +50,24 @@ namespace LastEmber.World
         public float valleyWidth = 70f;
         public float bankHeight = 0.8f;
 
+        [Header("Biomes")]
+        [Tooltip("Size of forest and steppe regions: lower = bigger (0.0005 = about 2 km across).")]
+        public float biomeFrequency = 0.0005f;
+        [Tooltip("Higher = less forest, more steppe. Tuned so the steppe is the biggest biome, as at the end of the Ice Age.")]
+        public float forestRegionThreshold = 0.06f;
+        [Tooltip("How soft the edge between forest and steppe is.")]
+        public float biomeBlend = 0.06f;
+        [Tooltip("Where the mountain mask passes this, the land counts as the mountains biome.")]
+        [Range(0f, 1f)] public float mountainBiomeMask = 0.5f;
+        [Tooltip("Metres from the river's edge that count as the river valley biome.")]
+        public float riverValleyWidth = 45f;
+        [Tooltip("Added to the tree noise: forest, steppe, near a river.")]
+        public float forestTreeBias = 0.15f;
+        public float steppeTreeBias = -0.4f;
+        public float riverTreeBias = 0.25f;
+        [Tooltip("Lone trees between the groves: on the steppe, in the forest.")]
+        public Vector2 loneTreeChance = new Vector2(0.004f, 0.03f);
+
         [Header("Start")]
         public float spawnMinRiverDistance = 10f;
         public float spawnMaxRiverDistance = 28f;

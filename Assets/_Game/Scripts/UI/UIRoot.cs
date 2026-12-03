@@ -158,7 +158,7 @@ namespace LastEmber.UI
 
             var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
-            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · skill · time · cheats · cheat history  |  TAB = complete", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · cheats  |  TAB = complete", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 28f));
 
             debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 664f, 52f, 22f);
@@ -338,7 +338,7 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -370,6 +370,10 @@ namespace LastEmber.UI
                 }
                 else if (command == "skill")
                     options.AddRange(new[] { "xp", "level" });
+                else if (command == "biome")
+                    options.AddRange(Enum.GetNames(typeof(LastEmber.World.Biome)));
+                else if (command == "tp")
+                    options.AddRange(new[] { "10", "100", "1000" });
                 else if (command == "cheat")
                     options.AddRange(new[] { "hist", "history" });
             }
@@ -380,6 +384,10 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "distance", "at" });
                 else if (command == "skill")
                     options.AddRange(new[] { "add", "set" });
+                else if (command == "biome")
+                    options.Add("tp");
+                else if (command == "tp")
+                    options.AddRange(new[] { "n", "ne", "e", "se", "s", "sw", "w", "nw", "0", "90", "180", "270" });
                 else if (command == "give" && tokens[1].ToLowerInvariant() == "ingredients" && ctx != null && ctx.Bag.Database != null)
                     foreach (var recipe in ctx.Bag.Database.recipes)
                         if (recipe != null && !string.IsNullOrWhiteSpace(recipe.id)) options.Add(recipe.id);
@@ -478,7 +486,8 @@ namespace LastEmber.UI
             }
 
             bool isCheatCommand = commandName == "give" || commandName == "unlock" ||
-                                  commandName == "spawn" || commandName == "place" || commandName == "skill" || commandName == "time";
+                                  commandName == "spawn" || commandName == "place" || commandName == "skill" || commandName == "time" || commandName == "tp" ||
+                                  (commandName == "biome" && parts.Length == 3);
             if (isCheatCommand) GameManager.Instance?.RecordCheat(command);
 
             switch (commandName)
@@ -489,6 +498,8 @@ namespace LastEmber.UI
                 case "place": RunPlaceCommand(parts); break;
                 case "skill": RunSkillCommand(parts); break;
                 case "time": RunTimeCommand(parts); break;
+                case "biome": RunBiomeCommand(parts); break;
+                case "tp": RunTeleportCommand(parts); break;
                 default: GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied); break;
             }
 
@@ -747,6 +758,78 @@ namespace LastEmber.UI
             // structures are saved with the world; plants and rocks placed this way are not (the world regrows its own)
             if (thing.recipeId != null) PlacedStructures.Register(go, thing.recipeId);
             GameEvents.Message(Loc.Format("debug.command.placed", parts[1], p.x, p.y, p.z));
+        }
+
+        /// <summary>biome: where am I. biome &lt;name&gt;: angle and distance to the nearest one. biome &lt;name&gt; tp: go there.</summary>
+        private void RunBiomeCommand(string[] parts)
+        {
+            var streamer = LastEmber.World.WorldStreamer.Instance;
+            if (streamer == null || streamer.Noise == null || ctx == null) return;
+            var noise = streamer.Noise;
+            Vector3 here = ctx.transform.position;
+            if (parts.Length == 1)
+            {
+                GameEvents.Message(Loc.Format("debug.command.biome.here", noise.BiomeAt(here.x, here.z)), MessageKind.Ambient);
+                return;
+            }
+            bool teleport = parts.Length == 3 && parts[2].Equals("tp", StringComparison.OrdinalIgnoreCase);
+            if ((parts.Length != 2 && !teleport) ||
+                !Enum.TryParse(parts[1], true, out LastEmber.World.Biome biome) || !Enum.IsDefined(typeof(LastEmber.World.Biome), biome))
+            {
+                GameEvents.Message(Loc.Format("debug.command.biome.usage", string.Join(", ", Enum.GetNames(typeof(LastEmber.World.Biome)))), MessageKind.Denied);
+                return;
+            }
+            if (!noise.FindNearestBiome(here.x, here.z, biome, 12000f, out Vector2 at))
+            {
+                GameEvents.Message(Loc.Format("debug.command.biome.none", biome, 12), MessageKind.Denied);
+                return;
+            }
+            var offset = new Vector3(at.x - here.x, 0f, at.y - here.z);
+            if (teleport) { TeleportTo(offset); return; }
+            float compass = Mathf.Repeat(Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg, 360f);
+            Vector3 view = ctx.Camera != null ? ctx.Camera.transform.forward : ctx.transform.forward;
+            view.y = 0f;
+            float turn = offset.sqrMagnitude < 1f ? 0f : Vector3.SignedAngle(view, offset, Vector3.up);
+            GameEvents.Message(Loc.Format("debug.command.biome.found", biome, offset.magnitude, compass, Mathf.Abs(turn),
+                Loc.Get(turn >= 0f ? "debug.command.right" : "debug.command.left")), MessageKind.Ambient);
+        }
+
+        /// <summary>tp &lt;metres&gt; [direction]: direction is degrees from where you look (90 = right) or n/ne/e/se/s/sw/w/nw.</summary>
+        private void RunTeleportCommand(string[] parts)
+        {
+            if (parts.Length < 2 || parts.Length > 3 || !TryParseDebugNumber(parts[1], out float distance) || distance <= 0f || distance > 100000f)
+            {
+                GameEvents.Message(Loc.Get("debug.command.tp.usage"), MessageKind.Denied);
+                return;
+            }
+            Vector3 view = ctx.Camera != null ? ctx.Camera.transform.forward : ctx.transform.forward;
+            view.y = 0f;
+            if (view.sqrMagnitude < 0.001f) view = Vector3.forward;
+            Vector3 dir = view.normalized;
+            if (parts.Length == 3)
+            {
+                int compass = Array.IndexOf(new[] { "n", "ne", "e", "se", "s", "sw", "w", "nw" }, parts[2].ToLowerInvariant());
+                if (compass >= 0) dir = Quaternion.Euler(0f, compass * 45f, 0f) * Vector3.forward;
+                else if (TryParseDebugNumber(parts[2], out float angle)) dir = Quaternion.AngleAxis(angle, Vector3.up) * dir;
+                else
+                {
+                    GameEvents.Message(Loc.Get("debug.command.tp.usage"), MessageKind.Denied);
+                    return;
+                }
+            }
+            TeleportTo(dir * distance);
+        }
+
+        /// <summary>Moves the player by an offset in the same world, standing on the ground (or on the water).</summary>
+        private void TeleportTo(Vector3 offset)
+        {
+            var streamer = LastEmber.World.WorldStreamer.Instance;
+            if (streamer == null || streamer.Noise == null) return;
+            Vector3 p = ctx.transform.position + new Vector3(offset.x, 0f, offset.z);
+            // the noise gives the height before the chunk exists; the streamer builds the ground there next frame
+            p.y = Mathf.Max(streamer.Noise.Height(p.x, p.z), streamer.Settings.waterLevel) + 1.2f;
+            ctx.Motor.Teleport(p);
+            GameEvents.Message(Loc.Format("debug.command.tp.done", offset.magnitude, streamer.Noise.BiomeAt(p.x, p.z), p.x, p.z));
         }
 
         private void RunSpawnCommand(string[] parts)

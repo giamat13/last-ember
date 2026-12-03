@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace LastEmber.World
 {
+    /// <summary>The kinds of land in the world.</summary>
+    public enum Biome : byte { RiverValley, Steppe, Forest, Mountains }
+
     /// <summary>What can lie on the ground of a chunk.</summary>
     public enum GroundObjectKind : byte { Rock, Bush, Deadwood, Stick, Stone, TallGrass, Mud, Nettle, Hazelnut, FallenTree }
 
@@ -217,7 +220,8 @@ namespace LastEmber.World
                     if (Near(ctx.spawn, wx, wz, ctx.clearRadius)) continue;
 
                     float forest = noise.Forest(wx, wz);
-                    float p = WorldNoise.SmoothStep(-0.05f, 0.2f, forest) * 0.85f + 0.03f;
+                    float p = WorldNoise.SmoothStep(-0.05f, 0.2f, forest) * 0.85f
+                              + Mathf.Lerp(s.loneTreeChance.x, s.loneTreeChance.y, noise.ForestRegion(wx, wz));
                     p *= 1f - WorldNoise.SmoothStep(treeLine - 25f, treeLine, h);
                     if (Next(r) > p) continue;
 
