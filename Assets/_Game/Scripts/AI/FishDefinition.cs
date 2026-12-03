@@ -1,0 +1,41 @@
+using UnityEngine;
+using LastEmber.Core;
+using LastEmber.Crafting;
+
+namespace LastEmber.AI
+{
+    /// <summary>One species of river fish: when it runs, how it swims and what it gives.</summary>
+    [CreateAssetMenu(menuName = "Last Ember/Fish", fileName = "Fish_")]
+    public class FishDefinition : ScriptableObject
+    {
+        public string id;
+        public string displayName;
+        public Fish prefab;
+        [Tooltip("The whole fish you get when it is caught (raw, spoils, cooks on the fire).")]
+        public ItemDefinition item;
+
+        [Header("Season")]
+        [Tooltip("The season the species comes up the river (spawning run).")]
+        public Season season;
+        [Tooltip("Lives in the river all year (still rarer than a seasonal run).")]
+        public bool allYear;
+        [Tooltip("Relative chance among the species in season.")]
+        public float abundance = 1f;
+        public Vector2Int schoolSize = new Vector2Int(1, 3);
+
+        [Header("Body")]
+        public float health = 8f;
+        [Tooltip("Water this shallow (m) is too shallow for the species.")]
+        public float minDepth = 0.35f;
+
+        [Header("Swimming")]
+        public float swimSpeed = 0.6f;
+        public float dartSpeed = 4f;
+        [Tooltip("A moving or wading player this close (m) scares the fish away.")]
+        public float fleeRange = 3.5f;
+        [Tooltip("How far (m) a fish wanders from where it was spawned.")]
+        public float homeRadius = 8f;
+
+        public bool InSeason(Season s) => allYear || s == season;
+    }
+}

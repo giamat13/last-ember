@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_fish_grayling
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: fish_grayling
+  displayName: Raw grayling
+  description: 
+  category: 1
+  weightKg: 0.5
+  maxStack: 5
+  icon: {fileID: 1457959631076545696, guid: bf97f3efc3a6322419f3fa78c7e7485a, type: 3}
+  iconColor: {r: 0.45, g: 0.44, b: 0.5, a: 1}
+  worldPrefab: {fileID: 7625003771041768259, guid: ada67c1b2b565e3439a658c4123e6b55, type: 3}
+  heldPosition: {x: 0, y: 0.03, z: 0.08}
+  heldEuler: {x: 0, y: 90, z: 0}
+  heldScale: 0.82352936
+  hungerRestore: 8
+  thirstRestore: 0
+  healthChange: 0
+  poisonChance: 0.2
+  spoilDays: 1
+  cookedResult: {fileID: 11400000, guid: 2c26608bfc84c5949b10103f4d1a8e35, type: 2}
+  toolType: 0
+  damage: 2.5
+  reach: 2
+  throwable: 0
+  throwSpeed: 22
+  durability: 0
+  fuelMinutes: 0
+  handDamageOnGather: 0
+  protectsHands: 0

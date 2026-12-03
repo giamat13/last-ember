@@ -26,6 +26,7 @@ MonoBehaviour:
   heldScale: 1
   hungerRestore: 0
   thirstRestore: 0
+  healthChange: 0
   poisonChance: 0
   spoilDays: 0
   cookedResult: {fileID: 0}
@@ -36,3 +37,5 @@ MonoBehaviour:
   throwSpeed: 22
   durability: 0
   fuelMinutes: 0
+  handDamageOnGather: 0
+  protectsHands: 0

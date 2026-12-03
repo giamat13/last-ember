@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f94307577f747f64daadfe7ed0714166, type: 3}
+  m_Name: Fish_Trout
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.AI.FishDefinition
+  id: trout
+  displayName: brown trout
+  prefab: {fileID: 3798852160345554714, guid: bde2274dcd25d8e4c9446dbd19966016, type: 3}
+  item: {fileID: 11400000, guid: e729eecf7c18ddf45bc79a0988c65158, type: 2}
+  season: 0
+  allYear: 1
+  abundance: 1
+  schoolSize: {x: 1, y: 2}
+  health: 7
+  minDepth: 0.3
+  swimSpeed: 0.5
+  dartSpeed: 4.5
+  fleeRange: 3.5
+  homeRadius: 6

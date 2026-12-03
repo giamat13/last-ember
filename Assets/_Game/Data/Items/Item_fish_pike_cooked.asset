@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_fish_pike_cooked
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: fish_pike_cooked
+  displayName: Cooked pike
+  description: 
+  category: 1
+  weightKg: 3
+  maxStack: 2
+  icon: {fileID: 4179499750385122141, guid: 0b694d7221ee5c54d896bafa3669f5ec, type: 3}
+  iconColor: {r: 0.15, g: 0.192, b: 0.072000004, a: 0.6}
+  worldPrefab: {fileID: 3982133848545990891, guid: f2f375678eabf5f4d9b92bc41d64a780, type: 3}
+  heldPosition: {x: 0, y: 0.03, z: 0.08}
+  heldEuler: {x: 0, y: 90, z: 0}
+  heldScale: 0.35
+  hungerRestore: 50
+  thirstRestore: 0
+  healthChange: 0
+  poisonChance: 0
+  spoilDays: 2
+  cookedResult: {fileID: 0}
+  toolType: 0
+  damage: 5
+  reach: 2
+  throwable: 0
+  throwSpeed: 22
+  durability: 0
+  fuelMinutes: 0
+  handDamageOnGather: 0
+  protectsHands: 0

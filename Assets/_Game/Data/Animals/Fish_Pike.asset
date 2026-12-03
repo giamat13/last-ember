@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f94307577f747f64daadfe7ed0714166, type: 3}
+  m_Name: Fish_Pike
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.AI.FishDefinition
+  id: pike
+  displayName: pike
+  prefab: {fileID: 6428886298350665147, guid: 356d0eef6bf24d941abaa7f10b13dfc4, type: 3}
+  item: {fileID: 11400000, guid: 92be49cddeb0c904596ab547bbf60be2, type: 2}
+  season: 1
+  allYear: 0
+  abundance: 2
+  schoolSize: {x: 1, y: 1}
+  health: 14
+  minDepth: 0.5
+  swimSpeed: 0.25
+  dartSpeed: 6
+  fleeRange: 2.5
+  homeRadius: 4

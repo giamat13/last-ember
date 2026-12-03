@@ -180,6 +180,7 @@ namespace LastEmber.Core
             {"msg.eat", "You eat the {0}."},
             {"msg.killed", "The {0} is dead."},
             {"msg.butchered", "You cut up the {0}."},
+            {"msg.speared", "You speared a {0}."},
             {"msg.neededge", "You need a sharp edge to butcher it."},
             {"msg.howl", "Somewhere in the dark, wolves howl."},
             {"msg.crafting", "Working..."},
