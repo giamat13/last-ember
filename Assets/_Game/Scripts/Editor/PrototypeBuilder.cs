@@ -163,9 +163,9 @@ namespace LastEmber.EditorTools
             spear.toolType = ToolType.Spear; spear.damage = 22f; spear.reach = 2.4f; spear.throwable = true; spear.throwSpeed = 24f; spear.durability = 25;
             spear.heldPosition = new Vector3(0f, 0.035f, 0.25f); spear.heldEuler = new Vector3(-8f, 0f, 0f);
             var berries = Item("berries", "Berries", ItemCategory.Food, 0.1f, 20, new Color(0.6f, 0.08f, 0.12f)); berries.damage = 1f;
-            berries.hungerRestore = 6f; berries.thirstRestore = 2f; berries.spoilDays = 3f; berries.heldPosition = Vector3.zero;
+            berries.hungerRestore = 6f; berries.thirstRestore = 2f; berries.spoilDays = 3f; berries.heldPosition = new Vector3(0f, 0.022f, 0.08f); berries.heldScale = 1.4f;
             var hazelnuts = Item("hazelnuts", "Hazelnuts", ItemCategory.Food, 0.05f, 30, new Color(0.56f, 0.34f, 0.16f));
-            hazelnuts.damage = 1f; hazelnuts.hungerRestore = 9f; hazelnuts.spoilDays = 0f; hazelnuts.heldPosition = Vector3.zero;
+            hazelnuts.damage = 1f; hazelnuts.hungerRestore = 9f; hazelnuts.spoilDays = 0f; hazelnuts.heldPosition = new Vector3(0f, 0.022f, 0.08f); hazelnuts.heldScale = 1.4f; // small: pinched in front of the fingers, not hidden in the fist
             var cooked = Item("cooked_meat", "Cooked meat", ItemCategory.Food, 0.4f, 5, new Color(0.45f, 0.25f, 0.12f)); cooked.damage = 10f;
             cooked.hungerRestore = 30f; cooked.spoilDays = 3f; cooked.heldPosition = Vector3.zero;
             var raw = Item("raw_meat", "Raw meat", ItemCategory.Food, 0.5f, 5, new Color(0.7f, 0.15f, 0.15f)); raw.damage = 7f;
