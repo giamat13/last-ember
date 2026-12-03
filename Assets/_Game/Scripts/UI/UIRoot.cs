@@ -371,7 +371,7 @@ namespace LastEmber.UI
                 else if (command == "skill")
                     options.AddRange(new[] { "xp", "level" });
                 else if (command == "biome")
-                    options.AddRange(Enum.GetNames(typeof(LastEmber.World.Biome)));
+                    { options.AddRange(Enum.GetNames(typeof(LastEmber.World.Biome))); options.Add("visual"); }
                 else if (command == "tp")
                     options.AddRange(new[] { "10", "100", "1000" });
                 else if (command == "cheat")
@@ -770,6 +770,12 @@ namespace LastEmber.UI
             if (parts.Length == 1)
             {
                 GameEvents.Message(Loc.Format("debug.command.biome.here", noise.BiomeAt(here.x, here.z)), MessageKind.Ambient);
+                return;
+            }
+            if (parts.Length == 2 && parts[1].Equals("visual", StringComparison.OrdinalIgnoreCase))
+            {
+                bool on = LastEmber.World.BiomeBorders.Toggle();
+                GameEvents.Message(Loc.Format("debug.command.biome.visual", on ? "ON" : "OFF"), MessageKind.Ambient);
                 return;
             }
             bool teleport = parts.Length == 3 && parts[2].Equals("tp", StringComparison.OrdinalIgnoreCase);
