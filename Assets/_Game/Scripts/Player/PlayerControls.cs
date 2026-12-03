@@ -9,7 +9,7 @@ namespace LastEmber.Player
     {
         public readonly InputActionMap Map;
         public readonly InputAction Move, Look, Sprint, Crouch, Jump, Interact, Use, Aim,
-            Inventory, Crafting, TechnologyTree, Skills, Build, Menu, Scroll, Slot1, Slot2, Slot3, Slot4, Slot5, Slot6;
+            Dismantle, Inventory, Crafting, TechnologyTree, Skills, Build, Menu, Scroll, Slot1, Slot2, Slot3, Slot4, Slot5, Slot6;
 
         public PlayerControls()
         {
@@ -31,6 +31,7 @@ namespace LastEmber.Player
             Interact = Button("Interact", "<Keyboard>/e", "<Gamepad>/buttonWest");
             Use = Button("Use", "<Mouse>/leftButton", "<Gamepad>/rightTrigger");
             Aim = Button("Aim", "<Mouse>/rightButton", "<Gamepad>/leftTrigger");
+            Dismantle = Button("Dismantle", "<Keyboard>/x", "<Gamepad>/dpad/up");
             Inventory = Button("Inventory", "<Keyboard>/tab", "<Gamepad>/select");
             Crafting = Button("Crafting", "<Keyboard>/c", "<Gamepad>/buttonNorth");
             TechnologyTree = Button("TechnologyTree", "<Keyboard>/t", null);

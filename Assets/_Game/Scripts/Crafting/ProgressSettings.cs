@@ -55,6 +55,21 @@ namespace LastEmber.Crafting
         public Color carvingColor = new Color(0.86f, 0.76f, 0.58f, 1f);
         public Color carvingBarkColor = new Color(0.27f, 0.22f, 0.17f, 1f);
 
+        [Header("Stones laid in a shape")]
+        [Tooltip("Squares per side of the drawing grid; each square drawn is one stone.")]
+        public int shapeGrid = 12;
+        [Tooltip("Metres between neighbouring stones.")]
+        public float shapeSpacing = 0.28f;
+        [Tooltip("Stone size compared with a stone you carry.")]
+        public float shapeStoneScale = 3f;
+        [Tooltip("Brush radius in grid squares.")]
+        public float shapeBrush = 0.6f;
+        public Color shapeStoneColor = new Color(0.66f, 0.64f, 0.6f, 1f);
+        public Color shapeGroundColor = new Color(0.3f, 0.27f, 0.2f, 1f);
+
+        [Header("Taking structures apart")]
+        public float dismantleSeconds = 1.5f;
+
         [Header("Sticks falling from trees")]
         [Tooltip("Game hours before the first one falls, and between falls.")]
         public float firstFallHours = 3f;

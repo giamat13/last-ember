@@ -12,6 +12,8 @@ namespace LastEmber.EditorTools
     {
         private static void SetUpCairnRecipe(RecipeDefinition r)
         {
+            r.drawShape = true;
+            r.canTakeApart = true;
             r.tier = 1;
             r.idea = "Stones piled high stand out from far away. A pile could show the way back.";
         }

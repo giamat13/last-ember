@@ -43,6 +43,9 @@ namespace LastEmber.Building
         private float flickerSeed;
 
         public bool IsLit => lit;
+        /// <summary>Burning or embers still glowing: too hot to take apart.</summary>
+        public bool IsHot => lit || EmbersHot;
+        public float FuelMinutes => fuelMinutes;
         public float Fuel01 => fuelMinutes / maxFuelMinutes;
 
         private void Awake()

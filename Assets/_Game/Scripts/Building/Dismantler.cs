@@ -1,0 +1,84 @@
+using UnityEngine;
+using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.Player;
+using LastEmber.World;
+
+namespace LastEmber.Building
+{
+    /// <summary>Hold X while looking at a stone pile or a cold fire pit to take it apart and get its materials back.</summary>
+    public class Dismantler : MonoBehaviour
+    {
+        private PlayerContext ctx;
+        private float held;
+        private GameObject holding;
+
+        /// <summary>HUD line while looking at something that can be taken apart, else null.</summary>
+        public string Prompt { get; private set; }
+        /// <summary>0-1 while X is held, else -1.</summary>
+        public float Progress { get; private set; } = -1f;
+
+        private void Awake() => ctx = GetComponent<PlayerContext>();
+
+        private void Update()
+        {
+            Prompt = null; Progress = -1f;
+            if (ctx.InputBlocked || ctx.Vitals.IsDead || !Target(out var target, out var recipe)) { held = 0f; holding = null; return; }
+            Prompt = Loc.Get("hud.takeapart");
+            if (!ctx.Controls.Dismantle.IsPressed()) { held = 0f; holding = null; return; }
+            if (holding != target) { holding = target; held = 0f; }
+            held += Time.deltaTime;
+            float need = ctx.Bag.Database.Progress.dismantleSeconds;
+            Progress = Mathf.Clamp01(held / need);
+            if (held < need) return;
+            held = 0f; holding = null;
+            TakeApart(target, recipe);
+        }
+
+        private bool Target(out GameObject target, out RecipeDefinition recipe)
+        {
+            target = null; recipe = null;
+            var cam = ctx.Camera.transform;
+            int mask = ~LayerMask.GetMask("Player", "FirstPerson");
+            if (!Physics.Raycast(cam.position, cam.forward, out var hit, 3f, mask, QueryTriggerInteraction.Ignore)) return false;
+            var root = hit.collider.transform.root.gameObject;
+            foreach (var e in PlacedStructures.All)
+                if (e.Instance == root)
+                {
+                    recipe = ctx.Bag.Database.recipes.Find(r => r != null && r.id == e.RecipeId);
+                    target = root;
+                    return recipe != null && recipe.canTakeApart;
+                }
+            return false;
+        }
+
+        private void TakeApart(GameObject target, RecipeDefinition recipe)
+        {
+            var fire = target.GetComponent<Campfire>();
+            if (fire != null && fire.IsHot) { GameEvents.Message(Loc.Get("msg.toohot"), MessageKind.Denied); return; }
+
+            var shape = target.GetComponent<StoneShape>();
+            if (shape != null) Refund(recipe.ingredients[0].item, shape.Count, target.transform.position);
+            else
+                foreach (var ing in recipe.ingredients)
+                {
+                    int n = ing.count;
+                    // Fuel that was put in a fire pit is only partly left once it has burned.
+                    if (fire != null && ing.item.fuelMinutes > 0f) n = Mathf.Min(n, Mathf.FloorToInt(fire.FuelMinutes / ing.item.fuelMinutes));
+                    Refund(ing.item, n, target.transform.position);
+                }
+
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, target.transform.position);
+            GameEvents.Message(Loc.Format("msg.takenapart", recipe.displayName));
+            Destroy(target);
+        }
+
+        private void Refund(ItemDefinition item, int count, Vector3 at)
+        {
+            if (count <= 0) return;
+            int rest = count - ctx.Bag.Give(item, count);
+            if (rest > 0) WorldItem.Spawn(new ItemStack(item, rest, GameClock.TotalHours), at + Vector3.up * 0.4f, Quaternion.identity);
+            GameEvents.InventoryChanged();
+        }
+    }
+}

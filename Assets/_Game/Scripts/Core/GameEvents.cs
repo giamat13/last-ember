@@ -44,6 +44,8 @@ namespace LastEmber.Core
         public static event Action<Skill, string, float, bool> OnSkillPractice;   // skill, action, XP, failed
 
         public static void CarvingRequested(int size, Action<bool[]> done) => OnCarvingRequested?.Invoke(size, done);
+        public static event Action<int, int, Action<bool[]>> OnStoneShapeRequested; // grid size, stones in the bag, called with the drawing (not on cancel)
+        public static void StoneShapeRequested(int size, int have, Action<bool[]> done) => OnStoneShapeRequested?.Invoke(size, have, done);
         public static void Cue(CueType cue) => OnCue?.Invoke(cue);
         public static void SkillPractice(Skill skill, string action, float amount = 1f, bool failed = false) =>
             OnSkillPractice?.Invoke(skill, action, amount, failed);
@@ -74,7 +76,7 @@ namespace LastEmber.Core
             OnPlayerDamaged = null; OnPlayerDied = null; OnPlayerRespawned = null;
             OnInventoryChanged = null; OnItemCollected = null; OnRecipeLearned = null; OnItemCrafted = null;
             OnFireLit = null; OnMessage = null; OnNoise = null; OnPauseChanged = null; OnQualityChanged = null; OnWorldAreaChanged = null;
-            OnCue = null; OnSkillPractice = null; OnCarvingRequested = null;
+            OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnStoneShapeRequested = null;
         }
     }
 }

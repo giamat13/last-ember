@@ -54,13 +54,25 @@ namespace LastEmber.UI
             skills = SkillsPanel.Create(canvas.transform);
             carving = CarvingPanel.Create(canvas.transform);
             GameEvents.OnCarvingRequested += OpenCarving;
+            GameEvents.OnStoneShapeRequested += OpenStoneShape;
             death = DeathScreen.Create(canvas.transform);
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
             CreateDebugCommandPanel(canvas.transform);
             CreateCheatHistoryPanel(canvas.transform);
         }
 
-        private void OnDestroy() => GameEvents.OnCarvingRequested -= OpenCarving;
+        private void OnDestroy()
+        {
+            GameEvents.OnCarvingRequested -= OpenCarving;
+            GameEvents.OnStoneShapeRequested -= OpenStoneShape;
+        }
+
+        private void OpenStoneShape(int size, int have, Action<bool[]> done)
+        {
+            if (death.Showing) return;
+            CloseAll(); // the stone pile is started from the craft panel
+            carving.Open(size, done, have);
+        }
 
         private void OpenCarving(int size, Action<bool[]> done)
         {

@@ -30,6 +30,7 @@ namespace LastEmber.Building
         private Vector3 placePos;
         private Bounds footprint;
         private int startedFrame;
+        private string shape; // packed drawing while placing stones in a shape, else null
 
         public bool Active => recipe != null;
         public RecipeDefinition Recipe => recipe;
@@ -50,6 +51,7 @@ namespace LastEmber.Building
             {
                 var t = e.Instance.transform;
                 var s = new StructureSave { recipe = e.RecipeId, position = t.position, yaw = t.eulerAngles.y };
+                if (e.Instance.TryGetComponent<StoneShape>(out var stones)) { s.shape = stones.Packed; s.shapeSize = stones.Size; }
                 if (e.Instance.TryGetComponent<Campfire>(out var fire)) fire.Capture(s);
                 if (e.Instance.TryGetComponent<SmokingRack>(out var rack)) rack.Capture(s);
                 if (e.Instance.TryGetComponent<Basket>(out var basket)) basket.Capture(s);
@@ -73,6 +75,11 @@ namespace LastEmber.Building
                 }
                 var r = ctx.Bag.Database.recipes.Find(x => x != null && x.id == s.recipe);
                 if (r == null || r.buildPrefab == null) continue;
+                if (!string.IsNullOrEmpty(s.shape))
+                {
+                    SpawnShape(r, s.shape, s.shapeSize, s.position, s.yaw);
+                    continue;
+                }
                 var go = Spawn(r, s.position, s.yaw);
                 if (go.TryGetComponent<Campfire>(out var fire)) fire.Restore(s);
                 if (go.TryGetComponent<SmokingRack>(out var rack)) rack.Restore(s, ctx.Bag.Database);
@@ -87,14 +94,50 @@ namespace LastEmber.Building
             return go;
         }
 
+        private GameObject SpawnShape(RecipeDefinition r, string packed, int size, Vector3 position, float heading)
+        {
+            var stones = StoneShape.Create(packed, size, r.ingredients[0].item, ctx.Bag.Database.Progress, true);
+            if (stones == null) return null;
+            stones.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, heading, 0f));
+            stones.Settle();
+            PlacedStructures.Register(stones.gameObject, r.id);
+            return stones.gameObject;
+        }
+
         public void Begin(RecipeDefinition r)
         {
             Cancel();
             if (r == null || r.buildPrefab == null) return;
+            if (r.drawShape && r.ingredients.Count > 0)
+            {
+                // Ask for a shape first; an empty drawing places the plain structure.
+                var stone = r.ingredients[0].item;
+                int grid = ctx.Bag.Database.Progress.shapeGrid;
+                GameEvents.StoneShapeRequested(grid, ctx.Bag.Inventory.Count(stone), cells =>
+                {
+                    bool any = CarvingPixels.Any(cells);
+                    BeginPlacing(r, any ? CarvingPixels.Pack(cells) : null, grid);
+                });
+                return;
+            }
+            BeginPlacing(r, null, 0);
+        }
+
+        private void BeginPlacing(RecipeDefinition r, string packedShape, int size)
+        {
+            Cancel();
             recipe = r;
+            shape = packedShape;
             startedFrame = Time.frameCount;
             yaw = ctx.transform.eulerAngles.y;
-            ghost = Instantiate(r.buildPrefab);
+            if (shape != null)
+            {
+                var stones = StoneShape.Create(shape, size, r.ingredients[0].item, ctx.Bag.Database.Progress, false);
+                if (stones == null) { Cancel(); return; }
+                ghost = stones.gameObject;
+                Destroy(stones);
+            }
+            else ghost = Instantiate(r.buildPrefab);
             ghost.name = "Ghost_" + r.id;
             foreach (var c in ghost.GetComponentsInChildren<Collider>()) Destroy(c);
             // Scripts first: URP's light data depends on the Light, so it has to go before it.
@@ -104,7 +147,7 @@ namespace LastEmber.Building
             foreach (var a in ghost.GetComponentsInChildren<AudioSource>()) Destroy(a);
             // Meshes only: particle renderers are destroyed at the end of this frame and must not be painted.
             ghostRenderers = ghost.GetComponentsInChildren<MeshRenderer>();
-            footprint = ComputeBounds(r.buildPrefab);
+            footprint = ComputeBounds(shape != null ? ghost : r.buildPrefab);
             foreach (var rend in ghostRenderers) rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             PlayerEquipment.BuildModeActive = true;
         }
@@ -114,6 +157,7 @@ namespace LastEmber.Building
             if (ghost != null) Destroy(ghost);
             ghost = null;
             recipe = null;
+            shape = null;
             PlayerEquipment.BuildModeActive = false;
         }
 
@@ -197,8 +241,21 @@ namespace LastEmber.Building
         private void Place()
         {
             var r = recipe;
-            if (!crafting.ConsumeForStructure(r)) { Cancel(); return; }
-            Spawn(r, placePos, yaw);
+            if (shape != null)
+            {
+                var stone = r.ingredients[0].item;
+                int need = 0;
+                foreach (Transform _ in ghost.transform) need++;
+                if (ctx.Bag.Inventory.Count(stone) < need) { GameEvents.Message(Loc.Get("msg.fewstones"), MessageKind.Denied); Cancel(); return; }
+                ctx.Bag.Inventory.Remove(stone, need);
+                GameEvents.InventoryChanged();
+                SpawnShape(r, shape, ctx.Bag.Database.Progress.shapeGrid, placePos, yaw);
+            }
+            else
+            {
+                if (!crafting.ConsumeForStructure(r)) { Cancel(); return; }
+                Spawn(r, placePos, yaw);
+            }
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, placePos);
             GameEvents.Message(Loc.Format("msg.crafted", r.displayName));
             GameEvents.ItemCrafted(r.id);

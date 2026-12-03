@@ -150,6 +150,9 @@ namespace LastEmber.Core
         public List<float> hungHours = new List<float>();
         // placed basket: what is in it (added with the basket; empty in old saves)
         public List<SlotSave> contents = new List<SlotSave>();
+        // stones laid in a shape: packed drawing and its grid size (added with stone shapes; empty = a plain pile)
+        public string shape;
+        public int shapeSize;
     }
 
     [Serializable]

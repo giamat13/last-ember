@@ -57,6 +57,11 @@ namespace LastEmber.Crafting
         [Tooltip("Things that can bring the idea.")]
         public List<IdeaCue> cues = new List<IdeaCue>();
 
+        [Tooltip("Structure: before placing, the player may draw a shape; each square is one of the first ingredient.")]
+        public bool drawShape;
+        [Tooltip("Structure: can be taken apart (hold X) to get the ingredients back.")]
+        public bool canTakeApart;
+
         public bool IsStructure => buildPrefab != null;
         /// <summary>Something understood rather than made: listed with the ideas, with nothing to craft.</summary>
         public bool IsInsight => output == null && buildPrefab == null;

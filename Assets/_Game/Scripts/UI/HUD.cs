@@ -60,6 +60,7 @@ namespace LastEmber.UI
         private float spoilRefreshTimer;
         private static readonly Color RottenTint = new Color(0.58f, 0.72f, 0.43f, 1f);
         private PlayerExperiments experiments;
+        private Dismantler dismantler;
         private TextMeshProUGUI prompt, promptName, buildHint, craftText, fpsText, startHint;
         private Image craftRing;
         private TextMeshProUGUI eventText, deniedText, titleText;
@@ -332,9 +333,13 @@ namespace LastEmber.UI
             if (experiments == null) experiments = ctx.GetComponent<PlayerExperiments>();
             if (!denied && !panels && !dead && !building && experiments != null && experiments.Prompt != null)
                 prompt.text += (prompt.text.Length > 0 ? "\n" : "") + experiments.Prompt;
+            if (dismantler == null) dismantler = ctx.GetComponent<Dismantler>();
+            bool takeApart = !denied && !panels && !dead && !building && dismantler != null && dismantler.Prompt != null;
+            if (takeApart) prompt.text += (prompt.text.Length > 0 ? "\n" : "") + dismantler.Prompt;
             promptName.text = !denied && hasTarget ? inter.CurrentName : "";
             float hp = inter != null ? inter.HoldProgress : -1f;
-            holdGroup.alpha = hasTarget && hp >= 0f ? 1f : 0f;
+            if (takeApart && dismantler.Progress >= 0f) hp = dismantler.Progress;
+            holdGroup.alpha = (hasTarget || takeApart) && hp >= 0f ? 1f : 0f;
             holdFill.fillAmount = Mathf.Clamp01(hp);
 
             // Captions

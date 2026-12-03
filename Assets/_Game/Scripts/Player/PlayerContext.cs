@@ -50,6 +50,7 @@ namespace LastEmber.Player
                 gameObject.AddComponent<PlayerExperiments>();
                 gameObject.AddComponent<ScratchMarks>();
                 gameObject.AddComponent<TreeCarvings>();
+                gameObject.AddComponent<LastEmber.Building.Dismantler>();
                 gameObject.AddComponent<WorldHints>();
             }
         }
