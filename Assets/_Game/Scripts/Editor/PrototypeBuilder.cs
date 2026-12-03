@@ -45,13 +45,13 @@ namespace LastEmber.EditorTools
             public ProgressSettings progress;
             public readonly Dictionary<string, ItemDefinition> items = new Dictionary<string, ItemDefinition>();
             public readonly Dictionary<string, RecipeDefinition> recipes = new Dictionary<string, RecipeDefinition>();
-            public AnimalDefinition hare, wolf;
+            public AnimalDefinition hare, wolf, bear;
             public FishDefinition[] fish;
             public ParticleSystem fishRipples, fishSplash;
             public QualityProfile[] quality;
             public readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
             public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
-            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
+            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bearPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
             public GameObject[] treePrefabs, rockPrefabs;
             public Material sky;
         }
@@ -190,6 +190,7 @@ namespace LastEmber.EditorTools
             var dryNettle = Item("dry_nettle", "Dry nettle stems", ItemCategory.Material, 0.05f, 20, new Color(0.55f, 0.5f, 0.3f));
             dryNettle.fuelMinutes = 8f; dryNettle.heldPosition = new Vector3(0f, 0.02f, 0.1f);
             BuildFishItems(b);
+            BuildBearItems(b);
             foreach (var it in b.items.Values) EditorUtility.SetDirty(it);
 
             // --- Recipes
@@ -425,6 +426,7 @@ namespace LastEmber.EditorTools
             b.harePrefab = BuildHare(b);
             b.wolfPrefab = BuildWolf(b);
             b.fish = BuildFish(b);
+            b.bearPrefab = BuildBear(b);
             b.recipes["smoking_rack"].buildPrefab = BuildSmokingRack(b);
             EditorUtility.SetDirty(b.recipes["smoking_rack"]);
             b.fishRipples = BuildRipples(b);
@@ -484,6 +486,7 @@ namespace LastEmber.EditorTools
             // Paler than the baked river cobble, so a stone stands out from the grass.
             BlenderMaterial("Item_Stone").SetColor("_BaseColor", new Color(1.35f, 1.32f, 1.25f));
             BuildFishItemPrefabs(b);
+            BuildBearItemPrefab(b);
             foreach (var it in b.items.Values) ItemIconBaker.Bake(it);
         }
 

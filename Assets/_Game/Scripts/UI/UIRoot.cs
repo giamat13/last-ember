@@ -353,7 +353,7 @@ namespace LastEmber.UI
                         if (recipe != null && !string.IsNullOrWhiteSpace(recipe.id)) options.Add(recipe.id);
                 }
                 else if (command == "spawn")
-                    options.AddRange(new[] { "hare", "rabbit", "wolf" });
+                    options.AddRange(new[] { "hare", "rabbit", "wolf", "bear" });
                 else if (command == "skill")
                     options.AddRange(new[] { "xp", "level" });
                 else if (command == "cheat")

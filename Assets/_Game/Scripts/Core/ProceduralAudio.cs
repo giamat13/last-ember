@@ -51,6 +51,7 @@ namespace LastEmber.Core
                 case "hurt": return Variants("hurt", 3, (i, r) => Grunt(r));
                 case "howl": return Variants("howl", 3, (i, r) => Howl(r));
                 case "growl": return Variants("growl", 2, (i, r) => Growl(r));
+                case "roar": return Variants("roar", 2, (i, r) => Roar(r));
                 case "squeak": return Variants("squeak", 2, (i, r) => Squeak(r));
                 case "craft": return Variants("craft", 3, (i, r) => Knap(r));
                 case "drill": return Variants("drill", 2, (i, r) => Drill(r));
@@ -384,6 +385,25 @@ namespace LastEmber.Core
                 d[i] = (lp * 4f * am + Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * 85f) * 0.3f * am) * env;
             }
             Normalize(d, 0.6f);
+            return d;
+        }
+
+        /// <summary>A bear's roar: longer and deeper than a growl, a falling chest tone under rough breath.</summary>
+        private static float[] Roar(System.Random r)
+        {
+            int n = (int)(1.7f * Rate);
+            var d = new float[n];
+            float lp = 0f, phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Pow(Mathf.Sin(Mathf.Min(1f, t * 1.6f) * Mathf.PI * 0.5f), 0.5f) * (1f - t * t);
+                float am = 0.6f + 0.4f * Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * 17f);
+                lp += (Noise(r) - lp) * 0.025f;
+                phase += 2f * Mathf.PI * Mathf.Lerp(70f, 48f, t) / Rate;
+                d[i] = (lp * 5f * am + (Mathf.Sin(phase) * 0.45f + Mathf.Sin(phase * 2f) * 0.2f) * am) * env;
+            }
+            Normalize(d, 0.8f);
             return d;
         }
 
