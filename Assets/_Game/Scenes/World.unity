@@ -198,7 +198,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.AmbientAudio
   windVolume: 0.35
-  riverVolume: 0.7
+  riverVolume: 0.35
   nightVolume: 0.25
   riverMaxDistance: 60
   fadeSpeed: 0.5

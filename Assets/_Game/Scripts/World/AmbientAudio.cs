@@ -11,7 +11,7 @@ namespace LastEmber.World
     public class AmbientAudio : MonoBehaviour
     {
         [SerializeField] private float windVolume = 0.35f;
-        [SerializeField] private float riverVolume = 0.7f;
+        [SerializeField] private float riverVolume = 0.35f;
         [SerializeField] private float nightVolume = 0.25f;
         [SerializeField] private float riverMaxDistance = 60f;
         [SerializeField] private float fadeSpeed = 0.5f;
