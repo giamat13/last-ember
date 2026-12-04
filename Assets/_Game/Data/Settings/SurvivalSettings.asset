@@ -12,55 +12,55 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a486c9b8a35b82448def38ecb379870, type: 3}
   m_Name: SurvivalSettings
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Survival.SurvivalSettings
-  hungerDrainPerHour: 3
+  hungerDrainPerHour: 3.5
   hungerHardWorkMultiplier: 2
-  starvationDamagePerHour: 4.5
-  thirstDrainPerHour: 4.5
+  starvationDamagePerHour: 5.25
+  thirstDrainPerHour: 5.25
   thirstHotMultiplier: 1.5
   hotTemperatureC: 24
-  dehydrationDamagePerHour: 6.75
+  dehydrationDamagePerHour: 7.88
   comfortTemperatureC: 5
-  warmthLossPerDegreeHour: 1.35
-  warmthGainPerDegreeHour: 4.5
+  warmthLossPerDegreeHour: 1.58
+  warmthGainPerDegreeHour: 3.75
   hideCoverWarmthRateMultiplier: 0.6
   maxWarmthChangePerHour: 45
-  hypothermiaDamagePerHour: 12
+  hypothermiaDamagePerHour: 14
   wetColdMultiplier: 1.6
   wetnessGainInWaterPerSecond: 40
-  wetnessDryPerHour: 30
+  wetnessDryPerHour: 25
   wetnessDryNearFirePerHour: 120
-  restHealPerHour: 4
+  restHealPerHour: 3
   restHealThreshold: 50
   lowThreshold: 25
   dehydrationBlurStartDistance: 0.5
   dehydrationBlurEndDistance: 12
   dehydrationBlurMaxRadius: 0.8
-  sprintStaminaPerSecond: 5.03
-  jumpStaminaCost: 6.75
-  attackStaminaCost: 6
-  staminaRegenPerSecond: 22.5
+  sprintStaminaPerSecond: 5.86
+  jumpStaminaCost: 7.88
+  attackStaminaCost: 7
+  staminaRegenPerSecond: 20.25
   staminaRegenDelay: 1
   hungryRegenMultiplier: 0.4
   poisonDurationHours: 2
-  poisonHealthDamageTotal: 11.25
+  poisonHealthDamageTotal: 13.12
   poisonThirstDrainPerHour: 18
   poisonVomitIntervalHours: 0.5
   riverWaterThirst: 25
   drinkHoldSeconds: 1.2
   riverWaterSicknessChance: 0.03
-  breathSeconds: 45
+  breathSeconds: 37.5
   breathRecoveryPerSecond: 3
-  drowningDamagePerSecond: 3.75
+  drowningDamagePerSecond: 4.38
   safeFallSpeed: 9
-  fallDamagePerSpeed: 5.25
+  fallDamagePerSpeed: 6.12
   fireBurnRadius: 0.9
-  fireBurnDamagePerSecond: 4.5
+  fireBurnDamagePerSecond: 5.25
   fireMessageCooldown: 2
   onFireSeconds: 6
-  onFireDamagePerSecond: 3
+  onFireDamagePerSecond: 3.5
   douseDepth: 0.15
-  restDrainPerHour: 3
-  sleepRestPerHour: 15.62
+  restDrainPerHour: 3.5
+  sleepRestPerHour: 14.06
   restHardWorkMultiplier: 1.5
   tiredStaminaRegenMultiplier: 0.6
   tiredBlurMax: 0.6

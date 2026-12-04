@@ -149,3 +149,4 @@ Tuning only, in the data assets (old saves get it too):
   drains and damage ×1.2, recovery ×0.83, winter and night 20% colder than the easy values.
 - Follow-up (user): original was too hard, the easy pass too easy. Every changed value is now the midpoint between the two
   (animals stay at original).
+- Follow-up (user): middle still too easy. Values now 75% original, 25% easy pass.

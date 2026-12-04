@@ -15,14 +15,14 @@ MonoBehaviour:
   spring: 6
   summer: 14
   autumn: 4
-  winter: -12
-  nightOffset: -9.6
+  winter: -13.5
+  nightOffset: -10.8
   sunOffset: 3
   strongWindOffset: -5
   inWaterOffset: -8
-  shelterWarmthC: 6.5
+  shelterWarmthC: 5.75
   shelterHandsWarmthC: 2
   seatedFireWarmthC: 4
   seatedHandsBonus: 0.5
   fireMaxHeatC: 30
-  fireRadius: 6
+  fireRadius: 5.5
