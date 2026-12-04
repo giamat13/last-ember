@@ -16,7 +16,7 @@ namespace LastEmber.EditorTools
         private static void SetUpLeavesItem(ItemDefinition it)
         {
             it.id = "leaves"; it.displayName = "Leaves"; it.category = ItemCategory.Material; it.weightKg = 0.03f; it.maxStack = 40;
-            it.iconColor = new Color(0.42f, 0.55f, 0.22f); it.damage = 1f;
+            it.iconColor = new Color(0.42f, 0.55f, 0.22f); it.damage = 1f; it.fuelMinutes = 4f;
             it.heldPosition = Vector3.zero; it.heldEuler = new Vector3(-35f, 0f, 0f);
         }
 

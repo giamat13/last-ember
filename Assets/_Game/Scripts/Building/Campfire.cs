@@ -187,6 +187,20 @@ namespace LastEmber.Building
             return s != null && s.item.burnMinutes > 0f ? s : null;
         }
 
+        /// <summary>What the fire gets fed: the held fuel, else a stick, else the weakest fuel in the bag (leaves before dry nettle).</summary>
+        private ItemDefinition FuelToAdd(PlayerContext p)
+        {
+            var held = p.HeldItem;
+            if (held != null && held.fuelMinutes > 0f) return held;
+            var inv = p.Bag.Inventory;
+            if (inv.Has(stickItem)) return stickItem;
+            ItemDefinition best = null;
+            foreach (var s in inv.Slots)
+                if (s != null && s.item != null && s.item.fuelMinutes > 0f && (best == null || s.item.fuelMinutes < best.fuelMinutes))
+                    best = s.item;
+            return best;
+        }
+
         public string GetActionLabel(PlayerContext p)
         {
             var held = p.HeldItem;
@@ -195,7 +209,7 @@ namespace LastEmber.Building
             if (lit)
             {
                 if (held != null && held.cookedResult != null) return Loc.Get("hud.cook");
-                if (p.Bag.Inventory.Has(stickItem)) return Loc.Get("hud.addfuel");
+                if (FuelToAdd(p) != null) return Loc.Get("hud.addfuel");
                 return null;
             }
             return Loc.Get("hud.light");
@@ -241,9 +255,11 @@ namespace LastEmber.Building
                     GameEvents.Message(Loc.Get("msg.cooked"));
                     return;
                 }
-                if (inv.Remove(stickItem, 1))
+                var fuel = FuelToAdd(p);
+                if (fuel != null && inv.Remove(fuel, 1))
                 {
-                    fuelMinutes = Mathf.Min(maxFuelMinutes, fuelMinutes + Mathf.Max(20f, stickItem.fuelMinutes));
+                    float add = fuel == stickItem ? Mathf.Max(20f, fuel.fuelMinutes) : fuel.fuelMinutes;
+                    fuelMinutes = Mathf.Min(maxFuelMinutes, fuelMinutes + add);
                     PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
                 }
                 return;
