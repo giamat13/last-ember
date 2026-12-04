@@ -77,7 +77,8 @@ namespace LastEmber.World
             if (emptyVisual != null && emptyVisual.activeSelf == yield) emptyVisual.SetActive(!yield);
         }
 
-        public string GetDisplayName(PlayerContext p) => displayName;
+        public string GetDisplayName(PlayerContext p) =>
+            gives != null && !string.IsNullOrEmpty(gives.unknownName) ? ItemKnowledge.Name(gives) : displayName;
         public string GetActionLabel(PlayerContext p) => HasYield ? Loc.Get("hud.gather") : null;
         public float GetHoldSeconds(PlayerContext p) => holdSeconds / p.Skills.Model.GatherSpeed;
 

@@ -26,7 +26,7 @@ namespace LastEmber.World
         private void OnDestroy() => dropped.Remove(this);
 
         public string GetDisplayName(PlayerContext p) =>
-            count > 1 ? $"{item.displayName} x{count}" : item.displayName;
+            count > 1 ? $"{ItemKnowledge.Name(item)} x{count}" : ItemKnowledge.Name(item);
         public string GetActionLabel(PlayerContext p) => Loc.Get("hud.pickup");
         public float GetHoldSeconds(PlayerContext p) => 0f;
 

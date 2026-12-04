@@ -63,7 +63,7 @@ namespace LastEmber.Building
         public string GetDisplayName(PlayerContext p)
         {
             int n = Count();
-            return n == 0 ? item.displayName : $"{item.displayName} ({n})";
+            return n == 0 ? ItemKnowledge.Name(item) : $"{ItemKnowledge.Name(item)} ({n})";
         }
 
         public string GetActionLabel(PlayerContext p) => Loc.Get("hud.pickup");

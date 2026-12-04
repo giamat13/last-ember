@@ -16,7 +16,6 @@ namespace LastEmber.EditorTools
             ("Yarrow", "yarrow", "Yarrow", new Color(0.88f, 0.86f, 0.78f)),
             ("Dryas", "mountain_avens", "Mountain avens", new Color(0.93f, 0.92f, 0.86f)),
             ("Marigold", "marsh_marigold", "Marsh marigold", new Color(0.95f, 0.72f, 0.05f)),
-            ("FlyAgaric", "fly_agaric", "Fly agaric", new Color(0.78f, 0.08f, 0.04f)),
         };
 
         /// <summary>Data step: the cattail root and the picked flowers.</summary>
@@ -39,9 +38,7 @@ namespace LastEmber.EditorTools
             Item("mountain_avens", "Mountain avens", ItemCategory.Material, 0.01f, 30, Flowers[1].icon).spoilDays = 3f;
             // marsh marigold is poisonous raw: not food
             Item("marsh_marigold", "Marsh marigold", ItemCategory.Material, 0.02f, 30, Flowers[2].icon).spoilDays = 3f;
-            // fly agaric: eaten for visions; it can make you sick and it hurts a little (the risks are in SurvivalSettings too)
-            var agaric = Item("fly_agaric", "Fly agaric", ItemCategory.Food, 0.06f, 10, Flowers[3].icon);
-            agaric.vision = true; agaric.hungerRestore = 1f; agaric.healthChange = -5f; agaric.poisonChance = 0.35f; agaric.spoilDays = 4f;
+            BuildMushroomItems(b);
         }
 
         /// <summary>Item step: the root and the flower bunches lying on the ground.</summary>
@@ -62,14 +59,28 @@ namespace LastEmber.EditorTools
             }
             Make("cattail_root", "SM_Item_CattailRoot", "Cattail");
             foreach (var f in Flowers) Make(f.id, "SM_Item_Flower_" + f.kind, "Flower_" + f.kind);
+            BuildMushroomItemPrefabs(b);
         }
 
         /// <summary>World step: cattail and flower prefabs into the world settings.</summary>
         private static void BuildBogPlants(Build b, WorldGenSettings s)
         {
             s.cattailPrefab = Cattail(b);
-            s.flowerPrefabs = new GameObject[Flowers.Length];
-            for (int i = 0; i < Flowers.Length; i++) s.flowerPrefabs[i] = Flower(b, Flowers[i].kind, Flowers[i].id, Flowers[i].name);
+            // flowers first, then the mushrooms: the order is the variant number saved in the world (never reorder)
+            int n = Flowers.Length + Mushrooms.Length;
+            s.flowerPrefabs = new GameObject[n];
+            s.flowerHabitats = new FlowerHabitat[n];
+            for (int i = 0; i < Flowers.Length; i++)
+            {
+                s.flowerPrefabs[i] = Flower(b, Flowers[i].kind, Flowers[i].id, Flowers[i].name);
+                s.flowerHabitats[i] = i == 2 ? FlowerHabitat.Wet : FlowerHabitat.Dry;
+            }
+            for (int i = 0; i < Mushrooms.Length; i++)
+            {
+                var m = Mushrooms[i];
+                s.flowerPrefabs[Flowers.Length + i] = Flower(b, m.kind, m.id, m.unknown, 1, 3);
+                s.flowerHabitats[Flowers.Length + i] = m.meadow ? FlowerHabitat.Meadow : FlowerHabitat.UnderTrees;
+            }
             EditorUtility.SetDirty(s);
         }
 
@@ -92,7 +103,7 @@ namespace LastEmber.EditorTools
         }
 
         /// <summary>A flower clump: the plant stays, the blooms go when picked and come back after some days (summer and autumn).</summary>
-        private static GameObject Flower(Build b, string kind, string itemId, string name)
+        private static GameObject Flower(Build b, string kind, string itemId, string name, int min = 2, int max = 4)
         {
             string fbx = $"Plants/SM_Flower_{kind}.fbx";
             var root = new GameObject("PF_Flower_" + kind);
@@ -110,8 +121,13 @@ namespace LastEmber.EditorTools
             var col = root.AddComponent<SphereCollider>();
             col.isTrigger = true; col.center = new Vector3(0f, 0.15f, 0f); col.radius = 0.3f;
             var hv = root.AddComponent<Harvestable>();
-            hv.displayName = name; hv.gives = b.items[itemId]; hv.minAmount = 2; hv.maxAmount = 4;
+            hv.displayName = name; hv.gives = b.items[itemId]; hv.minAmount = min; hv.maxAmount = max;
             hv.harvestsBeforeEmpty = 1; hv.regrowDays = 4f; hv.onlySummerAutumn = true; hv.fruitVisual = bloom; hv.holdSeconds = 0.5f;
+            if (hv.gives.Poisonous && !string.IsNullOrEmpty(hv.gives.unknownName))
+            {
+                var tint = root.AddComponent<KnownPoisonTint>();
+                tint.item = hv.gives; tint.target = bloom.transform;
+            }
             return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_Flower_" + kind + ".prefab");
         }
     }

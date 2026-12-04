@@ -460,7 +460,7 @@ namespace LastEmber.UI
                 Color baseIcon = pic ? Color.white : has ? s.item.iconColor : Color.clear;
                 ui.Icon.sprite = pic ? s.item.icon : null;
                 ui.Icon.color = spoiled ? Color.Lerp(baseIcon, RottenTint, 0.72f) : baseIcon;
-                ui.Letters.text = has && !pic ? ShortName(s.item.displayName) : "";
+                ui.Letters.text = has && !pic ? ShortName(ItemKnowledge.Name(s.item)) : "";
                 ui.Count.text = has && s.count > 1 ? s.count.ToString() : "";
             }
         }

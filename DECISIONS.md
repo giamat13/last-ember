@@ -163,3 +163,12 @@ Tuning only, in the data assets (old saves get it too):
 - On Low quality post effects turn on only during the vision, with Low's own look (no tone mapping/vignette/bloom).
 - The vision is not saved (it lasts 3 real minutes).
 - Reindeer bait with the same mushroom: issue #203; reindeer: issue #202.
+
+## 2026-12-04 – Wild mushrooms you learn by eating
+- User: many kinds, each with its own model; a real gamble (eat and hope), nothing unrealistic.
+- Names come from the look until eaten; eating teaches the name. A deadly one is learned only when its poison starts (6 h later).
+- Effects: food (hunger), sick (poison chance, small health loss), deadly (delayed, stronger, longer poison), vision (fly agaric and liberty cap).
+- TAB: POISONOUS for all food; unknown mushrooms show "?".
+- User: a mushroom you know is poisonous looks a little greener (memory colours how you see it).
+- Fly agaric keeps flower index 3; new kinds come after it (the index is saved).
+- What you know is saved (`tasted`); old saves start knowing nothing.

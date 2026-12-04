@@ -36,6 +36,12 @@ namespace LastEmber.Crafting
         [Range(0, 1)] public float poisonChance;
         [Tooltip("Eating it starts a vision (fly agaric): the world shifts, you may faint, you may wake with an idea.")]
         public bool vision;
+        [Tooltip("Shown instead of the name until you have eaten one (mushrooms: \"red mushroom\"). Empty: always known.")]
+        public string unknownName;
+        [Tooltip("Deadly mushrooms: game hours of nothing before the poisoning starts (0: none).")]
+        public float poisonDelayHours;
+        [Tooltip("How bad that delayed poisoning is, times a normal food poisoning.")]
+        public float poisonStrength = 1f;
         [Tooltip("Game days until it spoils. 0 = never.")]
         public float spoilDays;
         [Tooltip("What this becomes when cooked at a fire (optional).")]
@@ -88,5 +94,8 @@ namespace LastEmber.Crafting
 
         public bool IsFood => category == ItemCategory.Food &&
                               (hungerRestore != 0f || thirstRestore != 0f || healthChange != 0f);
+
+        /// <summary>Eating it can hurt you: health loss, a chance of food poisoning, or a delayed deadly poisoning.</summary>
+        public bool Poisonous => healthChange < 0f || poisonChance > 0f || poisonDelayHours > 0f;
     }
 }

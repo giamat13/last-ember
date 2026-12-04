@@ -121,6 +121,8 @@ namespace LastEmber.World
         public GameObject cattailPrefab;
         [Tooltip("Flowers by kind: yarrow, mountain avens, marsh marigold, fly agaric.")]
         public GameObject[] flowerPrefabs = new GameObject[4];
+        [Tooltip("Where each flower kind grows (same order as flowerPrefabs). Kinds from 3 on are mushrooms.")]
+        public FlowerHabitat[] flowerHabitats = new FlowerHabitat[0];
         [Tooltip("Wild fruit by kind (see FruitKinds): apple, pear, cherry, rowan trees, then sloe, raspberry, blackberry, strawberry.")]
         public GameObject[] fruitPrefabs = new GameObject[FruitKinds.Count];
         public GameObject deadwoodPrefab;
@@ -159,6 +161,8 @@ namespace LastEmber.World
         public float marigoldMaxAboveWater = 0.6f;
         [Tooltip("Fly agaric grows only where the tree chance is at least this (it lives on tree roots).")]
         [Range(0f, 1f)] public float agaricMinTrees = 0.2f;
+        [Tooltip("Mushroom clumps per chunk of each kind other than the fly agaric (times the biome weight).")]
+        public float mushroomsPerChunk = 1.5f;
         [Tooltip("Water depth (m) where reeds stand: from (negative = on the wet shore), to.")]
         public Vector2 reedDepth = new Vector2(-0.15f, 0.8f);
         [Tooltip("Pondweed clumps on the lake floor per chunk (times the biome's water weed).")]
@@ -212,4 +216,8 @@ namespace LastEmber.World
         [Range(0f, 1f)] public float stoneChanceOpen = 0.08f;
         public Vector2 stoneScale = new Vector2(1.5f, 2.3f);
     }
+
+    /// <summary>Where a flower or mushroom kind grows.</summary>
+    public enum FlowerHabitat { Dry, Wet, UnderTrees, Meadow }
+
 }

@@ -46,6 +46,7 @@ namespace LastEmber.Player
             Camera = GetComponentInChildren<Camera>();
             // Added here, so the existing player prefab does not need to change.
             if (!TryGetComponent<UnderwaterView>(out _)) gameObject.AddComponent<UnderwaterView>();
+            ItemKnowledge.Restore(null);  // a new game knows no mushrooms; a loaded one gets its list in Restore
             Skills = gameObject.AddComponent<PlayerSkills>();
             Fishing = gameObject.AddComponent<FishingSystem>();
             Sleep = gameObject.AddComponent<PlayerSleep>();
@@ -92,6 +93,7 @@ namespace LastEmber.Player
             if (TryGetComponent<CraftingSystem>(out var crafting)) s.recipes.AddRange(crafting.KnownIds);
             Skills.Model.Capture(s.skills);
             if (ideas != null) ideas.Model.Capture(s.ideas);
+            s.tasted.AddRange(ItemKnowledge.Known);
         }
 
         public void Restore(SaveData data)
@@ -99,6 +101,7 @@ namespace LastEmber.Player
             var s = data.player;
             // Recipes first, so putting the things back in the bag brings no "new idea" messages.
             Skills.Restore(s.skills);
+            ItemKnowledge.Restore(s.tasted);
             if (ideas != null) ideas.Model.Restore(s.ideas);
             if (TryGetComponent<CraftingSystem>(out var crafting)) crafting.RestoreKnown(s.recipes);
             var inventory = Bag.Inventory;

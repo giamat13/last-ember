@@ -61,11 +61,16 @@ namespace LastEmber.Player
             if (s == null || !s.item.IsFood) return false;
             bool spoiled = IsSpoiled(s);
             var item = s.item;
+            string shown = ItemKnowledge.Name(item);
             Inventory.TakeSlot(index, 1);
             ctx.Vitals.Eat(spoiled ? item.hungerRestore * 0.3f : item.hungerRestore, item.thirstRestore,
                 spoiled ? 1f : item.poisonChance, spoiled ? 0f : item.healthChange);
-            GameEvents.Message(spoiled ? Loc.Get("msg.spoiled") : Loc.Format("msg.eat", item.displayName.ToLowerInvariant()));
+            GameEvents.Message(spoiled ? Loc.Get("msg.spoiled") : Loc.Format("msg.eat", shown.ToLowerInvariant()));
             PlayerAudio.Play(PlayerAudio.Sfx.Eat);
+            if (!spoiled && item.poisonDelayHours > 0f) ctx.Vitals.PoisonLater(item);
+            // you learn a mushroom by eating it (a deadly one only when its poison starts)
+            else if (!spoiled && ItemKnowledge.Learn(item.id) && !string.IsNullOrEmpty(item.unknownName))
+                GameEvents.Message(Loc.Format("msg.tasted", item.displayName), MessageKind.Ambient);
             if (item.vision && !spoiled && TryGetComponent<PlayerVision>(out var vision)) vision.Begin();
             if (item.leftover != null && Random.value < item.leftoverChance) DropLeftover(item.leftover);
             return true;

@@ -29,6 +29,9 @@ MonoBehaviour:
   healthChange: -5
   poisonChance: 0.35
   vision: 1
+  unknownName: Red mushroom with white spots
+  poisonDelayHours: 0
+  poisonStrength: 1
   spoilDays: 4
   cookedResult: {fileID: 0}
   smokedResult: {fileID: 0}

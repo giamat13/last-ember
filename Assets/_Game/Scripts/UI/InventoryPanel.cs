@@ -430,7 +430,7 @@ namespace LastEmber.UI
                 v.Icon.sprite = pic ? s.item.icon : null;
                 v.Icon.preserveAspect = true;
                 v.Icon.color = spoiled ? Color.Lerp(baseIcon, RottenTint, 0.72f) : baseIcon;
-                v.Letters.text = has && !pic ? HUD.ShortName(s.item.displayName) : "";
+                v.Letters.text = has && !pic ? HUD.ShortName(ItemKnowledge.Name(s.item)) : "";
                 v.Count.text = has && s.count > 1 ? s.count.ToString() : "";
                 v.Frame.color = i == picked ? new Color(1f, 0.62f, 0.3f, 1f)
                     : spoiled ? new Color(0.62f, 0.48f, 0.32f, 0.95f)
@@ -471,7 +471,8 @@ namespace LastEmber.UI
                 bool coverUnlocked = ctx.Vitals.CanUseHideCover;
 
                 itemCategory.text = CategoryName(it.category);
-                itemName.text = it.displayName;
+                bool known = ItemKnowledge.IsKnown(it);
+                itemName.text = ItemKnowledge.Name(it);
                 itemSubtitle.text = "SLOT " + (picked + 1);
                 details.text = string.IsNullOrWhiteSpace(it.description)
                     ? "No description recorded."
@@ -490,9 +491,13 @@ namespace LastEmber.UI
 
                 if (it.IsFood)
                 {
-                    statCount = AddStat(statCount, "HUNGER", it.hungerRestore.ToString("+0.##;-0.##;0"));
-                    statCount = AddStat(statCount, "THIRST", it.thirstRestore.ToString("+0.##;-0.##;0"));
-                    if (Mathf.Abs(it.healthChange) > 0.01f)
+                    // an uneaten mushroom: you cannot know what it does
+                    statCount = AddStat(statCount, "POISONOUS", !known ? "?" : it.poisonDelayHours > 0f ? "Deadly" : it.Poisonous ? "Yes" : "No");
+                    statCount = AddStat(statCount, "HUNGER", known ? it.hungerRestore.ToString("+0.##;-0.##;0") : "?");
+                    // only when it quenches thirst: the six stat boxes are full with POISONOUS added
+                    if (Mathf.Abs(it.thirstRestore) > 0.01f)
+                        statCount = AddStat(statCount, "THIRST", it.thirstRestore.ToString("+0.##;-0.##;0"));
+                    if (known && Mathf.Abs(it.healthChange) > 0.01f)
                         statCount = AddStat(statCount, "HEALTH", it.healthChange.ToString("+0.##;-0.##;0"));
                     statCount = AddStat(statCount, "SPOILS", it.spoilDays > 0f
                         ? it.spoilDays.ToString("0.#") + " days" : "Never");

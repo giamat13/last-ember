@@ -136,6 +136,7 @@ GameObject:
   - component: {fileID: 1957243503967308190}
   - component: {fileID: 1058251912652664089}
   - component: {fileID: 3440866484026974409}
+  - component: {fileID: 946584516882803397}
   m_Layer: 0
   m_Name: PF_Flower_FlyAgaric
   m_TagString: Untagged
@@ -225,10 +226,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59148ffc63055bf4c8d86f18a0386be1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.Harvestable
-  displayName: Fly agaric
+  displayName: Red mushroom with white spots
   gives: {fileID: 11400000, guid: fb16d34241d8ab042a2d7c2dfcf79593, type: 2}
-  minAmount: 2
-  maxAmount: 4
+  minAmount: 1
+  maxAmount: 3
   harvestsBeforeEmpty: 1
   regrowDays: 4
   onlySummerAutumn: 1
@@ -239,6 +240,21 @@ MonoBehaviour:
   bonus: {fileID: 0}
   bonusChance: 0
   bonusMax: 2
+--- !u!114 &946584516882803397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5614728189444106084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90fd7f5828a16bf41933e74edf957e5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.KnownPoisonTint
+  item: {fileID: 11400000, guid: fb16d34241d8ab042a2d7c2dfcf79593, type: 2}
+  target: {fileID: 5014963034542159325}
+  tint: {r: 0.8, g: 1, b: 0.72, a: 1}
 --- !u!1 &5747111154060165899
 GameObject:
   m_ObjectHideFlags: 0

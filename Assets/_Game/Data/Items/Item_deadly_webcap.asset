@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_deadly_webcap
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: deadly_webcap
+  displayName: Deadly webcap
+  description: 
+  category: 1
+  weightKg: 0.06
+  maxStack: 10
+  icon: {fileID: -4303103296115472178, guid: 8b3559f6288346f4388ac05477c38ecb, type: 3}
+  iconColor: {r: 0.6, g: 0.32, b: 0.1, a: 1}
+  worldPrefab: {fileID: 4635254658652835115, guid: a591a42022bca9b4e904559e40f14ceb, type: 3}
+  heldPosition: {x: 0, y: 0, z: 0}
+  heldEuler: {x: 0, y: 0, z: 0}
+  heldScale: 1
+  hungerRestore: 5
+  thirstRestore: 0
+  healthChange: 0
+  poisonChance: 0
+  vision: 0
+  unknownName: Orange-brown pointed mushroom
+  poisonDelayHours: 6
+  poisonStrength: 3
+  spoilDays: 4
+  cookedResult: {fileID: 0}
+  smokedResult: {fileID: 0}
+  leftover: {fileID: 0}
+  leftoverChance: 0
+  toolType: 0
+  damage: 1
+  reach: 2
+  throwable: 0
+  throwSpeed: 22
+  durability: 0
+  fuelMinutes: 0
+  extraSlots: 0
+  placedPrefab: {fileID: 0}
+  carryFactor: 1
+  damagePerKg: 0
+  grip: 0
+  burnMinutes: 0
+  burntResult: {fileID: 0}
+  smoulders: 0
+  refuelItem: {fileID: 0}
+  weakAt: 0
+  handDamageOnGather: 0
+  protectsHands: 0

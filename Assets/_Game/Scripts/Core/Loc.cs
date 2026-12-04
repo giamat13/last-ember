@@ -228,6 +228,8 @@ namespace LastEmber.Core
             {"msg.tired", "Your eyes are heavy. You need sleep."},
             {"msg.passout", "You cannot keep your eyes open. You fall asleep where you are."},
             {"msg.notsleepy", "You are not tired."},
+            {"msg.tasted", "You will remember this mushroom now: {0}."},
+            {"msg.deadlysick", "A terrible cramp. It was the {0}: deadly. Rest, drink and keep warm."},
             {"msg.visionstart", "The ground starts to breathe. Colours slide and a hum fills your ears."},
             {"msg.visionfaint", "Your legs give way. The world spins and goes dark."},
             {"msg.visionend", "The colours settle. The world is still again."},

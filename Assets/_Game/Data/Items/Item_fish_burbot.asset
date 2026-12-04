@@ -29,6 +29,9 @@ MonoBehaviour:
   healthChange: 0
   poisonChance: 0.2
   vision: 0
+  unknownName: 
+  poisonDelayHours: 0
+  poisonStrength: 1
   spoilDays: 1
   cookedResult: {fileID: 11400000, guid: 496a66de32219964f86be77fd693452a, type: 2}
   smokedResult: {fileID: 11400000, guid: 62f750f0047238e4da30907ef4af827a, type: 2}

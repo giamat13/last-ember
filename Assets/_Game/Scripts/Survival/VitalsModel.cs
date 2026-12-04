@@ -22,6 +22,8 @@ namespace LastEmber.Survival
         public float Rest = Max;     // 100 = rested, 0 = falling asleep on your feet
         public float Wetness;        // 0 = dry
         public float PoisonHoursLeft;
+        public float PoisonDelayHoursLeft;   // a deadly mushroom was eaten: nothing happens yet
+        public float PendingPoisonStrength;  // how bad it will be, times a normal food poisoning
 
         [NonSerialized] public float StaminaRegenCooldown;
 
@@ -86,6 +88,7 @@ namespace LastEmber.Survival
         public struct TickResult
         {
             public float StarvationDamage, DehydrationDamage, ColdDamage, PoisonDamage;
+            public bool DelayedPoisonStarted;
             public float Total => StarvationDamage + DehydrationDamage + ColdDamage + PoisonDamage;
         }
 
@@ -128,6 +131,17 @@ namespace LastEmber.Survival
             if (Hunger <= 0f) r.StarvationDamage = s.starvationDamagePerHour * h;
             if (Thirst <= 0f) r.DehydrationDamage = s.dehydrationDamagePerHour * h;
             if (Warmth <= 0f) r.ColdDamage = s.hypothermiaDamagePerHour * h;
+            if (PoisonDelayHoursLeft > 0f)
+            {
+                PoisonDelayHoursLeft -= h;
+                if (PoisonDelayHoursLeft <= 0f)
+                {
+                    PoisonDelayHoursLeft = 0f;
+                    Poison(PendingPoisonStrength);
+                    PendingPoisonStrength = 0f;
+                    r.DelayedPoisonStarted = true;
+                }
+            }
             if (IsPoisoned)
             {
                 float ph = Mathf.Min(h, PoisonHoursLeft);
@@ -180,7 +194,16 @@ namespace LastEmber.Survival
 
         public void Drink(float amount) => Thirst = Cap(Thirst + amount, Thirst);
 
-        public void Poison() => PoisonHoursLeft = s.poisonDurationHours;
+        /// <summary>Food poisoning; a stronger one lasts longer (same harm per hour), never cut short by a weaker one.</summary>
+        public void Poison(float strength = 1f) =>
+            PoisonHoursLeft = Mathf.Max(PoisonHoursLeft, s.poisonDurationHours * Mathf.Max(0.01f, strength));
+
+        /// <summary>A poisoning that starts after some hours (death cap). A second dose keeps the sooner start and the worse strength.</summary>
+        public void PoisonLater(float hours, float strength)
+        {
+            PoisonDelayHoursLeft = PoisonDelayHoursLeft > 0f ? Mathf.Min(PoisonDelayHoursLeft, hours) : Mathf.Max(0.01f, hours);
+            PendingPoisonStrength = Mathf.Max(PendingPoisonStrength, strength);
+        }
 
         public void Damage(float amount) => Health = Cap(Health - amount * DamageTakenScale, Health);
 
@@ -193,7 +216,7 @@ namespace LastEmber.Survival
         public void ResetForRespawn()
         {
             Health = 60f; Hunger = Mathf.Max(Hunger, 40f); Thirst = Mathf.Max(Thirst, 40f);
-            Warmth = Mathf.Max(Warmth, 50f); Stamina = Max; Rest = Mathf.Max(Rest, 50f); Wetness = 0f; PoisonHoursLeft = 0f;
+            Warmth = Mathf.Max(Warmth, 50f); Stamina = Max; Rest = Mathf.Max(Rest, 50f); Wetness = 0f; PoisonHoursLeft = 0f; PoisonDelayHoursLeft = 0f; PendingPoisonStrength = 0f;
         }
     }
 }

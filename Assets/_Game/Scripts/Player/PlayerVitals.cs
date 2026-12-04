@@ -58,6 +58,8 @@ namespace LastEmber.Player
             ? 1f - Mathf.Clamp01(AirRemaining / Mathf.Max(0.01f, settings.breathSeconds * 0.5f)) : 0f;
 
         private PlayerContext ctx;
+
+        private string pendingPoisonItem;  // the deadly mushroom whose poisoning has not started yet
         private float drowningDamageTimer;
         private float brokenLegHoursLeft;
         private float lowWarnCooldown;
@@ -153,6 +155,13 @@ namespace LastEmber.Player
             Model.TickStamina(dt, ctx.Motor.IsSprinting);
             TickBreathing(dt);
 
+            if (res.DelayedPoisonStarted)
+            {
+                var item = ctx.Bag.Database != null ? ctx.Bag.Database.Get(pendingPoisonItem) : null;
+                ItemKnowledge.Learn(pendingPoisonItem);
+                pendingPoisonItem = null;
+                GameEvents.Message(Loc.Format("msg.deadlysick", item != null ? item.displayName.ToLowerInvariant() : "mushroom"), MessageKind.WarnSick);
+            }
             if (res.Total > 0f)
             {
                 DamageType type = res.ColdDamage > 0 ? DamageType.Cold : res.DehydrationDamage > 0 ? DamageType.Dehydration :
@@ -280,6 +289,13 @@ namespace LastEmber.Player
             }
         }
 
+        /// <summary>A deadly mushroom: hours of nothing, then a bad poisoning. You learn what it was when it starts.</summary>
+        public void PoisonLater(ItemDefinition item)
+        {
+            Model.PoisonLater(item.poisonDelayHours, item.poisonStrength);
+            pendingPoisonItem = item.id;
+        }
+
         public void DrinkRiverWater()
         {
             Model.Drink(settings.riverWaterThirst);
@@ -303,6 +319,9 @@ namespace LastEmber.Player
             s.hunger = Model.Hunger; s.thirst = Model.Thirst; s.warmth = Model.Warmth;
             s.health = Model.Health; s.stamina = Model.Stamina; s.wetness = Model.Wetness;
             s.poisonHoursLeft = Model.PoisonHoursLeft;
+            s.poisonDelayHoursLeft = Model.PoisonDelayHoursLeft;
+            s.pendingPoisonStrength = Model.PendingPoisonStrength;
+            s.pendingPoisonItem = pendingPoisonItem;
             s.brokenLegHoursLeft = brokenLegHoursLeft;
             s.isCoveredWithHide = IsCoveredWithHide;
             s.rest = Model.Rest;
@@ -317,6 +336,8 @@ namespace LastEmber.Player
             Model.Hunger = Level(s.hunger); Model.Thirst = Level(s.thirst); Model.Warmth = Level(s.warmth);
             Model.Health = Mathf.Clamp(s.health, 1f, VitalsModel.DebugLimit); Model.Stamina = Mathf.Clamp(s.stamina, 0f, VitalsModel.Max);
             Model.Wetness = s.wetness; Model.PoisonHoursLeft = s.poisonHoursLeft;
+            Model.PoisonDelayHoursLeft = s.poisonDelayHoursLeft; Model.PendingPoisonStrength = s.pendingPoisonStrength;
+            pendingPoisonItem = s.pendingPoisonItem;
             brokenLegHoursLeft = s.brokenLegHoursLeft;
             IsCoveredWithHide = s.isCoveredWithHide && ctx.Bag.Inventory.Count("hide") > 0;
             Model.Rest = Level(s.rest);

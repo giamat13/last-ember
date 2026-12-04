@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7591023769401248403}
   - component: {fileID: 560495626502498225}
   - component: {fileID: 6340053040725183768}
+  - component: {fileID: 3030602976239192341}
   m_Layer: 0
   m_Name: PF_Item_fly_agaric
   m_TagString: Untagged
@@ -74,6 +75,21 @@ MonoBehaviour:
   burnedMinutes: 0
   lit: 0
   stuckInGround: 0
+--- !u!114 &3030602976239192341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3616882599006182488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90fd7f5828a16bf41933e74edf957e5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.KnownPoisonTint
+  item: {fileID: 11400000, guid: fb16d34241d8ab042a2d7c2dfcf79593, type: 2}
+  target: {fileID: 0}
+  tint: {r: 0.8, g: 1, b: 0.72, a: 1}
 --- !u!1 &8704212656109750540
 GameObject:
   m_ObjectHideFlags: 0

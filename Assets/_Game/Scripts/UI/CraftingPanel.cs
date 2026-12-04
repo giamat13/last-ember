@@ -92,7 +92,7 @@ namespace LastEmber.UI
             if (sprite != null) return;
             // No picture yet: the old colour swatch with letters.
             icon.color = item != null ? item.iconColor : UIFactory.InkDim;
-            var l = UIFactory.Text("Letters", slot.rectTransform, item != null ? HUD.ShortName(item.displayName) : "?", 16f, new Color(0f, 0f, 0f, 0.75f));
+            var l = UIFactory.Text("Letters", slot.rectTransform, item != null ? HUD.ShortName(ItemKnowledge.Name(item)) : "?", 16f, new Color(0f, 0f, 0f, 0.75f));
             l.rectTransform.Stretch(4f);
         }
 

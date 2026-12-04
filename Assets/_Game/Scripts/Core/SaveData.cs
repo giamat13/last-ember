@@ -66,6 +66,10 @@ namespace LastEmber.Core
         public List<string> recipes = new List<string>();
         public List<SkillSave> skills = new List<SkillSave>();
         public List<Crafting.IdeaSave> ideas = new List<Crafting.IdeaSave>();
+        // mushrooms (added with the many mushrooms; old saves: none known, no poisoning on the way)
+        public List<string> tasted = new List<string>();
+        public float poisonDelayHoursLeft, pendingPoisonStrength;
+        public string pendingPoisonItem;
     }
 
     [Serializable]

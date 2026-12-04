@@ -350,6 +350,17 @@ namespace LastEmber.World
             // fly agaric lives with the roots of birch and spruce: only where trees stand
             Scatter(noise, s, d, 27, 6700000, s.flowersPerChunk, b => b.agaric, (r, p) =>
                 TreeChance(noise, s, d, p.x, p.y) < s.agaricMinTrees ? null : Flower(r, p, 3));
+            // the other mushrooms: forest kinds under trees, meadow kinds out in the open grass
+            for (int k = 4; k < s.flowerPrefabs.Length && k < s.flowerHabitats.Length; k++)
+            {
+                int kind = k;
+                bool meadow = s.flowerHabitats[k] == FlowerHabitat.Meadow;
+                Scatter(noise, s, d, 200 + k, 30000000 + k * 100000, s.mushroomsPerChunk, b => meadow ? b.yarrow : b.agaric, (r, p) =>
+                {
+                    bool trees = TreeChance(noise, s, d, p.x, p.y) >= s.agaricMinTrees;
+                    return trees == meadow ? null : Flower(r, p, kind);
+                });
+            }
 
             // Dead branch piles and blown-down trees: only where trees stand.
             Scatter(noise, s, d, 18, 400000, s.deadwoodPerChunk, b => b.deadwood, (r, p) =>
