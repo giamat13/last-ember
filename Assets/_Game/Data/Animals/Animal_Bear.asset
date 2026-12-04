@@ -23,18 +23,18 @@ MonoBehaviour:
   recoverySeconds: 20
   recoveredFraction: 0.5
   tiredRunSpeed: 4
-  sightRange: 14
+  sightRange: 20
   sightAngle: 200
   nightSightMultiplier: 0.5
   fogSightFactor: 0.6
   hearing: 1
-  smellRange: 24
+  smellRange: 40
   suspicionSeconds: 1
   wanderRadius: 30
   fleeDistance: 50
   fleeHealthFraction: 0.25
   predator: 1
-  attackDamage: 17.5
+  attackDamage: 35
   hungryWinterStalkMultiplier: 0.6
   attackRange: 2.1
   attackCooldown: 1.8

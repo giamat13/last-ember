@@ -145,3 +145,5 @@ Tuning only, in the data assets (old saves get it too):
 - All animal attack damage ×0.5; bear and wolf see 30% less far and smell 40% less far.
 - Winter −15→−9 °C, night −12→−7 °C; shelter +8 °C; fire reach 5→7 m.
 - Carry 25→40 kg; walk +15%, sprint +10%; fish bite twice as fast; food spoils half as fast.
+- Follow-up (user): animals back to their original values (damage, sight, smell). The rest made a bit harder again:
+  drains and damage ×1.2, recovery ×0.83, winter and night 20% colder than the easy values.

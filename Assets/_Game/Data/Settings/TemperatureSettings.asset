@@ -15,8 +15,8 @@ MonoBehaviour:
   spring: 6
   summer: 14
   autumn: 4
-  winter: -9
-  nightOffset: -7.2
+  winter: -10.8
+  nightOffset: -8.64
   sunOffset: 3
   strongWindOffset: -5
   inWaterOffset: -8
