@@ -136,3 +136,12 @@
 | 2026-12-04 | עצי פרי ושיחי פרי (בקשתך) | 8 צמחים עם מודל לכל אחד: תפוח בר, אגס בר, דובדבן בר, חוזרר (עצים); שזיף בר, פטל, פטל שחור, תות שדה. פרי רק בעונה שלו (תפוח בסתיו, דובדבן ופטל בקיץ, תות באביב-קיץ, שזיף בר בסתיו ועד החורף). חוזרר חי מקלקל קצת את הבטן (‎-2 חיים, 15% בחילה), מבושל על האש בטוח ומשביע יותר | בקשת המשתמש + ריאליזם |
 | 2026-12-04 | זמני קלקול של פירות | עונה במשחק היא 6 ימים, לכן "3 שבועות" הפכו לימי משחק: תפוח 12, אגס 8, חוזרר 10, שזיף בר 6, דובדבן 3, פטל ופטל שחור 2, תות 1 | שבועות אמיתיים ארוכים משנה שלמה במשחק |
 | 2026-12-04 | עצי פרי לא משירים עלים בחורף | דילגתי בינתיים: גם הלבנים במשחק לא משירות | שומר על אחידות; אפשר להוסיף לכל העצים יחד |
+
+## 2026-12-04 – Easier game overall (user request)
+Tuning only, in the data assets (old saves get it too):
+- Hunger, thirst, tiredness drain ×0.5; starvation/thirst/cold damage ×0.5; cold loss ×0.5, warming ×2, drying ×2.
+- Healing while resting ×3, sleep restores ×1.5; stamina use ×0.5, regen ×1.5; breath ×2.
+- Fall, fire, drowning, poison damage ×0.5; river-water sickness chance ×0.25.
+- All animal attack damage ×0.5; bear and wolf see 30% less far and smell 40% less far.
+- Winter −15→−9 °C, night −12→−7 °C; shelter +8 °C; fire reach 5→7 m.
+- Carry 25→40 kg; walk +15%, sprint +10%; fish bite twice as fast; food spoils half as fast.
