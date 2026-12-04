@@ -128,8 +128,20 @@ namespace LastEmber.Survival
         public float dangerWakePerceptionBonus = 0.6f;
         [Tooltip("Sleep quality on the bare ground (a bed is 1). Lower quality: less rest, fewer ideas.")]
         public float groundSleepQuality = 0.5f;
-        [Tooltip("Each sleep is a little different: its depth is a random share between this and 1 (a restless night gives less rest).")]
-        public float minSleepDepth = 0.55f;
+        [Tooltip("A little luck: each night's sleep is a random share between this and 1 of what the conditions allow.")]
+        public float minSleepDepth = 0.85f;
+        [Tooltip("Sleep depth when freezing (warmth 0); full depth from twice the low threshold up.")]
+        public float coldSleepFactor = 0.35f;
+        [Tooltip("Sleep depth when starving or parched (0); full depth above the low threshold.")]
+        public float needSleepFactor = 0.7f;
+        [Tooltip("Sleep depth when soaked through (wetness 100).")]
+        public float wetSleepFactor = 0.6f;
+        [Tooltip("Sleep depth near death; full depth from twice the low threshold of health up.")]
+        public float painSleepFactor = 0.5f;
+        [Tooltip("Sleep depth out in the open with no fire or shelter: you half listen for animals all night.")]
+        public float exposedSleepFactor = 0.8f;
+        [Tooltip("At top Perception you sleep this much lighter out in the open (sharp ears, light sleep).")]
+        public float perceptionLightSleep = 0.5f;
         [Tooltip("Waking with less rest than this says you slept badly.")]
         public float poorSleepBelow = 80f;
         [Tooltip("Lying down: how far the eyes drop (m) and how far up they look (degrees).")]

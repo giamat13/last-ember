@@ -29,6 +29,20 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void ConditionsDecideHowDeepYouSleep()
+        {
+            var snug = new VitalsModel(settings) { Warmth = 80f };
+            Assert.AreEqual(1f, snug.SleepComfort(true, false, 0f, out var none), 0.001f);
+            Assert.AreEqual(VitalsModel.SleepTrouble.None, none);
+            Assert.Less(snug.SleepComfort(false, false, 0f, out var open), 1f);
+            Assert.AreEqual(VitalsModel.SleepTrouble.Exposed, open);
+            Assert.Less(snug.SleepComfort(false, false, 1f, out _), snug.SleepComfort(false, false, 0f, out _));
+            var cold = new VitalsModel(settings) { Warmth = 5f, Wetness = 20f };
+            Assert.Less(cold.SleepComfort(true, false, 0f, out var trouble), 0.6f);
+            Assert.AreEqual(VitalsModel.SleepTrouble.Cold, trouble);
+        }
+
+        [Test]
         public void GroundSleepRestsLessThanABed()
         {
             var bed = new VitalsModel(settings) { Rest = 0f };

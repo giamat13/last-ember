@@ -22,6 +22,9 @@ namespace LastEmber.Player
         private Vector3 bedSpot;
         private string wakeKey;
         private float startedRealTime;
+        // bed (1) or bare ground, times tonight's luck; conditions (cold, hunger, fire...) are applied every frame
+        private float baseQuality, qualityHours, sleptHours;
+        private readonly float[] troubleHours = new float[System.Enum.GetValues(typeof(VitalsModel.SleepTrouble)).Length];
         // The E press that lay you down must not also get you up in the same moment.
         private const float WakeKeyDelaySeconds = 0.5f;
 
@@ -73,7 +76,10 @@ namespace LastEmber.Player
             float toSunrise = Mathf.Repeat(GameClock.SunriseHour - GameClock.Hour, 24f);
             wakeHour = startHour + (GameClock.IsNight ? toSunrise + Random.Range(0f, 0.5f) : s.daySleepHours);
             ctx.Vitals.Sleeping = true;
-            ctx.Vitals.SleepQuality = quality * Random.Range(s.minSleepDepth, 1f);
+            baseQuality = quality * Random.Range(s.minSleepDepth, 1f);
+            qualityHours = sleptHours = 0f;
+            System.Array.Clear(troubleHours, 0, troubleHours.Length);
+            UpdateQuality(0f);
             ctx.Asleep = true;
             ctx.Look.EyeDrop = s.lyingEyeDrop;
             ctx.Look.Pitch = s.lyingPitch;
@@ -96,6 +102,7 @@ namespace LastEmber.Player
             }
 
             float hours = GameClock.ToGameHours(Time.deltaTime);
+            UpdateQuality(hours);
             double slept = GameClock.TotalHours - startHour;
             var c = ctx.Controls;
             bool keysLive = Time.unscaledTime - startedRealTime > WakeKeyDelaySeconds;
@@ -133,15 +140,33 @@ namespace LastEmber.Player
             if (Asleep) StopSleeping();
         }
 
+        /// <summary>How deep you sleep right now: the bed, then cold, hunger, thirst, wet, pain and sleeping out in the open.</summary>
+        private void UpdateQuality(float hours)
+        {
+            bool byFire = HeatSource.FearSourceAt(transform.position) != null;
+            // shortcut: no shelters yet; pass true here when lying under one (#49)
+            float q = baseQuality * ctx.Vitals.Model.SleepComfort(byFire, false, ctx.Skills.Model.Perception01, out var worst);
+            ctx.Vitals.SleepQuality = q;
+            qualityHours += q * hours;
+            sleptHours += hours;
+            if (worst != VitalsModel.SleepTrouble.None) troubleHours[(int)worst] += hours;
+        }
+
         private void Wake(string key)
         {
             double slept = GameClock.TotalHours - startHour;
             bool bed = inBed;
             StopSleeping();
             GameEvents.Message(Loc.Get(key), MessageKind.Ambient);
-            if (ctx.Vitals.Model.Rest < s.poorSleepBelow) GameEvents.Message(Loc.Get("msg.wake.poorly"), MessageKind.Ambient);
+            if (ctx.Vitals.Model.Rest < s.poorSleepBelow)
+            {
+                int worst = 0;
+                for (int i = 1; i < troubleHours.Length; i++) if (troubleHours[i] > troubleHours[worst]) worst = i;
+                var trouble = (VitalsModel.SleepTrouble)worst;
+                GameEvents.Message(Loc.Get(trouble == VitalsModel.SleepTrouble.None ? "msg.wake.poorly" : "msg.wake.poorly." + trouble.ToString().ToLowerInvariant()), MessageKind.Ambient);
+            }
             if (slept >= s.minSleepHours && TryGetComponent<IdeaSystem>(out var ideas))
-                ideas.DreamIdea(false, ctx.Vitals.SleepQuality);
+                ideas.DreamIdea(false, sleptHours > 0f ? qualityHours / sleptHours : ctx.Vitals.SleepQuality);
             if (!bed) return;
             ctx.Vitals.SetSleepSpot(bedSpot);
             if (GameManager.Instance != null && GameManager.Instance.Autosave())

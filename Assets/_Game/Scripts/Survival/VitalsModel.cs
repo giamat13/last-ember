@@ -46,6 +46,27 @@ namespace LastEmber.Survival
 
         private readonly SurvivalSettings s;
 
+        public enum SleepTrouble { None, Cold, Hunger, Thirst, Wet, Pain, Exposed }
+
+        /// <summary>How deep you can sleep right now (0..1, before the bed), and what spoils it most.
+        /// Body type moves it through warmth (cold-adapted bodies stay warmer); Perception makes you a lighter sleeper in the open.</summary>
+        public float SleepComfort(bool byFire, bool sheltered, float perception01, out SleepTrouble worst)
+        {
+            float low = s.lowThreshold;
+            var worstSoFar = SleepTrouble.None;
+            float best = 1f, total = 1f;
+            void Factor(float f, SleepTrouble t) { total *= f; if (f < best) { best = f; worstSoFar = t; } }
+            Factor(Mathf.Lerp(s.coldSleepFactor, 1f, Mathf.InverseLerp(0f, low * 2f, Warmth)), SleepTrouble.Cold);
+            Factor(Mathf.Lerp(s.needSleepFactor, 1f, Mathf.InverseLerp(0f, low, Hunger)), SleepTrouble.Hunger);
+            Factor(Mathf.Lerp(s.needSleepFactor, 1f, Mathf.InverseLerp(0f, low, Thirst)), SleepTrouble.Thirst);
+            Factor(Mathf.Lerp(1f, s.wetSleepFactor, Wetness / Max), SleepTrouble.Wet);
+            Factor(Mathf.Lerp(s.painSleepFactor, 1f, Mathf.InverseLerp(0f, low * 2f, Health)), SleepTrouble.Pain);
+            if (!byFire && !sheltered)
+                Factor(s.exposedSleepFactor * (1f - (1f - s.exposedSleepFactor) * s.perceptionLightSleep * perception01), SleepTrouble.Exposed);
+            worst = worstSoFar;
+            return total;
+        }
+
         public VitalsModel(SurvivalSettings settings) { s = settings; }
 
         public struct TickInput
