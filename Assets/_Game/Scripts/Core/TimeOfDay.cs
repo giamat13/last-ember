@@ -125,9 +125,9 @@ namespace LastEmber.Core
             }
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            float moonBoost = Mathf.Lerp(0.35f, 1f, GameClock.MoonLight);
-            bool night = p < 0f || p > 1f;
-            float ambientScale = night ? moonBoost : 1f;
+            float moonBoost = Mathf.Lerp(settings.moonlessAmbient, settings.fullMoonAmbient, GameClock.MoonLight);
+            // Fades in with the dark so dusk does not jump; the floor keeps every screen a little lit.
+            float ambientScale = Mathf.Lerp(1f, moonBoost, Mathf.Clamp01(-elevation / 6f));
             RenderSettings.ambientSkyColor = settings.ambientSky.Evaluate(t01) * ambientScale;
             RenderSettings.ambientEquatorColor = settings.ambientEquator.Evaluate(t01) * ambientScale;
             RenderSettings.ambientGroundColor = settings.ambientGround.Evaluate(t01) * ambientScale;

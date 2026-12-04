@@ -28,6 +28,10 @@ namespace LastEmber.Core
         [Tooltip("Moonlight intensity at full moon.")]
         public float moonMaxIntensity = 0.08f;
         public Color moonColor = new Color(0.55f, 0.65f, 0.9f);
+        [Tooltip("Night ambient light with no moon (x the ambient gradients). Never 0: on every screen you must see a little.")]
+        public float moonlessAmbient = 5f;
+        [Tooltip("Night ambient light under a full moon high in the sky (x the ambient gradients).")]
+        public float fullMoonAmbient = 7f;
 
         [Header("Night sky (real stars and moon)")]
         [Tooltip("Observer latitude (degrees north). Ice Age Europe, south of the ice sheet.")]

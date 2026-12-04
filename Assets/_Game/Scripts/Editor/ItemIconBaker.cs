@@ -20,17 +20,34 @@ namespace LastEmber.EditorTools
         public static void Bake(ItemDefinition item)
         {
             if (item == null || item.worldPrefab == null) return;
+            var sprite = Bake(item.worldPrefab, item.id);
+            if (sprite != null) { item.icon = sprite; EditorUtility.SetDirty(item); }
+        }
+
+        /// <summary>A picture of what each structure recipe builds (fire pit, shelter, bed...) for the recipe lists.</summary>
+        public static void BakeRecipes()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:RecipeDefinition"))
+            {
+                var r = AssetDatabase.LoadAssetAtPath<RecipeDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (r == null || r.buildPrefab == null) continue;
+                var sprite = Bake(r.buildPrefab, "recipe_" + r.id);
+                if (sprite != null) { r.icon = sprite; EditorUtility.SetDirty(r); }
+            }
+        }
+
+        private static Sprite Bake(GameObject prefab, string id)
+        {
+            string path = $"{Folder}/T_Icon_{id}.png";
             // Without a graphics device (-nographics) every render is a flat grey square: keep the existing icon.
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
             {
-                Debug.LogWarning($"No graphics device: icon for {item.id} not rebaked (run the build without -nographics).");
-                var old = AssetDatabase.LoadAssetAtPath<Sprite>($"{Folder}/T_Icon_{item.id}.png");
-                if (old != null) item.icon = old;
-                return;
+                Debug.LogWarning($"No graphics device: icon for {id} not rebaked (run the build without -nographics).");
+                return AssetDatabase.LoadAssetAtPath<Sprite>(path);
             }
             ProjectSetup.EnsureFolder(Folder);
 
-            var inst = (GameObject)PrefabUtility.InstantiatePrefab(item.worldPrefab);
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             inst.transform.position = Away;
             foreach (var t in inst.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layer;
 
@@ -84,7 +101,6 @@ namespace LastEmber.EditorTools
             RenderSettings.ambientLight = oldAmbient; RenderSettings.ambientMode = oldMode;
             Object.DestroyImmediate(camGo); Object.DestroyImmediate(lightGo); Object.DestroyImmediate(fillGo); Object.DestroyImmediate(inst);
 
-            string path = $"{Folder}/T_Icon_{item.id}.png";
             File.WriteAllBytes(path, tex.EncodeToPNG());
             Object.DestroyImmediate(tex);
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
@@ -94,8 +110,7 @@ namespace LastEmber.EditorTools
             imp.mipmapEnabled = true;
             imp.maxTextureSize = Size;
             imp.SaveAndReimport();
-            item.icon = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            EditorUtility.SetDirty(item);
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
         private static float Mid(Vector3 s)

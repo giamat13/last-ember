@@ -463,10 +463,7 @@ namespace LastEmber.UI
             stripe.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(0f, 1f),
                 new Vector2(0f, 0.5f), new Vector2(2f, 0f), new Vector2(4f, -20f));
 
-            Sprite sprite = recipe.output != null ? recipe.output.icon
-                : recipe.ingredients != null && recipe.ingredients.Count > 0 && recipe.ingredients[0].item != null
-                    ? recipe.ingredients[0].item.icon
-                    : recipe.IsStructure ? HudIcons.Flame(false) : null;
+            Sprite sprite = recipe.Picture != null ? recipe.Picture : recipe.IsStructure ? HudIcons.Flame(false) : null;
 
             var icon = UIFactory.Image("Icon", image.rectTransform,
                 sprite != null ? Color.white : UIFactory.InkDim, sprite);
@@ -536,10 +533,7 @@ namespace LastEmber.UI
             bool known = crafting.Book.IsKnown(recipe);
             bool available = !known && crafting.Book.CanDiscover(recipe);
 
-            Sprite sprite = recipe.output != null ? recipe.output.icon
-                : recipe.ingredients != null && recipe.ingredients.Count > 0 && recipe.ingredients[0].item != null
-                    ? recipe.ingredients[0].item.icon
-                    : recipe.IsStructure ? HudIcons.Flame(false) : null;
+            Sprite sprite = recipe.Picture != null ? recipe.Picture : recipe.IsStructure ? HudIcons.Flame(false) : null;
             detailIcon.sprite = sprite;
             detailIcon.color = sprite != null ? Color.white : Color.clear;
 

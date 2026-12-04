@@ -75,6 +75,7 @@ namespace LastEmber.EditorTools
                     new EditorBuildSettingsScene(SceneDir + "/MainMenu.unity", true),
                     new EditorBuildSettingsScene(SceneDir + "/World.unity", true)
                 };
+                ItemIconBaker.BakeRecipes();
                 AssetDatabase.SaveAssets();
                 Debug.Log("[LastEmber] Prototype built.");
             }

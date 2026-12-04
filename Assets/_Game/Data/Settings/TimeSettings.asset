@@ -317,6 +317,8 @@ MonoBehaviour:
   fogEdgeFade: 3
   moonMaxIntensity: 0.09
   moonColor: {r: 0.55, g: 0.65, b: 0.9, a: 1}
+  moonlessAmbient: 5
+  fullMoonAmbient: 7
   latitude: 46
   starCatalog: {fileID: 4900000, guid: a5f18b0cafcb30a4e8bc639e98654096, type: 3}
   starMaterial: {fileID: 2100000, guid: badc408cfb0f95d448b648db040af4f0, type: 2}

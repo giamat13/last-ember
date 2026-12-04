@@ -120,8 +120,8 @@ namespace LastEmber.UI
                 result.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(88f, 88f));
                 // An insight makes nothing: it shows the thing it is about.
                 var shown = r.IsInsight && r.ingredients.Count > 0 ? r.ingredients[0].item : r.output;
-                var outSprite = shown != null && shown.icon != null ? shown.icon : r.IsStructure ? HudIcons.Flame(false) : null;
-                Icon(result, outSprite, shown, r.IsStructure ? 18f : 8f);
+                var outSprite = r.Picture != null ? r.Picture : r.IsStructure ? HudIcons.Flame(false) : null;
+                Icon(result, outSprite, shown, r.IsStructure && r.icon == null ? 18f : 8f);
                 if (r.outputCount > 1)
                 {
                     var oc = UIFactory.Text("Count", result.rectTransform, "×" + r.outputCount, 18f, UIFactory.Ink, TextAlignmentOptions.BottomRight);

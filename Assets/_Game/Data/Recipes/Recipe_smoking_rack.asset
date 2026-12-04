@@ -42,3 +42,4 @@ MonoBehaviour:
     needsMaterials: 1
   drawShape: 0
   canTakeApart: 0
+  icon: {fileID: 2594832426110741129, guid: d500acf1fbc6e6a4bb3343a781e40a5e, type: 3}

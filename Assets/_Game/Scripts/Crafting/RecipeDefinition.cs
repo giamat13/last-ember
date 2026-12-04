@@ -62,7 +62,15 @@ namespace LastEmber.Crafting
         [Tooltip("Structure: can be taken apart (hold X) to get the ingredients back.")]
         public bool canTakeApart;
 
+        [Tooltip("Picture of the built structure (baked from buildPrefab).")]
+        public Sprite icon;
+
         public bool IsStructure => buildPrefab != null;
+
+        /// <summary>What the lists show: the item it makes, the structure it builds, or (an insight) the thing it is about.</summary>
+        public Sprite Picture => output != null ? output.icon
+            : IsStructure && icon != null ? icon
+            : ingredients != null && ingredients.Count > 0 && ingredients[0].item != null ? ingredients[0].item.icon : null;
         /// <summary>Something understood rather than made: listed with the ideas, with nothing to craft.</summary>
         public bool IsInsight => output == null && buildPrefab == null;
 
