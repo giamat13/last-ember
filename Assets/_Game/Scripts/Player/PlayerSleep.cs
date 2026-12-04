@@ -116,7 +116,10 @@ namespace LastEmber.Player
         {
             // sharper senses (the Perception skill) hear danger coming from further away
             float reach = s.dangerWakeDistance * (1f + ctx.Skills.Model.Perception01 * s.dangerWakePerceptionBonus);
-            if (!Asleep || (from - transform.position).sqrMagnitude > reach * reach) return;
+            float distance = Vector3.Distance(from, transform.position);
+            if (!Asleep || distance > reach) return;
+            // closer danger is more likely to wake you (a wolf across the river may not)
+            if (Random.value >= Mathf.Lerp(s.dangerWakeChanceNear, s.dangerWakeChanceFar, distance / reach)) return;
             woken = true;
             wakeKey = "msg.wake.danger";
         }
