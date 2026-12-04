@@ -179,7 +179,7 @@ namespace LastEmber.EditorTools
             raw.hungerRestore = 12f; raw.poisonChance = 0.35f; raw.spoilDays = 1.5f; raw.cookedResult = cooked; raw.heldPosition = Vector3.zero;
             var hide = Item("hide", "Hide", ItemCategory.Material, 1.0f, 5, new Color(0.5f, 0.42f, 0.32f)); hide.damage = 11f;
             hide.heldPosition = Vector3.zero;
-            var grass = Item("grass", "Grass", ItemCategory.Material, 0.05f, 40, new Color(0.72f, 0.62f, 0.32f)); grass.damage = 2f;
+            var grass = Item("grass", "Grass", ItemCategory.Material, 0.05f, 40, new Color(0.72f, 0.62f, 0.32f)); grass.damage = 2f; grass.fuelMinutes = 3f;
             grass.heldPosition = Vector3.zero; grass.heldEuler = new Vector3(-35f, 0f, 0f);
             var leaves = Item("leaves", "Leaves", ItemCategory.Material, 0.03f, 40, Color.green);
             SetUpLeavesItem(leaves);
