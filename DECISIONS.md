@@ -147,3 +147,5 @@ Tuning only, in the data assets (old saves get it too):
 - Carry 25→40 kg; walk +15%, sprint +10%; fish bite twice as fast; food spoils half as fast.
 - Follow-up (user): animals back to their original values (damage, sight, smell). The rest made a bit harder again:
   drains and damage ×1.2, recovery ×0.83, winter and night 20% colder than the easy values.
+- Follow-up (user): original was too hard, the easy pass too easy. Every changed value is now the midpoint between the two
+  (animals stay at original).

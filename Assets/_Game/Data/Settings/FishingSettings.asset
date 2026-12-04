@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01ceef12b96089b488546f1bb81ed12e, type: 3}
   m_Name: FishingSettings
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Survival.FishingSettings
-  biteSeconds: {x: 2.5, y: 5}
+  biteSeconds: {x: 3.75, y: 7.5}
   strikeWindow: 3
   castRange: 6
   leaveDistance: 9

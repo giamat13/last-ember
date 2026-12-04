@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79e05cf33adfdd24485d6c67cb147c28, type: 3}
   m_Name: PlayerSettings
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Player.PlayerSettings
-  walkSpeed: 3.68
+  walkSpeed: 3.44
   coldTremorDegrees: 1.5
-  sprintSpeed: 6.82
+  sprintSpeed: 6.51
   crouchSpeed: 1.5
   waterSpeedMultiplier: 0.55
   fullLoadSpeedMultiplier: 0.6
@@ -54,7 +54,7 @@ MonoBehaviour:
   noiseJumpLand: 15
   interactDistance: 2.6
   bagSlots: 20
-  maxCarryKg: 40
+  maxCarryKg: 32.5
   breathMaterial: {fileID: 2100000, guid: 13d71afec49c4a449bf5081520b89a70, type: 2}
   breathBelowC: 5
   breathIntervalRest: 3.6
