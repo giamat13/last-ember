@@ -62,7 +62,7 @@ namespace LastEmber.Player
         {
             float dt = Time.deltaTime;
             bool blocked = ctx.InputBlocked || ctx.Vitals.IsDead;
-            Vector2 move = blocked ? Vector2.zero : ctx.Controls.Move.ReadValue<Vector2>();
+            Vector2 move = blocked || ctx.Vitals.Seated ? Vector2.zero : ctx.Controls.Move.ReadValue<Vector2>();
             bool wantSprint = !blocked && ctx.Controls.Sprint.IsPressed();
             bool wantCrouch = !blocked && ctx.Controls.Crouch.IsPressed();
 

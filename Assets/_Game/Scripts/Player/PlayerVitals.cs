@@ -42,6 +42,8 @@ namespace LastEmber.Player
         public Vector3 RespawnPoint { get; set; }
         public bool HasSleepSpot { get; private set; }
         public bool Sleeping { get; set; }
+        /// <summary>Sitting on a seat (#187): set by <see cref="PlayerSeat"/>.</summary>
+        public bool Seated { get; set; }
         public float SleepQuality { get; set; }
         /// <summary>Under a shelter's roof right now.</summary>
         public bool Sheltered { get; private set; }
@@ -131,7 +133,9 @@ namespace LastEmber.Player
             float heat = HeatSource.TotalHeatAt(pos + Vector3.up * 0.5f);
             NearFire = HeatSource.IsNearFire(pos);
             float water = ctx.Motor.InWater ? temperature.inWaterOffset * Mathf.Clamp01(ctx.Motor.WaterDepth / 0.6f) : 0f;
-            EffectiveTemperature = AmbientTemperature + heat + water; // Hide covering slows the rate of warmth change.
+            EffectiveTemperature = AmbientTemperature + heat + water;
+            // sitting close and facing the fire, hands out to it; skilled hands keep the fire just right
+            if (Seated && NearFire) EffectiveTemperature += temperature.seatedFireWarmthC * (1f + ctx.Skills.Model.Level01(Skill.Hands) * temperature.seatedHandsBonus); // Hide covering slows the rate of warmth change.
 
             var res = Model.Tick(new VitalsModel.TickInput
             {
@@ -143,6 +147,7 @@ namespace LastEmber.Player
                 CoveredWithHide = IsCoveredWithHide,
                 RealSeconds = dt,
                 Sleeping = Sleeping,
+                Seated = Seated,
                 SleepQuality = SleepQuality,
             });
             Model.TickStamina(dt, ctx.Motor.IsSprinting);

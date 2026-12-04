@@ -26,6 +26,10 @@ namespace LastEmber.Survival
         public float shelterWarmthC = 5f;
         [Tooltip("Extra warmth (°C) at the top Hands skill: you stuff the gaps better.")]
         public float shelterHandsWarmthC = 2f;
+        [Header("Sitting by the fire (#187)")]
+        [Tooltip("Extra °C when seated by a fire, and the extra share at full Hands skill.")]
+        public float seatedFireWarmthC = 4f;
+        public float seatedHandsBonus = 0.5f;
 
         [Header("Heat sources")]
         public float fireMaxHeatC = 25f;

@@ -79,6 +79,7 @@ namespace LastEmber.Survival
             public bool CoveredWithHide;
             public float RealSeconds;           // for wetness in water
             public bool Sleeping;
+            public bool Seated;                 // sitting rests you a little: rest drains slower
             public float SleepQuality;          // 0-1, how well rest comes back while asleep
         }
 
@@ -107,7 +108,7 @@ namespace LastEmber.Survival
             // Rest
             Rest = input.Sleeping
                 ? Cap(Rest + s.sleepRestPerHour * Mathf.Clamp01(input.SleepQuality) * h, Rest)
-                : Cap(Rest - s.restDrainPerHour * RestDrainScale * (input.HardWork ? s.restHardWorkMultiplier : 1f) * h, Rest);
+                : Cap(Rest - s.restDrainPerHour * RestDrainScale * (input.HardWork ? s.restHardWorkMultiplier : input.Seated ? s.seatedRestDrainFactor : 1f) * h, Rest);
 
             // Wetness
             if (input.InWater) Wetness = Mathf.Min(Max, Wetness + s.wetnessGainInWaterPerSecond * input.RealSeconds);

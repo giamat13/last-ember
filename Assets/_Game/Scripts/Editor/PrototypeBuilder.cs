@@ -305,6 +305,9 @@ namespace LastEmber.EditorTools
 
             SetUpFurBedRecipe(Recipe("fur_bed", "Fur bed", 0f, null), hide, grass);
             SetUpLeanToRecipe(Recipe("lean_to", "Branch shelter", 0f, null), stick, leaves);
+            var seatRecipe = Recipe("stone_seat", "Stone seat", 0f, null, (stone, 4));
+            SetUpSeatRecipe(seatRecipe);
+            SetUpSeatCues(seatRecipe);
 
             var hookRecipe = Recipe("bone_hook", "Bone fish hook", 8f, hook, (bone, 1));
             hookRecipe.tools.Add(sharp);
@@ -512,6 +515,8 @@ namespace LastEmber.EditorTools
             EditorUtility.SetDirty(b.recipes["fur_bed"]);
             b.recipes["lean_to"].buildPrefab = BuildLeanTo();
             EditorUtility.SetDirty(b.recipes["lean_to"]);
+            b.recipes["stone_seat"].buildPrefab = BuildStoneSeat();
+            EditorUtility.SetDirty(b.recipes["stone_seat"]);
             b.fishRipples = BuildRipples(b);
             b.fishSplash = BuildSplash(b);
             b.playerPrefab = BuildPlayer(b);

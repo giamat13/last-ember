@@ -24,6 +24,7 @@ namespace LastEmber.Player
         public PlayerSkills Skills { get; private set; }
         public FishingSystem Fishing { get; private set; }
         public PlayerSleep Sleep { get; private set; }
+        public PlayerSeat Seat { get; private set; }
         private IdeaSystem ideas;
 
         /// <summary>True while a menu/panel owns the mouse, or while asleep.</summary>
@@ -48,6 +49,7 @@ namespace LastEmber.Player
             Skills = gameObject.AddComponent<PlayerSkills>();
             Fishing = gameObject.AddComponent<FishingSystem>();
             Sleep = gameObject.AddComponent<PlayerSleep>();
+            Seat = gameObject.AddComponent<PlayerSeat>();
             gameObject.AddComponent<PlayerTorch>();
             gameObject.AddComponent<PlayerBreath>();
             if (TryGetComponent<CraftingSystem>(out _))

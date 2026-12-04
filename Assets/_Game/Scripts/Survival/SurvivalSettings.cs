@@ -147,5 +147,8 @@ namespace LastEmber.Survival
         [Tooltip("Lying down: how far the eyes drop (m) and how far up they look (degrees).")]
         public float lyingEyeDrop = 1.25f;
         public float lyingPitch = -50f;
+        [Tooltip("Sitting on a seat (#187): how far the eyes drop (m), and rest drain while seated (x).")]
+        public float seatedEyeDrop = 0.85f;
+        public float seatedRestDrainFactor = 0.4f;
     }
 }

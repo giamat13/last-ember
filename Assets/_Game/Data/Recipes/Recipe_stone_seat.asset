@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b3dc0b167f716d44b2a445f4cc593d7, type: 3}
+  m_Name: Recipe_stone_seat
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.RecipeDefinition
+  id: stone_seat
+  displayName: Stone seat
+  idea: A flat stone by the fire would be good to sit on and warm up, instead of
+    crouching in the cold.
+  tier: 1
+  prerequisites: []
+  ingredients:
+  - item: {fileID: 11400000, guid: fdfcc9d4a3ecff54185340bfa30e0902, type: 2}
+    count: 4
+  tools: []
+  output: {fileID: 0}
+  outputCount: 1
+  buildPrefab: {fileID: 994771315324798155, guid: fb79132fe4d31b84c81b7809f9862002, type: 3}
+  craftSeconds: 0
+  certain: 1
+  chance: 0.3
+  delayMinutes: 5
+  deadlineHours: 6
+  sleepFactor: 1
+  cues:
+  - type: 6
+    needsMaterials: 1
+  - type: 0
+    needsMaterials: 1
+  drawShape: 0
+  canTakeApart: 1
