@@ -66,7 +66,17 @@ namespace LastEmber.Player
                 spoiled ? 1f : item.poisonChance, spoiled ? 0f : item.healthChange);
             GameEvents.Message(spoiled ? Loc.Get("msg.spoiled") : Loc.Format("msg.eat", item.displayName.ToLowerInvariant()));
             PlayerAudio.Play(PlayerAudio.Sfx.Eat);
+            if (item.leftover != null && Random.value < item.leftoverChance) DropLeftover(item.leftover);
             return true;
+        }
+
+        /// <summary>Bones with scraps on them, dropped at your feet (#191).</summary>
+        private void DropLeftover(ItemDefinition leftover)
+        {
+            Vector2 r = Random.insideUnitCircle * 0.3f;
+            Vector3 pos = transform.position + transform.forward * 0.5f + new Vector3(r.x, 0.4f, r.y);
+            var wi = WorldItem.Spawn(new ItemStack(leftover, 1, GameClock.TotalHours), pos, Random.rotation);
+            if (wi != null) wi.gameObject.AddComponent<FoodScraps>();
         }
 
         /// <summary>Drops a slot's whole stack in front of the player.</summary>

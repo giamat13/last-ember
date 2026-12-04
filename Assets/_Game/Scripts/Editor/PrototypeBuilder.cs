@@ -305,6 +305,7 @@ namespace LastEmber.EditorTools
 
             SetUpFurBedRecipe(Recipe("fur_bed", "Fur bed", 0f, null), hide, grass);
             SetUpLeanToRecipe(Recipe("lean_to", "Branch shelter", 0f, null), stick, leaves);
+            foreach (var it in b.items.Values) SetUpLeftover(it, bone);
             var seatRecipe = Recipe("stone_seat", "Stone seat", 0f, null, (stone, 4));
             SetUpSeatRecipe(seatRecipe);
             SetUpSeatCues(seatRecipe);

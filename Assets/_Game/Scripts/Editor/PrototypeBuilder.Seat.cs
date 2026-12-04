@@ -58,5 +58,23 @@ namespace LastEmber.EditorTools
             r.certain = true; r.delayMinutes = 5f; r.deadlineHours = 6f;
             r.cues = new System.Collections.Generic.List<IdeaCue> { new IdeaCue(Core.CueType.SeeFire, true), new IdeaCue(Core.CueType.HoldMaterials, true) };
         }
+
+        /// <summary>Meat and fish leave a bone with scraps on it (#191); fish bones make hooks too.</summary>
+        private static void SetUpLeftover(ItemDefinition it, ItemDefinition bone)
+        {
+            if (it == null || it.category != ItemCategory.Food) return;
+            bool meat = it.id.Contains("meat") || it.id.StartsWith("fish_");
+            it.leftover = meat ? bone : null;
+            it.leftoverChance = meat ? 0.6f : 0f;
+            EditorUtility.SetDirty(it);
+        }
+
+        public static void SetUpLeftoversOnly()
+        {
+            var db = AssetDatabase.LoadAssetAtPath<ItemDatabase>(DataDir + "/ItemDatabase.asset");
+            var bone = db.items.Find(i => i != null && i.id == "bone");
+            foreach (var it in db.items) SetUpLeftover(it, bone);
+            AssetDatabase.SaveAssets();
+        }
     }
 }

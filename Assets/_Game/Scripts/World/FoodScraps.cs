@@ -1,0 +1,46 @@
+using System.Collections.Generic;
+using UnityEngine;
+using LastEmber.Core;
+
+namespace LastEmber.World
+{
+    /// <summary>
+    /// Bones with meat still on them left after a meal (#191). Until they rot or you pick them up, they smell:
+    /// predators downwind smell you from further away. Clean camp, safer nights.
+    /// shortcut: the smell is not saved (after loading only the bone item is there), save it if it matters in play.
+    /// </summary>
+    public class FoodScraps : MonoBehaviour
+    {
+        [Tooltip("Game days until the scraps rot away (the bone stays).")]
+        [SerializeField] private float rotDays = 3f;
+        [Tooltip("Scraps this close to you (m) give your camp away.")]
+        [SerializeField] private float smellRadius = 10f;
+        [Tooltip("Predators' smell range is multiplied by this near scraps.")]
+        [SerializeField] private float smellRangeMultiplier = 1.8f;
+
+        private static readonly List<FoodScraps> all = new List<FoodScraps>();
+        private double rotAtHour;
+
+        private void OnEnable()
+        {
+            all.Add(this);
+            rotAtHour = GameClock.TotalHours + rotDays * 24f;
+        }
+
+        private void OnDisable() => all.Remove(this);
+
+        private void Update()
+        {
+            if (GameClock.TotalHours >= rotAtHour) Destroy(this);
+        }
+
+        /// <summary>How much further a scent from this spot carries (1 = no scraps around).</summary>
+        public static float SmellMultiplierAt(Vector3 pos)
+        {
+            for (int i = 0; i < all.Count; i++)
+                if ((all[i].transform.position - pos).sqrMagnitude < all[i].smellRadius * all[i].smellRadius)
+                    return all[i].smellRangeMultiplier;
+            return 1f;
+        }
+    }
+}

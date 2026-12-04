@@ -1,5 +1,6 @@
 using UnityEngine;
 using LastEmber.Core;
+using LastEmber.World;
 
 namespace LastEmber.AI
 {
@@ -89,13 +90,14 @@ namespace LastEmber.AI
             // Smell: strong when downwind of the player.
             Vector3 fromTarget = self.position - target.position; fromTarget.y = 0f;
             float fd = fromTarget.magnitude;
-            if (fd < def.smellRange)
+            float smellRange = def.smellRange * FoodScraps.SmellMultiplierAt(target.position);
+            if (fd < smellRange)
             {
                 float downwind = Vector3.Dot(WindSystem.Direction, fromTarget / Mathf.Max(0.01f, fd)); // 1 = wind carries scent to us
                 float k = Mathf.Clamp01(downwind) * WindSystem.Strength + 0.15f;
                 if (downwind > 0.3f)
                 {
-                    gain += (1f - fd / def.smellRange) * k * 0.9f;
+                    gain += (1f - fd / smellRange) * k * 0.9f;
                     LastKnownPosition = target.position;
                 }
             }

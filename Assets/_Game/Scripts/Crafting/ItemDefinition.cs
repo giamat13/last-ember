@@ -40,6 +40,9 @@ namespace LastEmber.Crafting
         public ItemDefinition cookedResult;
         [Tooltip("What this becomes when hung over a fire's smoke on a rack (optional).")]
         public ItemDefinition smokedResult;
+        [Tooltip("Left on the ground after eating it, e.g. a bone (optional, #191).")]
+        public ItemDefinition leftover;
+        [Range(0, 1)] public float leftoverChance;
 
         [Header("Tool / weapon")]
         public ToolType toolType;

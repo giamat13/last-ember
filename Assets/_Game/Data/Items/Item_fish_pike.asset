@@ -31,6 +31,8 @@ MonoBehaviour:
   spoilDays: 1
   cookedResult: {fileID: 11400000, guid: 8a307e8d5e4ffe8439d820f7f3af4e3d, type: 2}
   smokedResult: {fileID: 11400000, guid: e20f1a68cf7a2724babdcfe6e2536d61, type: 2}
+  leftover: {fileID: 11400000, guid: 47e783f87e3efbc4ab4c18f351cc6bbc, type: 2}
+  leftoverChance: 0.6
   toolType: 0
   damage: 5
   reach: 2
