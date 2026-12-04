@@ -35,11 +35,13 @@ namespace LastEmber.Building
             TakeApart(target, recipe);
         }
 
+        private int mask;
+
         private bool Target(out GameObject target, out RecipeDefinition recipe)
         {
             target = null; recipe = null;
             var cam = ctx.Camera.transform;
-            int mask = ~LayerMask.GetMask("Player", "FirstPerson");
+            if (mask == 0) mask = ~LayerMask.GetMask("Player", "FirstPerson"); // GetMask allocates every call
             if (!Physics.Raycast(cam.position, cam.forward, out var hit, 3f, mask, QueryTriggerInteraction.Ignore)) return false;
             var root = hit.collider.transform.root.gameObject;
             foreach (var e in PlacedStructures.All)

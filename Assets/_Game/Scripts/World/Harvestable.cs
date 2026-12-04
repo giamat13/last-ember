@@ -32,6 +32,7 @@ namespace LastEmber.World
         private double emptySince = -1;
 
         private bool restored;
+        private int shownYield = -1; // -1 = not synced yet; skips native activeSelf calls on ~1000 plants per frame
 
         private void Awake()
         {
@@ -68,8 +69,11 @@ namespace LastEmber.World
                 harvestsLeft = harvestsBeforeEmpty;
                 emptySince = -1;
             }
-            if (fruitVisual != null && fruitVisual.activeSelf != HasYield) fruitVisual.SetActive(HasYield);
-            if (emptyVisual != null && emptyVisual.activeSelf == HasYield) emptyVisual.SetActive(!HasYield);
+            bool yield = HasYield;
+            if (shownYield == (yield ? 1 : 0)) return;
+            shownYield = yield ? 1 : 0;
+            if (fruitVisual != null && fruitVisual.activeSelf != yield) fruitVisual.SetActive(yield);
+            if (emptyVisual != null && emptyVisual.activeSelf == yield) emptyVisual.SetActive(!yield);
         }
 
         public string GetDisplayName(PlayerContext p) => displayName;

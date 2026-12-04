@@ -20,6 +20,7 @@ namespace LastEmber.AI
         public bool HeardSomething { get; private set; }
 
         private float heardRadius;
+        private static int sightMask;
         private Vector3 heardPos;
         private float heardTime = -10f;
 
@@ -66,7 +67,8 @@ namespace LastEmber.AI
             if (target.TryGetComponent<Player.PlayerMotor>(out var motor) && motor.IsCrouching) range *= 0.6f;
             if (dist < range && Vector3.Angle(self.forward, to) < def.sightAngle * 0.5f)
             {
-                int mask = ~LayerMask.GetMask("Player", "Animal", "FirstPerson", "Water");
+                if (sightMask == 0) sightMask = ~LayerMask.GetMask("Player", "Animal", "FirstPerson", "Water"); // GetMask allocates
+                int mask = sightMask;
                 if (!Physics.Raycast(eye, to.normalized, dist - 0.5f, mask, QueryTriggerInteraction.Ignore))
                 {
                     CanSeeTarget = true;

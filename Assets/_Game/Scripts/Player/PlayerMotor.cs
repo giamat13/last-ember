@@ -24,6 +24,7 @@ namespace LastEmber.Player
         private float lastStepPhase;
         private float slopeMultiplier = 1f;
         private int groundMask;
+        private int headroomMask;
 
         public bool IsSprinting { get; private set; }
         public bool IsCrouching { get; private set; }
@@ -45,6 +46,7 @@ namespace LastEmber.Player
             cc = GetComponent<CharacterController>();
             ctx = GetComponent<PlayerContext>();
             groundMask = ~LayerMask.GetMask("Player", "FirstPerson", "Water", "Animal");
+            headroomMask = ~LayerMask.GetMask("Player", "Water");
             currentHeight = settings.standHeight;
             ApplyHeight();
         }
@@ -75,7 +77,7 @@ namespace LastEmber.Player
             {
                 float up = settings.standHeight - currentHeight;
                 if (Physics.SphereCast(transform.position + Vector3.up * (currentHeight - cc.radius), cc.radius * 0.9f,
-                        Vector3.up, out _, up + 0.05f, ~LayerMask.GetMask("Player", "Water"), QueryTriggerInteraction.Ignore))
+                        Vector3.up, out _, up + 0.05f, headroomMask, QueryTriggerInteraction.Ignore))
                     wantCrouch = true;
             }
             IsCrouching = wantCrouch;

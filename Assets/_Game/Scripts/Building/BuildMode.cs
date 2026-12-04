@@ -192,13 +192,16 @@ namespace LastEmber.Building
             }
         }
 
+        private int ghostMask;
+
         private void UpdateGhost()
         {
             var cam = ctx.Camera.transform;
             valid = false;
             Vector3 pos = cam.position + Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized * 2.5f;
             Vector3 normal = Vector3.up;
-            int mask = groundMask & ~LayerMask.GetMask("Player", "FirstPerson", "Animal");
+            if (ghostMask == 0) ghostMask = ~LayerMask.GetMask("Player", "FirstPerson", "Animal"); // GetMask allocates
+            int mask = groundMask & ghostMask;
             if (Physics.Raycast(cam.position, cam.forward, out var hit, maxDistance, mask, QueryTriggerInteraction.Ignore))
             {
                 pos = hit.point; normal = hit.normal;

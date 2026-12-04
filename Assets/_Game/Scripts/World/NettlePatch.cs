@@ -30,6 +30,7 @@ namespace LastEmber.World
         private double emptySince = -1;
         private NettleGrowth.State state;
         private long stateHour = -1;
+        private long shownHour = -1; // the look only changes once per game hour
 
         private void Awake()
         {
@@ -64,6 +65,8 @@ namespace LastEmber.World
             var s = State;
             // the dry stems come back once the new shoots have replaced them
             if (s.dry < NettleGrowth.DryThreshold) dryLeft = dryPerPlant;
+            if (shownHour == stateHour) return;
+            shownHour = stateHour;
 
             if (greenRoot != null)
             {
