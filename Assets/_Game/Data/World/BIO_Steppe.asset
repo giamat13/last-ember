@@ -54,6 +54,14 @@ MonoBehaviour:
   yarrow: 1.2
   dryas: 0.2
   marigold: 0
+  wildApple: 0
+  wildPear: 0
+  wildCherry: 0
+  rowan: 0.2
+  sloe: 0.4
+  raspberry: 0
+  blackberry: 0
+  wildStrawberry: 0.5
   waterJunk:
   - item: {fileID: 11400000, guid: dd98491c54ba7c643b79c2dbcb950037, type: 2}
     weight: 3

@@ -64,6 +64,14 @@ MonoBehaviour:
   yarrow: 0
   dryas: 0
   marigold: 2.5
+  wildApple: 0
+  wildPear: 0
+  wildCherry: 0
+  rowan: 0
+  sloe: 0
+  raspberry: 0
+  blackberry: 0
+  wildStrawberry: 0
   hares: 0.4
   wolves: 0.4
   bears: 0.5

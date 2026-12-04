@@ -552,6 +552,7 @@ namespace LastEmber.World
                     case GroundObjectKind.Pondweed: prefab = settings.pondweedPrefab; parent = chunk.plants; break;
                     case GroundObjectKind.Cattail: prefab = settings.cattailPrefab; parent = chunk.plants; break;
                     case GroundObjectKind.Flower: prefab = o.variant < settings.flowerPrefabs.Length ? settings.flowerPrefabs[o.variant] : null; parent = chunk.plants; break;
+                    case GroundObjectKind.FruitPlant: prefab = o.variant < settings.fruitPrefabs.Length ? settings.fruitPrefabs[o.variant] : null; parent = chunk.plants; break;
                     case GroundObjectKind.FallenTree: prefab = FallenTreePrefab(o.variant); parent = chunk.plants; break;
                 }
                 if (prefab == null) continue;

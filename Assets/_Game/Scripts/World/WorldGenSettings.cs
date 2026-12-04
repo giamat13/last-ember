@@ -121,6 +121,8 @@ namespace LastEmber.World
         public GameObject cattailPrefab;
         [Tooltip("Flowers by kind: yarrow, mountain avens, marsh marigold.")]
         public GameObject[] flowerPrefabs = new GameObject[3];
+        [Tooltip("Wild fruit by kind (see FruitKinds): apple, pear, cherry, rowan trees, then sloe, raspberry, blackberry, strawberry.")]
+        public GameObject[] fruitPrefabs = new GameObject[FruitKinds.Count];
         public GameObject deadwoodPrefab;
         public GameObject stickPrefab;
         public GameObject stonePrefab;
@@ -128,6 +130,10 @@ namespace LastEmber.World
         public int bushesPerChunk = 3;
         public int hazelnutsPerChunk = 3;
         public int deadwoodPerChunk = 2;
+        [Tooltip("Fruit trees of each kind per chunk (times the biome's value; fractions are a chance).")]
+        public float fruitTreesPerChunk = 0.8f;
+        [Tooltip("Fruit shrubs and strawberry patches of each kind per chunk (times the biome's value).")]
+        public float fruitShrubsPerChunk = 2f;
         [Tooltip("Patches of tall grass to gather, in open ground.")]
         public int tallGrassPatchesPerChunk = 5;
         [Tooltip("Nettle patches per chunk on the river banks. Set to half the mud count.")]

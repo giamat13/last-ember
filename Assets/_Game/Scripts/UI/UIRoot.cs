@@ -787,6 +787,8 @@ namespace LastEmber.UI
                 void Add(string id, GameObject p) { if (p != null) all[id] = (p, null); }
                 Add("bush", s.bushPrefab); Add("hazelnut", s.hazelnutPrefab); Add("tallgrass", s.tallGrassPrefab);
                 Add("mud", s.mudPrefab); Add("nettle", s.nettlePrefab); Add("deadwood", s.deadwoodPrefab);
+                for (int i = 0; i < s.fruitPrefabs.Length && i < LastEmber.World.FruitKinds.Count; i++)
+                    Add("fruit_" + LastEmber.World.FruitKinds.Keys[i].ToLowerInvariant(), s.fruitPrefabs[i]);
             }
             if (ctx != null && ctx.Bag.Database != null)
                 foreach (var r in ctx.Bag.Database.recipes)

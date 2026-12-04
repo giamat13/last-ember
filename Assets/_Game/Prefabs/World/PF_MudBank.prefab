@@ -192,6 +192,7 @@ MonoBehaviour:
   harvestsBeforeEmpty: 3
   regrowDays: 1
   onlySummerAutumn: 0
+  seasons: 
   fruitVisual: {fileID: 2957011257372921163}
   emptyVisual: {fileID: 0}
   holdSeconds: 1.2

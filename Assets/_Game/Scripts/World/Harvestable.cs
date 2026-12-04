@@ -18,6 +18,8 @@ namespace LastEmber.World
         public int harvestsBeforeEmpty = 2;
         public float regrowDays = 2f;
         public bool onlySummerAutumn;
+        [Tooltip("If set, there is fruit only in these seasons (overrides onlySummerAutumn).")]
+        public Season[] seasons;
         [Tooltip("Child objects shown only while there is something to gather (e.g. the berries).")]
         public GameObject fruitVisual;
         [Tooltip("Optional alternate plant appearance shown when no harvest is available.")]
@@ -50,14 +52,13 @@ namespace LastEmber.World
             emptySince = s.emptySinceHour;
         }
 
-        private bool InSeason
+        private bool InSeason => IsInSeason(seasons, onlySummerAutumn, GameClock.Season);
+
+        /// <summary>Fruit only in the listed seasons; with none listed, the old summer-and-autumn switch decides.</summary>
+        public static bool IsInSeason(Season[] seasons, bool onlySummerAutumn, Season now)
         {
-            get
-            {
-                if (!onlySummerAutumn) return true;
-                var s = GameClock.Season;
-                return s == Season.Summer || s == Season.Autumn;
-            }
+            if (seasons != null && seasons.Length > 0) return System.Array.IndexOf(seasons, now) >= 0;
+            return !onlySummerAutumn || now == Season.Summer || now == Season.Autumn;
         }
 
         private bool HasYield => harvestsLeft > 0 && InSeason;

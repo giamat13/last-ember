@@ -107,6 +107,15 @@ MonoBehaviour:
   - {fileID: 2864884901928246642, guid: cac999f9929776f4fa87ff964db2bf3f, type: 3}
   - {fileID: 3752910384782104707, guid: fc693785548b8b14f96403eaaf0d4cc7, type: 3}
   - {fileID: 2876124767035227945, guid: 9c809f819ee5fe148885f8c5b80ed8c9, type: 3}
+  fruitPrefabs:
+  - {fileID: 4984722098515002230, guid: 0465af61b4e0cb84b9753531faaa6d1b, type: 3}
+  - {fileID: 4365390376775748217, guid: d229c29783a28dc44b1e1c5249a32f6d, type: 3}
+  - {fileID: 1946159309353397609, guid: d7ed7a55042d5904d8fe47df7cd421ac, type: 3}
+  - {fileID: 5543845591476605038, guid: 9578af039c45bcb48b740f5e49020587, type: 3}
+  - {fileID: 7877021927533861889, guid: 51e15833853b0524aa63b4c134eaaf10, type: 3}
+  - {fileID: 4960427962598464819, guid: 9c6e3fe764e0b7c4da417ae49cc82619, type: 3}
+  - {fileID: 1848209249373547116, guid: 4586dc2444f94134e971b7a5e724cc6f, type: 3}
+  - {fileID: 3717492801002372592, guid: cf3bd05766530664c9fd7132d23f43b6, type: 3}
   deadwoodPrefab: {fileID: 5472665454580165448, guid: eea3e42172a08cd44969b50ee50d17ec, type: 3}
   stickPrefab: {fileID: 3990934436853653011, guid: 808f0361a115de8408410911eac59007, type: 3}
   stonePrefab: {fileID: 1629777507290707435, guid: d0b9e93da466edc448536babb5140398, type: 3}
@@ -114,6 +123,8 @@ MonoBehaviour:
   bushesPerChunk: 3
   hazelnutsPerChunk: 3
   deadwoodPerChunk: 2
+  fruitTreesPerChunk: 0.8
+  fruitShrubsPerChunk: 2
   tallGrassPatchesPerChunk: 5
   nettlePatchesPerChunk: 3
   fallenTreesPerChunk: 0.6

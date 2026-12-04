@@ -88,6 +88,17 @@ namespace LastEmber.World
         [Tooltip("Junk more likely to come up on a fishing hook in or near this biome (bonus on top of the fishing list).")]
         public LastEmber.Survival.JunkCatch[] waterJunk = new LastEmber.Survival.JunkCatch[0];
 
+        [Header("Wild fruit (multiplies the per-chunk counts)")]
+        public float wildApple;
+        public float wildPear;
+        public float wildCherry;
+        public float rowan;
+        [Tooltip("Blackthorn: sloes on the steppe edge.")]
+        public float sloe;
+        public float raspberry;
+        public float blackberry;
+        public float wildStrawberry;
+
         [Header("Flowers to pick (multiplies the per-chunk counts)")]
         public float yarrow;
         [Tooltip("Mountain avens: cold, stony ground.")]

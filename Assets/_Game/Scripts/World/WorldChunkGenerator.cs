@@ -322,6 +322,19 @@ namespace LastEmber.World
             Scatter(noise, s, d, 15, 200000, s.bushesPerChunk, b => b.berryBushes, (r, p) => Shrub(r, p, GroundObjectKind.Bush));
             Scatter(noise, s, d, 16, 300000, s.hazelnutsPerChunk, b => b.hazelnuts, (r, p) => Shrub(r, p, GroundObjectKind.Hazelnut));
 
+            // Wild fruit: trees and shrubs on dry, fairly flat ground. Each kind has its own stream and id range.
+            for (int k = 0; k < FruitKinds.Count; k++)
+            {
+                int kind = k;
+                bool tree = FruitKinds.IsTree(kind);
+                Scatter(noise, s, d, 40 + kind, 7000000 + kind * 100000, tree ? s.fruitTreesPerChunk : s.fruitShrubsPerChunk,
+                    b => FruitKinds.Biome(b, kind), (r, p) =>
+                    {
+                        if (d.RiverDistanceAt(p.x, p.y) < half + 3f || !Dry(p.x, p.y) || d.SlopeAt(p.x, p.y) > 18f || Near(ctx.spawn, p.x, p.y, 6f)) return null;
+                        return On(GroundObjectKind.FruitPlant, kind, p.x, p.y, 0f, Range(r, 0f, 360f), Range(r, 0.85f, 1.15f));
+                    });
+            }
+
             // Flowers to pick: yarrow and mountain avens on dry ground, marsh marigold just above still water.
             GroundObject? Flower(System.Random r, Vector2 p, int kind)
             {

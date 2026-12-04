@@ -206,6 +206,7 @@ namespace LastEmber.EditorTools
             BuildBearItems(b);
             BuildMammothItems(b);
             BuildBogItems(b);
+            BuildFruitItems(b);
             // Fishing and tier-4 gear (Blender/tools/le_fishing.py)
             var str = Item("string", "String", ItemCategory.Material, 0.02f, 40, new Color(0.62f, 0.52f, 0.3f)); str.damage = 1f;
             str.heldPosition = Vector3.zero;
@@ -599,6 +600,7 @@ namespace LastEmber.EditorTools
             BuildBearItemPrefab(b);
             BuildMammothItemPrefab(b);
             BuildBogItemPrefabs(b);
+            BuildFruitItemPrefabs(b);
             foreach (var it in b.items.Values) ItemIconBaker.Bake(it);
         }
 
