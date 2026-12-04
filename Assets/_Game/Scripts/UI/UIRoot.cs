@@ -185,7 +185,7 @@ namespace LastEmber.UI
 
             var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
-            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · health · warmth · hunger · thirst · cheats  |  TAB", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · health · warmth · hunger · thirst · rest · speed · cheats  |  TAB", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 28f));
 
             debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 664f, 52f, 22f);
@@ -365,12 +365,14 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "human" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
                 if (command == "time")
                     options.AddRange(new[] { "morning", "day", "evening", "night" });
+                else if (command == "speed")
+                    options.AddRange(new[] { "0.25", "0.5", "1", "2", "5", "10", "50", "100" });
                 else if (command == "give" && ctx != null && ctx.Bag.Database != null)
                 {
                     options.Add("ingredients");
@@ -529,7 +531,8 @@ namespace LastEmber.UI
                 case "time": run = RunTimeCommand; break;
                 case "biome": run = RunBiomeCommand; break;
                 case "tp": run = RunTeleportCommand; break;
-                case "health": case "warmth": case "hunger": case "thirst": run = RunNeedCommand; break;
+                case "health": case "warmth": case "hunger": case "thirst": case "rest": run = RunNeedCommand; break;
+                case "speed": run = RunSpeedCommand; break;
                 case "human": run = RunHumanCommand; break;
                 default: GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied); return;
             }
@@ -859,13 +862,29 @@ namespace LastEmber.UI
                 return;
             }
             var m = ctx.Vitals.Model;
-            float current = need == "health" ? m.Health : need == "warmth" ? m.Warmth : need == "hunger" ? m.Hunger : m.Thirst;
+            float current = need == "health" ? m.Health : need == "warmth" ? m.Warmth : need == "hunger" ? m.Hunger : need == "rest" ? m.Rest : m.Thirst;
             float next = Mathf.Clamp(set ? value : current + value, 0f, VitalsModel.DebugLimit);
             if (need == "health") m.Health = next;
             else if (need == "warmth") m.Warmth = next;
             else if (need == "hunger") m.Hunger = next;
+            else if (need == "rest") m.Rest = next;
             else m.Thirst = next;
             GameEvents.Message(Loc.Format("debug.command.need.done", need, current, next, VitalsModel.Max), MessageKind.Ambient);
+        }
+
+        /// <summary>speed: show the game speed; speed &lt;x&gt;: run everything x times faster (below 1: slower).</summary>
+        private void RunSpeedCommand(string[] parts)
+        {
+            var gm = GameManager.Instance;
+            if (gm == null) return;
+            if (parts.Length == 1) { GameEvents.Message(Loc.Format("debug.command.speed.now", gm.DebugSpeed), MessageKind.Ambient); return; }
+            if (parts.Length != 2 || !TryParseDebugNumber(parts[1].TrimEnd('x', 'X'), out float x) || x <= 0f)
+            {
+                GameEvents.Message(Loc.Format("debug.command.speed.usage", GameManager.MinSpeed, GameManager.MaxSpeed), MessageKind.Denied);
+                return;
+            }
+            gm.SetDebugSpeed(x);
+            GameEvents.Message(Loc.Format("debug.command.speed.now", gm.DebugSpeed), MessageKind.Ambient);
         }
 
         /// <summary>human: which kind of person you are; human &lt;kind&gt;: become that kind now (body, carry and learning speed change, XP stays).</summary>

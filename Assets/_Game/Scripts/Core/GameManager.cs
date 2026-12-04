@@ -23,8 +23,11 @@ namespace LastEmber.Core
         [SerializeField] private float autosaveMinutes = 10f;
 
         public bool Paused { get; private set; }
-        /// <summary>How fast the world runs when not paused (1, or faster while the player sleeps).</summary>
-        public float Speed { get; private set; } = 1f;
+        /// <summary>How fast the world runs when not paused: sleep speed x debug speed, at most Unity's limit.</summary>
+        public float Speed => Mathf.Min(MaxSpeed, sleepSpeed * DebugSpeed);
+        /// <summary>Set by the "speed" debug command; 1 = normal. Not saved.</summary>
+        public float DebugSpeed { get; private set; } = 1f;
+        public const float MinSpeed = 0.05f, MaxSpeed = 100f; // Unity does not run faster than 100x
         public int StartDay { get; private set; }
         public int DaysSurvived => GameClock.Day - StartDay;
         public float DeathTime { get; private set; } = -1f;
@@ -133,7 +136,7 @@ namespace LastEmber.Core
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
-            if (Speed != 1f) SetSpeed(1f);
+            if (Speed != 1f) { sleepSpeed = 1f; DebugSpeed = 1f; ApplySpeed(); }
             Time.timeScale = 1f;
             AudioListener.pause = false;
         }
@@ -190,15 +193,32 @@ namespace LastEmber.Core
         /// </summary>
         public void SetSpeed(float speed, float physicsStepScale = 1f)
         {
-            if (defaultFixedStep <= 0f) defaultFixedStep = Time.fixedDeltaTime;
-            Speed = Mathf.Max(0.01f, speed);
-            bool fast = Speed > 1f;
-            Time.fixedDeltaTime = defaultFixedStep * (fast ? Mathf.Max(1f, physicsStepScale) : 1f);
-            // the default cap (1/3 s per frame) would quietly undo most of the speed-up
-            Time.maximumDeltaTime = fast ? defaultMaxDelta * Speed : defaultMaxDelta;
-            if (!Paused) Time.timeScale = Speed;
+            sleepSpeed = Mathf.Max(1f, speed);
+            sleepStepScale = Mathf.Max(1f, physicsStepScale);
+            ApplySpeed();
         }
 
+        /// <summary>Debug: the whole game runs this many times faster (or slower below 1), also while asleep.</summary>
+        public void SetDebugSpeed(float speed)
+        {
+            DebugSpeed = Mathf.Clamp(speed, MinSpeed, MaxSpeed);
+            ApplySpeed();
+        }
+
+        private void ApplySpeed()
+        {
+            if (defaultFixedStep <= 0f) defaultFixedStep = Time.fixedDeltaTime;
+            float speed = Speed;
+            // Fast: longer physics steps keep the step count per frame down (about 4x the speed costs one step's worth).
+            // Slow: shorter steps keep physics smooth in slow motion.
+            float step = speed < 1f ? speed : Mathf.Max(sleepSpeed > 1f ? sleepStepScale : 1f, speed / 4f);
+            Time.fixedDeltaTime = defaultFixedStep * step;
+            // the default cap (1/3 s per frame) would quietly undo most of a speed-up
+            Time.maximumDeltaTime = defaultMaxDelta * Mathf.Max(1f, speed);
+            if (!Paused) Time.timeScale = speed;
+        }
+
+        private float sleepSpeed = 1f, sleepStepScale = 1f;
         private float defaultFixedStep = -1f;
         private const float defaultMaxDelta = 1f / 3f;
 

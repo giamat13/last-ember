@@ -80,3 +80,4 @@ Blender/Plants/Hazelnut/source/
 
 # Unity test run output
 /test-results.xml
+TestResults-*.xml
