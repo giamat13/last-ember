@@ -57,9 +57,10 @@ namespace LastEmber.Player
             }
 
             if (spawner == null) spawner = FindAnyObjectByType<FishSpawner>();
-            hookedJunk = Random.value < settings.junkChance;
+            bool bog = RiverWater.IsBogAt(floatPoint);
+            hookedJunk = Random.value < (bog ? settings.bogJunkChance : settings.junkChance);
             hooked = hookedJunk ? PickJunk()
-                : spawner != null ? FishSpawner.PickSpecies(spawner.Species, GameClock.Season, Random.value, RiverWater.IsLakeAt(floatPoint))?.item : null;
+                : spawner != null ? FishSpawner.PickSpecies(spawner.Species, GameClock.Season, Random.value, RiverWater.IsLakeAt(floatPoint), bog)?.item : null;
             // Nothing swims this season and no junk: the float just sits there.
             float delay = hooked != null ? Random.Range(settings.biteSeconds.x, settings.biteSeconds.y) : float.PositiveInfinity;
             cast.Cast(delay, settings.strikeWindow);
@@ -129,7 +130,8 @@ namespace LastEmber.Player
             if (noise != null)
             {
                 var map = noise.Biomes;
-                bonuses.Add(map.Get(RiverWater.IsLakeAt(floatPoint) ? Biome.Lake : Biome.River).waterJunk);
+                var water = RiverWater.IsBogAt(floatPoint) ? Biome.Bog : RiverWater.IsLakeAt(floatPoint) ? Biome.Lake : Biome.River;
+                bonuses.Add(map.Get(water).waterJunk);
                 shares.Add(settings.junkWaterShare);
                 var land = new float[BiomeMap.Count];
                 map.LandWeights(floatPoint.x, floatPoint.z, settings.junkBiomeBlend, land);

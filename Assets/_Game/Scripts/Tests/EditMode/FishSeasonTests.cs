@@ -29,6 +29,17 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void BogPoolsHoldOnlyBogFish()
+        {
+            var pike = Fish("pike", Season.Summer); pike.water = FishWater.Lake; pike.livesInBogs = true;
+            var trout = Fish("trout", Season.Summer);
+            var all = new[] { pike, trout };
+            for (float r = 0f; r < 1f; r += 0.05f)
+                Assert.AreEqual(pike, FishSpawner.PickSpecies(all, Season.Summer, r, lake: true, bog: true));
+            Assert.IsNull(FishSpawner.PickSpecies(all, Season.Winter, 0.5f, lake: true, bog: true), "no bog fish out of season");
+        }
+
+        [Test]
         public void LakeAndRiverHoldDifferentFish()
         {
             var pike = Fish("pike", Season.Summer); pike.water = FishWater.Lake;

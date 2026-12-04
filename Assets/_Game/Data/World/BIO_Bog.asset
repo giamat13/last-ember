@@ -18,15 +18,14 @@ MonoBehaviour:
   elevation: {x: 0, y: 0.4}
   weight: 1.2
   riverChance: 1
-  cannotTouch:
-  - 3
-  mustTouchOneOf: []
+  cannotTouch: 03000000
+  mustTouchOneOf: 
   heightOffset: -4
   hillAmplitude: 0.6
   ridgeAmplitude: 0
+  roughness: 0.9
   flatten: 0.92
   flatHeight: 0.2
-  roughness: 0.9
   grass: 0.8
   dirt: 0.6
   gravel: 0
@@ -51,18 +50,20 @@ MonoBehaviour:
   riverBank: 0
   reeds: 1.5
   waterWeed: 0.5
-  cattails: 1.2
   lakeBedRocks: 0
-  hares: 0.4
-  wolves: 0.4
-  bears: 0.5
+  cattails: 1.2
+  waterJunk:
+  - item: {fileID: 11400000, guid: cc13a1a1bb3f45540b7acf4d74b592fd, type: 2}
+    weight: 4
+  - item: {fileID: 11400000, guid: 5631aa444ff569b4abfaa0e3662de37d, type: 2}
+    weight: 6
+  - item: {fileID: 11400000, guid: af9617a093c7a514ba6d7625ea84c1b0, type: 2}
+    weight: 4
+  - item: {fileID: 11400000, guid: dd98491c54ba7c643b79c2dbcb950037, type: 2}
+    weight: 1
   yarrow: 0
   dryas: 0
   marigold: 2.5
-  waterJunk:
-  - item: {fileID: 11400000, guid: cc13a1a1bb3f45540b7acf4d74b592fd, type: 2}
-    weight: 3
-  - item: {fileID: 11400000, guid: dd98491c54ba7c643b79c2dbcb950037, type: 2}
-    weight: 2
-  - item: {fileID: 11400000, guid: fdfcc9d4a3ecff54185340bfa30e0902, type: 2}
-    weight: 1
+  hares: 0.4
+  wolves: 0.4
+  bears: 0.5

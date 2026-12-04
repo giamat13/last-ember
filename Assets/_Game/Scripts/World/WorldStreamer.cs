@@ -92,6 +92,7 @@ namespace LastEmber.World
             Noise = new WorldNoise(GameSession.Seed, settings);
             RiverWater.Level = settings.waterLevel;
             RiverWater.LakeTest = p => Noise.RiverDistance(p.x, p.z) > settings.riverHalfWidth + 2f;
+            RiverWater.BogTest = p => RiverWater.IsLakeAt(p) && Noise.Biomes.LandBiomeAt(p.x, p.z) == Biome.Bog;
 
             var trees = new List<TreePrototype>();
             foreach (var p in settings.treePrefabs) if (p != null) trees.Add(new TreePrototype { prefab = p });
@@ -179,6 +180,7 @@ namespace LastEmber.World
             if (Instance == this) Instance = null;
             RiverWater.Level = float.NegativeInfinity;
             RiverWater.LakeTest = null;
+            RiverWater.BogTest = null;
             foreach (var c in chunks.Values) DestroyChunkObjects(c);
             chunks.Clear();
         }

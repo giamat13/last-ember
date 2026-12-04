@@ -21,6 +21,10 @@ namespace LastEmber.World
 
         public static bool IsLakeAt(Vector3 p) => LakeTest != null && LakeTest(p);
 
+        /// <summary>Still water inside a bog (set by the world).</summary>
+        public static System.Func<Vector3, bool> BogTest;
+        public static bool IsBogAt(Vector3 p) => BogTest != null && BogTest(p);
+
         /// <summary>Water depth above a point's feet (0 when dry). Ground below the water level is always under water.</summary>
         public static float DepthAt(Vector3 feet) => HasWater ? Mathf.Max(0f, Level - feet.y) : 0f;
 

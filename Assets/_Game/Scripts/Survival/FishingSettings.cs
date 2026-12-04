@@ -21,6 +21,8 @@ namespace LastEmber.Survival
         [Header("Junk (things that fell in the water)")]
         [Tooltip("Chance a cast hooks junk instead of a fish.")]
         [Range(0f, 1f)] public float junkChance = 0.25f;
+        [Tooltip("In a bog's muddy pools most casts bring up junk: chance a cast there is junk (instead of junkChance).")]
+        [Range(0f, 1f)] public float bogJunkChance = 0.7f;
         [Tooltip("Share of the junk bonus from the water itself (river or lake); the rest comes from the land biomes around.")]
         [Range(0f, 1f)] public float junkWaterShare = 0.5f;
         [Tooltip("Land biomes this far (m) from their edge still add their junk.")]

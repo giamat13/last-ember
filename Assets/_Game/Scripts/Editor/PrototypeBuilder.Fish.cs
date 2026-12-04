@@ -142,7 +142,7 @@ namespace LastEmber.EditorTools
                 d.id = s.key.ToLowerInvariant(); d.displayName = s.name.ToLowerInvariant();
                 d.prefab = prefab.GetComponent<Fish>();
                 d.item = b.items[FishItemId(s, false)];
-                d.season = s.season; d.allYear = s.allYear; d.abundance = s.abundance; d.schoolSize = s.school;
+                d.livesInBogs = s.key == "Pike"; d.season = s.season; d.allYear = s.allYear; d.abundance = s.abundance; d.schoolSize = s.school;
                 d.health = s.health; d.minDepth = s.minDepth;
                 d.jumpChance = s.jump;
                 d.swimSpeed = s.swim; d.dartSpeed = s.dart; d.fleeRange = s.flee; d.homeRadius = s.home;

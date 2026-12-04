@@ -41,17 +41,17 @@ namespace LastEmber.AI
 
         /// <summary>
         /// A species for this season and water (lake true = still water, false = river, null = either), weighted by
-        /// abundance; null when none swims there now. r01 in [0,1).
+        /// abundance; null when none swims there now. r01 in [0,1). In a bog only bog species swim.
         /// </summary>
-        public static FishDefinition PickSpecies(IList<FishDefinition> all, Season season, float r01, bool? lake = null)
+        public static FishDefinition PickSpecies(IList<FishDefinition> all, Season season, float r01, bool? lake = null, bool bog = false)
         {
             float total = 0f;
-            foreach (var f in all) if (f != null && f.InSeason(season) && f.LivesIn(lake)) total += Mathf.Max(0f, f.abundance);
+            foreach (var f in all) if (f != null && f.InSeason(season) && f.LivesIn(lake, bog)) total += Mathf.Max(0f, f.abundance);
             if (total <= 0f) return null;
             float x = r01 * total;
             foreach (var f in all)
             {
-                if (f == null || !f.InSeason(season) || !f.LivesIn(lake)) continue;
+                if (f == null || !f.InSeason(season) || !f.LivesIn(lake, bog)) continue;
                 x -= Mathf.Max(0f, f.abundance);
                 if (x < 0f) return f;
             }
@@ -126,7 +126,7 @@ namespace LastEmber.AI
         private void TrySpawnSchool(Vector3 around, Season season)
         {
             // shortcut: the player's spot decides lake or river for the school; a river mouth may mix them a little
-            var def = PickSpecies(species, season, Random.value, RiverWater.IsLakeAt(around));
+            var def = PickSpecies(species, season, Random.value, RiverWater.IsLakeAt(around), RiverWater.IsBogAt(around));
             if (def == null || def.prefab == null) return;
             for (int t = 0; t < spotTries; t++)
             {

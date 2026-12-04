@@ -19,6 +19,8 @@ namespace LastEmber.AI
         [Header("Water")]
         [Tooltip("Where it lives: flowing rivers, still lakes, or both.")]
         public FishWater water = FishWater.RiverAndLake;
+        [Tooltip("Also lives in the shallow, muddy pools of a bog (few species can).")]
+        public bool livesInBogs;
 
         [Header("Season")]
         [Tooltip("The season the species comes up the river (spawning run).")]
@@ -50,6 +52,8 @@ namespace LastEmber.AI
         public bool InSeason(Season s) => allYear || s == season;
 
         /// <summary>Lives in this water? null = either kind.</summary>
+        public bool LivesIn(bool? lake, bool bog) => bog ? livesInBogs : LivesIn(lake);
+
         public bool LivesIn(bool? lake) => lake == null || water == FishWater.RiverAndLake || (water == FishWater.Lake) == lake.Value;
     }
 }
