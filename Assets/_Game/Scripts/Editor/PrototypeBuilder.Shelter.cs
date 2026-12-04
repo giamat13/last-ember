@@ -48,7 +48,7 @@ namespace LastEmber.EditorTools
                 new[] { ModelMat("Bark_Spruce"), ModelMat("Foliage_Spruce"), ModelMat("Foliage_Birch") },
                 new[] { 0.15f, 0.05f, 0.01f }, false, (g, bounds) =>
                 {
-                    const float ridgeH = 1.35f, depth = 1.9f, postX = 1.0f;
+                    const float ridgeH = 1.8f, depth = 2.4f, width = 3.2f, postX = width / 2f - 0.3f; // le_shelter.py LT_H, LT_D, LT_W
                     float back = Mathf.Sign(bounds.center.z);
                     foreach (float x in new[] { -postX, postX })
                     {
@@ -60,10 +60,10 @@ namespace LastEmber.EditorTools
                     roof.transform.SetParent(g.transform, false);
                     roof.transform.localPosition = new Vector3(0f, ridgeH * 0.5f, back * depth * 0.5f);
                     roof.transform.localRotation = Quaternion.Euler(back * Mathf.Atan2(ridgeH, depth) * Mathf.Rad2Deg, 0f, 0f);
-                    roof.AddComponent<BoxCollider>().size = new Vector3(2.6f, 0.1f, Mathf.Sqrt(ridgeH * ridgeH + depth * depth));
+                    roof.AddComponent<BoxCollider>().size = new Vector3(width, 0.1f, Mathf.Sqrt(ridgeH * ridgeH + depth * depth));
                     var shelter = g.AddComponent<Shelter>();
-                    shelter.insideCenter = new Vector3(0f, 0.65f, back * 0.8f);
-                    shelter.insideSize = new Vector3(2.3f, 1.3f, 1.5f);
+                    shelter.insideCenter = new Vector3(0f, ridgeH * 0.45f, back * depth * 0.42f);
+                    shelter.insideSize = new Vector3(width - 0.3f, ridgeH * 0.9f, depth * 0.8f);
                 });
 
         private static GameObject BuildLeavesPrefab(ItemDefinition item)

@@ -9,7 +9,7 @@ Origin = middle of the front edge on the ground, Z up, opening towards -Y, roof 
 import bpy, bmesh, math, random, os
 from mathutils import Vector
 
-LT_W, LT_H, LT_D = 2.6, 1.35, 1.9          # ridge length, ridge height, how far back the roof meets the ground
+LT_W, LT_H, LT_D = 3.2, 1.8, 2.4          # ridge length, ridge height, how far back the roof meets the ground
 LT_TEX = r"c:\Users\furst\code\last-ember\Assets\_Game\Art\Textures\Models"
 LT_MATS = ("Bark_Spruce", "Foliage_Spruce", "Foliage_Birch")
 
