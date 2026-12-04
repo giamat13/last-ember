@@ -33,7 +33,7 @@ namespace LastEmber.Player
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.1f, 1.6f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.25f, 0.45f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.14f);
-            main.startColor = new Color(0.92f, 0.93f, 0.95f, 0.22f);
+            main.startColor = new Color(0.86f, 0.88f, 0.9f, 0.11f);
             main.maxParticles = 30;
             var emission = puff.emission;
             emission.rateOverTime = 0f;
