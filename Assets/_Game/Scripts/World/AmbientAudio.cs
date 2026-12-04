@@ -18,7 +18,7 @@ namespace LastEmber.World
         [SerializeField] private float riverSearchInterval = 0.5f;
         [Header("Distant wolves at night (#121)")]
         [Tooltip("Chance per game hour of night to hear far-off wolves; doubled in winter.")]
-        [SerializeField] private float howlChancePerHour = 0.35f;
+        [SerializeField] private float howlChancePerHour = 0.8f;
         [SerializeField] private float howlVolume = 0.35f;
         [Tooltip("Sharper senses (Perception) hear them louder, up to this much.")]
         [SerializeField] private float howlPerceptionBonus = 0.6f;
