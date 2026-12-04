@@ -127,3 +127,5 @@
 - 2026-12-04 Bog fishing (user): bog pools (still water in the Bog biome) hold only bog fish (pike, `livesInBogs`; summer only, like in lakes) and 70% of casts there bring up junk (`bogJunkChance`, else 25%). Bog junk bonus: mud, cattail root, leaves, grass; cattail root and leaves added to the base fishing list (0.3 / 0.5) so the bonus can raise them. No trait or skill moves `bogJunkChance` (the Gathering/fishing skills already act on bites and yield).
 | 2026-12-04 | עלים כדלק (בקשתך) | עלים מוסיפים 4 דקות לאש. סדר ההאכלה: מה שבידך, אחרת מקל, אחרת הדלק החלש ביותר בתיק (עלים לפני סרפד יבש) | עלים נשרפים מהר; מקל נשאר הדלק הראשי |
 | 2026-12-04 | עשב כדלק (בקשתך) | עשב גבוה מוסיף 3 דקות לאש (נשרף מהר יותר מעלים) | עשב יבש בוער מהר |
+| 2026-12-04 | בוקר אחרי מוות (בקשתך) | אחרי מוות מתעוררים תמיד בבוקר הקרוב, שעה אחרי הזריחה (אחרי 4 השעות שנאבדות) | בקשת המשתמש |
+| 2026-12-04 | מקל בוער יותר (בקשתך) | מקל מוסיף 120 דקות לאש במקום 60 | בקשת המשתמש |

@@ -159,7 +159,7 @@ namespace LastEmber.EditorTools
                 return it;
             }
             var stick = Item("stick", "Stick", ItemCategory.Material, 0.4f, 20, new Color(0.55f, 0.4f, 0.25f));
-            stick.fuelMinutes = 60f; stick.damage = 6f;
+            stick.fuelMinutes = 120f; stick.damage = 6f;
             // held upright like the torch (same fist pose), user request
             stick.grip = HandGrip.Torch; stick.heldEuler = new Vector3(0f, -110f, 0f); stick.heldPosition = new Vector3(-0.221f, 0.010f, -0.125f); // curved stick: grip 0.25 m from its centre (AgentScripts/StickGrip)
             var stone = Item("stone", "Stone", ItemCategory.Material, 0.6f, 10, new Color(0.55f, 0.55f, 0.55f));

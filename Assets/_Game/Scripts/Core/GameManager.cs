@@ -18,6 +18,8 @@ namespace LastEmber.Core
         [SerializeField] private string menuScene = "MainMenu";
         [Tooltip("Game hours that pass while you lie unconscious after dying.")]
         [SerializeField] private float hoursLostOnDeath = 4f;
+        [Tooltip("After death you always wake up in the morning: this many hours after sunrise.")]
+        [SerializeField] private float wakeHoursAfterSunrise = 1f;
         [SerializeField] private TimeOfDay timeOfDay;
         [Tooltip("Real minutes of play between automatic saves.")]
         [SerializeField] private float autosaveMinutes = 10f;
@@ -173,12 +175,19 @@ namespace LastEmber.Core
             if (ctx != null && !ctx.Vitals.IsDead && GameClock.Day > StartDay) GameEvents.Message(Loc.Get("msg.dawn"), MessageKind.Ambient);
         }
 
+        /// <summary>The first time at or after <paramref name="totalHours"/> whose hour of day is <paramref name="wakeHour"/>.</summary>
+        public static double NextMorning(double totalHours, float wakeHour)
+        {
+            double wake = System.Math.Floor(totalHours / 24.0) * 24.0 + wakeHour;
+            return wake < totalHours ? wake + 24.0 : wake;
+        }
+
         public void Respawn()
         {
             var ctx = PlayerContext.Local;
             if (ctx == null || !ctx.Vitals.IsDead) return;
             BeforeRespawn?.Invoke();
-            if (timeOfDay != null) timeOfDay.SetTime(GameClock.TotalHours + hoursLostOnDeath);
+            if (timeOfDay != null) timeOfDay.SetTime(NextMorning(GameClock.TotalHours + hoursLostOnDeath, GameClock.SunriseHour + wakeHoursAfterSunrise));
             ctx.Vitals.Respawn();
             StartDay = GameClock.Day;
             firstNightWarned = GameClock.Hour > GameClock.SunsetHour - 1.5f;
