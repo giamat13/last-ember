@@ -29,6 +29,23 @@ namespace LastEmber.Core
         public float moonMaxIntensity = 0.08f;
         public Color moonColor = new Color(0.55f, 0.65f, 0.9f);
 
+        [Header("Night sky (real stars and moon)")]
+        [Tooltip("Observer latitude (degrees north). Ice Age Europe, south of the ice sheet.")]
+        public float latitude = 46f;
+        [Tooltip("Star list made by Tools/make_stars.py (real catalogue, moved to the Ice Age).")]
+        public TextAsset starCatalog;
+        public Material starMaterial;
+        public Material milkyWayMaterial;
+        public Material moonMaterial;
+        [Tooltip("Moon diameter on the sky (degrees). The real moon is 0.52; drawn larger so it reads on a screen.")]
+        public float moonAngularSize = 2f;
+        [Tooltip("How bright the moon disc is in daylight (it looks pale against the blue sky).")]
+        [Range(0f, 1f)] public float moonDayBrightness = 0.35f;
+        [Tooltip("Fog density at which stars and moon start to fade.")]
+        public float skyFogStart = 0.02f;
+        [Tooltip("How fast stars and moon fade in fog above skyFogStart.")]
+        public float skyFogFade = 150f;
+
         public float GameHoursPerRealSecond => 24f / Mathf.Max(0.01f, realMinutesPerDay * 60f);
     }
 }

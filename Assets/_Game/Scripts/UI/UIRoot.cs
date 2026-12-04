@@ -365,7 +365,7 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -409,6 +409,8 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "hist", "history" });
                 else if (command == "human")
                     options.AddRange(Enum.GetNames(typeof(HumanSpecies)));
+                else if (command == "fog")
+                    options.AddRange(new[] { "set", "reset" });
             }
             else if (tokens.Length == 2)
             {
@@ -529,6 +531,7 @@ namespace LastEmber.UI
                 case "place": run = RunPlaceCommand; break;
                 case "skill": run = RunSkillCommand; break;
                 case "time": run = RunTimeCommand; break;
+                case "fog": run = RunFogCommand; break;
                 case "biome": run = RunBiomeCommand; break;
                 case "tp": run = RunTeleportCommand; break;
                 case "health": case "warmth": case "hunger": case "thirst": case "rest": run = RunNeedCommand; break;
@@ -665,6 +668,19 @@ namespace LastEmber.UI
             else { GameEvents.Message(Loc.Get("debug.command.time.usage"), MessageKind.Denied); return; }
             clock.SetTime(target);
             GameEvents.Message(Loc.Format("debug.command.time.done", Mathf.FloorToInt((float)(target % 24.0)), Mathf.FloorToInt((float)(target % 1.0 * 60.0))), MessageKind.Ambient);
+        }
+
+        private void RunFogCommand(string[] parts)
+        {
+            var clock = FindAnyObjectByType<TimeOfDay>();
+            float density = 0f;
+            bool reset = parts.Length == 2 && parts[1].Equals("reset", StringComparison.OrdinalIgnoreCase);
+            bool set = parts.Length == 3 && parts[1].Equals("set", StringComparison.OrdinalIgnoreCase) &&
+                       float.TryParse(parts[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out density) &&
+                       density >= 0f && density <= 1f;
+            if (clock == null || (!reset && !set)) { GameEvents.Message(Loc.Get("debug.command.fog.usage"), MessageKind.Denied); return; }
+            clock.DebugFogDensity = reset ? -1f : density;
+            GameEvents.Message(reset ? Loc.Get("debug.command.fog.reset") : Loc.Format("debug.command.fog.done", density), MessageKind.Ambient);
         }
 
         private void RunSkillCommand(string[] parts)

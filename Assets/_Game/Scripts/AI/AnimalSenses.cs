@@ -47,7 +47,17 @@ namespace LastEmber.AI
         private static float Darkness()
         {
             if (!GameClock.IsNight) return 0f;
-            return 1f - GameClock.MoonFullness * 0.5f;
+            return 1f - GameClock.MoonLight * 0.5f;
+        }
+
+        /// <summary>Fog contrast falls to 5% (what an eye can still pick out) at -ln(0.05) = 3 / density metres.</summary>
+        private const float FogVisibilityOpticalDepth = 3f;
+
+        /// <summary>Sight range cut by exponential fog; <paramref name="fogFactor"/> = how much this animal relies on its eyes.</summary>
+        public static float FogLimitedRange(float range, float fogDensity, float fogFactor)
+        {
+            if (fogDensity <= 0f) return range;
+            return Mathf.Lerp(range, Mathf.Min(range, FogVisibilityOpticalDepth / fogDensity), fogFactor);
         }
 
         public void Tick(float dt)
@@ -64,6 +74,7 @@ namespace LastEmber.AI
 
             // Sight
             float range = def.sightRange * Mathf.Lerp(1f, def.nightSightMultiplier, Darkness());
+            range = FogLimitedRange(range, GameClock.FogDensity, def.fogSightFactor);
             if (target.TryGetComponent<Player.PlayerMotor>(out var motor) && motor.IsCrouching) range *= 0.6f;
             if (dist < range && Vector3.Angle(self.forward, to) < def.sightAngle * 0.5f)
             {

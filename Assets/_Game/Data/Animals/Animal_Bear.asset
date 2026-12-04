@@ -25,6 +25,7 @@ MonoBehaviour:
   sightRange: 20
   sightAngle: 200
   nightSightMultiplier: 0.5
+  fogSightFactor: 0.6
   hearing: 1
   smellRange: 40
   suspicionSeconds: 1

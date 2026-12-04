@@ -28,3 +28,5 @@ MonoBehaviour:
   vegetationShadows: 1
   lodBias: 1
   particleAmount: 0.7
+  starMagnitudeLimit: 6.5
+  starTwinkle: 1

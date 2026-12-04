@@ -127,6 +127,11 @@ namespace LastEmber.EditorTools
             t.fogDensity = Curve((0, 0.012f), (5f, 0.014f), (7f, 0.018f), (10f, 0.008f), (18f, 0.008f), (21f, 0.011f), (24, 0.012f));
             t.moonMaxIntensity = 0.09f;
             t.moonColor = new Color(0.55f, 0.65f, 0.9f);
+            t.latitude = 46f;
+            t.starCatalog = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Game/Data/Sky/Stars_BSC5.txt");
+            t.starMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Materials/M_NightStars.mat");
+            t.milkyWayMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Materials/M_NightMilkyWay.mat");
+            t.moonMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Materials/M_NightMoon.mat");
             EditorUtility.SetDirty(t);
 
             // --- Survival: tuned so one cold night without a fire is deadly, thirst kills in ~15 real minutes.
@@ -354,7 +359,7 @@ namespace LastEmber.EditorTools
             var h = b.hare = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_Hare.asset");
             h.id = "hare"; h.displayName = "Hare"; h.health = 8f; h.walkSpeed = 1.2f; h.runSpeed = 9.5f; h.turnSpeed = 540f;
             h.sprintSeconds = 5f; h.recoverySeconds = 20f; h.recoveredFraction = 0.5f; h.tiredRunSpeed = 4f;
-            h.sightRange = 22f; h.sightAngle = 300f; h.nightSightMultiplier = 0.5f; h.hearing = 1.3f; h.smellRange = 12f; h.suspicionSeconds = 0.4f;
+            h.sightRange = 22f; h.sightAngle = 300f; h.nightSightMultiplier = 0.5f; h.fogSightFactor = 1f; h.hearing = 1.3f; h.smellRange = 12f; h.suspicionSeconds = 0.4f;
             h.wanderRadius = 12f; h.fleeDistance = 40f; h.fleeHealthFraction = 1f; h.predator = false; h.fearsFire = true;
             h.drops = new[] { new ItemAmount { item = raw, count = 1 }, new ItemAmount { item = hide, count = 1 }, new ItemAmount { item = bone, count = 1 } };
             h.butcherSeconds = 3f; h.attackDamage = 9f;
@@ -362,7 +367,7 @@ namespace LastEmber.EditorTools
 
             var w = b.wolf = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_Wolf.asset");
             w.id = "wolf"; w.displayName = "Wolf"; w.health = 45f; w.walkSpeed = 1.5f; w.runSpeed = 8.5f; w.turnSpeed = 300f;
-            w.sightRange = 30f; w.sightAngle = 200f; w.nightSightMultiplier = 0.9f; w.hearing = 1.2f; w.smellRange = 30f; w.suspicionSeconds = 0.8f;
+            w.sightRange = 30f; w.sightAngle = 200f; w.nightSightMultiplier = 0.9f; w.fogSightFactor = 0.3f; w.hearing = 1.2f; w.smellRange = 30f; w.suspicionSeconds = 0.8f;
             w.wanderRadius = 25f; w.fleeDistance = 60f; w.fleeHealthFraction = 0.4f; w.predator = true;
             w.attackDamage = 12f; w.attackRange = 1.7f; w.attackCooldown = 1.6f; w.circleRadius = 9f; w.fearsFire = true;
             w.drops = new[] { new ItemAmount { item = raw, count = 4 }, new ItemAmount { item = hide, count = 1 }, new ItemAmount { item = bone, count = 2 } };
@@ -378,6 +383,7 @@ namespace LastEmber.EditorTools
                 q.additionalLights = lights; q.viewDistance = view; q.grassDensity = grass; q.grassDistance = grassDist; q.treeDistance = trees;
                 q.treeBillboardStart = billboard; q.terrainPixelError = pixelErr; q.terrainBasemapDistance = basemap; q.vegetationShadows = vegShadows;
                 q.lodBias = lod; q.particleAmount = particles;
+                q.starMagnitudeLimit = i == 0 ? 5.5f : 6.5f; q.starTwinkle = i > 0;
                 EditorUtility.SetDirty(q);
                 return q;
             }

@@ -28,15 +28,31 @@ namespace LastEmber.Core
             }
         }
 
-        /// <summary>0 = new moon, 1 = full moon. A lunar cycle of ~29.5 days.</summary>
-        public static float MoonFullness
+        /// <summary>Moon's angle ahead of the sun (radians, 0..2pi): 0 = new moon, pi = full moon. A lunar cycle of ~29.5 days.</summary>
+        public static float MoonPhaseAngle => (float)((((TotalHours / 24.0) + 10.0) / 29.5 % 1.0) * System.Math.PI * 2.0);
+
+        /// <summary>0 = new moon, 1 = full moon.</summary>
+        public static float MoonFullness => 0.5f - 0.5f * (float)System.Math.Cos(MoonPhaseAngle);
+
+        /// <summary>0..1 through the game year, 0 = first day of spring (the spring equinox).</summary>
+        public static float YearFraction
         {
             get
             {
-                double phase = ((TotalHours / 24.0) + 10.0) / 29.5 * System.Math.PI * 2.0;
-                return (float)(0.5 - 0.5 * System.Math.Cos(phase));
+                double days = TotalHours / 24.0 + StartSeasonDayOffset;
+                double year = 4.0 * System.Math.Max(1, DaysPerSeason);
+                return (float)((days % year) / year);
             }
         }
+
+        /// <summary>Moonlight reaching the ground, 0..1: phase times how high the moon is (0 when it is below the horizon).</summary>
+        public static float MoonLight { get; internal set; }
+
+        /// <summary>Sun elevation in degrees (negative at night).</summary>
+        public static float SunElevation { get; internal set; }
+
+        /// <summary>Fog density felt in the world (exponential fog). Does not include the graphics-only fog that hides the view distance.</summary>
+        public static float FogDensity { get; internal set; }
 
         /// <summary>Converts a real-time delta (seconds) to game hours.</summary>
         public static float ToGameHours(float realSeconds) => realSeconds * GameHoursPerSecond;

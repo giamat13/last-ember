@@ -44,7 +44,7 @@ namespace LastEmber.EditorTools
             d.id = "bear"; d.displayName = "Brown bear"; d.health = 160f;
             d.walkSpeed = 1.3f; d.runSpeed = 8.5f; d.turnSpeed = 200f;
             d.sprintSeconds = 0f;
-            d.sightRange = 20f; d.sightAngle = 200f; d.nightSightMultiplier = 0.5f; d.hearing = 1f; d.smellRange = 40f; d.suspicionSeconds = 1f;
+            d.sightRange = 20f; d.sightAngle = 200f; d.nightSightMultiplier = 0.5f; d.fogSightFactor = 0.6f; d.hearing = 1f; d.smellRange = 40f; d.suspicionSeconds = 1f;
             d.wanderRadius = 30f; d.fleeDistance = 50f; d.fleeHealthFraction = 0.25f;
             d.predator = true; d.attackDamage = 35f; d.attackRange = 2.1f; d.attackCooldown = 1.8f; d.circleRadius = 8f; d.fearsFire = true;
             d.drops = new[]

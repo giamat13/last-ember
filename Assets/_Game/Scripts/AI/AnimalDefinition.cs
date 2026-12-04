@@ -31,6 +31,8 @@ namespace LastEmber.AI
         public float sightAngle = 220f;
         [Tooltip("Sight range multiplier at full night (moonless).")]
         public float nightSightMultiplier = 0.45f;
+        [Tooltip("How much fog cuts this animal's sight (0 = not at all, it trusts its nose; 1 = it sees only as far as the fog allows).")]
+        [Range(0f, 1f)] public float fogSightFactor = 1f;
         [Tooltip("Multiplier on the noise radius the player makes.")]
         public float hearing = 1f;
         public float smellRange = 18f;

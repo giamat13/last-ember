@@ -23,6 +23,9 @@ namespace LastEmber.Core
 
         public TimeSettings Settings => settings;
 
+        /// <summary>Debug: forces the world fog density (negative = normal). Not saved.</summary>
+        public float DebugFogDensity { get; set; } = -1f;
+
         private void Awake()
         {
             if (settings == null) { Debug.LogError("TimeOfDay needs TimeSettings"); enabled = false; return; }
@@ -39,6 +42,8 @@ namespace LastEmber.Core
                 skyMaterial = new Material(RenderSettings.skybox);
                 RenderSettings.skybox = skyMaterial;
             }
+            if (settings.starCatalog != null)
+                new GameObject("NightSky").AddComponent<NightSky>().Init(settings);
             Apply();
         }
 
@@ -104,18 +109,23 @@ namespace LastEmber.Core
                 sun.color = settings.sunColor.Evaluate(t01);
                 sun.enabled = sun.intensity > 0.001f;
             }
+            GameClock.SunElevation = elevation;
+            // The real moon: where it stands on the sky follows its phase (full = opposite the sun, new = next to it).
+            float year = GameClock.YearFraction;
+            Vector3 moonDir = SkyMath.DateToWorld(settings.latitude, SkyMath.SiderealTime(hour, year))
+                .MultiplyVector(SkyMath.EclipticToEquatorial(SkyMath.MoonLongitude(year, GameClock.MoonPhaseAngle)));
+            GameClock.MoonLight = GameClock.MoonFullness * Mathf.SmoothStep(0f, 1f, moonDir.y / 0.1f);
             if (moon != null)
             {
-                float moonElevation = Mathf.Max(5f, -elevation * 1.2f + 10f);
-                moon.transform.rotation = Quaternion.Euler(moonElevation, azimuth + 180f, 0f);
+                if (moonDir.y > 0f) moon.transform.rotation = Quaternion.LookRotation(-moonDir);
                 float nightK = Mathf.Clamp01(-elevation / 6f);
-                moon.intensity = settings.moonMaxIntensity * GameClock.MoonFullness * nightK;
+                moon.intensity = settings.moonMaxIntensity * GameClock.MoonLight * nightK;
                 moon.color = settings.moonColor;
                 moon.enabled = moon.intensity > 0.0005f;
             }
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            float moonBoost = Mathf.Lerp(0.35f, 1f, GameClock.MoonFullness);
+            float moonBoost = Mathf.Lerp(0.35f, 1f, GameClock.MoonLight);
             bool night = p < 0f || p > 1f;
             float ambientScale = night ? moonBoost : 1f;
             RenderSettings.ambientSkyColor = settings.ambientSky.Evaluate(t01) * ambientScale;
@@ -124,7 +134,8 @@ namespace LastEmber.Core
             RenderSettings.fogColor = settings.fogColor.Evaluate(t01) * ambientScale;
             // Never thinner than what hides the end of the view distance (the world beyond it is not drawn).
             float view = QualityManager.Instance != null ? QualityManager.Instance.ViewDistance : 0f;
-            RenderSettings.fogDensity = Mathf.Max(settings.fogDensity.Evaluate(t01), view > 1f ? settings.fogEdgeFade / view : 0f);
+            GameClock.FogDensity = DebugFogDensity >= 0f ? DebugFogDensity : settings.fogDensity.Evaluate(t01);
+            RenderSettings.fogDensity = Mathf.Max(GameClock.FogDensity, view > 1f ? settings.fogEdgeFade / view : 0f);
 
             if (skyMaterial != null)
             {

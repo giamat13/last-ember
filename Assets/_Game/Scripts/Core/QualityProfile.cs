@@ -33,5 +33,9 @@ namespace LastEmber.Core
 
         [Header("Effects")]
         [Range(0f, 1f)] public float particleAmount = 0.5f;
+        [Tooltip("Faintest star drawn (magnitude; 6.5 = everything the eye sees on a dark night).")]
+        public float starMagnitudeLimit = 6.5f;
+        [Tooltip("Stars twinkle (shimmer near the horizon).")]
+        public bool starTwinkle = true;
     }
 }

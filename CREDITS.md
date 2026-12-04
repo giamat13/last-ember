@@ -10,6 +10,11 @@ Our own code and models are MIT, GIAMAT13. The supplied hazelnut archives contai
 ## Textures & HDRIs
 _None yet._
 
+- `T_Moon_Albedo.jpg` – moon map from Solar System Scope (https://www.solarsystemscope.com/textures/), based on NASA LRO data, CC BY 4.0.
+
+## Data
+- `Data/Sky/Stars_BSC5.txt` – Yale Bright Star Catalogue, 5th revised ed. (Hoffleit & Warren 1991, Yale University Observatory / NASA ADC), via http://tdc-www.harvard.edu/catalogs/bsc5.html. Converted by `Tools/make_stars.py` (positions moved 15,000 years back by each star's proper motion).
+
 ## Audio
 Most sounds are generated in code (procedural). Recordings, in `Assets/_Game/Audio/Resources/Audio/`:
 - `fire/A_Fire_Loop_PagDev.wav` - "Fireplace Sound Loop" by PagDev, CC0, https://opengameart.org/content/fireplace-sound-loop

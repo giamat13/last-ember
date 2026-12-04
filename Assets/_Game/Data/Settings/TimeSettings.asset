@@ -317,3 +317,12 @@ MonoBehaviour:
   fogEdgeFade: 3
   moonMaxIntensity: 0.09
   moonColor: {r: 0.55, g: 0.65, b: 0.9, a: 1}
+  latitude: 46
+  starCatalog: {fileID: 4900000, guid: a5f18b0cafcb30a4e8bc639e98654096, type: 3}
+  starMaterial: {fileID: 2100000, guid: badc408cfb0f95d448b648db040af4f0, type: 2}
+  milkyWayMaterial: {fileID: 2100000, guid: e1938c95b359e2b4a97354545d93e890, type: 2}
+  moonMaterial: {fileID: 2100000, guid: 4b2d74ee32f76334f83b7f1809d2ada1, type: 2}
+  moonAngularSize: 2
+  moonDayBrightness: 0.35
+  skyFogStart: 0.02
+  skyFogFade: 150
