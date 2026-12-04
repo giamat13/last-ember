@@ -33,7 +33,7 @@ MonoBehaviour:
   fleeDistance: 60
   fleeHealthFraction: 0.4
   predator: 1
-  attackDamage: 12
+  attackDamage: 7
   hungryWinterStalkMultiplier: 0.6
   attackRange: 1.7
   attackCooldown: 1.6

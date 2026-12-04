@@ -369,7 +369,7 @@ namespace LastEmber.EditorTools
             w.id = "wolf"; w.displayName = "Wolf"; w.health = 45f; w.walkSpeed = 1.5f; w.runSpeed = 8.5f; w.turnSpeed = 300f;
             w.sightRange = 30f; w.sightAngle = 200f; w.nightSightMultiplier = 0.9f; w.fogSightFactor = 0.3f; w.hearing = 1.2f; w.smellRange = 30f; w.suspicionSeconds = 0.8f;
             w.wanderRadius = 25f; w.fleeDistance = 60f; w.fleeHealthFraction = 0.4f; w.predator = true;
-            w.attackDamage = 12f; w.attackRange = 1.7f; w.attackCooldown = 1.6f; w.circleRadius = 9f; w.fearsFire = true;
+            w.attackDamage = 7f; w.attackRange = 1.7f; w.attackCooldown = 1.6f; w.circleRadius = 9f; w.fearsFire = true;
             w.drops = new[] { new ItemAmount { item = raw, count = 4 }, new ItemAmount { item = hide, count = 1 }, new ItemAmount { item = bone, count = 2 } };
             w.butcherSeconds = 6f;
             EditorUtility.SetDirty(w);
