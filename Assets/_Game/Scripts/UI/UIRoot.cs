@@ -365,7 +365,7 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -538,6 +538,7 @@ namespace LastEmber.UI
                 case "speed": run = RunSpeedCommand; break;
                 case "human": run = RunHumanCommand; break;
                 case "burn": run = RunBurnCommand; break;
+                case "vision": run = _ => { if (ctx != null && ctx.TryGetComponent<PlayerVision>(out var v)) v.Begin(); }; break;
                 default: GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied); return;
             }
 

@@ -107,6 +107,7 @@ MonoBehaviour:
   - {fileID: 2864884901928246642, guid: cac999f9929776f4fa87ff964db2bf3f, type: 3}
   - {fileID: 3752910384782104707, guid: fc693785548b8b14f96403eaaf0d4cc7, type: 3}
   - {fileID: 2876124767035227945, guid: 9c809f819ee5fe148885f8c5b80ed8c9, type: 3}
+  - {fileID: 5614728189444106084, guid: 4edd91a94b9dff0499fa82b84259a67f, type: 3}
   fruitPrefabs:
   - {fileID: 4984722098515002230, guid: 0465af61b4e0cb84b9753531faaa6d1b, type: 3}
   - {fileID: 4365390376775748217, guid: d229c29783a28dc44b1e1c5249a32f6d, type: 3}
@@ -138,6 +139,7 @@ MonoBehaviour:
   cattailDepth: {x: -0.1, y: 0.5}
   flowersPerChunk: 6
   marigoldMaxAboveWater: 0.6
+  agaricMinTrees: 0.2
   reedDepth: {x: -0.15, y: 0.8}
   pondweedPerChunk: 240
   pondweedDepth: {x: 0.5, y: 4}

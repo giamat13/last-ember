@@ -28,6 +28,7 @@ MonoBehaviour:
   thirstRestore: 1
   healthChange: 0
   poisonChance: 0
+  vision: 0
   spoilDays: 4
   cookedResult: {fileID: 0}
   smokedResult: {fileID: 0}

@@ -41,6 +41,19 @@ MonoBehaviour:
   staminaRegenPerSecond: 20.25
   staminaRegenDelay: 1
   hungryRegenMultiplier: 0.4
+  visionHours: 1.5
+  visionRiseShare: 0.2
+  visionFadeShare: 0.4
+  visionFaintChance: 0.25
+  visionFaintDamage: 6
+  visionIdeaChance: 0.45
+  visionIdeaCreativityBonus: 0.3
+  visionLensWarp: 0.35
+  visionChroma: 0.8
+  visionHueSwing: 70
+  visionSaturation: 45
+  visionFovBreath: 5
+  visionHumVolume: 0.35
   poisonDurationHours: 2
   poisonHealthDamageTotal: 13.12
   poisonThirstDrainPerHour: 18

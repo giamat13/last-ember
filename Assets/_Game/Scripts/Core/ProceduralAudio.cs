@@ -36,6 +36,7 @@ namespace LastEmber.Core
                 case "river": return new[] { Loop("river", 8f, RiverSample) };
                 case "fire": return new[] { Loop("fire", 6f, FireSample) };
                 case "night": return new[] { Loop("night", 10f, NightSample) };
+                case "vision": return new[] { Loop("vision", 12f, VisionSample) };
                 case "step_grass": return Variants("step_grass", 5, (i, r) => Step(r, 0.11f, 900f, 0.45f));
                 case "step_stone": return Variants("step_stone", 5, (i, r) => Step(r, 0.07f, 2600f, 0.55f));
                 case "step_water": return Variants("step_water", 4, (i, r) => Splash(r, 0.35f));
@@ -158,6 +159,15 @@ namespace LastEmber.Core
             float cycle = (t * 3.1f) % 1f;
             if (cycle < 0.04f) tick = Mathf.Sin(t * 2f * Mathf.PI * 4200f) * (1f - cycle / 0.04f) * 0.08f * Mathf.PerlinNoise(t * 0.2f, 5f);
             return lp * 3f + tick;
+        }
+
+        private static float VisionSample(float t, System.Random r, ref float lp, ref float s2)
+        {
+            // A low hum in the ears: two close tones beating slowly, a fifth above that swells, a breath of noise.
+            float hum = Mathf.Sin(t * 2f * Mathf.PI * 110f) + Mathf.Sin(t * 2f * Mathf.PI * 110.7f);
+            float fifth = Mathf.Sin(t * 2f * Mathf.PI * 165f) * (0.5f + 0.5f * Mathf.Sin(t * 2f * Mathf.PI / 6f));
+            lp += (Noise(r) - lp) * 0.01f;
+            return hum * 0.12f + fifth * 0.07f + lp * 1.5f;
         }
 
         // ---------- one shots ----------

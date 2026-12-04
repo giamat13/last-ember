@@ -16,6 +16,7 @@ namespace LastEmber.EditorTools
             ("Yarrow", "yarrow", "Yarrow", new Color(0.88f, 0.86f, 0.78f)),
             ("Dryas", "mountain_avens", "Mountain avens", new Color(0.93f, 0.92f, 0.86f)),
             ("Marigold", "marsh_marigold", "Marsh marigold", new Color(0.95f, 0.72f, 0.05f)),
+            ("FlyAgaric", "fly_agaric", "Fly agaric", new Color(0.78f, 0.08f, 0.04f)),
         };
 
         /// <summary>Data step: the cattail root and the picked flowers.</summary>
@@ -38,6 +39,9 @@ namespace LastEmber.EditorTools
             Item("mountain_avens", "Mountain avens", ItemCategory.Material, 0.01f, 30, Flowers[1].icon).spoilDays = 3f;
             // marsh marigold is poisonous raw: not food
             Item("marsh_marigold", "Marsh marigold", ItemCategory.Material, 0.02f, 30, Flowers[2].icon).spoilDays = 3f;
+            // fly agaric: eaten for visions; it can make you sick and it hurts a little (the risks are in SurvivalSettings too)
+            var agaric = Item("fly_agaric", "Fly agaric", ItemCategory.Food, 0.06f, 10, Flowers[3].icon);
+            agaric.vision = true; agaric.hungerRestore = 1f; agaric.healthChange = -5f; agaric.poisonChance = 0.35f; agaric.spoilDays = 4f;
         }
 
         /// <summary>Item step: the root and the flower bunches lying on the ground.</summary>

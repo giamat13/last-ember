@@ -66,6 +66,7 @@ namespace LastEmber.Player
                 spoiled ? 1f : item.poisonChance, spoiled ? 0f : item.healthChange);
             GameEvents.Message(spoiled ? Loc.Get("msg.spoiled") : Loc.Format("msg.eat", item.displayName.ToLowerInvariant()));
             PlayerAudio.Play(PlayerAudio.Sfx.Eat);
+            if (item.vision && !spoiled && TryGetComponent<PlayerVision>(out var vision)) vision.Begin();
             if (item.leftover != null && Random.value < item.leftoverChance) DropLeftover(item.leftover);
             return true;
         }

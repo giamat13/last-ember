@@ -179,6 +179,23 @@ namespace LastEmber.Crafting
             return true;
         }
 
+        /// <summary>A vision ends: maybe a recipe you could discover now comes to you whole.</summary>
+        public bool VisionIdea()
+        {
+            var possible = new List<RecipeDefinition>();
+            foreach (var r in Unknown())
+                if (crafting.Book.CanDiscover(r)) possible.Add(r);
+            if (possible.Count == 0) return false;
+            var idea = possible[Random.Range(0, possible.Count)];
+            if (!crafting.Learn(idea.id)) return false;
+            Model.Forget(idea);
+            GameEvents.Message(Loc.Get("msg.visionidea"));
+            GameEvents.RecipeLearned(idea.id);
+            GameEvents.SkillPractice(Skill.Creativity, "idea:" + idea.id, 3f);
+            CheckMaterials();
+            return true;
+        }
+
         private void Arrivals()
         {
             List<RecipeDefinition> arrived = null;

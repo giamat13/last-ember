@@ -53,6 +53,7 @@ namespace LastEmber.Player
             gameObject.AddComponent<PlayerTorch>();
             gameObject.AddComponent<PlayerBreath>();
             gameObject.AddComponent<PlayerBurning>();
+            gameObject.AddComponent<PlayerVision>();
             if (TryGetComponent<CraftingSystem>(out _))
             {
                 ideas = gameObject.AddComponent<IdeaSystem>();

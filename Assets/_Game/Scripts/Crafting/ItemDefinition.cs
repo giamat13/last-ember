@@ -34,6 +34,8 @@ namespace LastEmber.Crafting
         [Tooltip("Health gained when eaten; use a negative value for damage.")]
         public float healthChange;
         [Range(0, 1)] public float poisonChance;
+        [Tooltip("Eating it starts a vision (fly agaric): the world shifts, you may faint, you may wake with an idea.")]
+        public bool vision;
         [Tooltip("Game days until it spoils. 0 = never.")]
         public float spoilDays;
         [Tooltip("What this becomes when cooked at a fire (optional).")]

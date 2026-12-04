@@ -119,8 +119,8 @@ namespace LastEmber.World
         public GameObject reedsPrefab;
         public GameObject pondweedPrefab;
         public GameObject cattailPrefab;
-        [Tooltip("Flowers by kind: yarrow, mountain avens, marsh marigold.")]
-        public GameObject[] flowerPrefabs = new GameObject[3];
+        [Tooltip("Flowers by kind: yarrow, mountain avens, marsh marigold, fly agaric.")]
+        public GameObject[] flowerPrefabs = new GameObject[4];
         [Tooltip("Wild fruit by kind (see FruitKinds): apple, pear, cherry, rowan trees, then sloe, raspberry, blackberry, strawberry.")]
         public GameObject[] fruitPrefabs = new GameObject[FruitKinds.Count];
         public GameObject deadwoodPrefab;
@@ -157,6 +157,8 @@ namespace LastEmber.World
         public float flowersPerChunk = 6f;
         [Tooltip("Marsh marigold grows only this close above still water (m).")]
         public float marigoldMaxAboveWater = 0.6f;
+        [Tooltip("Fly agaric grows only where the tree chance is at least this (it lives on tree roots).")]
+        [Range(0f, 1f)] public float agaricMinTrees = 0.2f;
         [Tooltip("Water depth (m) where reeds stand: from (negative = on the wet shore), to.")]
         public Vector2 reedDepth = new Vector2(-0.15f, 0.8f);
         [Tooltip("Pondweed clumps on the lake floor per chunk (times the biome's water weed).")]

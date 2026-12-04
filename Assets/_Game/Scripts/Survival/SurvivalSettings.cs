@@ -58,6 +58,28 @@ namespace LastEmber.Survival
         [Tooltip("Regen multiplier when hunger is below the low threshold.")]
         public float hungryRegenMultiplier = 0.4f;
 
+        [Header("Vision mushroom (fly agaric)")]
+        [Tooltip("How long a vision lasts (game hours).")]
+        public float visionHours = 1.5f;
+        [Tooltip("Share of the vision spent coming up, and spent fading out.")]
+        [Range(0f, 1f)] public float visionRiseShare = 0.2f;
+        [Range(0f, 1f)] public float visionFadeShare = 0.4f;
+        [Tooltip("Chance to faint at the height of the vision, times the body's damage-taken multiplier.")]
+        [Range(0f, 1f)] public float visionFaintChance = 0.25f;
+        [Tooltip("Health lost falling down in a faint.")]
+        public float visionFaintDamage = 6f;
+        [Tooltip("Chance to keep a new idea when the vision ends, plus the Creativity bonus at full skill.")]
+        [Range(0f, 1f)] public float visionIdeaChance = 0.45f;
+        [Range(0f, 1f)] public float visionIdeaCreativityBonus = 0.3f;
+        [Tooltip("At full strength: lens warp, colour fringe, hue swing (degrees), extra saturation, field-of-view breathing (degrees).")]
+        public float visionLensWarp = 0.35f;
+        public float visionChroma = 0.8f;
+        public float visionHueSwing = 70f;
+        public float visionSaturation = 45f;
+        public float visionFovBreath = 5f;
+        [Tooltip("Volume of the humming in your ears at full strength.")]
+        [Range(0f, 1f)] public float visionHumVolume = 0.35f;
+
         [Header("Food poisoning")]
         public float poisonDurationHours = 2f;
         public float poisonHealthDamageTotal = 15f;

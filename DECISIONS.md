@@ -156,3 +156,10 @@ Tuning only, in the data assets (old saves get it too):
 - Birch bark + tinder fungus (from birch trunks) → ember carrier. Filled at a burning fire (E), stays alive in the bag
   (unlike the torch), fades over a few game hours, goes out in deep water; fresh fungus extends it. E on a cold pit lights it at once.
 - Rain will put it out faster once rain exists (#123).
+
+## 2026-12-04 – Vision mushroom (fly agaric)
+- Eating it: small health loss and a poisoning chance (existing system), then a vision that ramps up, holds, fades.
+- Risk of fainting at the peak (frail bodies more), reward: maybe a new idea at the end (Creativity raises it). Ideas come only from recipes you could discover now, so it never skips tiers.
+- On Low quality post effects turn on only during the vision, with Low's own look (no tone mapping/vignette/bloom).
+- The vision is not saved (it lasts 3 real minutes).
+- Reindeer bait with the same mushroom: issue #203; reindeer: issue #202.

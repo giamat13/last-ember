@@ -347,6 +347,9 @@ namespace LastEmber.World
             Scatter(noise, s, d, 24, 6400000, s.flowersPerChunk, b => b.yarrow, (r, p) => Flower(r, p, 0));
             Scatter(noise, s, d, 25, 6500000, s.flowersPerChunk, b => b.dryas, (r, p) => Flower(r, p, 1));
             Scatter(noise, s, d, 26, 6600000, s.flowersPerChunk, b => b.marigold, (r, p) => Flower(r, p, 2), 30);
+            // fly agaric lives with the roots of birch and spruce: only where trees stand
+            Scatter(noise, s, d, 27, 6700000, s.flowersPerChunk, b => b.agaric, (r, p) =>
+                TreeChance(noise, s, d, p.x, p.y) < s.agaricMinTrees ? null : Flower(r, p, 3));
 
             // Dead branch piles and blown-down trees: only where trees stand.
             Scatter(noise, s, d, 18, 400000, s.deadwoodPerChunk, b => b.deadwood, (r, p) =>

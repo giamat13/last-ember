@@ -65,6 +65,14 @@ namespace LastEmber.Player
             return true;
         }
 
+        /// <summary>You drop where you stand (a faint): sleep on the bare ground with a message.</summary>
+        public void PassOut(string messageKey)
+        {
+            if (Asleep || ctx.Vitals.IsDead || ctx.Motor.InWater) return;
+            GameEvents.Message(Loc.Get(messageKey), MessageKind.Ambient);
+            Begin(false, s.groundSleepQuality);
+        }
+
         private void Begin(bool bed, float quality)
         {
             Asleep = true;
