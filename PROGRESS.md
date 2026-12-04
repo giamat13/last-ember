@@ -63,6 +63,9 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - The cooking idea is a knowledge card with no new action.
 - Rope and mud have no use yet.
 - Nettle has plain-colour materials (M_Nettle_Placeholder_*): no Blender textures baked yet (T_Nettle_*). Dry stems use M_Nettle_Dead.
+- Scraps smell (#191) is not saved: after loading only the bone item is left.
+- Worn paths only grow grass back when the land chunk is rebuilt.
+- Seated hands do not reach to the fire yet (#187).
 - Nettle gathering counts are not saved: a reload resets them (the growth stage itself is derived from the clock).
 
 ## FPS (Editor Game view ~1470×720, user's PC: Core Ultra 5, integrated GPU, adaptive scale off)
@@ -82,3 +85,5 @@ FPS was not measured again after the skills and ideas work (2026-11-29).
 - **Hazelnuts (2026-12-01):** added a gatherable hazel shrub (3 per chunk, same setting count as berry bushes), a hazelnut food item and icon, seasonal fruiting, a no-nuts appearance while empty or out of season, and three mesh LODs. Old scatter IDs remain stable because hazelnuts are appended after existing chunk objects. Unity prototype build succeeded; 79 project edit-mode tests passed, and a pre-change save file opened successfully through `SaveStore.ReadFile`. The first Unity prefab assigned one material to multi-submesh FBXs, so Unity displayed only the branch submesh. Fixed material assignment for every submesh, enabled two-sided rendering to match the source model, and darkened the vertex-colour tint. Confirmed the leafy green shrub in Play Mode; FPS was not reprofiled after this addition.
 
 - **Creativity (2026-12-02):** added as a separate K skill. Discovering a new recipe grants Creativity XP instead of Perception XP; Perception remains tied to noticing clues and still controls idea timing.
+
+- 2026-12-04 Camp atmosphere: recorded fire crackle (#122) and far wolves at night (#121), breath vapor in the cold (#92), smoke and sparks drift with the wind (#188), stone seat by the fire (#187), worn paths (#190), bones and scraps after meals (#191). Fire flicker (#189) already existed.
