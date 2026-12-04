@@ -168,7 +168,8 @@ namespace LastEmber.Crafting
             var possible = new List<RecipeDefinition>();
             foreach (var r in Unknown())
                 if (crafting.Book.CanDiscover(r)) possible.Add(r);
-            var idea = Model.PickSleepIdea(possible, sheltered, ctx.Vitals.NearFire, Cold, quality01, () => Random.value);
+            var idea = Model.PickSleepIdea(possible, sheltered, ctx.Vitals.NearFire, Cold, quality01,
+                ctx.Skills.Model.Level01(Skill.Creativity), () => Random.value);
             if (idea == null || !crafting.Learn(idea.id)) return false;
             Model.Forget(idea);
             GameEvents.Message(Loc.Get("msg.sleepidea"));

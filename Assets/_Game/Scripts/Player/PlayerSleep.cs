@@ -114,7 +114,9 @@ namespace LastEmber.Player
 
         private void OnDanger(Vector3 from)
         {
-            if (!Asleep || (from - transform.position).sqrMagnitude > s.dangerWakeDistance * s.dangerWakeDistance) return;
+            // sharper senses (the Perception skill) hear danger coming from further away
+            float reach = s.dangerWakeDistance * (1f + ctx.Skills.Model.Perception01 * s.dangerWakePerceptionBonus);
+            if (!Asleep || (from - transform.position).sqrMagnitude > reach * reach) return;
             woken = true;
             wakeKey = "msg.wake.danger";
         }

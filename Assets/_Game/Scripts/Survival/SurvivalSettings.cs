@@ -124,6 +124,8 @@ namespace LastEmber.Survival
         public float needWakeChancePerHour = 0.6f;
         [Tooltip("A predator turning on you wakes you only this close (m); far ones (across the river) do not.")]
         public float dangerWakeDistance = 25f;
+        [Tooltip("At the top Perception level, danger is heard this much further away (0.6 = 60% further).")]
+        public float dangerWakePerceptionBonus = 0.6f;
         [Tooltip("Sleep quality on the bare ground (a bed is 1). Lower quality: less rest, fewer ideas.")]
         public float groundSleepQuality = 0.5f;
         [Tooltip("Lying down: how far the eyes drop (m) and how far up they look (degrees).")]

@@ -26,10 +26,12 @@ namespace LastEmber.Core
         /// <summary>Below 1 = tougher: less of every hit and every kind of damage lands.</summary>
         public readonly float damageTakenMultiplier;
         public readonly float healMultiplier;
+        /// <summary>How fast the body tires while awake (the Rest bar). Below 1 = needs less sleep.</summary>
+        public readonly float restDrainMultiplier;
         public readonly SkillProfile skills;
 
         public HumanType(HumanSpecies species, float speed, float carry, float coldLoss, float hunger,
-            float staminaDrain, float staminaRegen, float damageTaken, float heal, SkillProfile skills)
+            float staminaDrain, float staminaRegen, float damageTaken, float heal, float restDrain, SkillProfile skills)
         {
             this.species = species;
             speedMultiplier = speed;
@@ -40,6 +42,7 @@ namespace LastEmber.Core
             staminaRegenMultiplier = staminaRegen;
             damageTakenMultiplier = damageTaken;
             healMultiplier = heal;
+            restDrainMultiplier = restDrain;
             this.skills = skills;
         }
 
@@ -75,13 +78,13 @@ namespace LastEmber.Core
         public static readonly HumanType[] All =
         {
             // Balanced, quick-fingered, tireless walkers: good hands, throwing, running and eyes.
-            new HumanType(HumanSpecies.HomoSapiens, 1f, 1f, 1f, 1f, 0.9f, 1f, 1f, 1f,
+            new HumanType(HumanSpecies.HomoSapiens, 1f, 1f, 1f, 1f, 0.9f, 1f, 1f, 1f, 0.95f,
                 new SkillProfile(new[] { 0, 0, 0, 1, 1, 0, 1, 0 }, new[] { 0.9f, 1.1f, 1f, 0.85f, 0.85f, 1f, 0.85f, 0.85f })),
             // Powerful, stocky, built for cold: strong and tough, but short of breath and less nimble.
-            new HumanType(HumanSpecies.Neanderthal, 0.95f, 1.25f, 0.75f, 1.2f, 1.15f, 1f, 0.85f, 1f,
+            new HumanType(HumanSpecies.Neanderthal, 0.95f, 1.25f, 0.75f, 1.2f, 1.15f, 1f, 0.85f, 1f, 1.1f,
                 new SkillProfile(new[] { 0, 2, 0, 0, 0, 0, 0, 0 }, new[] { 1.2f, 0.7f, 1.1f, 1.1f, 1.15f, 1f, 1.1f, 1.15f })),
             // High-altitude people: good lungs, sharp senses and foraging, quick healing.
-            new HumanType(HumanSpecies.Denisovan, 0.98f, 1.1f, 0.8f, 1.1f, 1f, 1.15f, 0.95f, 1.1f,
+            new HumanType(HumanSpecies.Denisovan, 0.98f, 1.1f, 0.8f, 1.1f, 1f, 1.15f, 0.95f, 1.1f, 1f,
                 new SkillProfile(new[] { 0, 1, 0, 0, 0, 1, 1, 0 }, new[] { 1f, 0.9f, 1.1f, 1.1f, 1.05f, 0.85f, 0.85f, 1f })),
         };
 

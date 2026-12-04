@@ -38,6 +38,8 @@ namespace LastEmber.Crafting
         public float sleepShelterFactor = 1.5f;
         public float sleepByFireFactor = 1.5f;
         public float sleepColdFactor = 0.5f;
+        [Tooltip("At the top Creativity level, ideas in sleep come this much more often (0.8 = 80% more).")]
+        public float sleepCreativityBonus = 0.8f;
     }
 
     [Serializable]
@@ -134,7 +136,7 @@ namespace LastEmber.Crafting
 
         /// <summary>At most one idea per sleep: the first possible idea, in random order, that wins its roll.</summary>
         public RecipeDefinition PickSleepIdea(IList<RecipeDefinition> possible, bool sheltered, bool byFire, bool cold,
-            float quality01, Func<float> random)
+            float quality01, float creativity01, Func<float> random)
         {
             var order = new List<RecipeDefinition>(possible);
             for (int i = order.Count - 1; i > 0; i--)
@@ -143,7 +145,7 @@ namespace LastEmber.Crafting
                 (order[i], order[j]) = (order[j], order[i]);
             }
             foreach (var r in order)
-                if (random() < SleepChance(r, sheltered, byFire, cold, quality01)) return r;
+                if (random() < SleepChance(r, sheltered, byFire, cold, quality01) * (1f + creativity01 * tuning.sleepCreativityBonus)) return r;
             return null;
         }
 

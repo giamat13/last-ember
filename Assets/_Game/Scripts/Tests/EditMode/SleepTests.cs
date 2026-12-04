@@ -63,16 +63,38 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void BodyTypeChangesHowFastYouTire()
+        {
+            var sapiens = new VitalsModel(settings) { RestDrainScale = 0.95f };
+            var neanderthal = new VitalsModel(settings) { RestDrainScale = 1.1f };
+            sapiens.Tick(Hours(10f, false));
+            neanderthal.Tick(Hours(10f, false));
+            Assert.Greater(sapiens.Rest, neanderthal.Rest);
+        }
+
+        [Test]
+        public void CreativityBringsSleepIdeasMoreOften()
+        {
+            var a = ScriptableObject.CreateInstance<RecipeDefinition>();
+            var m = new IdeaModel(new IdeaTuning());
+            var one = new List<RecipeDefinition> { a };
+            float roll = new IdeaTuning().sleepBaseChance * 1.2f; // misses a beginner, hits a master
+            Assert.IsNull(m.PickSleepIdea(one, false, false, false, 1f, 0f, () => roll));
+            Assert.AreEqual(a, m.PickSleepIdea(one, false, false, false, 1f, 1f, () => roll));
+            Object.DestroyImmediate(a);
+        }
+
+        [Test]
         public void SleepBringsAtMostOneIdeaAndNoneWithoutLuck()
         {
             var a = ScriptableObject.CreateInstance<RecipeDefinition>();
             var b = ScriptableObject.CreateInstance<RecipeDefinition>();
             var m = new IdeaModel(new IdeaTuning());
             var possible = new List<RecipeDefinition> { a, b };
-            Assert.IsNull(m.PickSleepIdea(possible, false, false, false, 1f, () => 0.99f));
-            var idea = m.PickSleepIdea(possible, false, false, false, 1f, () => 0f);
+            Assert.IsNull(m.PickSleepIdea(possible, false, false, false, 1f, 0f, () => 0.99f));
+            var idea = m.PickSleepIdea(possible, false, false, false, 1f, 0f, () => 0f);
             Assert.IsTrue(idea == a || idea == b);
-            Assert.IsNull(m.PickSleepIdea(new List<RecipeDefinition>(), false, true, false, 1f, () => 0f));
+            Assert.IsNull(m.PickSleepIdea(new List<RecipeDefinition>(), false, true, false, 1f, 0f, () => 0f));
             Object.DestroyImmediate(a);
             Object.DestroyImmediate(b);
         }

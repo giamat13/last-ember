@@ -71,6 +71,7 @@ namespace LastEmber.Player
             Model.StaminaRegenScale = h.staminaRegenMultiplier;
             Model.DamageTakenScale = h.damageTakenMultiplier;
             Model.HealScale = h.healMultiplier;
+            Model.RestDrainScale = h.restDrainMultiplier;
         }
 
         private void Awake()

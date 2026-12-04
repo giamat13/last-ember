@@ -33,6 +33,8 @@ namespace LastEmber.Survival
         [NonSerialized] public float StaminaRegenScale = 1f;
         [NonSerialized] public float DamageTakenScale = 1f;
         [NonSerialized] public float HealScale = 1f;
+        /// <summary>Body type: how fast rest runs out while awake. 1 = Homo sapiens' table value.</summary>
+        [NonSerialized] public float RestDrainScale = 1f;
 
         public bool IsDead => Health <= 0f;
         public bool IsPoisoned => PoisonHoursLeft > 0f;
@@ -84,7 +86,7 @@ namespace LastEmber.Survival
             // Rest
             Rest = input.Sleeping
                 ? Cap(Rest + s.sleepRestPerHour * Mathf.Clamp01(input.SleepQuality) * h, Rest)
-                : Cap(Rest - s.restDrainPerHour * (input.HardWork ? s.restHardWorkMultiplier : 1f) * h, Rest);
+                : Cap(Rest - s.restDrainPerHour * RestDrainScale * (input.HardWork ? s.restHardWorkMultiplier : 1f) * h, Rest);
 
             // Wetness
             if (input.InWater) Wetness = Mathf.Min(Max, Wetness + s.wetnessGainInWaterPerSecond * input.RealSeconds);
