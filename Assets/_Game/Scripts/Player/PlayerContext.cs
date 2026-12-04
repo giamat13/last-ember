@@ -49,6 +49,7 @@ namespace LastEmber.Player
             Fishing = gameObject.AddComponent<FishingSystem>();
             Sleep = gameObject.AddComponent<PlayerSleep>();
             gameObject.AddComponent<PlayerTorch>();
+            gameObject.AddComponent<PlayerBreath>();
             if (TryGetComponent<CraftingSystem>(out _))
             {
                 ideas = gameObject.AddComponent<IdeaSystem>();

@@ -16,6 +16,12 @@ namespace LastEmber.World
         [SerializeField] private float riverMaxDistance = 60f;
         [SerializeField] private float fadeSpeed = 0.5f;
         [SerializeField] private float riverSearchInterval = 0.5f;
+        [Header("Distant wolves at night (#121)")]
+        [Tooltip("Chance per game hour of night to hear far-off wolves; doubled in winter.")]
+        [SerializeField] private float howlChancePerHour = 0.35f;
+        [SerializeField] private float howlVolume = 0.35f;
+        [Tooltip("Sharper senses (Perception) hear them louder, up to this much.")]
+        [SerializeField] private float howlPerceptionBonus = 0.6f;
 
         private AudioSource wind, river, night;
         private float nightMix;
@@ -57,6 +63,7 @@ namespace LastEmber.World
 
             float targetNight = GameClock.IsNight ? 1f : 0f;
             nightMix = Mathf.MoveTowards(nightMix, targetNight, dt * fadeSpeed * 0.2f);
+            MaybeHowl(ctx);
 
             float windTarget = windVolume * Mathf.Lerp(0.3f, 1f, WindSystem.Strength) * Mathf.Lerp(1f, 1.25f, nightMix) * SoundSettings.Ambience;
             wind.volume = Mathf.MoveTowards(wind.volume, windTarget, dt * fadeSpeed);
@@ -73,6 +80,18 @@ namespace LastEmber.World
             }
             if (riverNear) river.transform.position = Vector3.Lerp(river.transform.position, riverPoint, dt * 2f);
             river.volume = Mathf.MoveTowards(river.volume, riverNear ? riverVolume * SoundSettings.Ambience : 0f, dt * fadeSpeed);
+        }
+
+        /// <summary>Far-off wolves: heard from a random side, not real animals (those howl when a pack comes near).</summary>
+        private void MaybeHowl(PlayerContext ctx)
+        {
+            if (!GameClock.IsNight) return;
+            float chance = howlChancePerHour * (GameClock.Season == Season.Winter ? 2f : 1f);
+            if (Random.value >= chance * GameClock.ToGameHours(Time.deltaTime)) return;
+            Vector2 dir = Random.insideUnitCircle.normalized;
+            Vector3 from = ctx.transform.position + new Vector3(dir.x, 0.2f, dir.y) * 35f;
+            float volume = howlVolume * Random.Range(0.5f, 1f) * (1f + ctx.Skills.Model.Perception01 * howlPerceptionBonus);
+            PlayerAudio.PlayNamedAt("howl", from, volume, 120f);
         }
     }
 }

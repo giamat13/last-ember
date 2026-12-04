@@ -28,6 +28,9 @@ namespace LastEmber.Building
         [SerializeField] private float maxFuelMinutes = 360f;
         [SerializeField] private float drillSeconds = 6f;
         [SerializeField] private float emberRelightSeconds = 1.2f;
+        [Tooltip("How hard the wind pushes the smoke and the sparks (m/s² at full wind).")]
+        [SerializeField] private float windOnSmoke = 1.6f;
+        [SerializeField] private float windOnSparks = 2.2f;
         [Tooltip("Game minutes embers stay hot after the fire dies.")]
         [SerializeField] private float emberMinutes = 45f;
         [SerializeField] private float lightIntensity = 3.2f;
@@ -103,6 +106,8 @@ namespace LastEmber.Building
                 fireLight.range = lightRange * Mathf.Lerp(0.7f, 1f, strength);
                 heat.output = strength;
                 crackle.volume = 0.55f * strength * SoundSettings.Effects;
+                LeanWithWind(smoke, windOnSmoke);
+                LeanWithWind(embers, windOnSparks);
             }
             else if (emberMinutesLeft > 0f)
             {
@@ -118,6 +123,17 @@ namespace LastEmber.Building
                 fireLight.enabled = false;
                 SetEmberGlow(0f);
             }
+        }
+
+        // Smoke and sparks drift downwind (#188).
+        private static void LeanWithWind(ParticleSystem ps, float push)
+        {
+            if (ps == null) return;
+            var force = ps.forceOverLifetime;
+            force.enabled = true;
+            force.space = ParticleSystemSimulationSpace.World;
+            Vector3 w = WindSystem.Direction * (WindSystem.Strength * push);
+            force.x = w.x; force.y = 0f; force.z = w.z;
         }
 
         private void SetEmberGlow(float k)

@@ -84,6 +84,14 @@ namespace LastEmber.Player
         public int bagSlots = 20;
         public float maxCarryKg = 25f;
 
+        [Header("Breath in the cold (#92)")]
+        public Material breathMaterial;
+        [Tooltip("Breath shows below this air temperature (°C).")]
+        public float breathBelowC = 5f;
+        [Tooltip("Seconds between breaths at rest, and when out of breath (stamina empty).")]
+        public float breathIntervalRest = 3.6f;
+        public float breathIntervalTired = 1.3f;
+
         /// <summary>
         /// Speed multiplier on a slope. grade = rise over run along the walking direction
         /// (positive uphill, negative downhill). Flat ground gives 1.

@@ -55,3 +55,7 @@ MonoBehaviour:
   interactDistance: 2.6
   bagSlots: 20
   maxCarryKg: 25
+  breathMaterial: {fileID: 2100000, guid: 13d71afec49c4a449bf5081520b89a70, type: 2}
+  breathBelowC: 5
+  breathIntervalRest: 3.6
+  breathIntervalTired: 1.3

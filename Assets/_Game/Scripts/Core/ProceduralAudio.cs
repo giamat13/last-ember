@@ -15,7 +15,9 @@ namespace LastEmber.Core
         public static AudioClip[] Get(string name)
         {
             if (Cache.TryGetValue(name, out var clips)) return clips;
-            clips = Build(name);
+            // a real recording (Audio/Resources/Audio/<name>/, free licence, see CREDITS.md) wins over the generated sound
+            clips = Resources.LoadAll<AudioClip>("Audio/" + name);
+            if (clips.Length == 0) clips = Build(name);
             Cache[name] = clips;
             return clips;
         }
