@@ -127,6 +127,8 @@ namespace LastEmber.Survival
         [Tooltip("Chance that a predator turning on you wakes you: at the edge of the distance, and right next to you. A bite always wakes.")]
         public float dangerWakeChanceFar = 0.15f;
         public float dangerWakeChanceNear = 0.9f;
+        [Tooltip("Game hours between two danger rolls (wolves circling switch what they do many times an hour).")]
+        public float dangerRollHours = 1f;
         [Tooltip("At the top Perception level, danger is heard this much further away (0.6 = 60% further).")]
         public float dangerWakePerceptionBonus = 0.6f;
         [Tooltip("Sleep quality on the bare ground (a bed is 1). Lower quality: less rest, fewer ideas.")]
