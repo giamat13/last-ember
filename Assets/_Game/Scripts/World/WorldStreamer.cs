@@ -491,6 +491,7 @@ namespace LastEmber.World
             td.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
             for (int b = 0; b < d.details.Length; b++) td.SetDetailLayer(0, 0, b, d.details[b]);
             GrassClearer.ApplyAll(chunk.root.GetComponent<Terrain>());
+            WornGround.ApplyAll(chunk.root.GetComponent<Terrain>());
             td.wavingGrassStrength = 0.25f; td.wavingGrassAmount = 0.3f; td.wavingGrassSpeed = 0.4f;
             td.wavingGrassTint = new Color(0.8f, 0.8f, 0.7f);
 

@@ -36,6 +36,7 @@ namespace LastEmber.Core
         public List<BagSave> bags = new List<BagSave>();
         public List<AnimalSave> animals = new List<AnimalSave>();
         public List<ScratchSave> scratches = new List<ScratchSave>();
+        public List<WornSave> worn = new List<WornSave>();
         public List<CarvingSave> carvings = new List<CarvingSave>();
     }
 
@@ -101,6 +102,13 @@ namespace LastEmber.Core
     }
 
     [Serializable]
+    public class WornSave
+    {
+        public int x, z;
+        public float wear;
+    }
+
+    [System.Serializable]
     public class ScratchSave
     {
         public Vector3 position;

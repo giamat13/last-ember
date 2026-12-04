@@ -57,6 +57,7 @@ namespace LastEmber.Player
                 ideas = gameObject.AddComponent<IdeaSystem>();
                 gameObject.AddComponent<PlayerExperiments>();
                 gameObject.AddComponent<ScratchMarks>();
+                gameObject.AddComponent<WornGround>();
                 gameObject.AddComponent<TreeCarvings>();
                 gameObject.AddComponent<LastEmber.Building.Dismantler>();
                 gameObject.AddComponent<WorldHints>();
