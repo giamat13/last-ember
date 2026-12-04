@@ -51,6 +51,7 @@ MonoBehaviour:
     saveIngredientChance: 0.25
     extraYieldChance: 0.35
     gatherSpeedBonus: 0.3
+    emberLifeBonus: 0.3
   ideas:
     perceptionChanceBonus: 1
     perceptionDelayCut: 0.9

@@ -150,3 +150,9 @@ Tuning only, in the data assets (old saves get it too):
 - Follow-up (user): original was too hard, the easy pass too easy. Every changed value is now the midpoint between the two
   (animals stay at original).
 - Follow-up (user): middle still too easy. Values now 75% original, 25% easy pass.
+
+## 2026-12-04 – Ember carrier (#96)
+- User: the hand drill stays as it is (6 s, always works). The ember carrier saves time and a stick; it is not required.
+- Birch bark + tinder fungus (from birch trunks) → ember carrier. Filled at a burning fire (E), stays alive in the bag
+  (unlike the torch), fades over a few game hours, goes out in deep water; fresh fungus extends it. E on a cold pit lights it at once.
+- Rain will put it out faster once rain exists (#123).

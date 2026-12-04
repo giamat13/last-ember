@@ -187,6 +187,16 @@ namespace LastEmber.Building
             return s != null && s.item.burnMinutes > 0f ? s : null;
         }
 
+        /// <summary>What lights a cold pit without drilling: a burning torch in the hand, else a live ember anywhere in the bag.</summary>
+        private static ItemStack Flame(PlayerContext p)
+        {
+            var torch = Torch(p);
+            if (torch != null && torch.lit) return torch;
+            foreach (var s in p.Bag.Inventory.Slots)
+                if (s != null && s.lit && s.item != null && s.item.smoulders) return s;
+            return null;
+        }
+
         /// <summary>What the fire gets fed: the held fuel, else a stick, else the weakest fuel in the bag (leaves before dry nettle).</summary>
         private ItemDefinition FuelToAdd(PlayerContext p)
         {
@@ -205,7 +215,13 @@ namespace LastEmber.Building
         {
             var held = p.HeldItem;
             var torch = Torch(p);
+            if (lit && torch != null && torch.item.smoulders) return Loc.Get("hud.takeember");
             if (lit && torch != null && !torch.lit) return Loc.Get("hud.lighttorch");
+            if (!lit && !EmbersHot)
+            {
+                var flame = Flame(p);
+                if (flame != null && flame.item.smoulders) return Loc.Get("hud.lightember");
+            }
             if (lit)
             {
                 if (held != null && held.cookedResult != null) return Loc.Get("hud.cook");
@@ -222,8 +238,7 @@ namespace LastEmber.Building
                 var held = p.HeldItem;
                 return held != null && held.cookedResult != null ? cookSeconds : 0f;
             }
-            var torch = Torch(p);
-            if (torch != null && torch.lit) return emberRelightSeconds;
+            if (Flame(p) != null) return emberRelightSeconds;
             return EmbersHot ? emberRelightSeconds : drillSeconds;
         }
 
@@ -231,6 +246,16 @@ namespace LastEmber.Building
         {
             var inv = p.Bag.Inventory;
             var torch = Torch(p);
+            if (lit && torch != null && torch.item.smoulders)
+            {
+                // a fresh piece of fungus takes an ember from the fire (and renews a weak one)
+                var fungus = torch.item.refuelItem;
+                if (fungus != null && !inv.Remove(fungus, 1)) { GameEvents.Message(Loc.Get("msg.needfungus"), MessageKind.Denied); return; }
+                torch.lit = true; torch.burnedMinutes = 0f;
+                PlayerAudio.PlayAt(PlayerAudio.Sfx.Ignite, transform.position);
+                GameEvents.Message(Loc.Get("msg.emberfilled"));
+                return;
+            }
             if (lit && torch != null && !torch.lit)
             {
                 torch.lit = true;
@@ -238,9 +263,11 @@ namespace LastEmber.Building
                 GameEvents.Message(Loc.Get("msg.torchlit"));
                 return;
             }
-            if (!lit && torch != null && torch.lit)
+            var flameIn = lit ? null : Flame(p);
+            if (flameIn != null)
             {
-                // a burning torch pushed into the tinder lights the pit, no drilling
+                // a burning torch pushed into the tinder lights the pit, no drilling; an ember is blown into it and used up
+                if (flameIn.item.smoulders) { flameIn.lit = false; flameIn.burnedMinutes = 0f; }
                 if (fuelMinutes <= 0f) fuelMinutes = startFuelMinutes * 0.5f;
                 Ignite();
                 return;

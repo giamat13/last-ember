@@ -47,5 +47,8 @@ MonoBehaviour:
   grip: 1
   burnMinutes: 90
   burntResult: {fileID: 11400000, guid: 8965bae0b40f1224ba5deee38f31fb37, type: 2}
+  smoulders: 0
+  refuelItem: {fileID: 0}
+  weakAt: 0
   handDamageOnGather: 0
   protectsHands: 0

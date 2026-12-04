@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_ember_carrier
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: ember_carrier
+  displayName: Ember carrier
+  description: 
+  category: 2
+  weightKg: 0.15
+  maxStack: 1
+  icon: {fileID: 2298193241008909573, guid: c16c38f28d821ba43b8609b90400690f, type: 3}
+  iconColor: {r: 0.8, g: 0.78, b: 0.72, a: 1}
+  worldPrefab: {fileID: 114443884788067092, guid: 9a1068eea7b148e41b505268665c2a71, type: 3}
+  heldPosition: {x: 0, y: 0, z: 0}
+  heldEuler: {x: 45, y: 0, z: 0}
+  heldScale: 1
+  hungerRestore: 0
+  thirstRestore: 0
+  healthChange: 0
+  poisonChance: 0
+  spoilDays: 0
+  cookedResult: {fileID: 0}
+  smokedResult: {fileID: 0}
+  leftover: {fileID: 0}
+  leftoverChance: 0
+  toolType: 0
+  damage: 1
+  reach: 2
+  throwable: 0
+  throwSpeed: 22
+  durability: 0
+  fuelMinutes: 0
+  extraSlots: 0
+  placedPrefab: {fileID: 0}
+  carryFactor: 1
+  damagePerKg: 0
+  grip: 0
+  burnMinutes: 480
+  burntResult: {fileID: 0}
+  smoulders: 1
+  refuelItem: {fileID: 11400000, guid: 6220ad5328b0b6a498910b4847708f18, type: 2}
+  weakAt: 0.75
+  handDamageOnGather: 0
+  protectsHands: 0

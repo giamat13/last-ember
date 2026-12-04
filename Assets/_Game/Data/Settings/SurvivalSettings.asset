@@ -12,19 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a486c9b8a35b82448def38ecb379870, type: 3}
   m_Name: SurvivalSettings
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Survival.SurvivalSettings
-  hungerDrainPerHour: 3.5
+  hungerDrainPerHour: 4
   hungerHardWorkMultiplier: 2
-  starvationDamagePerHour: 5.25
-  thirstDrainPerHour: 5.25
+  starvationDamagePerHour: 6
+  thirstDrainPerHour: 6
   thirstHotMultiplier: 1.5
   hotTemperatureC: 24
-  dehydrationDamagePerHour: 7.88
+  dehydrationDamagePerHour: 9
   comfortTemperatureC: 5
-  warmthLossPerDegreeHour: 1.58
-  warmthGainPerDegreeHour: 3.75
+  warmthLossPerDegreeHour: 1.8
+  warmthGainPerDegreeHour: 3
   hideCoverWarmthRateMultiplier: 0.6
   maxWarmthChangePerHour: 45
-  hypothermiaDamagePerHour: 14
+  hypothermiaDamagePerHour: 16
   wetColdMultiplier: 1.6
   wetnessGainInWaterPerSecond: 40
   wetnessDryPerHour: 25

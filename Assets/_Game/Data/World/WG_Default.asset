@@ -152,6 +152,8 @@ MonoBehaviour:
   minBranchesPerTree: 1
   maxBranchesPerTree: 3
   leavesPerBranch: {x: 1, y: 2}
+  birchBarkPerBranch: {x: 1, y: 2}
+  tinderFungusChance: 0.25
   branchHoldSeconds: 1.5
   trunkAimSlack: 0.25
   trunkAimMinHeight: 0.2

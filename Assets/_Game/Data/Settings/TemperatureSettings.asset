@@ -25,4 +25,4 @@ MonoBehaviour:
   seatedFireWarmthC: 4
   seatedHandsBonus: 0.5
   fireMaxHeatC: 30
-  fireRadius: 5.5
+  fireRadius: 5

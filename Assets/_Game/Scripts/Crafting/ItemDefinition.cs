@@ -72,6 +72,12 @@ namespace LastEmber.Crafting
         public float burnMinutes;
         [Tooltip("What is left when it has burnt down (null = nothing).")]
         public ItemDefinition burntResult;
+        [Tooltip("Smoulders inside (ember carrier): stays alive in the bag, no flame, sets nothing alight; when it dies the item stays, empty.")]
+        public bool smoulders;
+        [Tooltip("Used up each time it is filled at a fire (the fungus that holds the ember).")]
+        public ItemDefinition refuelItem;
+        [Tooltip("Share of burnMinutes after which it says it is getting weak (0 = never).")]
+        [Range(0f, 1f)] public float weakAt;
         [Header("Hands")]
         [Tooltip("Damage dealt when gathering a nettle patch bare-handed.")]
         public float handDamageOnGather;

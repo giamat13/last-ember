@@ -71,6 +71,7 @@ namespace LastEmber.World
             if (!ground.lit) return;
             ground.burnedMinutes += GameClock.ToGameHours(Time.deltaTime) * 60f;
             if (ground.burnedMinutes < ground.item.burnMinutes) return;
+            if (ground.item.smoulders) { ground.lit = false; ground.burnedMinutes = 0f; return; } // the carrier stays, empty
             var left = ground.item.burntResult;
             if (left != null) WorldItem.Spawn(new Crafting.ItemStack(left, 1, GameClock.TotalHours), ground.transform.position, ground.transform.rotation);
             Destroy(ground.gameObject);

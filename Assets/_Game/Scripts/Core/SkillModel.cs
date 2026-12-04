@@ -67,6 +67,8 @@ namespace LastEmber.Core
         public float saveIngredientChance = 0.25f;
         public float extraYieldChance = 0.35f;
         public float gatherSpeedBonus = 0.3f;
+        [Tooltip("Longer life of a carried ember at the highest Hands level (packed tighter in the fungus).")]
+        public float emberLifeBonus = 0.3f;
     }
 
     [Serializable]
@@ -193,6 +195,7 @@ namespace LastEmber.Core
         public float CraftSpeed => 1f + Level01(Skill.Hands) * tuning.craftSpeedBonus;
         public float SaveIngredientChance => Level01(Skill.Hands) * tuning.saveIngredientChance;
         public float ExtraYieldChance => Level01(Skill.Gathering) * tuning.extraYieldChance;
+        public float EmberLife => 1f + Level01(Skill.Hands) * tuning.emberLifeBonus;
         public float GatherSpeed => 1f + Level01(Skill.Gathering) * tuning.gatherSpeedBonus;
         public float Perception01 => Level01(Skill.Perception);
 

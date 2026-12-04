@@ -28,7 +28,7 @@ MonoBehaviour:
   thirstRestore: 3
   healthChange: 0
   poisonChance: 0
-  spoilDays: 3.75
+  spoilDays: 3
   cookedResult: {fileID: 0}
   smokedResult: {fileID: 0}
   leftover: {fileID: 0}
@@ -47,5 +47,8 @@ MonoBehaviour:
   grip: 0
   burnMinutes: 0
   burntResult: {fileID: 0}
+  smoulders: 0
+  refuelItem: {fileID: 0}
+  weakAt: 0
   handDamageOnGather: 0
   protectsHands: 0

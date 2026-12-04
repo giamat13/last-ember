@@ -307,6 +307,59 @@ namespace LastEmber.EditorTools
             PrefabUtility.UnloadPrefabContents(root);
         }
 
+        /// <summary>Ember carrier: a thin wisp of smoke, a rare spark and a faint red glow at its lid while the ember lives
+        /// (TorchFlame drives it like a torch's flame). Too small to warm much or keep wolves off.</summary>
+        private static void AddEmberGlow(Build b, GameObject prefab)
+        {
+            var path = AssetDatabase.GetAssetPath(prefab);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            var bounds = LocalBounds(root.transform.Find("Mesh").gameObject);
+            var glow = new GameObject("Ember").transform;
+            glow.SetParent(root.transform, false);
+            glow.localPosition = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
+            var sparks = Particles(glow, "Sparks", Vector3.zero, b.mats["FlameSheet"], 6, ps =>
+            {
+                var m = ps.main;
+                m.simulationSpace = ParticleSystemSimulationSpace.World;
+                m.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.8f);
+                m.startSpeed = new ParticleSystem.MinMaxCurve(0.05f, 0.15f);
+                m.startSize = new ParticleSystem.MinMaxCurve(0.006f, 0.012f);
+                m.startColor = new Color(1f, 0.45f, 0.15f, 1f);
+                var e = ps.emission; e.rateOverTime = 1.5f;
+                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 15f; sh.radius = 0.02f; sh.rotation = new Vector3(-90f, 0, 0);
+            });
+            var smoke = Particles(glow, "Smoke", new Vector3(0f, 0.02f, 0f), b.mats["Smoke"], 12, ps =>
+            {
+                var m = ps.main;
+                m.simulationSpace = ParticleSystemSimulationSpace.World;
+                m.startLifetime = new ParticleSystem.MinMaxCurve(1.5f, 2.5f);
+                m.startSpeed = new ParticleSystem.MinMaxCurve(0.08f, 0.15f);
+                m.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.06f);
+                m.startColor = new Color(0.8f, 0.8f, 0.8f, 0.2f);
+                m.gravityModifier = -0.02f;
+                var e = ps.emission; e.rateOverTime = 3f;
+                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 8f; sh.radius = 0.015f; sh.rotation = new Vector3(-90f, 0, 0);
+                var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 2.5f));
+            });
+            var light = new GameObject("Light").AddComponent<Light>();
+            light.transform.SetParent(glow, false);
+            light.transform.localPosition = new Vector3(0f, 0.03f, 0f);
+            light.type = LightType.Point; light.color = new Color(1f, 0.35f, 0.12f); light.range = 1.2f; light.intensity = 0.35f;
+            var heat = glow.gameObject.AddComponent<HeatSource>();
+            BuildUtil.Set(heat, "maxHeatC", 1f);
+            BuildUtil.Set(heat, "radius", 0.5f);
+            heat.fearRadius = 0f; heat.dryRadius = 0f; heat.burns = false;
+            light.enabled = false; heat.enabled = false;
+            var tf = glow.gameObject.AddComponent<TorchFlame>();
+            BuildUtil.Set(tf, "flameLight", light);
+            BuildUtil.Set(tf, "flames", sparks);
+            BuildUtil.Set(tf, "smoke", smoke);
+            BuildUtil.Set(tf, "heat", heat);
+            BuildUtil.Set(tf, "lightIntensity", 0.35f);
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
         private static GameObject BuildPlacedBasket(Build b)
         {
             var root = new GameObject("PF_Basket");

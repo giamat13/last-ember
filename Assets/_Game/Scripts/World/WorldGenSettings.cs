@@ -181,6 +181,10 @@ namespace LastEmber.World
         public int maxBranchesPerTree = 3;
         [Tooltip("Leaves (or needles) that come with each branch, min and max.")]
         public Vector2Int leavesPerBranch = new Vector2Int(1, 2);
+        [Tooltip("Birch bark peeled with each birch branch, min and max.")]
+        public Vector2Int birchBarkPerBranch = new Vector2Int(1, 2);
+        [Tooltip("Chance a birch branch also gives a tinder fungus from its trunk.")]
+        [Range(0f, 1f)] public float tinderFungusChance = 0.25f;
         public float branchHoldSeconds = 1.5f;
         [Tooltip("How far outside a trunk (m) the aim still counts as that tree.")]
         public float trunkAimSlack = 0.25f;

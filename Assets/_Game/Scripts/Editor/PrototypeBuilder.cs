@@ -230,6 +230,14 @@ namespace LastEmber.EditorTools
             torch.damage = 6f; torch.reach = 1.6f; torch.burnMinutes = 90f; torch.burntResult = charred;
             // through the fist's hole (hand X), head to the thumb side, gripped low on the stick (Blender grip study)
             torch.grip = HandGrip.Torch; torch.heldEuler = new Vector3(0f, -110f, 0f); torch.heldPosition = new Vector3(-0.199f, 0f, -0.065f); // fits SM_FP_Arm_R_Torch (wrist cocked 20°)
+            // Ember carrier (#96), like the Iceman's: birch bark sewn into a box, the ember kept alive in tinder fungus
+            var birchBark = Item("birch_bark", "Birch bark", ItemCategory.Material, 0.03f, 20, new Color(0.85f, 0.83f, 0.78f)); birchBark.fuelMinutes = 4f;
+            var tinderFungus = Item("tinder_fungus", "Tinder fungus", ItemCategory.Material, 0.08f, 10, new Color(0.4f, 0.37f, 0.33f)); tinderFungus.fuelMinutes = 10f;
+            var emberCarrier = Item("ember_carrier", "Ember carrier", ItemCategory.Tool, 0.15f, 1, new Color(0.8f, 0.78f, 0.72f));
+            // one per slot: each keeps its own ember. 8 game hours (more with Hands skill); says it is weak at 75%
+            emberCarrier.damage = 1f; emberCarrier.burnMinutes = 480f; emberCarrier.smoulders = true; emberCarrier.refuelItem = tinderFungus;
+            emberCarrier.weakAt = 0.75f;
+            emberCarrier.heldEuler = new Vector3(45f, 0f, 0f); // stands upright in the fist, lid on top (play-mode pose study)
             var stoneSpear = Item("stone_spear", "Stone spear", ItemCategory.Weapon, 1.4f, 1, new Color(0.55f, 0.5f, 0.45f));
             stoneSpear.toolType = ToolType.Spear; stoneSpear.damage = 34f; stoneSpear.reach = 2.4f; stoneSpear.throwable = true;
             stoneSpear.throwSpeed = 24f; stoneSpear.durability = 60;
@@ -345,6 +353,12 @@ namespace LastEmber.EditorTools
             torchRecipe.prerequisites.Add("campfire");
             torchRecipe.tier = 2;
             Bonus(torchRecipe, 0.35f, 20f, 48f, (CueType.SeeFire, true), (CueType.HoldMaterials, true), (CueType.Combine, true));
+
+            var emberRecipe = Recipe("ember_carrier", "Ember carrier", 15f, emberCarrier, (birchBark, 2), (tinderFungus, 1));
+            emberRecipe.idea = "Birch bark rolled tight with smouldering fungus inside would keep a live ember for the next fire.";
+            emberRecipe.prerequisites.Add("campfire");
+            emberRecipe.tier = 2;
+            Bonus(emberRecipe, 0.35f, 20f, 48f, (CueType.SeeFire, true), (CueType.HoldMaterials, true), (CueType.Combine, true));
 
             b.db = BuildUtil.LoadOrCreate<ItemDatabase>(DataDir + "/ItemDatabase.asset");
             b.db.items = b.items.Values.ToList();
@@ -590,6 +604,10 @@ namespace LastEmber.EditorTools
             Make("charred_stick", "SM_Item_Stick", null, true, mat: Tinted("Item_Stick", "CharredStick", new Color(0.22f, 0.19f, 0.17f)));
             Make("torch", "SM_Item_Torch", "Item_Torch", true);
             AddTorchFlame(b, b.items["torch"].worldPrefab);
+            Make("birch_bark", "SM_Item_BirchBark", "Item_BirchBark", false);
+            Make("tinder_fungus", "SM_Item_TinderFungus", "Item_TinderFungus", false);
+            Make("ember_carrier", "SM_Item_EmberCarrier", "Item_EmberCarrier", false);
+            AddEmberGlow(b, b.items["ember_carrier"].worldPrefab);
             // no Blender textures for nettle yet: plain colours until they are baked (see PROGRESS.md placeholders)
             Make("nettle_raw", "SM_Item_Nettle_Raw", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Raw", new Color(0.3f, 0.5f, 0.2f)));
             Make("nettle_cooked", "SM_Item_Nettle_Cooked", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Cooked", new Color(0.38f, 0.52f, 0.18f)));

@@ -65,14 +65,33 @@ namespace LastEmber.World
         {
             var leaves = p.Bag.Database.Get(LeavesId);
             if (leaves == null) return;
-            bool birch = prototype % 3 == 2; // Spruce, Pine, Birch, Spruce, Pine, Birch (WorldGenSettings.treePrefabs)
+            bool birch = IsBirch(prototype);
             if (birch && GameClock.Season == Season.Winter) return;
             int n = Random.Range(s.leavesPerBranch.x, s.leavesPerBranch.y + 1);
             if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
             p.Bag.Give(leaves, n);
         }
 
+        private static bool IsBirch(int prototype) => prototype % 3 == 2; // Spruce, Pine, Birch, ... (WorldGenSettings.treePrefabs)
+
+        /// <summary>A birch also gives bark, now and then a tinder fungus off its trunk (ember carrier, #96). Gathering skill: one more bark now and then.</summary>
+        private static void GiveBirchBark(PlayerContext p, WorldGenSettings s, int prototype)
+        {
+            if (!IsBirch(prototype)) return;
+            var bark = p.Bag.Database.Get(BirchBarkId);
+            if (bark != null)
+            {
+                int n = Random.Range(s.birchBarkPerBranch.x, s.birchBarkPerBranch.y + 1);
+                if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
+                p.Bag.Give(bark, n);
+            }
+            var fungus = p.Bag.Database.Get(TinderFungusId);
+            if (fungus != null && Random.value < s.tinderFungusChance) p.Bag.Give(fungus, 1);
+        }
+
         private const string LeavesId = "leaves";
+        private const string BirchBarkId = "birch_bark";
+        private const string TinderFungusId = "tinder_fungus";
 
         private sealed class Tree : IInteractable
         {
@@ -103,6 +122,7 @@ namespace LastEmber.World
                 var stick = owner.settings.stickPrefab.GetComponent<WorldItem>();
                 if (p.Bag.Give(stick.item, 1) <= 0) return;
                 GiveLeaves(p, owner.settings, owner.data.trees[index].prototypeIndex);
+                GiveBirchBark(p, owner.settings, owner.data.trees[index].prototypeIndex);
                 owner.broken.TryGetValue(index, out int gone);
                 owner.broken[index] = gone + 1;
                 PlayerAudio.Play(PlayerAudio.Sfx.Pickup);
