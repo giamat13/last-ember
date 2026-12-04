@@ -15,6 +15,7 @@ MonoBehaviour:
   id: wolf
   displayName: Wolf
   health: 45
+  hurtSound: 
   walkSpeed: 1.5
   runSpeed: 8.5
   turnSpeed: 300

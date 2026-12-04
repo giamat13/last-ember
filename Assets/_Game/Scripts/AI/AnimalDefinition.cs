@@ -9,6 +9,8 @@ namespace LastEmber.AI
         public string id;
         public string displayName;
         public float health = 20f;
+        [Tooltip("Sound it makes when hurt (ProceduralAudio name). Empty: growl for predators, squeak for prey.")]
+        public string hurtSound;
 
         [Header("Speeds (m/s)")]
         public float walkSpeed = 1.2f;

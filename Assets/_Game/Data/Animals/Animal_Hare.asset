@@ -15,6 +15,7 @@ MonoBehaviour:
   id: hare
   displayName: Hare
   health: 8
+  hurtSound: 
   walkSpeed: 1.2
   runSpeed: 9.5
   turnSpeed: 540

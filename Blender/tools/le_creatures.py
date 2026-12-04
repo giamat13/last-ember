@@ -167,6 +167,101 @@ def bear_parts():
     return P
 
 
+MAMMOTH_COAT = dict(scale=3.0, side=((0.045, 0.026, 0.015), (0.15, 0.085, 0.042)), back=(0.04, 0.025, 0.016),
+                    back_z=(2.6, 3.1), back_amt=0.55, belly=(0.03, 0.02, 0.013), belly_z=(1.5, 0.7),
+                    belly_amt=0.8, strand=220.0, bump=0.012)
+
+
+def _smooth_curve(pts, radii, steps):
+    """Catmull-Rom through the points: a smooth tube path instead of a kinked one."""
+    P = [Vector(p) for p in pts]
+    P = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    out, rad = [], []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for k in range(steps):
+            t = k / steps
+            q = 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
+            out.append(tuple(q))
+            rad.append(radii[i - 1] + (radii[i] - radii[i - 1]) * t)
+    out.append(tuple(P[-2]))
+    rad.append(radii[-1])
+    return out, rad
+
+
+def _mammoth_locks():
+    """Long guard hair: a thick curtain down each flank and under the belly that merges into the body, with a
+    ragged hem of locks (longest under the belly, shorter towards chest and rump)."""
+    caps = []
+    for s in (1, -1):
+        caps.append(((0.66 * s, 1.68, 0.95), (0.62 * s, 1.66, -1.15), (0.3, 0.52), (0.28, 0.47)))
+    caps.append(((0, 1.35, 0.85), (0, 1.38, -0.95), (0.7, 0.28), (0.6, 0.28)))
+    for i in range(15):
+        z = -1.1 + 0.145 * i
+        end = min(1.0, abs(z + 0.05) / 1.1)
+        for x in (-0.86, -0.62, -0.3, 0.0, 0.3, 0.62, 0.86):
+            bottom = 1.0 + 0.35 * end * end + 0.08 * math.sin(z * 9.1 + x * 5.3)
+            caps.append(((x * 0.95, 1.5, z), (x * 1.04, bottom, z + 0.05), (0.15, 0.15), (0.06, 0.06)))
+    return caps
+
+
+def mammoth_parts():
+    """Woolly mammoth (Mammuthus primigenius), a bull: ~3.2 m at the shoulder hump, back sloping down to the hips,
+    high domed skull, small ears, long hair skirt, short tail, long tusks curving out, up and in.
+    Each part may carry a 4th list: ivory capsules (tusks, toenails)."""
+    P = {}
+    P['SK_Mammoth_Body'] = ((0.0, 2.2, 0.0), [
+        ((0, 2.15, 0.9), (0, 2.05, -0.3), (0.95, 0.85), (0.95, 0.85)),     # chest and ribs
+        ((0, 2.0, -0.3), (0, 1.95, -1.15), (0.95, 0.85), (0.8, 0.72)),     # belly and hips, back sloping down
+        ((0, 2.85, 0.7), (0, 2.75, 0.05), (0.5, 0.4), (0.55, 0.35)),       # shoulder hump (fat store)
+        ((0, 2.55, 1.1), (0, 2.5, 1.5), (0.7, 0.72), (0.6, 0.62)),         # short thick neck
+        ((0.55, 2.0, 0.9), (0.55, 1.6, 0.95), (0.35, 0.45), (0.3, 0.3)),   # shoulders
+        ((-0.55, 2.0, 0.9), (-0.55, 1.6, 0.95), (0.35, 0.45), (0.3, 0.3)),
+        ((0.5, 1.95, -1.0), (0.5, 1.55, -0.95), (0.35, 0.5), (0.3, 0.3)),  # thighs
+        ((-0.5, 1.95, -1.0), (-0.5, 1.55, -0.95), (0.35, 0.5), (0.3, 0.3)),
+    ] + _mammoth_locks(), [])
+    hx, hy, hz = 0.0, 2.65, 1.55
+    H = lambda x, y, z: (hx + x, hy + y, hz + z)
+    tusks = []
+    for s in (1, -1):
+        pts = [H(0.22 * s, -0.45, 0.5), (0.3 * s, 1.75, 2.3), (0.5 * s, 1.35, 2.6), (0.75 * s, 1.25, 2.95),
+               (0.85 * s, 1.45, 3.25), (0.7 * s, 1.8, 3.4), (0.45 * s, 2.05, 3.35)]
+        r = [0.12, 0.11, 0.1, 0.085, 0.07, 0.05, 0.025]
+        pts, r = _smooth_curve(pts, r, 5)
+        tusks += [(pts[i], pts[i + 1], (r[i], r[i]), (r[i + 1], r[i + 1])) for i in range(len(pts) - 1)]
+    P['SK_Mammoth_Head'] = ((hx, hy, hz), [
+        (H(0, 0.22, 0.05), H(0, 0.0, 0.35), (0.45, 0.42), (0.4, 0.45)),          # high domed skull
+        (H(0, -0.1, 0.35), H(0, -0.45, 0.55), (0.35, 0.35), (0.25, 0.25)),       # face down to the trunk
+        (H(0.22, -0.4, 0.45), H(0.22, -0.55, 0.5), (0.15, 0.15), (0.13, 0.13)),  # tusk sockets
+        (H(-0.22, -0.4, 0.45), H(-0.22, -0.55, 0.5), (0.15, 0.15), (0.13, 0.13)),
+        (H(0.38, 0.05, 0.15), H(0.45, -0.05, 0.05), (0.15, 0.18), (0.08, 0.1)),  # small furry ears
+        (H(-0.38, 0.05, 0.15), H(-0.45, -0.05, 0.05), (0.15, 0.18), (0.08, 0.1)),
+    ], [
+        (H(0.3, -0.05, 0.45), H(0.3, -0.05, 0.47), (0.03, 0.03), (0.03, 0.03)),  # eyes
+        (H(-0.3, -0.05, 0.45), H(-0.3, -0.05, 0.47), (0.03, 0.03), (0.03, 0.03)),
+    ], tusks)
+    P['SK_Mammoth_Trunk'] = ((0.0, 2.15, 2.15), [
+        ((0, 2.15, 2.15), (0, 1.5, 2.32), (0.22, 0.2), (0.16, 0.15)),
+        ((0, 1.5, 2.32), (0, 0.8, 2.33), (0.16, 0.15), (0.12, 0.11)),
+        ((0, 0.8, 2.33), (0, 0.38, 2.18), (0.12, 0.11), (0.085, 0.08)),
+    ], [
+        ((0, 0.38, 2.18), (0, 0.28, 2.08), (0.08, 0.075), (0.07, 0.065)),  # bare trunk tip with its two "fingers"
+    ])
+    for s in (1, -1):
+        n = 'L' if s < 0 else 'R'
+        for side, x, top, z, rads in (('F', 0.55, 1.65, 0.95, [0.34, 0.28, 0.27]), ('B', 0.5, 1.6, -0.95, [0.36, 0.28, 0.26])):
+            fx = x * s
+            nails = [((fx + o, 0.08, z + 0.24), (fx + o, 0.05, z + 0.27), (0.05, 0.04), (0.04, 0.03)) for o in (-0.12, 0.0, 0.12)]
+            P['Leg_%s%s' % (side, n)] = ((fx, top, z), _leg(fx, top, [(fx, top, z), (fx, 0.9, z + 0.04), (fx, 0.2, z + 0.03)], rads,
+                                                         ((fx, 0.12, z + 0.03), (fx, 0.1, z + 0.1), (0.3, 0.12), (0.28, 0.1))), [], nails)
+    P['SK_Mammoth_Tail'] = ((0.0, 2.15, -1.85), [
+        ((0, 2.15, -1.85), (0, 1.8, -1.98), (0.09, 0.09), (0.06, 0.06)),
+    ], [
+        ((0, 1.8, -1.98), (0, 1.62, -2.0), (0.07, 0.07), (0.05, 0.05)),  # dark hair tuft
+    ])
+    return P
+
+
 def hare_parts():
     P = {}
     P['SK_Hare_Body'] = ((0.0, 0.22, 0.0), [
@@ -225,13 +320,15 @@ def _part_id(ob, pid):
 
 def build_animal(kind, voxel, fur_disp, budget, bake_size):
     reset_scene()
-    parts = {"wolf": wolf_parts, "hare": hare_parts, "bear": bear_parts}[kind]()
-    fur = animal_fur_material("M_tmp_Fur_" + kind, {"wolf": WOLF_COAT, "hare": HARE_COAT, "bear": BEAR_COAT}[kind])
+    parts = {"wolf": wolf_parts, "hare": hare_parts, "bear": bear_parts, "mammoth": mammoth_parts}[kind]()
+    fur = animal_fur_material("M_tmp_Fur_" + kind,
+                              {"wolf": WOLF_COAT, "hare": HARE_COAT, "bear": BEAR_COAT, "mammoth": MAMMOTH_COAT}[kind])
     dark = dark_material("M_tmp_Dark_" + kind)
+    ivory = dark_material("M_tmp_Ivory_" + kind, col=(0.46, 0.37, 0.24), rough=0.4)
     tex = noise_tex("fur_clumps_" + kind, 'CLOUDS', size=fur_disp[1])
     total_area = 0.0
     built = []
-    for pid, (pname, (pivot, caps, darks)) in enumerate(parts.items()):
+    for pid, (pname, (pivot, caps, darks, *extra)) in enumerate(parts.items()):
         hi = _caps_object(pname + "_hi", caps)
         hi.data.remesh_voxel_size = voxel
         select_only(hi)
@@ -243,14 +340,16 @@ def build_animal(kind, voxel, fur_disp, budget, bake_size):
         sm.factor = 0.5
         sm.use_only_smooth = True
         apply_modifiers(hi)
-        hi.data.materials.append(fur)
-        hi.data.materials.append(dark)
-        if darks:
-            dk = _caps_object(pname + "_dark", darks)
-            dk.data.materials.append(fur)
-            dk.data.materials.append(dark)
+        for m in (fur, dark, ivory):
+            hi.data.materials.append(m)
+        for idx, extra_caps in ((1, darks), (2, extra[0] if extra else [])):
+            if not extra_caps:
+                continue
+            dk = _caps_object(pname + "_m%d" % idx, extra_caps)
+            for m in (fur, dark, ivory):
+                dk.data.materials.append(m)
             for p in dk.data.polygons:
-                p.material_index = 1
+                p.material_index = idx
             hi = _join([hi, dk], pname + "_hi")
         shade_smooth(hi)
         _part_id(hi, pid)
@@ -297,6 +396,8 @@ def split_parts(low, names):
 def make_animal(kind):
     if kind == "wolf":
         low, names = build_animal("wolf", 0.0042, (0.01, 0.035), 24000, 2048)
+    elif kind == "mammoth":
+        low, names = build_animal("mammoth", 0.012, (0.05, 0.12), 32000, 2048)
     elif kind == "bear":
         low, names = build_animal("bear", 0.0065, (0.03, 0.07), 28000, 2048)
     else:

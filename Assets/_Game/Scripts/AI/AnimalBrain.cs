@@ -106,7 +106,7 @@ namespace LastEmber.AI
         {
             if (IsDead) return;
             health -= hit.Damage;
-            PlayerAudio.PlayNamedAt(definition.predator ? "growl" : "squeak", transform.position, 0.8f, 40f);
+            PlayerAudio.PlayNamedAt(HurtSound, transform.position, 0.8f, 40f);
             if (health <= 0f) { Die(); return; }
             if (hit.Fire && definition.burnSeconds > 0f) { Ignite(); return; }
             senses.Alert(hit.Source != null ? hit.Source.transform.position : hit.Point - hit.Direction * 5f);
@@ -120,8 +120,10 @@ namespace LastEmber.AI
             if (onFire != null) onFire.Play();
             hasWaterSpot = FindWater(out waterSpot);
             if (hasWaterSpot && agent.enabled) { agent.speed = definition.runSpeed; agent.SetDestination(waterSpot); }
-            PlayerAudio.PlayNamedAt(definition.predator ? "growl" : "squeak", transform.position, 1f, 40f);
+            PlayerAudio.PlayNamedAt(HurtSound, transform.position, 1f, 40f);
         }
+
+        private string HurtSound => !string.IsNullOrEmpty(definition.hurtSound) ? definition.hurtSound : definition.predator ? "growl" : "squeak";
 
         private void TickBurning(float dt)
         {

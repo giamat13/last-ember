@@ -17,6 +17,7 @@ MonoBehaviour:
   prefab: {fileID: 4751048986894423669, guid: e606c270bb9d06644abc251ab8b66ce9, type: 3}
   item: {fileID: 11400000, guid: dd326ffdbda049343af29fa660b3d47e, type: 2}
   water: 1
+  livesInBogs: 0
   season: 2
   allYear: 0
   abundance: 3

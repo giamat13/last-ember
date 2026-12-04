@@ -50,6 +50,7 @@ MonoBehaviour:
   hares: 0.6
   wolves: 0.8
   bears: 1
+  mammoths: 0
   yarrow: 0.3
   dryas: 0
   marigold: 0

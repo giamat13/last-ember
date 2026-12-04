@@ -41,6 +41,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 
 - **Trail marks (2026-12-03, #98):** carve your own drawing into a tree (sharp stone in hand, E on a trunk opens a drawing screen; saved), and a stone pile from 5 stones (tier-1 idea, Blender model `le_cairn.py`, 3 LODs). Stone pile: draw a shape to lay the stones in (or leave empty for a pile). Hold X to take apart a stone pile or a cold fire pit. Play-mode check left to the user.
 - **Bog biome and flowers (2026-12-04):** new Bog biome (flat wet lowland with pools, reeds, cattails, marsh marigold, stunted birch/pine, tall grass). Cattail: E digs roots (food). Flowers to pick: yarrow, mountain avens, marsh marigold (bloom summer/autumn). Models: `Blender/tools/le_bog.py` (cattail 1612/828/336 tris; flowers + blooms 300-3300 tris). World generator 4. Debug: `biome Bog tp`.
+- **Woolly mammoth (2026-12-04):** new Blender model (le_creatures.py mammoth_parts, 32k tris, ~3.2 m at the hump, curved tusks, long hair skirt). Herds of 3-6 graze the steppe (biome chance: Steppe 1, Tundra 0.7, Forest-steppe 0.4, River 0.3, Lake 0.2, else 0; 2% per check, 5% in autumn, one herd at a time). Calm: watches and trumpets when you come within 22 m, walks off under 12 m, shoves (60 damage) under 4 m. Hurt: charges (3 strikes) while the herd runs; flees below 20% health; a fire turns it away. 1500 health = ~44 stone-spear hits: nearly impossible alone (waits for tribe/traps). Butcher (40 s): 30 meat, 4 hide, 8 bone, 2 ivory. Debug: `spawn mammoth`. Saved like other animals (kind "mammoth"); old saves load unchanged.
 
 ## Left (moved to phase 3)
 - Grass and leaves swaying in the wind.
@@ -63,6 +64,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - Item icons are baked from the 3D models in the editor.
 - The cooking idea is a knowledge card with no new action.
 - Rope and mud have no use yet.
+- Ivory on the ground uses the bone model, larger and ivory-tinted (no tusk model yet).
 - Nettle has plain-colour materials (M_Nettle_Placeholder_*): no Blender textures baked yet (T_Nettle_*). Dry stems use M_Nettle_Dead.
 - Scraps smell (#191) is not saved: after loading only the bone item is left.
 - Worn paths only grow grass back when the land chunk is rebuilt.

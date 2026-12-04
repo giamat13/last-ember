@@ -51,7 +51,7 @@ namespace LastEmber.EditorTools
             public QualityProfile[] quality;
             public readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
             public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
-            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bearPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
+            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bearPrefab, mammothPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
             public GameObject[] treePrefabs, rockPrefabs;
             public Material sky;
         }
@@ -204,6 +204,7 @@ namespace LastEmber.EditorTools
             foreach (var it in b.items.Values)
                 if (it.heldPosition == new Vector3(0.25f, -0.25f, 0.5f)) it.heldPosition = Vector3.zero;
             BuildBearItems(b);
+            BuildMammothItems(b);
             BuildBogItems(b);
             // Fishing and tier-4 gear (Blender/tools/le_fishing.py)
             var str = Item("string", "String", ItemCategory.Material, 0.02f, 40, new Color(0.62f, 0.52f, 0.3f)); str.damage = 1f;
@@ -516,6 +517,7 @@ namespace LastEmber.EditorTools
             b.wolfPrefab = BuildWolf(b);
             b.fish = BuildFish(b);
             b.bearPrefab = BuildBear(b);
+            b.mammothPrefab = BuildMammoth(b);
             b.recipes["smoking_rack"].buildPrefab = BuildSmokingRack(b);
             EditorUtility.SetDirty(b.recipes["smoking_rack"]);
             b.recipes["cairn"].buildPrefab = BuildCairn();
@@ -595,6 +597,7 @@ namespace LastEmber.EditorTools
             BlenderMaterial("Item_Stone").SetColor("_BaseColor", new Color(1.35f, 1.32f, 1.25f));
             BuildFishItemPrefabs(b);
             BuildBearItemPrefab(b);
+            BuildMammothItemPrefab(b);
             BuildBogItemPrefabs(b);
             foreach (var it in b.items.Values) ItemIconBaker.Bake(it);
         }

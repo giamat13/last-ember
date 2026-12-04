@@ -54,6 +54,7 @@ namespace LastEmber.Core
                 case "howl": return Variants("howl", 3, (i, r) => Howl(r));
                 case "growl": return Variants("growl", 2, (i, r) => Growl(r));
                 case "roar": return Variants("roar", 2, (i, r) => Roar(r));
+                case "trumpet": return Variants("trumpet", 3, (i, r) => Trumpet(r));
                 case "squeak": return Variants("squeak", 2, (i, r) => Squeak(r));
                 case "craft": return Variants("craft", 3, (i, r) => Knap(r));
                 case "drill": return Variants("drill", 2, (i, r) => Drill(r));
@@ -406,6 +407,26 @@ namespace LastEmber.Core
                 d[i] = (lp * 5f * am + (Mathf.Sin(phase) * 0.45f + Mathf.Sin(phase * 2f) * 0.2f) * am) * env;
             }
             Normalize(d, 0.8f);
+            return d;
+        }
+
+        /// <summary>Mammoth call: a brassy, rasping blast that rises and falls, with breath noise.</summary>
+        private static float[] Trumpet(System.Random r)
+        {
+            int n = (int)(1.6f * Rate);
+            var d = new float[n];
+            float f0 = 360f + (float)r.NextDouble() * 140f, phase = 0f, lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Clamp01(t * 12f) * (1f - t * t * t);
+                phase += 2f * Mathf.PI * f0 * (1f + 0.25f * Mathf.Sin(t * Mathf.PI)) / Rate;
+                float s = Mathf.Sin(phase) + 0.6f * Mathf.Sin(2f * phase) + 0.45f * Mathf.Sin(3f * phase) + 0.3f * Mathf.Sin(4f * phase) + 0.2f * Mathf.Sin(5f * phase);
+                s = Mathf.Clamp(s * 1.6f, -1f, 1f);
+                lp += (Noise(r) - lp) * 0.3f;
+                d[i] = (s * 0.8f + lp * 0.25f) * env;
+            }
+            Normalize(d, 0.85f);
             return d;
         }
 
