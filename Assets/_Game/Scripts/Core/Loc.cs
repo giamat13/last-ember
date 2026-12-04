@@ -281,6 +281,7 @@ namespace LastEmber.Core
             {"biome.ForestSteppe", "Forest steppe"},
             {"biome.Tundra", "Tundra"},
             {"biome.Lake", "Lake"},
+            {"biome.Bog", "Bog"},
             {"biome.River", "River"},
             {"biome.Steppe", "Steppe"},
             {"biome.Forest", "Forest"},

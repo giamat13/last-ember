@@ -118,6 +118,9 @@ namespace LastEmber.World
         public GameObject nettlePrefab;
         public GameObject reedsPrefab;
         public GameObject pondweedPrefab;
+        public GameObject cattailPrefab;
+        [Tooltip("Flowers by kind: yarrow, mountain avens, marsh marigold.")]
+        public GameObject[] flowerPrefabs = new GameObject[3];
         public GameObject deadwoodPrefab;
         public GameObject stickPrefab;
         public GameObject stonePrefab;
@@ -140,6 +143,14 @@ namespace LastEmber.World
         public float tallGrassMaxTrees = 0.25f;
         [Tooltip("Reed clumps in the shallows per chunk (times the biome's reeds).")]
         public float reedsPerChunk = 90f;
+        [Tooltip("Cattail clumps per chunk (times the biome's cattails).")]
+        public float cattailsPerChunk = 70f;
+        [Tooltip("Water depth (m) where cattails stand: from (negative = on the wet shore), to.")]
+        public Vector2 cattailDepth = new Vector2(-0.1f, 0.5f);
+        [Tooltip("Flower clumps per chunk of each kind (times the biome's yarrow, dryas, marigold).")]
+        public float flowersPerChunk = 6f;
+        [Tooltip("Marsh marigold grows only this close above still water (m).")]
+        public float marigoldMaxAboveWater = 0.6f;
         [Tooltip("Water depth (m) where reeds stand: from (negative = on the wet shore), to.")]
         public Vector2 reedDepth = new Vector2(-0.15f, 0.8f);
         [Tooltip("Pondweed clumps on the lake floor per chunk (times the biome's water weed).")]

@@ -31,6 +31,8 @@ MonoBehaviour:
   spoilDays: 0
   cookedResult: {fileID: 0}
   smokedResult: {fileID: 0}
+  leftover: {fileID: 0}
+  leftoverChance: 0
   toolType: 0
   damage: 0
   reach: 2

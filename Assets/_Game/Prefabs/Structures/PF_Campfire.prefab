@@ -10124,6 +10124,8 @@ MonoBehaviour:
   maxFuelMinutes: 480
   drillSeconds: 6
   emberRelightSeconds: 1.2
+  windOnSmoke: 1.6
+  windOnSparks: 2.2
   emberMinutes: 45
   lightIntensity: 3.2
   lightRange: 14

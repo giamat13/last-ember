@@ -12,7 +12,7 @@ namespace LastEmber.World
     /// </summary>
     public sealed class BiomeMap
     {
-        public const int Count = 7;
+        public const int Count = 8;
 
         private readonly WorldGenSettings s;
         private readonly WorldNoise noise;
@@ -244,18 +244,20 @@ namespace LastEmber.World
         }
 
         /// <summary>A land-shape value mixed over the biomes at a point.</summary>
-        public void Shape(float x, float z, out float offset, out float hills, out float ridges, out float rough)
+        public void Shape(float x, float z, out float offset, out float hills, out float ridges, out float rough, out float flatten, out float flatHeight)
         {
             var w = scratch ??= new float[Count];
             LandWeights(x, z, s.landBlend, w);
-            offset = hills = ridges = rough = 0f;
+            offset = hills = ridges = rough = flatten = flatHeight = 0f;
             for (int k = 0; k < Count; k++)
             {
                 if (w[k] <= 0f) continue;
                 var d = defs[k];
                 offset += d.heightOffset * w[k]; hills += d.hillAmplitude * w[k];
                 ridges += d.ridgeAmplitude * w[k]; rough += d.roughness * w[k];
+                flatten += d.flatten * w[k]; flatHeight += d.flatHeight * d.flatten * w[k];
             }
+            if (flatten > 0f) flatHeight /= flatten;
         }
     }
 }

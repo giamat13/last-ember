@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: burbot
   prefab: {fileID: 1936032623749584325, guid: 5b774fdd8825f3b4bb25943b88e6ad60, type: 3}
   item: {fileID: 11400000, guid: 9c22999e6b712614f8c3a63a4d338c5d, type: 2}
+  water: 0
   season: 3
   allYear: 0
   abundance: 2

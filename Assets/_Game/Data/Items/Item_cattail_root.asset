@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_cattail_root
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: cattail_root
+  displayName: Cattail root
+  description: 
+  category: 1
+  weightKg: 0.15
+  maxStack: 20
+  icon: {fileID: -937360943183647595, guid: 5af102bc892f80449876638c261ad353, type: 3}
+  iconColor: {r: 0.62, g: 0.55, b: 0.4, a: 1}
+  worldPrefab: {fileID: 2812113936528067376, guid: ea3560bdf287a304a9daf17b583af954, type: 3}
+  heldPosition: {x: 0, y: 0, z: 0}
+  heldEuler: {x: 0, y: 0, z: 0}
+  heldScale: 1
+  hungerRestore: 7
+  thirstRestore: 1
+  healthChange: 0
+  poisonChance: 0
+  spoilDays: 4
+  cookedResult: {fileID: 0}
+  smokedResult: {fileID: 0}
+  leftover: {fileID: 0}
+  leftoverChance: 0
+  toolType: 0
+  damage: 1
+  reach: 2
+  throwable: 0
+  throwSpeed: 22
+  durability: 0
+  fuelMinutes: 0
+  extraSlots: 0
+  placedPrefab: {fileID: 0}
+  carryFactor: 1
+  damagePerKg: 0
+  grip: 0
+  burnMinutes: 0
+  burntResult: {fileID: 0}
+  handDamageOnGather: 0
+  protectsHands: 0

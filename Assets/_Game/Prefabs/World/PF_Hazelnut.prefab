@@ -524,6 +524,9 @@ MonoBehaviour:
   fruitVisual: {fileID: 2154718126274899318}
   emptyVisual: {fileID: 8425623333341648650}
   holdSeconds: 0.9
+  bonus: {fileID: 0}
+  bonusChance: 0
+  bonusMax: 2
 --- !u!1 &8425623333341648650
 GameObject:
   m_ObjectHideFlags: 0

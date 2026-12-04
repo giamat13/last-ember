@@ -70,6 +70,7 @@ MonoBehaviour:
     sleepShelterFactor: 1.5
     sleepByFireFactor: 1.5
     sleepColdFactor: 0.5
+    sleepCreativityBonus: 0.8
   runMetresPerPractice: 20
   carryMetresPerPractice: 30
   heavyLoad: 0.5
@@ -97,6 +98,13 @@ MonoBehaviour:
   carvingOutset: 0.008
   carvingColor: {r: 0.86, g: 0.76, b: 0.58, a: 1}
   carvingBarkColor: {r: 0.27, g: 0.22, b: 0.17, a: 1}
+  shapeGrid: 12
+  shapeSpacing: 0.28
+  shapeStoneScale: 3
+  shapeBrush: 0.6
+  shapeStoneColor: {r: 0.66, g: 0.64, b: 0.6, a: 1}
+  shapeGroundColor: {r: 0.3, g: 0.27, b: 0.2, a: 1}
+  dismantleSeconds: 1.5
   firstFallHours: 3
   fallEveryHours: 8
   treeRadius: 14

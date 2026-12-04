@@ -44,6 +44,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3a7e0025e3ca555f8a6ee357a8ebb5ae, type: 2}
   - {fileID: 11400000, guid: 83f879e17e27524891ef11a79a0b40e8, type: 2}
   - {fileID: 11400000, guid: bc23a1ad0c834be9bd57ebce4a7df963, type: 2}
+  - {fileID: 11400000, guid: 58da4bc60c8d5235b4f08d237da8de0f, type: 2}
   bufferBiome: 1
   biomeCellSize: 640
   biomeCellJitter: 0.8
@@ -101,6 +102,11 @@ MonoBehaviour:
   nettlePrefab: {fileID: 6209012372939285165, guid: b9feb7819c40d094c87632a9a5791ab5, type: 3}
   reedsPrefab: {fileID: 887681291019882709, guid: 6d309998b5a0c344fa33fe2dbcb05a11, type: 3}
   pondweedPrefab: {fileID: 4936020240757325700, guid: f97822917d3264e4fa17f5f4c1db1eb1, type: 3}
+  cattailPrefab: {fileID: 3862667623903718574, guid: 325af26c0ab4a2e479fdcf503e7d3015, type: 3}
+  flowerPrefabs:
+  - {fileID: 2864884901928246642, guid: cac999f9929776f4fa87ff964db2bf3f, type: 3}
+  - {fileID: 3752910384782104707, guid: fc693785548b8b14f96403eaaf0d4cc7, type: 3}
+  - {fileID: 2876124767035227945, guid: 9c809f819ee5fe148885f8c5b80ed8c9, type: 3}
   deadwoodPrefab: {fileID: 5472665454580165448, guid: eea3e42172a08cd44969b50ee50d17ec, type: 3}
   stickPrefab: {fileID: 3990934436853653011, guid: 808f0361a115de8408410911eac59007, type: 3}
   stonePrefab: {fileID: 1629777507290707435, guid: d0b9e93da466edc448536babb5140398, type: 3}
@@ -111,11 +117,16 @@ MonoBehaviour:
   tallGrassPatchesPerChunk: 5
   nettlePatchesPerChunk: 3
   fallenTreesPerChunk: 0.6
+  fallenTreeLength: 20
   tallGrassPerPatch: {x: 3, y: 6}
   tallGrassPatchRadius: 3
   tallGrassMaxSlope: 25
   tallGrassMaxTrees: 0.25
   reedsPerChunk: 90
+  cattailsPerChunk: 70
+  cattailDepth: {x: -0.1, y: 0.5}
+  flowersPerChunk: 6
+  marigoldMaxAboveWater: 0.6
   reedDepth: {x: -0.15, y: 0.8}
   pondweedPerChunk: 240
   pondweedDepth: {x: 0.5, y: 4}
@@ -129,6 +140,7 @@ MonoBehaviour:
   pickableRockScale: {x: 0.25, y: 0.45}
   minBranchesPerTree: 1
   maxBranchesPerTree: 3
+  leavesPerBranch: {x: 1, y: 2}
   branchHoldSeconds: 1.5
   trunkAimSlack: 0.25
   trunkAimMinHeight: 0.2

@@ -21,7 +21,7 @@ MonoBehaviour:
   icon: {fileID: 2853702416190491246, guid: c065212733f356945b7f943bdb72eeba, type: 3}
   iconColor: {r: 0.55, g: 0.4, b: 0.25, a: 1}
   worldPrefab: {fileID: 3990934436853653011, guid: 808f0361a115de8408410911eac59007, type: 3}
-  heldPosition: {x: -0.2206321, y: 0.009670658, z: -0.12476943}
+  heldPosition: {x: -0.221, y: 0.01, z: -0.125}
   heldEuler: {x: 0, y: -110, z: 0}
   heldScale: 1
   hungerRestore: 0
@@ -31,6 +31,8 @@ MonoBehaviour:
   spoilDays: 0
   cookedResult: {fileID: 0}
   smokedResult: {fileID: 0}
+  leftover: {fileID: 0}
+  leftoverChance: 0
   toolType: 0
   damage: 6
   reach: 2

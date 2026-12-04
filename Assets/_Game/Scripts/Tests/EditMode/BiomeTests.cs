@@ -40,6 +40,7 @@ namespace LastEmber.Tests
             Assert.That(s[(int)Biome.Tundra], Is.InRange(0.04f, 0.2f), log);
             Assert.That(s[(int)Biome.Mountains], Is.InRange(0.04f, 0.2f), log);
             Assert.That(s[(int)Biome.River], Is.InRange(0.005f, 0.08f), log);
+            Assert.That(s[(int)Biome.Bog], Is.InRange(0.02f, 0.15f), log);
         }
 
         [Test]
@@ -67,6 +68,25 @@ namespace LastEmber.Tests
                     if (noise.BiomeAt(x, z) == Biome.Lake) { lake++; if (noise.IsUnderWater(x, z)) wet++; }
             Assert.Greater(lake, 0, "no lake");
             Assert.Greater(wet / (float)lake, 0.4f, $"only {wet} of {lake} lake points are under water");
+        }
+
+        [Test]
+        public void BogIsFlatWithPools()
+        {
+            var noise = new WorldNoise(12345, settings);
+            int bog = 0, wet = 0, flat = 0;
+            for (float z = -6000f; z < 6000f; z += 40f)
+                for (float x = -6000f; x < 6000f; x += 40f)
+                {
+                    if (noise.Biomes.LandBiomeAt(x, z) != Biome.Bog || noise.RiverDistance(x, z) < 60f) continue;
+                    bog++;
+                    float h = noise.Height(x, z) - settings.waterLevel;
+                    if (h < -0.05f) wet++;
+                    if (h > -2f && h < 2f) flat++;
+                }
+            Assert.Greater(bog, 0, "no bog");
+            Assert.That(wet / (float)bog, Is.InRange(0.1f, 0.7f), $"{wet} of {bog} bog points under water");
+            Assert.Greater(flat / (float)bog, 0.7f, $"only {flat} of {bog} bog points near the water level");
         }
 
         [Test]

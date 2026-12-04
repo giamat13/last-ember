@@ -314,3 +314,6 @@ MonoBehaviour:
   fruitVisual: {fileID: 3287554160858487671}
   emptyVisual: {fileID: 0}
   holdSeconds: 1.2
+  bonus: {fileID: 0}
+  bonusChance: 0
+  bonusMax: 2

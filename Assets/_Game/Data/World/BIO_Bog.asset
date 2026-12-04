@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f6b1c2d9e8a4b7c8d1e2f3a4b5c6d7e, type: 3}
+  m_Name: BIO_Bog
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.BiomeDefinition
+  biome: 7
+  temperature: {x: 0.12, y: 0.8}
+  moisture: {x: 0.58, y: 1}
+  elevation: {x: 0, y: 0.4}
+  weight: 1.2
+  riverChance: 1
+  cannotTouch:
+  - 3
+  mustTouchOneOf: []
+  heightOffset: -4
+  hillAmplitude: 0.6
+  ridgeAmplitude: 0
+  flatten: 0.92
+  flatHeight: 0.2
+  roughness: 0.9
+  grass: 0.8
+  dirt: 0.6
+  gravel: 0
+  rock: 0
+  shoreGravel: 0.1
+  grassDensity: 0.9
+  grassHealthy: {r: 0.85, g: 1, b: 0.75, a: 1}
+  grassDry: {r: 1.05, g: 0.95, b: 0.7, a: 1}
+  treeDensity: 0.06
+  groveThreshold: 0.1
+  treeSpecies: {x: 0.2, y: 0.6, z: 1}
+  treeScale: {x: 0.5, y: 0.8}
+  rocks: 0.1
+  smallRocks: 0.2
+  stones: 0.3
+  sticks: 0.5
+  berryBushes: 0.6
+  hazelnuts: 0
+  deadwood: 0.6
+  fallenTrees: 0.2
+  tallGrass: 2.5
+  riverBank: 0
+  reeds: 1.5
+  waterWeed: 0.5
+  cattails: 1.2
+  lakeBedRocks: 0
+  hares: 0.4
+  wolves: 0.4
+  bears: 0.5
+  yarrow: 0
+  dryas: 0
+  marigold: 2.5
+  waterJunk:
+  - item: {fileID: 11400000, guid: cc13a1a1bb3f45540b7acf4d74b592fd, type: 2}
+    weight: 3
+  - item: {fileID: 11400000, guid: dd98491c54ba7c643b79c2dbcb950037, type: 2}
+    weight: 2
+  - item: {fileID: 11400000, guid: fdfcc9d4a3ecff54185340bfa30e0902, type: 2}
+    weight: 1

@@ -77,7 +77,7 @@ namespace LastEmber.World
         /// Which world generator made the land. Saves remember it; a save from an older generator gets its
         /// player and buildings put back on the new ground (see WorldStreamer). Raise it when the land changes.
         /// </summary>
-        public const int Generator = 3;
+        public const int Generator = 4;
 
         private readonly WorldGenSettings s;
         private readonly Perlin2 continental, hills, ridges, detail, river, warpX, warpZ, groves, dirt;
@@ -146,7 +146,7 @@ namespace LastEmber.World
         /// <summary>Height of the land before rivers cut into it: a gentle base everywhere, shaped by the biomes.</summary>
         public float LandHeight(float x, float z)
         {
-            Biomes.Shape(x, z, out float offset, out float hillAmp, out float ridgeAmp, out float rough);
+            Biomes.Shape(x, z, out float offset, out float hillAmp, out float ridgeAmp, out float rough, out float flatten, out float flatHeight);
             float cont = continental.Fbm(x, z, s.continentalFrequency, 3);
             float hill = hills.Fbm(x + 917f, z - 613f, s.hillFrequency, 4);
             float ridge = 0f;
@@ -156,7 +156,11 @@ namespace LastEmber.World
                 ridge *= ridge * (0.5f + 0.5f * Biomes.Elevation(x, z));
             }
             float d = detail.Noise(x * s.detailFrequency, z * s.detailFrequency);
-            return s.waterLevel + s.baseHeight + offset + cont * s.continentalAmplitude + hill * hillAmp + ridge * ridgeAmp + d * rough;
+            float h = s.waterLevel + s.baseHeight + offset + cont * s.continentalAmplitude + hill * hillAmp + ridge * ridgeAmp + d * rough;
+            if (flatten <= 0f) return h;
+            // a bog: the land settles near the water, its small bumps and hollows become tussocks and pools
+            float flat = s.waterLevel + flatHeight + hill * hillAmp + d * rough;
+            return h + (flat - h) * flatten;
         }
 
         /// <summary>Approximate distance in metres to the nearest river centre.</summary>
@@ -230,7 +234,7 @@ namespace LastEmber.World
                 {
                     var land = Biomes.LandBiomeAt(wx, wz);
                     float h = Height(wx, wz, d);
-                    if (land != Biome.Mountains && land != Biome.Tundra && land != Biome.Lake &&
+                    if (land != Biome.Mountains && land != Biome.Tundra && land != Biome.Lake && land != Biome.Bog &&
                         h > s.waterLevel + 0.8f && h < s.waterLevel + 12f && SlopeDegrees(wx, wz) < 12f)
                         return new Vector3(wx, h, wz);
                 }

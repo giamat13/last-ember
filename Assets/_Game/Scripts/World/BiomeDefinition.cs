@@ -3,7 +3,7 @@ using UnityEngine;
 namespace LastEmber.World
 {
     /// <summary>The kinds of land. New ones go at the end (the number is used in the world map cache).</summary>
-    public enum Biome { River, Steppe, Forest, Mountains, ForestSteppe, Tundra, Lake }
+    public enum Biome { River, Steppe, Forest, Mountains, ForestSteppe, Tundra, Lake, Bog }
 
     /// <summary>
     /// One biome: where it may appear (climate), what it may border, the shape of its land, and what grows and lies in it.
@@ -39,12 +39,18 @@ namespace LastEmber.World
         public float ridgeAmplitude;
         [Tooltip("Small bumps.")]
         public float roughness = 0.7f;
+        [Tooltip("0 to 1: how strongly the land is pressed flat near the water level (a bog). Hills and bumps stay on top.")]
+        [Range(0f, 1f)] public float flatten;
+        [Tooltip("Height above the water the flattened land settles at (m). Bumps below it become pools.")]
+        public float flatHeight;
 
         [Header("Ground (share of each layer before slope and water rules)")]
         public float grass = 1f;
         public float dirt = 0.15f;
         public float gravel;
         public float rock;
+        [Tooltip("Gravel at still water's edge, 0 to 1 (a bog's pools are edged with grass and mud instead).")]
+        [Range(0f, 1f)] public float shoreGravel = 1f;
         [Tooltip("Short grass tufts, 0 to 1.")]
         [Range(0f, 1f)] public float grassDensity = 1f;
         [Tooltip("Tint on the grass tufts (white = as painted). Each tuft is somewhere between these two.")]
@@ -77,8 +83,17 @@ namespace LastEmber.World
         public float reeds;
         public float waterWeed;
         public float lakeBedRocks;
+        [Tooltip("Cattail clumps in still shallow water (roots are food).")]
+        public float cattails;
         [Tooltip("Junk more likely to come up on a fishing hook in or near this biome (bonus on top of the fishing list).")]
         public LastEmber.Survival.JunkCatch[] waterJunk = new LastEmber.Survival.JunkCatch[0];
+
+        [Header("Flowers to pick (multiplies the per-chunk counts)")]
+        public float yarrow;
+        [Tooltip("Mountain avens: cold, stony ground.")]
+        public float dryas;
+        [Tooltip("Marsh marigold: wet ground beside still water.")]
+        public float marigold;
 
         [Header("Animals (chance, 0 to 1, that one may appear here)")]
         [Range(0f, 1f)] public float hares = 1f;

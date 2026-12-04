@@ -129,8 +129,10 @@ namespace LastEmber.World
                     // ...then rock on steep and high ground, gravel at the water, bare earth on slopes
                     float steep = WorldNoise.SmoothStep(s.rockSlopeDegrees - 6f, s.rockSlopeDegrees + 6f, slope)
                                   + WorldNoise.SmoothStep(water + 70f, water + 100f, h) * 0.7f;
-                    float shore = Mathf.Max(1f - WorldNoise.SmoothStep(water + 0.2f, water + 1.2f, h),
-                                            1f - WorldNoise.SmoothStep(half + 1f, half + 4.5f, rd));
+                    float stillShore = 1f - WorldNoise.SmoothStep(water + 0.2f, water + 1.2f, h);
+                    float shoreGravel = d.Biome(wx, wz, b => b.shoreGravel);
+                    float shore = Mathf.Max(stillShore * shoreGravel, 1f - WorldNoise.SmoothStep(half + 1f, half + 4.5f, rd));
+                    di += stillShore * (1f - shoreGravel) * 0.35f; // wet mud between the tussocks
                     float bare = WorldNoise.SmoothStep(s.dirtSlopeDegrees - 4f, s.dirtSlopeDegrees + 6f, slope) * 0.6f;
                     ro = Mathf.Clamp01(ro + steep);
                     gr = Mathf.Lerp(gr, 1f, shore) * (1f - ro);
@@ -320,6 +322,19 @@ namespace LastEmber.World
             Scatter(noise, s, d, 15, 200000, s.bushesPerChunk, b => b.berryBushes, (r, p) => Shrub(r, p, GroundObjectKind.Bush));
             Scatter(noise, s, d, 16, 300000, s.hazelnutsPerChunk, b => b.hazelnuts, (r, p) => Shrub(r, p, GroundObjectKind.Hazelnut));
 
+            // Flowers to pick: yarrow and mountain avens on dry ground, marsh marigold just above still water.
+            GroundObject? Flower(System.Random r, Vector2 p, int kind)
+            {
+                float h = d.HeightAt(p.x, p.y);
+                bool wet = kind == 2;
+                if (d.RiverDistanceAt(p.x, p.y) < half + 3f || d.SlopeAt(p.x, p.y) > 25f) return null;
+                if (wet ? h < water + 0.05f || h > water + s.marigoldMaxAboveWater : !Dry(p.x, p.y)) return null;
+                return On(GroundObjectKind.Flower, kind, p.x, p.y, 0f, Range(r, 0f, 360f), Range(r, 0.8f, 1.2f));
+            }
+            Scatter(noise, s, d, 24, 6400000, s.flowersPerChunk, b => b.yarrow, (r, p) => Flower(r, p, 0));
+            Scatter(noise, s, d, 25, 6500000, s.flowersPerChunk, b => b.dryas, (r, p) => Flower(r, p, 1));
+            Scatter(noise, s, d, 26, 6600000, s.flowersPerChunk, b => b.marigold, (r, p) => Flower(r, p, 2), 30);
+
             // Dead branch piles and blown-down trees: only where trees stand.
             Scatter(noise, s, d, 18, 400000, s.deadwoodPerChunk, b => b.deadwood, (r, p) =>
             {
@@ -381,6 +396,12 @@ namespace LastEmber.World
                 if (variant == ctx.pickableRockVariant) variant = (variant + 1) % Math.Max(1, ctx.rockKinds);
                 return Put(GroundObjectKind.Rock, variant, p, -0.25f * sc, Range(r, 0f, 360f), sc, Range(r, -10f, 10f), Range(r, -10f, 10f));
             }, 10);
+            Scatter(noise, s, d, 34, 6300000, s.cattailsPerChunk, b => b.cattails, (r, p) =>
+            {
+                float dep = Depth(p);
+                if (dep < s.cattailDepth.x || dep > s.cattailDepth.y || !InLake(p)) return null;
+                return Put(GroundObjectKind.Cattail, 0, p, -0.05f, Range(r, 0f, 360f), Range(r, 0.8f, 1.15f), Range(r, -3f, 3f), Range(r, -3f, 3f));
+            }, 40);
         }
 
         /// <summary>Fallen branches: a few around every tree, now and then one in the open.</summary>

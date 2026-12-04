@@ -38,3 +38,5 @@ MonoBehaviour:
     needsMaterials: 1
   - type: 12
     needsMaterials: 1
+  drawShape: 0
+  canTakeApart: 0

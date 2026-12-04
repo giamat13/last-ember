@@ -23,6 +23,8 @@ MonoBehaviour:
   heightOffset: 0
   hillAmplitude: 4
   ridgeAmplitude: 0
+  flatten: 0
+  flatHeight: 0
   roughness: 0.5
   grass: 0.6
   dirt: 0.25
@@ -48,6 +50,9 @@ MonoBehaviour:
   hares: 0.7
   wolves: 0.8
   bears: 1
+  yarrow: 0.5
+  dryas: 0
+  marigold: 0.5
   waterJunk:
   - item: {fileID: 11400000, guid: e7b0d02257fc60e4595c105d84156e92, type: 2}
     weight: 2

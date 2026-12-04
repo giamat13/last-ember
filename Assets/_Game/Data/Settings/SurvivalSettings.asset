@@ -59,3 +59,31 @@ MonoBehaviour:
   onFireSeconds: 6
   onFireDamagePerSecond: 4
   douseDepth: 0.15
+  restDrainPerHour: 4
+  sleepRestPerHour: 12.5
+  restHardWorkMultiplier: 1.5
+  tiredStaminaRegenMultiplier: 0.6
+  tiredBlurMax: 0.6
+  sleepNeedsMultiplier: 0.5
+  sleepHealMultiplier: 2.5
+  daySleepHours: 8
+  minSleepHours: 1
+  sleepTimeScale: 40
+  sleepPhysicsStepScale: 10
+  randomWakeChancePerHour: 0.03
+  needWakeChancePerHour: 0.6
+  dangerWakeDistance: 6
+  dangerWakePerceptionBonus: 0.6
+  groundSleepQuality: 0.5
+  minSleepDepth: 0.85
+  coldSleepFactor: 0.35
+  needSleepFactor: 0.7
+  wetSleepFactor: 0.6
+  painSleepFactor: 0.5
+  exposedSleepFactor: 0.8
+  perceptionLightSleep: 0.5
+  poorSleepBelow: 80
+  lyingEyeDrop: 1.25
+  lyingPitch: -50
+  seatedEyeDrop: 0.85
+  seatedRestDrainFactor: 0.4
