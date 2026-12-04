@@ -21,6 +21,9 @@ namespace LastEmber.Player
         private bool inBed, woken;
         private Vector3 bedSpot;
         private string wakeKey;
+        private float startedRealTime;
+        // The E press that lay you down must not also get you up in the same moment.
+        private const float WakeKeyDelaySeconds = 0.5f;
 
         private void Awake()
         {
@@ -66,6 +69,7 @@ namespace LastEmber.Player
             woken = false;
             wakeKey = null;
             startHour = GameClock.TotalHours;
+            startedRealTime = Time.unscaledTime;
             float toSunrise = Mathf.Repeat(GameClock.SunriseHour - GameClock.Hour, 24f);
             wakeHour = startHour + (GameClock.IsNight ? toSunrise + Random.Range(0f, 0.5f) : s.daySleepHours);
             ctx.Vitals.Sleeping = true;
@@ -94,7 +98,8 @@ namespace LastEmber.Player
             float hours = GameClock.ToGameHours(Time.deltaTime);
             double slept = GameClock.TotalHours - startHour;
             var c = ctx.Controls;
-            if (c.Interact.WasPressedThisFrame() || c.Jump.WasPressedThisFrame()) Wake("msg.wake.self");
+            bool keysLive = Time.unscaledTime - startedRealTime > WakeKeyDelaySeconds;
+            if (keysLive && (c.Interact.WasPressedThisFrame() || c.Jump.WasPressedThisFrame())) Wake("msg.wake.self");
             else if (woken) Wake(wakeKey);
             else if (GameClock.TotalHours >= wakeHour) Wake("msg.wake.morning");
             else if (!GameClock.IsNight && m.Rest >= VitalsModel.Max) Wake("msg.wake.rested");
