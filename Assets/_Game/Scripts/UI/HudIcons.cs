@@ -21,9 +21,13 @@ namespace LastEmber.UI
         public static Sprite Meat(bool empty) => Get("meat", empty, InMeat, MeatColor);
         public static Sprite Drop(bool empty) => Get("drop", empty, InDrop, (x, y) => new Color(0.3f, 0.62f, 0.95f));
         public static Sprite Flame(bool empty) => Get("flame", empty, InFlame, FlameColor);
+        public static Sprite Moon(bool empty) => Get("moon", empty, InMoon, (x, y) => new Color(0.82f, 0.8f, 0.95f));
         public static Sprite Foot(bool empty) => Get("foot", empty, InFoot, (x, y) => new Color(0.9f, 0.86f, 0.76f));
 
         // ---------- Shapes, in -1..1 with y up ----------
+
+        // Crescent: a round moon with a second circle bitten out of its right side.
+        private static bool InMoon(float x, float y) => Sq(x) + Sq(y) < Sq(0.85f) && Sq(x - 0.42f) + Sq(y - 0.22f) > Sq(0.68f);
 
         private static bool InHeart(float x, float y)
         {

@@ -53,6 +53,7 @@ namespace LastEmber.AI
             if (attacker == this && s != State.Attack) attacker = null;
             state = s;
             stateTime = 0f;
+            if (s == State.Stalk || s == State.Attack) GameEvents.Danger(transform.position);
             if (s == State.Stalk)
             {
                 bool hungryWinter = GameClock.Season == Season.Winter && GameClock.Day >= 4 * GameClock.DaysPerSeason;

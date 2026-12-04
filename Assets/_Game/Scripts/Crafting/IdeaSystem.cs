@@ -162,6 +162,22 @@ namespace LastEmber.Crafting
         private static bool Pairs(RecipeDefinition r, Inventory inventory, int a, int b) =>
             b < inventory.SlotCount && inventory[b] != null && inventory[b].item != inventory[a].item && r.Uses(inventory[b].item);
 
+        /// <summary>Waking up may bring an idea the night put together. Returns true when one came.</summary>
+        public bool DreamIdea(bool sheltered, float quality01)
+        {
+            var possible = new List<RecipeDefinition>();
+            foreach (var r in Unknown())
+                if (crafting.Book.CanDiscover(r)) possible.Add(r);
+            var idea = Model.PickSleepIdea(possible, sheltered, ctx.Vitals.NearFire, Cold, quality01, () => Random.value);
+            if (idea == null || !crafting.Learn(idea.id)) return false;
+            Model.Forget(idea);
+            GameEvents.Message(Loc.Get("msg.sleepidea"));
+            GameEvents.RecipeLearned(idea.id);
+            GameEvents.SkillPractice(Skill.Creativity, "idea:" + idea.id, 3f);
+            CheckMaterials();
+            return true;
+        }
+
         private void Arrivals()
         {
             List<RecipeDefinition> arrived = null;

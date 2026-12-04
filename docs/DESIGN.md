@@ -15,6 +15,7 @@ LMB hit/use · RMB aim/draw bow/ready spear throw · Tab inventory · C crafting
 | Warmth | by temperature | fire, shelter, clothes, sun | shivering, unsteady hands | health -5/h (hypothermia) |
 | Health | damage, injuries, empty vitals | rest when vitals > 50, healing herbs | limp, vignette | death |
 | Stamina | sprint, jump, hits, hunting | rest (fast), slow when hungry | can't sprint | — |
+| Rest | 4 awake, x1.5 hard work | sleep (bed best, bare ground half) | blurry eyes, slow stamina | fall asleep where you stand |
 
 ## Temperature
 Ambient = season base + zone + time of day + weather. e.g. winter -15°C, night -6, mountains -8, strong wind -5, snow -4.

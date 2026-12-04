@@ -156,7 +156,7 @@ namespace LastEmber.World
         private void Start()
         {
             var ctx = PlayerContext.Local != null ? PlayerContext.Local : FindFirstObjectByType<PlayerContext>();
-            if (ctx != null && ctx.Vitals != null) ctx.Vitals.RespawnPoint = SpawnPoint;
+            if (ctx != null && ctx.Vitals != null && !ctx.Vitals.HasSleepSpot) ctx.Vitals.RespawnPoint = SpawnPoint;
             Refresh(PlayerPosition());
         }
 

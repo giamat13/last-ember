@@ -23,6 +23,8 @@ namespace LastEmber.Core
         [SerializeField] private float autosaveMinutes = 10f;
 
         public bool Paused { get; private set; }
+        /// <summary>How fast the world runs when not paused (1, or faster while the player sleeps).</summary>
+        public float Speed { get; private set; } = 1f;
         public int StartDay { get; private set; }
         public int DaysSurvived => GameClock.Day - StartDay;
         public float DeathTime { get; private set; } = -1f;
@@ -131,6 +133,7 @@ namespace LastEmber.Core
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+            if (Speed != 1f) SetSpeed(1f);
             Time.timeScale = 1f;
             AudioListener.pause = false;
         }
@@ -151,7 +154,7 @@ namespace LastEmber.Core
         {
             if (Paused == paused) return;
             Paused = paused;
-            Time.timeScale = paused ? 0f : 1f;
+            Time.timeScale = paused ? 0f : Speed;
             AudioListener.pause = paused;
             GameEvents.PauseChanged(paused);
         }
@@ -177,9 +180,27 @@ namespace LastEmber.Core
             StartDay = GameClock.Day;
             firstNightWarned = GameClock.Hour > GameClock.SunsetHour - 1.5f;
             DeathTime = -1f;
-            GameEvents.Message(Loc.Get("msg.respawn"), MessageKind.Ambient);
+            GameEvents.Message(Loc.Get(ctx.Vitals.HasSleepSpot ? "msg.respawn.bed" : "msg.respawn"), MessageKind.Ambient);
             Autosave(); // dying counts: quitting now does not undo it
         }
+
+        /// <summary>
+        /// Runs the whole world faster (sleep time-lapse). Physics steps get longer by physicsStepScale so the extra
+        /// time does not cost many more physics steps per frame. 1 puts everything back.
+        /// </summary>
+        public void SetSpeed(float speed, float physicsStepScale = 1f)
+        {
+            if (defaultFixedStep <= 0f) defaultFixedStep = Time.fixedDeltaTime;
+            Speed = Mathf.Max(0.01f, speed);
+            bool fast = Speed > 1f;
+            Time.fixedDeltaTime = defaultFixedStep * (fast ? Mathf.Max(1f, physicsStepScale) : 1f);
+            // the default cap (1/3 s per frame) would quietly undo most of the speed-up
+            Time.maximumDeltaTime = fast ? defaultMaxDelta * Speed : defaultMaxDelta;
+            if (!Paused) Time.timeScale = Speed;
+        }
+
+        private float defaultFixedStep = -1f;
+        private const float defaultMaxDelta = 1f / 3f;
 
         public void QuitToMenu()
         {

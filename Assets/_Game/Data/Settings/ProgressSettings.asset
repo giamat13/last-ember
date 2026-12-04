@@ -66,7 +66,7 @@ MonoBehaviour:
     restByFireFactor: 2
     busyShare: 0.02
     neighbourChancePerSecond: 0.002
-    sleepBaseChance: 0.05
+    sleepBaseChance: 0.12
     sleepShelterFactor: 1.5
     sleepByFireFactor: 1.5
     sleepColdFactor: 0.5

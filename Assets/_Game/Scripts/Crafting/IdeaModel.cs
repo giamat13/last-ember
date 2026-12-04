@@ -33,8 +33,8 @@ namespace LastEmber.Crafting
         [Tooltip("Chance per second that two things lying side by side in the bag suggest something.")]
         public float neighbourChancePerSecond = 0.002f;
 
-        [Header("Sleep (for beds, not built yet)")]
-        public float sleepBaseChance = 0.05f;
+        [Header("Sleep: chance per possible idea of waking with it")]
+        public float sleepBaseChance = 0.12f;
         public float sleepShelterFactor = 1.5f;
         public float sleepByFireFactor = 1.5f;
         public float sleepColdFactor = 0.5f;
@@ -131,6 +131,21 @@ namespace LastEmber.Crafting
             Mathf.Clamp01(tuning.sleepBaseChance * (sheltered ? tuning.sleepShelterFactor : 1f)
                 * (byFire ? tuning.sleepByFireFactor : 1f) * (cold ? tuning.sleepColdFactor : 1f)
                 * Mathf.Clamp01(quality01) * r.sleepFactor);
+
+        /// <summary>At most one idea per sleep: the first possible idea, in random order, that wins its roll.</summary>
+        public RecipeDefinition PickSleepIdea(IList<RecipeDefinition> possible, bool sheltered, bool byFire, bool cold,
+            float quality01, Func<float> random)
+        {
+            var order = new List<RecipeDefinition>(possible);
+            for (int i = order.Count - 1; i > 0; i--)
+            {
+                int j = Mathf.Min(i, (int)(random() * (i + 1)));
+                (order[i], order[j]) = (order[j], order[i]);
+            }
+            foreach (var r in order)
+                if (random() < SleepChance(r, sheltered, byFire, cold, quality01)) return r;
+            return null;
+        }
 
         public void Capture(List<IdeaSave> into)
         {

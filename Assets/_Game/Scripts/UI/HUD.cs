@@ -68,7 +68,7 @@ namespace LastEmber.UI
         private TextMeshProUGUI biomeText;
         private float biomeCheckAt;
         private float eventUntil, deniedUntil, titleBorn = -100f, heartFlash;
-        private IconRow health, warmth, hunger, thirst, stamina, air;
+        private IconRow health, warmth, hunger, thirst, rest, stamina, air;
         private readonly HotbarSlot[] slots = new HotbarSlot[Inventory.HotbarSize];
         private float damageFlash;
         private float hotbarShowUntil;
@@ -120,6 +120,7 @@ namespace LastEmber.UI
             warmth = MakeRow(root, "Warmth", HudIcons.Flame, new Vector2(-half - GaugeSize / 2f, gy), GaugeSize, new Color(1f, 0.55f, 0.16f));
             hunger = MakeRow(root, "Hunger", HudIcons.Meat, new Vector2(half + GaugeSize / 2f, gy), GaugeSize, new Color(0.86f, 0.64f, 0.34f));
             thirst = MakeRow(root, "Thirst", HudIcons.Drop, new Vector2(half + step - GaugeGap + GaugeSize / 2f, gy), GaugeSize, new Color(0.36f, 0.66f, 0.95f));
+            rest = MakeRow(root, "Rest", HudIcons.Moon, new Vector2(half + 2f * (step - GaugeGap) + GaugeSize / 2f, gy), GaugeSize, new Color(0.62f, 0.6f, 0.85f));
             // Breath: a small gauge over the hotbar, only while you are tired.
             stamina = MakeRow(root, "Stamina", HudIcons.Foot, new Vector2(0f, BarBottom + SlotSize + 16f + StaminaSize / 2f), StaminaSize, new Color(0.86f, 0.84f, 0.74f));
             stamina.Group.alpha = 0f;
@@ -337,6 +338,7 @@ namespace LastEmber.UI
             bool takeApart = !denied && !panels && !dead && !building && dismantler != null && dismantler.Prompt != null;
             if (takeApart) prompt.text += (prompt.text.Length > 0 ? "\n" : "") + dismantler.Prompt;
             promptName.text = !denied && hasTarget ? inter.CurrentName : "";
+            if (ctx.Asleep) prompt.text = Loc.Get("hud.sleeping");
             float hp = inter != null ? inter.HoldProgress : -1f;
             if (takeApart && dismantler.Progress >= 0f) hp = dismantler.Progress;
             holdGroup.alpha = (hasTarget || takeApart) && hp >= 0f ? 1f : 0f;
@@ -350,7 +352,7 @@ namespace LastEmber.UI
 
             // Body meters and dehydration vision
             var m = ctx.Vitals.Model;
-            UpdateDehydrationBlur(m.DehydrationBlur01);
+            UpdateDehydrationBlur(Mathf.Max(m.DehydrationBlur01, m.TiredBlur01));
             heartFlash = Mathf.Max(0f, heartFlash - dt);
             health.Tint = heartFlash > 0f && Mathf.Repeat(heartFlash, 0.12f) > 0.06f ? new Color(2f, 2f, 2f) : Color.white;
             warmth.Tint = Color.Lerp(new Color(0.8f, 0.9f, 1.15f), Color.white, Mathf.InverseLerp(15f, 45f, m.Warmth));
@@ -360,6 +362,7 @@ namespace LastEmber.UI
             UpdateRow(warmth, m.Warmth, dead, shown, dt);
             UpdateRow(hunger, m.Hunger, dead, shown, dt);
             UpdateRow(thirst, m.Thirst, dead, shown, dt);
+            UpdateRow(rest, m.Rest, dead, shown, dt);
             UpdateRow(stamina, m.Stamina, dead, m.Stamina < 99f && !dead ? 1f : 0f, dt);
             UpdateRow(air, ctx.Vitals.Air01 * 100f, dead, ctx.Vitals.IsHeadUnderwater && !dead ? 1f : 0f, dt);
             drowningHaze.color = new Color(0.18f, 0.42f, 0.5f, ctx.Vitals.DrowningBlur01 * 0.22f);

@@ -56,6 +56,10 @@ namespace LastEmber.Core
         public float yaw, pitch;
         public float hunger, thirst, warmth, health, stamina, wetness, poisonHoursLeft, brokenLegHoursLeft;
         public bool isCoveredWithHide;
+        // sleep (added with beds; old saves: rested, no sleep spot = wake at the world's start after death)
+        public float rest = 100f;
+        public bool hasSleepSpot;
+        public Vector3 sleepSpot;
         public int selectedSlot;
         public List<SlotSave> slots = new List<SlotSave>();
         public List<string> recipes = new List<string>();

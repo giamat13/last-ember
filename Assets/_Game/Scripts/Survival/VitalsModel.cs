@@ -19,6 +19,7 @@ namespace LastEmber.Survival
         public float Warmth = 70f;   // 100 = warm
         public float Health = Max;
         public float Stamina = Max;
+        public float Rest = Max;     // 100 = rested, 0 = falling asleep on your feet
         public float Wetness;        // 0 = dry
         public float PoisonHoursLeft;
 
@@ -37,6 +38,9 @@ namespace LastEmber.Survival
         public bool IsPoisoned => PoisonHoursLeft > 0f;
         /// <summary>0 above the low-thirst threshold, rising smoothly to 1 when thirst is empty.</summary>
         public float DehydrationBlur01 => Mathf.InverseLerp(s.lowThreshold, 0f, Thirst);
+        /// <summary>Tired eyes: 0 above the low threshold, up to tiredBlurMax at rest 0.</summary>
+        public float TiredBlur01 => Mathf.InverseLerp(s.lowThreshold, 0f, Rest) * s.tiredBlurMax;
+        public bool IsTired => Rest < s.lowThreshold;
 
         private readonly SurvivalSettings s;
 
@@ -51,6 +55,8 @@ namespace LastEmber.Survival
             public bool NearFire;
             public bool CoveredWithHide;
             public float RealSeconds;           // for wetness in water
+            public bool Sleeping;
+            public float SleepQuality;          // 0-1, how well rest comes back while asleep
         }
 
         public struct TickResult
@@ -66,13 +72,19 @@ namespace LastEmber.Survival
             if (IsDead) return r;
 
             // Hunger
-            float hungerRate = s.hungerDrainPerHour * HungerScale * (input.HardWork ? s.hungerHardWorkMultiplier : 1f);
+            float needs = input.Sleeping ? s.sleepNeedsMultiplier : 1f;
+            float hungerRate = needs * s.hungerDrainPerHour * HungerScale * (input.HardWork ? s.hungerHardWorkMultiplier : 1f);
             Hunger = Cap(Hunger - hungerRate * h, Hunger);
 
             // Thirst
-            float thirstRate = s.thirstDrainPerHour * (input.EffectiveTemperatureC >= s.hotTemperatureC ? s.thirstHotMultiplier : 1f);
+            float thirstRate = needs * s.thirstDrainPerHour * (input.EffectiveTemperatureC >= s.hotTemperatureC ? s.thirstHotMultiplier : 1f);
             if (IsPoisoned) thirstRate += s.poisonThirstDrainPerHour;
             Thirst = Cap(Thirst - thirstRate * h, Thirst);
+
+            // Rest
+            Rest = input.Sleeping
+                ? Cap(Rest + s.sleepRestPerHour * Mathf.Clamp01(input.SleepQuality) * h, Rest)
+                : Cap(Rest - s.restDrainPerHour * (input.HardWork ? s.restHardWorkMultiplier : 1f) * h, Rest);
 
             // Wetness
             if (input.InWater) Wetness = Mathf.Min(Max, Wetness + s.wetnessGainInWaterPerSecond * input.RealSeconds);
@@ -103,7 +115,7 @@ namespace LastEmber.Survival
             // Rest healing
             if (r.Total <= 0f && Hunger > s.restHealThreshold && Thirst > s.restHealThreshold &&
                 Warmth > s.restHealThreshold && !IsPoisoned)
-                Health = Cap(Health + s.restHealPerHour * HealScale * h, Health);
+                Health = Cap(Health + s.restHealPerHour * HealScale * (input.Sleeping ? s.sleepHealMultiplier : 1f) * h, Health);
 
             return r;
         }
@@ -120,6 +132,7 @@ namespace LastEmber.Survival
             if (StaminaRegenCooldown > 0f) { StaminaRegenCooldown -= realSeconds; return; }
             float regen = s.staminaRegenPerSecond * (Hunger < s.lowThreshold ? s.hungryRegenMultiplier : 1f);
             if (Health < s.lowThreshold) regen *= 0.6f;
+            if (IsTired) regen *= s.tiredStaminaRegenMultiplier;
             regen *= StaminaRegenScale;
             Stamina = Mathf.Min(Max, Stamina + regen * realSeconds);
         }
@@ -156,7 +169,7 @@ namespace LastEmber.Survival
         public void ResetForRespawn()
         {
             Health = 60f; Hunger = Mathf.Max(Hunger, 40f); Thirst = Mathf.Max(Thirst, 40f);
-            Warmth = Mathf.Max(Warmth, 50f); Stamina = Max; Wetness = 0f; PoisonHoursLeft = 0f;
+            Warmth = Mathf.Max(Warmth, 50f); Stamina = Max; Rest = Mathf.Max(Rest, 50f); Wetness = 0f; PoisonHoursLeft = 0f;
         }
     }
 }

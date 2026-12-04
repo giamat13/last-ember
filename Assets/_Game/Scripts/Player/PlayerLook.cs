@@ -50,6 +50,9 @@ namespace LastEmber.Player
 
         public void SetShiver(float amount01) => shiverAmount = amount01;
 
+        /// <summary>How far (m) the eyes are lowered, e.g. lying down to sleep.</summary>
+        public float EyeDrop { get; set; }
+
         public void AddRecoil(float degrees) => pitch = Mathf.Clamp(pitch - degrees, -settings.maxPitch, settings.maxPitch);
 
         private void LateUpdate()
@@ -84,7 +87,7 @@ namespace LastEmber.Player
             Vector3 shiverRot = new Vector3((Mathf.PerlinNoise(t * 18f, 3f) - 0.5f) * shiver, (Mathf.PerlinNoise(7f, t * 18f) - 0.5f) * shiver, 0f);
 
             pitchRoot.localRotation = Quaternion.Euler(pitch + shiverRot.x + jitter.y * 10f, shiverRot.y + jitter.x * 10f, 0f);
-            if (bobRoot != null) bobRoot.localPosition = bobOffset + new Vector3(0f, landDip, 0f) + jitter * 0.05f;
+            if (bobRoot != null) bobRoot.localPosition = bobOffset + new Vector3(0f, landDip - EyeDrop, 0f) + jitter * 0.05f;
         }
     }
 }

@@ -36,6 +36,7 @@ namespace LastEmber.Core
         public static event Action<string, MessageKind> OnMessage;     // text and how to show it
         public static event Action<Vector3, float> OnNoise;           // position, loudness radius (m)
         public static event Action<bool> OnPauseChanged;
+        public static event Action<Vector3> OnDanger;                 // a predator turns on the player, from here
         public static event Action OnQualityChanged;
         public static event Action OnWorldAreaChanged;               // terrain chunks appeared or went away
 
@@ -68,6 +69,7 @@ namespace LastEmber.Core
         public static void Message(string text, MessageKind kind = MessageKind.Event) => OnMessage?.Invoke(text, kind);
         public static void Noise(Vector3 position, float radius) => OnNoise?.Invoke(position, radius);
         public static void PauseChanged(bool paused) => OnPauseChanged?.Invoke(paused);
+        public static void Danger(Vector3 from) => OnDanger?.Invoke(from);
 
         /// <summary>Clears all listeners (called when a scene unloads so stale objects don't receive events).</summary>
         public static void ClearAll()
@@ -75,7 +77,7 @@ namespace LastEmber.Core
             OnTimeOfDayChanged = null; OnNewDay = null; OnNightStarted = null; OnDayStarted = null;
             OnPlayerDamaged = null; OnPlayerDied = null; OnPlayerRespawned = null;
             OnInventoryChanged = null; OnItemCollected = null; OnRecipeLearned = null; OnItemCrafted = null;
-            OnFireLit = null; OnMessage = null; OnNoise = null; OnPauseChanged = null; OnQualityChanged = null; OnWorldAreaChanged = null;
+            OnFireLit = null; OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
             OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnStoneShapeRequested = null;
         }
     }

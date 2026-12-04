@@ -38,7 +38,14 @@ namespace LastEmber.Player
         public bool BrokenLeg => brokenLegHoursLeft > 0f;
         public bool IsLimping => BrokenLeg || Model.Health < settings.lowThreshold;
         public float MovementMultiplier => BrokenLeg ? 0.55f : Model.Warmth <= 0f ? 0.75f : 1f;
+        /// <summary>Where you wake after dying: the last bed you slept in, else where the world began.</summary>
         public Vector3 RespawnPoint { get; set; }
+        public bool HasSleepSpot { get; private set; }
+        public bool Sleeping { get; set; }
+        public float SleepQuality { get; set; }
+
+        /// <summary>Sleeping in a bed makes it the place you wake after dying (#55).</summary>
+        public void SetSleepSpot(Vector3 spot) { RespawnPoint = spot; HasSleepSpot = true; }
         public DamageType LastDamageType { get; private set; } = DamageType.Generic;
         public float AirRemaining { get; private set; }
         public float Air01 => settings.breathSeconds <= 0f ? 0f : Mathf.Clamp01(AirRemaining / settings.breathSeconds);
@@ -50,7 +57,7 @@ namespace LastEmber.Player
         private float drowningDamageTimer;
         private float brokenLegHoursLeft;
         private float lowWarnCooldown;
-        private bool warnedCold, warnedHunger, warnedThirst;
+        private bool warnedCold, warnedHunger, warnedThirst, warnedTired;
         private float burnMessageCooldown;
         private int vomitStage = -1;
 
@@ -130,6 +137,8 @@ namespace LastEmber.Player
                 NearFire = NearFire,
                 CoveredWithHide = IsCoveredWithHide,
                 RealSeconds = dt,
+                Sleeping = Sleeping,
+                SleepQuality = SleepQuality,
             });
             Model.TickStamina(dt, ctx.Motor.IsSprinting);
             TickBreathing(dt);
@@ -192,6 +201,8 @@ namespace LastEmber.Player
             if (Model.Warmth < low && !warnedCold) { warnedCold = true; GameEvents.Message(Loc.Get("msg.cold"), MessageKind.WarnCold); lowWarnCooldown = 4f; }
             else if (Model.Hunger < low && !warnedHunger) { warnedHunger = true; GameEvents.Message(Loc.Get("msg.hungry"), MessageKind.WarnHunger); lowWarnCooldown = 4f; }
             else if (Model.Thirst < low && !warnedThirst) { warnedThirst = true; GameEvents.Message(Loc.Get("msg.thirsty"), MessageKind.WarnThirst); lowWarnCooldown = 4f; }
+            else if (Model.Rest < low && !warnedTired && !Sleeping) { warnedTired = true; GameEvents.Message(Loc.Get("msg.tired"), MessageKind.Ambient); lowWarnCooldown = 4f; }
+            if (Model.Rest > low + 15f) warnedTired = false;
             if (Model.Warmth > low + 15f) warnedCold = false;
             if (Model.Hunger > low + 15f) warnedHunger = false;
             if (Model.Thirst > low + 15f) warnedThirst = false;
@@ -280,6 +291,9 @@ namespace LastEmber.Player
             s.poisonHoursLeft = Model.PoisonHoursLeft;
             s.brokenLegHoursLeft = brokenLegHoursLeft;
             s.isCoveredWithHide = IsCoveredWithHide;
+            s.rest = Model.Rest;
+            s.hasSleepSpot = HasSleepSpot;
+            s.sleepSpot = RespawnPoint;
         }
 
         public void Restore(PlayerSave s)
@@ -291,6 +305,9 @@ namespace LastEmber.Player
             Model.Wetness = s.wetness; Model.PoisonHoursLeft = s.poisonHoursLeft;
             brokenLegHoursLeft = s.brokenLegHoursLeft;
             IsCoveredWithHide = s.isCoveredWithHide && ctx.Bag.Inventory.Count("hide") > 0;
+            Model.Rest = Level(s.rest);
+            HasSleepSpot = s.hasSleepSpot;
+            if (HasSleepSpot) RespawnPoint = s.sleepSpot;
             IsDead = false;
         }
 

@@ -92,5 +92,40 @@ namespace LastEmber.Survival
         public float onFireDamagePerSecond = 4f;
         [Tooltip("Water this deep (m) puts the fire out.")]
         public float douseDepth = 0.15f;
+
+        [Header("Tiredness (rest 0-100, 100 = rested)")]
+        [Tooltip("Rest lost per game hour awake.")]
+        public float restDrainPerHour = 4f;
+        [Tooltip("Rest gained per game hour asleep (8 hours fill an empty bar).")]
+        public float sleepRestPerHour = 12.5f;
+        [Tooltip("Hard work (sprinting, chopping) tires this much faster.")]
+        public float restHardWorkMultiplier = 1.5f;
+        [Tooltip("Below the low threshold, stamina comes back this much slower.")]
+        public float tiredStaminaRegenMultiplier = 0.6f;
+        [Tooltip("How blurry the eyes get at rest 0 (same blur as thirst).")]
+        public float tiredBlurMax = 0.6f;
+
+        [Header("Sleep")]
+        [Tooltip("Hunger and thirst go down this much slower while asleep.")]
+        public float sleepNeedsMultiplier = 0.5f;
+        [Tooltip("Resting heal is this much faster while asleep.")]
+        public float sleepHealMultiplier = 2.5f;
+        [Tooltip("Game hours of sleep when lying down in the day (at night: until sunrise).")]
+        public float daySleepHours = 8f;
+        [Tooltip("Shortest sleep, in game hours, before the night alone can wake you.")]
+        public float minSleepHours = 1f;
+        [Tooltip("Time runs this many times faster while asleep (the world goes on, as a time-lapse).")]
+        public float sleepTimeScale = 40f;
+        [Tooltip("Physics steps are made this many times longer while asleep, so the fast time stays light.")]
+        public float sleepPhysicsStepScale = 10f;
+        [Tooltip("Chance per game hour of waking for no reason in the night.")]
+        public float randomWakeChancePerHour = 0.03f;
+        [Tooltip("Chance per game hour of waking while hungry, thirsty or cold (below the low threshold).")]
+        public float needWakeChancePerHour = 0.6f;
+        [Tooltip("Sleep quality on the bare ground (a bed is 1). Lower quality: less rest, fewer ideas.")]
+        public float groundSleepQuality = 0.5f;
+        [Tooltip("Lying down: how far the eyes drop (m) and how far up they look (degrees).")]
+        public float lyingEyeDrop = 1.25f;
+        public float lyingPitch = -50f;
     }
 }

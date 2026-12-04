@@ -36,6 +36,8 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - **Torch (2026-12-03, #21):** stick + 3 grass + rope (idea after Campfire and Rope). Lit at a burning campfire (E); a burning torch lights an unlit pit at once. Burns 90 game minutes in hand or on the ground, then leaves a charred stick (fuel). Goes out in deep water or when put away. Small light (shadows follow the shadow setting), a little heat, wolves keep back and flee when hit with it. Burn time and lit state are saved. Model from Blender (`le_torch.py`). Stone pile: draw a shape to lay the stones in (or leave empty for a pile). Hold X to take apart a stone pile or a cold fire pit. Play-mode check left to the user.
 - 2026-12-03 World generator 2: six biomes (River, Steppe, Forest-steppe, Forest, Tundra, Mountains) chosen per ~640 m region by temperature, moisture and elevation, with neighbour rules; land shape and all content come from the biome. Shares (30 km, 3 seeds): Steppe 35%, Forest-steppe 17%, Forest 15%, Tundra 15%, Mountains 12%, River 6%. Old saves load (player and buildings moved onto the new ground). Debug: `biome visual [on|off]`, `health|warmth|hunger|thirst <n>|set <v>`.
 
+- **Sleep and fur bed (2026-12-04, #50, #55):** new Rest bar (moon icon, -4/h awake, x1.5 hard work; below 25 blurry eyes and slower stamina; at 0 you fall asleep where you stand). Fur bed = 2 hide + 8 grass (idea on a cold night with them in the bag, can be taken apart). E on the bed: you lie down and the world runs 40x faster as a time-lapse until sunrise (8 h by day, or until rested). Asleep: hunger/thirst half speed, healing 2.5x, cold still counts. Wakes: danger (wolf stalks, bear warns), any damage, random in the night (3%/h), hunger/thirst/cold below 25 (60%/h), E/Space. On waking: chance of a new idea (12% per possible idea, at most one), and in a bed: autosave + it becomes the place you wake after dying.
+
 - **Trail marks (2026-12-03, #98):** carve your own drawing into a tree (sharp stone in hand, E on a trunk opens a drawing screen; saved), and a stone pile from 5 stones (tier-1 idea, Blender model `le_cairn.py`, 3 LODs). Stone pile: draw a shape to lay the stones in (or leave empty for a pile). Hold X to take apart a stone pile or a cold fire pit. Play-mode check left to the user.
 
 ## Left (moved to phase 3)
@@ -48,7 +50,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - Underwater muffled sound is not verified by ear.
 - Not checked in game yet: sticks falling from trees, stick rubbing with the right mouse button, saving and loading ideas and scratches (unit tests only).
 - Loose hints in the world are not saved; they appear again in new spots.
-- There are no beds yet, so the idea chance during sleep is not used.
+- Sleep (#50, #55) is checked by unit tests only; the time-lapse, waking up and the bed respawn need a play test.
 - **Drowning (#153):** 30 seconds of breath underwater, shown by a circular HUD gauge; breath recovers above water, and running out causes damage over time plus a growing blue-green visual haze. Values are configurable in SurvivalSettings. Unity play-mode verification remains necessary.
 - Rivers have no flow direction yet (#154).
 

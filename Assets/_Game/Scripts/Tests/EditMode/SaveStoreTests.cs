@@ -84,6 +84,15 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void LegacySaveWithoutSleepIsRestedWithNoSleepSpot()
+        {
+            const string json = "{\"format\":\"last-ember-save\",\"version\":1,\"player\":{\"health\":70}}";
+            var data = JsonUtility.FromJson<SaveData>(json);
+            Assert.AreEqual(100f, data.player.rest);
+            Assert.IsFalse(data.player.hasSleepSpot);
+        }
+
+        [Test]
         public void NoSaveIsMissing()
         {
             Assert.IsFalse(store.HasSave);

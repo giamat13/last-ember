@@ -23,10 +23,14 @@ namespace LastEmber.Player
         public Camera Camera { get; private set; }
         public PlayerSkills Skills { get; private set; }
         public FishingSystem Fishing { get; private set; }
+        public PlayerSleep Sleep { get; private set; }
         private IdeaSystem ideas;
 
-        /// <summary>True while a menu/panel owns the mouse.</summary>
-        public bool InputBlocked { get; set; }
+        /// <summary>True while a menu/panel owns the mouse, or while asleep.</summary>
+        public bool InputBlocked { get => menuBlocked || Asleep; set => menuBlocked = value; }
+        private bool menuBlocked;
+        /// <summary>Lying asleep: no moving, looking or using things (set by <see cref="PlayerSleep"/>).</summary>
+        public bool Asleep { get; set; }
 
         private void Awake()
         {
@@ -43,6 +47,7 @@ namespace LastEmber.Player
             if (!TryGetComponent<UnderwaterView>(out _)) gameObject.AddComponent<UnderwaterView>();
             Skills = gameObject.AddComponent<PlayerSkills>();
             Fishing = gameObject.AddComponent<FishingSystem>();
+            Sleep = gameObject.AddComponent<PlayerSleep>();
             gameObject.AddComponent<PlayerTorch>();
             if (TryGetComponent<CraftingSystem>(out _))
             {

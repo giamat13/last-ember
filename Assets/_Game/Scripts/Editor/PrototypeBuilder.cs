@@ -301,6 +301,8 @@ namespace LastEmber.EditorTools
             SetUpCairnRecipe(cairnRecipe);
             Basic(cairnRecipe, 3f, 4f, (CueType.HoldMaterials, true), (CueType.Combine, true));
 
+            SetUpFurBedRecipe(Recipe("fur_bed", "Fur bed", 0f, null), hide, grass);
+
             var hookRecipe = Recipe("bone_hook", "Bone fish hook", 8f, hook, (bone, 1));
             hookRecipe.tools.Add(sharp);
             hookRecipe.tier = 2;
@@ -503,6 +505,8 @@ namespace LastEmber.EditorTools
             EditorUtility.SetDirty(b.recipes["smoking_rack"]);
             b.recipes["cairn"].buildPrefab = BuildCairn();
             EditorUtility.SetDirty(b.recipes["cairn"]);
+            b.recipes["fur_bed"].buildPrefab = BuildFurBed();
+            EditorUtility.SetDirty(b.recipes["fur_bed"]);
             b.fishRipples = BuildRipples(b);
             b.fishSplash = BuildSplash(b);
             b.playerPrefab = BuildPlayer(b);
