@@ -21,6 +21,12 @@ namespace LastEmber.Survival
         public float strongWindOffset = -5f;
         public float inWaterOffset = -8f;
 
+        [Header("Shelter")]
+        [Tooltip("Under a branch shelter: this much warmer (°C), and no wind chill.")]
+        public float shelterWarmthC = 5f;
+        [Tooltip("Extra warmth (°C) at the top Hands skill: you stuff the gaps better.")]
+        public float shelterHandsWarmthC = 2f;
+
         [Header("Heat sources")]
         public float fireMaxHeatC = 25f;
         public float fireRadius = 4f;

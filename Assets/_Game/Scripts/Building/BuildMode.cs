@@ -2,6 +2,7 @@ using UnityEngine;
 using LastEmber.Core;
 using LastEmber.Crafting;
 using LastEmber.Player;
+using LastEmber.Survival;
 using LastEmber.World;
 
 namespace LastEmber.Building
@@ -220,8 +221,10 @@ namespace LastEmber.Building
                 Vector3 half = new Vector3(footprint.extents.x * 0.85f, 0.4f, footprint.extents.z * 0.85f);
                 var rot = Quaternion.Euler(0f, yaw, 0f);
                 var overlaps = Physics.OverlapBox(pos + Vector3.up * 0.5f, half, rot, mask, QueryTriggerInteraction.Ignore);
+                // a shelter may go up over a bed already there
+                bool roof = recipe.buildPrefab != null && recipe.buildPrefab.GetComponent<Shelter>() != null;
                 foreach (var col in overlaps)
-                    if (!(col is TerrainCollider)) { valid = false; break; }
+                    if (!(col is TerrainCollider) && !(roof && col.GetComponentInParent<FurBed>() != null)) { valid = false; break; }
                 var world = WorldStreamer.Instance;
                 if (world != null && world.TreeWithin(pos, Mathf.Max(half.x, half.z))) valid = false;
             }

@@ -60,6 +60,20 @@ namespace LastEmber.World
             return (tool == ToolType.SharpStone || tool == ToolType.Knife) && p.TryGetComponent<TreeCarvings>(out _);
         }
 
+        /// <summary>A branch comes with its leaves or needles; birch is bare in winter. Gathering skill: one more now and then.</summary>
+        private static void GiveLeaves(PlayerContext p, WorldGenSettings s, int prototype)
+        {
+            var leaves = p.Bag.Database.Get(LeavesId);
+            if (leaves == null) return;
+            bool birch = prototype % 3 == 2; // Spruce, Pine, Birch, Spruce, Pine, Birch (WorldGenSettings.treePrefabs)
+            if (birch && GameClock.Season == Season.Winter) return;
+            int n = Random.Range(s.leavesPerBranch.x, s.leavesPerBranch.y + 1);
+            if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
+            p.Bag.Give(leaves, n);
+        }
+
+        private const string LeavesId = "leaves";
+
         private sealed class Tree : IInteractable
         {
             private readonly TreeBranches owner;
@@ -88,6 +102,7 @@ namespace LastEmber.World
                 if (owner.BranchesLeft(index) <= 0) return;
                 var stick = owner.settings.stickPrefab.GetComponent<WorldItem>();
                 if (p.Bag.Give(stick.item, 1) <= 0) return;
+                GiveLeaves(p, owner.settings, owner.data.trees[index].prototypeIndex);
                 owner.broken.TryGetValue(index, out int gone);
                 owner.broken[index] = gone + 1;
                 PlayerAudio.Play(PlayerAudio.Sfx.Pickup);

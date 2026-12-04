@@ -176,6 +176,8 @@ namespace LastEmber.EditorTools
             hide.heldPosition = Vector3.zero;
             var grass = Item("grass", "Grass", ItemCategory.Material, 0.05f, 40, new Color(0.72f, 0.62f, 0.32f)); grass.damage = 2f;
             grass.heldPosition = Vector3.zero; grass.heldEuler = new Vector3(-35f, 0f, 0f);
+            var leaves = Item("leaves", "Leaves", ItemCategory.Material, 0.03f, 40, Color.green);
+            SetUpLeavesItem(leaves);
             var rope = Item("rope", "Rope", ItemCategory.Material, 0.2f, 10, new Color(0.6f, 0.48f, 0.26f)); rope.damage = 13f;
             rope.heldPosition = Vector3.zero;
             var mud = Item("mud", "Mud", ItemCategory.Material, 1.0f, 10, new Color(0.3f, 0.21f, 0.13f)); mud.damage = 1.5f;
@@ -302,6 +304,7 @@ namespace LastEmber.EditorTools
             Basic(cairnRecipe, 3f, 4f, (CueType.HoldMaterials, true), (CueType.Combine, true));
 
             SetUpFurBedRecipe(Recipe("fur_bed", "Fur bed", 0f, null), hide, grass);
+            SetUpLeanToRecipe(Recipe("lean_to", "Branch shelter", 0f, null), stick, leaves);
 
             var hookRecipe = Recipe("bone_hook", "Bone fish hook", 8f, hook, (bone, 1));
             hookRecipe.tools.Add(sharp);
@@ -507,6 +510,8 @@ namespace LastEmber.EditorTools
             EditorUtility.SetDirty(b.recipes["cairn"]);
             b.recipes["fur_bed"].buildPrefab = BuildFurBed();
             EditorUtility.SetDirty(b.recipes["fur_bed"]);
+            b.recipes["lean_to"].buildPrefab = BuildLeanTo();
+            EditorUtility.SetDirty(b.recipes["lean_to"]);
             b.fishRipples = BuildRipples(b);
             b.fishSplash = BuildSplash(b);
             b.playerPrefab = BuildPlayer(b);
@@ -555,6 +560,7 @@ namespace LastEmber.EditorTools
             Make("hide", "SM_Item_Hide", "Item_Hide", false);
             // a box, not a capsule: a dropped bundle of grass must not roll down the bank like a log
             Make("grass", "SM_Item_Grass", "TallGrass", false);
+            Make("leaves", "SM_Item_Leaves", null, false, mat: ModelMat("Foliage_Birch"));
             Make("rope", "SM_Item_Rope", "Item_Rope", false);
             Make("mud", "SM_Item_Mud", "Item_Mud", false);
             Make("string", "SM_Item_String", "Item_String", false);
@@ -847,6 +853,7 @@ namespace LastEmber.EditorTools
             var hv = root.AddComponent<Harvestable>();
             hv.displayName = "Berry bush"; hv.gives = b.items["berries"]; hv.minAmount = 2; hv.maxAmount = 4;
             hv.harvestsBeforeEmpty = 2; hv.regrowDays = 2f; hv.onlySummerAutumn = false; hv.fruitVisual = berries; hv.holdSeconds = 0.8f;
+            SetUpBerryBushLeaves(hv, b.items["leaves"]);
             return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_BerryBush.prefab");
         }
 

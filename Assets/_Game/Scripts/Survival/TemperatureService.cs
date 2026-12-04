@@ -10,7 +10,8 @@ namespace LastEmber.Survival
     {
         public static TemperatureSettings Settings { get; set; }
 
-        public static float AmbientAt(Vector3 pos)
+        /// <param name="sheltered">Under a roof: the wind does not reach you.</param>
+        public static float AmbientAt(Vector3 pos, bool sheltered = false)
         {
             var t = Settings;
             if (t == null) return 10f;
@@ -23,7 +24,7 @@ namespace LastEmber.Survival
             temp += t.nightOffset * nightK;
             if (!GameClock.IsNight) temp += t.sunOffset * Mathf.Clamp01(daily);
 
-            temp += t.strongWindOffset * WindSystem.Strength;
+            if (!sheltered) temp += t.strongWindOffset * WindSystem.Strength;
             return temp;
         }
     }

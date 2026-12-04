@@ -376,3 +376,6 @@ MonoBehaviour:
   fruitVisual: {fileID: 2903849321410241074}
   emptyVisual: {fileID: 0}
   holdSeconds: 0.8
+  bonus: {fileID: 11400000, guid: af9617a093c7a514ba6d7625ea84c1b0, type: 2}
+  bonusChance: 0.4
+  bonusMax: 2

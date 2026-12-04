@@ -23,6 +23,10 @@ namespace LastEmber.World
         [Tooltip("Optional alternate plant appearance shown when no harvest is available.")]
         public GameObject emptyVisual;
         public float holdSeconds = 0.6f;
+        [Tooltip("Sometimes something else comes with it (leaves off a berry bush). Never in winter: the leaves are gone.")]
+        public ItemDefinition bonus;
+        [Range(0f, 1f)] public float bonusChance;
+        public int bonusMax = 2;
 
         private int harvestsLeft;
         private double emptySince = -1;
@@ -80,6 +84,9 @@ namespace LastEmber.World
             int added = p.Bag.Give(gives, n);
             if (added <= 0) return;
             GameEvents.SkillPractice(Skill.Gathering, gives.id);
+            // a better gatherer (Gathering skill) keeps the leaves more often
+            if (bonus != null && GameClock.Season != Season.Winter && Random.value < bonusChance + p.Skills.Model.ExtraYieldChance)
+                p.Bag.Give(bonus, Random.Range(1, bonusMax + 1));
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position, 0.6f);
             harvestsLeft--;
             if (harvestsLeft <= 0) emptySince = GameClock.TotalHours;

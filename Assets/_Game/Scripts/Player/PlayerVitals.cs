@@ -43,6 +43,8 @@ namespace LastEmber.Player
         public bool HasSleepSpot { get; private set; }
         public bool Sleeping { get; set; }
         public float SleepQuality { get; set; }
+        /// <summary>Under a shelter's roof right now.</summary>
+        public bool Sheltered { get; private set; }
 
         /// <summary>Sleeping in a bed makes it the place you wake after dying (#55).</summary>
         public void SetSleepSpot(Vector3 spot) { RespawnPoint = spot; HasSleepSpot = true; }
@@ -123,7 +125,9 @@ namespace LastEmber.Player
             float hours = GameClock.ToGameHours(dt);
             Vector3 pos = transform.position;
 
-            AmbientTemperature = TemperatureService.AmbientAt(pos);
+            Sheltered = Shelter.Covers(pos + Vector3.up * 0.3f);
+            AmbientTemperature = TemperatureService.AmbientAt(pos, Sheltered);
+            if (Sheltered) AmbientTemperature += temperature.shelterWarmthC + temperature.shelterHandsWarmthC * ctx.Skills.Model.Level01(Skill.Hands);
             float heat = HeatSource.TotalHeatAt(pos + Vector3.up * 0.5f);
             NearFire = HeatSource.IsNearFire(pos);
             float water = ctx.Motor.InWater ? temperature.inWaterOffset * Mathf.Clamp01(ctx.Motor.WaterDepth / 0.6f) : 0f;

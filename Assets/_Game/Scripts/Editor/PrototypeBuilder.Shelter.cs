@@ -1,0 +1,105 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.Survival;
+using LastEmber.World;
+
+namespace LastEmber.EditorTools
+{
+    /// <summary>Branch shelter (#49): the leaves item, the lean-to (Blender/tools/le_shelter.py) and its recipe.</summary>
+    public static partial class PrototypeBuilder
+    {
+        private static Material ModelMat(string name) => AssetDatabase.LoadAssetAtPath<Material>($"{ModelMatDir}/M_{name}.mat");
+
+        private static void SetUpLeavesItem(ItemDefinition it)
+        {
+            it.id = "leaves"; it.displayName = "Leaves"; it.category = ItemCategory.Material; it.weightKg = 0.03f; it.maxStack = 40;
+            it.iconColor = new Color(0.42f, 0.55f, 0.22f); it.damage = 1f;
+            it.heldPosition = Vector3.zero; it.heldEuler = new Vector3(-35f, 0f, 0f);
+        }
+
+        private static void SetUpLeanToRecipe(RecipeDefinition r, ItemDefinition stick, ItemDefinition leaves)
+        {
+            r.id = "lean_to"; r.displayName = "Branch shelter"; r.craftSeconds = 0f; r.output = null; r.outputCount = 1;
+            r.ingredients = new List<ItemAmount> { new ItemAmount(stick, 10), new ItemAmount(leaves, 15) };
+            r.tools = new List<ItemDefinition>(); r.prerequisites = new List<string>();
+            r.tier = 1;
+            r.canTakeApart = true;
+            r.idea = "Branches leaned on a pole and covered with leaves would keep the wind and the cold off at night.";
+            // certain: a cold night with the branches and leaves in the bag always brings it
+            r.certain = true; r.delayMinutes = 10f; r.deadlineHours = 24f; r.sleepFactor = 1f; r.chance = 0.3f;
+            r.cues = new List<IdeaCue>
+            {
+                new IdeaCue(CueType.ColdNight, true), new IdeaCue(CueType.HoldMaterials, true), new IdeaCue(CueType.Combine, true)
+            };
+        }
+
+        private static void SetUpBerryBushLeaves(Harvestable hv, ItemDefinition leaves)
+        {
+            hv.bonus = leaves; hv.bonusChance = 0.4f; hv.bonusMax = 2;
+        }
+
+        /// <summary>Lean-to: the ridge stands over the origin, the roof runs down to the ground behind (sign of bounds.z).
+        /// Posts block, the roof is a sloped box on Ignore Raycast so you can still aim at a bed under it.</summary>
+        private static GameObject BuildLeanTo() =>
+            BlenderLodPrefab("Structures/SM_LeanTo.fbx", PrefabDir + "/Structures/PF_LeanTo.prefab",
+                new[] { ModelMat("Bark_Spruce"), ModelMat("Foliage_Spruce"), ModelMat("Foliage_Birch") },
+                new[] { 0.15f, 0.05f, 0.01f }, false, (g, bounds) =>
+                {
+                    const float ridgeH = 1.35f, depth = 1.9f, postX = 1.0f;
+                    float back = Mathf.Sign(bounds.center.z);
+                    foreach (float x in new[] { -postX, postX })
+                    {
+                        var post = g.AddComponent<BoxCollider>();
+                        post.center = new Vector3(x, ridgeH * 0.5f, 0f);
+                        post.size = new Vector3(0.12f, ridgeH, 0.12f);
+                    }
+                    var roof = new GameObject("Roof") { layer = LayerIgnoreRaycast };
+                    roof.transform.SetParent(g.transform, false);
+                    roof.transform.localPosition = new Vector3(0f, ridgeH * 0.5f, back * depth * 0.5f);
+                    roof.transform.localRotation = Quaternion.Euler(back * Mathf.Atan2(ridgeH, depth) * Mathf.Rad2Deg, 0f, 0f);
+                    roof.AddComponent<BoxCollider>().size = new Vector3(2.6f, 0.1f, Mathf.Sqrt(ridgeH * ridgeH + depth * depth));
+                    var shelter = g.AddComponent<Shelter>();
+                    shelter.insideCenter = new Vector3(0f, 0.65f, back * 0.8f);
+                    shelter.insideSize = new Vector3(2.3f, 1.3f, 1.5f);
+                });
+
+        private static GameObject BuildLeavesPrefab(ItemDefinition item)
+        {
+            var go = new GameObject("PF_Item_leaves");
+            var part = BlenderPart("Items/SM_Item_Leaves.fbx", "SM_Item_Leaves", "Mesh", go.transform, new[] { ModelMat("Foliage_Birch") }, false);
+            var bounds = LocalBounds(part);
+            var c = go.AddComponent<BoxCollider>();
+            c.center = bounds.center; c.size = Vector3.Max(bounds.size + Vector3.one * 0.03f, Vector3.one * 0.08f);
+            var wi = go.AddComponent<WorldItem>();
+            wi.item = item; wi.count = 1;
+            item.worldPrefab = BuildUtil.SavePrefab(go, $"{PrefabDir}/Items/PF_Item_leaves.prefab");
+            EditorUtility.SetDirty(item);
+            return item.worldPrefab;
+        }
+
+        /// <summary>For -executeMethod / script run: only the shelter assets, without rebuilding the whole prototype.</summary>
+        public static void BuildShelterOnly()
+        {
+            var db = AssetDatabase.LoadAssetAtPath<ItemDatabase>(DataDir + "/ItemDatabase.asset");
+            var leaves = BuildUtil.LoadOrCreate<ItemDefinition>($"{DataDir}/Items/Item_leaves.asset");
+            SetUpLeavesItem(leaves);
+            BuildLeavesPrefab(leaves);
+            ItemIconBaker.Bake(leaves);
+            if (!db.items.Contains(leaves)) db.items.Add(leaves);
+
+            var r = BuildUtil.LoadOrCreate<RecipeDefinition>($"{DataDir}/Recipes/Recipe_lean_to.asset");
+            SetUpLeanToRecipe(r, db.items.Find(i => i != null && i.id == "stick"), leaves);
+            r.buildPrefab = BuildLeanTo();
+            EditorUtility.SetDirty(r);
+            if (!db.recipes.Contains(r)) db.recipes.Add(r);
+            EditorUtility.SetDirty(db);
+
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(PrefabDir + "/World/PF_BerryBush.prefab"))
+                SetUpBerryBushLeaves(scope.prefabContentsRoot.GetComponent<Harvestable>(), leaves);
+            AssetDatabase.SaveAssets();
+        }
+    }
+}

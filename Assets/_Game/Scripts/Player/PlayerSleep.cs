@@ -144,8 +144,7 @@ namespace LastEmber.Player
         private void UpdateQuality(float hours)
         {
             bool byFire = HeatSource.FearSourceAt(transform.position) != null;
-            // shortcut: no shelters yet; pass true here when lying under one (#49)
-            float q = baseQuality * ctx.Vitals.Model.SleepComfort(byFire, false, ctx.Skills.Model.Perception01, out var worst);
+            float q = baseQuality * ctx.Vitals.Model.SleepComfort(byFire, ctx.Vitals.Sheltered, ctx.Skills.Model.Perception01, out var worst);
             ctx.Vitals.SleepQuality = q;
             qualityHours += q * hours;
             sleptHours += hours;
@@ -166,7 +165,7 @@ namespace LastEmber.Player
                 GameEvents.Message(Loc.Get(trouble == VitalsModel.SleepTrouble.None ? "msg.wake.poorly" : "msg.wake.poorly." + trouble.ToString().ToLowerInvariant()), MessageKind.Ambient);
             }
             if (slept >= s.minSleepHours && TryGetComponent<IdeaSystem>(out var ideas))
-                ideas.DreamIdea(false, sleptHours > 0f ? qualityHours / sleptHours : ctx.Vitals.SleepQuality);
+                ideas.DreamIdea(ctx.Vitals.Sheltered, sleptHours > 0f ? qualityHours / sleptHours : ctx.Vitals.SleepQuality);
             if (!bed) return;
             ctx.Vitals.SetSleepSpot(bedSpot);
             if (GameManager.Instance != null && GameManager.Instance.Autosave())

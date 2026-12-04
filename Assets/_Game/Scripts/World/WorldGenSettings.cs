@@ -162,6 +162,8 @@ namespace LastEmber.World
         [Header("Breaking branches off trees")]
         public int minBranchesPerTree = 1;
         public int maxBranchesPerTree = 3;
+        [Tooltip("Leaves (or needles) that come with each branch, min and max.")]
+        public Vector2Int leavesPerBranch = new Vector2Int(1, 2);
         public float branchHoldSeconds = 1.5f;
         [Tooltip("How far outside a trunk (m) the aim still counts as that tree.")]
         public float trunkAimSlack = 0.25f;
