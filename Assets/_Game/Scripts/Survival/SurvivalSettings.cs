@@ -122,13 +122,8 @@ namespace LastEmber.Survival
         public float randomWakeChancePerHour = 0.03f;
         [Tooltip("Chance per game hour of waking while hungry, thirsty or cold (below the low threshold).")]
         public float needWakeChancePerHour = 0.6f;
-        [Tooltip("A predator turning on you wakes you only this close (m); far ones (across the river) do not.")]
-        public float dangerWakeDistance = 25f;
-        [Tooltip("Chance that a predator turning on you wakes you: at the edge of the distance, and right next to you. A bite always wakes.")]
-        public float dangerWakeChanceFar = 0.15f;
-        public float dangerWakeChanceNear = 0.9f;
-        [Tooltip("Game hours between two danger rolls (wolves circling switch what they do many times an hour).")]
-        public float dangerRollHours = 1f;
+        [Tooltip("A hunting predator wakes you only this close (m); wolves pacing further off (across the river) do not. A bite always wakes.")]
+        public float dangerWakeDistance = 6f;
         [Tooltip("At the top Perception level, danger is heard this much further away (0.6 = 60% further).")]
         public float dangerWakePerceptionBonus = 0.6f;
         [Tooltip("Sleep quality on the bare ground (a bed is 1). Lower quality: less rest, fewer ideas.")]

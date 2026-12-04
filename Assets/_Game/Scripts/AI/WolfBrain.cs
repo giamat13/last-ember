@@ -48,12 +48,14 @@ namespace LastEmber.AI
             base.OnDisable();
         }
 
+        private const float DangerPingSeconds = 1f;
+        private float dangerPing;
+
         private void SetState(State s)
         {
             if (attacker == this && s != State.Attack) attacker = null;
             state = s;
             stateTime = 0f;
-            if (s == State.Stalk || s == State.Attack) GameEvents.Danger(transform.position);
             if (s == State.Stalk)
             {
                 bool hungryWinter = GameClock.Season == Season.Winter && GameClock.Day >= 4 * GameClock.DaysPerSeason;
@@ -72,6 +74,12 @@ namespace LastEmber.AI
         protected override void Think(float dt, float distToPlayer)
         {
             stateTime += dt;
+            // a hunting wolf keeps telling a sleeper where it is, so one that creeps close still wakes them
+            if ((state == State.Stalk || state == State.Attack) && (dangerPing -= dt) <= 0f)
+            {
+                dangerPing = DangerPingSeconds;
+                GameEvents.Danger(transform.position);
+            }
 
             // Fire: never come into its fear radius. If we are inside, back out.
             var fireNearMe = HeatSource.FearSourceAt(transform.position);

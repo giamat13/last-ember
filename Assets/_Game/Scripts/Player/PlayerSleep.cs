@@ -22,7 +22,6 @@ namespace LastEmber.Player
         private Vector3 bedSpot;
         private string wakeKey;
         private float startedRealTime;
-        private double nextDangerRollHour;
         // The E press that lay you down must not also get you up in the same moment.
         private const float WakeKeyDelaySeconds = 0.5f;
 
@@ -71,7 +70,6 @@ namespace LastEmber.Player
             wakeKey = null;
             startHour = GameClock.TotalHours;
             startedRealTime = Time.unscaledTime;
-            nextDangerRollHour = 0;
             float toSunrise = Mathf.Repeat(GameClock.SunriseHour - GameClock.Hour, 24f);
             wakeHour = startHour + (GameClock.IsNight ? toSunrise + Random.Range(0f, 0.5f) : s.daySleepHours);
             ctx.Vitals.Sleeping = true;
@@ -119,10 +117,8 @@ namespace LastEmber.Player
             // sharper senses (the Perception skill) hear danger coming from further away
             float reach = s.dangerWakeDistance * (1f + ctx.Skills.Model.Perception01 * s.dangerWakePerceptionBonus);
             float distance = Vector3.Distance(from, transform.position);
-            if (!Asleep || distance > reach || GameClock.TotalHours < nextDangerRollHour) return;
-            nextDangerRollHour = GameClock.TotalHours + s.dangerRollHours;
-            // closer danger is more likely to wake you (a wolf across the river may not)
-            if (Random.value >= Mathf.Lerp(s.dangerWakeChanceNear, s.dangerWakeChanceFar, distance / reach)) return;
+            // only a predator really close wakes you (not wolves pacing across the river)
+            if (!Asleep || distance > reach) return;
             woken = true;
             wakeKey = "msg.wake.danger";
         }

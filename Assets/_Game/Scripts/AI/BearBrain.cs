@@ -51,6 +51,9 @@ namespace LastEmber.AI
             SetState(State.Roam);
         }
 
+        private const float DangerPingSeconds = 1f;
+        private float dangerPing;
+
         private void SetState(State s)
         {
             state = s;
@@ -65,6 +68,11 @@ namespace LastEmber.AI
         protected override void Think(float dt, float distToPlayer)
         {
             stateTime += dt;
+            if ((state == State.Warn || state == State.Charge) && (dangerPing -= dt) <= 0f)
+            {
+                dangerPing = DangerPingSeconds;
+                GameEvents.Danger(transform.position);
+            }
             bool threat = !PlayerDead && senses.Awareness > 0.3f;
 
             switch (state)
