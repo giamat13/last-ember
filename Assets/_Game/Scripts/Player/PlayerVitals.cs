@@ -257,6 +257,10 @@ namespace LastEmber.Player
 
         private float onFireLeft;
         public bool IsOnFire => onFireLeft > 0f;
+        public float OnFireSecondsLeft => onFireLeft;
+        public float DefaultOnFireSeconds => settings.onFireSeconds;
+        /// <summary>Debug: set the player's clothes alight for this many seconds (0 puts the fire out).</summary>
+        public void SetOnFire(float seconds) => onFireLeft = Mathf.Max(0f, seconds);
 
         public void OnLanded(float landSpeed, float fallHeight, bool intoWater)
         {

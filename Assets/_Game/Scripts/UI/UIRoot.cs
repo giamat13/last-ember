@@ -185,7 +185,7 @@ namespace LastEmber.UI
 
             var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
-            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · health · warmth · hunger · thirst · rest · speed · cheats  |  TAB", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · health · warmth · hunger · thirst · rest · speed · burn · cheats  |  TAB", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 28f));
 
             debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 664f, 52f, 22f);
@@ -365,7 +365,7 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -534,6 +534,7 @@ namespace LastEmber.UI
                 case "health": case "warmth": case "hunger": case "thirst": case "rest": run = RunNeedCommand; break;
                 case "speed": run = RunSpeedCommand; break;
                 case "human": run = RunHumanCommand; break;
+                case "burn": run = RunBurnCommand; break;
                 default: GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied); return;
             }
 
@@ -885,6 +886,22 @@ namespace LastEmber.UI
             }
             gm.SetDebugSpeed(x);
             GameEvents.Message(Loc.Format("debug.command.speed.now", gm.DebugSpeed), MessageKind.Ambient);
+        }
+
+        /// <summary>burn: set the player alight for the normal time; burn &lt;seconds&gt;: for that long; burn off (or 0): put it out.</summary>
+        private void RunBurnCommand(string[] parts)
+        {
+            if (ctx == null || ctx.Vitals == null) return;
+            var v = ctx.Vitals;
+            float seconds = v.DefaultOnFireSeconds;
+            bool off = parts.Length == 2 && parts[1].Equals("off", StringComparison.OrdinalIgnoreCase);
+            if (parts.Length > 2 || (parts.Length == 2 && !off && (!TryParseDebugNumber(parts[1], out seconds) || seconds < 0f)))
+            {
+                GameEvents.Message(Loc.Format("debug.command.burn.usage", v.DefaultOnFireSeconds), MessageKind.Denied);
+                return;
+            }
+            v.SetOnFire(off ? 0f : seconds);
+            GameEvents.Message(v.IsOnFire ? Loc.Format("debug.command.burn.on", v.OnFireSecondsLeft) : Loc.Get("debug.command.burn.off"), MessageKind.Ambient);
         }
 
         /// <summary>human: which kind of person you are; human &lt;kind&gt;: become that kind now (body, carry and learning speed change, XP stays).</summary>

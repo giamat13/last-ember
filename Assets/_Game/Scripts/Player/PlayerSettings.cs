@@ -92,6 +92,13 @@ namespace LastEmber.Player
         public float breathIntervalRest = 3.6f;
         public float breathIntervalTired = 1.3f;
 
+        [Header("On fire (#186)")]
+        public Material burnFlameMaterial;
+        [Tooltip("Tiles per side of the flame sheet texture (ProcTextures.FlameTiles).")]
+        public int burnFlameTiles = 4;
+        public float burnLightIntensity = 2.5f;
+        public float burnLightRange = 7f;
+
         /// <summary>
         /// Speed multiplier on a slope. grade = rise over run along the walking direction
         /// (positive uphill, negative downhill). Flat ground gives 1.

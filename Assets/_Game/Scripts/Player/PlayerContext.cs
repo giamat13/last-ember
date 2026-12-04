@@ -52,6 +52,7 @@ namespace LastEmber.Player
             Seat = gameObject.AddComponent<PlayerSeat>();
             gameObject.AddComponent<PlayerTorch>();
             gameObject.AddComponent<PlayerBreath>();
+            gameObject.AddComponent<PlayerBurning>();
             if (TryGetComponent<CraftingSystem>(out _))
             {
                 ideas = gameObject.AddComponent<IdeaSystem>();
