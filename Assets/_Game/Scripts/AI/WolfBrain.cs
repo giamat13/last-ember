@@ -51,6 +51,9 @@ namespace LastEmber.AI
         private const float DangerPingSeconds = 1f;
         private float dangerPing;
 
+        private bool FireGuardsPlayer() =>
+            definition.fearsFire && player != null && HeatSource.FearSourceAt(player.position) != null;
+
         private void SetState(State s)
         {
             if (attacker == this && s != State.Attack) attacker = null;
@@ -75,7 +78,8 @@ namespace LastEmber.AI
         {
             stateTime += dt;
             // a hunting wolf keeps telling a sleeper where it is, so one that creeps close still wakes them
-            if ((state == State.Stalk || state == State.Attack) && (dangerPing -= dt) <= 0f)
+            // ...but not one kept off by the fire you sleep beside
+            if ((state == State.Stalk || state == State.Attack) && (dangerPing -= dt) <= 0f && !FireGuardsPlayer())
             {
                 dangerPing = DangerPingSeconds;
                 GameEvents.Danger(transform.position);

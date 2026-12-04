@@ -225,6 +225,7 @@ namespace LastEmber.Core
             {"msg.wake.self", "You get up."},
             {"msg.wake.morning", "You wake as the light comes."},
             {"msg.wake.rested", "You wake up rested."},
+            {"msg.wake.poorly", "You slept badly. You are still tired."},
             {"msg.wake.night", "You wake in the dark, for no reason."},
             {"msg.wake.cold", "The cold wakes you."},
             {"msg.wake.thirst", "Thirst wakes you."},

@@ -73,7 +73,7 @@ namespace LastEmber.Player
             float toSunrise = Mathf.Repeat(GameClock.SunriseHour - GameClock.Hour, 24f);
             wakeHour = startHour + (GameClock.IsNight ? toSunrise + Random.Range(0f, 0.5f) : s.daySleepHours);
             ctx.Vitals.Sleeping = true;
-            ctx.Vitals.SleepQuality = quality;
+            ctx.Vitals.SleepQuality = quality * Random.Range(s.minSleepDepth, 1f);
             ctx.Asleep = true;
             ctx.Look.EyeDrop = s.lyingEyeDrop;
             ctx.Look.Pitch = s.lyingPitch;
@@ -139,6 +139,7 @@ namespace LastEmber.Player
             bool bed = inBed;
             StopSleeping();
             GameEvents.Message(Loc.Get(key), MessageKind.Ambient);
+            if (ctx.Vitals.Model.Rest < s.poorSleepBelow) GameEvents.Message(Loc.Get("msg.wake.poorly"), MessageKind.Ambient);
             if (slept >= s.minSleepHours && TryGetComponent<IdeaSystem>(out var ideas))
                 ideas.DreamIdea(false, ctx.Vitals.SleepQuality);
             if (!bed) return;

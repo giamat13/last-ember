@@ -68,7 +68,7 @@ namespace LastEmber.AI
         protected override void Think(float dt, float distToPlayer)
         {
             stateTime += dt;
-            if ((state == State.Warn || state == State.Charge) && (dangerPing -= dt) <= 0f)
+            if ((state == State.Warn || state == State.Charge) && (dangerPing -= dt) <= 0f && !FireGuardsPlayer())
             {
                 dangerPing = DangerPingSeconds;
                 GameEvents.Danger(transform.position);

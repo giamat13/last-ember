@@ -128,6 +128,10 @@ namespace LastEmber.Survival
         public float dangerWakePerceptionBonus = 0.6f;
         [Tooltip("Sleep quality on the bare ground (a bed is 1). Lower quality: less rest, fewer ideas.")]
         public float groundSleepQuality = 0.5f;
+        [Tooltip("Each sleep is a little different: its depth is a random share between this and 1 (a restless night gives less rest).")]
+        public float minSleepDepth = 0.55f;
+        [Tooltip("Waking with less rest than this says you slept badly.")]
+        public float poorSleepBelow = 80f;
         [Tooltip("Lying down: how far the eyes drop (m) and how far up they look (degrees).")]
         public float lyingEyeDrop = 1.25f;
         public float lyingPitch = -50f;
