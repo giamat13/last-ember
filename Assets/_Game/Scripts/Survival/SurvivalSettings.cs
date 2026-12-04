@@ -122,6 +122,8 @@ namespace LastEmber.Survival
         public float randomWakeChancePerHour = 0.03f;
         [Tooltip("Chance per game hour of waking while hungry, thirsty or cold (below the low threshold).")]
         public float needWakeChancePerHour = 0.6f;
+        [Tooltip("A predator turning on you wakes you only this close (m); far ones (across the river) do not.")]
+        public float dangerWakeDistance = 25f;
         [Tooltip("Sleep quality on the bare ground (a bed is 1). Lower quality: less rest, fewer ideas.")]
         public float groundSleepQuality = 0.5f;
         [Tooltip("Lying down: how far the eyes drop (m) and how far up they look (degrees).")]

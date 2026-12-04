@@ -114,7 +114,9 @@ namespace LastEmber.Player
 
         private void OnDanger(Vector3 from)
         {
-            if (Asleep) { woken = true; wakeKey = "msg.wake.danger"; }
+            if (!Asleep || (from - transform.position).sqrMagnitude > s.dangerWakeDistance * s.dangerWakeDistance) return;
+            woken = true;
+            wakeKey = "msg.wake.danger";
         }
 
         private void OnDamaged(float amount, DamageType type)
