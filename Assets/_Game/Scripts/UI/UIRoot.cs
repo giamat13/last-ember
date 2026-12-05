@@ -727,7 +727,7 @@ namespace LastEmber.UI
         }
 
         /// <summary>Special places in the world that "find" can look for (more places and ruins go here).</summary>
-        private static readonly string[] FindPlaces = { "hotspring", "cave" };
+        private static readonly string[] FindPlaces = { "hotspring", "cave", "reindeer", "antler" };
 
         private static bool TryFindPlace(string place, Vector3 from, out Vector3 at)
         {
@@ -742,8 +742,27 @@ namespace LastEmber.UI
                     if (!LastEmber.World.Caves.TryFindNearest(streamer.Noise, streamer.Settings, from, 60, out var entrance, out var yaw)) return false;
                     at = entrance - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 4f;
                     return true;
+                case "reindeer":
+                    // only the herd around now (animals far away do not exist yet)
+                    return Nearest(LastEmber.AI.ReindeerBrain.All, r => !r.IsDead ? r.transform.position : (Vector3?)null, from, out at);
+                case "antler":
+                    return Nearest(LastEmber.World.WorldItem.Dropped, w => w != null && w.item != null && w.item.id == "antler" ? w.transform.position : (Vector3?)null, from, out at);
                 default: return false;
             }
+        }
+
+        private static bool Nearest<T>(System.Collections.Generic.IEnumerable<T> things, Func<T, Vector3?> where, Vector3 from, out Vector3 at)
+        {
+            at = default;
+            float best = float.MaxValue;
+            foreach (var t in things)
+            {
+                var p = where(t);
+                if (p == null) continue;
+                float d = (p.Value - from).sqrMagnitude;
+                if (d < best) { best = d; at = p.Value; }
+            }
+            return best < float.MaxValue;
         }
 
         /// <summary>find &lt;place&gt; [tp]: distance and bearing to the nearest such place, or go there (like "biome").</summary>
@@ -760,7 +779,9 @@ namespace LastEmber.UI
             Vector3 here = ctx.transform.position;
             if (!TryFindPlace(place, here, out var at))
             {
-                GameEvents.Message(Loc.Format("debug.command.biome.none", place, 7), MessageKind.Denied);
+                // animals and dropped antlers exist only near you, unlike places the world generator can search far away
+                GameEvents.Message(place == "reindeer" || place == "antler" ? Loc.Format("debug.command.find.nonenear", place)
+                    : Loc.Format("debug.command.biome.none", place, 7), MessageKind.Denied);
                 return;
             }
             var offset = new Vector3(at.x - here.x, 0f, at.z - here.z);

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b3dc0b167f716d44b2a445f4cc593d7, type: 3}
+  m_Name: Recipe_antler_pick
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.RecipeDefinition
+  id: antler_pick
+  displayName: Antler pick
+  idea: The hard tine of an antler bound to a stick would bite into ice and frozen
+    ground.
+  tier: 3
+  prerequisites: []
+  ingredients:
+  - item: {fileID: 11400000, guid: 707a794894d683c4f835c822ea6fc3ca, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: e7b0d02257fc60e4595c105d84156e92, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: 6af470fbde85fc9428b9a9e56758f08e, type: 2}
+    count: 1
+  tools: []
+  output: {fileID: 11400000, guid: d861960c27b65b949aca48e0d2a42694, type: 2}
+  outputCount: 1
+  buildPrefab: {fileID: 0}
+  craftSeconds: 12
+  certain: 0
+  chance: 0.4
+  delayMinutes: 15
+  deadlineHours: 48
+  sleepFactor: 0.5
+  cues:
+  - type: 0
+    needsMaterials: 1
+  - type: 1
+    needsMaterials: 1
+  drawShape: 0
+  canTakeApart: 0
+  icon: {fileID: 0}

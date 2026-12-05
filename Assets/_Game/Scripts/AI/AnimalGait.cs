@@ -54,6 +54,8 @@ namespace LastEmber.AI
             bool calm = brain == null || !(brain is HareBrain h && (h.IsFrozen || h.IsFleeing));
             float target = speed < 0.1f && calm ? 1f : 0f;
             float idle = Mathf.PerlinNoise(Time.time * 0.3f, transform.position.x) > 0.45f ? 1f : 0f;
+            var chosen = brain != null ? brain.HeadDown : null;
+            if (chosen.HasValue) { target = chosen.Value ? 1f : 0f; idle = 1f; }
             graze = Mathf.MoveTowards(graze, target * idle, Time.deltaTime * 1.5f);
             if (head != null) head.localRotation = headRest * Quaternion.Euler(graze * grazeDipDegrees, 0f, 0f);
         }

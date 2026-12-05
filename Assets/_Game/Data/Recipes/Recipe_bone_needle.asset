@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b3dc0b167f716d44b2a445f4cc593d7, type: 3}
+  m_Name: Recipe_bone_needle
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.RecipeDefinition
+  id: bone_needle
+  displayName: Bone needle
+  idea: A thin sliver of bone with a hole bored at one end would pull a string through
+    hide behind it.
+  tier: 3
+  prerequisites:
+  - bone_awl
+  ingredients:
+  - item: {fileID: 11400000, guid: 47e783f87e3efbc4ab4c18f351cc6bbc, type: 2}
+    count: 1
+  tools:
+  - {fileID: 11400000, guid: c0603ee0184795549a585923c61201fa, type: 2}
+  - {fileID: 11400000, guid: 3e5c68999b21e624d97ddbe5ffa2f12f, type: 2}
+  output: {fileID: 11400000, guid: 9016ac21de88ca74882a6fc51e92c83c, type: 2}
+  outputCount: 1
+  buildPrefab: {fileID: 0}
+  craftSeconds: 15
+  certain: 0
+  chance: 0.35
+  delayMinutes: 20
+  deadlineHours: 48
+  sleepFactor: 0.5
+  cues:
+  - type: 0
+    needsMaterials: 1
+  - type: 1
+    needsMaterials: 1
+  drawShape: 0
+  canTakeApart: 0
+  icon: {fileID: 0}

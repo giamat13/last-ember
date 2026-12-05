@@ -10068,6 +10068,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Survival.HeatSource
   maxHeatC: 30
   radius: 5
+  fullRadius: 1
   output: 1
   fearRadius: 9
   dryRadius: 3

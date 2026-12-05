@@ -165,6 +165,9 @@ MonoBehaviour:
   burnedMinutes: 0
   lit: 0
   stuckInGround: 0
+  netId: 
+  worldChunk: {x: 0, y: 0}
+  worldId: -1
 --- !u!114 &7779214948567578953
 MonoBehaviour:
   m_ObjectHideFlags: 0

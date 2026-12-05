@@ -48,6 +48,8 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - **Wild mushrooms (2026-12-04):** 32 kinds, each with its own Blender model (`Blender/tools/le_mushrooms.py`, 480-2816 tris). Each shows a look-name ("Red mushroom") until you eat it; then you remember its real name. Kinds: good food, sick, deadly (poison starts 6 game hours later, lasts longer; the name is learned only then), visions. Look-alikes make every new one a gamble. TAB shows POISONOUS ?/Yes/No/Deadly. A mushroom you know is poisonous looks a little greener. Forest kinds under trees, meadow kinds in the open; ~146 around the start point in summer. Checked in play by the user. FPS with many mushrooms not measured.
 - **Characters (2026-12-05, multiplayer branch):** "Who are you?" screen at the start of each world (man/woman, hair style and colour, skin, build, strength, age, African/Asian features), realistic MakeHuman bodies in fur clothes with walk/idle animations; others online see your look and name; V = camera behind you. Old saves ask once.
 
+- **Reindeer and bone/antler tools (2026-12-05, #82 #202 #203):** new Blender model (le_creatures.py reindeer_parts). Herds with a watcher, whole herd runs, wounded ones bleed (blood trail) and weaken, fly agaric bait, antlers in autumn/winter and shed in spring. New tools: bone awl, bone needle, antler pick (breaks ice faster). Models: Blender/tools/le_antler.py.
+
 ## Left (moved to phase 3)
 - Grass and leaves swaying in the wind.
 

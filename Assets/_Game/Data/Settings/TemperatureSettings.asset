@@ -21,6 +21,7 @@ MonoBehaviour:
   strongWindOffset: -5
   inWaterOffset: -8
   shelterWarmthC: 5.75
+  caveWarmthC: 8
   shelterHandsWarmthC: 2
   seatedFireWarmthC: 4
   seatedHandsBonus: 0.5

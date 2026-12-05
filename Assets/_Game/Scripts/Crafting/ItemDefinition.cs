@@ -60,6 +60,8 @@ namespace LastEmber.Crafting
         public float throwSpeed = 22f;
         [Tooltip("Uses before it breaks. 0 = unbreakable.")]
         public int durability;
+        [Tooltip("Blows on ice count this many times (an antler pick bites into it).")]
+        public float iceDamageFactor = 1f;
 
         [Header("Fire")]
         [Tooltip("Game minutes of burning added when used as fuel. 0 = not fuel.")]

@@ -45,22 +45,20 @@ namespace LastEmber.AI
         public string GetActionLabel(PlayerContext p) => Loc.Get("hud.butcher");
 
         public float GetHoldSeconds(PlayerContext p) =>
-            animal != null && HasCuttingTool(p) ? animal.Definition.butcherSeconds : 0f;
+            animal != null && HasCuttingTool(p) ? animal.Definition.butcherSeconds / p.Skills.Model.GatherSpeed : 0f; // practised hands butcher faster
 
         public void Interact(PlayerContext p)
         {
             if (animal == null) return;
             if (!HasCuttingTool(p)) { GameEvents.Message(Loc.Get("msg.neededge"), MessageKind.Denied); return; }
-            var drops = animal.Definition.drops;
-            if (drops != null)
-                foreach (var d in drops)
-                    if (d.item != null && d.count > 0)
-                    {
-                        int given = p.Bag.Give(d.item, d.count);
-                        if (given < d.count)
-                            WorldItem.Spawn(new ItemStack(d.item, d.count - given, GameClock.TotalHours),
-                                transform.position + Vector3.up * 0.4f, Quaternion.identity);
-                    }
+            foreach (var d in animal.Definition.DropsFor(GameClock.Season))
+                if (d.item != null && d.count > 0)
+                {
+                    int given = p.Bag.Give(d.item, d.count);
+                    if (given < d.count)
+                        WorldItem.Spawn(new ItemStack(d.item, d.count - given, GameClock.TotalHours),
+                            transform.position + Vector3.up * 0.4f, Quaternion.identity);
+                }
             PlayerAudio.Play(PlayerAudio.Sfx.HitFlesh, 0.5f);
             GameEvents.Message(Loc.Format("msg.butchered", animal.Definition.displayName));
             animal.Despawn();

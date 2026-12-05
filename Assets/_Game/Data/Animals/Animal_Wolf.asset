@@ -50,4 +50,5 @@ MonoBehaviour:
     count: 1
   - item: {fileID: 11400000, guid: 47e783f87e3efbc4ab4c18f351cc6bbc, type: 2}
     count: 2
+  coldSeasonDrops: []
   butcherSeconds: 6

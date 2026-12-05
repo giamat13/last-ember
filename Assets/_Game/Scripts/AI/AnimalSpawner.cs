@@ -29,6 +29,11 @@ namespace LastEmber.AI
         [SerializeField] private float autumnHerdChance = 0.05f;
         [SerializeField] private int herdMin = 3;
         [SerializeField] private int herdMax = 6;
+        [Tooltip("A herd of reindeer grazing the forest edge, steppe and tundra (#202).")]
+        [SerializeField] private AnimalBrain reindeerPrefab;
+        [Tooltip("Chance per check that a reindeer herd wanders in; higher in autumn, when they migrate.")]
+        [SerializeField] private float reindeerChance = 0.04f;
+        [SerializeField] private float autumnReindeerChance = 0.08f;
         [SerializeField] private int hareCount = 6;
         [SerializeField] private int wolfPackMin = 2;
         [SerializeField] private int wolfPackMax = 3;
@@ -48,6 +53,7 @@ namespace LastEmber.AI
         private AnimalBrain denBear;
         private string denKey;
         private readonly List<AnimalBrain> mammoths = new List<AnimalBrain>();
+        private readonly List<AnimalBrain> reindeer = new List<AnimalBrain>();
         private readonly Dictionary<AnimalBrain, Stack<AnimalBrain>> pools = new Dictionary<AnimalBrain, Stack<AnimalBrain>>();
         private readonly Dictionary<AnimalBrain, AnimalBrain> prefabOf = new Dictionary<AnimalBrain, AnimalBrain>();
         // Debug-spawned animals are deliberately exempt from the normal out-of-sight cleanup.
@@ -59,7 +65,7 @@ namespace LastEmber.AI
         private static bool firstHowlDone;
         /// <summary>Saved animals waiting for the walkable ground around them to be built.</summary>
         private readonly List<AnimalSave> waiting = new List<AnimalSave>();
-        private const string HareKind = "hare", WolfKind = "wolf", BearKind = "bear", MammothKind = "mammoth";
+        private const string HareKind = "hare", WolfKind = "wolf", BearKind = "bear", MammothKind = "mammoth", ReindeerKind = "reindeer";
 
         /// <summary>Online guest near the host: the host's animals are shown, none of our own.</summary>
         public static bool ShowingHostAnimals { get; set; }
@@ -75,6 +81,7 @@ namespace LastEmber.AI
         public IReadOnlyList<AnimalBrain> Wolves => wolves;
         public IReadOnlyList<AnimalBrain> Bears => bears;
         public IReadOnlyList<AnimalBrain> Mammoths => mammoths;
+        public IReadOnlyList<AnimalBrain> Reindeer => reindeer;
 
         public void Capture(SaveData data)
         {
@@ -83,6 +90,7 @@ namespace LastEmber.AI
             foreach (var w in wolves) if (w != null && w.gameObject.activeSelf) data.animals.Add(w.Capture(WolfKind));
             foreach (var w in bears) if (w != null && w.gameObject.activeSelf) data.animals.Add(w.Capture(BearKind));
             foreach (var m in mammoths) if (m != null && m.gameObject.activeSelf) data.animals.Add(m.Capture(MammothKind));
+            foreach (var r in reindeer) if (r != null && r.gameObject.activeSelf) data.animals.Add(r.Capture(ReindeerKind));
             data.animals.AddRange(waiting);
             data.emptyDens.AddRange(emptyDens);
         }
@@ -102,7 +110,7 @@ namespace LastEmber.AI
             {
                 var s = waiting[i];
                 var prefab = s.kind == HareKind ? harePrefab : s.kind == WolfKind ? wolfPrefab : s.kind == BearKind ? bearPrefab
-                    : s.kind == MammothKind ? mammothPrefab : null;
+                    : s.kind == MammothKind ? mammothPrefab : s.kind == ReindeerKind ? reindeerPrefab : null;
                 if (prefab == null) { waiting.RemoveAt(i); continue; }
                 if (!NavMesh.SamplePosition(s.position, out var hit, 4f, NavMesh.AllAreas)) continue;
                 var a = Spawn(prefab, hit.position);
@@ -160,7 +168,7 @@ namespace LastEmber.AI
             if (ctx == null) return;
             if (ShowingHostAnimals)
             {
-                if (hares.Count + wolves.Count + bears.Count + mammoths.Count + waiting.Count > 0) Clear();
+                if (hares.Count + wolves.Count + bears.Count + mammoths.Count + reindeer.Count + waiting.Count > 0) Clear();
                 return;
             }
 
@@ -180,8 +188,10 @@ namespace LastEmber.AI
             wolves.RemoveAll(w => w == null || !w.gameObject.activeSelf);
             bears.RemoveAll(w => w == null || !w.gameObject.activeSelf);
             mammoths.RemoveAll(m => m == null || !m.gameObject.activeSelf);
+            reindeer.RemoveAll(m => m == null || !m.gameObject.activeSelf);
             TrySpawnBear(ctx);
-            TrySpawnHerd(ctx);
+            TrySpawnHerd(ctx, mammothPrefab, mammoths, MammothKind, herdChance, autumnHerdChance, b => b.mammoths);
+            TrySpawnHerd(ctx, reindeerPrefab, reindeer, ReindeerKind, reindeerChance, autumnReindeerChance, b => b.reindeer);
 
             int aliveHares = 0;
             foreach (var h in hares) if (!h.IsDead) aliveHares++;
@@ -192,7 +202,7 @@ namespace LastEmber.AI
             // The world goes on forever: animals left far behind are put away (far animals don't think).
             Vector3 me = ctx.transform.position;
             float far = despawnDistance * despawnDistance;
-            foreach (var list in new[] { hares, wolves, bears, mammoths })
+            foreach (var list in new[] { hares, wolves, bears, mammoths, reindeer })
                 for (int i = list.Count - 1; i >= 0; i--)
                 {
                     var a = list[i];
@@ -210,22 +220,23 @@ namespace LastEmber.AI
         }
 
         private List<AnimalBrain> ListFor(AnimalBrain prefab) =>
-            prefab == harePrefab ? hares : prefab == bearPrefab ? bears : prefab == mammothPrefab ? mammoths : wolves;
+            prefab == harePrefab ? hares : prefab == bearPrefab ? bears : prefab == mammothPrefab ? mammoths : prefab == reindeerPrefab ? reindeer : wolves;
 
-        /// <summary>At most one herd around: 3-6 mammoths close together, where the biome lets them be.</summary>
-        private void TrySpawnHerd(PlayerContext ctx)
+        /// <summary>At most one herd of a kind around: 3-6 animals close together, where the biome lets them be.</summary>
+        private void TrySpawnHerd(PlayerContext ctx, AnimalBrain prefab, List<AnimalBrain> herd, string kind, float chance, float autumnChance,
+            System.Func<BiomeDefinition, float> biomeShare)
         {
-            if (mammothPrefab == null) return;
-            foreach (var m in mammoths) if (!m.IsDead) return;
-            foreach (var s in waiting) if (s.kind == MammothKind && !s.dead) return;
-            float chance = GameClock.Season == Season.Autumn ? autumnHerdChance : herdChance;
-            if (Random.value >= chance || !TryFindSpawnPoint(ctx, out var centre, b => b.mammoths)) return;
+            if (prefab == null) return;
+            foreach (var m in herd) if (!m.IsDead) return;
+            foreach (var s in waiting) if (s.kind == kind && !s.dead) return;
+            if (GameClock.Season == Season.Autumn) chance = autumnChance;
+            if (Random.value >= chance || !TryFindSpawnPoint(ctx, out var centre, biomeShare)) return;
             int n = Random.Range(herdMin, herdMax + 1);
             for (int i = 0; i < n; i++)
             {
                 Vector2 o = Random.insideUnitCircle * 12f;
                 if (NavMesh.SamplePosition(centre + new Vector3(o.x, 0f, o.y), out var hit, 6f, NavMesh.AllAreas))
-                    mammoths.Add(Spawn(mammothPrefab, hit.position));
+                    herd.Add(Spawn(prefab, hit.position));
             }
         }
 
@@ -358,7 +369,7 @@ namespace LastEmber.AI
         /// </summary>
         private IEnumerable<AnimalBrain> Prefabs
         {
-            get { foreach (var p in new[] { harePrefab, wolfPrefab, bearPrefab, mammothPrefab }) if (p != null) yield return p; }
+            get { foreach (var p in new[] { harePrefab, wolfPrefab, bearPrefab, mammothPrefab, reindeerPrefab }) if (p != null) yield return p; }
         }
 
         /// <summary>Ids the debug spawn command accepts: every animal this spawner has a prefab for.</summary>
@@ -423,7 +434,8 @@ namespace LastEmber.AI
             foreach (var w in wolves) if (w != null && w.gameObject.activeSelf) Recycle(w);
             foreach (var w in bears) if (w != null && w.gameObject.activeSelf) Recycle(w);
             foreach (var m in mammoths) if (m != null && m.gameObject.activeSelf) Recycle(m);
-            hares.Clear(); wolves.Clear(); bears.Clear(); mammoths.Clear(); waiting.Clear();
+            foreach (var r in reindeer) if (r != null && r.gameObject.activeSelf) Recycle(r);
+            hares.Clear(); wolves.Clear(); bears.Clear(); mammoths.Clear(); reindeer.Clear(); waiting.Clear();
             denBear = null;
         }
 

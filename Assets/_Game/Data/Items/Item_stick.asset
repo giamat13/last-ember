@@ -43,6 +43,7 @@ MonoBehaviour:
   throwable: 0
   throwSpeed: 22
   durability: 0
+  iceDamageFactor: 1
   fuelMinutes: 120
   extraSlots: 0
   placedPrefab: {fileID: 0}

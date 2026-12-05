@@ -83,7 +83,7 @@ namespace LastEmber.Net
             if (me == null || Spawner == null) return;
             var snap = new Snapshot { host = me.transform.position };
             hostAnimals.Clear();
-            foreach (var list in new[] { Spawner.Hares, Spawner.Wolves, Spawner.Bears, Spawner.Mammoths })
+            foreach (var list in new[] { Spawner.Hares, Spawner.Wolves, Spawner.Bears, Spawner.Mammoths, Spawner.Reindeer })
                 foreach (var b in list)
                 {
                     if (b == null || !b.gameObject.activeSelf || b.Definition == null) continue;

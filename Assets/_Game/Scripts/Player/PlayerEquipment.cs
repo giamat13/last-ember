@@ -114,6 +114,7 @@ namespace LastEmber.Player
                 if (target != null)
                 {
                     bool vital = hit.collider.CompareTag("VitalSpot");
+                    if (target is LastEmber.World.IceSheet && item != null) dmg *= item.iceDamageFactor;
                     target.TakeHit(new HitInfo { Damage = vital ? dmg * 2f : dmg, Point = hit.point, Direction = cam.forward, Source = gameObject,
                         Fire = HeldStack != null && HeldStack.lit && !HeldStack.item.smoulders });
                     PlayerAudio.PlayAt(target is LastEmber.World.IceSheet ? PlayerAudio.Sfx.HitHard : PlayerAudio.Sfx.HitFlesh, hit.point);

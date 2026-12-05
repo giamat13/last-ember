@@ -38,6 +38,8 @@ namespace LastEmber.AI
         public float CurrentSpeed => agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
         public bool IsAsleep { get; private set; }
         public bool IsTired => endurance != null && endurance.IsTired;
+        /// <summary>Head down (grazing) or up, when the species decides it; null = the gait's own idle grazing.</summary>
+        public virtual bool? HeadDown => null;
 
         /// <summary>Raised by the spawner to recycle the animal (pooling).</summary>
         public System.Action<AnimalBrain> Despawned;
@@ -147,6 +149,14 @@ namespace LastEmber.AI
             if (player == null || HurtOther == null) return false;
             HurtOther(player, damage, shake);
             return true;
+        }
+
+        /// <summary>Health lost without a hit (bleeding); it dies at none left.</summary>
+        protected void LoseHealth(float amount)
+        {
+            if (IsDead || amount <= 0f) return;
+            health -= amount;
+            if (health <= 0f) Die();
         }
 
         protected abstract void OnSpawned();

@@ -57,6 +57,7 @@ namespace LastEmber.Core
                 case "roar": return Variants("roar", 2, (i, r) => Roar(r));
                 case "trumpet": return Variants("trumpet", 3, (i, r) => Trumpet(r));
                 case "squeak": return Variants("squeak", 2, (i, r) => Squeak(r));
+                case "snort": return Variants("snort", 3, (i, r) => Snort(r));
                 case "craft": return Variants("craft", 3, (i, r) => Knap(r));
                 case "drill": return Variants("drill", 2, (i, r) => Drill(r));
                 case "ignite": return new[] { Make("ignite", 1.6f, Ignite(new System.Random(5))) };
@@ -437,6 +438,23 @@ namespace LastEmber.Core
                 d[i] = (s * 0.8f + lp * 0.25f) * env;
             }
             Normalize(d, 0.85f);
+            return d;
+        }
+
+        /// <summary>A reindeer's alarm snort: a short hard burst of breath through the nose over a low grunt.</summary>
+        private static float[] Snort(System.Random r)
+        {
+            int n = (int)((0.3f + (float)r.NextDouble() * 0.12f) * Rate);
+            var d = new float[n];
+            float lp = 0f, f0 = 95f + (float)r.NextDouble() * 30f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Clamp01(t * 30f) * Mathf.Pow(1f - t, 2.2f);
+                lp += (Noise(r) - lp) * 0.22f;
+                d[i] = (lp * 1.4f + Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * f0) * 0.35f) * env;
+            }
+            Normalize(d, 0.7f);
             return d;
         }
 

@@ -389,3 +389,6 @@ MonoBehaviour:
   burnedMinutes: 0
   lit: 0
   stuckInGround: 0
+  netId: 
+  worldChunk: {x: 0, y: 0}
+  worldId: -1

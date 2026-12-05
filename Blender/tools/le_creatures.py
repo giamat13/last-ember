@@ -1,4 +1,4 @@
-﻿"""Animals: an Ice Age mountain hare and a wolf. Loaded by le_all.py (needs le_blend / le_plants helpers and
+"""Animals: an Ice Age mountain hare and a wolf. Loaded by le_all.py (needs le_blend / le_plants helpers and
 le_arms for _capsule / U2B; le_all loads le_arms after this file, so they are looked up when called).
 
 Each animal is a set of rigid parts (body, head, four legs, tail) that the game moves with AnimalGait, so no
@@ -27,6 +27,9 @@ def animal_fur_material(name, coat):
     col = mixc(nt, _m(nt, 'MULTIPLY', back, coat['back_amt']), col, coat['back'])
     belly = mrange(nt, z, coat['belly_z'][0], coat['belly_z'][1], smooth=True)
     col = mixc(nt, _m(nt, 'MULTIPLY', belly, coat['belly_amt']), col, coat['belly'])
+    if 'leg' in coat:  # reindeer: dark brown lower legs below the pale belly
+        lg = mrange(nt, z, coat['leg_z'][0], coat['leg_z'][1], smooth=True)
+        col = mixc(nt, lg, col, coat['leg'])
     if 'tip_z' in coat:  # hare: black ear tips
         tip = mrange(nt, z, coat['tip_z'], coat['tip_z'] + 0.012, smooth=True)
         col = mixc(nt, tip, col, (0.03, 0.025, 0.02))
@@ -296,6 +299,73 @@ def hare_parts():
     return P
 
 
+REINDEER_COAT = dict(scale=6.0, side=((0.2, 0.17, 0.13), (0.36, 0.31, 0.24)), back=(0.12, 0.095, 0.07),
+                     back_z=(1.05, 1.25), back_amt=0.6, belly=(0.68, 0.64, 0.56), belly_z=(0.85, 0.7),
+                     belly_amt=0.8, strand=700.0, bump=0.003, leg=(0.07, 0.05, 0.035), leg_z=(0.66, 0.52))
+
+
+def _antler(H, s):
+    """One antler: a long beam sweeping back and up, then forward, a flat brow tine over the face, a bez tine
+    and a few tines at the top. Capsules for the antler (3rd material list)."""
+    pts = [H(0.05 * s, 0.08, -0.02), H(0.15 * s, 0.3, -0.15), H(0.28 * s, 0.55, -0.2), H(0.33 * s, 0.8, -0.05),
+           H(0.28 * s, 0.95, 0.15), H(0.2 * s, 1.0, 0.3)]
+    r = [0.038, 0.033, 0.029, 0.025, 0.02, 0.012]
+    pts, r = _smooth_curve(pts, r, 4)
+    caps = [(pts[i], pts[i + 1], (r[i], r[i]), (r[i + 1], r[i + 1])) for i in range(len(pts) - 1)]
+    for a, b, ra, rb in ((H(0.08 * s, 0.15, -0.06), H(0.05 * s, 0.13, 0.12), 0.016, 0.008),   # brow tine
+                         (H(0.05 * s, 0.13, 0.12), H(0.03 * s, 0.07, 0.2), 0.01, 0.005),
+                         (H(0.2 * s, 0.42, -0.18), H(0.22 * s, 0.56, 0.08), 0.014, 0.005),   # bez tine
+                         (H(0.33 * s, 0.8, -0.05), H(0.42 * s, 0.95, -0.03), 0.012, 0.004),   # top tines
+                         (H(0.28 * s, 0.95, 0.15), H(0.37 * s, 1.05, 0.24), 0.011, 0.004),
+                         (H(0.31 * s, 0.88, 0.04), H(0.36 * s, 1.02, 0.05), 0.01, 0.004)):
+        caps.append((a, b, (ra, ra), (rb, rb)))
+    return caps
+
+
+def reindeer_parts():
+    """Reindeer (Rangifer tarandus), a bull: ~1.1 m at the shoulder, deep chest, pale neck mane, short tail,
+    big broad hooves, long sweeping antlers (cows carry them too, smaller)."""
+    P = {}
+    P['SK_Reindeer_Body'] = ((0.0, 1.0, 0.0), [
+        ((0, 1.0, 0.45), (0, 1.0, -0.05), (0.24, 0.3), (0.22, 0.28)),       # chest and ribs
+        ((0, 1.0, -0.05), (0, 1.02, -0.55), (0.22, 0.28), (0.2, 0.25)),     # belly and hips
+        ((0, 1.0, -0.55), (0, 0.95, -0.72), (0.18, 0.2), (0.12, 0.14)),     # rump
+        ((0, 1.15, 0.5), (0, 1.42, 0.78), (0.13, 0.17), (0.09, 0.11)),      # neck
+        ((0, 0.95, 0.55), (0, 1.18, 0.78), (0.1, 0.12), (0.07, 0.08)),      # mane under the neck
+        ((0.14, 1.0, 0.42), (0.14, 0.78, 0.44), (0.08, 0.12), (0.07, 0.08)),  # shoulders
+        ((-0.14, 1.0, 0.42), (-0.14, 0.78, 0.44), (0.08, 0.12), (0.07, 0.08)),
+        ((0.14, 1.0, -0.55), (0.14, 0.75, -0.52), (0.09, 0.14), (0.07, 0.08)),  # thighs
+        ((-0.14, 1.0, -0.55), (-0.14, 0.75, -0.52), (0.09, 0.14), (0.07, 0.08)),
+    ], [])
+    hx, hy, hz = 0.0, 1.45, 0.82
+    H = lambda x, y, z: (hx + x, hy + y, hz + z)
+    P['SK_Reindeer_Head'] = ((hx, hy, hz), [
+        (H(0, 0.0, -0.03), H(0, -0.02, 0.12), (0.09, 0.1), (0.08, 0.085)),       # skull
+        (H(0, -0.05, 0.12), H(0, -0.1, 0.36), (0.07, 0.075), (0.055, 0.06)),     # long muzzle
+        (H(0.08, 0.05, -0.02), H(0.17, 0.08, -0.06), (0.03, 0.015), (0.015, 0.008)),  # ears
+        (H(-0.08, 0.05, -0.02), H(-0.17, 0.08, -0.06), (0.03, 0.015), (0.015, 0.008)),
+    ], [
+        (H(0, -0.1, 0.37), H(0, -0.105, 0.385), (0.035, 0.03), (0.03, 0.025)),   # nose
+        (H(0.075, 0.02, 0.1), H(0.075, 0.02, 0.105), (0.014, 0.014), (0.014, 0.014)),  # eyes
+        (H(-0.075, 0.02, 0.1), H(-0.075, 0.02, 0.105), (0.014, 0.014), (0.014, 0.014)),
+    ], _antler(H, 1) + _antler(H, -1))
+    for s in (1, -1):
+        n = 'L' if s < 0 else 'R'
+        fx = 0.14 * s
+        P['Leg_F' + n] = ((fx, 0.82, 0.42), _leg(fx, 0.82, [(fx, 0.82, 0.42), (fx, 0.45, 0.44), (fx, 0.12, 0.42)],
+                                                [0.08, 0.046, 0.037],
+                                                ((fx, 0.13, 0.42), (fx, 0.08, 0.43), (0.03, 0.03), (0.03, 0.03))),
+                          [((fx, 0.05, 0.43), (fx, 0.03, 0.49), (0.04, 0.03), (0.036, 0.022))])   # broad hoof
+        P['Leg_B' + n] = ((fx, 0.82, -0.55), _leg(fx, 0.82, [(fx, 0.82, -0.55), (fx, 0.55, -0.5), (fx, 0.42, -0.64),
+                                                             (fx, 0.12, -0.6)], [0.09, 0.055, 0.04, 0.037],
+                                                  ((fx, 0.13, -0.6), (fx, 0.08, -0.59), (0.03, 0.03), (0.03, 0.03))),
+                          [((fx, 0.05, -0.6), (fx, 0.03, -0.54), (0.04, 0.03), (0.036, 0.022))])
+    P['SK_Reindeer_Tail'] = ((0.0, 0.98, -0.74), [
+        ((0, 0.98, -0.74), (0, 0.9, -0.8), (0.05, 0.035), (0.04, 0.03)),
+    ], [])
+    return P
+
+
 # ------------------------------------------------------------------ build
 
 def _caps_object(name, caps):
@@ -320,11 +390,13 @@ def _part_id(ob, pid):
 
 def build_animal(kind, voxel, fur_disp, budget, bake_size):
     reset_scene()
-    parts = {"wolf": wolf_parts, "hare": hare_parts, "bear": bear_parts, "mammoth": mammoth_parts}[kind]()
+    parts = {"wolf": wolf_parts, "hare": hare_parts, "bear": bear_parts, "mammoth": mammoth_parts,
+             "reindeer": reindeer_parts}[kind]()
     fur = animal_fur_material("M_tmp_Fur_" + kind,
-                              {"wolf": WOLF_COAT, "hare": HARE_COAT, "bear": BEAR_COAT, "mammoth": MAMMOTH_COAT}[kind])
+                              {"wolf": WOLF_COAT, "hare": HARE_COAT, "bear": BEAR_COAT, "mammoth": MAMMOTH_COAT,
+                               "reindeer": REINDEER_COAT}[kind])
     dark = dark_material("M_tmp_Dark_" + kind)
-    ivory = dark_material("M_tmp_Ivory_" + kind, col=(0.46, 0.37, 0.24), rough=0.4)
+    ivory = dark_material("M_tmp_Ivory_" + kind, col=(0.36, 0.28, 0.19) if kind == "reindeer" else (0.46, 0.37, 0.24), rough=0.4)
     tex = noise_tex("fur_clumps_" + kind, 'CLOUDS', size=fur_disp[1])
     total_area = 0.0
     built = []
@@ -398,6 +470,8 @@ def make_animal(kind):
         low, names = build_animal("wolf", 0.0042, (0.01, 0.035), 24000, 2048)
     elif kind == "mammoth":
         low, names = build_animal("mammoth", 0.012, (0.05, 0.12), 32000, 2048)
+    elif kind == "reindeer":
+        low, names = build_animal("reindeer", 0.007, (0.012, 0.04), 24000, 2048)
     elif kind == "bear":
         low, names = build_animal("bear", 0.0065, (0.03, 0.07), 28000, 2048)
     else:

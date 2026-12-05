@@ -52,6 +52,7 @@ MonoBehaviour:
   wolves: 0.9
   bears: 0.15
   mammoths: 0.7
+  reindeer: 1
   yarrow: 0.1
   dryas: 1.6
   marigold: 0

@@ -429,6 +429,7 @@ namespace LastEmber.Core
             {"debug.command.biome.here", "You are in: {0}"},
             {"debug.command.biome.usage", "Usage: biome [name] [tp] | biome visual [on|off]. Biomes: {0}"},
             {"debug.command.biome.none", "No {0} within {1} km."},
+            {"debug.command.find.nonenear", "No {0} near you right now (herds come by chance). Try: spawn reindeer"},
             {"debug.command.biome.found", "{0}: {1:0} m away, bearing {2:0}° (turn {3:0}° {4})"},
             {"debug.command.right", "right"},
             {"debug.command.left", "left"},

@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using LastEmber.Core;
 using LastEmber.Crafting;
 
 namespace LastEmber.AI
@@ -66,6 +68,16 @@ namespace LastEmber.AI
 
         [Header("Drops (butchering)")]
         public ItemAmount[] drops;
+        [Tooltip("Added to the drops in autumn and winter only (reindeer antlers: shed in spring, growing in summer).")]
+        public ItemAmount[] coldSeasonDrops;
         public float butcherSeconds = 3f;
+
+        /// <summary>What butchering it gives in this season.</summary>
+        public IEnumerable<ItemAmount> DropsFor(Season season)
+        {
+            if (drops != null) foreach (var d in drops) yield return d;
+            if (coldSeasonDrops != null && (season == Season.Autumn || season == Season.Winter))
+                foreach (var d in coldSeasonDrops) yield return d;
+        }
     }
 }

@@ -175,6 +175,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Survival.Shelter
   insideCenter: {x: 0, y: 0.80999994, z: -1.008}
   insideSize: {x: 2.9, y: 1.6199999, z: 1.9200001}
+  cave: 0
 --- !u!1 &5766912013219023867
 GameObject:
   m_ObjectHideFlags: 0

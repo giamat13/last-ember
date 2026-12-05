@@ -74,6 +74,9 @@ MonoBehaviour:
   burnedMinutes: 0
   lit: 0
   stuckInGround: 0
+  netId: 
+  worldChunk: {x: 0, y: 0}
+  worldId: -1
 --- !u!1 &5464948804648216403
 GameObject:
   m_ObjectHideFlags: 0

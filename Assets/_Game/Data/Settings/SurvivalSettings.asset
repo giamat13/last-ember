@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a486c9b8a35b82448def38ecb379870, type: 3}
   m_Name: SurvivalSettings
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Survival.SurvivalSettings
+  rememberedBeds: 8
   hungerDrainPerHour: 4
   hungerHardWorkMultiplier: 2
   starvationDamagePerHour: 6

@@ -51,7 +51,7 @@ namespace LastEmber.EditorTools
             public QualityProfile[] quality;
             public readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
             public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
-            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bearPrefab, mammothPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
+            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bearPrefab, mammothPrefab, reindeerPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
             public GameObject[] treePrefabs, rockPrefabs;
             public Material sky;
         }
@@ -205,6 +205,7 @@ namespace LastEmber.EditorTools
                 if (it.heldPosition == new Vector3(0.25f, -0.25f, 0.5f)) it.heldPosition = Vector3.zero;
             BuildBearItems(b);
             BuildMammothItems(b);
+            BuildReindeerItems(b);
             BuildBogItems(b);
             BuildFruitItems(b);
             // Fishing and tier-4 gear (Blender/tools/le_fishing.py)
@@ -342,6 +343,26 @@ namespace LastEmber.EditorTools
             stoneSpearRecipe.prerequisites.Add("spear");
             stoneSpearRecipe.tier = 4;
             Bonus(stoneSpearRecipe, 0.35f, 20f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true), (CueType.SeeHunter, false));
+
+            // Bone and antler tools (#82, #137): the idea comes from holding the bone or antler.
+            var awlRecipe = Recipe("bone_awl", "Bone awl", 8f, b.items["bone_awl"], (bone, 1));
+            awlRecipe.tools.Add(sharp);
+            awlRecipe.tier = 2;
+            awlRecipe.idea = "A splinter of bone, scraped to a point on a stone, would push holes through hide.";
+            Bonus(awlRecipe, 0.4f, 15f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true));
+
+            var needleRecipe = Recipe("bone_needle", "Bone needle", 15f, b.items["bone_needle"], (bone, 1));
+            needleRecipe.tools.Add(sharp);
+            needleRecipe.tools.Add(b.items["bone_awl"]); // the awl bores the eye
+            needleRecipe.prerequisites.Add("bone_awl");
+            needleRecipe.tier = 3;
+            needleRecipe.idea = "A thin sliver of bone with a hole bored at one end would pull a string through hide behind it.";
+            Bonus(needleRecipe, 0.35f, 20f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true));
+
+            var pickRecipe = Recipe("antler_pick", "Antler pick", 12f, b.items["antler_pick"], (b.items["antler"], 1), (stick, 1), (rope, 1));
+            pickRecipe.tier = 3;
+            pickRecipe.idea = "The hard tine of an antler bound to a stick would bite into ice and frozen ground.";
+            Bonus(pickRecipe, 0.4f, 15f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true));
 
             var basketRecipe = Recipe("basket", "Basket", 25f, basket, (rope, 3));
             basketRecipe.idea = "Rope coiled round and round and sewn to itself would hold many things at once.";
@@ -533,6 +554,7 @@ namespace LastEmber.EditorTools
             b.fish = BuildFish(b);
             b.bearPrefab = BuildBear(b);
             b.mammothPrefab = BuildMammoth(b);
+            b.reindeerPrefab = BuildReindeer(b);
             b.recipes["smoking_rack"].buildPrefab = BuildSmokingRack(b);
             EditorUtility.SetDirty(b.recipes["smoking_rack"]);
             b.recipes["cairn"].buildPrefab = BuildCairn();
@@ -600,6 +622,10 @@ namespace LastEmber.EditorTools
             Make("fishing_rod", "SM_Item_FishingRod", "Item_FishingRod", true);
             Make("stone_spear", "SM_Item_StoneSpear", "Item_StoneSpear", true);
             Make("basket", "SM_Item_Basket", "Item_Basket", false);
+            Make("antler", "SM_Item_Antler", "Item_Antler", true);
+            Make("bone_awl", "SM_Item_BoneAwl", "Item_BoneAwl", false);
+            Make("bone_needle", "SM_Item_BoneNeedle", "Item_BoneNeedle", false);
+            Make("antler_pick", "SM_Item_AntlerPick", "Item_AntlerPick", true);
             b.items["basket"].placedPrefab = BuildPlacedBasket(b);
             Make("charred_stick", "SM_Item_Stick", null, true, mat: Tinted("Item_Stick", "CharredStick", new Color(0.22f, 0.19f, 0.17f)));
             Make("torch", "SM_Item_Torch", "Item_Torch", true);

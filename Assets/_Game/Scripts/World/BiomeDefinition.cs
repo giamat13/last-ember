@@ -114,6 +114,8 @@ namespace LastEmber.World
         [Range(0f, 1f)] public float bears = 1f;
         [Tooltip("Woolly mammoth herds: open steppe and tundra.")]
         [Range(0f, 1f)] public float mammoths;
+        [Tooltip("Reindeer herds: forest edge, steppe and tundra.")]
+        [Range(0f, 1f)] public float reindeer;
 
         public bool Fits(float t, float m, float e) =>
             t >= temperature.x && t <= temperature.y && m >= moisture.x && m <= moisture.y && e >= elevation.x && e <= elevation.y;
