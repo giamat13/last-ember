@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6788220074458723270}
   - component: {fileID: 5666716979651163744}
   - component: {fileID: 4348183223969159765}
+  - component: {fileID: 729272291112905172}
   m_Layer: 0
   m_Name: PF_Coop
   m_TagString: Untagged
@@ -120,3 +121,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Net.CoopSession
   maxPlayers: 4
   codeFontSize: 22
+  publicListSize: 20
+--- !u!114 &729272291112905172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3497622447879109267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f3384070321d5441af76c85e78ce2f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Net.CoopWorld
+  joinTimeoutSeconds: 30

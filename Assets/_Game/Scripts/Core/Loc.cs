@@ -53,6 +53,7 @@ namespace LastEmber.Core
             {"coop.join.action", "JOIN"},
             {"coop.starting", "Starting the online game..."},
             {"coop.joining", "Joining..."},
+            {"coop.noworld", "the world did not arrive from the host"},
             {"coop.failed", "Could not go online: {0}"},
             {"coop.code", "Friends join with code: {0}   ({1} here)"},
             {"coop.lost", "The online game ended: the host left or the connection dropped."},

@@ -493,9 +493,10 @@ namespace LastEmber.UI
             finally { coopBusy = false; }
         }
 
-        private void EnterAsGuest(int seed)
+        private void EnterAsGuest(SaveData world)
         {
-            GameSession.NewGame(seed);
+            SaveService.BeginLoad(world);
+            GameSession.Species = HumanSpecies.HomoSapiens; // shortcut: the guest's own choice comes with the character creator
             WorldLibrary.ClearActiveWorld();
             SaveService.SavingDisabled = true;
             LoadWorld();

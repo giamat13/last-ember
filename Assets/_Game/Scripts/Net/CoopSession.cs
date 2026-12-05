@@ -67,6 +67,7 @@ namespace LastEmber.Net
             }.WithRelayNetwork();
             session = await MultiplayerService.Instance.CreateSessionAsync(options);
             NetworkManager.Singleton.OnClientStopped += OnNetworkStopped;
+            CoopNet.Hook();
             return session.Code;
         }
 
@@ -78,23 +79,28 @@ namespace LastEmber.Net
             return found.Sessions;
         }
 
-        /// <summary>Joins a friend's online game by its code. Returns the seed of their world.</summary>
-        public Task<int> JoinByCode(string code) =>
+        /// <summary>Joins a friend's online game by its code. Returns their world as it is now.</summary>
+        public Task<SaveData> JoinByCode(string code) =>
             Join(() => MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant()));
 
-        /// <summary>Joins a game from the public list. Returns the seed of its world.</summary>
-        public Task<int> JoinById(string id) => Join(() => MultiplayerService.Instance.JoinSessionByIdAsync(id));
+        /// <summary>Joins a game from the public list. Returns its world as it is now.</summary>
+        public Task<SaveData> JoinById(string id) => Join(() => MultiplayerService.Instance.JoinSessionByIdAsync(id));
 
-        private async Task<int> Join(Func<Task<ISession>> join)
+        private async Task<SaveData> Join(Func<Task<ISession>> join)
         {
             await SignIn();
             session = await join();
             NetworkManager.Singleton.OnClientStopped += OnNetworkStopped;
-            if (session.Properties.TryGetValue(SeedKey, out var seed)
-                && int.TryParse(seed.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
-                return value;
-            await Leave();
-            throw new InvalidOperationException("The online game has no world seed.");
+            CoopNet.Hook();
+            try
+            {
+                return await GetComponent<CoopWorld>().FetchWorld();
+            }
+            catch
+            {
+                await Leave();
+                throw;
+            }
         }
 
         /// <summary>Leaves the online game (the host closes it for everyone). Safe to call when not online.</summary>
