@@ -22,6 +22,7 @@ namespace LastEmber.Net
         [SerializeField, Min(1f)] private float nameDistance = 12f;
         [SerializeField, Range(0.01f, 0.5f)] private float nameAimRadius = 0.12f; // share of the screen around its centre
         [SerializeField] private float nameHeight = 2.05f;
+        [SerializeField] private float sleepLift = 0.15f;
         [SerializeField, Min(8)] private int nameFontSize = 20;
 
         // Written by the host only (server-write is the default).
@@ -42,6 +43,22 @@ namespace LastEmber.Net
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         private readonly NetworkVariable<bool> away = new NetworkVariable<bool>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        private readonly NetworkVariable<bool> sleeping = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        private static readonly System.Collections.Generic.List<CoopAvatar> all = new System.Collections.Generic.List<CoopAvatar>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Hook()
+        {
+            all.Clear();
+            GameSession.LocalAway = false;
+            GameSession.EveryoneAsleep = () =>
+            {
+                foreach (var a in all) if (a != null && !a.IsOwner && !a.away.Value && !a.sleeping.Value) return false;
+                return true;
+            };
+        }
 
         // Written by the host: may this player use cheats (owner or op'ed, checked against their account).
         private readonly NetworkVariable<bool> mayCheat = new NetworkVariable<bool>();
@@ -63,6 +80,7 @@ namespace LastEmber.Net
         {
             DontDestroyOnLoad(gameObject); // a guest connects in the menu, then loads the world scene
             body.SetActive(!IsOwner);
+            all.Add(this);
             if (IsOwner)
             {
                 playerName.Value = new FixedString64Bytes(string.IsNullOrEmpty(Cloud.UserName) ? Loc.Get("coop.noname") : Cloud.UserName);
@@ -86,12 +104,14 @@ namespace LastEmber.Net
             look.OnValueChanged -= ShowLook;
             mayCheat.OnValueChanged -= OnMayCheat;
             GameEvents.OnAfkRequested -= SetAway;
-            if (IsOwner) LocalMayCheat = false;
+            all.Remove(this);
+            if (IsOwner) { LocalMayCheat = false; GameSession.LocalAway = false; }
         }
 
         private void SetAway(bool on)
         {
             away.Value = on;
+            GameSession.LocalAway = on;
             GameEvents.Message(Loc.Get(on ? "afk.on" : "afk.off"), MessageKind.Event);
         }
 
@@ -162,6 +182,7 @@ namespace LastEmber.Net
                 transform.SetPositionAndRotation(p.position, Quaternion.Euler(0f, p.eulerAngles.y, 0f));
                 if (crouching.Value != local.Motor.IsCrouching) crouching.Value = local.Motor.IsCrouching;
                 if (covered.Value != local.Vitals.IsCoveredWithHide) covered.Value = local.Vitals.IsCoveredWithHide;
+                if (sleeping.Value != local.Asleep) sleeping.Value = local.Asleep;
             }
             else
             {
@@ -172,6 +193,9 @@ namespace LastEmber.Net
                 }
                 if (bodyModel == null) bodyModel = body.GetComponent<CharacterModel>();
                 if (bodyModel != null) { bodyModel.Crouching = crouching.Value; bodyModel.Covered = covered.Value; }
+                // asleep: lying on the back instead of standing on the bed
+                body.transform.localRotation = sleeping.Value ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
+                body.transform.localPosition = sleeping.Value ? new Vector3(0f, sleepLift, 0f) : Vector3.zero;
             }
 
             if (!IsOwnedByServer) return;

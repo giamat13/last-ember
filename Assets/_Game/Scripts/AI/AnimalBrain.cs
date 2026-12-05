@@ -96,7 +96,7 @@ namespace LastEmber.AI
             Think(dt, dist);
         }
 
-        protected bool PlayerDead => PlayerContext.Local == null || PlayerContext.Local.Vitals.IsDead;
+        protected bool PlayerDead => PlayerContext.Local == null || PlayerContext.Local.Vitals.IsDead || GameSession.LocalAway; // away host: ignored
 
         protected abstract void OnSpawned();
         protected abstract void Think(float dt, float distToPlayer);

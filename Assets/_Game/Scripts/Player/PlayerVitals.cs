@@ -157,7 +157,7 @@ namespace LastEmber.Player
 
         private void Update()
         {
-            if (IsDead) return;
+            if (IsDead || GameSession.LocalAway) return; // away: as if out of the world
             float dt = Time.deltaTime;
             float hours = GameClock.ToGameHours(dt);
             Vector3 pos = transform.position;
@@ -262,7 +262,7 @@ namespace LastEmber.Player
 
         public void TakeDamage(float amount, DamageType type)
         {
-            if (IsDead || amount <= 0f) return;
+            if (IsDead || amount <= 0f || GameSession.LocalAway) return;
             Model.Damage(amount);
             LastDamageType = type;
             GameEvents.PlayerDamaged(amount, type);
