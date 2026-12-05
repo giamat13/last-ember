@@ -18,6 +18,7 @@ namespace LastEmber.Net
         private const string FireChannel = "fire";
         private const string DropChannel = "drop";
         private const string WorldChannel = "world";
+        private const string BagChannel = "bag";
         private const string TakeChannel = "take";
 
         [System.Serializable]
@@ -43,6 +44,9 @@ namespace LastEmber.Net
             GameEvents.OnWorldChanged -= SendWorld;
             GameEvents.OnWorldChanged += SendWorld;
             CoopNet.Listen(WorldChannel, OnWorld);
+            GameEvents.OnBagChanged -= SendBag;
+            GameEvents.OnBagChanged += SendBag;
+            CoopNet.Listen(BagChannel, OnBag);
             CoopNet.Listen(TakeChannel, OnTaken);
         }
 
@@ -108,6 +112,19 @@ namespace LastEmber.Net
             }
             finally { WorldItem.Quiet = false; }
             if (CoopNet.IsHost) CoopNet.SendToGuests(DropChannel, text, from);
+        }
+
+        private static void SendBag(BagSave s) => Share(BagChannel, JsonUtility.ToJson(s));
+
+        private static void OnBag(ulong from, string text)
+        {
+            BagSave s;
+            try { s = JsonUtility.FromJson<BagSave>(text); } catch (System.ArgumentException) { return; }
+            var me = PlayerContext.Local;
+            if (s == null || string.IsNullOrEmpty(s.id) || s.stacks == null || me == null || !float.IsFinite(s.position.x)
+                || !float.IsFinite(s.position.y) || !float.IsFinite(s.position.z)) return;
+            DroppedBag.ApplyRemote(s, me.Bag.Database);
+            if (CoopNet.IsHost) CoopNet.SendToGuests(BagChannel, text, from);
         }
 
         private static void SendWorld(WorldChange c) => Share(WorldChannel, JsonUtility.ToJson(c));

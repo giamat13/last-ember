@@ -29,6 +29,21 @@ namespace LastEmber.Net
             HurtRpc(Mathf.Clamp(damage, 0f, maxDamage)); // a guest's number is not trusted beyond the cap
         }
 
+        /// <summary>Host: an animal hit this player (their health lives on their own computer).</summary>
+        public void AnimalHit(float damage, float shake)
+        {
+            if (IsServer) AnimalHurtRpc(Mathf.Clamp(damage, 0f, maxDamage * 3f), shake);
+        }
+
+        [Rpc(SendTo.Owner)]
+        private void AnimalHurtRpc(float damage, float shake)
+        {
+            var me = PlayerContext.Local;
+            if (me == null || me.Vitals.IsDead) return;
+            me.Vitals.TakeDamage(damage, DamageType.Animal);
+            me.Look.Shake(shake);
+        }
+
         [Rpc(SendTo.Owner)]
         private void HurtRpc(float damage)
         {

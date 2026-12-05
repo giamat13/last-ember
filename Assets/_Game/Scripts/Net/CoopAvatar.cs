@@ -46,6 +46,15 @@ namespace LastEmber.Net
         private readonly NetworkVariable<bool> burning = new NetworkVariable<bool>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         private ParticleSystem flames;
+        private readonly NetworkVariable<bool> down = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        /// <summary>The other players animals here may go for: alive, not away.</summary>
+        public static System.Collections.Generic.IEnumerable<Transform> OthersAlive()
+        {
+            foreach (var a in all)
+                if (a != null && a.IsSpawned && !a.IsOwner && !a.away.Value && !a.down.Value) yield return a.transform;
+        }
         private readonly NetworkVariable<bool> sleeping = new NetworkVariable<bool>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
@@ -188,6 +197,7 @@ namespace LastEmber.Net
                 if (sleeping.Value != local.Asleep) sleeping.Value = local.Asleep;
                 bool onFire = local.Vitals.IsOnFire && !local.Vitals.IsDead;
                 if (burning.Value != onFire) burning.Value = onFire;
+                if (down.Value != local.Vitals.IsDead) down.Value = local.Vitals.IsDead;
             }
             else
             {

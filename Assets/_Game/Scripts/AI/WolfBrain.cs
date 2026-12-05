@@ -176,10 +176,7 @@ namespace LastEmber.AI
 
         private void Bite()
         {
-            var ctx = PlayerContext.Local;
-            if (ctx == null) return;
-            ctx.Vitals.TakeDamage(definition.attackDamage, DamageType.Animal);
-            ctx.Look.Shake(0.6f);
+            if (!HurtTarget(definition.attackDamage, 0.6f)) return;
             PlayerAudio.PlayNamedAt("growl", transform.position, 1f, 25f);
         }
 

@@ -126,7 +126,7 @@ namespace LastEmber.World
                     if (stack != null) stacks.Add(stack);
                 }
                 var at = OnNewGround(s.position);
-                if (stacks.Count > 0) DroppedBag.Spawn(at, stacks).transform.position = at;
+                if (stacks.Count > 0) DroppedBag.Spawn(at, stacks, s.id, false).transform.position = at;
             }
         }
 
@@ -149,7 +149,7 @@ namespace LastEmber.World
             foreach (var bag in DroppedBag.All)
             {
                 if (bag == null) continue;
-                var s = new BagSave { position = bag.transform.position };
+                var s = new BagSave { position = bag.transform.position, id = bag.NetId };
                 foreach (var stack in bag.Stacks) s.stacks.Add(stack.ToSave());
                 data.bags.Add(s);
             }

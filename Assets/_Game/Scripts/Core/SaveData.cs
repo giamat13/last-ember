@@ -191,6 +191,7 @@ namespace LastEmber.Core
     {
         public Vector3 position;
         public List<StackSave> stacks = new List<StackSave>();
+        public string id; // the same bag on every player's computer (online); empty in old saves
     }
 
     [Serializable]

@@ -125,10 +125,7 @@ namespace LastEmber.AI
         {
             if (Time.time - lastStrike < definition.attackCooldown) return false;
             lastStrike = Time.time;
-            var ctx = PlayerContext.Local;
-            if (ctx == null) return true;
-            ctx.Vitals.TakeDamage(definition.attackDamage, DamageType.Animal);
-            ctx.Look.Shake(1.5f);
+            if (!HurtTarget(definition.attackDamage, 1.5f)) return true;
             Trumpet();
             return true;
         }
