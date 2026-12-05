@@ -87,6 +87,7 @@ namespace LastEmber.World
         {
             if (settings == null) { Debug.LogError("WorldStreamer: no WorldGenSettings."); enabled = false; return; }
             Instance = this;
+            GameEvents.OnRemoteWorldChanged += ApplyRemote;
 
             if (GameSession.Seed == 0) GameSession.Seed = Random.Range(1, int.MaxValue);
             Noise = new WorldNoise(GameSession.Seed, settings);
@@ -178,6 +179,7 @@ namespace LastEmber.World
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+            GameEvents.OnRemoteWorldChanged -= ApplyRemote;
             RiverWater.Level = float.NegativeInfinity;
             RiverWater.LakeTest = null;
             RiverWater.BogTest = null;
@@ -531,7 +533,7 @@ namespace LastEmber.World
             chunk.pickups = Group("Pickups");
             ignoreRoots.Add(chunk.plants);
             ignoreRoots.Add(chunk.pickups);
-            chunk.loose = new LooseItems();
+            chunk.loose = new LooseItems(chunk.coord);
             taken.TryGetValue(chunk.coord, out var gone);
 
             foreach (var o in d.objects)
@@ -561,7 +563,12 @@ namespace LastEmber.World
                 var rot = Quaternion.Euler(o.tiltX, o.yaw, o.tiltZ);
                 var g = Instantiate(prefab, o.position, rot, parent);
                 if (o.scale != 1f) g.transform.localScale = Vector3.one * o.scale;
-                if (pickup) chunk.items.Add((o.id, g));
+                if (pickup)
+                {
+                    chunk.items.Add((o.id, g));
+                    var wi = g.GetComponent<WorldItem>();
+                    wi.worldChunk = chunk.coord; wi.worldId = o.id;
+                }
                 var plant = g.GetComponentInChildren<Harvestable>(true);
                 if (plant != null) AddPlant(chunk, o.id, plant);
             }
@@ -660,6 +667,37 @@ namespace LastEmber.World
                 if (go != null) continue;
                 TakenIn(chunk.coord).Add(id);
                 chunk.items.RemoveAt(i);
+            }
+        }
+
+        // Another player changed the world: the same change here.
+        private void ApplyRemote(WorldChange w)
+        {
+            var c = new Vector2Int(w.chunkX, w.chunkY);
+            switch (w.kind)
+            {
+                case "take":
+                    TakenIn(c).Add(w.id);
+                    if (!chunks.TryGetValue(c, out var chunk)) return;
+                    chunk.loose?.Remove(w.id, loosePool);
+                    for (int i = chunk.items.Count - 1; i >= 0; i--)
+                        if (chunk.items[i].Item1 == w.id) { if (chunk.items[i].Item2 != null) Destroy(chunk.items[i].Item2); chunk.items.RemoveAt(i); }
+                    return;
+                case "branch":
+                    if (!broken.TryGetValue(c, out var perTree)) broken[c] = perTree = new Dictionary<int, int>();
+                    perTree.TryGetValue(w.id, out int gone);
+                    perTree[w.id] = Mathf.Max(gone, w.a);
+                    return;
+                case "plant":
+                case "nettle":
+                    foreach (var col in Physics.OverlapSphere(w.position, 0.4f, ~0, QueryTriggerInteraction.Collide))
+                    {
+                        var plant = col.GetComponentInParent<Harvestable>();
+                        if (plant != null && w.kind == "plant") { plant.Restore(new PlantSave { harvestsLeft = w.a, emptySinceHour = w.hour }); return; }
+                        var nettle = col.GetComponentInParent<NettlePatch>();
+                        if (nettle != null && w.kind == "nettle") { nettle.ApplyRemote(w.a, w.b, w.hour); return; }
+                    }
+                    return;
             }
         }
 

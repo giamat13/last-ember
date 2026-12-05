@@ -125,6 +125,7 @@ namespace LastEmber.World
                 GiveBirchBark(p, owner.settings, owner.data.trees[index].prototypeIndex);
                 owner.broken.TryGetValue(index, out int gone);
                 owner.broken[index] = gone + 1;
+                GameEvents.WorldChanged(new WorldChange { kind = "branch", chunkX = owner.data.cx, chunkY = owner.data.cz, id = index, a = gone + 1 });
                 PlayerAudio.Play(PlayerAudio.Sfx.Pickup);
                 GameEvents.SkillPractice(Skill.Gathering, stick.item.id);
             }

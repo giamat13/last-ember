@@ -18,7 +18,9 @@ namespace LastEmber.World
         public float burnedMinutes;
         public bool lit;
         [HideInInspector] public bool stuckInGround;
-        [HideInInspector] public string netId; // the same item on every player's computer
+        [HideInInspector] public string netId;
+        [HideInInspector] public Vector2Int worldChunk; // a stone/stick the world made: its chunk and id there
+        [HideInInspector] public int worldId = -1; // the same item on every player's computer
 
         /// <summary>Set while spawning items that came from a save or another player (not announced again).</summary>
         public static bool Quiet { get; set; }
@@ -68,6 +70,8 @@ namespace LastEmber.World
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position, 0.5f);
             count -= added;
             GameEvents.ItemTaken(netId, count);
+            if (count <= 0 && worldId >= 0)
+                GameEvents.WorldChanged(new WorldChange { kind = "take", chunkX = worldChunk.x, chunkY = worldChunk.y, id = worldId });
             if (count <= 0) Destroy(gameObject);
         }
 

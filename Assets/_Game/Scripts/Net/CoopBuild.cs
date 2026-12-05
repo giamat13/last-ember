@@ -17,6 +17,7 @@ namespace LastEmber.Net
         private const string RemovedChannel = "unbuild";
         private const string FireChannel = "fire";
         private const string DropChannel = "drop";
+        private const string WorldChannel = "world";
         private const string TakeChannel = "take";
 
         [System.Serializable]
@@ -39,6 +40,9 @@ namespace LastEmber.Net
             GameEvents.OnItemTaken -= SendTaken;
             GameEvents.OnItemTaken += SendTaken;
             CoopNet.Listen(DropChannel, OnDrop);
+            GameEvents.OnWorldChanged -= SendWorld;
+            GameEvents.OnWorldChanged += SendWorld;
+            CoopNet.Listen(WorldChannel, OnWorld);
             CoopNet.Listen(TakeChannel, OnTaken);
         }
 
@@ -103,6 +107,18 @@ namespace LastEmber.Net
             }
             finally { WorldItem.Quiet = false; }
             if (CoopNet.IsHost) CoopNet.SendToGuests(DropChannel, text, from);
+        }
+
+        private static void SendWorld(WorldChange c) => Share(WorldChannel, JsonUtility.ToJson(c));
+
+        private static void OnWorld(ulong from, string text)
+        {
+            WorldChange c;
+            try { c = JsonUtility.FromJson<WorldChange>(text); } catch (System.ArgumentException) { return; }
+            if (c == null || string.IsNullOrEmpty(c.kind) || !float.IsFinite(c.position.x) || !float.IsFinite(c.position.y)
+                || !float.IsFinite(c.position.z)) return;
+            GameEvents.RemoteWorldChanged(c);
+            if (CoopNet.IsHost) CoopNet.SendToGuests(WorldChannel, text, from);
         }
 
         private static void OnTaken(ulong from, string text)

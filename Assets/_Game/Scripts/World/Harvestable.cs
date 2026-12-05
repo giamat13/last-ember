@@ -96,6 +96,7 @@ namespace LastEmber.World
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position, 0.6f);
             harvestsLeft--;
             if (harvestsLeft <= 0) emptySince = GameClock.TotalHours;
+            GameEvents.WorldChanged(new WorldChange { kind = "plant", position = transform.position, a = harvestsLeft, hour = emptySince });
         }
     }
 }
