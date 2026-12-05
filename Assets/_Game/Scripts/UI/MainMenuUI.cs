@@ -723,8 +723,10 @@ namespace LastEmber.UI
                 status.text = Loc.Get("account.why");
                 var email = UIFactory.InputField("Email", list, Loc.Get("account.email"), 560f, 56f, 24f);
                 email.contentType = TMP_InputField.ContentType.EmailAddress;
+                email.characterLimit = 254; // the field default (16) cut emails short
                 var password = UIFactory.InputField("Password", list, Loc.Get("account.password"), 560f, 56f, 24f);
                 password.contentType = TMP_InputField.ContentType.Password;
+                password.characterLimit = 128;
                 var row = UIFactory.Rect("AccountActions", list);
                 row.sizeDelta = new Vector2(660f, 58f);
                 UIFactory.HorizontalList(row, 12f, TextAnchor.MiddleCenter);
