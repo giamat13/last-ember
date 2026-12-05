@@ -32,6 +32,12 @@ namespace LastEmber.Player
         /// <summary>Another player's crouch, as their computer said (the own player reads its motor).</summary>
         public bool Crouching { get; set; }
 
+        /// <summary>Another player's hide cover (the own player reads its vitals).</summary>
+        public bool Covered { get; set; }
+
+        private PlayerVitals vitals;
+        private GameObject cloak;
+
         public void Apply(CharacterLook look)
         {
             var art = CharacterArt.Instance;
@@ -75,6 +81,10 @@ namespace LastEmber.Player
                 if (r.name.StartsWith("SK_Human_")) body = r;
             lastPosition = transform.position;
             motor = GetComponentInParent<PlayerMotor>();
+            vitals = GetComponentInParent<PlayerVitals>();
+            cloak = null;
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (r.name.StartsWith("SK_Cloak_")) cloak = r.gameObject;
         }
 
         private void SetShape(string shape, float value)
@@ -99,6 +109,8 @@ namespace LastEmber.Player
         private void LateUpdate()
         {
             if (animator == null || !animator.isHuman) return;
+            bool covered = vitals != null ? vitals.IsCoveredWithHide : Covered;
+            if (cloak != null && cloak.activeSelf != covered) cloak.SetActive(covered);
             bool want = motor != null ? motor.IsCrouching : Crouching;
             crouch = Mathf.MoveTowards(crouch, want ? 1f : 0f, crouchSpeed * Time.deltaTime);
             if (crouch <= 0f) return;

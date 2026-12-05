@@ -32,6 +32,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Cloak
+    second: {fileID: 2100000, guid: a53b6639ee1b37f4bb309bd97e3e1528, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Eyebrows
     second: {fileID: 2100000, guid: 26866541d7e526445819d9818ce42b04, type: 2}
   - first:

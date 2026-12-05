@@ -38,6 +38,8 @@ namespace LastEmber.Net
         // Written by its own player: crouching, and away (host only: body hidden, world keeps running).
         private readonly NetworkVariable<bool> crouching = new NetworkVariable<bool>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        private readonly NetworkVariable<bool> covered = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         private readonly NetworkVariable<bool> away = new NetworkVariable<bool>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
@@ -159,6 +161,7 @@ namespace LastEmber.Net
                 var p = local.transform;
                 transform.SetPositionAndRotation(p.position, Quaternion.Euler(0f, p.eulerAngles.y, 0f));
                 if (crouching.Value != local.Motor.IsCrouching) crouching.Value = local.Motor.IsCrouching;
+                if (covered.Value != local.Vitals.IsCoveredWithHide) covered.Value = local.Vitals.IsCoveredWithHide;
             }
             else
             {
@@ -168,7 +171,7 @@ namespace LastEmber.Net
                     foreach (var c in GetComponents<Collider>()) c.enabled = !away.Value; // nobody bumps into an away host
                 }
                 if (bodyModel == null) bodyModel = body.GetComponent<CharacterModel>();
-                if (bodyModel != null) bodyModel.Crouching = crouching.Value;
+                if (bodyModel != null) { bodyModel.Crouching = crouching.Value; bodyModel.Covered = covered.Value; }
             }
 
             if (!IsOwnedByServer) return;
