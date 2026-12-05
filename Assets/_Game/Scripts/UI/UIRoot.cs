@@ -525,6 +525,12 @@ namespace LastEmber.UI
                 return;
             }
 
+            if (commandName == "pvp")
+            {
+                if (parts.Length == 2 && (parts[1] == "on" || parts[1] == "off")) GameEvents.PvpRequested(parts[1] == "on");
+                else GameEvents.Message(Loc.Get("pvp.usage"), MessageKind.Denied);
+                return;
+            }
             if (commandName == "op" || commandName == "deop")
             {
                 if (parts.Length == 2) GameEvents.OpRequested(parts[1], commandName == "op");

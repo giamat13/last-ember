@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using LastEmber.Core;
 using LastEmber.Crafting;
@@ -49,7 +50,39 @@ namespace LastEmber.Player
         public bool Sheltered { get; private set; }
 
         /// <summary>Sleeping in a bed makes it the place you wake after dying (#55).</summary>
-        public void SetSleepSpot(Vector3 spot) { RespawnPoint = spot; HasSleepSpot = true; }
+        // Beds slept in, newest last: if the newest is taken apart, you wake at the one before it.
+        private readonly List<Vector3> sleepSpots = new List<Vector3>();
+        private Vector3 wildSpot; // where you wake with no bed left
+
+        public void SetSleepSpot(Vector3 spot)
+        {
+            sleepSpots.RemoveAll(s => (s - spot).sqrMagnitude < BedReach * BedReach);
+            sleepSpots.Add(spot);
+            if (sleepSpots.Count > settings.rememberedBeds) sleepSpots.RemoveAt(0);
+            RespawnPoint = spot;
+            HasSleepSpot = true;
+        }
+
+        private const float BedReach = 1.5f; // a remembered spot still has its bed within this (m)
+
+        // The newest remembered bed that still stands.
+        private void PickBed()
+        {
+            var beds = FindObjectsByType<LastEmber.Building.FurBed>(FindObjectsSortMode.None);
+            for (int i = sleepSpots.Count - 1; i >= 0; i--)
+            {
+                foreach (var b in beds)
+                    if ((b.transform.position - sleepSpots[i]).sqrMagnitude < BedReach * BedReach)
+                    {
+                        RespawnPoint = sleepSpots[i];
+                        HasSleepSpot = true;
+                        return;
+                    }
+                sleepSpots.RemoveAt(i);
+            }
+            HasSleepSpot = false;
+            RespawnPoint = wildSpot;
+        }
         public DamageType LastDamageType { get; private set; } = DamageType.Generic;
         public float AirRemaining { get; private set; }
         public float Air01 => settings.breathSeconds <= 0f ? 0f : Mathf.Clamp01(AirRemaining / settings.breathSeconds);
@@ -87,7 +120,7 @@ namespace LastEmber.Player
             ApplyHumanType();
             AirRemaining = settings.breathSeconds;
             TemperatureService.Settings = temperature;
-            RespawnPoint = transform.position;
+            RespawnPoint = wildSpot = transform.position;
         }
 
         private void OnEnable() => GameEvents.OnInventoryChanged += ValidateHideCover;
@@ -327,6 +360,7 @@ namespace LastEmber.Player
             s.rest = Model.Rest;
             s.hasSleepSpot = HasSleepSpot;
             s.sleepSpot = RespawnPoint;
+            s.sleepSpots = new List<Vector3>(sleepSpots);
         }
 
         public void Restore(PlayerSave s)
@@ -343,6 +377,9 @@ namespace LastEmber.Player
             Model.Rest = Level(s.rest);
             HasSleepSpot = s.hasSleepSpot;
             if (HasSleepSpot) RespawnPoint = s.sleepSpot;
+            sleepSpots.Clear();
+            if (s.sleepSpots != null && s.sleepSpots.Count > 0) sleepSpots.AddRange(s.sleepSpots);
+            else if (HasSleepSpot) sleepSpots.Add(s.sleepSpot); // saves from before the bed list
             IsDead = false;
         }
 
@@ -355,6 +392,7 @@ namespace LastEmber.Player
             brokenLegHoursLeft = 0f;
             IsCoveredWithHide = false;
             IsDead = false;
+            PickBed();
             ctx.Motor.Teleport(RespawnPoint);
             GameEvents.PlayerRespawned();
         }

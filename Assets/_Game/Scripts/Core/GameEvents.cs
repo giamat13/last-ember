@@ -12,7 +12,7 @@ namespace LastEmber.Core
         WarnCold, WarnHunger, WarnThirst, WarnSick   // no words: that meter shakes and changes colour
     }
 
-    public enum DamageType { Generic, Animal, Fall, Starvation, Dehydration, Cold, Poison, Burn, Drowning }
+    public enum DamageType { Generic, Animal, Fall, Starvation, Dehydration, Cold, Poison, Burn, Drowning, Human }
 
     /// <summary>
     /// Global event hub. Systems never reference each other directly; they publish and listen here.
@@ -46,6 +46,8 @@ namespace LastEmber.Core
 
         public static void CarvingRequested(int size, Action<bool[]> done) => OnCarvingRequested?.Invoke(size, done);
         public static event Action<int, int, Action<bool[]>> OnStoneShapeRequested; // grid size, stones in the bag, called with the drawing (not on cancel)
+        public static event Action<bool> OnPvpRequested; // owner turns fighting between players on/off
+        public static void PvpRequested(bool on) => OnPvpRequested?.Invoke(on);
         public static event Action<string, bool> OnOpRequested; // user name, give (true) or take (false) cheats
         public static void OpRequested(string name, bool grant) => OnOpRequested?.Invoke(name, grant);
         // The look now, called on every change (preview), called with the final look when done.

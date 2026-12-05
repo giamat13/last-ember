@@ -574,6 +574,13 @@ namespace LastEmber.UI
             Option(WorldPrivacy.Private, true);
             Option(WorldPrivacy.Public, false);
             Option(WorldPrivacy.Public, true);
+            Button pvp = null;
+            pvp = UIFactory.Button("Pvp", list, Loc.Get(world.pvp ? "world.pvp.on" : "world.pvp.off"), () =>
+            {
+                WorldLibrary.SetPvp(world.id, !world.pvp);
+                world.pvp = !world.pvp;
+                pvp.SetLabel(Loc.Get(world.pvp ? "world.pvp.on" : "world.pvp.off"));
+            }, 640f, 54f, 20f);
             UIFactory.Button("Back", list, Loc.Get("menu.back"), CloseModal, 640f, 54f, 20f);
         }
 

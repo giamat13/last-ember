@@ -5,6 +5,9 @@ namespace LastEmber.Survival
     [CreateAssetMenu(menuName = "Last Ember/Survival Settings", fileName = "SurvivalSettings")]
     public class SurvivalSettings : ScriptableObject
     {
+        [Tooltip("How many beds you remember: if the newest is taken apart you wake at the one before.")]
+        [Min(1)] public int rememberedBeds = 8;
+
         [Header("Hunger (per game hour)")]
         public float hungerDrainPerHour = 4f;
         public float hungerHardWorkMultiplier = 2f;

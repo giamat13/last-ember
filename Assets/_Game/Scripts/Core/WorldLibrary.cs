@@ -20,6 +20,7 @@ namespace LastEmber.Core
         public string cloudId;     // code of its cloud copy; empty = not uploaded yet
         public string privacy;     // WorldPrivacy name; empty in older catalogs = Solo
         public bool alwaysOpen;    // friends may play it while the owner is away
+        public bool pvp;           // players may hurt each other (off by default)
     }
 
     /// <summary>Who may play a world: only its owner, friends with its code, or anyone from the public list.</summary>
@@ -220,6 +221,15 @@ namespace LastEmber.Core
             Persist();
         }
 
+        public static void SetPvp(string id, bool on)
+        {
+            EnsureLoaded();
+            var entry = Find(id);
+            if (entry == null) return;
+            entry.pvp = on;
+            Persist();
+        }
+
         public static void SetCloudId(string id, string cloudId)
         {
             EnsureLoaded();
@@ -405,7 +415,8 @@ namespace LastEmber.Core
             totalHours = source.totalHours,
             cloudId = source.cloudId,
             privacy = source.privacy,
-            alwaysOpen = source.alwaysOpen
+            alwaysOpen = source.alwaysOpen,
+            pvp = source.pvp
         };
 
         private static bool IsFileError(Exception e) =>

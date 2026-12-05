@@ -31,6 +31,7 @@ namespace LastEmber.Core
 
         public string ownerUid;  // account that created the world (empty = no account): has cheats, can op others
         public List<string> ops = new List<string>(); // lower-case user names the owner gave cheats
+        public bool pvp; // players may hurt each other (old saves: off)
         public CharacterLook look; // null in saves from before looks: the creator asks once
         public PlayerSave player = new PlayerSave();
         public WorldSave world = new WorldSave();
@@ -64,6 +65,7 @@ namespace LastEmber.Core
         public float rest = 100f;
         public bool hasSleepSpot;
         public Vector3 sleepSpot;
+        public List<Vector3> sleepSpots = new List<Vector3>(); // beds slept in, newest last (old saves: empty)
         public int selectedSlot;
         public List<SlotSave> slots = new List<SlotSave>();
         public List<string> recipes = new List<string>();

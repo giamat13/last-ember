@@ -15,6 +15,9 @@ namespace LastEmber.Net
         private static readonly CoopPermissions instance = new CoopPermissions();
 
         public static string OwnerUid { get; private set; } = "";
+
+        /// <summary>Players may hurt each other in this world (the host decides every hit).</summary>
+        public static bool Pvp { get; private set; }
         private static readonly HashSet<string> ops = new HashSet<string>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -24,6 +27,8 @@ namespace LastEmber.Net
             GameSession.CheatsAllowed = Allowed;
             GameEvents.OnOpRequested -= Op;
             GameEvents.OnOpRequested += Op;
+            GameEvents.OnPvpRequested -= SetPvp;
+            GameEvents.OnPvpRequested += SetPvp;
             SceneManager.activeSceneChanged -= Reset;
             SceneManager.activeSceneChanged += Reset;
         }
@@ -33,6 +38,7 @@ namespace LastEmber.Net
         {
             OwnerUid = "";
             ops.Clear();
+            Pvp = false;
         }
 
         /// <summary>True for the world's owner, given their account (or a world with no owner).</summary>
@@ -61,16 +67,32 @@ namespace LastEmber.Net
             GameEvents.Message(Loc.Format(grant ? "op.done" : "deop.done", name), MessageKind.Event);
         }
 
+        private static void SetPvp(bool on)
+        {
+            if (CoopSession.IsGuest || !IsOwner(Cloud.SignedIn ? Cloud.Uid : null))
+            {
+                GameEvents.Message(Loc.Get("pvp.notowner"), MessageKind.Denied);
+                return;
+            }
+            Pvp = on;
+            var world = WorldLibrary.ActiveRecord;
+            if (world != null) WorldLibrary.SetPvp(world.id, on);
+            GameEvents.Message(Loc.Get(on ? "pvp.on" : "pvp.off"), MessageKind.Event);
+        }
+
         public void Capture(SaveData data)
         {
             if (string.IsNullOrEmpty(OwnerUid) && Cloud.SignedIn && !CoopSession.IsGuest) OwnerUid = Cloud.Uid;
             data.ownerUid = OwnerUid;
+            data.pvp = Pvp;
             data.ops = new List<string>(ops);
         }
 
         public void Restore(SaveData data)
         {
             OwnerUid = data.ownerUid ?? "";
+            var world = WorldLibrary.ActiveRecord;
+            Pvp = world != null ? world.pvp : data.pvp; // the menu setting wins on the owner's computer
             ops.Clear();
             if (data.ops != null) foreach (var n in data.ops) ops.Add(n);
         }

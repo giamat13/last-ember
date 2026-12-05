@@ -56,6 +56,8 @@ GameObject:
   - component: {fileID: 115613370617180408}
   - component: {fileID: 7075995780762475791}
   - component: {fileID: 8404187381495053945}
+  - component: {fileID: 5464314975345469999}
+  - component: {fileID: 2055805629826157366}
   m_Layer: 0
   m_Name: PF_CoopPlayer
   m_TagString: Untagged
@@ -173,3 +175,36 @@ MonoBehaviour:
   nameAimRadius: 0.12
   nameHeight: 2.05
   nameFontSize: 20
+--- !u!114 &5464314975345469999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3861697857181062240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17cd1c9259180864c9e0ac4a3b79ff0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Net.CoopTeaching
+  ShowTopMostFoldoutHeaderGroup: 1
+  tellSeconds: 4
+  creativityFaster: 0.5
+  colliderCenter: {x: 0, y: 0.9, z: 0}
+  colliderRadius: 0.35
+  colliderHeight: 1.75
+--- !u!114 &2055805629826157366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3861697857181062240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 234b891b33ac965419d4fd8182bf6801, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Net.CoopCombat
+  ShowTopMostFoldoutHeaderGroup: 1
+  damageScale: 0.5
+  maxDamage: 60
