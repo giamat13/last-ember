@@ -383,7 +383,7 @@ namespace LastEmber.EditorTools
             EditorUtility.SetDirty(h);
 
             var w = b.wolf = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_Wolf.asset");
-            w.id = "wolf"; w.displayName = "Wolf"; w.health = 22.5f; w.walkSpeed = 1.5f; w.runSpeed = 8.5f; w.turnSpeed = 300f;
+            w.id = "wolf"; w.displayName = "Wolf"; w.health = 60f; // 3 plain spear hits (22 each) w.walkSpeed = 1.5f; w.runSpeed = 8.5f; w.turnSpeed = 300f;
             w.sightRange = 30f; w.sightAngle = 200f; w.nightSightMultiplier = 0.9f; w.fogSightFactor = 0.3f; w.hearing = 1.2f; w.smellRange = 30f; w.suspicionSeconds = 0.8f;
             w.wanderRadius = 25f; w.fleeDistance = 60f; w.fleeHealthFraction = 0.4f; w.predator = true;
             w.attackDamage = 7f; w.attackRange = 1.7f; w.attackCooldown = 1.6f; w.circleRadius = 9f; w.fearsFire = true;

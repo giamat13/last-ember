@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.AI.AnimalDefinition
   id: wolf
   displayName: Wolf
-  health: 22.5
+  health: 60
   hurtSound: 
   walkSpeed: 1.5
   runSpeed: 8.5
