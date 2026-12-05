@@ -32,7 +32,7 @@ namespace LastEmber.Net
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         // Written by its own player: how they look (CharacterLook as JSON).
-        private readonly NetworkVariable<FixedString512Bytes> look = new NetworkVariable<FixedString512Bytes>(
+        private readonly NetworkVariable<FixedString4096Bytes> look = new NetworkVariable<FixedString4096Bytes>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         // Written by its own player: crouching, and away (host only: body hidden, world keeps running).
@@ -129,9 +129,9 @@ namespace LastEmber.Net
                     a.mayCheat.Value = CoopPermissions.MayCheat(a.provenUid, a.provenName);
         }
 
-        private void SendLook(CharacterLook mine) => look.Value = new FixedString512Bytes(JsonUtility.ToJson(mine));
+        private void SendLook(CharacterLook mine) => look.Value = new FixedString4096Bytes(JsonUtility.ToJson(mine));
 
-        private void ShowLook(FixedString512Bytes _, FixedString512Bytes now)
+        private void ShowLook(FixedString4096Bytes _, FixedString4096Bytes now)
         {
             string json = now.ToString();
             var model = body.GetComponent<CharacterModel>();

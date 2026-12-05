@@ -11,6 +11,7 @@ namespace LastEmber.Player
     {
         private static readonly int SpeedId = Animator.StringToHash("Speed");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
 
         private GameObject model;
         private bool modelFemale;
@@ -51,9 +52,29 @@ namespace LastEmber.Player
             SetShape("African", look.african);
             SetShape("Asian", look.asian);
 
+            SetPair("Neck", look.neck);
+            SetPair("NoseSize", look.noseSize);
+            SetPair("NoseWidth", look.noseWidth);
+            SetPair("NoseHump", look.noseHump);
+            SetPair("NoseTip", look.noseTip);
+            SetPair("Jaw", look.jaw);
+            SetPair("Chin", look.chin);
+            SetPair("MouthWidth", look.mouthWidth);
+            SetPair("Lips", look.lips);
+            SetPair("Cheeks", look.cheeks);
+            SetPair("Ears", look.ears);
+            SetPair("EarShape", look.earShape);
+            model.transform.localScale = Vector3.one * Mathf.Lerp(art.heightScale.x, art.heightScale.y, look.height);
+
             block ??= new MaterialPropertyBlock();
             block.SetColor(BaseColorId, art.skinTint.Evaluate(look.skin));
             body.SetPropertyBlock(block, 0);
+            if (art.clothesTint != null && body.sharedMaterials.Length > 1)
+            {
+                var clothes = new MaterialPropertyBlock();
+                clothes.SetColor(BaseColorId, art.clothesTint.Evaluate(look.clothes));
+                body.SetPropertyBlock(clothes, 1);
+            }
 
             var styles = art.HairOf(look.female);
             string prefix = look.female ? "SK_Hair_F_" : "SK_Hair_M_";
@@ -62,6 +83,13 @@ namespace LastEmber.Player
             hairBlock.SetColor(BaseColorId, art.hairTint.Evaluate(look.hairColor));
             foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
+                if (r.name.StartsWith("SK_Brows_")) r.SetPropertyBlock(hairBlock);
+                if (r.name.StartsWith("SK_Eyes_") && art.eyeColours != null && art.eyeColours.Length > 0)
+                {
+                    var eyeBlock = new MaterialPropertyBlock();
+                    eyeBlock.SetTexture(BaseMapId, art.eyeColours[Mathf.Clamp(look.eyes, 0, art.eyeColours.Length - 1)]);
+                    r.SetPropertyBlock(eyeBlock);
+                }
                 if (!r.name.StartsWith("SK_Hair_")) continue;
                 r.gameObject.SetActive(r.name == chosen);
                 r.SetPropertyBlock(hairBlock);
@@ -85,6 +113,13 @@ namespace LastEmber.Player
             cloak = null;
             foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 if (r.name.StartsWith("SK_Cloak_")) cloak = r.gameObject;
+        }
+
+        // A middle-is-average slider drives two shapes: "<name>Less" below 0.5, "<name>More" above.
+        private void SetPair(string shape, float value)
+        {
+            SetShape(shape + "Less", Mathf.Clamp01(1f - value * 2f));
+            SetShape(shape + "More", Mathf.Clamp01(value * 2f - 1f));
         }
 
         private void SetShape(string shape, float value)
