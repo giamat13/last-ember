@@ -43,6 +43,7 @@ namespace LastEmber.Core
         public List<ScratchSave> scratches = new List<ScratchSave>();
         public List<WornSave> worn = new List<WornSave>();
         public List<CarvingSave> carvings = new List<CarvingSave>();
+        public List<HintSave> hints = new List<HintSave>(); // the player's world hints (old saves: empty)
     }
 
     /// <summary>A cheat command recorded for this world.</summary>
@@ -109,6 +110,17 @@ namespace LastEmber.Core
         public float radius; // trunk radius (m) it wraps around; 0 = flat
         public int columns, rows;
         public List<Vector3> patch = new List<Vector3>(); // world corners on the real bark; empty = bent by radius
+    }
+
+    /// <summary>A world hint: a scenery piece (old fire...) or the spot where a loose hint item was laid.</summary>
+    [Serializable]
+    public class HintSave
+    {
+        public int slot;      // index in WorldHints' scenery or loose list
+        public bool loose;
+        public Vector3 position;
+        public float yaw;
+        public bool noticed;
     }
 
     [Serializable]

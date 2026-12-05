@@ -8,8 +8,9 @@ namespace LastEmber.World
     /// <summary>
     /// Keeps hints lying around the player (old fires, a scratched rock, a broken spear, pyrite, flakes) and drops
     /// sticks from nearby trees. One of each scenery hint exists and is moved when left far behind.
+    /// Hints and their noticed state are saved, so a load does not move them or lay new ones.
     /// </summary>
-    public class WorldHints : MonoBehaviour
+    public class WorldHints : MonoBehaviour, ISaveParticipant
     {
         private const float CheckSeconds = 3f;
 
@@ -29,6 +30,9 @@ namespace LastEmber.World
             loose = new[] { settings.pyrite, settings.sharpStone };
             spawnedAt = new Vector3?[loose.Length];
         }
+
+        private void OnEnable() => SaveService.Register(this);
+        private void OnDisable() => SaveService.Unregister(this);
 
         private void OnDestroy()
         {
@@ -58,7 +62,6 @@ namespace LastEmber.World
             for (int i = 0; i < loose.Length; i++)
             {
                 // A new one only after travelling on, so picking one up does not make another appear.
-                // shortcut: not saved, so each load lays one more of each; save the spots if that ever shows.
                 if (loose[i] == null || (spawnedAt[i].HasValue && !Far(spawnedAt[i].Value))) continue;
                 if (!FindSpot(world, out var spot)) return;
                 WorldItem.Quiet = true; // hints are each player's own, not shared
@@ -86,6 +89,39 @@ namespace LastEmber.World
                 return;
             nextFall = GameClock.TotalHours + settings.fallEveryHours;
             PlayerAudio.PlayAt(PlayerAudio.Sfx.HitHard, p, 0.8f);
+        }
+
+        public void Capture(SaveData save)
+        {
+            for (int i = 0; i < scenery.Length; i++)
+            {
+                if (scenery[i] == null) continue;
+                bool noticed = true;
+                foreach (var clue in scenery[i].GetComponentsInChildren<IdeaClue>()) noticed &= clue.Noticed;
+                var t = scenery[i].transform;
+                save.hints.Add(new HintSave { slot = i, position = t.position, yaw = t.eulerAngles.y, noticed = noticed });
+            }
+            for (int i = 0; i < spawnedAt.Length; i++)
+                if (spawnedAt[i].HasValue) save.hints.Add(new HintSave { slot = i, loose = true, position = spawnedAt[i].Value });
+        }
+
+        public void Restore(SaveData save)
+        {
+            var world = WorldStreamer.Instance;
+            if (world != null && world.GroundChangedOnLoad) return; // spots of the old land
+            foreach (var h in save.hints)
+            {
+                if (h.loose)
+                {
+                    if (h.slot < spawnedAt.Length) spawnedAt[h.slot] = h.position;
+                    continue;
+                }
+                if (h.slot >= prefabs.Length || prefabs[h.slot] == null) continue;
+                var turn = Quaternion.Euler(0f, h.yaw, 0f);
+                if (scenery[h.slot] == null) scenery[h.slot] = Instantiate(prefabs[h.slot], h.position, turn);
+                else scenery[h.slot].transform.SetPositionAndRotation(h.position, turn);
+                foreach (var clue in scenery[h.slot].GetComponentsInChildren<IdeaClue>()) clue.Noticed = h.noticed;
+            }
         }
 
         private bool Far(Vector3 p) => (p - transform.position).sqrMagnitude > settings.hintForgetDistance * settings.hintForgetDistance;
