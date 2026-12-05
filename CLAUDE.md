@@ -55,6 +55,7 @@ Realism: no magic, no metal, no animals that did not exist then. No idea may hur
 - Each MonoBehaviour in its own file named after the class.
 - Gameplay numbers (rates, chances, distances, durations) are not the same for everyone: each new number should, where it makes sense, change with the kind of person you are (`HumanTypes` in `HumanType.cs`) and with the skills on the K screen (`SkillModel`). Decide for every new number which body trait or skill moves it.
 - Every vital/need gets a debug command like the others (`health|warmth|hunger|thirst|rest set|add <n>`).
+- Every new in-game debug command (or new argument, e.g. a `find` target) also goes into the console autocomplete list in `UIRoot.cs`.
 
 ## Saves (rule for every update)
 - Saves are forever: every update must keep loading old save files. Never remove or rename a saved field without a migration; new fields get defaults.
