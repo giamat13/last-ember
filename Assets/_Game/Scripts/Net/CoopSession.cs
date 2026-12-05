@@ -66,7 +66,7 @@ namespace LastEmber.Net
                 SessionProperties = new Dictionary<string, SessionProperty>
                 {
                     { SeedKey, new SessionProperty(seed.ToString(CultureInfo.InvariantCulture), VisibilityPropertyOptions.Member) },
-                    { BuildKey, new SessionProperty(BuildId, VisibilityPropertyOptions.Member) }
+                    { BuildKey, new SessionProperty(BuildId, VisibilityPropertyOptions.Public) }
                 }
             }.WithRelayNetwork();
             session = await MultiplayerService.Instance.CreateSessionAsync(options);
@@ -80,7 +80,14 @@ namespace LastEmber.Net
         {
             await SignIn();
             var found = await MultiplayerService.Instance.QuerySessionsAsync(new QuerySessionsOptions { Count = publicListSize });
-            return found.Sessions;
+            var same = new List<ISessionInfo>();
+            foreach (var s in found.Sessions)
+            {
+                // shortcut: filtered here, so a page full of other versions can show fewer games; use a query filter if that happens
+                string build = s.Properties != null && s.Properties.TryGetValue(BuildKey, out var b) ? b.Value : "";
+                if (BuildId == "" || build == BuildId) same.Add(s);
+            }
+            return same;
         }
 
         /// <summary>Joins a friend's online game by its code. Returns their world as it is now.</summary>
