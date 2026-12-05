@@ -62,6 +62,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - Rivers have no flow direction yet (#154).
 
 ## Placeholders
+- Online players are a capsule + head (PF_CoopPlayer, M_CoopPlaceholder) until the human body model is made.
 - All sounds are generated in code (no recorded audio yet).
 - Ground textures are generated in code.
 - Arms and animals move with code (no skeletal animation yet).

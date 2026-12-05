@@ -172,3 +172,14 @@ Tuning only, in the data assets (old saves get it too):
 - User: a mushroom you know is poisonous looks a little greener (memory colours how you see it).
 - Fly agaric keeps flower index 3; new kinds come after it (the index is saved).
 - What you know is saved (`tasted`); old saves start knowing nothing.
+
+## 2026-12-05 – Online co-op (multiplayer)
+- User asked for multiplayer, free, "decide everything yourself". Firebase alone is too slow for live movement and fights.
+- Live play: Netcode for GameObjects 2.14 + Unity Multiplayer Services 2.5 (sessions over Relay, free tier). Unity Cloud project `last-ember` (org itafurstms5wlzf3), no card.
+- Host = listen server (the player who opens the world). Trusted friends, so no anti-cheat server.
+- Host a world from the world list: PRIVATE (code only) or PUBLIC (listed). "Play online" = code field + public list in one screen (user asked to merge them).
+- A guest gets the world seed from the session, plays it without saving on their computer, and starts next to the host. The host's clock is sent to guests.
+- No secrets in the EXE: only the public cloud project ID; players sign in anonymously (same computer = same player; `-coopProfile <name>` for a 2nd copy on one PC).
+- Each player's avatar moves by owner-authority NetworkTransform. Placeholder body (capsule + head) until the human model exists.
+- Next (user's plan): 4 world kinds = public/private x open-only-when-owner-is-on / always-open. Always-open = world saved in Firebase (project `last-ember-giamat13`, Spark/free); the first friend in runs it; when they leave it uploads and the strongest connected PC takes over.
+- User also wants a character creator per world (what others see) and a third-person view key (changes the locked "first person" view: user's explicit request).

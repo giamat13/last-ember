@@ -34,8 +34,12 @@ namespace LastEmber.Core
             return data;
         }
 
+        /// <summary>Set while playing in someone else's online world: their world is not ours to save.</summary>
+        public static bool SavingDisabled { get; set; }
+
         public static SaveResult SaveGame()
         {
+            if (SavingDisabled) return SaveResult.Ok;
             var data = Capture();
             var result = Store.Write(data);
             if (result == SaveResult.Ok) WorldLibrary.UpdateActiveFrom(data);

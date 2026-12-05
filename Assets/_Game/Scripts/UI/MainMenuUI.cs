@@ -13,6 +13,7 @@ namespace LastEmber.UI
     public class MainMenuUI : MonoBehaviour
     {
         [SerializeField] private string worldScene = "World";
+        [SerializeField] private LastEmber.Net.CoopSession coopPrefab;
 
         private RectTransform root;
         private RectTransform main;
@@ -49,6 +50,15 @@ namespace LastEmber.UI
             settings = SettingsPanel.Create(root, HideSettings);
             ShowMain();
 
+            // Back in the menu means out of any online game.
+            SaveService.SavingDisabled = false;
+            if (LastEmber.Net.CoopSession.Instance != null) _ = LastEmber.Net.CoopSession.Instance.Leave();
+            if (LastEmber.Net.CoopSession.Notice != null)
+            {
+                loading.text = LastEmber.Net.CoopSession.Notice;
+                LastEmber.Net.CoopSession.Notice = null;
+            }
+
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             Time.timeScale = 1f;
@@ -72,6 +82,7 @@ namespace LastEmber.UI
             tagline.rectTransform.sizeDelta = new Vector2(730f, 72f);
 
             UIFactory.Button("Play", main, Loc.Get("world.menu.play"), ShowWorlds, 390f, 66f, 30f);
+            UIFactory.Button("Online", main, Loc.Get("coop.join"), ShowOnline, 390f, 58f, 26f);
             UIFactory.Button("Settings", main, Loc.Get("menu.settings"), ShowSettings, 390f, 58f, 26f);
             UIFactory.Button("Quit", main, Loc.Get("menu.quit"), GameManager.QuitGame, 390f, 58f, 26f);
         }
@@ -315,12 +326,13 @@ namespace LastEmber.UI
 
             var actions = UIFactory.Rect("WorldActions", row);
             actions.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-14f, 0f), new Vector2(650f, 60f));
+                new Vector2(-14f, 0f), new Vector2(620f, 60f));
             UIFactory.HorizontalList(actions, 7f, TextAnchor.MiddleRight);
-            UIFactory.Button("Play", actions, Loc.Get("world.play"), () => PlayWorld(world), 126f, 52f, 19f);
-            UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 126f, 52f, 18f);
-            UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 126f, 52f, 18f);
-            UIFactory.Button("Delete", actions, Loc.Get("world.delete"), () => ShowDelete(world), 126f, 52f, 18f);
+            UIFactory.Button("Play", actions, Loc.Get("world.play"), () => PlayWorld(world), 118f, 52f, 19f);
+            UIFactory.Button("Host", actions, Loc.Get("coop.host"), () => ShowHostChoice(world), 118f, 52f, 18f);
+            UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 118f, 52f, 18f);
+            UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 118f, 52f, 18f);
+            UIFactory.Button("Delete", actions, Loc.Get("world.delete"), () => ShowDelete(world), 118f, 52f, 18f);
         }
 
         private static string WorldDetails(WorldRecord world)
@@ -434,6 +446,149 @@ namespace LastEmber.UI
                 RefreshWorldList();
             }, 220f, 56f, 22f);
             UIFactory.Button("CancelRename", buttons, Loc.Get("menu.back"), CloseModal, 180f, 56f, 22f);
+        }
+
+        private LastEmber.Net.CoopSession Coop =>
+            LastEmber.Net.CoopSession.Instance != null ? LastEmber.Net.CoopSession.Instance : Instantiate(coopPrefab);
+
+        private bool coopBusy;
+
+        /// <summary>Plays this world and opens it to friends, who join with the code shown in game.</summary>
+        private async void HostWorld(WorldRecord world, bool isPublic)
+        {
+            CloseModal();
+            if (coopBusy) return;
+            coopBusy = true;
+            worldMessage.text = Loc.Get("coop.starting");
+            try
+            {
+                await Coop.Host(world.seed, world.name, isPublic);
+                worldMessage.text = "";
+                PlayWorld(world); // writes worldMessage only when the world cannot be opened
+                if (!string.IsNullOrEmpty(worldMessage.text)) await Coop.Leave();
+            }
+            catch (Exception e)
+            {
+                worldMessage.text = Loc.Format("coop.failed", e.Message);
+                await Coop.Leave();
+            }
+            finally { coopBusy = false; }
+        }
+
+        private async void JoinFriend(string code)
+        {
+            if (coopBusy || string.IsNullOrWhiteSpace(code)) return;
+            coopBusy = true;
+            CloseModal();
+            loading.text = Loc.Get("coop.joining");
+            try
+            {
+                EnterAsGuest(await Coop.JoinByCode(code));
+            }
+            catch (Exception e)
+            {
+                loading.text = Loc.Format("coop.failed", e.Message);
+                await Coop.Leave();
+            }
+            finally { coopBusy = false; }
+        }
+
+        private void EnterAsGuest(int seed)
+        {
+            GameSession.NewGame(seed);
+            WorldLibrary.ClearActiveWorld();
+            SaveService.SavingDisabled = true;
+            LoadWorld();
+        }
+
+        private RectTransform OpenModal(string name, string title, float height)
+        {
+            CloseModal();
+            modal = UIFactory.Rect(name, root).Stretch();
+            var shade = UIFactory.Image("Shade", modal, new Color(0f, 0f, 0f, 0.72f));
+            shade.rectTransform.Stretch();
+            shade.raycastTarget = true;
+            return UIFactory.Panel(name + "Panel", modal, new Vector2(760f, height), title);
+        }
+
+        private static RectTransform ModalList(RectTransform panel, float top)
+        {
+            var list = UIFactory.Rect("List", panel);
+            list.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -top), new Vector2(680f, 10f));
+            UIFactory.VerticalList(list, 10f, TextAnchor.UpperCenter);
+            list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            return list;
+        }
+
+        /// <summary>Private: only friends with the code. Public: listed for everyone.</summary>
+        private void ShowHostChoice(WorldRecord world)
+        {
+            var list = ModalList(OpenModal("HostModal", Loc.Get("coop.host.title"), 400f), 110f);
+            UIFactory.Button("HostPrivate", list, Loc.Get("coop.host.private"), () => HostWorld(world, false), 560f, 58f, 22f);
+            UIFactory.Button("HostPublic", list, Loc.Get("coop.host.public"), () => HostWorld(world, true), 560f, 58f, 22f);
+            UIFactory.Button("CancelHost", list, Loc.Get("menu.back"), CloseModal, 560f, 54f, 22f);
+        }
+
+        /// <summary>One screen to join: type a friend's code, or pick an open public world.</summary>
+        private async void ShowOnline()
+        {
+            if (coopBusy) return;
+            var list = ModalList(OpenModal("OnlineModal", Loc.Get("coop.join.title"), 860f), 100f);
+
+            var codeRow = UIFactory.Rect("CodeRow", list);
+            codeRow.sizeDelta = new Vector2(660f, 58f);
+            UIFactory.HorizontalList(codeRow, 12f, TextAnchor.MiddleCenter);
+            modalInput = UIFactory.InputField("JoinCode", codeRow, Loc.Get("coop.join.placeholder"), 440f, 56f, 24f);
+            modalInput.characterLimit = 12;
+            UIFactory.Button("ConfirmJoin", codeRow, Loc.Get("coop.join.action"), () => JoinFriend(modalInput.text), 200f, 56f, 22f);
+
+            var heading = UIFactory.Text("PublicHeading", list, Loc.Get("coop.public.title"), 24f, UIFactory.Ink, TextAlignmentOptions.Center);
+            heading.rectTransform.sizeDelta = new Vector2(660f, 44f);
+            var status = UIFactory.Text("Status", list, Loc.Get("coop.public.searching"), 22f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            status.rectTransform.sizeDelta = new Vector2(660f, 40f);
+            var shownIn = modal;
+            coopBusy = true;
+            try
+            {
+                var found = await Coop.FindPublic();
+                if (modal != shownIn) return; // closed while searching
+                status.text = found.Count == 0 ? Loc.Get("coop.public.none") : "";
+                foreach (var game in found)
+                {
+                    string id = game.Id;
+                    string label = Loc.Format("coop.public.row", game.Name, game.MaxPlayers - game.AvailableSlots, game.MaxPlayers);
+                    var b = UIFactory.Button("Game_" + id, list, label, () => JoinPublic(id), 660f, 54f, 20f);
+                    b.interactable = game.AvailableSlots > 0;
+                }
+            }
+            catch (Exception e)
+            {
+                if (modal == shownIn) status.text = Loc.Format("coop.failed", e.Message);
+            }
+            finally { coopBusy = false; }
+            if (modal == shownIn)
+            {
+                UIFactory.Button("Refresh", list, Loc.Get("coop.public.refresh"), ShowOnline, 660f, 54f, 20f);
+                UIFactory.Button("Back", list, Loc.Get("menu.back"), CloseModal, 660f, 54f, 20f);
+            }
+        }
+
+        private async void JoinPublic(string id)
+        {
+            if (coopBusy) return;
+            coopBusy = true;
+            CloseModal();
+            loading.text = Loc.Get("coop.joining");
+            try
+            {
+                EnterAsGuest(await Coop.JoinById(id));
+            }
+            catch (Exception e)
+            {
+                loading.text = Loc.Format("coop.failed", e.Message);
+                await Coop.Leave();
+            }
+            finally { coopBusy = false; }
         }
 
         private void ShowDelete(WorldRecord world)

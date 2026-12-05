@@ -51,7 +51,7 @@ Realism: no magic, no metal, no animals that did not exist then. No idea may hur
 - Performance: pooling for arrows/VFX/animals, GPU instancing for vegetation, far animals sleep (no AI).
 - Clean C#, clear English names, Unity Test Framework tests for vitals, inventory, recipes, save.
 - New Input System only (gamepad later). UI text through Unity Localization (English first, Hebrew later, RTL in TMP).
-- Single player, but don't make multiplayer impossible.
+- Online co-op (host + friends, see DECISIONS 2026-12-05). The host is the authority: guests send requests, the host decides and replicates. Single player must keep working offline.
 - Each MonoBehaviour in its own file named after the class.
 - Gameplay numbers (rates, chances, distances, durations) are not the same for everyone: each new number should, where it makes sense, change with the kind of person you are (`HumanTypes` in `HumanType.cs`) and with the skills on the K screen (`SkillModel`). Decide for every new number which body trait or skill moves it.
 - Every vital/need gets a debug command like the others (`health|warmth|hunger|thirst|rest set|add <n>`).
