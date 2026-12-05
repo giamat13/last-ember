@@ -10,6 +10,8 @@ namespace LastEmber.Survival
 
         [SerializeField] private float maxHeatC = 25f;
         [SerializeField] private float radius = 4f;
+        [Tooltip("Full heat within this distance (m): 1 for a fire, the whole pool for a hot spring.")]
+        [SerializeField] private float fullRadius = 1f;
         [Tooltip("0-1 output, set by the owner (e.g. fire strength).")]
         [Range(0, 1)] public float output = 1f;
         [Tooltip("Animals that fear fire keep this far away (m), scaled by output.")]
@@ -27,13 +29,13 @@ namespace LastEmber.Survival
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
 
-        /// <summary>Heat at a position: full within 1 m, falling to 0 at radius (inverse-square-ish).</summary>
+        /// <summary>Heat at a position: full within fullRadius, falling to 0 at radius (inverse-square-ish).</summary>
         public float HeatAt(Vector3 pos)
         {
             if (!IsActive) return 0f;
             float d = Vector3.Distance(pos, transform.position);
             if (d >= radius) return 0f;
-            float t = Mathf.Clamp01((d - 1f) / Mathf.Max(0.01f, radius - 1f));
+            float t = Mathf.Clamp01((d - fullRadius) / Mathf.Max(0.01f, radius - fullRadius));
             return maxHeatC * output * (1f - t) * (1f - t * 0.3f);
         }
 

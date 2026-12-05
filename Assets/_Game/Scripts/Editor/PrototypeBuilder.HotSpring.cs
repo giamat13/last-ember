@@ -33,12 +33,14 @@ namespace LastEmber.EditorTools
             drink.layer = 4;
             var box = drink.AddComponent<BoxCollider>();
             box.isTrigger = true; box.center = new Vector3(0f, -0.1f, 0f); box.size = new Vector3(pool * 1.6f, 0.2f, pool * 1.6f);
-            drink.AddComponent<RiverWater>();
+            BuildUtil.Set(drink.AddComponent<RiverWater>(), "drinkMessageKey", "msg.drink.spring");
 
             // warm but not a fire: no burning, no fear, no drying
             var heat = root.AddComponent<HeatSource>();
-            BuildUtil.Set(heat, "maxHeatC", 18f);
-            BuildUtil.Set(heat, "radius", s.hotSpringRadius + 3f);
+            // in the hot water you are warm even on a winter night (about -32 C with wind); weaker around the rim
+            BuildUtil.Set(heat, "maxHeatC", 45f);
+            BuildUtil.Set(heat, "fullRadius", pool + 0.3f);
+            BuildUtil.Set(heat, "radius", s.hotSpringRadius + 4f);
             heat.fearRadius = 0f; heat.dryRadius = 0f; heat.burns = false;
 
             // rim stones

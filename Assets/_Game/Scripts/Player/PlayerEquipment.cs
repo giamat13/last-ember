@@ -116,7 +116,7 @@ namespace LastEmber.Player
                     bool vital = hit.collider.CompareTag("VitalSpot");
                     target.TakeHit(new HitInfo { Damage = vital ? dmg * 2f : dmg, Point = hit.point, Direction = cam.forward, Source = gameObject,
                         Fire = HeldStack != null && HeldStack.lit && !HeldStack.item.smoulders });
-                    PlayerAudio.PlayAt(PlayerAudio.Sfx.HitFlesh, hit.point);
+                    PlayerAudio.PlayAt(target is LastEmber.World.IceSheet ? PlayerAudio.Sfx.HitHard : PlayerAudio.Sfx.HitFlesh, hit.point);
                     ctx.Look.Shake(0.08f);
                     if (item != null && ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Get("msg.spearbroke"));
                 }

@@ -51,6 +51,8 @@ namespace LastEmber.Player
             ApplyHeight();
         }
 
+        private bool throughIce;
+
         public void Teleport(Vector3 pos)
         {
             cc.enabled = false;
@@ -69,8 +71,14 @@ namespace LastEmber.Player
             bool wantCrouch = !blocked && ctx.Controls.Crouch.IsPressed();
 
             // Water
-            // Caught in the water when it froze: up onto the ice.
-            if (RiverWater.Frozen && RiverWater.BedDepthAt(transform.position) > 0.05f)
+            // A hole in the ice lets you fall in; under the ice anywhere else (it froze, or you swam out of the hole) you climb out on top.
+            bool inHole = RiverWater.Frozen && IceHoles.InHole(transform.position);
+            if (inHole != throughIce)
+            {
+                throughIce = inHole;
+                foreach (var ice in IceSheet.All) if (ice != null) Physics.IgnoreCollision(cc, ice, inHole);
+            }
+            if (RiverWater.FrozenAt(transform.position) && RiverWater.BedDepthAt(transform.position) > 0.05f)
                 Teleport(new Vector3(transform.position.x, RiverWater.Level + 0.1f, transform.position.z));
             WaterDepth = RiverWater.DepthAt(transform.position);
             InWater = WaterDepth > 0.15f;

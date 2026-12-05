@@ -97,6 +97,8 @@ namespace LastEmber.World
             RiverWater.Level = settings.waterLevel;
             RiverWater.LakeTest = p => Noise.RiverDistance(p.x, p.z) > settings.riverHalfWidth + 2f;
             RiverWater.BogTest = p => RiverWater.IsLakeAt(p) && Noise.Biomes.LandBiomeAt(p.x, p.z) == Biome.Bog;
+            IceHoles.Radius = settings.iceHoleRadius;
+            IceHoles.MakeLook = HoleLook;
 
             var trees = new List<TreePrototype>();
             foreach (var p in settings.treePrefabs) if (p != null) trees.Add(new TreePrototype { prefab = p });
@@ -187,6 +189,8 @@ namespace LastEmber.World
             RiverWater.LakeTest = null;
             RiverWater.BogTest = null;
             RiverWater.FreezeOverride = null;
+            IceHoles.Clear();
+            IceHoles.MakeLook = null;
             foreach (var c in chunks.Values) DestroyChunkObjects(c);
             chunks.Clear();
         }
@@ -242,6 +246,7 @@ namespace LastEmber.World
             StartJobs(pos);
             ApplyWithinBudget(pos);
             if (RiverWater.Frozen != iceShown) SetIce(RiverWater.Frozen);
+            IceHoles.Prune(GameClock.TotalHours);
 
             if (areaChanged)
             {
@@ -591,8 +596,34 @@ namespace LastEmber.World
         private void SetIce(bool frozen)
         {
             iceShown = frozen;
+            if (!frozen) IceHoles.Clear();
             foreach (var c in chunks.Values) ShowIce(c);
             areaChanged = true; // animals may cross the ice
+        }
+
+        /// <summary>A broken hole: dark open water over the ice.</summary>
+        private GameObject HoleLook(Vector3 p)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = "IceHole";
+            Destroy(go.GetComponent<Collider>());
+            go.transform.position = new Vector3(p.x, RiverWater.Level + 0.01f, p.z);
+            go.transform.localScale = new Vector3(settings.iceHoleRadius * 2f, 0.005f, settings.iceHoleRadius * 2f);
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = settings.waterMaterial;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            return go;
+        }
+
+        /// <summary>Blows on the ice: enough of them near one spot break a hole (shared with the other players).</summary>
+        public void HitIce(Vector3 point, float damage)
+        {
+            if (!RiverWater.Frozen || !IceHoles.Hit(point, damage, settings.iceBreakDamage)) return;
+            double until = GameClock.TotalHours + settings.iceHoleRefreezeHours;
+            IceHoles.Add(point, until);
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.HitHard, point);
+            GameEvents.Message(Loc.Get("msg.ice.broken"));
+            GameEvents.WorldChanged(new WorldChange { kind = "ice", position = point, hour = until });
         }
 
         private void ShowIce(Chunk c)
@@ -656,6 +687,7 @@ namespace LastEmber.World
             var ice = new GameObject("Ice");
             ice.transform.SetParent(go.transform, false);
             var solid = ice.AddComponent<BoxCollider>();
+            ice.AddComponent<IceSheet>();
             solid.center = new Vector3(s * 0.5f, -0.15f, s * 0.5f);
             solid.size = new Vector3(s, 0.3f, s);
             chunk.water = r;
@@ -718,6 +750,9 @@ namespace LastEmber.World
                     chunk.loose?.Remove(w.id, loosePool);
                     for (int i = chunk.items.Count - 1; i >= 0; i--)
                         if (chunk.items[i].Item1 == w.id) { if (chunk.items[i].Item2 != null) Destroy(chunk.items[i].Item2); chunk.items.RemoveAt(i); }
+                    return;
+                case "ice":
+                    IceHoles.Add(w.position, w.hour);
                     return;
                 case "branch":
                     if (!broken.TryGetValue(c, out var perTree)) broken[c] = perTree = new Dictionary<int, int>();

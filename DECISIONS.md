@@ -203,3 +203,6 @@ Tuning only, in the data assets (old saves get it too):
 - Hot spring: about 1 chunk in 17 that has flat dry ground away from rivers. Small warm pool with rim stones and steam. You can drink there, and it warms you like a weak fire (no burning, animals are not afraid). Its water never freezes. It comes back from the seed, so nothing is saved.
 - How much the spring warms you goes through the normal warmth system, so body type already changes it (same as a fire).
 - Debug: `season <name>`, `hotspring` (go to the nearest one), `freeze on|off|auto`.
+- Hitting the ice (blows add up, about 5 bare-hand punches) breaks a hole: you can fall in and swim there; leaving the hole under the ice puts you back on top. Holes freeze over after 8 game hours and are not saved. Shared online.
+- In the hot spring the heat is +45 C over the whole pool (warm even on a winter night), less around the rim.
+- Debug `hotspring` became `find <place> [tp]` (like `biome`); new special places and ruins go into it.

@@ -15,6 +15,7 @@ namespace LastEmber.Tests
             Object.DestroyImmediate(settings);
             RiverWater.Level = float.NegativeInfinity;
             RiverWater.FreezeOverride = null;
+            IceHoles.Clear();
         }
 
         [Test]
@@ -59,6 +60,29 @@ namespace LastEmber.Tests
             Assert.IsTrue(RiverWater.Frozen);
             Assert.AreEqual(0f, RiverWater.DepthAt(feet));
             Assert.AreEqual(1.5f, RiverWater.BedDepthAt(feet), 1e-4f);
+        }
+
+        [Test]
+        public void BlowsBreakAHole_YouFallInThere_ItFreezesOver()
+        {
+            RiverWater.Level = 20f;
+            RiverWater.FreezeOverride = true;
+            IceHoles.Radius = 0.8f;
+            var spot = new Vector3(5f, 20f, 5f);
+            Assert.IsFalse(IceHoles.Hit(spot, 8f, 20f));
+            Assert.IsFalse(IceHoles.Hit(spot + new Vector3(3f, 0f, 0f), 8f, 20f), "a blow far away is another crack");
+            Assert.IsFalse(IceHoles.Hit(spot + new Vector3(0.3f, 0f, 0f), 8f, 20f));
+            Assert.IsTrue(IceHoles.Hit(spot, 8f, 20f));
+            IceHoles.Add(spot, 10.0);
+            var feet = new Vector3(5.2f, 18.5f, 5f);
+            Assert.IsFalse(RiverWater.FrozenAt(feet));
+            Assert.AreEqual(1.5f, RiverWater.DepthAt(feet), 1e-4f);
+            Assert.IsTrue(RiverWater.FrozenAt(new Vector3(7f, 18.5f, 5f)));
+            IceHoles.Prune(9.0);
+            Assert.AreEqual(1, IceHoles.Count);
+            IceHoles.Prune(10.0);
+            Assert.AreEqual(0, IceHoles.Count);
+            Assert.IsTrue(RiverWater.FrozenAt(feet));
         }
     }
 }

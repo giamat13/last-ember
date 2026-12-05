@@ -206,6 +206,9 @@ MonoBehaviour:
   stoneChanceSlope: 0.3
   stoneChanceOpen: 0.08
   stoneScale: {x: 1.5, y: 2.3}
+  iceBreakDamage: 20
+  iceHoleRadius: 0.8
+  iceHoleRefreezeHours: 8
   hotSpringPrefab: {fileID: 8370392264645002474, guid: 6e697807eba4fa74aa54731ebd861f07, type: 3}
   hotSpringChance: 0.06
   hotSpringRadius: 4

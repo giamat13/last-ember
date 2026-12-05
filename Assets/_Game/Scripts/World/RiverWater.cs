@@ -11,6 +11,9 @@ namespace LastEmber.World
     /// </summary>
     public class RiverWater : MonoBehaviour, IInteractable
     {
+        [Tooltip("Message when drinking here (empty = river water, or ice in winter).")]
+        [SerializeField] private string drinkMessageKey = "";
+
         /// <summary>Height of every river and lake (m). Negative infinity when the scene has no water.</summary>
         public static float Level { get; set; } = float.NegativeInfinity;
 
@@ -31,8 +34,11 @@ namespace LastEmber.World
         /// <summary>All open water (rivers, lakes, bogs) is ice in winter. Hot springs are not part of it.</summary>
         public static bool Frozen => HasWater && (FreezeOverride ?? GameClock.Season == Season.Winter);
 
+        /// <summary>Ice at this point (frozen, and no hole broken here).</summary>
+        public static bool FrozenAt(Vector3 p) => Frozen && !IceHoles.InHole(p);
+
         /// <summary>Depth of liquid water above a point's feet (0 when dry or on the ice).</summary>
-        public static float DepthAt(Vector3 feet) => Frozen ? 0f : BedDepthAt(feet);
+        public static float DepthAt(Vector3 feet) => FrozenAt(feet) ? 0f : BedDepthAt(feet);
 
         /// <summary>Depth below the water level, ice or not (for things that must not stand where water returns in spring).</summary>
         public static float BedDepthAt(Vector3 feet) => HasWater ? Mathf.Max(0f, Level - feet.y) : 0f;
@@ -52,7 +58,8 @@ namespace LastEmber.World
             if (FishingSystem.IsRod(p.HeldItem)) { p.Fishing.TryCast(p.Interactor.CurrentPoint); return; }
             p.Vitals.DrinkRiverWater();
             PlayerAudio.Play(PlayerAudio.Sfx.Drink);
-            GameEvents.Message(Loc.Get(Frozen && transform.position.y <= Level + 0.01f ? "msg.drink.ice" : "msg.drink"));
+            string key = drinkMessageKey != "" ? drinkMessageKey : FrozenAt(p.transform.position) ? "msg.drink.ice" : "msg.drink";
+            GameEvents.Message(Loc.Get(key));
         }
     }
 }

@@ -369,7 +369,7 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "afk", "pvp", "op", "deop" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "afk", "pvp", "op", "deop" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -407,6 +407,12 @@ namespace LastEmber.UI
                     { options.AddRange(Enum.GetNames(typeof(LastEmber.World.Biome))); options.Add("visual"); }
                 else if (command == "tp")
                     options.AddRange(new[] { "10", "100", "1000" });
+                else if (command == "find")
+                    options.AddRange(FindPlaces);
+                else if (command == "season")
+                    options.AddRange(new[] { "spring", "summer", "autumn", "winter" });
+                else if (command == "freeze")
+                    options.AddRange(new[] { "on", "off", "auto" });
                 else if (IsNeedCommand(command))
                     options.AddRange(new[] { "add", "set" });
                 else if (command == "cheat")
@@ -427,7 +433,7 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "add", "set" });
                 else if (command == "biome" && tokens[1].Equals("visual", StringComparison.OrdinalIgnoreCase))
                     options.AddRange(new[] { "on", "off" });
-                else if (command == "biome")
+                else if (command == "biome" || command == "find")
                     options.Add("tp");
                 else if (command == "tp")
                     options.AddRange(new[] { "n", "ne", "e", "se", "s", "sw", "w", "nw", "0", "90", "180", "270" });
@@ -566,7 +572,7 @@ namespace LastEmber.UI
                 case "biome": run = RunBiomeCommand; break;
                 case "tp": run = RunTeleportCommand; break;
                 case "season": run = RunSeasonCommand; break;
-                case "hotspring": run = RunHotSpringCommand; break;
+                case "find": run = RunFindCommand; break;
                 case "freeze": run = RunFreezeCommand; break;
                 case "health": case "warmth": case "hunger": case "thirst": case "rest": run = RunNeedCommand; break;
                 case "speed": run = RunSpeedCommand; break;
@@ -720,17 +726,52 @@ namespace LastEmber.UI
             GameEvents.Message(Loc.Format("debug.command.season.done", Loc.Get("season." + want.ToString().ToLowerInvariant()), day), MessageKind.Ambient);
         }
 
-        /// <summary>hotspring: to the edge of the nearest hot spring.</summary>
-        private void RunHotSpringCommand(string[] parts)
+        /// <summary>Special places in the world that "find" can look for (more places and ruins go here).</summary>
+        private static readonly string[] FindPlaces = { "hotspring" };
+
+        private static bool TryFindPlace(string place, Vector3 from, out Vector3 at)
         {
+            at = default;
             var streamer = LastEmber.World.WorldStreamer.Instance;
-            if (streamer == null || streamer.Noise == null) return;
-            if (!LastEmber.World.HotSprings.TryFindNearest(streamer.Noise, streamer.Settings, ctx.transform.position, 60, out var c))
-            { GameEvents.Message(Loc.Get("debug.command.hotspring.none"), MessageKind.Denied); return; }
-            Vector3 me = ctx.transform.position, away = me - c;
-            away.y = 0f;
-            if (away.sqrMagnitude < 0.01f) away = Vector3.back;
-            TeleportTo(c + away.normalized * (streamer.Settings.hotSpringRadius + 3f) - me);
+            if (streamer == null || streamer.Noise == null) return false;
+            switch (place)
+            {
+                case "hotspring": return LastEmber.World.HotSprings.TryFindNearest(streamer.Noise, streamer.Settings, from, 60, out at);
+                default: return false;
+            }
+        }
+
+        /// <summary>find &lt;place&gt; [tp]: distance and bearing to the nearest such place, or go there (like "biome").</summary>
+        private void RunFindCommand(string[] parts)
+        {
+            if (ctx == null) return;
+            string place = parts.Length >= 2 ? parts[1].ToLowerInvariant() : "";
+            bool teleport = parts.Length == 3 && parts[2].Equals("tp", StringComparison.OrdinalIgnoreCase);
+            if ((parts.Length != 2 && !teleport) || Array.IndexOf(FindPlaces, place) < 0)
+            {
+                GameEvents.Message(Loc.Format("debug.command.find.usage", string.Join(", ", FindPlaces)), MessageKind.Denied);
+                return;
+            }
+            Vector3 here = ctx.transform.position;
+            if (!TryFindPlace(place, here, out var at))
+            {
+                GameEvents.Message(Loc.Format("debug.command.biome.none", place, 7), MessageKind.Denied);
+                return;
+            }
+            var offset = new Vector3(at.x - here.x, 0f, at.z - here.z);
+            if (teleport)
+            {
+                // stand just outside it, on the side you came from
+                var back = offset.sqrMagnitude < 0.01f ? Vector3.forward : offset.normalized;
+                TeleportTo(offset - back * (LastEmber.World.WorldStreamer.Instance.Settings.hotSpringRadius + 3f));
+                return;
+            }
+            float compass = Mathf.Repeat(Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg, 360f);
+            Vector3 view = ctx.Camera != null ? ctx.Camera.transform.forward : ctx.transform.forward;
+            view.y = 0f;
+            float turn = offset.sqrMagnitude < 1f ? 0f : Vector3.SignedAngle(view, offset, Vector3.up);
+            GameEvents.Message(Loc.Format("debug.command.biome.found", place, offset.magnitude, compass, Mathf.Abs(turn),
+                Loc.Get(turn >= 0f ? "debug.command.right" : "debug.command.left")), MessageKind.Ambient);
         }
 
         /// <summary>freeze on|off|auto: force the river ice for testing (auto = by season).</summary>

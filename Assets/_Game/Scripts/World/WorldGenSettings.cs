@@ -218,6 +218,14 @@ namespace LastEmber.World
         [Range(0f, 1f)] public float stoneChanceOpen = 0.08f;
         public Vector2 stoneScale = new Vector2(1.5f, 2.3f);
 
+        [Header("Winter ice")]
+        [Tooltip("Blows (summed damage) that break a hole in the ice. Bare hand 4, stone tools more.")]
+        public float iceBreakDamage = 20f;
+        [Tooltip("Radius of a broken hole (m).")]
+        public float iceHoleRadius = 0.8f;
+        [Tooltip("Game hours until a hole freezes over again.")]
+        public float iceHoleRefreezeHours = 8f;
+
         [Header("Hot springs")]
         [Tooltip("Warm pool with rocks, steam, heat and drinkable water. Its water never freezes.")]
         public GameObject hotSpringPrefab;
