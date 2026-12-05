@@ -26,6 +26,7 @@ namespace LastEmber.Core
         public int startDay;
         public bool firstNightWarned;
         public bool packSentTonight;
+        public List<string> emptyDens = new List<string>(); // cave dens whose bear was killed, "cx,cz:year" (old saves: empty)
         public bool cheatsUsed;
         public List<CheatHistoryEntrySave> cheatHistory = new List<CheatHistoryEntrySave>();
 

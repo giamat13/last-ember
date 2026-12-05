@@ -27,6 +27,7 @@ namespace LastEmber.World
             };
 
             if (HotSprings.TryGet(noise, s, cx, cz, out var spring)) d.hotSpring = spring;
+            if (Caves.TryGet(noise, s, cx, cz, out var cave, out var caveYaw)) { d.cave = cave; d.caveYaw = caveYaw; }
             Heights(noise, s, d);
             BiomeShares(noise, s, d);
             Splat(noise, s, d);
@@ -34,6 +35,7 @@ namespace LastEmber.World
             Trees(noise, s, ctx, d);
             Objects(noise, s, ctx, d);
             if (d.hotSpring.HasValue) ClearSpring(s, d, d.hotSpring.Value);
+            if (d.cave.HasValue) ClearCave(s, d);
             return d;
         }
 
@@ -45,6 +47,27 @@ namespace LastEmber.World
             d.objects.RemoveAll(o => In(o.position.x, o.position.z));
             if (d.trees != null)
                 d.trees = System.Array.FindAll(d.trees, t => !In(d.origin.x + t.position.x * size, d.origin.z + t.position.z * size));
+        }
+
+        /// <summary>The terrain's hole at the cave mouth, and nothing growing or lying in front of it.</summary>
+        private static void ClearCave(WorldGenSettings s, ChunkData d)
+        {
+            Vector3 c = d.cave.Value;
+            float size = s.chunkSize;
+            int cells = d.res - 1;
+            d.holes = new bool[cells, cells];
+            for (int z = 0; z < cells; z++)
+                for (int x = 0; x < cells; x++)
+                    d.holes[z, x] = !Caves.IsHole(s, c, d.caveYaw, d.origin.x + (x + 0.5f) * d.spacing, d.origin.z + (z + 0.5f) * d.spacing);
+            bool In(float x, float z) => Caves.KeepClear(s, c, d.caveYaw, x, z);
+            d.objects.RemoveAll(o => In(o.position.x, o.position.z));
+            if (d.trees != null)
+                d.trees = System.Array.FindAll(d.trees, t => !In(d.origin.x + t.position.x * size, d.origin.z + t.position.z * size));
+            int dr = s.detailResolution;
+            for (int y = 0; y < dr; y++)
+                for (int x = 0; x < dr; x++)
+                    if (In(d.origin.x + (x + 0.5f) / dr * size, d.origin.z + (y + 0.5f) / dr * size))
+                        foreach (var layer in d.details) layer[y, x] = 0;
         }
 
         public static int Hash(int seed, int x, int z, int salt)
@@ -82,6 +105,7 @@ namespace LastEmber.World
                     float rd = noise.RiverDistance(wx, wz);
                     float h = noise.Height(wx, wz, rd);
                     if (d.hotSpring.HasValue) h = HotSprings.Dig(s, d.hotSpring.Value, wx, wz, h);
+                    if (d.cave.HasValue) h = Caves.Shape(s, d.cave.Value, d.caveYaw, wx, wz, h);
                     d.heightsExt[z, x] = h;
                     d.riverExt[z, x] = rd;
                     if (x >= 1 && x <= res && z >= 1 && z <= res)
@@ -148,6 +172,7 @@ namespace LastEmber.World
                     di += stillShore * (1f - shoreGravel) * 0.35f; // wet mud between the tussocks
                     float bare = WorldNoise.SmoothStep(s.dirtSlopeDegrees - 4f, s.dirtSlopeDegrees + 6f, slope) * 0.6f;
                     ro = Mathf.Clamp01(ro + steep);
+                    if (d.cave.HasValue) ro = Mathf.Max(ro, Caves.Rockiness(s, d.cave.Value, d.caveYaw, wx, wz));
                     gr = Mathf.Lerp(gr, 1f, shore) * (1f - ro);
                     di = Mathf.Clamp01(di + bare) * (1f - ro) * (1f - shore);
                     g = Mathf.Max(0f, g * (1f - ro) * (1f - shore) * (1f - bare));

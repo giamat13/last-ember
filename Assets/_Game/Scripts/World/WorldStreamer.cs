@@ -469,6 +469,7 @@ namespace LastEmber.World
             td.baseMapResolution = 128;
             td.size = new Vector3(Size, settings.terrainHeight, Size);
             td.SetHeights(0, 0, d.heights01);
+            if (d.holes != null) td.SetHoles(0, 0, d.holes);
             td.terrainLayers = settings.terrainLayers;
 
             var go = Terrain.CreateTerrainGameObject(td);
@@ -589,6 +590,11 @@ namespace LastEmber.World
                 var c = d.hotSpring.Value;
                 Instantiate(settings.hotSpringPrefab, new Vector3(c.x, c.y - settings.hotSpringWaterDrop, c.z),
                     Quaternion.Euler(0f, WorldChunkGenerator.Hash(Noise.Seed, d.cx, d.cz, 78) % 360, 0f), rocks);
+            }
+            if (d.cave.HasValue && settings.cavePrefab != null)
+            {
+                var cave = Instantiate(settings.cavePrefab, d.cave.Value, Quaternion.Euler(0f, d.caveYaw, 0f), rocks).GetComponent<Cave>();
+                if (cave != null) cave.Init(settings, $"{d.cx},{d.cz}", Caves.IsDen(Noise.Seed, settings, d.cx, d.cz));
             }
         }
 

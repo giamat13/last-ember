@@ -13,11 +13,12 @@ namespace LastEmber.AI
     /// come too close and it stands its ground and roars; keep coming and it charges, strikes, then backs off once
     /// the threat is down. Hurt it and it fights; hurt it badly and it runs. Respects a burning fire.
     /// In autumn it walks to the river bank to catch salmon and leaves the half-eaten fish behind.
-    /// Sleeps through the winter (the spawner keeps it away then).
+    /// Sleeps through the winter: out of sight it is gone, but some caves hold a sleeping bear (#85).
+    /// Come too close, make noise or hurt it, and it wakes up angry.
     /// </summary>
     public class BearBrain : AnimalBrain
     {
-        private enum State { Roam, Fish, Warn, Charge, Retreat, Flee }
+        private enum State { Roam, Fish, Warn, Charge, Retreat, Flee, Sleep }
 
         [Tooltip("The player this close (m) is in the bear's space: it turns and warns.")]
         [SerializeField] private float personalSpace = 16f;
@@ -29,6 +30,14 @@ namespace LastEmber.AI
         [SerializeField] private float calmSeconds = 20f;
         [Tooltip("Strikes in one charge before the bear thinks the threat is down.")]
         [SerializeField] private int strikesPerCharge = 2;
+
+        [Header("Winter sleep in a cave den")]
+        [Tooltip("The player this close (m) always wakes it.")]
+        [SerializeField] private float wakeDistance = 4f;
+        [Tooltip("Within this distance (m) it wakes when it notices the player (noise, light, smell; sneaking helps).")]
+        [SerializeField] private float wakeHearDistance = 12f;
+        [Range(0f, 1f), Tooltip("How sure its senses must be to wake it (higher than when awake: it sleeps deeply).")]
+        [SerializeField] private float wakeAwareness = 0.7f;
 
         [Header("Fishing (autumn salmon run)")]
         [SerializeField] private ItemDefinition fishLeftover;
@@ -54,6 +63,15 @@ namespace LastEmber.AI
         private const float DangerPingSeconds = 1f;
         private float dangerPing;
 
+        public bool Asleep => state == State.Sleep;
+
+        /// <summary>Lies down for the winter where it stands (the spawner puts it in a cave's hall).</summary>
+        public void Sleep()
+        {
+            Stop();
+            SetState(State.Sleep);
+        }
+
         private void SetState(State s)
         {
             state = s;
@@ -77,6 +95,15 @@ namespace LastEmber.AI
 
             switch (state)
             {
+                case State.Sleep:
+                    if (PlayerDead || player == null) break;
+                    if (distToPlayer < wakeDistance || (distToPlayer < wakeHearDistance && senses.Awareness > wakeAwareness))
+                    {
+                        calmUntil = 0f;
+                        SetState(State.Warn);
+                    }
+                    break;
+
                 case State.Roam:
                 case State.Fish:
                     if (threat && distToPlayer < personalSpace && Time.time > calmUntil) { Stop(); SetState(State.Warn); break; }

@@ -48,6 +48,11 @@ namespace LastEmber.World
         public readonly List<GroundObject> objects = new List<GroundObject>();
         /// <summary>Centre of this chunk's hot spring (rim height), if it has one.</summary>
         public Vector3? hotSpring;
+        /// <summary>Entrance of this chunk's cave (on the levelled ground) and the way its tunnel runs (degrees), if it has one.</summary>
+        public Vector3? cave;
+        public float caveYaw;
+        /// <summary>Terrain holes (true = solid ground), [z, x] per heightmap cell; null when the chunk has none.</summary>
+        public bool[,] holes;
         public float minHeight, maxHeight;
         /// <summary>Share of each biome on a coarse grid over the chunk, [z, x, biome], edge to edge.</summary>
         public float[,,] biomes;

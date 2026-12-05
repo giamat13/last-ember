@@ -242,6 +242,41 @@ namespace LastEmber.World
         [Tooltip("At least this far from a river (m) and this high above the water level (m).")]
         public float hotSpringMinRiverDistance = 20f;
         public float hotSpringMinAboveWater = 2f;
+
+        [Header("Caves (#85, #128)")]
+        [Tooltip("The tunnel under a hillside: rock walls, floor and a porch at the mouth. Dark inside, warm, out of the wind. Some are a bear's winter den.")]
+        public GameObject cavePrefab;
+        [Range(0f, 1f), Tooltip("Chance that a chunk has a cave (if the ground there suits one).")]
+        public float caveChance = 0.15f;
+        [Range(0f, 1f), Tooltip("Share of caves where a brown bear sleeps through the winter.")]
+        public float caveBearChance = 0.35f;
+        [Tooltip("Tunnel length from the entrance to the back wall of the hall (m).")]
+        public float caveLength = 24f;
+        [Tooltip("How far the tunnel swings to the side (m): enough that no daylight reaches the hall.")]
+        public float caveBend = 4f;
+        public float caveTunnelWidth = 3.2f;
+        public float caveTunnelHeight = 2.4f;
+        public float caveHallWidth = 8f;
+        public float caveHallHeight = 4.2f;
+        [Tooltip("The far end closes as a dome over this many metres.")]
+        public float caveEndSpan = 4f;
+        [Tooltip("Rock thickness of the walls (m): the hill is shaped this much wider than the tunnel.")]
+        public float caveWallThickness = 2.5f;
+        [Tooltip("Ground over the roof at least this thick (m), also against the terrain's distance detail.")]
+        public float caveCover = 3.5f;
+        [Tooltip("Where the cave changes the land, it blends back over this many metres.")]
+        public float caveBlend = 6f;
+        [Tooltip("Caves open in hillsides at least this steep (degrees); the tunnel runs up the slope.")]
+        public float caveMinSlopeDegrees = 10f;
+        [Tooltip("Most the hill may be raised anywhere over the tunnel to cover it (m): caves only where the hill is real.")]
+        public float caveMaxRaise = 4f;
+        [Tooltip("At least this far from a river (m) and this high above the water level (m).")]
+        public float caveMinRiverDistance = 25f;
+        public float caveMinAboveWater = 2f;
+        [Range(0f, 1f), Tooltip("Daylight left in the hall (0 = black). Only a torch or a fire lights it.")]
+        public float caveDeepLight = 0.01f;
+        [Tooltip("Daylight fades from the entrance until this many metres in.")]
+        public float caveDarkDepth = 12f;
     }
 
     /// <summary>Where a flower or mushroom kind grows.</summary>

@@ -217,3 +217,22 @@ MonoBehaviour:
   hotSpringMaxRelief: 1.2
   hotSpringMinRiverDistance: 20
   hotSpringMinAboveWater: 2
+  cavePrefab: {fileID: 2521788525506961357, guid: 170153b1cba326b4bb58ba2f0ef37e4b, type: 3}
+  caveChance: 0.15
+  caveBearChance: 0.35
+  caveLength: 24
+  caveBend: 4
+  caveTunnelWidth: 3.2
+  caveTunnelHeight: 2.4
+  caveHallWidth: 8
+  caveHallHeight: 4.2
+  caveEndSpan: 4
+  caveWallThickness: 2.5
+  caveCover: 3.5
+  caveBlend: 6
+  caveMinSlopeDegrees: 10
+  caveMaxRaise: 4
+  caveMinRiverDistance: 25
+  caveMinAboveWater: 2
+  caveDeepLight: 0.01
+  caveDarkDepth: 12

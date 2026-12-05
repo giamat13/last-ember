@@ -105,7 +105,7 @@ namespace LastEmber.Core
             {
                 sun.transform.rotation = Quaternion.Euler(elevation, azimuth, 0f);
                 float k = Mathf.Clamp01(elevation / 12f + 0.15f);
-                sun.intensity = settings.sunIntensity.Evaluate(t01) * k;
+                sun.intensity = settings.sunIntensity.Evaluate(t01) * k * GameClock.EnclosedLight;
                 sun.color = settings.sunColor.Evaluate(t01);
                 sun.enabled = sun.intensity > 0.001f;
             }
@@ -119,7 +119,7 @@ namespace LastEmber.Core
             {
                 if (moonDir.y > 0f) moon.transform.rotation = Quaternion.LookRotation(-moonDir);
                 float nightK = Mathf.Clamp01(-elevation / 6f);
-                moon.intensity = settings.moonMaxIntensity * GameClock.MoonLight * nightK;
+                moon.intensity = settings.moonMaxIntensity * GameClock.MoonLight * nightK * GameClock.EnclosedLight;
                 moon.color = settings.moonColor;
                 moon.enabled = moon.intensity > 0.0005f;
             }
@@ -127,7 +127,8 @@ namespace LastEmber.Core
             RenderSettings.ambientMode = AmbientMode.Trilight;
             float moonBoost = Mathf.Lerp(settings.moonlessAmbient, settings.fullMoonAmbient, GameClock.MoonLight);
             // Fades in with the dark so dusk does not jump; the floor keeps every screen a little lit.
-            float ambientScale = Mathf.Lerp(1f, moonBoost, Mathf.Clamp01(-elevation / 6f));
+            // deep in a cave no daylight reaches you at all (#85)
+            float ambientScale = Mathf.Lerp(1f, moonBoost, Mathf.Clamp01(-elevation / 6f)) * GameClock.EnclosedLight;
             RenderSettings.ambientSkyColor = settings.ambientSky.Evaluate(t01) * ambientScale;
             RenderSettings.ambientEquatorColor = settings.ambientEquator.Evaluate(t01) * ambientScale;
             RenderSettings.ambientGroundColor = settings.ambientGround.Evaluate(t01) * ambientScale;

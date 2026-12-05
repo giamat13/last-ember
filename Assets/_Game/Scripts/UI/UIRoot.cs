@@ -727,7 +727,7 @@ namespace LastEmber.UI
         }
 
         /// <summary>Special places in the world that "find" can look for (more places and ruins go here).</summary>
-        private static readonly string[] FindPlaces = { "hotspring" };
+        private static readonly string[] FindPlaces = { "hotspring", "cave" };
 
         private static bool TryFindPlace(string place, Vector3 from, out Vector3 at)
         {
@@ -737,6 +737,11 @@ namespace LastEmber.UI
             switch (place)
             {
                 case "hotspring": return LastEmber.World.HotSprings.TryFindNearest(streamer.Noise, streamer.Settings, from, 60, out at);
+                case "cave":
+                    // where you stand to walk in: a few metres in front of the entrance
+                    if (!LastEmber.World.Caves.TryFindNearest(streamer.Noise, streamer.Settings, from, 60, out var entrance, out var yaw)) return false;
+                    at = entrance - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 4f;
+                    return true;
                 default: return false;
             }
         }
@@ -763,7 +768,8 @@ namespace LastEmber.UI
             {
                 // stand just outside it, on the side you came from
                 var back = offset.sqrMagnitude < 0.01f ? Vector3.forward : offset.normalized;
-                TeleportTo(offset - back * (LastEmber.World.WorldStreamer.Instance.Settings.hotSpringRadius + 3f));
+                float keep = place == "hotspring" ? LastEmber.World.WorldStreamer.Instance.Settings.hotSpringRadius + 3f : 0f;
+                TeleportTo(offset - back * keep);
                 return;
             }
             float compass = Mathf.Repeat(Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg, 360f);

@@ -162,9 +162,11 @@ namespace LastEmber.Player
             float hours = GameClock.ToGameHours(dt);
             Vector3 pos = transform.position;
 
-            Sheltered = Shelter.Covers(pos + Vector3.up * 0.3f);
+            var shelter = Shelter.At(pos + Vector3.up * 0.3f);
+            Sheltered = shelter != null;
             AmbientTemperature = TemperatureService.AmbientAt(pos, Sheltered);
-            if (Sheltered) AmbientTemperature += temperature.shelterWarmthC + temperature.shelterHandsWarmthC * ctx.Skills.Model.Level01(Skill.Hands);
+            if (Sheltered) AmbientTemperature += (shelter.cave ? temperature.caveWarmthC : temperature.shelterWarmthC)
+                + temperature.shelterHandsWarmthC * ctx.Skills.Model.Level01(Skill.Hands);
             float heat = HeatSource.TotalHeatAt(pos + Vector3.up * 0.5f);
             NearFire = HeatSource.IsNearFire(pos);
             float water = ctx.Motor.InWater ? temperature.inWaterOffset * Mathf.Clamp01(ctx.Motor.WaterDepth / 0.6f) : 0f;

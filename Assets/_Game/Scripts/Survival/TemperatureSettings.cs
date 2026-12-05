@@ -24,6 +24,8 @@ namespace LastEmber.Survival
         [Header("Shelter")]
         [Tooltip("Under a branch shelter: this much warmer (°C), and no wind chill.")]
         public float shelterWarmthC = 5f;
+        [Tooltip("Inside a cave: this much warmer (°C), and no wind chill (#128).")]
+        public float caveWarmthC = 8f;
         [Tooltip("Extra warmth (°C) at the top Hands skill: you stuff the gaps better.")]
         public float shelterHandsWarmthC = 2f;
         [Header("Sitting by the fire (#187)")]

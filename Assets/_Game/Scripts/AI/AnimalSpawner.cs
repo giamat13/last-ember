@@ -20,6 +20,8 @@ namespace LastEmber.AI
         [Tooltip("Chance per check (every checkInterval s) that a bear wanders in; higher in autumn, when the salmon run.")]
         [SerializeField] private float bearChance = 0.015f;
         [SerializeField] private float autumnBearChance = 0.04f;
+        [Tooltip("In winter, a den cave this close (m) gets its sleeping bear (out of sight inside the hall).")]
+        [SerializeField] private float denSpawnDistance = 70f;
         [Tooltip("A herd of woolly mammoths grazing the open steppe now and then.")]
         [SerializeField] private AnimalBrain mammothPrefab;
         [Tooltip("Chance per check that a herd wanders in where the land suits them; higher in autumn, when herds move south.")]
@@ -41,6 +43,10 @@ namespace LastEmber.AI
         private readonly List<AnimalBrain> hares = new List<AnimalBrain>();
         private readonly List<AnimalBrain> wolves = new List<AnimalBrain>();
         private readonly List<AnimalBrain> bears = new List<AnimalBrain>();
+        // dens whose bear was killed, "cx,cz:year": empty until next winter (saved)
+        private readonly HashSet<string> emptyDens = new HashSet<string>();
+        private AnimalBrain denBear;
+        private string denKey;
         private readonly List<AnimalBrain> mammoths = new List<AnimalBrain>();
         private readonly Dictionary<AnimalBrain, Stack<AnimalBrain>> pools = new Dictionary<AnimalBrain, Stack<AnimalBrain>>();
         private readonly Dictionary<AnimalBrain, AnimalBrain> prefabOf = new Dictionary<AnimalBrain, AnimalBrain>();
@@ -78,6 +84,7 @@ namespace LastEmber.AI
             foreach (var w in bears) if (w != null && w.gameObject.activeSelf) data.animals.Add(w.Capture(BearKind));
             foreach (var m in mammoths) if (m != null && m.gameObject.activeSelf) data.animals.Add(m.Capture(MammothKind));
             data.animals.AddRange(waiting);
+            data.emptyDens.AddRange(emptyDens);
         }
 
         public void Restore(SaveData data)
@@ -85,6 +92,8 @@ namespace LastEmber.AI
             Clear();
             waiting.AddRange(data.animals);
             packSentTonight = data.packSentTonight;
+            emptyDens.Clear();
+            if (data.emptyDens != null) emptyDens.UnionWith(data.emptyDens);
         }
 
         private void SpawnWaiting()
@@ -225,16 +234,38 @@ namespace LastEmber.AI
         {
             if (bearPrefab == null) return;
             bool winter = GameClock.Season == Season.Winter;
+            if (denBear != null && denBear.IsDead) emptyDens.Add(denKey);
+            if (denBear != null && (denBear.IsDead || !denBear.gameObject.activeSelf)) denBear = null;
             if (winter)
             {
                 for (int i = bears.Count - 1; i >= 0; i--)
-                    if (!bears[i].IsDead && !debugSpawned.Contains(bears[i]) && !Visible(ctx, bears[i].transform.position)) bears[i].Despawn();
+                    if (!bears[i].IsDead && !(bears[i] is BearBrain b && b.Asleep) && !debugSpawned.Contains(bears[i]) && !Visible(ctx, bears[i].transform.position))
+                        bears[i].Despawn();
+                TrySpawnDenBear(ctx);
                 return;
             }
             foreach (var bear in bears) if (!bear.IsDead) return;
             foreach (var s in waiting) if (s.kind == BearKind && !s.dead) return;
             float chance = GameClock.Season == Season.Autumn ? autumnBearChance : bearChance;
             if (Random.value < chance && TryFindSpawnPoint(ctx, out var p, b => b.bears)) bears.Add(Spawn(bearPrefab, p));
+        }
+
+        /// <summary>Winter: a den cave nearby holds a sleeping bear, unless its bear was killed this year.</summary>
+        private void TrySpawnDenBear(PlayerContext ctx)
+        {
+            if (denBear != null) return;
+            foreach (var bear in bears) if (!bear.IsDead) return;
+            var den = Cave.NearestDen(ctx.transform.position, denSpawnDistance);
+            if (den == null) return;
+            string key = den.Key + ":" + GameClock.Year;
+            if (emptyDens.Contains(key) || Visible(ctx, den.BedPosition)) return;
+            if (!NavMesh.SamplePosition(den.BedPosition, out var hit, 3f, NavMesh.AllAreas)) return;
+            var a = Spawn(bearPrefab, hit.position);
+            a.transform.rotation = Quaternion.Euler(0f, Random.value * 360f, 0f);
+            if (a is BearBrain sleeper) sleeper.Sleep();
+            bears.Add(a);
+            denBear = a;
+            denKey = key;
         }
 
         private void SpawnPack(PlayerContext ctx)
@@ -393,6 +424,7 @@ namespace LastEmber.AI
             foreach (var w in bears) if (w != null && w.gameObject.activeSelf) Recycle(w);
             foreach (var m in mammoths) if (m != null && m.gameObject.activeSelf) Recycle(m);
             hares.Clear(); wolves.Clear(); bears.Clear(); mammoths.Clear(); waiting.Clear();
+            denBear = null;
         }
 
         /// <summary>Debug / tests: force the pack now.</summary>

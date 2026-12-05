@@ -206,3 +206,11 @@ Tuning only, in the data assets (old saves get it too):
 - Hitting the ice (blows add up, about 5 bare-hand punches) breaks a hole: you can fall in and swim there; leaving the hole under the ice puts you back on top. Holes freeze over after 8 game hours and are not saved. Shared online.
 - In the hot spring the heat is +45 C over the whole pool (warm even on a winter night), less around the rim.
 - Debug `hotspring` became `find <place> [tp]` (like `biome`); new special places and ruins go into it.
+
+## 2026-12-05 Deep caves (#85, #128)
+- Caves are part of the land: on hillsides (slope ≥ 10°), the tunnel runs up the slope into the hill. The terrain covers it (raised at most 4 m where the hill is thin), the ground in front is levelled, the ground around is bare rock, and the terrain has a hole only at the mouth. The tunnel itself (24 m, one bend, a hall at the end) is a rock mesh under the terrain with a short rock porch at the mouth.
+- About 1 chunk in 7 tries for a cave; many spots fail the hillside test. Place found from the seed: old worlds get caves too.
+- Dark: daylight fades to 1% over the first 12 m (sun, moon, ambient and fog scaled while the camera is inside). Only a torch or fire lights the hall.
+- Warmth: a cave is a shelter, +8 °C instead of +5, no wind; the Hands skill bonus applies the same way.
+- About a third of caves are a bear's winter den: a sleeping brown bear (not a cave bear, extinct by then) in the hall. It wakes within 4 m, or within 12 m when its senses notice you (sneaking helps), or when hurt. Killed: the den stays empty until next winter (saved as `emptyDens`).
+- Debug: `find cave [tp]`.
