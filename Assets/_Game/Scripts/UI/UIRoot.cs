@@ -362,13 +362,14 @@ namespace LastEmber.UI
             tokenEnd = input.Length;
             tokenStart = trailingSpace ? input.Length : input.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
             prefix = input.Substring(tokenStart, tokenEnd - tokenStart);
+            if (tokenStart == 0 && prefix.StartsWith("/")) { tokenStart = 1; prefix = prefix.Substring(1); } // "/afk" completes like "afk"
 
-            string prior = input.Substring(0, tokenStart);
+            string prior = input.Substring(0, tokenStart).TrimStart('/');
             string[] tokens = prior.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "afk", "pvp", "op", "deop" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -414,6 +415,8 @@ namespace LastEmber.UI
                     options.AddRange(Enum.GetNames(typeof(HumanSpecies)));
                 else if (command == "fog")
                     options.AddRange(new[] { "set", "reset" });
+                else if (command == "afk" || command == "pvp")
+                    options.AddRange(new[] { "on", "off" });
             }
             else if (tokens.Length == 2)
             {

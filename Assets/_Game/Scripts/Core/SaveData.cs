@@ -183,6 +183,7 @@ namespace LastEmber.Core
         public Vector3 position;
         public Quaternion rotation;
         public bool stuckInGround;
+        public string id; // same on every player's computer (online), empty in old saves
     }
 
     [Serializable]

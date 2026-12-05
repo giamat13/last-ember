@@ -105,8 +105,11 @@ namespace LastEmber.World
 
             foreach (var s in data.droppedItems)
             {
+                WorldItem.Quiet = true;
                 var item = WorldItem.Spawn(s.stack.ToStack(database), OnNewGround(s.position, 0.3f), s.rotation);
+                WorldItem.Quiet = false;
                 if (item == null) continue;
+                if (!string.IsNullOrEmpty(s.id)) item.netId = s.id;
                 var body = item.GetComponent<Rigidbody>();
                 item.stuckInGround = s.stuckInGround;
                 if (body == null) continue;
@@ -135,7 +138,7 @@ namespace LastEmber.World
                 data.droppedItems.Add(new DroppedItemSave
                 {
                     stack = new StackSave { item = w.item.id, count = w.count, durabilityLeft = w.durabilityLeft, collectedAtHour = w.collectedAtHour, burnedMinutes = w.burnedMinutes, lit = w.lit },
-                    position = w.transform.position, rotation = w.transform.rotation, stuckInGround = w.stuckInGround,
+                    position = w.transform.position, rotation = w.transform.rotation, stuckInGround = w.stuckInGround, id = w.netId,
                 });
             }
             // A spear in the air when the game is saved comes back where it was and falls.

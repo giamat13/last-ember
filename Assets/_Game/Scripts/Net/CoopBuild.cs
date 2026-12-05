@@ -1,5 +1,8 @@
 using LastEmber.Building;
 using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.Player;
+using LastEmber.World;
 using UnityEngine;
 
 namespace LastEmber.Net
@@ -13,6 +16,11 @@ namespace LastEmber.Net
         private const string BuiltChannel = "build";
         private const string RemovedChannel = "unbuild";
         private const string FireChannel = "fire";
+        private const string DropChannel = "drop";
+        private const string TakeChannel = "take";
+
+        [System.Serializable]
+        private class Taken { public string id; public int left; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Hook()
@@ -26,6 +34,12 @@ namespace LastEmber.Net
             GameEvents.OnFireChanged -= SendFire;
             GameEvents.OnFireChanged += SendFire;
             CoopNet.Listen(FireChannel, OnFire);
+            GameEvents.OnItemDropped -= SendDrop;
+            GameEvents.OnItemDropped += SendDrop;
+            GameEvents.OnItemTaken -= SendTaken;
+            GameEvents.OnItemTaken += SendTaken;
+            CoopNet.Listen(DropChannel, OnDrop);
+            CoopNet.Listen(TakeChannel, OnTaken);
         }
 
         private static void Share(string channel, string text, ulong except = ulong.MaxValue)
@@ -63,6 +77,41 @@ namespace LastEmber.Net
             if (s == null || !float.IsFinite(s.fuelMinutes) || !float.IsFinite(s.emberMinutesLeft)) return;
             Campfire.ApplyRemote(s);
             if (CoopNet.IsHost) CoopNet.SendToGuests(FireChannel, text, from);
+        }
+
+        private static void SendDrop(DroppedItemSave s) => Share(DropChannel, JsonUtility.ToJson(s));
+
+        private static void SendTaken(string id, int left)
+        {
+            if (!string.IsNullOrEmpty(id)) Share(TakeChannel, JsonUtility.ToJson(new Taken { id = id, left = left }));
+        }
+
+        private static void OnDrop(ulong from, string text)
+        {
+            DroppedItemSave s;
+            try { s = JsonUtility.FromJson<DroppedItemSave>(text); } catch (System.ArgumentException) { return; }
+            var me = PlayerContext.Local;
+            if (s == null || s.stack == null || string.IsNullOrEmpty(s.id) || me == null
+                || !float.IsFinite(s.position.x) || !float.IsFinite(s.position.y) || !float.IsFinite(s.position.z)) return;
+            var stack = s.stack.ToStack(me.Bag.Database);
+            if (stack == null || stack.count <= 0) return;
+            WorldItem.Quiet = true;
+            try
+            {
+                var w = WorldItem.Spawn(stack, s.position, s.rotation);
+                if (w != null) w.netId = s.id;
+            }
+            finally { WorldItem.Quiet = false; }
+            if (CoopNet.IsHost) CoopNet.SendToGuests(DropChannel, text, from);
+        }
+
+        private static void OnTaken(ulong from, string text)
+        {
+            Taken t;
+            try { t = JsonUtility.FromJson<Taken>(text); } catch (System.ArgumentException) { return; }
+            if (t == null) return;
+            WorldItem.ApplyTaken(t.id, Mathf.Max(0, t.left));
+            if (CoopNet.IsHost) CoopNet.SendToGuests(TakeChannel, text, from);
         }
 
         // Anything from the network is checked before it is trusted.

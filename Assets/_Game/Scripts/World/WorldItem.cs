@@ -18,12 +18,29 @@ namespace LastEmber.World
         public float burnedMinutes;
         public bool lit;
         [HideInInspector] public bool stuckInGround;
+        [HideInInspector] public string netId; // the same item on every player's computer
+
+        /// <summary>Set while spawning items that came from a save or another player (not announced again).</summary>
+        public static bool Quiet { get; set; }
 
         private static readonly List<WorldItem> dropped = new List<WorldItem>();
         /// <summary>Things put into the world while playing (the ones a save has to remember).</summary>
         public static IReadOnlyList<WorldItem> Dropped => dropped;
 
         private void OnDestroy() => dropped.Remove(this);
+
+        /// <summary>Another player took some of this item (count left; 0 = all of it).</summary>
+        public static void ApplyTaken(string id, int left)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            foreach (var w in dropped)
+                if (w != null && w.netId == id)
+                {
+                    w.count = left;
+                    if (left <= 0) Destroy(w.gameObject);
+                    return;
+                }
+        }
 
         public string GetDisplayName(PlayerContext p) =>
             count > 1 ? $"{ItemKnowledge.Name(item)} x{count}" : ItemKnowledge.Name(item);
@@ -50,6 +67,7 @@ namespace LastEmber.World
             }
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position, 0.5f);
             count -= added;
+            GameEvents.ItemTaken(netId, count);
             if (count <= 0) Destroy(gameObject);
         }
 
@@ -72,6 +90,8 @@ namespace LastEmber.World
                 rb.interpolation = RigidbodyInterpolation.Interpolate;
             }
             dropped.Add(wi);
+            wi.netId = System.Guid.NewGuid().ToString("N");
+            if (!Quiet) GameEvents.ItemDropped(new DroppedItemSave { stack = stack.ToSave(), position = pos, rotation = rot, id = wi.netId });
             return wi;
         }
     }
