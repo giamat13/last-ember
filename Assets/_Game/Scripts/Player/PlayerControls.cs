@@ -9,7 +9,7 @@ namespace LastEmber.Player
     {
         public readonly InputActionMap Map;
         public readonly InputAction Move, Look, Sprint, Crouch, Jump, Interact, Use, Aim,
-            Dismantle, Inventory, Crafting, TechnologyTree, Skills, Build, Menu, Scroll, Slot1, Slot2, Slot3, Slot4, Slot5, Slot6;
+            Dismantle, Inventory, Crafting, TechnologyTree, Skills, Build, Menu, View, Scroll, Slot1, Slot2, Slot3, Slot4, Slot5, Slot6;
 
         public PlayerControls()
         {
@@ -38,6 +38,7 @@ namespace LastEmber.Player
             Skills = Button("Skills", "<Keyboard>/k", null);
             Build = Button("Build", "<Keyboard>/b", "<Gamepad>/dpad/down");
             Menu = Button("Menu", "<Keyboard>/escape", "<Gamepad>/start");
+            View = Button("View", "<Keyboard>/v", "<Gamepad>/rightStickPress");
             Scroll = Map.AddAction("Scroll", InputActionType.Value);
             Scroll.AddBinding("<Mouse>/scroll/y");
             Slot1 = Button("Slot1", "<Keyboard>/1", null);

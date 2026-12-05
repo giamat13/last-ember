@@ -105,8 +105,11 @@ namespace LastEmber.World
 
             foreach (var s in data.droppedItems)
             {
+                WorldItem.Quiet = true;
                 var item = WorldItem.Spawn(s.stack.ToStack(database), OnNewGround(s.position, 0.3f), s.rotation);
+                WorldItem.Quiet = false;
                 if (item == null) continue;
+                if (!string.IsNullOrEmpty(s.id)) item.netId = s.id;
                 var body = item.GetComponent<Rigidbody>();
                 item.stuckInGround = s.stuckInGround;
                 if (body == null) continue;
@@ -123,7 +126,7 @@ namespace LastEmber.World
                     if (stack != null) stacks.Add(stack);
                 }
                 var at = OnNewGround(s.position);
-                if (stacks.Count > 0) DroppedBag.Spawn(at, stacks).transform.position = at;
+                if (stacks.Count > 0) DroppedBag.Spawn(at, stacks, s.id, false).transform.position = at;
             }
         }
 
@@ -135,7 +138,7 @@ namespace LastEmber.World
                 data.droppedItems.Add(new DroppedItemSave
                 {
                     stack = new StackSave { item = w.item.id, count = w.count, durabilityLeft = w.durabilityLeft, collectedAtHour = w.collectedAtHour, burnedMinutes = w.burnedMinutes, lit = w.lit },
-                    position = w.transform.position, rotation = w.transform.rotation, stuckInGround = w.stuckInGround,
+                    position = w.transform.position, rotation = w.transform.rotation, stuckInGround = w.stuckInGround, id = w.netId,
                 });
             }
             // A spear in the air when the game is saved comes back where it was and falls.
@@ -146,7 +149,7 @@ namespace LastEmber.World
             foreach (var bag in DroppedBag.All)
             {
                 if (bag == null) continue;
-                var s = new BagSave { position = bag.transform.position };
+                var s = new BagSave { position = bag.transform.position, id = bag.NetId };
                 foreach (var stack in bag.Stacks) s.stacks.Add(stack.ToSave());
                 data.bags.Add(s);
             }

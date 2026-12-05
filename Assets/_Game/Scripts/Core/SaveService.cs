@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -34,11 +35,22 @@ namespace LastEmber.Core
             return data;
         }
 
+        /// <summary>Set while playing in someone else's online world: their world is not ours to save.</summary>
+        public static bool SavingDisabled { get; set; }
+
+        /// <summary>After the world was written to disk (the cloud copy listens).</summary>
+        public static event Action<SaveData> Saved;
+
         public static SaveResult SaveGame()
         {
+            if (SavingDisabled) return SaveResult.Ok;
             var data = Capture();
             var result = Store.Write(data);
-            if (result == SaveResult.Ok) WorldLibrary.UpdateActiveFrom(data);
+            if (result == SaveResult.Ok)
+            {
+                WorldLibrary.UpdateActiveFrom(data);
+                Saved?.Invoke(data);
+            }
             return result;
         }
 

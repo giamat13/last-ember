@@ -55,6 +55,16 @@ namespace LastEmber.AI
         private readonly List<AnimalSave> waiting = new List<AnimalSave>();
         private const string HareKind = "hare", WolfKind = "wolf", BearKind = "bear", MammothKind = "mammoth";
 
+        /// <summary>Online guest near the host: the host's animals are shown, none of our own.</summary>
+        public static bool ShowingHostAnimals { get; set; }
+
+        /// <summary>The prefab of an animal kind (its definition id), for showing another player's animals.</summary>
+        public AnimalBrain PrefabFor(string id)
+        {
+            foreach (var p in Prefabs) if (p.Definition != null && p.Definition.id == id) return p;
+            return null;
+        }
+
         public IReadOnlyList<AnimalBrain> Hares => hares;
         public IReadOnlyList<AnimalBrain> Wolves => wolves;
         public IReadOnlyList<AnimalBrain> Bears => bears;
@@ -139,6 +149,11 @@ namespace LastEmber.AI
         {
             var ctx = PlayerContext.Local;
             if (ctx == null) return;
+            if (ShowingHostAnimals)
+            {
+                if (hares.Count + wolves.Count + bears.Count + mammoths.Count + waiting.Count > 0) Clear();
+                return;
+            }
 
             if (waiting.Count > 0) SpawnWaiting();
 

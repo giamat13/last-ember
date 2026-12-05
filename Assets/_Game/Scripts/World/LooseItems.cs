@@ -15,7 +15,23 @@ namespace LastEmber.World
 
         public bool AnyLive => liveCount > 0;
 
+        public Vector2Int Coord { get; }
+        public LooseItems(Vector2Int coord) { Coord = coord; }
+
         public void Add(GroundObject o) => data.Add(o);
+
+        /// <summary>Another player picked this one up: off the ground here too.</summary>
+        public void Remove(int id, LooseItemPool pool)
+        {
+            if (live == null) return;
+            for (int i = 0; i < data.Count; i++)
+            {
+                if (data[i].id != id || ReferenceEquals(live[i], null)) continue;
+                if (live[i] != null) pool.Release(data[i].kind, live[i]);
+                live[i] = null; liveCount--;
+                return;
+            }
+        }
 
         /// <summary>
         /// Shows items within <paramref name="showRadius"/> of the player (at most <paramref name="budget"/> new ones),
@@ -49,6 +65,8 @@ namespace LastEmber.World
                 {
                     live[i] = pool.Get(o, parent);
                     if (live[i] == null) continue;
+                    var wi = live[i].GetComponent<WorldItem>();
+                    if (wi != null) { wi.worldChunk = Coord; wi.worldId = o.id; }
                     liveCount++; budget--;
                 }
             }

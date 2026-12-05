@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,6 +14,7 @@ namespace LastEmber.UI
     public class MainMenuUI : MonoBehaviour
     {
         [SerializeField] private string worldScene = "World";
+        [SerializeField] private LastEmber.Net.CoopSession coopPrefab;
 
         private RectTransform root;
         private RectTransform main;
@@ -32,6 +34,7 @@ namespace LastEmber.UI
         private Image[] humanSkillBars;
         private int humanIndex;
         private string modalWorldId;
+        private UnityEngine.UI.Button accountButton;
 
         private void Awake()
         {
@@ -48,6 +51,18 @@ namespace LastEmber.UI
 
             settings = SettingsPanel.Create(root, HideSettings);
             ShowMain();
+
+            // Back in the menu means out of any online game.
+            SaveService.SavingDisabled = false;
+            if (LastEmber.Net.CoopSession.Instance != null) _ = LastEmber.Net.CoopSession.Instance.Leave();
+            if (LastEmber.Net.CoopSession.Notice != null)
+            {
+                loading.text = LastEmber.Net.CoopSession.Notice;
+                LastEmber.Net.CoopSession.Notice = null;
+            }
+
+            LastEmber.Net.Cloud.Changed += ShowAccountName;
+            ResumeAccount();
 
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
@@ -72,6 +87,8 @@ namespace LastEmber.UI
             tagline.rectTransform.sizeDelta = new Vector2(730f, 72f);
 
             UIFactory.Button("Play", main, Loc.Get("world.menu.play"), ShowWorlds, 390f, 66f, 30f);
+            UIFactory.Button("Online", main, Loc.Get("coop.join"), ShowOnline, 390f, 58f, 26f);
+            accountButton = UIFactory.Button("Account", main, Loc.Get("account.button.out"), ShowAccount, 390f, 58f, 26f);
             UIFactory.Button("Settings", main, Loc.Get("menu.settings"), ShowSettings, 390f, 58f, 26f);
             UIFactory.Button("Quit", main, Loc.Get("menu.quit"), GameManager.QuitGame, 390f, 58f, 26f);
         }
@@ -242,6 +259,29 @@ namespace LastEmber.UI
             if (settings != null) settings.gameObject.SetActive(false);
             worldMessage.text = "";
             RefreshWorldList();
+            SyncCloud();
+        }
+
+        private bool syncing;
+
+        /// <summary>Worlds from other computers come down, worlds played here go up (signed in only).</summary>
+        private async void SyncCloud()
+        {
+            if (syncing || !LastEmber.Net.Cloud.SignedIn) return;
+            syncing = true;
+            worldMessage.text = Loc.Get("cloud.syncing");
+            try
+            {
+                int changed = await LastEmber.Net.CloudWorlds.Sync();
+                if (worldsScreen == null || !worldsScreen.gameObject.activeSelf) return;
+                worldMessage.text = Loc.Get("cloud.synced");
+                if (changed > 0 && modal == null) RefreshWorldList();
+            }
+            catch (LastEmber.Net.CloudException e)
+            {
+                if (worldMessage != null) worldMessage.text = Loc.Format("cloud.syncfailed", e.Message);
+            }
+            finally { syncing = false; }
         }
 
         private void ShowCreate()
@@ -315,12 +355,18 @@ namespace LastEmber.UI
 
             var actions = UIFactory.Rect("WorldActions", row);
             actions.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-14f, 0f), new Vector2(650f, 60f));
+                new Vector2(-14f, 0f), new Vector2(620f, 60f));
             UIFactory.HorizontalList(actions, 7f, TextAnchor.MiddleRight);
-            UIFactory.Button("Play", actions, Loc.Get("world.play"), () => PlayWorld(world), 126f, 52f, 19f);
-            UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 126f, 52f, 18f);
-            UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 126f, 52f, 18f);
-            UIFactory.Button("Delete", actions, Loc.Get("world.delete"), () => ShowDelete(world), 126f, 52f, 18f);
+            var privacy = WorldLibrary.PrivacyOf(world);
+            UIFactory.Button("Play", actions, Loc.Get("world.play"), () =>
+            {
+                if (privacy == WorldPrivacy.Solo) PlayWorld(world);
+                else HostWorld(world, privacy == WorldPrivacy.Public);
+            }, 118f, 52f, 19f);
+            UIFactory.Button("Privacy", actions, Loc.Get(PrivacyKey(privacy, world.alwaysOpen)), () => ShowPrivacy(world), 118f, 52f, 16f);
+            UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 118f, 52f, 18f);
+            UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 118f, 52f, 18f);
+            UIFactory.Button("Delete", actions, Loc.Get("world.delete"), () => ShowDelete(world), 118f, 52f, 18f);
         }
 
         private static string WorldDetails(WorldRecord world)
@@ -436,6 +482,186 @@ namespace LastEmber.UI
             UIFactory.Button("CancelRename", buttons, Loc.Get("menu.back"), CloseModal, 180f, 56f, 22f);
         }
 
+        private LastEmber.Net.CoopSession Coop =>
+            LastEmber.Net.CoopSession.Instance != null ? LastEmber.Net.CoopSession.Instance : Instantiate(coopPrefab);
+
+        private bool coopBusy;
+
+        /// <summary>Plays this world and opens it to friends, who join with the code shown in game.</summary>
+        private async void HostWorld(WorldRecord world, bool isPublic)
+        {
+            CloseModal();
+            if (coopBusy) return;
+            coopBusy = true;
+            worldMessage.text = Loc.Get("coop.starting");
+            try
+            {
+                await Coop.Host(world.seed, world.name, isPublic);
+                worldMessage.text = "";
+                PlayWorld(world); // writes worldMessage only when the world cannot be opened
+                if (!string.IsNullOrEmpty(worldMessage.text)) await Coop.Leave();
+            }
+            catch (Exception e)
+            {
+                worldMessage.text = Loc.Format("coop.failed", e.Message);
+                await Coop.Leave();
+            }
+            finally { coopBusy = false; }
+        }
+
+        private async void JoinFriend(string code)
+        {
+            if (coopBusy || string.IsNullOrWhiteSpace(code)) return;
+            coopBusy = true;
+            CloseModal();
+            loading.text = Loc.Get("coop.joining");
+            try
+            {
+                EnterAsGuest(await Coop.JoinByCode(code));
+            }
+            catch (Exception e)
+            {
+                loading.text = Loc.Format("coop.failed", e.Message);
+                await Coop.Leave();
+            }
+            finally { coopBusy = false; }
+        }
+
+        private void EnterAsGuest(SaveData world)
+        {
+            SaveService.BeginLoad(world);
+            GameSession.Species = HumanSpecies.HomoSapiens; // shortcut: the guest's own choice comes with the character creator
+            WorldLibrary.ClearActiveWorld();
+            SaveService.SavingDisabled = true;
+            LoadWorld();
+        }
+
+        private RectTransform OpenModal(string name, string title, float height)
+        {
+            CloseModal();
+            modal = UIFactory.Rect(name, root).Stretch();
+            var shade = UIFactory.Image("Shade", modal, new Color(0f, 0f, 0f, 0.72f));
+            shade.rectTransform.Stretch();
+            shade.raycastTarget = true;
+            return UIFactory.Panel(name + "Panel", modal, new Vector2(760f, height), title);
+        }
+
+        private static RectTransform ModalList(RectTransform panel, float top)
+        {
+            var list = UIFactory.Rect("List", panel);
+            list.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -top), new Vector2(680f, 10f));
+            UIFactory.VerticalList(list, 10f, TextAnchor.UpperCenter);
+            list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            return list;
+        }
+
+        private static string PrivacyKey(WorldPrivacy privacy, bool alwaysOpen) =>
+            "world.privacy." + privacy.ToString().ToLowerInvariant(); // always-open worlds were dropped (too complex)
+
+        /// <summary>Any world can be changed to any kind: only me, friends with the code, or everyone; always open or not.</summary>
+        private void ShowPrivacy(WorldRecord world)
+        {
+            var list = ModalList(OpenModal("PrivacyModal", Loc.Get("world.privacy.title"), 600f), 100f);
+            var status = UIFactory.Text("Status", list, Loc.Get("world.privacy.help"), 20f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            status.rectTransform.sizeDelta = new Vector2(660f, 50f);
+            void Option(WorldPrivacy privacy, bool always)
+            {
+                string key = PrivacyKey(privacy, always);
+                UIFactory.Button(key, list, Loc.Get(key + ".long"), () => SetPrivacy(world, privacy, always, status), 640f, 54f, 20f);
+            }
+            Option(WorldPrivacy.Solo, false);
+            Option(WorldPrivacy.Private, false);
+            Option(WorldPrivacy.Public, false);
+            Button pvp = null;
+            pvp = UIFactory.Button("Pvp", list, Loc.Get(world.pvp ? "world.pvp.on" : "world.pvp.off"), () =>
+            {
+                WorldLibrary.SetPvp(world.id, !world.pvp);
+                world.pvp = !world.pvp;
+                pvp.SetLabel(Loc.Get(world.pvp ? "world.pvp.on" : "world.pvp.off"));
+            }, 640f, 54f, 20f);
+            UIFactory.Button("Back", list, Loc.Get("menu.back"), CloseModal, 640f, 54f, 20f);
+        }
+
+        private async void SetPrivacy(WorldRecord world, WorldPrivacy privacy, bool always, TextMeshProUGUI status)
+        {
+            // Always open: friends play it from the cloud while you are away, so it needs an account.
+            if (always && !LastEmber.Net.Cloud.SignedIn)
+            {
+                status.text = Loc.Get("world.privacy.needaccount");
+                return;
+            }
+            CloseModal();
+            try
+            {
+                await LastEmber.Net.CloudWorlds.SetSharing(world, privacy, always);
+                if (always) await LastEmber.Net.CloudWorlds.Upload(WorldLibrary.GetWorlds().First(w => w.id == world.id));
+            }
+            catch (LastEmber.Net.CloudException e) { worldMessage.text = Loc.Format("cloud.syncfailed", e.Message); }
+            if (modal == null) RefreshWorldList();
+        }
+
+        /// <summary>One screen to join: type a friend's code, or pick an open public world.</summary>
+        private async void ShowOnline()
+        {
+            if (coopBusy) return;
+            var list = ModalList(OpenModal("OnlineModal", Loc.Get("coop.join.title"), 860f), 100f);
+
+            var codeRow = UIFactory.Rect("CodeRow", list);
+            codeRow.sizeDelta = new Vector2(660f, 58f);
+            UIFactory.HorizontalList(codeRow, 12f, TextAnchor.MiddleCenter);
+            modalInput = UIFactory.InputField("JoinCode", codeRow, Loc.Get("coop.join.placeholder"), 440f, 56f, 24f);
+            modalInput.characterLimit = 12;
+            UIFactory.Button("ConfirmJoin", codeRow, Loc.Get("coop.join.action"), () => JoinFriend(modalInput.text), 200f, 56f, 22f);
+
+            var heading = UIFactory.Text("PublicHeading", list, Loc.Get("coop.public.title"), 24f, UIFactory.Ink, TextAlignmentOptions.Center);
+            heading.rectTransform.sizeDelta = new Vector2(660f, 44f);
+            var status = UIFactory.Text("Status", list, Loc.Get("coop.public.searching"), 22f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            status.rectTransform.sizeDelta = new Vector2(660f, 40f);
+            var shownIn = modal;
+            coopBusy = true;
+            try
+            {
+                var found = await Coop.FindPublic();
+                if (modal != shownIn) return; // closed while searching
+                status.text = found.Count == 0 ? Loc.Get("coop.public.none") : "";
+                foreach (var game in found)
+                {
+                    string id = game.Id;
+                    string label = Loc.Format("coop.public.row", game.Name, game.MaxPlayers - game.AvailableSlots, game.MaxPlayers);
+                    var b = UIFactory.Button("Game_" + id, list, label, () => JoinPublic(id), 660f, 54f, 20f);
+                    b.interactable = game.AvailableSlots > 0;
+                }
+            }
+            catch (Exception e)
+            {
+                if (modal == shownIn) status.text = Loc.Format("coop.failed", e.Message);
+            }
+            finally { coopBusy = false; }
+            if (modal == shownIn)
+            {
+                UIFactory.Button("Refresh", list, Loc.Get("coop.public.refresh"), ShowOnline, 660f, 54f, 20f);
+                UIFactory.Button("Back", list, Loc.Get("menu.back"), CloseModal, 660f, 54f, 20f);
+            }
+        }
+
+        private async void JoinPublic(string id)
+        {
+            if (coopBusy) return;
+            coopBusy = true;
+            CloseModal();
+            loading.text = Loc.Get("coop.joining");
+            try
+            {
+                EnterAsGuest(await Coop.JoinById(id));
+            }
+            catch (Exception e)
+            {
+                loading.text = Loc.Format("coop.failed", e.Message);
+                await Coop.Leave();
+            }
+            finally { coopBusy = false; }
+        }
+
         private void ShowDelete(WorldRecord world)
         {
             CloseModal();
@@ -455,9 +681,11 @@ namespace LastEmber.UI
             buttons.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 42f), new Vector2(520f, 58f));
             UIFactory.HorizontalList(buttons, 12f, TextAnchor.MiddleCenter);
-            UIFactory.Button("ConfirmDelete", buttons, Loc.Get("world.delete.confirm"), () =>
+            UIFactory.Button("ConfirmDelete", buttons, Loc.Get("world.delete.confirm"), async () =>
             {
-                if (!WorldLibrary.DeleteWorld(modalWorldId))
+                try { await LastEmber.Net.CloudWorlds.Delete(world); }
+                catch (LastEmber.Net.CloudException e) { worldMessage.text = Loc.Format("cloud.syncfailed", e.Message); }
+                if (!WorldLibrary.DeleteWorld(world.id))
                 {
                     worldMessage.text = Loc.Get("save.error.Failed");
                     CloseModal();
@@ -467,6 +695,94 @@ namespace LastEmber.UI
                 RefreshWorldList();
             }, 250f, 56f, 21f);
             UIFactory.Button("CancelDelete", buttons, Loc.Get("menu.back"), CloseModal, 190f, 56f, 22f);
+        }
+
+        private void OnDestroy() => LastEmber.Net.Cloud.Changed -= ShowAccountName;
+
+        private async void ResumeAccount()
+        {
+            try { await LastEmber.Net.Cloud.Resume(); }
+            catch (LastEmber.Net.CloudException e) { loading.text = e.Message; }
+            ShowAccountName();
+        }
+
+        private void ShowAccountName()
+        {
+            if (accountButton == null) return;
+            string label = !LastEmber.Net.Cloud.SignedIn ? Loc.Get("account.button.out")
+                : Loc.Format("account.button.in", string.IsNullOrEmpty(LastEmber.Net.Cloud.UserName) ? LastEmber.Net.Cloud.Email : LastEmber.Net.Cloud.UserName);
+            accountButton.GetComponentInChildren<TextMeshProUGUI>().text = label;
+        }
+
+        /// <summary>Sign in or create an account (email + password), and choose a user name others see.</summary>
+        private void ShowAccount()
+        {
+            if (coopBusy) return;
+            bool signedIn = LastEmber.Net.Cloud.SignedIn;
+            var list = ModalList(OpenModal("AccountModal", Loc.Get("account.title"), signedIn ? 560f : 640f), 100f);
+            var status = UIFactory.Text("Status", list, "", 21f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            status.rectTransform.sizeDelta = new Vector2(660f, 64f);
+
+            if (!signedIn)
+            {
+                status.text = Loc.Get("account.why");
+                var email = UIFactory.InputField("Email", list, Loc.Get("account.email"), 560f, 56f, 24f);
+                email.contentType = TMP_InputField.ContentType.EmailAddress;
+                email.characterLimit = 254; // the field default (16) cut emails short
+                var password = UIFactory.InputField("Password", list, Loc.Get("account.password"), 560f, 56f, 24f);
+                password.contentType = TMP_InputField.ContentType.Password;
+                password.characterLimit = 128;
+                var row = UIFactory.Rect("AccountActions", list);
+                row.sizeDelta = new Vector2(660f, 58f);
+                UIFactory.HorizontalList(row, 12f, TextAnchor.MiddleCenter);
+                UIFactory.Button("SignIn", row, Loc.Get("account.signin"),
+                    () => RunAccount(status, () => LastEmber.Net.Cloud.SignIn(email.text, password.text), true), 270f, 56f, 22f);
+                UIFactory.Button("SignUp", row, Loc.Get("account.signup"),
+                    () => RunAccount(status, () => LastEmber.Net.Cloud.SignUp(email.text, password.text), true), 270f, 56f, 22f);
+                UIFactory.Button("Forgot", list, Loc.Get("account.forgot"), () => RunAccount(status, async () =>
+                {
+                    await LastEmber.Net.Cloud.SendPasswordReset(email.text);
+                    status.text = Loc.Get("account.forgot.sent");
+                }, false), 560f, 50f, 20f);
+            }
+            else
+            {
+                status.text = string.IsNullOrEmpty(LastEmber.Net.Cloud.UserName)
+                    ? Loc.Get("account.name.choose")
+                    : Loc.Format("account.signedin", LastEmber.Net.Cloud.UserName, LastEmber.Net.Cloud.Email);
+                var row = UIFactory.Rect("NameRow", list);
+                row.sizeDelta = new Vector2(660f, 58f);
+                UIFactory.HorizontalList(row, 12f, TextAnchor.MiddleCenter);
+                var name = UIFactory.InputField("UserName", row, Loc.Get("account.name.placeholder"), 400f, 56f, 24f);
+                name.characterLimit = 16;
+                name.text = LastEmber.Net.Cloud.UserName;
+                UIFactory.Button("SaveName", row, Loc.Get("account.name.save"),
+                    () => RunAccount(status, () => LastEmber.Net.Cloud.SetUserName(name.text), true), 220f, 56f, 22f);
+                UIFactory.Button("SignOut", list, Loc.Get("account.signout"), () =>
+                {
+                    LastEmber.Net.Cloud.SignOut();
+                    ShowAccount();
+                }, 560f, 54f, 22f);
+            }
+            UIFactory.Button("Back", list, Loc.Get("menu.back"), CloseModal, 560f, 54f, 22f);
+        }
+
+        private async void RunAccount(TextMeshProUGUI status, Func<System.Threading.Tasks.Task> action, bool reopen)
+        {
+            if (coopBusy) return;
+            coopBusy = true;
+            status.text = Loc.Get("account.working");
+            var shownIn = modal;
+            try
+            {
+                await action();
+                if (reopen && modal == shownIn) { coopBusy = false; ShowAccount(); }
+            }
+            catch (LastEmber.Net.CloudException e)
+            {
+                if (modal == shownIn) status.text = e.Message;
+            }
+            finally { coopBusy = false; }
         }
 
         private void CloseModal()

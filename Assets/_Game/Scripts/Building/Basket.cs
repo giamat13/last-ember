@@ -26,6 +26,27 @@ namespace LastEmber.Building
             // registered here, not by BuildMode: a basket is set down from the bag, not built
             PlacedStructures.Register(gameObject, item.id);
             Contents.Changed += ShowContents;
+            Contents.Changed += () => dirty = !PlacedStructures.ApplyingRemote;
+        }
+
+        private bool dirty;
+
+        // Online: what is in it now, to the other players (once per frame however many slots changed).
+        private void LateUpdate()
+        {
+            if (!dirty) return;
+            dirty = false;
+            var s = new StructureSave { recipe = item.id, position = transform.position };
+            Capture(s);
+            GameEvents.StructureChanged(s);
+        }
+
+        /// <summary>Another player changed what is in it.</summary>
+        public void SetFrom(StructureSave s, ItemDatabase database)
+        {
+            for (int i = 0; i < Contents.SlotCount; i++)
+                if (Contents[i] != null) Contents.TakeSlot(i, Contents[i].count);
+            Restore(s, database);
         }
 
         private readonly List<GameObject> views = new List<GameObject>();
@@ -88,6 +109,7 @@ namespace LastEmber.Building
                     else WorldItem.Spawn(s, transform.position + Vector3.up * 0.5f, Random.rotation);
                 }
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
+            GameEvents.StructureRemoved(item.id, transform.position);
             Destroy(gameObject);
         }
 

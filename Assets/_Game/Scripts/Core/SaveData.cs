@@ -29,6 +29,10 @@ namespace LastEmber.Core
         public bool cheatsUsed;
         public List<CheatHistoryEntrySave> cheatHistory = new List<CheatHistoryEntrySave>();
 
+        public string ownerUid;  // account that created the world (empty = no account): has cheats, can op others
+        public List<string> ops = new List<string>(); // lower-case user names the owner gave cheats
+        public bool pvp; // players may hurt each other (old saves: off)
+        public CharacterLook look; // null in saves from before looks: the creator asks once
         public PlayerSave player = new PlayerSave();
         public WorldSave world = new WorldSave();
         public List<StructureSave> structures = new List<StructureSave>();
@@ -61,6 +65,7 @@ namespace LastEmber.Core
         public float rest = 100f;
         public bool hasSleepSpot;
         public Vector3 sleepSpot;
+        public List<Vector3> sleepSpots = new List<Vector3>(); // beds slept in, newest last (old saves: empty)
         public int selectedSlot;
         public List<SlotSave> slots = new List<SlotSave>();
         public List<string> recipes = new List<string>();
@@ -178,6 +183,7 @@ namespace LastEmber.Core
         public Vector3 position;
         public Quaternion rotation;
         public bool stuckInGround;
+        public string id; // same on every player's computer (online), empty in old saves
     }
 
     [Serializable]
@@ -185,6 +191,7 @@ namespace LastEmber.Core
     {
         public Vector3 position;
         public List<StackSave> stacks = new List<StackSave>();
+        public string id; // the same bag on every player's computer (online); empty in old saves
     }
 
     [Serializable]

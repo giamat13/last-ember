@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 196a1014a90a4f644a21a47d46663c59, type: 3}
+  m_Name: CharacterArt
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Player.CharacterArt
+  male: {fileID: 919132149155446097, guid: 5d043e1e3c315604c85a6e6658e7373e, type: 3}
+  female: {fileID: 919132149155446097, guid: fc0245773b193df4ba6a6aca1e078315, type: 3}
+  controller: {fileID: 9100000, guid: 9c9afc779bc52624c9aa1f7098fa4418, type: 2}
+  maleHair:
+  - short02
+  - long01
+  - braid01
+  femaleHair:
+  - long01
+  - ponytail01
+  - braid01
+  - bob01
+  skinTint:
+    serializedVersion: 2
+    key0: {r: 1, g: 0.97, b: 0.95, a: 1}
+    key1: {r: 0.78, g: 0.6, b: 0.47, a: 1}
+    key2: {r: 0.33, g: 0.21, b: 0.15, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 29491
+    ctime2: 65535
+    ctime3: 0
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 3
+    m_NumAlphaKeys: 2
+  hairTint:
+    serializedVersion: 2
+    key0: {r: 0.12, g: 0.1, b: 0.09, a: 1}
+    key1: {r: 0.45, g: 0.3, b: 0.18, a: 1}
+    key2: {r: 0.6, g: 0.34, b: 0.18, a: 0}
+    key3: {r: 1.1, g: 0.95, b: 0.7, a: 0}
+    key4: {r: 1.2, g: 1.2, b: 1.2, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 22937
+    ctime2: 36044
+    ctime3: 52428
+    ctime4: 65535
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 5
+    m_NumAlphaKeys: 2
+  clothesTint:
+    serializedVersion: 2
+    key0: {r: 1.3, g: 1.2, b: 1.05, a: 1}
+    key1: {r: 1, g: 1, b: 1, a: 1}
+    key2: {r: 0.45, g: 0.38, b: 0.32, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 32768
+    ctime2: 65535
+    ctime3: 0
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 3
+    m_NumAlphaKeys: 2
+  eyeColours:
+  - {fileID: 2800000, guid: 0a5554931de1fad49b8a20efdd9f9a3d, type: 3}
+  - {fileID: 2800000, guid: ac5f95f855a5d104ab148693e12607b0, type: 3}
+  - {fileID: 2800000, guid: 83c5ca28e0def1e4b8c54cd42daeb302, type: 3}
+  - {fileID: 2800000, guid: 20fa2d7e4143af44680d1f1267d1841b, type: 3}
+  - {fileID: 2800000, guid: 2e7f9ab8285ccce44acaca25485083f2, type: 3}
+  - {fileID: 2800000, guid: 19ec2f6d8d8d3ef40913a31127f19775, type: 3}
+  - {fileID: 2800000, guid: ada80a01f5b39ce4fb8cbf864b4df7f3, type: 3}
+  heightScale: {x: 0.92, y: 1.07}
+  walkClipSpeed: 1.4
+  speedSmoothing: 8

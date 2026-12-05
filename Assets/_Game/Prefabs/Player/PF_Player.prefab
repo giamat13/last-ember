@@ -271,6 +271,8 @@ GameObject:
   - component: {fileID: 3124516270001018025}
   - component: {fileID: 5356450297970836157}
   - component: {fileID: 6634480940407524852}
+  - component: {fileID: 534605588041035201}
+  - component: {fileID: 7693833065806021308}
   m_Layer: 8
   m_Name: PF_Player
   m_TagString: Player
@@ -294,6 +296,7 @@ Transform:
   - {fileID: 2408175871526526534}
   - {fileID: 5772580597367841721}
   - {fileID: 5023411300815805349}
+  - {fileID: 3247960440345306611}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!143 &7936677162475882258
@@ -477,6 +480,36 @@ MonoBehaviour:
   groundMask:
     serializedVersion: 2
     m_Bits: 4294966251
+--- !u!114 &534605588041035201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2200445845350180749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d71e2869599ff7548b2a2c26ea4d7e7a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Player.ThirdPersonView
+  model: {fileID: 9128804480866086305}
+  behind: {x: 0.35, y: 0.15, z: -2.4}
+  portrait: {x: 0, y: -0.2, z: 1.5}
+  wallMargin: 0.2
+  cameraRadius: 0.15
+--- !u!114 &7693833065806021308
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2200445845350180749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b378e692e18ab8744a5311e5d25c9c81, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Player.PlayerAppearance
+  model: {fileID: 9128804480866086305}
 --- !u!1 &2381875032975260241
 GameObject:
   m_ObjectHideFlags: 0
@@ -705,6 +738,50 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &4455193127198688533
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3247960440345306611}
+  - component: {fileID: 9128804480866086305}
+  m_Layer: 0
+  m_Name: Character
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &3247960440345306611
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4455193127198688533}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8557598303927230653}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9128804480866086305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4455193127198688533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59b52566b896a9e47a089b3019d6cf78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Player.CharacterModel
 --- !u!1 &4772644362808791292
 GameObject:
   m_ObjectHideFlags: 0

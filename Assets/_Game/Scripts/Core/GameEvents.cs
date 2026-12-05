@@ -12,7 +12,7 @@ namespace LastEmber.Core
         WarnCold, WarnHunger, WarnThirst, WarnSick   // no words: that meter shakes and changes colour
     }
 
-    public enum DamageType { Generic, Animal, Fall, Starvation, Dehydration, Cold, Poison, Burn, Drowning }
+    public enum DamageType { Generic, Animal, Fall, Starvation, Dehydration, Cold, Poison, Burn, Drowning, Human }
 
     /// <summary>
     /// Global event hub. Systems never reference each other directly; they publish and listen here.
@@ -33,6 +33,16 @@ namespace LastEmber.Core
         public static event Action<string> OnRecipeLearned;            // recipe id
         public static event Action<string> OnItemCrafted;              // item id
         public static event Action<Vector3> OnFireLit;
+        /// <summary>Someone here changed a built thing (fire lit, basket filled, meat hung): its state, for the other players.</summary>
+        public static event Action<StructureSave> OnStructureChanged;
+        /// <summary>An item was dropped / thrown here (for the other players).</summary>
+        public static event Action<DroppedItemSave> OnItemDropped;
+        /// <summary>Someone here picked up a dropped item: its id and how many are left.</summary>
+        public static event Action<string, int> OnItemTaken;
+        /// <summary>This player changed the generated world (for the others) / another player did (to apply here).</summary>
+        /// <summary>A dropped bag appeared here or someone here took from it (for the other players).</summary>
+        public static event Action<BagSave> OnBagChanged;
+        public static event Action<WorldChange> OnWorldChanged, OnRemoteWorldChanged;
         public static event Action<string, MessageKind> OnMessage;     // text and how to show it
         public static event Action<Vector3, float> OnNoise;           // position, loudness radius (m)
         public static event Action<bool> OnPauseChanged;
@@ -46,6 +56,22 @@ namespace LastEmber.Core
 
         public static void CarvingRequested(int size, Action<bool[]> done) => OnCarvingRequested?.Invoke(size, done);
         public static event Action<int, int, Action<bool[]>> OnStoneShapeRequested; // grid size, stones in the bag, called with the drawing (not on cancel)
+        public static event Action<StructureSave> OnStructureBuilt;          // this player placed something
+        public static void StructureBuilt(StructureSave s) => OnStructureBuilt?.Invoke(s);
+        public static event Action<string, Vector3> OnStructureRemoved;      // this player took apart (recipe, where)
+        public static void StructureRemoved(string recipe, Vector3 at) => OnStructureRemoved?.Invoke(recipe, at);
+        public static event Action<StructureSave> OnRemoteStructureBuilt;    // another player placed something
+        public static void RemoteStructureBuilt(StructureSave s) => OnRemoteStructureBuilt?.Invoke(s);
+        public static event Action<bool> OnAfkRequested;                    // host hides / shows their body
+        public static void AfkRequested(bool on) => OnAfkRequested?.Invoke(on);
+        public static event Action<bool> OnPvpRequested; // owner turns fighting between players on/off
+        public static void PvpRequested(bool on) => OnPvpRequested?.Invoke(on);
+        public static event Action<string, bool> OnOpRequested; // user name, give (true) or take (false) cheats
+        public static void OpRequested(string name, bool grant) => OnOpRequested?.Invoke(name, grant);
+        // The look now, called on every change (preview), called with the final look when done.
+        public static event Action<CharacterLook, Action<CharacterLook>, Action<CharacterLook>> OnCharacterCreatorRequested;
+        public static void CharacterCreatorRequested(CharacterLook look, Action<CharacterLook> preview, Action<CharacterLook> done) =>
+            OnCharacterCreatorRequested?.Invoke(look, preview, done);
         public static void StoneShapeRequested(int size, int have, Action<bool[]> done) => OnStoneShapeRequested?.Invoke(size, have, done);
         public static void Cue(CueType cue) => OnCue?.Invoke(cue);
         public static void SkillPractice(Skill skill, string action, float amount = 1f, bool failed = false) =>
@@ -66,6 +92,12 @@ namespace LastEmber.Core
         public static void RecipeLearned(string recipeId) => OnRecipeLearned?.Invoke(recipeId);
         public static void ItemCrafted(string itemId) => OnItemCrafted?.Invoke(itemId);
         public static void FireLit(Vector3 position) => OnFireLit?.Invoke(position);
+        public static void StructureChanged(StructureSave s) => OnStructureChanged?.Invoke(s);
+        public static void ItemDropped(DroppedItemSave s) => OnItemDropped?.Invoke(s);
+        public static void ItemTaken(string id, int left) => OnItemTaken?.Invoke(id, left);
+        public static void BagChanged(BagSave s) => OnBagChanged?.Invoke(s);
+        public static void WorldChanged(WorldChange c) => OnWorldChanged?.Invoke(c);
+        public static void RemoteWorldChanged(WorldChange c) => OnRemoteWorldChanged?.Invoke(c);
         public static void Message(string text, MessageKind kind = MessageKind.Event) => OnMessage?.Invoke(text, kind);
         public static void Noise(Vector3 position, float radius) => OnNoise?.Invoke(position, radius);
         public static void PauseChanged(bool paused) => OnPauseChanged?.Invoke(paused);
@@ -77,7 +109,8 @@ namespace LastEmber.Core
             OnTimeOfDayChanged = null; OnNewDay = null; OnNightStarted = null; OnDayStarted = null;
             OnPlayerDamaged = null; OnPlayerDied = null; OnPlayerRespawned = null;
             OnInventoryChanged = null; OnItemCollected = null; OnRecipeLearned = null; OnItemCrafted = null;
-            OnFireLit = null; OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
+            OnFireLit = null; // the online events (OnStructureChanged, OnItemDropped...) are not cleared: the network part listens to them for good
+            OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
             OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnStoneShapeRequested = null;
         }
     }

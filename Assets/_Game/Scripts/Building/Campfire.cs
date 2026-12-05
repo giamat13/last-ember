@@ -63,6 +63,15 @@ namespace LastEmber.Building
         private void OnEnable() => GameEvents.OnQualityChanged += ApplyQuality;
         private void OnDisable() => GameEvents.OnQualityChanged -= ApplyQuality;
 
+        // Online: tells the others how this fire is now (lit, fuel, embers) after someone touched it.
+        private void Share()
+        {
+            var s = new StructureSave { recipe = "fire", position = transform.position };
+            Capture(s);
+            GameEvents.StructureChanged(s);
+        }
+
+
         /// <summary>Fewer particles and no fire shadows on weak settings.</summary>
         private void ApplyQuality()
         {
@@ -244,6 +253,12 @@ namespace LastEmber.Building
 
         public void Interact(PlayerContext p)
         {
+            Act(p);
+            Share();
+        }
+
+        private void Act(PlayerContext p)
+        {
             var inv = p.Bag.Inventory;
             var torch = Torch(p);
             if (lit && torch != null && torch.item.smoulders)
@@ -315,6 +330,7 @@ namespace LastEmber.Building
             if (lit) return;
             if (fuelMinutes <= 0f) fuelMinutes = startFuelMinutes * 0.5f;
             Ignite();
+            Share();
         }
 
         private void Ignite()

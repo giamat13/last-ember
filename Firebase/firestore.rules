@@ -1,0 +1,49 @@
+rules_version = '2';
+// Last Ember: accounts, user names and cloud worlds. Everything else is closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    // One user name per account, unique (stored lower case as the id).
+    match /names/{name} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == me()
+        && name.matches('^[a-z0-9_]{3,16}$') && request.resource.data.keys().hasOnly(['uid']);
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow delete: if signedIn() && uid == me();
+      allow create, update: if signedIn() && uid == me()
+        && request.resource.data.keys().hasOnly(['name', 'display'])
+        && exists(/databases/$(database)/documents/names/$(request.resource.data.name))
+        && get(/databases/$(database)/documents/names/$(request.resource.data.name)).data.uid == me();
+    }
+
+    match /worlds/{world} {
+      function isOwner() { return signedIn() && resource.data.owner == me(); }
+      function shared() { return resource.data.privacy != 'solo' && resource.data.alwaysOpen == true; }
+      // Anyone signed in may open a world they know the id of (the id is the invite); only public ones are listed.
+      allow get: if signedIn();
+      allow list: if signedIn() && (resource.data.privacy == 'public' || resource.data.owner == me());
+      allow create: if signedIn() && request.resource.data.owner == me()
+        && request.resource.data.privacy in ['solo', 'private', 'public'];
+      allow update: if isOwner() && request.resource.data.owner == me()
+        && request.resource.data.privacy in ['solo', 'private', 'public'];
+      // A friend who runs an always-open world records that, and uploads it when they leave.
+      allow update: if signedIn() && shared()
+        && onlyChanged(['hostUid', 'hostSession', 'hostScore', 'heartbeat', 'parts', 'saved']);
+      allow delete: if isOwner();
+
+      match /parts/{part} {
+        function parent() { return get(/databases/$(database)/documents/worlds/$(world)).data; }
+        allow read: if signedIn();
+        allow write: if signedIn() && (parent().owner == me()
+          || (parent().privacy != 'solo' && parent().alwaysOpen == true));
+      }
+    }
+  }
+}

@@ -17,7 +17,14 @@ namespace LastEmber.Core
         public int seed;
         public string species;
         public double totalHours;
+        public string cloudId;     // code of its cloud copy; empty = not uploaded yet
+        public string privacy;     // WorldPrivacy name; empty in older catalogs = Solo
+        public bool alwaysOpen;    // friends may play it while the owner is away
+        public bool pvp;           // players may hurt each other (off by default)
     }
+
+    /// <summary>Who may play a world: only its owner, friends with its code, or anyone from the public list.</summary>
+    public enum WorldPrivacy { Solo, Private, Public }
 
     [Serializable]
     internal sealed class WorldCatalog
@@ -190,6 +197,79 @@ namespace LastEmber.Core
             Persist();
         }
 
+        public static WorldPrivacy PrivacyOf(WorldRecord world) =>
+            world != null && Enum.TryParse(world.privacy, out WorldPrivacy p) ? p : WorldPrivacy.Solo;
+
+        /// <summary>The world being played, or null.</summary>
+        public static WorldRecord ActiveRecord
+        {
+            get
+            {
+                EnsureLoaded();
+                var entry = Find(ActiveId);
+                return entry != null ? Clone(entry) : null;
+            }
+        }
+
+        public static void SetSharing(string id, WorldPrivacy privacy, bool alwaysOpen)
+        {
+            EnsureLoaded();
+            var entry = Find(id);
+            if (entry == null) return;
+            entry.privacy = privacy.ToString();
+            entry.alwaysOpen = privacy != WorldPrivacy.Solo && alwaysOpen;
+            Persist();
+        }
+
+        public static void SetPvp(string id, bool on)
+        {
+            EnsureLoaded();
+            var entry = Find(id);
+            if (entry == null) return;
+            entry.pvp = on;
+            Persist();
+        }
+
+        public static void SetCloudId(string id, string cloudId)
+        {
+            EnsureLoaded();
+            var entry = Find(id);
+            if (entry == null) return;
+            entry.cloudId = cloudId;
+            Persist();
+        }
+
+        public static SaveResult ReadText(string id, out string text)
+        {
+            EnsureLoaded();
+            text = null;
+            return Find(id) == null ? SaveResult.Missing : StoreForId(id).ReadText(out text);
+        }
+
+        /// <summary>Stores a world that came from the cloud: replaces the local copy with that code, or adds it.</summary>
+        public static SaveResult PutCloudWorld(string cloudId, string name, WorldPrivacy privacy, bool alwaysOpen, string text)
+        {
+            EnsureLoaded();
+            var result = SaveStore.Parse(text, out var data);
+            if (result != SaveResult.Ok) return result;
+            WorldRecord entry = null;
+            foreach (var world in catalog.worlds) if (world.cloudId == cloudId) entry = world;
+            bool added = entry == null;
+            entry ??= new WorldRecord { id = Guid.NewGuid().ToString("N"), createdAtUtc = DateTime.UtcNow.ToString("o"), cloudId = cloudId };
+            result = StoreForId(entry.id).WriteText(text);
+            if (result != SaveResult.Ok) return result;
+            entry.name = CleanName(name);
+            entry.seed = data.seed;
+            entry.species = HumanTypes.Parse(data.species).ToString();
+            entry.totalHours = data.totalHours;
+            entry.savedAtUtc = data.savedAtUtc ?? string.Empty;
+            entry.privacy = privacy.ToString();
+            entry.alwaysOpen = alwaysOpen;
+            if (added) catalog.worlds.Add(entry);
+            Persist();
+            return SaveResult.Ok;
+        }
+
         /// <summary>Use when returning to the title screen or starting a flow with no selected world.</summary>
         public static void ClearActiveWorld() => activeWorldId = null;
 
@@ -332,7 +412,11 @@ namespace LastEmber.Core
             savedAtUtc = source.savedAtUtc,
             seed = source.seed,
             species = source.species,
-            totalHours = source.totalHours
+            totalHours = source.totalHours,
+            cloudId = source.cloudId,
+            privacy = source.privacy,
+            alwaysOpen = source.alwaysOpen,
+            pvp = source.pvp
         };
 
         private static bool IsFileError(Exception e) =>

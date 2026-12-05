@@ -22,13 +22,26 @@ namespace LastEmber.Core
         public string BackupPath => MainPath + ".bak";
         public bool HasSave => File.Exists(MainPath) || File.Exists(BackupPath);
 
-        public SaveResult Write(SaveData data)
+        public SaveResult Write(SaveData data) => Replace(ToText(data));
+
+        /// <summary>The current save as stored (for the cloud): the text is kept exactly, with its own save time.</summary>
+        public SaveResult ReadText(out string text)
         {
-            data.format = SaveData.FormatId;
-            data.version = SaveData.CurrentVersion;
-            data.gameVersion = Application.version;
-            data.savedAtUtc = DateTime.UtcNow.ToString("o");
-            return Replace(JsonUtility.ToJson(data, true));
+            text = null;
+            foreach (string path in new[] { MainPath, BackupPath })
+            {
+                if (ReadFile(path, out _) != SaveResult.Ok) continue;
+                try { text = File.ReadAllText(path); return SaveResult.Ok; }
+                catch (Exception e) when (IsFileError(e)) { Debug.LogWarning($"Could not read the save: {e.Message}"); }
+            }
+            return HasSave ? SaveResult.Failed : SaveResult.Missing;
+        }
+
+        /// <summary>Makes checked save text (from the cloud) this slot's save, keeping its own save time.</summary>
+        public SaveResult WriteText(string json)
+        {
+            var result = Parse(json, out _);
+            return result == SaveResult.Ok ? Replace(json) : result;
         }
 
         /// <summary>The current save, or the one before it if the current file is gone or damaged.</summary>
@@ -81,7 +94,22 @@ namespace LastEmber.Core
             if (!File.Exists(path)) return SaveResult.Missing;
             try
             {
-                var read = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
+                return Parse(File.ReadAllText(path), out data);
+            }
+            catch (Exception e) when (IsFileError(e))
+            {
+                Debug.LogWarning($"Could not read the save: {e.Message}");
+                return SaveResult.Failed;
+            }
+        }
+
+        /// <summary>Checks and reads a save from text (a file, or a world sent over the network).</summary>
+        public static SaveResult Parse(string json, out SaveData data)
+        {
+            data = null;
+            try
+            {
+                var read = JsonUtility.FromJson<SaveData>(json);
                 if (read == null || read.format != SaveData.FormatId || read.version < 1) return SaveResult.Corrupt;
                 if (read.version > SaveData.CurrentVersion) return SaveResult.Newer;
                 if (read.seed == 0 || !IsFinite(read.totalHours) || read.totalHours < 0 || !IsFinite(read.player.position))
@@ -93,11 +121,16 @@ namespace LastEmber.Core
             {
                 return SaveResult.Corrupt;
             }
-            catch (Exception e) when (IsFileError(e))
-            {
-                Debug.LogWarning($"Could not read the save: {e.Message}");
-                return SaveResult.Failed;
-            }
+        }
+
+        /// <summary>The text a save is written as (stamped with format, version and time).</summary>
+        public static string ToText(SaveData data)
+        {
+            data.format = SaveData.FormatId;
+            data.version = SaveData.CurrentVersion;
+            data.gameVersion = Application.version;
+            data.savedAtUtc = DateTime.UtcNow.ToString("o");
+            return JsonUtility.ToJson(data, true);
         }
 
         private SaveResult Replace(string json)

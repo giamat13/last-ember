@@ -28,6 +28,7 @@ namespace LastEmber.UI
         private PauseMenu pause;
         private DeathScreen death;
         private SkillsPanel skills;
+        private CharacterCreator creator;
         private CarvingPanel carving;
         private PlayerContext ctx;
         private RectTransform debugCommandPanel;
@@ -56,6 +57,7 @@ namespace LastEmber.UI
             GameEvents.OnCarvingRequested += OpenCarving;
             GameEvents.OnStoneShapeRequested += OpenStoneShape;
             death = DeathScreen.Create(canvas.transform);
+            creator = CharacterCreator.Create(canvas.transform);
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
             CreateDebugCommandPanel(canvas.transform);
             CreateCheatHistoryPanel(canvas.transform);
@@ -89,7 +91,7 @@ namespace LastEmber.UI
 
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
                                  technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || pause.gameObject.activeSelf ||
-                                 carving.Showing ||
+                                 carving.Showing || creator.Showing ||
                                  (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf) ||
                                  (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf);
 
@@ -146,7 +148,8 @@ namespace LastEmber.UI
             if (!dead && !AnyPanel && !death.Showing && keyboard != null && keyboard.slashKey.wasPressedThisFrame)
                 OpenDebugCommand();
 
-            if (c.Menu.WasPressedThisFrame())
+            if (creator.Showing) { } // must finish: the world needs a look
+            else if (c.Menu.WasPressedThisFrame())
             {
                 var build = ctx.GetComponent<BuildMode>();
                 if (pause.gameObject.activeSelf)
@@ -359,13 +362,14 @@ namespace LastEmber.UI
             tokenEnd = input.Length;
             tokenStart = trailingSpace ? input.Length : input.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
             prefix = input.Substring(tokenStart, tokenEnd - tokenStart);
+            if (tokenStart == 0 && prefix.StartsWith("/")) { tokenStart = 1; prefix = prefix.Substring(1); } // "/afk" completes like "afk"
 
-            string prior = input.Substring(0, tokenStart);
+            string prior = input.Substring(0, tokenStart).TrimStart('/');
             string[] tokens = prior.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "afk", "pvp", "op", "deop" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -411,6 +415,8 @@ namespace LastEmber.UI
                     options.AddRange(Enum.GetNames(typeof(HumanSpecies)));
                 else if (command == "fog")
                     options.AddRange(new[] { "set", "reset" });
+                else if (command == "afk" || command == "pvp")
+                    options.AddRange(new[] { "on", "off" });
             }
             else if (tokens.Length == 2)
             {
@@ -505,7 +511,7 @@ namespace LastEmber.UI
             string[] parts = command.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0) return;
 
-            string commandName = parts[0].ToLowerInvariant();
+            string commandName = parts[0].TrimStart('/').ToLowerInvariant();
             if (commandName == "cheats")
             {
                 RunCheatsStatus(parts);
@@ -519,6 +525,31 @@ namespace LastEmber.UI
                     OpenCheatHistory();
                 else
                     GameEvents.Message(Loc.Get("debug.command.cheat.usage"), MessageKind.Denied);
+                return;
+            }
+
+            if (commandName == "afk")
+            {
+                if (!LastEmber.Net.CoopNet.IsHost) GameEvents.Message(Loc.Get("afk.nothost"), MessageKind.Denied);
+                else if (parts.Length == 1 || parts[1] == "on" || parts[1] == "off") GameEvents.AfkRequested(parts.Length == 1 || parts[1] == "on");
+                else GameEvents.Message(Loc.Get("afk.usage"), MessageKind.Denied);
+                return;
+            }
+            if (commandName == "pvp")
+            {
+                if (parts.Length == 2 && (parts[1] == "on" || parts[1] == "off")) GameEvents.PvpRequested(parts[1] == "on");
+                else GameEvents.Message(Loc.Get("pvp.usage"), MessageKind.Denied);
+                return;
+            }
+            if (commandName == "op" || commandName == "deop")
+            {
+                if (parts.Length == 2) GameEvents.OpRequested(parts[1], commandName == "op");
+                else GameEvents.Message(Loc.Get("op.usage"), MessageKind.Denied);
+                return;
+            }
+            if (!GameSession.CheatsAllowed())
+            {
+                GameEvents.Message(Loc.Get("cheat.denied"), MessageKind.Denied);
                 return;
             }
 
@@ -813,7 +844,11 @@ namespace LastEmber.UI
             if (Physics.Raycast(p + Vector3.up * 50f, Vector3.down, out var hit, 100f, ~0, QueryTriggerInteraction.Ignore)) p = hit.point;
             var go = Instantiate(thing.prefab, p, Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f));
             // structures are saved with the world; plants and rocks placed this way are not (the world regrows its own)
-            if (thing.recipeId != null) PlacedStructures.Register(go, thing.recipeId);
+            if (thing.recipeId != null)
+            {
+                PlacedStructures.Register(go, thing.recipeId);
+                GameEvents.StructureBuilt(new StructureSave { recipe = thing.recipeId, position = p, yaw = go.transform.eulerAngles.y }); // the others get it too
+            }
             GameEvents.Message(Loc.Format("debug.command.placed", parts[1], p.x, p.y, p.z));
         }
 

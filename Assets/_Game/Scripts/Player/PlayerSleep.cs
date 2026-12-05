@@ -22,6 +22,7 @@ namespace LastEmber.Player
         private Vector3 bedSpot;
         private string wakeKey;
         private float startedRealTime;
+        private bool fast; // the world is running at sleep speed
         // bed (1) or bare ground, times tonight's luck; conditions (cold, hunger, fire...) are applied every frame
         private float baseQuality, qualityHours, sleptHours;
         private readonly float[] troubleHours = new float[System.Enum.GetValues(typeof(VitalsModel.SleepTrouble)).Length];
@@ -91,12 +92,19 @@ namespace LastEmber.Player
             ctx.Asleep = true;
             ctx.Look.EyeDrop = s.lyingEyeDrop;
             ctx.Look.Pitch = s.lyingPitch;
-            GameManager.Instance?.SetSpeed(s.sleepTimeScale, s.sleepPhysicsStepScale);
         }
 
         private void Update()
         {
             if (ctx.Vitals.IsDead) return;
+            // Online the night passes only when everyone is asleep (an away host counts as asleep).
+            bool wantFast = (Asleep || GameSession.LocalAway) && GameSession.EveryoneAsleep();
+            if (wantFast != fast)
+            {
+                fast = wantFast;
+                GameManager.Instance?.SetSpeed(fast ? s.sleepTimeScale : 1f, fast ? s.sleepPhysicsStepScale : 1f);
+            }
+            if (GameSession.LocalAway) return;
             var m = ctx.Vitals.Model;
             if (!Asleep)
             {
@@ -189,6 +197,7 @@ namespace LastEmber.Player
             ctx.Look.EyeDrop = 0f;
             ctx.Look.Pitch = 0f;
             GameManager.Instance?.SetSpeed(1f);
+            fast = false;
         }
     }
 }

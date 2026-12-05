@@ -3,6 +3,11 @@
     "rootNamespace": "LastEmber",
     "references": [
         "Unity.InputSystem",
+        "Unity.Netcode.Runtime",
+        "Unity.Collections",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Unity.Services.Multiplayer",
         "Unity.AI.Navigation",
         "Unity.TextMeshPro",
         "UnityEngine.UI",

@@ -44,6 +44,24 @@ namespace LastEmber.AI
 
         public void Setup(AnimalDefinition def) => definition = def;
 
+        // Online (set by the network part). Host: the other players animals may go for, and how they get hurt.
+        public static System.Func<System.Collections.Generic.IEnumerable<Transform>> OtherPlayers;
+        public static System.Action<Transform, float, float> HurtOther;
+        /// <summary>Guest: a hit on an animal shown from the host's game goes to the host.</summary>
+        public static System.Action<AnimalBrain, HitInfo> HitRemote;
+
+        /// <summary>Shown from the host's game: no thinking here, it only stands where the host says.</summary>
+        public bool IsProxy { get; private set; }
+        public float ProxySpeed { get; set; }
+        private bool targetAlive;
+
+        public void MakeProxy()
+        {
+            IsProxy = true;
+            if (agent.enabled) agent.enabled = false;
+            enabled = false;
+        }
+
         protected virtual void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
@@ -77,11 +95,29 @@ namespace LastEmber.AI
         {
             if (IsDead) return;
             if (burnLeft > 0f) { TickBurning(Time.deltaTime); return; }
-            if (player == null && PlayerContext.Local != null) player = PlayerContext.Local.transform;
-            senses.SetTarget(player != null && !PlayerDead ? player : null);
+            // the nearest living player is the one it deals with (online there can be several)
+            var local = PlayerContext.Local;
+            Transform best = null;
+            float bestSq = float.MaxValue, nearSq = float.MaxValue;
+            if (local != null)
+            {
+                nearSq = (local.transform.position - transform.position).sqrMagnitude;
+                if (!local.Vitals.IsDead && !GameSession.LocalAway) { best = local.transform; bestSq = nearSq; }
+            }
+            if (OtherPlayers != null)
+                foreach (var other in OtherPlayers())
+                {
+                    if (other == null) continue;
+                    float d = (other.position - transform.position).sqrMagnitude;
+                    nearSq = Mathf.Min(nearSq, d);
+                    if (d < bestSq) { best = other; bestSq = d; }
+                }
+            targetAlive = best != null;
+            player = best != null ? best : local != null ? local.transform : null;
+            senses.SetTarget(targetAlive ? player : null);
 
-            float dist = player != null ? Vector3.Distance(transform.position, player.position) : float.MaxValue;
-            IsAsleep = dist > sleepDistance;
+            float dist = targetAlive ? Mathf.Sqrt(bestSq) : player != null ? Vector3.Distance(transform.position, player.position) : float.MaxValue;
+            IsAsleep = Mathf.Sqrt(nearSq) > sleepDistance;
             if (IsAsleep)
             {
                 if (agent.hasPath) agent.ResetPath();
@@ -96,7 +132,22 @@ namespace LastEmber.AI
             Think(dt, dist);
         }
 
-        protected bool PlayerDead => PlayerContext.Local == null || PlayerContext.Local.Vitals.IsDead;
+        protected bool PlayerDead => !targetAlive; // nobody alive (and not away) to go for
+
+        /// <summary>The attack lands on the player it is going for, on this computer or another player's.</summary>
+        protected bool HurtTarget(float damage, float shake)
+        {
+            var local = PlayerContext.Local;
+            if (local != null && player == local.transform)
+            {
+                local.Vitals.TakeDamage(damage, DamageType.Animal);
+                local.Look.Shake(shake);
+                return true;
+            }
+            if (player == null || HurtOther == null) return false;
+            HurtOther(player, damage, shake);
+            return true;
+        }
 
         protected abstract void OnSpawned();
         protected abstract void Think(float dt, float distToPlayer);
@@ -105,6 +156,7 @@ namespace LastEmber.AI
         public void TakeHit(HitInfo hit)
         {
             if (IsDead) return;
+            if (IsProxy) { HitRemote?.Invoke(this, hit); return; }
             health -= hit.Damage;
             PlayerAudio.PlayNamedAt(HurtSound, transform.position, 0.8f, 40f);
             if (health <= 0f) { Die(); return; }

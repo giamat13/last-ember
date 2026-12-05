@@ -171,10 +171,7 @@ namespace LastEmber.AI
 
         private void Strike()
         {
-            var ctx = PlayerContext.Local;
-            if (ctx == null) return;
-            ctx.Vitals.TakeDamage(definition.attackDamage, DamageType.Animal);
-            ctx.Look.Shake(1f);
+            if (!HurtTarget(definition.attackDamage, 1f)) return;
             PlayerAudio.PlayNamedAt("roar", transform.position, 1f, 40f);
         }
 

@@ -61,7 +61,9 @@ namespace LastEmber.World
                 // shortcut: not saved, so each load lays one more of each; save the spots if that ever shows.
                 if (loose[i] == null || (spawnedAt[i].HasValue && !Far(spawnedAt[i].Value))) continue;
                 if (!FindSpot(world, out var spot)) return;
+                WorldItem.Quiet = true; // hints are each player's own, not shared
                 WorldItem.Spawn(new ItemStack(loose[i], 1, GameClock.TotalHours), spot + Vector3.up * 0.2f, Random.rotation);
+                WorldItem.Quiet = false;
                 spawnedAt[i] = spot;
                 return;
             }
@@ -77,7 +79,10 @@ namespace LastEmber.World
             Vector3 p = transform.position + new Vector3(offset.x, 0f, offset.y);
             if (world.TerrainAt(p) == null) return;
             p.y = world.GroundHeight(p) + 3f;
-            if (WorldItem.Spawn(new ItemStack(settings.stick, 1, GameClock.TotalHours), p, Quaternion.Euler(0f, Random.Range(0f, 360f), 80f)) == null)
+            WorldItem.Quiet = true;
+            var hint = WorldItem.Spawn(new ItemStack(settings.stick, 1, GameClock.TotalHours), p, Quaternion.Euler(0f, Random.Range(0f, 360f), 80f));
+            WorldItem.Quiet = false;
+            if (hint == null)
                 return;
             nextFall = GameClock.TotalHours + settings.fallEveryHours;
             PlayerAudio.PlayAt(PlayerAudio.Sfx.HitHard, p, 0.8f);

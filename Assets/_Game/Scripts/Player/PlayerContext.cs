@@ -99,6 +99,7 @@ namespace LastEmber.Player
         public void Restore(SaveData data)
         {
             var s = data.player;
+            if (s == null) return; // joining someone else's world: a new person, not theirs
             // Recipes first, so putting the things back in the bag brings no "new idea" messages.
             Skills.Restore(s.skills);
             ItemKnowledge.Restore(s.tasted);

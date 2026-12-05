@@ -1,0 +1,10 @@
+var c = LastEmber.Net.CoopSession.Instance;
+var menu = UnityEngine.Object.FindFirstObjectByType<LastEmber.UI.MainMenuUI>();
+var prefab = (LastEmber.Net.CoopSession)typeof(LastEmber.UI.MainMenuUI).GetField("coopPrefab", System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(menu);
+if (c == null) c = UnityEngine.Object.Instantiate(prefab);
+var found = await c.FindPublic();
+string list = string.Join(", ", System.Linq.Enumerable.Select(found, s => $"{s.Name}:{s.Id.Substring(0,6)}"));
+var mine = System.Linq.Enumerable.FirstOrDefault(found, s => s.Name == "Coop Test");
+if (mine == null) return "not found; list=" + list;
+typeof(LastEmber.UI.MainMenuUI).GetMethod("JoinPublic", System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(menu, new object[]{ mine.Id });
+return "joining; list=" + list;

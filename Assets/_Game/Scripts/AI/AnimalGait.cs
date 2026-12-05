@@ -38,7 +38,7 @@ namespace LastEmber.AI
         private void Update()
         {
             if (brain != null && (brain.IsDead || brain.IsAsleep)) return;
-            float speed = agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
+            float speed = brain != null && brain.IsProxy ? brain.ProxySpeed : agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
             phase += speed / Mathf.Max(0.1f, strideMeters) * Mathf.PI * 2f * Time.deltaTime;
             float move01 = Mathf.Clamp01(speed / 1.5f);
 

@@ -1,0 +1,250 @@
+using System;
+using LastEmber.Core;
+using LastEmber.Player;
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace LastEmber.Net
+{
+    /// <summary>
+    /// One player's body as others see it. The owner moves it to where their first-person player stands
+    /// (owner-authority NetworkTransform sends it). The host's avatar also carries the world clock to guests,
+    /// and a guest starts next to the host instead of at the world's start point.
+    /// </summary>
+    public class CoopAvatar : NetworkBehaviour
+    {
+        [SerializeField] private GameObject body;
+        [SerializeField, Min(0.1f)] private float clockSendSeconds = 1f;
+        [SerializeField, Min(0.001f)] private float clockToleranceHours = 0.05f;
+        [SerializeField] private Vector3 guestStartOffset = new Vector3(1.5f, 0f, 1.5f);
+        [Tooltip("The name shows only when looking right at the player this close (no floating markers).")]
+        [SerializeField, Min(1f)] private float nameDistance = 12f;
+        [SerializeField, Range(0.01f, 0.5f)] private float nameAimRadius = 0.12f; // share of the screen around its centre
+        [SerializeField] private float nameHeight = 2.05f;
+        [SerializeField] private float sleepLift = 0.15f;
+        [SerializeField, Min(8)] private int nameFontSize = 20;
+
+        // Written by the host only (server-write is the default).
+        private readonly NetworkVariable<double> hostHours = new NetworkVariable<double>();
+
+        // Written by its own player: the user name others see.
+        private readonly NetworkVariable<FixedString64Bytes> playerName = new NetworkVariable<FixedString64Bytes>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        // Written by its own player: how they look (CharacterLook as JSON).
+        private readonly NetworkVariable<FixedString4096Bytes> look = new NetworkVariable<FixedString4096Bytes>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        // Written by its own player: crouching, and away (host only: body hidden, world keeps running).
+        private readonly NetworkVariable<bool> crouching = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        private readonly NetworkVariable<bool> covered = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        private readonly NetworkVariable<bool> away = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        private readonly NetworkVariable<bool> burning = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        private ParticleSystem flames;
+        private readonly NetworkVariable<bool> down = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        /// <summary>The other players animals here may go for: alive, not away.</summary>
+        public static System.Collections.Generic.IEnumerable<Transform> OthersAlive()
+        {
+            foreach (var a in all)
+                if (a != null && a.IsSpawned && !a.IsOwner && !a.away.Value && !a.down.Value) yield return a.transform;
+        }
+        private readonly NetworkVariable<bool> sleeping = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        private static readonly System.Collections.Generic.List<CoopAvatar> all = new System.Collections.Generic.List<CoopAvatar>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Hook()
+        {
+            all.Clear();
+            GameSession.LocalAway = false;
+            GameSession.EveryoneAsleep = () =>
+            {
+                foreach (var a in all) if (a != null && !a.IsOwner && !a.away.Value && !a.sleeping.Value) return false;
+                return true;
+            };
+        }
+
+        // Written by the host: may this player use cheats (owner or op'ed, checked against their account).
+        private readonly NetworkVariable<bool> mayCheat = new NetworkVariable<bool>();
+
+        /// <summary>The host said this computer's player may use cheats.</summary>
+        public static bool LocalMayCheat { get; private set; }
+
+        private string provenUid, provenName; // host side: who this player really is
+
+        public string PlayerName => playerName.Value.ToString();
+        private GUIStyle nameStyle;
+
+        private float sendTimer;
+        private TimeOfDay clock;
+        private bool placedGuest;
+        private CharacterModel bodyModel;
+
+        public override void OnNetworkSpawn()
+        {
+            DontDestroyOnLoad(gameObject); // a guest connects in the menu, then loads the world scene
+            body.SetActive(!IsOwner);
+            all.Add(this);
+            if (IsOwner)
+            {
+                playerName.Value = new FixedString64Bytes(string.IsNullOrEmpty(Cloud.UserName) ? Loc.Get("coop.noname") : Cloud.UserName);
+                PlayerAppearance.Changed += SendLook;
+                if (PlayerAppearance.Current != null) SendLook(PlayerAppearance.Current);
+                mayCheat.OnValueChanged += OnMayCheat;
+                LocalMayCheat = mayCheat.Value;
+                if (!IsServer && Cloud.SignedIn) Prove();
+                if (IsServer) GameEvents.OnAfkRequested += SetAway;
+            }
+            else
+            {
+                look.OnValueChanged += ShowLook;
+                ShowLook(default, look.Value);
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            PlayerAppearance.Changed -= SendLook;
+            look.OnValueChanged -= ShowLook;
+            mayCheat.OnValueChanged -= OnMayCheat;
+            GameEvents.OnAfkRequested -= SetAway;
+            all.Remove(this);
+            if (IsOwner) { LocalMayCheat = false; GameSession.LocalAway = false; }
+        }
+
+        private void SetAway(bool on)
+        {
+            away.Value = on;
+            GameSession.LocalAway = on;
+            GameEvents.Message(Loc.Get(on ? "afk.on" : "afk.off"), MessageKind.Event);
+        }
+
+        private void OnMayCheat(bool _, bool now) => LocalMayCheat = now;
+
+        // A guest proves their account with a token the host checks with the cloud (a name alone could be faked).
+        private async void Prove()
+        {
+            try { ProveRpc(await Cloud.Token()); }
+            catch (CloudException e) { Debug.LogWarning("Could not prove the account: " + e.Message); }
+        }
+
+        [Rpc(SendTo.Server)]
+        private void ProveRpc(string token) => Check(token);
+
+        private async void Check(string token)
+        {
+            try
+            {
+                string uid = await Cloud.UidOfToken(token);
+                if (string.IsNullOrEmpty(uid)) return;
+                var user = Cloud.SignedIn ? await Cloud.Get("users/" + uid) : null;
+                provenUid = uid;
+                provenName = Cloud.Str(user, "name");
+                if (IsSpawned) mayCheat.Value = CoopPermissions.MayCheat(provenUid, provenName);
+            }
+            catch (CloudException e) { Debug.LogWarning("Could not check a player's account: " + e.Message); }
+        }
+
+        /// <summary>Host: after op/deop, tells every guest whether they may cheat now.</summary>
+        public static void RefreshCheats()
+        {
+            foreach (var a in FindObjectsByType<CoopAvatar>(FindObjectsSortMode.None))
+                if (a.IsSpawned && a.IsServer && !a.IsOwner && a.provenUid != null)
+                    a.mayCheat.Value = CoopPermissions.MayCheat(a.provenUid, a.provenName);
+        }
+
+        private void SendLook(CharacterLook mine) => look.Value = new FixedString4096Bytes(JsonUtility.ToJson(mine));
+
+        private void ShowLook(FixedString4096Bytes _, FixedString4096Bytes now)
+        {
+            string json = now.ToString();
+            var model = body.GetComponent<CharacterModel>();
+            if (model != null) model.Apply(string.IsNullOrEmpty(json) ? new CharacterLook() : JsonUtility.FromJson<CharacterLook>(json));
+        }
+
+        private void OnGUI()
+        {
+            if (!IsSpawned || IsOwner || away.Value || Camera.main == null) return;
+            var cam = Camera.main;
+            Vector3 head = transform.position + Vector3.up * nameHeight;
+            Vector3 view = cam.WorldToViewportPoint(head);
+            if (view.z <= 0f || view.z > nameDistance) return;
+            if (Mathf.Abs(view.x - 0.5f) > nameAimRadius || Mathf.Abs(view.y - 0.5f) > nameAimRadius * 2f) return;
+            nameStyle ??= new GUIStyle(GUI.skin.label) { fontSize = nameFontSize, alignment = TextAnchor.MiddleCenter };
+            var point = cam.WorldToScreenPoint(head);
+            GUI.Label(new Rect(point.x - 150f, Screen.height - point.y - 20f, 300f, 30f), PlayerName, nameStyle);
+        }
+
+        private void LateUpdate()
+        {
+            var local = PlayerContext.Local;
+            if (!IsSpawned || local == null) return;
+
+            if (IsOwner)
+            {
+                var p = local.transform;
+                transform.SetPositionAndRotation(p.position, Quaternion.Euler(0f, p.eulerAngles.y, 0f));
+                if (crouching.Value != local.Motor.IsCrouching) crouching.Value = local.Motor.IsCrouching;
+                if (covered.Value != local.Vitals.IsCoveredWithHide) covered.Value = local.Vitals.IsCoveredWithHide;
+                if (sleeping.Value != local.Asleep) sleeping.Value = local.Asleep;
+                bool onFire = local.Vitals.IsOnFire && !local.Vitals.IsDead;
+                if (burning.Value != onFire) burning.Value = onFire;
+                if (down.Value != local.Vitals.IsDead) down.Value = local.Vitals.IsDead;
+            }
+            else
+            {
+                if (body.activeSelf == away.Value)
+                {
+                    body.SetActive(!away.Value);
+                    foreach (var c in GetComponents<Collider>()) c.enabled = !away.Value; // nobody bumps into an away host
+                }
+                if (bodyModel == null) bodyModel = body.GetComponent<CharacterModel>();
+                if (bodyModel != null) { bodyModel.Crouching = crouching.Value; bodyModel.Covered = covered.Value; }
+                if (burning.Value && flames == null && local.Motor.Settings != null && local.Motor.Settings.burnFlameMaterial != null)
+                    flames = PlayerBurning.BodyFlames(body.transform, local.Motor.Settings);
+                if (flames != null && burning.Value != flames.isEmitting)
+                {
+                    if (burning.Value) flames.Play(); else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                }
+                // asleep: lying on the back instead of standing on the bed
+                body.transform.localRotation = sleeping.Value ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
+                body.transform.localPosition = sleeping.Value ? new Vector3(0f, sleepLift, 0f) : Vector3.zero;
+            }
+
+            if (!IsOwnedByServer) return;
+            if (IsServer) SendClock();
+            else FollowHost(local);
+        }
+
+        private void SendClock()
+        {
+            sendTimer += Time.unscaledDeltaTime;
+            if (sendTimer < clockSendSeconds) return;
+            sendTimer = 0f;
+            hostHours.Value = GameClock.TotalHours;
+        }
+
+        // This is the host's avatar, seen by a guest.
+        private void FollowHost(PlayerContext local)
+        {
+            if (!placedGuest && GameManager.Instance != null && GameManager.Instance.WorldReady)
+            {
+                placedGuest = true;
+                local.Motor.Teleport(transform.position + guestStartOffset);
+            }
+
+            double hours = hostHours.Value;
+            if (hours <= 0.0 || Math.Abs(GameClock.TotalHours - hours) <= clockToleranceHours) return;
+            if (clock == null) clock = FindFirstObjectByType<TimeOfDay>();
+            if (clock != null) clock.SetTime(hours);
+        }
+    }
+}

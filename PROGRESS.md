@@ -46,6 +46,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - **Woolly mammoth (2026-12-04):** new Blender model (le_creatures.py mammoth_parts, 32k tris, ~3.2 m at the hump, curved tusks, long hair skirt). Herds of 3-6 graze the steppe (biome chance: Steppe 1, Tundra 0.7, Forest-steppe 0.4, River 0.3, Lake 0.2, else 0; 2% per check, 5% in autumn, one herd at a time). Calm: watches and trumpets when you come within 22 m, walks off under 12 m, shoves (60 damage) under 4 m. Hurt: charges (3 strikes) while the herd runs; flees below 20% health; a fire turns it away. 1500 health = ~44 stone-spear hits: nearly impossible alone (waits for tribe/traps). Butcher (40 s): 30 meat, 4 hide, 8 bone, 2 ivory. Debug: `spawn mammoth`. Saved like other animals (kind "mammoth"); old saves load unchanged.
 - **Wild fruit (2026-12-04):** 8 plants, each with its own Blender model (Blender/tools/le_fruit.py): wild apple, wild pear, wild cherry and rowan trees (3 LODs + billboard), blackthorn/sloe, raspberry, bramble shrubs and wild strawberry. 9 food items (raw rowan upsets the stomach, cooked on the fire it is safe). Fruit only in its seasons (new `Harvestable.seasons`), per-biome density, new scatter ids 7,000,000+ so old saves and worlds keep every old object and grow the new plants. 162 edit-mode tests passed (3 new). FPS Low 65 in the Editor next to all 8 plants. Fruit on plants is drawn 1.6x life size so it can be seen; apples are still small from the ground.
 - **Wild mushrooms (2026-12-04):** 32 kinds, each with its own Blender model (`Blender/tools/le_mushrooms.py`, 480-2816 tris). Each shows a look-name ("Red mushroom") until you eat it; then you remember its real name. Kinds: good food, sick, deadly (poison starts 6 game hours later, lasts longer; the name is learned only then), visions. Look-alikes make every new one a gamble. TAB shows POISONOUS ?/Yes/No/Deadly. A mushroom you know is poisonous looks a little greener. Forest kinds under trees, meadow kinds in the open; ~146 around the start point in summer. Checked in play by the user. FPS with many mushrooms not measured.
+- **Characters (2026-12-05, multiplayer branch):** "Who are you?" screen at the start of each world (man/woman, hair style and colour, skin, build, strength, age, African/Asian features), realistic MakeHuman bodies in fur clothes with walk/idle animations; others online see your look and name; V = camera behind you. Old saves ask once.
 
 ## Left (moved to phase 3)
 - Grass and leaves swaying in the wind.
@@ -62,6 +63,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
 - Rivers have no flow direction yet (#154).
 
 ## Placeholders
+- Online players are a capsule + head (PF_CoopPlayer, M_CoopPlaceholder) until the human body model is made.
 - All sounds are generated in code (no recorded audio yet).
 - Ground textures are generated in code.
 - Arms and animals move with code (no skeletal animation yet).

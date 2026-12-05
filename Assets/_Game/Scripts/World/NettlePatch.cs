@@ -107,6 +107,7 @@ namespace LastEmber.World
                 }
                 greenLeft--;
                 if (greenLeft <= 0) emptySince = GameClock.TotalHours;
+                Share();
                 return;
             }
             if (!HasDry) return;
@@ -116,6 +117,17 @@ namespace LastEmber.World
             GameEvents.SkillPractice(Skill.Gathering, dryItem.id);
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position, 0.6f);
             dryLeft--;
+            Share();
+        }
+
+        private void Share() => GameEvents.WorldChanged(new WorldChange { kind = "nettle", position = transform.position, a = greenLeft, b = dryLeft, hour = emptySince });
+
+        /// <summary>Another player gathered here.</summary>
+        public void ApplyRemote(int green, int dry, double emptyHour)
+        {
+            greenLeft = Mathf.Clamp(green, 0, greenPerPlant);
+            dryLeft = Mathf.Clamp(dry, 0, dryPerPlant);
+            emptySince = emptyHour;
         }
     }
 }

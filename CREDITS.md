@@ -29,3 +29,6 @@ Most sounds are generated in code (procedural). Recordings, in `Assets/_Game/Aud
 - Terrain grass (3D grass patch mesh + blade colour strip, and a fallback flat tuft image): own work in Blender
   (`Blender/tools/le_grass.py`; MIT, GIAMAT13).
 - Hazelnut shrub and shell model: converted from the user-supplied `hazelnut_plant_two_variants.zip` and `Hazelnut_Realistic_Unity_Package.zip`. The archives contained no license file; redistribution rights have not been verified.
+
+## Characters
+- Human bodies, skins, eyes, eyebrows and hair (`Assets/_Game/Art/Characters`): MakeHuman system assets via MPFB (Blender), CC0 1.0. Fur clothes, shape sliders and animations made for Last Ember.

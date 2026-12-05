@@ -39,6 +39,9 @@ namespace LastEmber.Core
 
         private bool firstNightWarned;
         private bool worldReady;
+
+        /// <summary>The world is built and a loaded game has been put back.</summary>
+        public bool WorldReady => worldReady;
         private float sinceSave;
         private bool cheatsUsed;
         private readonly List<CheatHistoryEntrySave> cheatHistory = new List<CheatHistoryEntrySave>();
