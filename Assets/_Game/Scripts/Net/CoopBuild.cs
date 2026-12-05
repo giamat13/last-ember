@@ -12,6 +12,7 @@ namespace LastEmber.Net
     {
         private const string BuiltChannel = "build";
         private const string RemovedChannel = "unbuild";
+        private const string FireChannel = "fire";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Hook()
@@ -22,6 +23,9 @@ namespace LastEmber.Net
             GameEvents.OnStructureRemoved += SendRemoved;
             CoopNet.Listen(BuiltChannel, OnBuilt);
             CoopNet.Listen(RemovedChannel, OnRemoved);
+            GameEvents.OnFireChanged -= SendFire;
+            GameEvents.OnFireChanged += SendFire;
+            CoopNet.Listen(FireChannel, OnFire);
         }
 
         private static void Share(string channel, string text, ulong except = ulong.MaxValue)
@@ -49,6 +53,16 @@ namespace LastEmber.Net
             if (s == null) return;
             PlacedStructures.RemoveAt(s.recipe, s.position);
             if (CoopNet.IsHost) CoopNet.SendToGuests(RemovedChannel, text, from);
+        }
+
+        private static void SendFire(StructureSave s) => Share(FireChannel, JsonUtility.ToJson(s));
+
+        private static void OnFire(ulong from, string text)
+        {
+            var s = Parse(text);
+            if (s == null || !float.IsFinite(s.fuelMinutes) || !float.IsFinite(s.emberMinutesLeft)) return;
+            Campfire.ApplyRemote(s);
+            if (CoopNet.IsHost) CoopNet.SendToGuests(FireChannel, text, from);
         }
 
         // Anything from the network is checked before it is trusted.

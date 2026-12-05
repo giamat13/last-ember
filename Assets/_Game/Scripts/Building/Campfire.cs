@@ -60,8 +60,25 @@ namespace LastEmber.Building
             ApplyQuality();
         }
 
-        private void OnEnable() => GameEvents.OnQualityChanged += ApplyQuality;
-        private void OnDisable() => GameEvents.OnQualityChanged -= ApplyQuality;
+        private static readonly System.Collections.Generic.List<Campfire> all = new System.Collections.Generic.List<Campfire>();
+
+        private void OnEnable() { GameEvents.OnQualityChanged += ApplyQuality; all.Add(this); }
+        private void OnDisable() { GameEvents.OnQualityChanged -= ApplyQuality; all.Remove(this); }
+
+        // Online: tells the others how this fire is now (lit, fuel, embers) after someone touched it.
+        private void Share()
+        {
+            var s = new StructureSave { recipe = "fire", position = transform.position };
+            Capture(s);
+            GameEvents.FireChanged(s);
+        }
+
+        /// <summary>Another player changed the fire standing at this spot.</summary>
+        public static void ApplyRemote(StructureSave s, float tolerance = 0.5f)
+        {
+            foreach (var f in all)
+                if ((f.transform.position - s.position).sqrMagnitude <= tolerance * tolerance) { f.Restore(s); return; }
+        }
 
         /// <summary>Fewer particles and no fire shadows on weak settings.</summary>
         private void ApplyQuality()
@@ -244,6 +261,12 @@ namespace LastEmber.Building
 
         public void Interact(PlayerContext p)
         {
+            Act(p);
+            Share();
+        }
+
+        private void Act(PlayerContext p)
+        {
             var inv = p.Bag.Inventory;
             var torch = Torch(p);
             if (lit && torch != null && torch.item.smoulders)
@@ -315,6 +338,7 @@ namespace LastEmber.Building
             if (lit) return;
             if (fuelMinutes <= 0f) fuelMinutes = startFuelMinutes * 0.5f;
             Ignite();
+            Share();
         }
 
         private void Ignite()

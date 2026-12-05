@@ -33,6 +33,8 @@ namespace LastEmber.Core
         public static event Action<string> OnRecipeLearned;            // recipe id
         public static event Action<string> OnItemCrafted;              // item id
         public static event Action<Vector3> OnFireLit;
+        /// <summary>Someone here changed a fire (lit, fed, took an ember): its state, for the other players.</summary>
+        public static event Action<StructureSave> OnFireChanged;
         public static event Action<string, MessageKind> OnMessage;     // text and how to show it
         public static event Action<Vector3, float> OnNoise;           // position, loudness radius (m)
         public static event Action<bool> OnPauseChanged;
@@ -82,6 +84,7 @@ namespace LastEmber.Core
         public static void RecipeLearned(string recipeId) => OnRecipeLearned?.Invoke(recipeId);
         public static void ItemCrafted(string itemId) => OnItemCrafted?.Invoke(itemId);
         public static void FireLit(Vector3 position) => OnFireLit?.Invoke(position);
+        public static void FireChanged(StructureSave s) => OnFireChanged?.Invoke(s);
         public static void Message(string text, MessageKind kind = MessageKind.Event) => OnMessage?.Invoke(text, kind);
         public static void Noise(Vector3 position, float radius) => OnNoise?.Invoke(position, radius);
         public static void PauseChanged(bool paused) => OnPauseChanged?.Invoke(paused);
@@ -93,7 +96,7 @@ namespace LastEmber.Core
             OnTimeOfDayChanged = null; OnNewDay = null; OnNightStarted = null; OnDayStarted = null;
             OnPlayerDamaged = null; OnPlayerDied = null; OnPlayerRespawned = null;
             OnInventoryChanged = null; OnItemCollected = null; OnRecipeLearned = null; OnItemCrafted = null;
-            OnFireLit = null; OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
+            OnFireLit = null; OnFireChanged = null; OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
             OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnStoneShapeRequested = null;
         }
     }

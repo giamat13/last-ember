@@ -16,6 +16,9 @@ namespace LastEmber.Player
         private ParticleSystem smoke;
         private Light glow;
         private bool burning;
+        private ParticleSystem body; // flames on the whole body, seen from outside (third person)
+        private ThirdPersonView outside;
+        private bool bodyOn;
 
         private void Start()
         {
@@ -34,6 +37,8 @@ namespace LastEmber.Player
                 Flames(cam, "BurnHandL", new Vector3(-0.22f, -0.24f, 0.45f), new Vector3(0.08f, 0.03f, 0.12f), 0.06f, 0.11f, 14, true),
             };
             if (s.breathMaterial != null) smoke = Smoke(cam);
+            body = BodyFlames(transform, s);
+            outside = GetComponentInChildren<ThirdPersonView>(true);
 
             var lightGo = new GameObject("BurnGlow");
             lightGo.transform.SetParent(cam, false);
@@ -53,6 +58,8 @@ namespace LastEmber.Player
         {
             bool on = ctx.Vitals.IsOnFire && !ctx.Vitals.IsDead;
             if (on != burning) Toggle(on);
+            bool showBody = on && outside != null && outside.Active;
+            if (showBody != bodyOn) { bodyOn = showBody; if (showBody) body.Play(); else body.Stop(true, ParticleSystemStopBehavior.StopEmitting); }
             if (!on) return;
             // two noise speeds: a slow swell and a fast flicker, like real flames
             float n = Mathf.PerlinNoise(Time.time * 2.3f, 0.3f) * 0.6f + Mathf.PerlinNoise(Time.time * 11f, 7.1f) * 0.4f;
@@ -83,7 +90,18 @@ namespace LastEmber.Player
             if (smoke != null) { var e = smoke.emission; e.rateOverTimeMultiplier = 6f * Mathf.Max(0.25f, k); }
         }
 
-        private ParticleSystem Flames(Transform parent, string name, Vector3 pos, Vector3 box, float minSize, float maxSize, int max, bool world)
+        /// <summary>Flames over a standing body (feet at the parent's origin), for the player seen from outside.</summary>
+        public static ParticleSystem BodyFlames(Transform parent, PlayerSettings s)
+        {
+            var ps = Flames(s, parent, "BurnBody", new Vector3(0f, 0.85f, 0f), new Vector3(0.45f, 1.5f, 0.3f), 0.14f, 0.28f, 70, true);
+            var e = ps.emission; e.rateOverTimeMultiplier = 140f;
+            return ps;
+        }
+
+        private ParticleSystem Flames(Transform parent, string name, Vector3 pos, Vector3 box, float minSize, float maxSize, int max, bool world) =>
+            Flames(s, parent, name, pos, box, minSize, maxSize, max, world);
+
+        private static ParticleSystem Flames(PlayerSettings s, Transform parent, string name, Vector3 pos, Vector3 box, float minSize, float maxSize, int max, bool world)
         {
             var ps = NewSystem(parent, name, pos, s.burnFlameMaterial, max, world);
             var m = ps.main;

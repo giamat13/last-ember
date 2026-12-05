@@ -43,6 +43,9 @@ namespace LastEmber.Net
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         private readonly NetworkVariable<bool> away = new NetworkVariable<bool>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        private readonly NetworkVariable<bool> burning = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        private ParticleSystem flames;
         private readonly NetworkVariable<bool> sleeping = new NetworkVariable<bool>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
@@ -183,6 +186,8 @@ namespace LastEmber.Net
                 if (crouching.Value != local.Motor.IsCrouching) crouching.Value = local.Motor.IsCrouching;
                 if (covered.Value != local.Vitals.IsCoveredWithHide) covered.Value = local.Vitals.IsCoveredWithHide;
                 if (sleeping.Value != local.Asleep) sleeping.Value = local.Asleep;
+                bool onFire = local.Vitals.IsOnFire && !local.Vitals.IsDead;
+                if (burning.Value != onFire) burning.Value = onFire;
             }
             else
             {
@@ -193,6 +198,12 @@ namespace LastEmber.Net
                 }
                 if (bodyModel == null) bodyModel = body.GetComponent<CharacterModel>();
                 if (bodyModel != null) { bodyModel.Crouching = crouching.Value; bodyModel.Covered = covered.Value; }
+                if (burning.Value && flames == null && local.Motor.Settings != null && local.Motor.Settings.burnFlameMaterial != null)
+                    flames = PlayerBurning.BodyFlames(body.transform, local.Motor.Settings);
+                if (flames != null && burning.Value != flames.isEmitting)
+                {
+                    if (burning.Value) flames.Play(); else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                }
                 // asleep: lying on the back instead of standing on the bed
                 body.transform.localRotation = sleeping.Value ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
                 body.transform.localPosition = sleeping.Value ? new Vector3(0f, sleepLift, 0f) : Vector3.zero;
