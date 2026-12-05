@@ -11,6 +11,9 @@ namespace LastEmber.Core
         /// <summary>World seed. 0 means "not chosen yet" (the world picks a random one).</summary>
         public static int Seed { get; set; }
 
+        /// <summary>May the player here use cheats (set by the online part: owner and op'ed players).</summary>
+        public static System.Func<bool> CheatsAllowed = () => true;
+
         /// <summary>What kind of person the player is in this game.</summary>
         public static HumanSpecies Species { get; set; }
 

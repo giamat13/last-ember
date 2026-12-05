@@ -525,6 +525,18 @@ namespace LastEmber.UI
                 return;
             }
 
+            if (commandName == "op" || commandName == "deop")
+            {
+                if (parts.Length == 2) GameEvents.OpRequested(parts[1], commandName == "op");
+                else GameEvents.Message(Loc.Get("op.usage"), MessageKind.Denied);
+                return;
+            }
+            if (!GameSession.CheatsAllowed())
+            {
+                GameEvents.Message(Loc.Get("cheat.denied"), MessageKind.Denied);
+                return;
+            }
+
             Action<string[]> run;
             switch (commandName)
             {

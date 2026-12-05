@@ -29,6 +29,8 @@ namespace LastEmber.Core
         public bool cheatsUsed;
         public List<CheatHistoryEntrySave> cheatHistory = new List<CheatHistoryEntrySave>();
 
+        public string ownerUid;  // account that created the world (empty = no account): has cheats, can op others
+        public List<string> ops = new List<string>(); // lower-case user names the owner gave cheats
         public CharacterLook look; // null in saves from before looks: the creator asks once
         public PlayerSave player = new PlayerSave();
         public WorldSave world = new WorldSave();

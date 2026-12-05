@@ -1,0 +1,78 @@
+using System.Collections.Generic;
+using LastEmber.Core;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace LastEmber.Net
+{
+    /// <summary>
+    /// Who may use cheats in a world: its owner (the account that created it, even when someone else runs it)
+    /// and the players the owner gave cheats with "op name" ("deop name" takes them back).
+    /// A world made without an account belongs to whoever plays it on that computer.
+    /// </summary>
+    public sealed class CoopPermissions : ISaveParticipant
+    {
+        private static readonly CoopPermissions instance = new CoopPermissions();
+
+        public static string OwnerUid { get; private set; } = "";
+        private static readonly HashSet<string> ops = new HashSet<string>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Hook()
+        {
+            SaveService.Register(instance);
+            GameSession.CheatsAllowed = Allowed;
+            GameEvents.OnOpRequested -= Op;
+            GameEvents.OnOpRequested += Op;
+            SceneManager.activeSceneChanged -= Reset;
+            SceneManager.activeSceneChanged += Reset;
+        }
+
+        // A new world starts with no owner and no ops; a loaded one gets them back in Restore.
+        private static void Reset(Scene from, Scene to)
+        {
+            OwnerUid = "";
+            ops.Clear();
+        }
+
+        /// <summary>True for the world's owner, given their account (or a world with no owner).</summary>
+        public static bool IsOwner(string uid) => string.IsNullOrEmpty(OwnerUid) || uid == OwnerUid;
+
+        /// <summary>May this account (uid, lower-case user name) use cheats here?</summary>
+        public static bool MayCheat(string uid, string name) =>
+            IsOwner(uid) || (!string.IsNullOrEmpty(name) && ops.Contains(name.ToLowerInvariant()));
+
+        private static bool Allowed()
+        {
+            if (CoopSession.IsGuest) return CoopAvatar.LocalMayCheat; // the host decides
+            return MayCheat(Cloud.SignedIn ? Cloud.Uid : null, Cloud.UserName);
+        }
+
+        private static void Op(string name, bool grant)
+        {
+            if (CoopSession.IsGuest || !IsOwner(Cloud.SignedIn ? Cloud.Uid : null))
+            {
+                GameEvents.Message(Loc.Get("op.notowner"), MessageKind.Denied);
+                return;
+            }
+            string key = name.ToLowerInvariant();
+            if (grant) ops.Add(key); else ops.Remove(key);
+            CoopAvatar.RefreshCheats();
+            GameEvents.Message(Loc.Format(grant ? "op.done" : "deop.done", name), MessageKind.Event);
+        }
+
+        public void Capture(SaveData data)
+        {
+            if (string.IsNullOrEmpty(OwnerUid) && Cloud.SignedIn && !CoopSession.IsGuest) OwnerUid = Cloud.Uid;
+            data.ownerUid = OwnerUid;
+            data.ops = new List<string>(ops);
+        }
+
+        public void Restore(SaveData data)
+        {
+            OwnerUid = data.ownerUid ?? "";
+            ops.Clear();
+            if (data.ops != null) foreach (var n in data.ops) ops.Add(n);
+        }
+    }
+}

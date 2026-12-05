@@ -35,6 +35,14 @@ namespace LastEmber.Net
         private readonly NetworkVariable<FixedString512Bytes> look = new NetworkVariable<FixedString512Bytes>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        // Written by the host: may this player use cheats (owner or op'ed, checked against their account).
+        private readonly NetworkVariable<bool> mayCheat = new NetworkVariable<bool>();
+
+        /// <summary>The host said this computer's player may use cheats.</summary>
+        public static bool LocalMayCheat { get; private set; }
+
+        private string provenUid, provenName; // host side: who this player really is
+
         public string PlayerName => playerName.Value.ToString();
         private GUIStyle nameStyle;
 
@@ -51,6 +59,9 @@ namespace LastEmber.Net
                 playerName.Value = new FixedString64Bytes(string.IsNullOrEmpty(Cloud.UserName) ? Loc.Get("coop.noname") : Cloud.UserName);
                 PlayerAppearance.Changed += SendLook;
                 if (PlayerAppearance.Current != null) SendLook(PlayerAppearance.Current);
+                mayCheat.OnValueChanged += OnMayCheat;
+                LocalMayCheat = mayCheat.Value;
+                if (!IsServer && Cloud.SignedIn) Prove();
             }
             else
             {
@@ -63,6 +74,42 @@ namespace LastEmber.Net
         {
             PlayerAppearance.Changed -= SendLook;
             look.OnValueChanged -= ShowLook;
+            mayCheat.OnValueChanged -= OnMayCheat;
+            if (IsOwner) LocalMayCheat = false;
+        }
+
+        private void OnMayCheat(bool _, bool now) => LocalMayCheat = now;
+
+        // A guest proves their account with a token the host checks with the cloud (a name alone could be faked).
+        private async void Prove()
+        {
+            try { ProveRpc(await Cloud.Token()); }
+            catch (CloudException e) { Debug.LogWarning("Could not prove the account: " + e.Message); }
+        }
+
+        [Rpc(SendTo.Server)]
+        private void ProveRpc(string token) => Check(token);
+
+        private async void Check(string token)
+        {
+            try
+            {
+                string uid = await Cloud.UidOfToken(token);
+                if (string.IsNullOrEmpty(uid)) return;
+                var user = Cloud.SignedIn ? await Cloud.Get("users/" + uid) : null;
+                provenUid = uid;
+                provenName = Cloud.Str(user, "name");
+                if (IsSpawned) mayCheat.Value = CoopPermissions.MayCheat(provenUid, provenName);
+            }
+            catch (CloudException e) { Debug.LogWarning("Could not check a player's account: " + e.Message); }
+        }
+
+        /// <summary>Host: after op/deop, tells every guest whether they may cheat now.</summary>
+        public static void RefreshCheats()
+        {
+            foreach (var a in FindObjectsByType<CoopAvatar>(FindObjectsSortMode.None))
+                if (a.IsSpawned && a.IsServer && !a.IsOwner && a.provenUid != null)
+                    a.mayCheat.Value = CoopPermissions.MayCheat(a.provenUid, a.provenName);
         }
 
         private void SendLook(CharacterLook mine) => look.Value = new FixedString512Bytes(JsonUtility.ToJson(mine));
