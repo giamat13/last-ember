@@ -183,3 +183,8 @@ Tuning only, in the data assets (old saves get it too):
 - Each player's avatar moves by owner-authority NetworkTransform. Placeholder body (capsule + head) until the human model exists.
 - Next (user's plan): 4 world kinds = public/private x open-only-when-owner-is-on / always-open. Always-open = world saved in Firebase (project `last-ember-giamat13`, Spark/free); the first friend in runs it; when they leave it uploads and the strongest connected PC takes over.
 - User also wants a character creator per world (what others see) and a third-person view key (changes the locked "first person" view: user's explicit request).
+
+## 2026-12-05 – Characters
+- Look chosen at the start of each world (man/woman, 0-4 hair styles, hair colour, skin, build, strength, age, African/Asian features). Saved in the world save (`SaveData.look`); a guest keeps their look for a friend's world on their own PC (PlayerPrefs by seed). Old saves: the creator asks once.
+- Models: MakeHuman (MPFB, CC0) bodies in fur tunic and boots, 26.7k tris, shape keys for the sliders, Humanoid rig. One Idle and one Walk clip made in Blender (retargeted to both). Others see your look through a network variable (JSON, owner writes).
+- V toggles a camera behind the player (hands hidden, stops before walls).

@@ -1,0 +1,86 @@
+using LastEmber.Core;
+using UnityEngine;
+
+namespace LastEmber.Player
+{
+    /// <summary>
+    /// Shows a character with a given look: the right body, its shape sliders, skin and hair.
+    /// Walks or stands by how fast this object moves, so it works for the local player and for others alike.
+    /// </summary>
+    public class CharacterModel : MonoBehaviour
+    {
+        private static readonly int SpeedId = Animator.StringToHash("Speed");
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        private GameObject model;
+        private bool modelFemale;
+        private Animator animator;
+        private SkinnedMeshRenderer body;
+        private MaterialPropertyBlock block;
+        private Vector3 lastPosition;
+        private float speed;
+
+        public void Apply(CharacterLook look)
+        {
+            var art = CharacterArt.Instance;
+            if (look == null || art == null) return;
+            if (model == null || modelFemale != look.female) Spawn(art, look.female);
+
+            SetShape("Heavy", Mathf.Clamp01(look.weight * 2f - 1f));
+            SetShape("Thin", Mathf.Clamp01(1f - look.weight * 2f));
+            SetShape("Muscular", look.muscle);
+            SetShape("Old", look.age);
+            SetShape("African", look.african);
+            SetShape("Asian", look.asian);
+
+            block ??= new MaterialPropertyBlock();
+            block.SetColor(BaseColorId, art.skinTint.Evaluate(look.skin));
+            body.SetPropertyBlock(block, 0);
+
+            var styles = art.HairOf(look.female);
+            string prefix = look.female ? "SK_Hair_F_" : "SK_Hair_M_";
+            string chosen = look.hair > 0 && look.hair <= styles.Length ? prefix + styles[look.hair - 1] : null;
+            var hairBlock = new MaterialPropertyBlock();
+            hairBlock.SetColor(BaseColorId, art.hairTint.Evaluate(look.hairColor));
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (!r.name.StartsWith("SK_Hair_")) continue;
+                r.gameObject.SetActive(r.name == chosen);
+                r.SetPropertyBlock(hairBlock);
+            }
+        }
+
+        private void Spawn(CharacterArt art, bool isFemale)
+        {
+            if (model != null) Destroy(model);
+            model = Instantiate(isFemale ? art.female : art.male, transform, false);
+            modelFemale = isFemale;
+            animator = model.GetComponent<Animator>();
+            animator.runtimeAnimatorController = art.controller;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (r.name.StartsWith("SK_Human_")) body = r;
+            lastPosition = transform.position;
+        }
+
+        private void SetShape(string shape, float value)
+        {
+            int i = body.sharedMesh.GetBlendShapeIndex(shape);
+            if (i >= 0) body.SetBlendShapeWeight(i, value * 100f);
+        }
+
+        private void Update()
+        {
+            if (animator == null || Time.deltaTime <= 0f) return;
+            var art = CharacterArt.Instance;
+            Vector3 moved = transform.position - lastPosition;
+            lastPosition = transform.position;
+            moved.y = 0f;
+            float now = Mathf.Min(moved.magnitude / Time.deltaTime, 20f); // a teleport is not a sprint
+            speed = Mathf.Lerp(speed, now, 1f - Mathf.Exp(-art.speedSmoothing * Time.deltaTime));
+            animator.SetFloat(SpeedId, Mathf.Min(speed, art.walkClipSpeed));
+            animator.speed = speed > art.walkClipSpeed ? speed / art.walkClipSpeed : 1f;
+        }
+    }
+}

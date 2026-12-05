@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -258,6 +259,29 @@ namespace LastEmber.UI
             if (settings != null) settings.gameObject.SetActive(false);
             worldMessage.text = "";
             RefreshWorldList();
+            SyncCloud();
+        }
+
+        private bool syncing;
+
+        /// <summary>Worlds from other computers come down, worlds played here go up (signed in only).</summary>
+        private async void SyncCloud()
+        {
+            if (syncing || !LastEmber.Net.Cloud.SignedIn) return;
+            syncing = true;
+            worldMessage.text = Loc.Get("cloud.syncing");
+            try
+            {
+                int changed = await LastEmber.Net.CloudWorlds.Sync();
+                if (worldsScreen == null || !worldsScreen.gameObject.activeSelf) return;
+                worldMessage.text = Loc.Get("cloud.synced");
+                if (changed > 0 && modal == null) RefreshWorldList();
+            }
+            catch (LastEmber.Net.CloudException e)
+            {
+                if (worldMessage != null) worldMessage.text = Loc.Format("cloud.syncfailed", e.Message);
+            }
+            finally { syncing = false; }
         }
 
         private void ShowCreate()
@@ -333,8 +357,13 @@ namespace LastEmber.UI
             actions.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
                 new Vector2(-14f, 0f), new Vector2(620f, 60f));
             UIFactory.HorizontalList(actions, 7f, TextAnchor.MiddleRight);
-            UIFactory.Button("Play", actions, Loc.Get("world.play"), () => PlayWorld(world), 118f, 52f, 19f);
-            UIFactory.Button("Host", actions, Loc.Get("coop.host"), () => ShowHostChoice(world), 118f, 52f, 18f);
+            var privacy = WorldLibrary.PrivacyOf(world);
+            UIFactory.Button("Play", actions, Loc.Get("world.play"), () =>
+            {
+                if (privacy == WorldPrivacy.Solo) PlayWorld(world);
+                else HostWorld(world, privacy == WorldPrivacy.Public);
+            }, 118f, 52f, 19f);
+            UIFactory.Button("Privacy", actions, Loc.Get(PrivacyKey(privacy, world.alwaysOpen)), () => ShowPrivacy(world), 118f, 52f, 16f);
             UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 118f, 52f, 18f);
             UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 118f, 52f, 18f);
             UIFactory.Button("Delete", actions, Loc.Get("world.delete"), () => ShowDelete(world), 118f, 52f, 18f);
@@ -526,13 +555,44 @@ namespace LastEmber.UI
             return list;
         }
 
-        /// <summary>Private: only friends with the code. Public: listed for everyone.</summary>
-        private void ShowHostChoice(WorldRecord world)
+        private static string PrivacyKey(WorldPrivacy privacy, bool alwaysOpen) =>
+            "world.privacy." + privacy.ToString().ToLowerInvariant() + (privacy != WorldPrivacy.Solo && alwaysOpen ? ".always" : "");
+
+        /// <summary>Any world can be changed to any kind: only me, friends with the code, or everyone; always open or not.</summary>
+        private void ShowPrivacy(WorldRecord world)
         {
-            var list = ModalList(OpenModal("HostModal", Loc.Get("coop.host.title"), 400f), 110f);
-            UIFactory.Button("HostPrivate", list, Loc.Get("coop.host.private"), () => HostWorld(world, false), 560f, 58f, 22f);
-            UIFactory.Button("HostPublic", list, Loc.Get("coop.host.public"), () => HostWorld(world, true), 560f, 58f, 22f);
-            UIFactory.Button("CancelHost", list, Loc.Get("menu.back"), CloseModal, 560f, 54f, 22f);
+            var list = ModalList(OpenModal("PrivacyModal", Loc.Get("world.privacy.title"), 600f), 100f);
+            var status = UIFactory.Text("Status", list, Loc.Get("world.privacy.help"), 20f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            status.rectTransform.sizeDelta = new Vector2(660f, 50f);
+            void Option(WorldPrivacy privacy, bool always)
+            {
+                string key = PrivacyKey(privacy, always);
+                UIFactory.Button(key, list, Loc.Get(key + ".long"), () => SetPrivacy(world, privacy, always, status), 640f, 54f, 20f);
+            }
+            Option(WorldPrivacy.Solo, false);
+            Option(WorldPrivacy.Private, false);
+            Option(WorldPrivacy.Private, true);
+            Option(WorldPrivacy.Public, false);
+            Option(WorldPrivacy.Public, true);
+            UIFactory.Button("Back", list, Loc.Get("menu.back"), CloseModal, 640f, 54f, 20f);
+        }
+
+        private async void SetPrivacy(WorldRecord world, WorldPrivacy privacy, bool always, TextMeshProUGUI status)
+        {
+            // Always open: friends play it from the cloud while you are away, so it needs an account.
+            if (always && !LastEmber.Net.Cloud.SignedIn)
+            {
+                status.text = Loc.Get("world.privacy.needaccount");
+                return;
+            }
+            CloseModal();
+            try
+            {
+                await LastEmber.Net.CloudWorlds.SetSharing(world, privacy, always);
+                if (always) await LastEmber.Net.CloudWorlds.Upload(WorldLibrary.GetWorlds().First(w => w.id == world.id));
+            }
+            catch (LastEmber.Net.CloudException e) { worldMessage.text = Loc.Format("cloud.syncfailed", e.Message); }
+            if (modal == null) RefreshWorldList();
         }
 
         /// <summary>One screen to join: type a friend's code, or pick an open public world.</summary>
@@ -616,9 +676,11 @@ namespace LastEmber.UI
             buttons.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 42f), new Vector2(520f, 58f));
             UIFactory.HorizontalList(buttons, 12f, TextAnchor.MiddleCenter);
-            UIFactory.Button("ConfirmDelete", buttons, Loc.Get("world.delete.confirm"), () =>
+            UIFactory.Button("ConfirmDelete", buttons, Loc.Get("world.delete.confirm"), async () =>
             {
-                if (!WorldLibrary.DeleteWorld(modalWorldId))
+                try { await LastEmber.Net.CloudWorlds.Delete(world); }
+                catch (LastEmber.Net.CloudException e) { worldMessage.text = Loc.Format("cloud.syncfailed", e.Message); }
+                if (!WorldLibrary.DeleteWorld(world.id))
                 {
                     worldMessage.text = Loc.Get("save.error.Failed");
                     CloseModal();

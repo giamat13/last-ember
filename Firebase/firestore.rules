@@ -16,6 +16,7 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if signedIn();
+      allow delete: if signedIn() && uid == me();
       allow create, update: if signedIn() && uid == me()
         && request.resource.data.keys().hasOnly(['name', 'display'])
         && exists(/databases/$(database)/documents/names/$(request.resource.data.name))

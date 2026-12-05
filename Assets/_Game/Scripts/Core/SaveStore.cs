@@ -24,6 +24,26 @@ namespace LastEmber.Core
 
         public SaveResult Write(SaveData data) => Replace(ToText(data));
 
+        /// <summary>The current save as stored (for the cloud): the text is kept exactly, with its own save time.</summary>
+        public SaveResult ReadText(out string text)
+        {
+            text = null;
+            foreach (string path in new[] { MainPath, BackupPath })
+            {
+                if (ReadFile(path, out _) != SaveResult.Ok) continue;
+                try { text = File.ReadAllText(path); return SaveResult.Ok; }
+                catch (Exception e) when (IsFileError(e)) { Debug.LogWarning($"Could not read the save: {e.Message}"); }
+            }
+            return HasSave ? SaveResult.Failed : SaveResult.Missing;
+        }
+
+        /// <summary>Makes checked save text (from the cloud) this slot's save, keeping its own save time.</summary>
+        public SaveResult WriteText(string json)
+        {
+            var result = Parse(json, out _);
+            return result == SaveResult.Ok ? Replace(json) : result;
+        }
+
         /// <summary>The current save, or the one before it if the current file is gone or damaged.</summary>
         public SaveResult TryRead(out SaveData data)
         {

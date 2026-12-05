@@ -29,6 +29,7 @@ namespace LastEmber.Core
         public bool cheatsUsed;
         public List<CheatHistoryEntrySave> cheatHistory = new List<CheatHistoryEntrySave>();
 
+        public CharacterLook look; // null in saves from before looks: the creator asks once
         public PlayerSave player = new PlayerSave();
         public WorldSave world = new WorldSave();
         public List<StructureSave> structures = new List<StructureSave>();

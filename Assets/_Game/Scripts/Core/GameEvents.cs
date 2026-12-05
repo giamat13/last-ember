@@ -46,6 +46,10 @@ namespace LastEmber.Core
 
         public static void CarvingRequested(int size, Action<bool[]> done) => OnCarvingRequested?.Invoke(size, done);
         public static event Action<int, int, Action<bool[]>> OnStoneShapeRequested; // grid size, stones in the bag, called with the drawing (not on cancel)
+        // The look now, called on every change (preview), called with the final look when done.
+        public static event Action<CharacterLook, Action<CharacterLook>, Action<CharacterLook>> OnCharacterCreatorRequested;
+        public static void CharacterCreatorRequested(CharacterLook look, Action<CharacterLook> preview, Action<CharacterLook> done) =>
+            OnCharacterCreatorRequested?.Invoke(look, preview, done);
         public static void StoneShapeRequested(int size, int have, Action<bool[]> done) => OnStoneShapeRequested?.Invoke(size, have, done);
         public static void Cue(CueType cue) => OnCue?.Invoke(cue);
         public static void SkillPractice(Skill skill, string action, float amount = 1f, bool failed = false) =>

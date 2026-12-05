@@ -28,6 +28,7 @@ namespace LastEmber.UI
         private PauseMenu pause;
         private DeathScreen death;
         private SkillsPanel skills;
+        private CharacterCreator creator;
         private CarvingPanel carving;
         private PlayerContext ctx;
         private RectTransform debugCommandPanel;
@@ -56,6 +57,7 @@ namespace LastEmber.UI
             GameEvents.OnCarvingRequested += OpenCarving;
             GameEvents.OnStoneShapeRequested += OpenStoneShape;
             death = DeathScreen.Create(canvas.transform);
+            creator = CharacterCreator.Create(canvas.transform);
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
             CreateDebugCommandPanel(canvas.transform);
             CreateCheatHistoryPanel(canvas.transform);
@@ -89,7 +91,7 @@ namespace LastEmber.UI
 
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
                                  technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || pause.gameObject.activeSelf ||
-                                 carving.Showing ||
+                                 carving.Showing || creator.Showing ||
                                  (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf) ||
                                  (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf);
 
@@ -146,7 +148,8 @@ namespace LastEmber.UI
             if (!dead && !AnyPanel && !death.Showing && keyboard != null && keyboard.slashKey.wasPressedThisFrame)
                 OpenDebugCommand();
 
-            if (c.Menu.WasPressedThisFrame())
+            if (creator.Showing) { } // must finish: the world needs a look
+            else if (c.Menu.WasPressedThisFrame())
             {
                 var build = ctx.GetComponent<BuildMode>();
                 if (pause.gameObject.activeSelf)
