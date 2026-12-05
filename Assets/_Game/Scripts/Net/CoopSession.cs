@@ -135,7 +135,7 @@ namespace LastEmber.Net
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
 
-        private static string CommandLineValue(string name)
+        internal static string CommandLineValue(string name)
         {
             var args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)

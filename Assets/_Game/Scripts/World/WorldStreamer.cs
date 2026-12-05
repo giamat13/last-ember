@@ -145,7 +145,7 @@ namespace LastEmber.World
             spawn.y = (ground != null ? ground.SampleHeight(spawn) + ground.transform.position.y : GroundHeight(spawn)) + 0.1f;
             SpawnPoint = spawn;
             var start = spawn;
-            if (load != null)
+            if (load?.player != null) // a friend joining online has no player part: they start at the host
             {
                 start = OnNewGround(load.player.position, 0.2f);
                 EnsureAround(start, Size);

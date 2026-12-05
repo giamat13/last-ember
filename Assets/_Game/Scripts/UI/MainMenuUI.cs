@@ -33,6 +33,7 @@ namespace LastEmber.UI
         private Image[] humanSkillBars;
         private int humanIndex;
         private string modalWorldId;
+        private UnityEngine.UI.Button accountButton;
 
         private void Awake()
         {
@@ -59,6 +60,9 @@ namespace LastEmber.UI
                 LastEmber.Net.CoopSession.Notice = null;
             }
 
+            LastEmber.Net.Cloud.Changed += ShowAccountName;
+            ResumeAccount();
+
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             Time.timeScale = 1f;
@@ -83,6 +87,7 @@ namespace LastEmber.UI
 
             UIFactory.Button("Play", main, Loc.Get("world.menu.play"), ShowWorlds, 390f, 66f, 30f);
             UIFactory.Button("Online", main, Loc.Get("coop.join"), ShowOnline, 390f, 58f, 26f);
+            accountButton = UIFactory.Button("Account", main, Loc.Get("account.button.out"), ShowAccount, 390f, 58f, 26f);
             UIFactory.Button("Settings", main, Loc.Get("menu.settings"), ShowSettings, 390f, 58f, 26f);
             UIFactory.Button("Quit", main, Loc.Get("menu.quit"), GameManager.QuitGame, 390f, 58f, 26f);
         }
@@ -623,6 +628,92 @@ namespace LastEmber.UI
                 RefreshWorldList();
             }, 250f, 56f, 21f);
             UIFactory.Button("CancelDelete", buttons, Loc.Get("menu.back"), CloseModal, 190f, 56f, 22f);
+        }
+
+        private void OnDestroy() => LastEmber.Net.Cloud.Changed -= ShowAccountName;
+
+        private async void ResumeAccount()
+        {
+            try { await LastEmber.Net.Cloud.Resume(); }
+            catch (LastEmber.Net.CloudException e) { loading.text = e.Message; }
+            ShowAccountName();
+        }
+
+        private void ShowAccountName()
+        {
+            if (accountButton == null) return;
+            string label = !LastEmber.Net.Cloud.SignedIn ? Loc.Get("account.button.out")
+                : Loc.Format("account.button.in", string.IsNullOrEmpty(LastEmber.Net.Cloud.UserName) ? LastEmber.Net.Cloud.Email : LastEmber.Net.Cloud.UserName);
+            accountButton.GetComponentInChildren<TextMeshProUGUI>().text = label;
+        }
+
+        /// <summary>Sign in or create an account (email + password), and choose a user name others see.</summary>
+        private void ShowAccount()
+        {
+            if (coopBusy) return;
+            bool signedIn = LastEmber.Net.Cloud.SignedIn;
+            var list = ModalList(OpenModal("AccountModal", Loc.Get("account.title"), signedIn ? 560f : 640f), 100f);
+            var status = UIFactory.Text("Status", list, "", 21f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            status.rectTransform.sizeDelta = new Vector2(660f, 64f);
+
+            if (!signedIn)
+            {
+                status.text = Loc.Get("account.why");
+                var email = UIFactory.InputField("Email", list, Loc.Get("account.email"), 560f, 56f, 24f);
+                email.contentType = TMP_InputField.ContentType.EmailAddress;
+                var password = UIFactory.InputField("Password", list, Loc.Get("account.password"), 560f, 56f, 24f);
+                password.contentType = TMP_InputField.ContentType.Password;
+                var row = UIFactory.Rect("AccountActions", list);
+                row.sizeDelta = new Vector2(660f, 58f);
+                UIFactory.HorizontalList(row, 12f, TextAnchor.MiddleCenter);
+                UIFactory.Button("SignIn", row, Loc.Get("account.signin"),
+                    () => RunAccount(status, () => LastEmber.Net.Cloud.SignIn(email.text, password.text), true), 270f, 56f, 22f);
+                UIFactory.Button("SignUp", row, Loc.Get("account.signup"),
+                    () => RunAccount(status, () => LastEmber.Net.Cloud.SignUp(email.text, password.text), true), 270f, 56f, 22f);
+                UIFactory.Button("Forgot", list, Loc.Get("account.forgot"), () => RunAccount(status, async () =>
+                {
+                    await LastEmber.Net.Cloud.SendPasswordReset(email.text);
+                    status.text = Loc.Get("account.forgot.sent");
+                }, false), 560f, 50f, 20f);
+            }
+            else
+            {
+                status.text = string.IsNullOrEmpty(LastEmber.Net.Cloud.UserName)
+                    ? Loc.Get("account.name.choose")
+                    : Loc.Format("account.signedin", LastEmber.Net.Cloud.UserName, LastEmber.Net.Cloud.Email);
+                var row = UIFactory.Rect("NameRow", list);
+                row.sizeDelta = new Vector2(660f, 58f);
+                UIFactory.HorizontalList(row, 12f, TextAnchor.MiddleCenter);
+                var name = UIFactory.InputField("UserName", row, Loc.Get("account.name.placeholder"), 400f, 56f, 24f);
+                name.characterLimit = 16;
+                name.text = LastEmber.Net.Cloud.UserName;
+                UIFactory.Button("SaveName", row, Loc.Get("account.name.save"),
+                    () => RunAccount(status, () => LastEmber.Net.Cloud.SetUserName(name.text), true), 220f, 56f, 22f);
+                UIFactory.Button("SignOut", list, Loc.Get("account.signout"), () =>
+                {
+                    LastEmber.Net.Cloud.SignOut();
+                    ShowAccount();
+                }, 560f, 54f, 22f);
+            }
+            UIFactory.Button("Back", list, Loc.Get("menu.back"), CloseModal, 560f, 54f, 22f);
+        }
+
+        private async void RunAccount(TextMeshProUGUI status, Func<System.Threading.Tasks.Task> action, bool reopen)
+        {
+            if (coopBusy) return;
+            coopBusy = true;
+            status.text = Loc.Get("account.working");
+            var shownIn = modal;
+            try
+            {
+                await action();
+                if (reopen && modal == shownIn) { coopBusy = false; ShowAccount(); }
+            }
+            catch (LastEmber.Net.CloudException e)
+            {
+                if (modal == shownIn) status.text = e.Message;
+            }
+            finally { coopBusy = false; }
         }
 
         private void CloseModal()
