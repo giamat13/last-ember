@@ -556,7 +556,7 @@ namespace LastEmber.UI
         }
 
         private static string PrivacyKey(WorldPrivacy privacy, bool alwaysOpen) =>
-            "world.privacy." + privacy.ToString().ToLowerInvariant() + (privacy != WorldPrivacy.Solo && alwaysOpen ? ".always" : "");
+            "world.privacy." + privacy.ToString().ToLowerInvariant(); // always-open worlds were dropped (too complex)
 
         /// <summary>Any world can be changed to any kind: only me, friends with the code, or everyone; always open or not.</summary>
         private void ShowPrivacy(WorldRecord world)
@@ -571,9 +571,7 @@ namespace LastEmber.UI
             }
             Option(WorldPrivacy.Solo, false);
             Option(WorldPrivacy.Private, false);
-            Option(WorldPrivacy.Private, true);
             Option(WorldPrivacy.Public, false);
-            Option(WorldPrivacy.Public, true);
             Button pvp = null;
             pvp = UIFactory.Button("Pvp", list, Loc.Get(world.pvp ? "world.pvp.on" : "world.pvp.off"), () =>
             {

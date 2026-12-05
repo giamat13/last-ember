@@ -188,3 +188,10 @@ Tuning only, in the data assets (old saves get it too):
 - Look chosen at the start of each world (man/woman, 0-4 hair styles, hair colour, skin, build, strength, age, African/Asian features). Saved in the world save (`SaveData.look`); a guest keeps their look for a friend's world on their own PC (PlayerPrefs by seed). Old saves: the creator asks once.
 - Models: MakeHuman (MPFB, CC0) bodies in fur tunic and boots, 26.7k tris, shape keys for the sliders, Humanoid rig. One Idle and one Walk clip made in Blender (retargeted to both). Others see your look through a network variable (JSON, owner writes).
 - V toggles a camera behind the player (hands hidden, stops before walls).
+
+## 2026-12-05 Co-op fixes
+- Always-open worlds dropped (user: too complex). Worlds of signed-in players still get cloud copies.
+- Built/taken-apart structures are shared live through the host (CoopBuild). What is inside baskets, fires and racks is not shared live yet.
+- Crouch on the body model is done in code (bent legs), with no extra animation clip.
+- `afk` command: only the one running the world can use it. It hides their body while the world keeps running.
+- Eyes, eyebrows and lashes are fitted to each body; the clear outer layer of the eye was removed.

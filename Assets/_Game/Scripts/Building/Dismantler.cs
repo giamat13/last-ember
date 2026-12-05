@@ -72,6 +72,7 @@ namespace LastEmber.Building
 
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, target.transform.position);
             GameEvents.Message(Loc.Format("msg.takenapart", recipe.displayName));
+            GameEvents.StructureRemoved(recipe.id, target.transform.position);
             Destroy(target);
         }
 

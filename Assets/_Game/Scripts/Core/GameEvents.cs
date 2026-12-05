@@ -46,6 +46,14 @@ namespace LastEmber.Core
 
         public static void CarvingRequested(int size, Action<bool[]> done) => OnCarvingRequested?.Invoke(size, done);
         public static event Action<int, int, Action<bool[]>> OnStoneShapeRequested; // grid size, stones in the bag, called with the drawing (not on cancel)
+        public static event Action<StructureSave> OnStructureBuilt;          // this player placed something
+        public static void StructureBuilt(StructureSave s) => OnStructureBuilt?.Invoke(s);
+        public static event Action<string, Vector3> OnStructureRemoved;      // this player took apart (recipe, where)
+        public static void StructureRemoved(string recipe, Vector3 at) => OnStructureRemoved?.Invoke(recipe, at);
+        public static event Action<StructureSave> OnRemoteStructureBuilt;    // another player placed something
+        public static void RemoteStructureBuilt(StructureSave s) => OnRemoteStructureBuilt?.Invoke(s);
+        public static event Action<bool> OnAfkRequested;                    // host hides / shows their body
+        public static void AfkRequested(bool on) => OnAfkRequested?.Invoke(on);
         public static event Action<bool> OnPvpRequested; // owner turns fighting between players on/off
         public static void PvpRequested(bool on) => OnPvpRequested?.Invoke(on);
         public static event Action<string, bool> OnOpRequested; // user name, give (true) or take (false) cheats

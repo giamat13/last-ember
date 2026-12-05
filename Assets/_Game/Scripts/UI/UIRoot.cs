@@ -508,7 +508,7 @@ namespace LastEmber.UI
             string[] parts = command.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0) return;
 
-            string commandName = parts[0].ToLowerInvariant();
+            string commandName = parts[0].TrimStart('/').ToLowerInvariant();
             if (commandName == "cheats")
             {
                 RunCheatsStatus(parts);
@@ -525,6 +525,13 @@ namespace LastEmber.UI
                 return;
             }
 
+            if (commandName == "afk")
+            {
+                if (!LastEmber.Net.CoopNet.IsHost) GameEvents.Message(Loc.Get("afk.nothost"), MessageKind.Denied);
+                else if (parts.Length == 1 || parts[1] == "on" || parts[1] == "off") GameEvents.AfkRequested(parts.Length == 1 || parts[1] == "on");
+                else GameEvents.Message(Loc.Get("afk.usage"), MessageKind.Denied);
+                return;
+            }
             if (commandName == "pvp")
             {
                 if (parts.Length == 2 && (parts[1] == "on" || parts[1] == "off")) GameEvents.PvpRequested(parts[1] == "on");

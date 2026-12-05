@@ -32,6 +32,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Eyebrows
+    second: {fileID: 2100000, guid: 26866541d7e526445819d9818ce42b04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Eyelashes
+    second: {fileID: 2100000, guid: 777c299cce4bc444395e7a2fb4046cad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Eyes
+    second: {fileID: 2100000, guid: 7d7c84677f26db741902c5dd9c138354, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Fur
     second: {fileID: 2100000, guid: 641e4c16aa155504b8e6a20bbc041a82, type: 2}
   materials:

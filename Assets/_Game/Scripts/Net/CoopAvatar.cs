@@ -35,6 +35,12 @@ namespace LastEmber.Net
         private readonly NetworkVariable<FixedString512Bytes> look = new NetworkVariable<FixedString512Bytes>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        // Written by its own player: crouching, and away (host only: body hidden, world keeps running).
+        private readonly NetworkVariable<bool> crouching = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        private readonly NetworkVariable<bool> away = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
         // Written by the host: may this player use cheats (owner or op'ed, checked against their account).
         private readonly NetworkVariable<bool> mayCheat = new NetworkVariable<bool>();
 
@@ -49,6 +55,7 @@ namespace LastEmber.Net
         private float sendTimer;
         private TimeOfDay clock;
         private bool placedGuest;
+        private CharacterModel bodyModel;
 
         public override void OnNetworkSpawn()
         {
@@ -62,6 +69,7 @@ namespace LastEmber.Net
                 mayCheat.OnValueChanged += OnMayCheat;
                 LocalMayCheat = mayCheat.Value;
                 if (!IsServer && Cloud.SignedIn) Prove();
+                if (IsServer) GameEvents.OnAfkRequested += SetAway;
             }
             else
             {
@@ -75,7 +83,14 @@ namespace LastEmber.Net
             PlayerAppearance.Changed -= SendLook;
             look.OnValueChanged -= ShowLook;
             mayCheat.OnValueChanged -= OnMayCheat;
+            GameEvents.OnAfkRequested -= SetAway;
             if (IsOwner) LocalMayCheat = false;
+        }
+
+        private void SetAway(bool on)
+        {
+            away.Value = on;
+            GameEvents.Message(Loc.Get(on ? "afk.on" : "afk.off"), MessageKind.Event);
         }
 
         private void OnMayCheat(bool _, bool now) => LocalMayCheat = now;
@@ -123,7 +138,7 @@ namespace LastEmber.Net
 
         private void OnGUI()
         {
-            if (!IsSpawned || IsOwner || Camera.main == null) return;
+            if (!IsSpawned || IsOwner || away.Value || Camera.main == null) return;
             var cam = Camera.main;
             Vector3 head = transform.position + Vector3.up * nameHeight;
             Vector3 view = cam.WorldToViewportPoint(head);
@@ -143,6 +158,17 @@ namespace LastEmber.Net
             {
                 var p = local.transform;
                 transform.SetPositionAndRotation(p.position, Quaternion.Euler(0f, p.eulerAngles.y, 0f));
+                if (crouching.Value != local.Motor.IsCrouching) crouching.Value = local.Motor.IsCrouching;
+            }
+            else
+            {
+                if (body.activeSelf == away.Value)
+                {
+                    body.SetActive(!away.Value);
+                    foreach (var c in GetComponents<Collider>()) c.enabled = !away.Value; // nobody bumps into an away host
+                }
+                if (bodyModel == null) bodyModel = body.GetComponent<CharacterModel>();
+                if (bodyModel != null) bodyModel.Crouching = crouching.Value;
             }
 
             if (!IsOwnedByServer) return;

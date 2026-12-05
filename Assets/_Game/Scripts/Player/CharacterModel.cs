@@ -19,6 +19,18 @@ namespace LastEmber.Player
         private MaterialPropertyBlock block;
         private Vector3 lastPosition;
         private float speed;
+        private PlayerMotor motor;   // set for this computer's own player
+        private float crouch;        // 0 standing .. 1 crouched
+
+        [Header("Crouch (bent legs, no extra clip)")]
+        [SerializeField] private float crouchThigh = 70f;
+        [SerializeField] private float crouchKnee = 110f;
+        [SerializeField] private float crouchLean = 20f;
+        [SerializeField] private float crouchDrop = 0.38f;
+        [SerializeField] private float crouchSpeed = 8f;
+
+        /// <summary>Another player's crouch, as their computer said (the own player reads its motor).</summary>
+        public bool Crouching { get; set; }
 
         public void Apply(CharacterLook look)
         {
@@ -62,6 +74,7 @@ namespace LastEmber.Player
             foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 if (r.name.StartsWith("SK_Human_")) body = r;
             lastPosition = transform.position;
+            motor = GetComponentInParent<PlayerMotor>();
         }
 
         private void SetShape(string shape, float value)
@@ -81,6 +94,31 @@ namespace LastEmber.Player
             speed = Mathf.Lerp(speed, now, 1f - Mathf.Exp(-art.speedSmoothing * Time.deltaTime));
             animator.SetFloat(SpeedId, Mathf.Min(speed, art.walkClipSpeed));
             animator.speed = speed > art.walkClipSpeed ? speed / art.walkClipSpeed : 1f;
+        }
+    
+        private void LateUpdate()
+        {
+            if (animator == null || !animator.isHuman) return;
+            bool want = motor != null ? motor.IsCrouching : Crouching;
+            crouch = Mathf.MoveTowards(crouch, want ? 1f : 0f, crouchSpeed * Time.deltaTime);
+            if (crouch <= 0f) return;
+            Vector3 right = transform.right;
+            var hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+            hips.position -= transform.up * (crouchDrop * crouch);
+            Bend(HumanBodyBones.Spine, crouchLean, right);
+            foreach (var side in new[] { (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot),
+                                         (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot) })
+            {
+                Bend(side.Item1, -crouchThigh, right);
+                Bend(side.Item2, crouchKnee, right);
+                Bend(side.Item3, crouchThigh - crouchKnee, right); // keeps the foot flat
+            }
+        }
+
+        private void Bend(HumanBodyBones bone, float degrees, Vector3 axis)
+        {
+            var t = animator.GetBoneTransform(bone);
+            if (t != null) t.rotation = Quaternion.AngleAxis(degrees * crouch, axis) * t.rotation;
         }
     }
 }

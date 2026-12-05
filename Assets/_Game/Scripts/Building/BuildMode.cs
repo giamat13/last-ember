@@ -43,8 +43,8 @@ namespace LastEmber.Building
             if (crafting != null) crafting.StartPlacing = Begin;
         }
 
-        private void OnEnable() => SaveService.Register(this);
-        private void OnDisable() => SaveService.Unregister(this);
+        private void OnEnable() { SaveService.Register(this); GameEvents.OnRemoteStructureBuilt += Load; }
+        private void OnDisable() { SaveService.Unregister(this); GameEvents.OnRemoteStructureBuilt -= Load; }
 
         public void Capture(SaveData data)
         {
@@ -63,28 +63,30 @@ namespace LastEmber.Building
         public void Restore(SaveData data)
         {
             PlacedStructures.Clear();
+            foreach (var s in data.structures) Load(s);
+        }
+
+        private void Load(StructureSave s)
+        {
             var world = LastEmber.World.WorldStreamer.Instance;
-            foreach (var s in data.structures)
+            if (world != null) s.position = world.OnNewGround(s.position, 0f);
+            var placed = ctx.Bag.Database.Get(s.recipe);
+            if (placed != null && placed.placedPrefab != null)
             {
-                if (world != null) s.position = world.OnNewGround(s.position, 0f);
-                var placed = ctx.Bag.Database.Get(s.recipe);
-                if (placed != null && placed.placedPrefab != null)
-                {
-                    var b = Instantiate(placed.placedPrefab, s.position, Quaternion.Euler(0f, s.yaw, 0f));
-                    b.GetComponent<Basket>().Restore(s, ctx.Bag.Database);
-                    continue;
-                }
-                var r = ctx.Bag.Database.recipes.Find(x => x != null && x.id == s.recipe);
-                if (r == null || r.buildPrefab == null) continue;
-                if (!string.IsNullOrEmpty(s.shape))
-                {
-                    SpawnShape(r, s.shape, s.shapeSize, s.position, s.yaw);
-                    continue;
-                }
-                var go = Spawn(r, s.position, s.yaw);
-                if (go.TryGetComponent<Campfire>(out var fire)) fire.Restore(s);
-                if (go.TryGetComponent<SmokingRack>(out var rack)) rack.Restore(s, ctx.Bag.Database);
+                var b = Instantiate(placed.placedPrefab, s.position, Quaternion.Euler(0f, s.yaw, 0f));
+                b.GetComponent<Basket>().Restore(s, ctx.Bag.Database);
+                return;
             }
+            var r = ctx.Bag.Database.recipes.Find(x => x != null && x.id == s.recipe);
+            if (r == null || r.buildPrefab == null) return;
+            if (!string.IsNullOrEmpty(s.shape))
+            {
+                SpawnShape(r, s.shape, s.shapeSize, s.position, s.yaw);
+                return;
+            }
+            var go = Spawn(r, s.position, s.yaw);
+            if (go.TryGetComponent<Campfire>(out var fire)) fire.Restore(s);
+            if (go.TryGetComponent<SmokingRack>(out var rack)) rack.Restore(s, ctx.Bag.Database);
         }
 
         private static GameObject Spawn(RecipeDefinition r, Vector3 position, float heading)
@@ -256,11 +258,13 @@ namespace LastEmber.Building
                 ctx.Bag.Inventory.Remove(stone, need);
                 GameEvents.InventoryChanged();
                 SpawnShape(r, shape, ctx.Bag.Database.Progress.shapeGrid, placePos, yaw);
+                GameEvents.StructureBuilt(new StructureSave { recipe = r.id, position = placePos, yaw = yaw, shape = shape, shapeSize = ctx.Bag.Database.Progress.shapeGrid });
             }
             else
             {
                 if (!crafting.ConsumeForStructure(r)) { Cancel(); return; }
                 Spawn(r, placePos, yaw);
+                GameEvents.StructureBuilt(new StructureSave { recipe = r.id, position = placePos, yaw = yaw });
             }
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, placePos);
             GameEvents.Message(Loc.Format("msg.crafted", r.displayName));
