@@ -110,6 +110,11 @@ namespace LastEmber.Player
                     if (Inventory[start + k] != null) box.PutInSlot(k, Inventory.TakeSlot(start + k, Inventory[start + k].count));
             Inventory.TakeSlot(index, 1);
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, pos);
+            // online: the others get the basket with what is in it
+            var s = new StructureSave { recipe = item.id, position = pos, yaw = transform.eulerAngles.y };
+            for (int k = 0; k < box.SlotCount; k++)
+                if (box[k] != null) s.contents.Add(new SlotSave { slot = k, stack = box[k].ToSave() });
+            GameEvents.StructureBuilt(s);
         }
 
         private void DropBagOnDeath()

@@ -33,8 +33,8 @@ namespace LastEmber.Core
         public static event Action<string> OnRecipeLearned;            // recipe id
         public static event Action<string> OnItemCrafted;              // item id
         public static event Action<Vector3> OnFireLit;
-        /// <summary>Someone here changed a fire (lit, fed, took an ember): its state, for the other players.</summary>
-        public static event Action<StructureSave> OnFireChanged;
+        /// <summary>Someone here changed a built thing (fire lit, basket filled, meat hung): its state, for the other players.</summary>
+        public static event Action<StructureSave> OnStructureChanged;
         /// <summary>An item was dropped / thrown here (for the other players).</summary>
         public static event Action<DroppedItemSave> OnItemDropped;
         /// <summary>Someone here picked up a dropped item: its id and how many are left.</summary>
@@ -90,7 +90,7 @@ namespace LastEmber.Core
         public static void RecipeLearned(string recipeId) => OnRecipeLearned?.Invoke(recipeId);
         public static void ItemCrafted(string itemId) => OnItemCrafted?.Invoke(itemId);
         public static void FireLit(Vector3 position) => OnFireLit?.Invoke(position);
-        public static void FireChanged(StructureSave s) => OnFireChanged?.Invoke(s);
+        public static void StructureChanged(StructureSave s) => OnStructureChanged?.Invoke(s);
         public static void ItemDropped(DroppedItemSave s) => OnItemDropped?.Invoke(s);
         public static void ItemTaken(string id, int left) => OnItemTaken?.Invoke(id, left);
         public static void WorldChanged(WorldChange c) => OnWorldChanged?.Invoke(c);
@@ -106,7 +106,7 @@ namespace LastEmber.Core
             OnTimeOfDayChanged = null; OnNewDay = null; OnNightStarted = null; OnDayStarted = null;
             OnPlayerDamaged = null; OnPlayerDied = null; OnPlayerRespawned = null;
             OnInventoryChanged = null; OnItemCollected = null; OnRecipeLearned = null; OnItemCrafted = null;
-            OnFireLit = null; OnFireChanged = null; OnItemDropped = null; OnItemTaken = null; OnWorldChanged = null; OnRemoteWorldChanged = null; OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
+            OnFireLit = null; OnStructureChanged = null; OnItemDropped = null; OnItemTaken = null; OnWorldChanged = null; OnRemoteWorldChanged = null; OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
             OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnStoneShapeRequested = null;
         }
     }

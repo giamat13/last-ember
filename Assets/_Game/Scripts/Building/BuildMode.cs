@@ -74,7 +74,9 @@ namespace LastEmber.Building
             if (placed != null && placed.placedPrefab != null)
             {
                 var b = Instantiate(placed.placedPrefab, s.position, Quaternion.Euler(0f, s.yaw, 0f));
-                b.GetComponent<Basket>().Restore(s, ctx.Bag.Database);
+                PlacedStructures.ApplyingRemote = true;
+                try { b.GetComponent<Basket>().Restore(s, ctx.Bag.Database); }
+                finally { PlacedStructures.ApplyingRemote = false; }
                 return;
             }
             var r = ctx.Bag.Database.recipes.Find(x => x != null && x.id == s.recipe);

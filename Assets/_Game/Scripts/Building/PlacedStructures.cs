@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using LastEmber.Core;
+using LastEmber.Crafting;
 using UnityEngine;
 
 namespace LastEmber.Building
@@ -32,6 +34,28 @@ namespace LastEmber.Building
                     entries.Remove(e);
                     return;
                 }
+        }
+
+        /// <summary>True while a change from another player (or a save) is put in: not sent out again.</summary>
+        public static bool ApplyingRemote { get; set; }
+
+        /// <summary>Another player changed what stands at this spot (fire, basket, rack): the same here.</summary>
+        public static void ApplyState(StructureSave s, ItemDatabase database, float tolerance = 0.5f)
+        {
+            foreach (var e in All)
+            {
+                if ((e.Instance.transform.position - s.position).sqrMagnitude > tolerance * tolerance) continue;
+                ApplyingRemote = true;
+                try
+                {
+                    if (e.Instance.TryGetComponent<Campfire>(out var fire)) fire.Restore(s);
+                    else if (e.Instance.TryGetComponent<Basket>(out var basket)) basket.SetFrom(s, database);
+                    else if (e.Instance.TryGetComponent<SmokingRack>(out var rack)) rack.SetFrom(s, database);
+                    else continue;
+                }
+                finally { ApplyingRemote = false; }
+                return;
+            }
         }
 
         public static void Clear()

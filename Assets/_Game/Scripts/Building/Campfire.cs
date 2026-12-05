@@ -60,25 +60,17 @@ namespace LastEmber.Building
             ApplyQuality();
         }
 
-        private static readonly System.Collections.Generic.List<Campfire> all = new System.Collections.Generic.List<Campfire>();
-
-        private void OnEnable() { GameEvents.OnQualityChanged += ApplyQuality; all.Add(this); }
-        private void OnDisable() { GameEvents.OnQualityChanged -= ApplyQuality; all.Remove(this); }
+        private void OnEnable() => GameEvents.OnQualityChanged += ApplyQuality;
+        private void OnDisable() => GameEvents.OnQualityChanged -= ApplyQuality;
 
         // Online: tells the others how this fire is now (lit, fuel, embers) after someone touched it.
         private void Share()
         {
             var s = new StructureSave { recipe = "fire", position = transform.position };
             Capture(s);
-            GameEvents.FireChanged(s);
+            GameEvents.StructureChanged(s);
         }
 
-        /// <summary>Another player changed the fire standing at this spot.</summary>
-        public static void ApplyRemote(StructureSave s, float tolerance = 0.5f)
-        {
-            foreach (var f in all)
-                if ((f.transform.position - s.position).sqrMagnitude <= tolerance * tolerance) { f.Restore(s); return; }
-        }
 
         /// <summary>Fewer particles and no fire shadows on weak settings.</summary>
         private void ApplyQuality()

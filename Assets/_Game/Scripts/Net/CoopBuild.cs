@@ -32,8 +32,8 @@ namespace LastEmber.Net
             GameEvents.OnStructureRemoved += SendRemoved;
             CoopNet.Listen(BuiltChannel, OnBuilt);
             CoopNet.Listen(RemovedChannel, OnRemoved);
-            GameEvents.OnFireChanged -= SendFire;
-            GameEvents.OnFireChanged += SendFire;
+            GameEvents.OnStructureChanged -= SendFire;
+            GameEvents.OnStructureChanged += SendFire;
             CoopNet.Listen(FireChannel, OnFire);
             GameEvents.OnItemDropped -= SendDrop;
             GameEvents.OnItemDropped += SendDrop;
@@ -79,7 +79,8 @@ namespace LastEmber.Net
         {
             var s = Parse(text);
             if (s == null || !float.IsFinite(s.fuelMinutes) || !float.IsFinite(s.emberMinutesLeft)) return;
-            Campfire.ApplyRemote(s);
+            var me = PlayerContext.Local;
+            if (me != null) PlacedStructures.ApplyState(s, me.Bag.Database);
             if (CoopNet.IsHost) CoopNet.SendToGuests(FireChannel, text, from);
         }
 

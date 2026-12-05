@@ -91,6 +91,7 @@ namespace LastEmber.Building
                 Add(held, 0f);
                 PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
                 GameEvents.Message(Loc.Get("msg.hung"));
+                Share();
                 return;
             }
             for (int i = slots.Count - 1; i >= 0; i--)
@@ -101,6 +102,22 @@ namespace LastEmber.Building
             }
             for (int i = 0; i < slots.Count; i++) ShowSlot(i);
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
+            Share();
+        }
+
+        private void Share()
+        {
+            var s = new StructureSave { recipe = "rack", position = transform.position };
+            Capture(s);
+            GameEvents.StructureChanged(s);
+        }
+
+        /// <summary>Another player hung or took something.</summary>
+        public void SetFrom(StructureSave s, ItemDatabase database)
+        {
+            foreach (var slot in slots) if (slot.view != null) Destroy(slot.view);
+            slots.Clear();
+            Restore(s, database);
         }
 
         private void Add(ItemDefinition item, float hours)
