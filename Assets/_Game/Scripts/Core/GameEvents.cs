@@ -109,7 +109,8 @@ namespace LastEmber.Core
             OnTimeOfDayChanged = null; OnNewDay = null; OnNightStarted = null; OnDayStarted = null;
             OnPlayerDamaged = null; OnPlayerDied = null; OnPlayerRespawned = null;
             OnInventoryChanged = null; OnItemCollected = null; OnRecipeLearned = null; OnItemCrafted = null;
-            OnFireLit = null; OnStructureChanged = null; OnItemDropped = null; OnItemTaken = null; OnWorldChanged = null; OnBagChanged = null; OnRemoteWorldChanged = null; OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
+            OnFireLit = null; // the online events (OnStructureChanged, OnItemDropped...) are not cleared: the network part listens to them for good
+            OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
             OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnStoneShapeRequested = null;
         }
     }

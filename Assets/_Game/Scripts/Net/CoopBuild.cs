@@ -17,7 +17,7 @@ namespace LastEmber.Net
         private const string RemovedChannel = "unbuild";
         private const string FireChannel = "fire";
         private const string DropChannel = "drop";
-        private const string WorldChannel = "world";
+        private const string WorldChannel = "wchange";
         private const string BagChannel = "bag";
         private const string TakeChannel = "take";
 

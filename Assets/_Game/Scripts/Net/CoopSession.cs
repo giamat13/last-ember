@@ -22,7 +22,8 @@ namespace LastEmber.Net
         private const string SeedKey = "seed";
         private const string BuildKey = "build";
         // Every build gets its own id; two different builds may not understand each other's network data.
-        private static string BuildId => Application.buildGUID ?? "";
+        // -anyVersion (testing against a game run in the editor) skips the check.
+        private static string BuildId => Array.IndexOf(Environment.GetCommandLineArgs(), "-anyVersion") >= 0 ? "" : Application.buildGUID ?? "";
 
         [SerializeField, Min(2)] private int maxPlayers = 4;
         [SerializeField, Min(8)] private int codeFontSize = 22;

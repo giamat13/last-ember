@@ -844,7 +844,11 @@ namespace LastEmber.UI
             if (Physics.Raycast(p + Vector3.up * 50f, Vector3.down, out var hit, 100f, ~0, QueryTriggerInteraction.Ignore)) p = hit.point;
             var go = Instantiate(thing.prefab, p, Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f));
             // structures are saved with the world; plants and rocks placed this way are not (the world regrows its own)
-            if (thing.recipeId != null) PlacedStructures.Register(go, thing.recipeId);
+            if (thing.recipeId != null)
+            {
+                PlacedStructures.Register(go, thing.recipeId);
+                GameEvents.StructureBuilt(new StructureSave { recipe = thing.recipeId, position = p, yaw = go.transform.eulerAngles.y }); // the others get it too
+            }
             GameEvents.Message(Loc.Format("debug.command.placed", parts[1], p.x, p.y, p.z));
         }
 
