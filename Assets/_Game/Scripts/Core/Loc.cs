@@ -158,6 +158,7 @@ namespace LastEmber.Core
             {"cloud.error.PERMISSION_DENIED", "Not allowed."},
             {"coop.failed", "Could not go online: {0}"},
             {"coop.code", "Friends join with code: {0}   ({1} here)"},
+            {"coop.version", "Your game version is different from the host's. Both players need the same newest version."},
             {"coop.lost", "The online game ended: the host left or the connection dropped."},
             {"menu.start", "Start"},
             {"menu.human", "You are"},

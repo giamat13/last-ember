@@ -20,6 +20,9 @@ namespace LastEmber.Net
     public class CoopSession : MonoBehaviour
     {
         private const string SeedKey = "seed";
+        private const string BuildKey = "build";
+        // Every build gets its own id; two different builds may not understand each other's network data.
+        private static string BuildId => Application.buildGUID ?? "";
 
         [SerializeField, Min(2)] private int maxPlayers = 4;
         [SerializeField, Min(8)] private int codeFontSize = 22;
@@ -62,7 +65,8 @@ namespace LastEmber.Net
                 Name = worldName,
                 SessionProperties = new Dictionary<string, SessionProperty>
                 {
-                    { SeedKey, new SessionProperty(seed.ToString(CultureInfo.InvariantCulture), VisibilityPropertyOptions.Member) }
+                    { SeedKey, new SessionProperty(seed.ToString(CultureInfo.InvariantCulture), VisibilityPropertyOptions.Member) },
+                    { BuildKey, new SessionProperty(BuildId, VisibilityPropertyOptions.Member) }
                 }
             }.WithRelayNetwork();
             session = await MultiplayerService.Instance.CreateSessionAsync(options);
@@ -94,6 +98,9 @@ namespace LastEmber.Net
             CoopNet.Hook();
             try
             {
+                // the editor has no build id; an old host without one is a different version too
+                string hostBuild = session.Properties.TryGetValue(BuildKey, out var b) ? b.Value : "";
+                if (BuildId != "" && hostBuild != BuildId) throw new Exception(Loc.Get("coop.version"));
                 return await GetComponent<CoopWorld>().FetchWorld();
             }
             catch
