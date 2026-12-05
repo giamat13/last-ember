@@ -220,7 +220,7 @@ namespace LastEmber.Building
             Vector3 flat = pos - ctx.transform.position; flat.y = 0f;
             if (flat.magnitude < minDistance) valid = false;
             if (Vector3.Angle(normal, Vector3.up) > maxSlopeDegrees) valid = false;
-            if (RiverWater.DepthAt(pos) > 0.02f) valid = false;
+            if (RiverWater.BedDepthAt(pos) > 0.02f) valid = false;
 
             if (valid)
             {

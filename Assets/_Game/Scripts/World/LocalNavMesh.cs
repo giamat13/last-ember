@@ -69,7 +69,7 @@ namespace LastEmber.World
                         markups.Add(new NavMeshBuildMarkup { root = root, overrideIgnore = true, ignoreFromBuild = true, applyToChildren = true });
 
             NavMeshBuilder.CollectSources(bounds, layers, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
-            if (RiverWater.HasWater)
+            if (RiverWater.HasWater && !RiverWater.Frozen)
             {
                 // All water is forbidden to animals, including ankle-deep water at the river edge.
                 float top = RiverWater.Level - 0.02f, bottom = top - 60f;

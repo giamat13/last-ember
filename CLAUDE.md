@@ -81,5 +81,7 @@ After each phase: polish day, full playthrough with checklist, before/after scre
 
 ## Tooling notes
 - Unity editor: `C:\Program Files\Unity\Hub\Editor\6000.3.29f1\Editor\Unity.exe`. Driven with the Unity CLI (`unity`).
+- Every command that can wait or hang (Unity CLI, builds, tests, editor start, game runs) runs with a timeout
+  (`timeout <s> ...` and the tool's timeout). Never wait without a limit; on timeout, check state and retry or report.
 - Blender 5.3: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` (Blender MCP).
 - Full design spec (vitals tables, food, injuries, animals, etc.) lives in `docs/DESIGN.md`.

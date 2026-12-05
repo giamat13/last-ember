@@ -118,7 +118,7 @@ namespace LastEmber.AI
 
         private static void Emit(ParticleSystem ps, Vector3 p, int count)
         {
-            if (ps == null) return;
+            if (ps == null || RiverWater.Frozen) return;
             ps.transform.position = new Vector3(p.x, RiverWater.Level + 0.01f, p.z);
             ps.Emit(count);
         }

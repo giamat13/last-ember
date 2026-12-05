@@ -69,6 +69,9 @@ namespace LastEmber.Player
             bool wantCrouch = !blocked && ctx.Controls.Crouch.IsPressed();
 
             // Water
+            // Caught in the water when it froze: up onto the ice.
+            if (RiverWater.Frozen && RiverWater.BedDepthAt(transform.position) > 0.05f)
+                Teleport(new Vector3(transform.position.x, RiverWater.Level + 0.1f, transform.position.z));
             WaterDepth = RiverWater.DepthAt(transform.position);
             InWater = WaterDepth > 0.15f;
 

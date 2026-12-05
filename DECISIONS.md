@@ -195,3 +195,11 @@ Tuning only, in the data assets (old saves get it too):
 - Crouch on the body model is done in code (bent legs), with no extra animation clip.
 - `afk` command: only the one running the world can use it. It hides their body while the world keeps running.
 - Eyes, eyebrows and lashes are fitted to each body; the clear outer layer of the eye was removed.
+
+## 2026-12-05 Hot spring and winter ice (#143)
+- In winter all open water freezes (rivers, lakes and bogs, not only the river): you walk on the ice, no swimming, animals may cross it. Spring melts it.
+- On ice you can still drink (you break the ice) and fish (a hole in the ice is assumed), so the winter burbot stays catchable.
+- Nothing can be built on the ice (it melts in spring).
+- Hot spring: about 1 chunk in 17 that has flat dry ground away from rivers. Small warm pool with rim stones and steam. You can drink there, and it warms you like a weak fire (no burning, animals are not afraid). Its water never freezes. It comes back from the seed, so nothing is saved.
+- How much the spring warms you goes through the normal warmth system, so body type already changes it (same as a fire).
+- Debug: `season <name>`, `hotspring` (go to the nearest one), `freeze on|off|auto`.

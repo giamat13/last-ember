@@ -114,6 +114,7 @@ namespace LastEmber.EditorTools
             BuildLakePlants(s);
             BuildBogPlants(b, s);
             BuildFruitPlants(b, s);
+            BuildHotSpring(s);
             s.deadwoodPrefab = b.deadwoodPrefab;
             s.stickPrefab = b.items["stick"].worldPrefab;
             s.stonePrefab = b.items["stone"].worldPrefab;

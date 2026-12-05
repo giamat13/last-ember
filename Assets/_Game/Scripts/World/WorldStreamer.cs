@@ -52,6 +52,8 @@ namespace LastEmber.World
             public GameObject root;
             public TerrainData terrainData;
             public Mesh waterMesh;
+            public MeshRenderer water;
+            public Collider ice;
             public Transform plants, pickups;
             /// <summary>Pickable rocks: they stand with the chunk, unlike the loose sticks and stones.</summary>
             public readonly List<(int id, GameObject go)> items = new List<(int, GameObject)>();
@@ -75,6 +77,7 @@ namespace LastEmber.World
         private DetailPrototype[] detailPrototypes;
         private float refreshTimer;
         private bool areaChanged;
+        private bool iceShown;
         private int running;
 
         private float Size => settings.chunkSize;
@@ -183,6 +186,7 @@ namespace LastEmber.World
             RiverWater.Level = float.NegativeInfinity;
             RiverWater.LakeTest = null;
             RiverWater.BogTest = null;
+            RiverWater.FreezeOverride = null;
             foreach (var c in chunks.Values) DestroyChunkObjects(c);
             chunks.Clear();
         }
@@ -237,6 +241,7 @@ namespace LastEmber.World
 
             StartJobs(pos);
             ApplyWithinBudget(pos);
+            if (RiverWater.Frozen != iceShown) SetIce(RiverWater.Frozen);
 
             if (areaChanged)
             {
@@ -574,6 +579,27 @@ namespace LastEmber.World
             }
 
             if (d.minHeight < settings.waterLevel) BuildWater(chunk);
+            if (d.hotSpring.HasValue && settings.hotSpringPrefab != null)
+            {
+                var c = d.hotSpring.Value;
+                Instantiate(settings.hotSpringPrefab, new Vector3(c.x, c.y - settings.hotSpringWaterDrop, c.z),
+                    Quaternion.Euler(0f, WorldChunkGenerator.Hash(Noise.Seed, d.cx, d.cz, 78) % 360, 0f), rocks);
+            }
+        }
+
+        /// <summary>Winter turns every water surface to ice you can walk on; spring melts it again.</summary>
+        private void SetIce(bool frozen)
+        {
+            iceShown = frozen;
+            foreach (var c in chunks.Values) ShowIce(c);
+            areaChanged = true; // animals may cross the ice
+        }
+
+        private void ShowIce(Chunk c)
+        {
+            if (c.water == null) return;
+            c.water.sharedMaterial = iceShown && settings.iceMaterial != null ? settings.iceMaterial : settings.waterMaterial;
+            c.ice.enabled = iceShown;
         }
 
         private GameObject FallenTreePrefab(int variant)
@@ -625,6 +651,16 @@ namespace LastEmber.World
             box.center = new Vector3(s * 0.5f, -0.1f, s * 0.5f);
             box.size = new Vector3(s, 0.2f, s);
             go.AddComponent<RiverWater>();
+
+            // Solid ice in winter, on the default layer so feet, animals and dropped things stand on it.
+            var ice = new GameObject("Ice");
+            ice.transform.SetParent(go.transform, false);
+            var solid = ice.AddComponent<BoxCollider>();
+            solid.center = new Vector3(s * 0.5f, -0.15f, s * 0.5f);
+            solid.size = new Vector3(s, 0.3f, s);
+            chunk.water = r;
+            chunk.ice = solid;
+            ShowIce(chunk);
         }
 
         // =====================================================================

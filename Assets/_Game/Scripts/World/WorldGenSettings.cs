@@ -87,6 +87,8 @@ namespace LastEmber.World
         public TerrainLayer[] terrainLayers = new TerrainLayer[4];
         public Material terrainMaterial;
         public Material waterMaterial;
+        [Tooltip("Rivers, lakes and bogs in winter: ice you can walk on.")]
+        public Material iceMaterial;
         public Texture2D grassTexture;
         [Tooltip("3D grass tuft (detail mesh, GPU instanced). When empty the flat grass texture is used.")]
         public GameObject grassPrefab;
@@ -215,6 +217,23 @@ namespace LastEmber.World
         [Range(0f, 1f)] public float stoneChanceSlope = 0.3f;
         [Range(0f, 1f)] public float stoneChanceOpen = 0.08f;
         public Vector2 stoneScale = new Vector2(1.5f, 2.3f);
+
+        [Header("Hot springs")]
+        [Tooltip("Warm pool with rocks, steam, heat and drinkable water. Its water never freezes.")]
+        public GameObject hotSpringPrefab;
+        [Range(0f, 1f), Tooltip("Chance that a chunk has a hot spring (if the ground there suits one).")]
+        public float hotSpringChance = 0.06f;
+        [Tooltip("Radius of the bowl dug into the ground (m).")]
+        public float hotSpringRadius = 4f;
+        [Tooltip("Depth of the bowl at its centre (m).")]
+        public float hotSpringDepth = 1.2f;
+        [Tooltip("Water surface below the rim (m).")]
+        public float hotSpringWaterDrop = 0.3f;
+        [Tooltip("Most the ground may rise or fall around the spot (m): springs sit on fairly flat ground.")]
+        public float hotSpringMaxRelief = 1.2f;
+        [Tooltip("At least this far from a river (m) and this high above the water level (m).")]
+        public float hotSpringMinRiverDistance = 20f;
+        public float hotSpringMinAboveWater = 2f;
     }
 
     /// <summary>Where a flower or mushroom kind grows.</summary>

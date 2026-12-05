@@ -164,7 +164,7 @@ namespace LastEmber.AI
         /// <summary>Leaps out of the water (a salmon on its run, a trout after a fly). False when the spot is not right.</summary>
         public bool Jump()
         {
-            if (jumping || definition == null || !RiverWater.HasWater) return false;
+            if (jumping || definition == null || !RiverWater.HasWater || RiverWater.Frozen) return false;
             float flight = 2f * jumpSpeed / -Physics.gravity.y;
             Vector3 landing = transform.position + heading * (speed + 1f) * flight;
             if (!DeepEnough(landing)) return false;

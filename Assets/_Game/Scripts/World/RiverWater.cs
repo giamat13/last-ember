@@ -25,8 +25,17 @@ namespace LastEmber.World
         public static System.Func<Vector3, bool> BogTest;
         public static bool IsBogAt(Vector3 p) => BogTest != null && BogTest(p);
 
-        /// <summary>Water depth above a point's feet (0 when dry). Ground below the water level is always under water.</summary>
-        public static float DepthAt(Vector3 feet) => HasWater ? Mathf.Max(0f, Level - feet.y) : 0f;
+        /// <summary>Debug: forces the ice on (true) or off (false); null = by season.</summary>
+        public static bool? FreezeOverride { get; set; }
+
+        /// <summary>All open water (rivers, lakes, bogs) is ice in winter. Hot springs are not part of it.</summary>
+        public static bool Frozen => HasWater && (FreezeOverride ?? GameClock.Season == Season.Winter);
+
+        /// <summary>Depth of liquid water above a point's feet (0 when dry or on the ice).</summary>
+        public static float DepthAt(Vector3 feet) => Frozen ? 0f : BedDepthAt(feet);
+
+        /// <summary>Depth below the water level, ice or not (for things that must not stand where water returns in spring).</summary>
+        public static float BedDepthAt(Vector3 feet) => HasWater ? Mathf.Max(0f, Level - feet.y) : 0f;
 
         // --- Drinking ---
         public string GetDisplayName(PlayerContext p) => "Water";
@@ -43,7 +52,7 @@ namespace LastEmber.World
             if (FishingSystem.IsRod(p.HeldItem)) { p.Fishing.TryCast(p.Interactor.CurrentPoint); return; }
             p.Vitals.DrinkRiverWater();
             PlayerAudio.Play(PlayerAudio.Sfx.Drink);
-            GameEvents.Message(Loc.Get("msg.drink"));
+            GameEvents.Message(Loc.Get(Frozen && transform.position.y <= Level + 0.01f ? "msg.drink.ice" : "msg.drink"));
         }
     }
 }

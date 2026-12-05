@@ -46,6 +46,8 @@ namespace LastEmber.World
         public int[][,] details;
         public TreeInstance[] trees;
         public readonly List<GroundObject> objects = new List<GroundObject>();
+        /// <summary>Centre of this chunk's hot spring (rim height), if it has one.</summary>
+        public Vector3? hotSpring;
         public float minHeight, maxHeight;
         /// <summary>Share of each biome on a coarse grid over the chunk, [z, x, biome], edge to edge.</summary>
         public float[,,] biomes;

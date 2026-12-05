@@ -26,13 +26,25 @@ namespace LastEmber.World
                 spacing = size / (res - 1),
             };
 
+            if (HotSprings.TryGet(noise, s, cx, cz, out var spring)) d.hotSpring = spring;
             Heights(noise, s, d);
             BiomeShares(noise, s, d);
             Splat(noise, s, d);
             Details(noise, s, d);
             Trees(noise, s, ctx, d);
             Objects(noise, s, ctx, d);
+            if (d.hotSpring.HasValue) ClearSpring(s, d, d.hotSpring.Value);
             return d;
+        }
+
+        /// <summary>Nothing grows or lies in the spring's pool or on its rim stones.</summary>
+        private static void ClearSpring(WorldGenSettings s, ChunkData d, Vector3 c)
+        {
+            float r = s.hotSpringRadius + 1.5f, size = s.chunkSize;
+            bool In(float x, float z) => (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < r * r;
+            d.objects.RemoveAll(o => In(o.position.x, o.position.z));
+            if (d.trees != null)
+                d.trees = System.Array.FindAll(d.trees, t => !In(d.origin.x + t.position.x * size, d.origin.z + t.position.z * size));
         }
 
         public static int Hash(int seed, int x, int z, int salt)
@@ -69,6 +81,7 @@ namespace LastEmber.World
                     float wx = d.origin.x + (x - 1) * d.spacing, wz = d.origin.z + (z - 1) * d.spacing;
                     float rd = noise.RiverDistance(wx, wz);
                     float h = noise.Height(wx, wz, rd);
+                    if (d.hotSpring.HasValue) h = HotSprings.Dig(s, d.hotSpring.Value, wx, wz, h);
                     d.heightsExt[z, x] = h;
                     d.riverExt[z, x] = rd;
                     if (x >= 1 && x <= res && z >= 1 && z <= res)

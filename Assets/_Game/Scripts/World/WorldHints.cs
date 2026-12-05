@@ -100,7 +100,7 @@ namespace LastEmber.World
                 spot = transform.position + new Vector3(offset.x, 0f, offset.y);
                 if (world.TerrainAt(spot) == null) continue;
                 spot.y = world.GroundHeight(spot);
-                if (RiverWater.DepthAt(spot) > 0f) continue;
+                if (RiverWater.BedDepthAt(spot) > 0f) continue;
                 if (attempt < 4 && Vector3.Dot(transform.forward, spot - transform.position) > 0f) continue;
                 return true;
             }

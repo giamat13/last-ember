@@ -565,6 +565,9 @@ namespace LastEmber.UI
                 case "fog": run = RunFogCommand; break;
                 case "biome": run = RunBiomeCommand; break;
                 case "tp": run = RunTeleportCommand; break;
+                case "season": run = RunSeasonCommand; break;
+                case "hotspring": run = RunHotSpringCommand; break;
+                case "freeze": run = RunFreezeCommand; break;
                 case "health": case "warmth": case "hunger": case "thirst": case "rest": run = RunNeedCommand; break;
                 case "speed": run = RunSpeedCommand; break;
                 case "human": run = RunHumanCommand; break;
@@ -700,6 +703,43 @@ namespace LastEmber.UI
             else { GameEvents.Message(Loc.Get("debug.command.time.usage"), MessageKind.Denied); return; }
             clock.SetTime(target);
             GameEvents.Message(Loc.Format("debug.command.time.done", Mathf.FloorToInt((float)(target % 24.0)), Mathf.FloorToInt((float)(target % 1.0 * 60.0))), MessageKind.Ambient);
+        }
+
+        /// <summary>season &lt;spring|summer|autumn|winter&gt;: forward to 08:00 on the first day of that season.</summary>
+        private void RunSeasonCommand(string[] parts)
+        {
+            var clock = FindAnyObjectByType<TimeOfDay>();
+            if (parts.Length != 2 || clock == null || !Enum.TryParse(parts[1], true, out Season want) || !Enum.IsDefined(typeof(Season), want))
+            { GameEvents.Message(Loc.Get("debug.command.season.usage"), MessageKind.Denied); return; }
+            if (GameClock.Season == want) { GameEvents.Message(Loc.Format("debug.command.season.already", Loc.Get("season." + want.ToString().ToLowerInvariant())), MessageKind.Ambient); return; }
+            int per = Math.Max(1, GameClock.DaysPerSeason);
+            int day = GameClock.Day + 1;
+            // always forward, like "time": food spoils and fires burn on the way
+            while ((day + GameClock.StartSeasonDayOffset) / per % 4 != (int)want || (day + GameClock.StartSeasonDayOffset) % per != 0) day++;
+            clock.SetTime(day * 24.0 + 8.0);
+            GameEvents.Message(Loc.Format("debug.command.season.done", Loc.Get("season." + want.ToString().ToLowerInvariant()), day), MessageKind.Ambient);
+        }
+
+        /// <summary>hotspring: to the edge of the nearest hot spring.</summary>
+        private void RunHotSpringCommand(string[] parts)
+        {
+            var streamer = LastEmber.World.WorldStreamer.Instance;
+            if (streamer == null || streamer.Noise == null) return;
+            if (!LastEmber.World.HotSprings.TryFindNearest(streamer.Noise, streamer.Settings, ctx.transform.position, 60, out var c))
+            { GameEvents.Message(Loc.Get("debug.command.hotspring.none"), MessageKind.Denied); return; }
+            Vector3 me = ctx.transform.position, away = me - c;
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = Vector3.back;
+            TeleportTo(c + away.normalized * (streamer.Settings.hotSpringRadius + 3f) - me);
+        }
+
+        /// <summary>freeze on|off|auto: force the river ice for testing (auto = by season).</summary>
+        private void RunFreezeCommand(string[] parts)
+        {
+            string a = parts.Length == 2 ? parts[1].ToLowerInvariant() : "";
+            if (a != "on" && a != "off" && a != "auto") { GameEvents.Message(Loc.Get("debug.command.freeze.usage"), MessageKind.Denied); return; }
+            LastEmber.World.RiverWater.FreezeOverride = a == "auto" ? (bool?)null : a == "on";
+            GameEvents.Message(Loc.Format("debug.command.freeze.done", a), MessageKind.Ambient);
         }
 
         private void RunFogCommand(string[] parts)
