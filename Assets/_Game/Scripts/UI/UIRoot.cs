@@ -794,7 +794,7 @@ namespace LastEmber.UI
                 // stand just outside it, on the side you came from
                 var back = offset.sqrMagnitude < 0.01f ? Vector3.forward : offset.normalized;
                 float keep = place == "hotspring" ? LastEmber.World.WorldStreamer.Instance.Settings.hotSpringRadius + 3f : 0f;
-                TeleportTo(offset - back * keep);
+                TeleportTo(offset - back * keep, at.y);
                 return;
             }
             float compass = Mathf.Repeat(Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg, 360f);
@@ -1122,13 +1122,14 @@ namespace LastEmber.UI
         }
 
         /// <summary>Moves the player by an offset in the same world, standing on the ground (or on the water).</summary>
-        private void TeleportTo(Vector3 offset)
+        private void TeleportTo(Vector3 offset, float minGround = float.MinValue)
         {
             var streamer = LastEmber.World.WorldStreamer.Instance;
             if (streamer == null || streamer.Noise == null) return;
             Vector3 p = ctx.transform.position + new Vector3(offset.x, 0f, offset.z);
             // the noise gives the height before the chunk exists; the streamer builds the ground there next frame
-            p.y = Mathf.Max(streamer.Noise.Height(p.x, p.z), streamer.Settings.waterLevel) + 1.2f;
+            // minGround: a place that levels the land (a cave porch) stands higher than the raw noise
+            p.y = Mathf.Max(Mathf.Max(streamer.Noise.Height(p.x, p.z), streamer.Settings.waterLevel), minGround) + 1.2f;
             ctx.Motor.Teleport(p);
             GameEvents.Message(Loc.Format("debug.command.tp.done", offset.magnitude, streamer.Noise.BiomeAt(p.x, p.z), p.x, p.z));
         }
