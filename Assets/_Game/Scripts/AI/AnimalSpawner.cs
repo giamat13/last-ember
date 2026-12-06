@@ -8,7 +8,7 @@ using LastEmber.World;
 namespace LastEmber.AI
 {
     /// <summary>
-    /// Keeps a few hares in the valley and sends a wolf pack at night. Animals appear far away and out of sight,
+    /// Keeps a few hares in the valley and sends wolf packs at dusk or, when needed, in the morning. Animals appear far away and out of sight,
     /// and are recycled through a pool instead of destroyed.
     /// </summary>
     public class AnimalSpawner : MonoBehaviour, ISaveParticipant
@@ -41,6 +41,8 @@ namespace LastEmber.AI
         [SerializeField] private float maxSpawnDistance = 95f;
         [Tooltip("Real seconds after nightfall before the pack shows up.")]
         [SerializeField] private Vector2 packDelaySeconds = new Vector2(25f, 70f);
+        [Tooltip("Latest game hour for a morning pack to appear, when no wolves are already nearby.")]
+        [SerializeField] private float morningPackEndHour = 10f;
         [Tooltip("Animals farther than this (m) and out of sight are put away; the walkable area only reaches so far.")]
         [SerializeField] private float despawnDistance = 110f;
         [SerializeField] private float checkInterval = 2f;
@@ -61,7 +63,9 @@ namespace LastEmber.AI
 
         private float timer;
         private float packAt = -1f;
+        private float morningPackAt = -1f;
         private bool packSentTonight;
+        private bool morningPackSent;
         private static bool firstHowlDone;
         /// <summary>Saved animals waiting for the walkable ground around them to be built.</summary>
         private readonly List<AnimalSave> waiting = new List<AnimalSave>();
@@ -116,7 +120,6 @@ namespace LastEmber.AI
                 var a = Spawn(prefab, hit.position);
                 a.Restore(s);
                 ListFor(prefab).Add(a);
-                if (!s.dead && !GameClock.IsNight && a is WolfBrain wolf) wolf.Leave();
                 waiting.RemoveAt(i);
             }
         }
@@ -141,17 +144,23 @@ namespace LastEmber.AI
         {
             foreach (var w in wolves) if (w != null && w.gameObject.activeSelf) Recycle(w);
             wolves.Clear();
-            // The pack may come back later the same night.
+            // Respawning at night can bring a new pack later; in the morning, schedule one if none remain.
             if (GameClock.IsNight) { packSentTonight = false; packAt = Time.time + packDelaySeconds.y * 2f; }
+            else if (IsMorningWindow()) ScheduleMorningPack();
         }
 
         private void Start()
         {
             if (GameClock.IsNight) OnNight();
+            else if (IsMorningWindow()) ScheduleMorningPack();
         }
 
         private void OnNight()
         {
+            morningPackAt = -1f;
+            morningPackSent = false;
+            foreach (var w in wolves) if (w is WolfBrain wb && !w.IsDead) wb.Leave();
+
             packSentTonight = false;
             packAt = Time.time + Random.Range(packDelaySeconds.x, packDelaySeconds.y);
         }
@@ -159,7 +168,34 @@ namespace LastEmber.AI
         private void OnDay()
         {
             packAt = -1f;
-            foreach (var w in wolves) if (w is WolfBrain wb && !w.IsDead) wb.Leave();
+            // A night pack stays in the world through the morning instead of vanishing at sunrise.
+            ScheduleMorningPack();
+        }
+
+        private bool IsMorningWindow() =>
+            !GameClock.IsNight && GameClock.Hour >= GameClock.SunriseHour && GameClock.Hour < morningPackEndHour;
+
+        private void ScheduleMorningPack()
+        {
+            morningPackSent = HasLivingWolves();
+            morningPackAt = morningPackSent || !IsMorningWindow()
+                ? -1f
+                : Time.time + Random.Range(packDelaySeconds.x, packDelaySeconds.y);
+        }
+
+        private bool HasLivingWolves()
+        {
+            foreach (var w in wolves)
+            {
+                if (w == null || !w.gameObject.activeSelf || w.IsDead) continue;
+                if (w is WolfBrain brain && brain.IsLeaving) continue;
+                return true;
+            }
+
+            foreach (var saved in waiting)
+                if (saved.kind == WolfKind && !saved.dead) return true;
+
+            return false;
         }
 
         private void Update()
@@ -178,6 +214,13 @@ namespace LastEmber.AI
             {
                 packSentTonight = true;
                 SpawnPack(ctx);
+            }
+
+            if (morningPackAt > 0f && !morningPackSent && Time.time >= morningPackAt && wolfPrefab != null)
+            {
+                morningPackAt = -1f;
+                morningPackSent = true;
+                if (!HasLivingWolves()) SpawnPack(ctx);
             }
 
             timer -= Time.deltaTime;
@@ -209,14 +252,6 @@ namespace LastEmber.AI
                     if (!debugSpawned.Contains(a) && (a.transform.position - me).sqrMagnitude > far && !Visible(ctx, a.transform.position)) a.Despawn();
                 }
 
-            // Daytime: wolves that walked off out of sight are recycled.
-            if (!GameClock.IsNight)
-                for (int i = wolves.Count - 1; i >= 0; i--)
-                {
-                    var w = wolves[i];
-                    if (!debugSpawned.Contains(w) && !w.IsDead && Vector3.Distance(w.transform.position, ctx.transform.position) > 60f && !Visible(ctx, w.transform.position))
-                        w.Despawn();
-                }
         }
 
         private List<AnimalBrain> ListFor(AnimalBrain prefab) =>
