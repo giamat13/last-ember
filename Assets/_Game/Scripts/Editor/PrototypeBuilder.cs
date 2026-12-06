@@ -745,8 +745,8 @@ namespace LastEmber.EditorTools
             src.rolloffMode = AudioRolloffMode.Linear; src.volume = 0.5f;
 
             var heat = root.AddComponent<HeatSource>();
-            BuildUtil.Set(heat, "maxHeatC", 30f);
-            BuildUtil.Set(heat, "radius", 5f);
+            BuildUtil.Set(heat, "maxHeatC", 45f);
+            BuildUtil.Set(heat, "radius", 7f);
             heat.fearRadius = 9f; heat.dryRadius = 3f;
 
             root.AddComponent<LastEmber.World.GrassClearer>();

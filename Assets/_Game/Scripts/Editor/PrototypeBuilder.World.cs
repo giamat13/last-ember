@@ -247,7 +247,8 @@ namespace LastEmber.EditorTools
 
             AddQualityManager(b);
             AddVolume(b);
-            new GameObject("MenuUI").AddComponent<MainMenuUI>();
+            var menu = new GameObject("MenuUI").AddComponent<MainMenuUI>();
+            BuildUtil.Set(menu, "coopPrefab", AssetDatabase.LoadAssetAtPath<LastEmber.Net.CoopSession>("Assets/_Game/Prefabs/Net/PF_Coop.prefab"));
             EditorSceneManager.SaveScene(scene, SceneDir + "/MainMenu.unity");
         }
     }

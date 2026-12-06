@@ -208,6 +208,7 @@ namespace LastEmber.Player
             if (brokenLegHoursLeft > 0f) brokenLegHoursLeft -= hours;
             if (HeatSource.IsWithinFireReach(pos, settings.fireBurnRadius)) { Burn(dt); onFireLeft = settings.onFireSeconds; }
             else if (onFireLeft > 0f) BurnOn(dt);
+            if (onFireLeft > 0f && !IsDead) Model.Warmth = VitalsModel.Max; // flames warm you fully (and still hurt)
 
             WarnLowVitals(dt);
             WarnVomit();

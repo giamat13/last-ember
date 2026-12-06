@@ -648,7 +648,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.UI.MainMenuUI
   worldScene: World
-  coopPrefab: {fileID: 0}
+  coopPrefab: {fileID: 4348183223969159765, guid: d1488c7f0e36cc845aa543f4d63fdfdb, type: 3}
 --- !u!4 &934314613
 Transform:
   m_ObjectHideFlags: 0

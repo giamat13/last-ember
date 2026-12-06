@@ -10066,8 +10066,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8304a07f80a5ef945bed64e92f08806c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Survival.HeatSource
-  maxHeatC: 30
-  radius: 5
+  maxHeatC: 45
+  radius: 7
   fullRadius: 1
   output: 1
   fearRadius: 9
