@@ -58,6 +58,7 @@ namespace LastEmber.Net
         /// </summary>
         public async Task<string> Host(int seed, string worldName, bool isPublic)
         {
+            Debug.Log($"[Coop] Hosting: world '{worldName}', seed {seed}, public={isPublic}, build '{BuildId}', netListening={NetworkManager.Singleton.IsListening}, oldSession={(session != null)}");
             await SignIn();
             var options = new SessionOptions
             {
@@ -71,7 +72,13 @@ namespace LastEmber.Net
                 }
             }.WithRelayNetwork();
             session = await MultiplayerService.Instance.CreateSessionAsync(options);
+            Debug.Log($"[Coop] Host session created: id {session.Id}, code {session.Code}, listening={NetworkManager.Singleton.IsListening}, host={NetworkManager.Singleton.IsHost}");
+            NetworkManager.Singleton.OnClientStopped -= OnNetworkStopped;
             NetworkManager.Singleton.OnClientStopped += OnNetworkStopped;
+            NetworkManager.Singleton.OnClientConnectedCallback -= LogConnected;
+            NetworkManager.Singleton.OnClientConnectedCallback += LogConnected;
+            NetworkManager.Singleton.OnClientDisconnectCallback -= LogDisconnected;
+            NetworkManager.Singleton.OnClientDisconnectCallback += LogDisconnected;
             CoopNet.Hook();
             return session.Code;
         }
@@ -79,6 +86,7 @@ namespace LastEmber.Net
         /// <summary>Public online games that still have room.</summary>
         public async Task<IList<ISessionInfo>> FindPublic()
         {
+            Debug.Log("[Coop] Listing public games");
             await SignIn();
             var found = await MultiplayerService.Instance.QuerySessionsAsync(new QuerySessionsOptions { Count = publicListSize });
             var same = new List<ISessionInfo>();
@@ -100,19 +108,24 @@ namespace LastEmber.Net
 
         private async Task<SaveData> Join(Func<Task<ISession>> join)
         {
+            Debug.Log($"[Coop] Joining: build '{BuildId}', netListening={NetworkManager.Singleton.IsListening}, oldSession={(session != null)}");
             await SignIn();
             session = await join();
+            Debug.Log($"[Coop] Joined session {session.Id} (code {session.Code}), players {session.PlayerCount}, connected={NetworkManager.Singleton.IsConnectedClient}");
+            NetworkManager.Singleton.OnClientStopped -= OnNetworkStopped;
             NetworkManager.Singleton.OnClientStopped += OnNetworkStopped;
             CoopNet.Hook();
             try
             {
                 // the editor has no build id; an old host without one is a different version too
                 string hostBuild = session.Properties.TryGetValue(BuildKey, out var b) ? b.Value : "";
+                Debug.Log($"[Coop] Version check: mine '{BuildId}', host '{hostBuild}'");
                 if (BuildId != "" && hostBuild != BuildId) throw new Exception(Loc.Get("coop.version"));
                 return await GetComponent<CoopWorld>().FetchWorld();
             }
-            catch
+            catch (Exception e)
             {
+                Debug.LogWarning($"Joining the online game failed: {e}");
                 await Leave();
                 throw;
             }
@@ -121,8 +134,9 @@ namespace LastEmber.Net
         /// <summary>Leaves the online game (the host closes it for everyone). Safe to call when not online.</summary>
         public async Task Leave()
         {
-            if (session == null) return;
+            if (session == null) { Debug.Log("[Coop] Leave: no session"); return; }
             var leaving = session;
+            Debug.Log($"[Coop] Leaving session {leaving.Id} (host={leaving.IsHost})");
             session = null; // first, so the network stopping is not taken as the host being lost
             try
             {
@@ -158,9 +172,13 @@ namespace LastEmber.Net
             return null;
         }
 
+        private static void LogConnected(ulong id) => Debug.Log($"[Coop] Client connected: {id}");
+        private static void LogDisconnected(ulong id) => Debug.Log($"[Coop] Client disconnected: {id}");
+
         private void OnNetworkStopped(bool wasHost)
         {
             NetworkManager.Singleton.OnClientStopped -= OnNetworkStopped;
+            Debug.Log($"[Coop] Network stopped (wasHost={wasHost}, onPurpose={session == null})");
             if (session == null) return; // we left on purpose
             _ = Leave();
             Notice = Loc.Get("coop.lost");

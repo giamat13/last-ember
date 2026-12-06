@@ -20,7 +20,7 @@ namespace LastEmber.Net
         private static readonly Dictionary<string, Action<ulong, string>> handlers = new Dictionary<string, Action<ulong, string>>();
         private static readonly Dictionary<(ulong, int), byte[][]> incoming = new Dictionary<(ulong, int), byte[][]>();
         private static int nextMessageId;
-        private static NetworkManager hooked;
+        private static CustomMessagingManager hooked;
 
         private static NetworkManager Net => NetworkManager.Singleton;
 
@@ -36,8 +36,11 @@ namespace LastEmber.Net
         /// <summary>Call once the network is running (host or guest).</summary>
         public static void Hook()
         {
-            if (hooked == Net || Net == null || Net.CustomMessagingManager == null) return;
-            hooked = Net;
+            // NGO makes a new messaging manager on every start, so the handler must be registered again each time
+            if (Net == null || Net.CustomMessagingManager == null) { UnityEngine.Debug.Log($"[Coop] Hook skipped: manager={(Net != null)}, messaging={(Net != null && Net.CustomMessagingManager != null)}"); return; }
+            if (hooked == Net.CustomMessagingManager) { UnityEngine.Debug.Log("[Coop] Hook: already registered on this messaging manager"); return; }
+            UnityEngine.Debug.Log($"[Coop] Hook: registering handler (host={Net.IsServer}, client={Net.IsClient}, listening={Net.IsListening}, myId={Net.LocalClientId})");
+            hooked = Net.CustomMessagingManager;
             incoming.Clear();
             Net.CustomMessagingManager.RegisterNamedMessageHandler(MessageName, Receive);
         }
@@ -54,7 +57,7 @@ namespace LastEmber.Net
 
         public static void Send(string channel, string text, ulong to)
         {
-            if (!Online) return;
+            if (!Online) { UnityEngine.Debug.LogWarning($"[Coop] Send '{channel}' dropped: network not listening"); return; }
             if (to == MyId)
             {
                 Deliver(to, channel, text);
@@ -63,6 +66,7 @@ namespace LastEmber.Net
             byte[] packed = Pack(channel, text);
             int parts = Math.Max(1, (packed.Length + PartBytes - 1) / PartBytes);
             int id = ++nextMessageId;
+            UnityEngine.Debug.Log($"[Coop] Send '{channel}' to {to}: {text?.Length ?? 0} chars, {packed.Length} bytes, {parts} parts (msg {id})");
             for (int i = 0; i < parts; i++)
             {
                 int start = i * PartBytes, length = Math.Min(PartBytes, packed.Length - start);
@@ -83,7 +87,11 @@ namespace LastEmber.Net
             reader.ReadValueSafe(out int parts);
             reader.ReadValueSafe(out int length);
             // Anything from the network is checked before it is trusted.
-            if (parts < 1 || parts > 4096 || index < 0 || index >= parts || length < 0 || length > PartBytes) return;
+            if (parts < 1 || parts > 4096 || index < 0 || index >= parts || length < 0 || length > PartBytes)
+            {
+                UnityEngine.Debug.LogWarning($"[Coop] Receive from {sender}: bad part header (index {index}/{parts}, length {length})");
+                return;
+            }
             var bytes = new byte[length];
             reader.ReadBytesSafe(ref bytes, length);
 
@@ -97,13 +105,15 @@ namespace LastEmber.Net
             foreach (var part in got) whole.Write(part, 0, part.Length);
             string channel, text;
             try { (channel, text) = Unpack(whole.ToArray()); }
-            catch (Exception) { return; } // damaged: ignore
+            catch (Exception e) { UnityEngine.Debug.LogWarning($"[Coop] Receive from {sender}: damaged message ignored: {e.Message}"); return; }
+            UnityEngine.Debug.Log($"[Coop] Received '{channel}' from {sender}: {text?.Length ?? 0} chars, {parts} parts");
             Deliver(sender, channel, text);
         }
 
         private static void Deliver(ulong sender, string channel, string text)
         {
             if (handlers.TryGetValue(channel, out var handler)) handler(sender, text);
+            else UnityEngine.Debug.LogWarning($"[Coop] No handler for channel '{channel}' (from {sender})");
         }
 
         private static byte[] Pack(string channel, string text)
