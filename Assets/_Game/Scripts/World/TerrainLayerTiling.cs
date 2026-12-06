@@ -34,9 +34,17 @@ namespace LastEmber.World
         /// </summary>
         public static Vector2 GetAlignedOffset(Vector2 worldOrigin, Vector2 tileSize, Vector2 baseOffset)
         {
-            float x = Mathf.Abs(tileSize.x) > 0.0001f ? Mathf.Repeat(worldOrigin.x / tileSize.x, 1f) : 0f;
-            float y = Mathf.Abs(tileSize.y) > 0.0001f ? Mathf.Repeat(worldOrigin.y / tileSize.y, 1f) : 0f;
+            float x = Mathf.Abs(tileSize.x) > 0.0001f ? WrappedUv(worldOrigin.x, tileSize.x) : 0f;
+            float y = Mathf.Abs(tileSize.y) > 0.0001f ? WrappedUv(worldOrigin.y, tileSize.y) : 0f;
             return baseOffset + new Vector2(x, y);
+        }
+
+        private static float WrappedUv(float worldPosition, float tileSize)
+        {
+            // Use double for the division/modulo so the phase does not lose precision
+            // as chunk coordinates grow farther from the origin.
+            double phase = (double)worldPosition / tileSize;
+            return (float)(phase - System.Math.Floor(phase));
         }
     }
 }
