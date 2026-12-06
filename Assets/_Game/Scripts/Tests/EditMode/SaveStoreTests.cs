@@ -33,6 +33,13 @@ namespace LastEmber.Tests
             chunk.branches.Add(new CountSave { id = 3, count = 2 });
             d.world.chunks.Add(chunk);
             d.structures.Add(new StructureSave { recipe = "campfire", lit = true, fuelMinutes = 77f });
+            d.droppedItems.Add(new DroppedItemSave
+            {
+                stack = new StackSave { item = "bone", count = 1, collectedAtHour = 48.5 },
+                position = new Vector3(3f, 0.2f, 7f),
+                hasFoodScraps = true,
+                foodScrapsRotAtHour = 120.25
+            });
             return d;
         }
 
@@ -49,6 +56,19 @@ namespace LastEmber.Tests
             Assert.AreEqual(14, d.world.chunks[0].taken[0]);
             Assert.AreEqual(2, d.world.chunks[0].branches[0].count);
             Assert.IsTrue(d.structures[0].lit);
+            Assert.AreEqual("bone", d.droppedItems[0].stack.item);
+            Assert.IsTrue(d.droppedItems[0].hasFoodScraps);
+            Assert.AreEqual(120.25, d.droppedItems[0].foodScrapsRotAtHour);
+        }
+
+        [Test]
+        public void LegacyDroppedItemsDoNotHaveFoodScrapsByDefault()
+        {
+            const string json = "{\"droppedItems\":[{\"stack\":{\"item\":\"bone\",\"count\":1}}]}";
+            var data = JsonUtility.FromJson<SaveData>(json);
+            Assert.IsNotNull(data.droppedItems);
+            Assert.IsFalse(data.droppedItems[0].hasFoodScraps);
+            Assert.AreEqual(0d, data.droppedItems[0].foodScrapsRotAtHour);
         }
 
         [Test]
