@@ -75,7 +75,7 @@ MonoBehaviour:
   grassTuftHeight: {x: 0.7, y: 1.3}
   grassHealthy: {r: 0.92, g: 0.96, b: 0.86, a: 1}
   grassDry: {r: 1.05, g: 0.95, b: 0.78, a: 1}
-  maxGrassPerCell: 6
+  maxGrassPerCell: 9
   rockSlopeDegrees: 30
   dirtSlopeDegrees: 18
   treePrefabs:
@@ -159,14 +159,14 @@ MonoBehaviour:
   deadwoodPerChunk: 2
   fruitTreesPerChunk: 0.8
   fruitShrubsPerChunk: 2
-  tallGrassPatchesPerChunk: 5
+  tallGrassPatchesPerChunk: 8
   nettlePatchesPerChunk: 3
   fallenTreesPerChunk: 0.6
   fallenTreeLength: 20
   tallGrassPerPatch: {x: 3, y: 6}
   tallGrassPatchRadius: 3
   tallGrassMaxSlope: 25
-  tallGrassMaxTrees: 0.25
+  tallGrassMaxTrees: 0.5
   reedsPerChunk: 90
   cattailsPerChunk: 70
   cattailDepth: {x: -0.1, y: 0.5}

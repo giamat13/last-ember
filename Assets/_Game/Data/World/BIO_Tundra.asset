@@ -31,7 +31,7 @@ MonoBehaviour:
   dirt: 0.35
   gravel: 0.45
   rock: 0
-  grassDensity: 0.35
+  grassDensity: 0.55
   grassHealthy: {r: 1, g: 0.9, b: 0.75, a: 1}
   grassDry: {r: 1.05, g: 0.85, b: 0.7, a: 1}
   treeDensity: 0.02
@@ -46,7 +46,7 @@ MonoBehaviour:
   hazelnuts: 0
   deadwood: 0
   fallenTrees: 0
-  tallGrass: 0.2
+  tallGrass: 0.5
   riverBank: 0
   hares: 0.8
   wolves: 0.9
