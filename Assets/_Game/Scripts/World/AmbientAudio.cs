@@ -18,7 +18,9 @@ namespace LastEmber.World
         [SerializeField] private float riverSearchInterval = 0.5f;
         [Header("Distant wolves at night (#121)")]
         [Tooltip("Chance per game hour of night to hear far-off wolves; doubled in winter.")]
-        [SerializeField] private float howlChancePerHour = 0.8f;
+        [SerializeField] private float howlChancePerHour = 0.35f;
+        [Tooltip("Minimum game hours between distant background howls.")]
+        [SerializeField] private float howlMinIntervalGameHours = 1f;
         [SerializeField] private float howlVolume = 0.35f;
         [Tooltip("Sharper senses (Perception) hear them louder, up to this much.")]
         [SerializeField] private float howlPerceptionBonus = 0.6f;
@@ -28,6 +30,7 @@ namespace LastEmber.World
         private float riverTimer;
         private bool riverNear;
         private Vector3 riverPoint;
+        private double nextHowlAllowedHour;
 
         private void Start()
         {
@@ -86,12 +89,19 @@ namespace LastEmber.World
         private void MaybeHowl(PlayerContext ctx)
         {
             if (!GameClock.IsNight) return;
+            double now = GameClock.TotalHours;
+            if (now < nextHowlAllowedHour) return;
+
             float chance = howlChancePerHour * (GameClock.Season == Season.Winter ? 2f : 1f);
-            if (Random.value >= chance * GameClock.ToGameHours(Time.deltaTime)) return;
+            float elapsedGameHours = GameClock.ToGameHours(Time.deltaTime);
+            float frameChance = 1f - Mathf.Exp(-chance * elapsedGameHours);
+            if (Random.value >= frameChance) return;
+
             Vector2 dir = Random.insideUnitCircle.normalized;
             Vector3 from = ctx.transform.position + new Vector3(dir.x, 0.2f, dir.y) * 35f;
             float volume = howlVolume * Random.Range(0.5f, 1f) * (1f + ctx.Skills.Model.Perception01 * howlPerceptionBonus);
             PlayerAudio.PlayNamedAt("howl", from, volume, 120f);
+            nextHowlAllowedHour = now + Mathf.Max(0f, howlMinIntervalGameHours);
         }
     }
 }
