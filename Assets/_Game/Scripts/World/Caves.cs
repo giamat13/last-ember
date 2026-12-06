@@ -11,7 +11,7 @@ namespace LastEmber.World
     /// </summary>
     public static class Caves
     {
-        private const int Salt = 85, BearSalt = 86;
+        private const int Salt = 85, BearSalt = 86, ArtSalt = 87;
         /// <summary>The tunnel mesh starts this far out in front of the hillside (a rock porch over the hole's edge).</summary>
         public const float PorchDepth = 3.2f;
         /// <summary>Levelled ground in front of the mouth (m).</summary>
@@ -56,6 +56,26 @@ namespace LastEmber.World
         /// <summary>Whether this cave is a bear's winter den (still needs the season and no bear killed there this year).</summary>
         public static bool IsDen(int seed, WorldGenSettings s, int cx, int cz) =>
             (WorldChunkGenerator.Hash(seed, cx, cz, BearSalt) & 0xFFFF) / 65536f < s.caveBearChance;
+
+        /// <summary>Whether this cave has old paintings on its walls (#141); never a bear's den. Same for every player.</summary>
+        public static bool HasArt(int seed, WorldGenSettings s, int cx, int cz) =>
+            !IsDen(seed, s, cx, cz) && (WorldChunkGenerator.Hash(seed, cx, cz, ArtSalt) & 0xFFFF) / 65536f < s.caveArtChance;
+
+        /// <summary>Nearest cave with paintings (for the debug "find").</summary>
+        public static bool TryFindNearestArt(WorldNoise noise, WorldGenSettings s, Vector3 from, int maxChunks, out Vector3 mouth, out float yaw)
+        {
+            mouth = default; yaw = 0f;
+            int fx = Mathf.FloorToInt(from.x / s.chunkSize), fz = Mathf.FloorToInt(from.z / s.chunkSize);
+            float best = float.MaxValue;
+            for (int z = -maxChunks; z <= maxChunks; z++)
+                for (int x = -maxChunks; x <= maxChunks; x++)
+                {
+                    if (!HasArt(noise.Seed, s, fx + x, fz + z) || !TryGet(noise, s, fx + x, fz + z, out var c, out var y)) continue;
+                    float d = (c - from).sqrMagnitude;
+                    if (d < best) { best = d; mouth = c; yaw = y; }
+                }
+            return best < float.MaxValue;
+        }
 
         // ---------- Shape (local metres) ----------
 

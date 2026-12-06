@@ -277,6 +277,10 @@ namespace LastEmber.World
         public float caveDeepLight = 0.01f;
         [Tooltip("Daylight fades from the entrance until this many metres in.")]
         public float caveDarkDepth = 12f;
+        [Range(0f, 1f), Tooltip("Share of caves (without a bear) with old paintings of a tribe long gone on the hall walls (#141).")]
+        public float caveArtChance = 0.4f;
+        [Tooltip("Walking this close to the middle of the hall, you notice the paintings (m).")]
+        public float caveArtNoticeDistance = 6f;
     }
 
     /// <summary>Where a flower or mushroom kind grows.</summary>

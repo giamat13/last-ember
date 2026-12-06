@@ -727,7 +727,7 @@ namespace LastEmber.UI
         }
 
         /// <summary>Special places in the world that "find" can look for (more places and ruins go here).</summary>
-        private static readonly string[] FindPlaces = { "hotspring", "cave", "reindeer", "antler" };
+        private static readonly string[] FindPlaces = { "hotspring", "cave", "cavepaint", "reindeer", "antler" };
 
         private static bool TryFindPlace(string place, Vector3 from, out Vector3 at)
         {
@@ -741,6 +741,10 @@ namespace LastEmber.UI
                     // where you stand to walk in: a few metres in front of the entrance
                     if (!LastEmber.World.Caves.TryFindNearest(streamer.Noise, streamer.Settings, from, 60, out var entrance, out var yaw)) return false;
                     at = entrance - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 4f;
+                    return true;
+                case "cavepaint":
+                    if (!LastEmber.World.Caves.TryFindNearestArt(streamer.Noise, streamer.Settings, from, 8, out var artMouth, out var artYaw)) return false;
+                    at = artMouth - Quaternion.Euler(0f, artYaw, 0f) * Vector3.forward * 4f;
                     return true;
                 case "reindeer":
                     // only the herd around now (animals far away do not exist yet)

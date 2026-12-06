@@ -21,11 +21,26 @@ namespace LastEmber.World
 
         public static IReadOnlyList<Cave> All => all;
 
-        public void Init(WorldGenSettings s, string key, bool den)
+        public bool HasArt { get; private set; }
+        private static readonly HashSet<string> noticed = new HashSet<string>();
+
+        public void Init(WorldGenSettings s, string key, bool den, bool art)
         {
             settings = s;
             Key = key;
             IsDen = den;
+            HasArt = art;
+            var wall = transform.Find("Art");
+            if (wall != null) wall.gameObject.SetActive(art);
+        }
+
+        private void Update()
+        {
+            if (!HasArt || settings == null || noticed.Contains(Key)) return;
+            var cam = Camera.main;
+            if (cam == null || (cam.transform.position - BedPosition).sqrMagnitude > settings.caveArtNoticeDistance * settings.caveArtNoticeDistance) return;
+            noticed.Add(Key);
+            GameEvents.Message(Loc.Get("msg.cave_art"), MessageKind.Ambient);
         }
 
         private void OnEnable() => all.Add(this);

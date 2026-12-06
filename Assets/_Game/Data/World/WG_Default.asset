@@ -236,3 +236,5 @@ MonoBehaviour:
   caveMinAboveWater: 2
   caveDeepLight: 0.01
   caveDarkDepth: 12
+  caveArtChance: 0.4
+  caveArtNoticeDistance: 6

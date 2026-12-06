@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 using LastEmber.Survival;
 using LastEmber.World;
 
@@ -53,8 +54,40 @@ namespace LastEmber.EditorTools
                 sh.insideSize = new Vector3(hw * 2f, h + 0.5f, seg + 0.2f);
             }
 
+            BuildCaveArt(s, root.transform);
             s.cavePrefab = BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_Cave.prefab");
             EditorUtility.SetDirty(s);
+        }
+
+        /// <summary>Old paintings (#141) on the hall walls; <see cref="Cave.Init"/> switches the group off in caves without any.</summary>
+        private static void BuildCaveArt(WorldGenSettings s, Transform cave)
+        {
+            var art = BuildUtil.Child("Art", cave, Vector3.zero);
+            var mats = new[]
+            {
+                BuildUtil.TransparentMaterial(MatDir + "/M_CavePaint_Hands.mat", BuildUtil.Lit, Color.white, false, ProcTextures.CavePaint(0), 0.05f),
+                BuildUtil.TransparentMaterial(MatDir + "/M_CavePaint_Mammoth.mat", BuildUtil.Lit, Color.white, false, ProcTextures.CavePaint(1), 0.05f),
+            };
+            // z along the hall, side (+1 right / -1 left), which painting
+            var spots = new[] { (15.5f, 1f, 0), (18.5f, -1f, 1), (19.8f, 1f, 1), (16.5f, -1f, 0) };
+            foreach (var (z, side, kind) in spots)
+            {
+                float hw = Caves.OpenHalfWidth(s, z), h = Caves.OpenHeight(s, z);
+                float th = Mathf.Asin(Mathf.Min(1f, 1.5f / h));
+                // on the arch at eye height, pushed in past the lumpy rock, facing into the cave
+                var onWall = new Vector3(side * Mathf.Cos(th) * hw, Mathf.Sin(th) * h, 0f);
+                var outward = new Vector3(side * Mathf.Cos(th) / hw, Mathf.Sin(th) / h, 0f).normalized;
+                var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                go.name = kind == 0 ? "Hands" : "Mammoth";
+                Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.transform.SetParent(art.transform, false);
+                go.transform.localPosition = new Vector3(Caves.PathX(s, z), 0f, z) + onWall - outward * 0.35f;
+                go.transform.localRotation = Quaternion.LookRotation(outward, Vector3.up);
+                go.transform.localScale = Vector3.one * 1.7f;
+                var r = go.GetComponent<MeshRenderer>();
+                r.sharedMaterial = mats[kind];
+                r.shadowCastingMode = ShadowCastingMode.Off;
+            }
         }
 
         /// <summary>Rock around the mouth (m): wider than the terrain's hole, so its edge is never seen.</summary>

@@ -255,6 +255,52 @@ namespace LastEmber.EditorTools
             c.a = a; return c;
         }, alpha: true, maxSize: 128, clamp: true);
 
+        private static float SegDist(float px, float py, float ax, float ay, float bx, float by)
+        {
+            float dx = bx - ax, dy = by - ay, t = Mathf.Clamp01(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy));
+            return Mathf.Sqrt((px - ax - t * dx) * (px - ax - t * dx) + (py - ay - t * dy) * (py - ay - t * dy));
+        }
+
+        /// <summary>Distance to a hand (negative inside): a palm, four fingers and a thumb, turned by an angle.</summary>
+        private static float HandDist(float u, float v, float cx, float cy, float deg)
+        {
+            float a = -deg * Mathf.Deg2Rad, x = u - cx, y = v - cy;
+            float lx = x * Mathf.Cos(a) - y * Mathf.Sin(a), ly = x * Mathf.Sin(a) + y * Mathf.Cos(a);
+            float d = Mathf.Sqrt(lx * lx + ly * ly) - 0.085f;
+            for (int i = 0; i < 4; i++)
+            {
+                float fx = -0.05f + i * 0.033f, len = 0.15f + (i == 1 || i == 2 ? 0.03f : 0f) - (i == 3 ? 0.03f : 0f);
+                d = Mathf.Min(d, SegDist(lx, ly, fx, 0.04f, fx * 1.25f, 0.04f + len) - 0.015f);
+            }
+            return Mathf.Min(d, SegDist(lx, ly, 0.07f, -0.03f, 0.17f, 0.07f) - 0.017f);
+        }
+
+        /// <summary>Old cave paintings (#141). Kind 0: stencilled hands in red ochre; kind 1: a mammoth in charcoal. Worn and patchy.</summary>
+        public static Texture2D CavePaint(int kind) => Make(kind == 0 ? "T_CavePaint_Hands" : "T_CavePaint_Mammoth", 512, (u, v) =>
+        {
+            float wear = Mathf.Clamp01(Fbm(u, v, 6, 31 + kind, 4) * 2.2f - 0.35f); // 0 = rubbed away
+            float a; Color c;
+            if (kind == 0)
+            {
+                // pigment blown round the hand: the hand itself stays bare
+                float d = Mathf.Min(HandDist(u, v, 0.3f, 0.32f, 15f), Mathf.Min(HandDist(u, v, 0.66f, 0.45f, -20f), HandDist(u, v, 0.45f, 0.72f, 5f)));
+                a = d > 0f ? Mathf.Clamp01(1f - d / 0.06f) : 0f;
+                c = new Color(0.5f, 0.17f, 0.09f);
+            }
+            else
+            {
+                float E(float cx, float cy, float rx, float ry) => Mathf.Sqrt((u - cx) * (u - cx) / (rx * rx) + (v - cy) * (v - cy) / (ry * ry)) - 1f;
+                float d = Mathf.Min(Mathf.Min(E(0.48f, 0.45f, 0.3f, 0.17f), E(0.38f, 0.58f, 0.15f, 0.14f)), E(0.76f, 0.44f, 0.1f, 0.13f));
+                float legs = Mathf.Min(Mathf.Min(SegDist(u, v, 0.28f, 0.4f, 0.27f, 0.1f), SegDist(u, v, 0.4f, 0.35f, 0.4f, 0.1f)),
+                                       Mathf.Min(SegDist(u, v, 0.58f, 0.35f, 0.58f, 0.1f), SegDist(u, v, 0.7f, 0.4f, 0.72f, 0.1f))) - 0.028f;
+                float trunk = SegDist(u, v, 0.83f, 0.42f, 0.9f, 0.2f) - 0.03f, tusk = SegDist(u, v, 0.82f, 0.36f, 0.93f, 0.3f) - 0.012f;
+                float s = Mathf.Min(Mathf.Min(d * 0.2f, legs), Mathf.Min(trunk, tusk));
+                a = s < 0.01f ? 1f : 0f;
+                c = new Color(0.07f, 0.065f, 0.06f);
+            }
+            return new Color(c.r, c.g, c.b, a * wear * 0.9f);
+        }, alpha: true, maxSize: 512, clamp: true);
+
         /// <summary>Soft round particle (flame, smoke).</summary>
         /// <summary>A few pale, thin cuts left by a sharp edge, fading at their ends.</summary>
         public static Texture2D Scratch() => Make("T_Scratch", 128, (u, v) =>

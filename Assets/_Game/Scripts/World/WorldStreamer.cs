@@ -594,7 +594,7 @@ namespace LastEmber.World
             if (d.cave.HasValue && settings.cavePrefab != null)
             {
                 var cave = Instantiate(settings.cavePrefab, d.cave.Value, Quaternion.Euler(0f, d.caveYaw, 0f), rocks).GetComponent<Cave>();
-                if (cave != null) cave.Init(settings, $"{d.cx},{d.cz}", Caves.IsDen(Noise.Seed, settings, d.cx, d.cz));
+                if (cave != null) cave.Init(settings, $"{d.cx},{d.cz}", Caves.IsDen(Noise.Seed, settings, d.cx, d.cz), Caves.HasArt(Noise.Seed, settings, d.cx, d.cz));
             }
         }
 
