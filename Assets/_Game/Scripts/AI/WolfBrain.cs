@@ -6,9 +6,9 @@ using LastEmber.Survival;
 namespace LastEmber.AI
 {
     /// <summary>
-    /// Wolf: hunts at night in a small pack. Circles the player at a distance, and one wolf at a time darts in to bite,
+    /// Wolves hunt in packs by day and night. They circle the player at a distance, and one wolf at a time darts in to bite,
     /// then backs off. Never steps into the light of a fire: by a fire you only see their eyes at the edge of the dark.
-    /// Breaks off and runs when badly hurt, and leaves at dawn.
+    /// Breaks off and runs when badly hurt; the spawner changes packs at dusk.
     /// </summary>
     public class WolfBrain : AnimalBrain
     {
@@ -96,7 +96,6 @@ namespace LastEmber.AI
                 return;
             }
 
-            if (!GameClock.IsNight && state != State.Flee) { Leave(); return; }
             if (PlayerDead && state != State.Flee && state != State.Roam) SetState(State.Roam);
 
             switch (state)
