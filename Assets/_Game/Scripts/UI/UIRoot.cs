@@ -743,7 +743,7 @@ namespace LastEmber.UI
                     at = entrance - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 4f;
                     return true;
                 case "cavepaint":
-                    if (!LastEmber.World.Caves.TryFindNearestArt(streamer.Noise, streamer.Settings, from, 8, out var artMouth, out var artYaw)) return false;
+                    if (!LastEmber.World.Caves.TryFindNearestArt(streamer.Noise, streamer.Settings, from, 60, out var artMouth, out var artYaw)) return false;
                     at = artMouth - Quaternion.Euler(0f, artYaw, 0f) * Vector3.forward * 4f;
                     return true;
                 case "reindeer":

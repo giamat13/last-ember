@@ -67,13 +67,18 @@ namespace LastEmber.World
             mouth = default; yaw = 0f;
             int fx = Mathf.FloorToInt(from.x / s.chunkSize), fz = Mathf.FloorToInt(from.z / s.chunkSize);
             float best = float.MaxValue;
-            for (int z = -maxChunks; z <= maxChunks; z++)
-                for (int x = -maxChunks; x <= maxChunks; x++)
-                {
-                    if (!HasArt(noise.Seed, s, fx + x, fz + z) || !TryGet(noise, s, fx + x, fz + z, out var c, out var y)) continue;
-                    float d = (c - from).sqrMagnitude;
-                    if (d < best) { best = d; mouth = c; yaw = y; }
-                }
+            for (int ring = 0; ring <= maxChunks; ring++)
+            {
+                for (int z = -ring; z <= ring; z++)
+                    for (int x = -ring; x <= ring; x++)
+                    {
+                        if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) != ring) continue;
+                        if (!HasArt(noise.Seed, s, fx + x, fz + z) || !TryGet(noise, s, fx + x, fz + z, out var c, out var y)) continue;
+                        float d = (c - from).sqrMagnitude;
+                        if (d < best) { best = d; mouth = c; yaw = y; }
+                    }
+                if (best < float.MaxValue && ring * s.chunkSize > Mathf.Sqrt(best) + s.chunkSize) return true;
+            }
             return best < float.MaxValue;
         }
 
