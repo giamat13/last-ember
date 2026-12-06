@@ -23,6 +23,17 @@ namespace LastEmber.Core
         public Gradient ambientGround;
         public Gradient fogColor;
         public AnimationCurve fogDensity = AnimationCurve.Constant(0, 1, 0.004f);
+
+        [Header("Dynamic skybox")]
+        [Tooltip("Procedural skybox tint through the 24-hour day.")]
+        public Gradient skyboxTint;
+        [Tooltip("Procedural skybox ground/horizon tint through the 24-hour day.")]
+        public Gradient skyboxGroundColor;
+        [Tooltip("Procedural skybox exposure at each sun elevation, in degrees.")]
+        public AnimationCurve skyboxExposureByElevation = AnimationCurve.Linear(-90f, 0.02f, 90f, 1.1f);
+        [Tooltip("Procedural skybox atmospheric thickness at each sun elevation, in degrees.")]
+        public AnimationCurve skyboxAtmosphereByElevation = AnimationCurve.Linear(-90f, 1.1f, 90f, 1.1f);
+
         [Tooltip("Fog is at least this / view distance thick, so the edge of the drawn world fades out (3 = about 5% left).")]
         public float fogEdgeFade = 3f;
         [Tooltip("Moonlight intensity at full moon.")]
