@@ -16,11 +16,13 @@ namespace LastEmber.Tests
 
             float leftEdgeU = Mathf.Repeat(left.x + 128f / tileSize.x, 1f);
             float rightStartU = Mathf.Repeat(right.x, 1f);
-            float leftEdgeV = Mathf.Repeat(left.y + 128f / tileSize.y, 1f);
-            float rightStartV = Mathf.Repeat(right.y, 1f);
+            var lower = TerrainLayerTiling.GetAlignedOffset(new Vector2(0f, -128f), tileSize, baseOffset);
+            var upper = TerrainLayerTiling.GetAlignedOffset(new Vector2(0f, 0f), tileSize, baseOffset);
+            float lowerEdgeV = Mathf.Repeat(lower.y + 128f / tileSize.y, 1f);
+            float upperStartV = Mathf.Repeat(upper.y, 1f);
 
             Assert.AreEqual(rightStartU, leftEdgeU, 0.0001f);
-            Assert.AreEqual(rightStartV, leftEdgeV, 0.0001f);
+            Assert.AreEqual(upperStartV, lowerEdgeV, 0.0001f);
         }
 
         [Test]
