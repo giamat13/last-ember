@@ -110,6 +110,12 @@ namespace LastEmber.World
                 WorldItem.Quiet = false;
                 if (item == null) continue;
                 if (!string.IsNullOrEmpty(s.id)) item.netId = s.id;
+                if (s.hasFoodScraps)
+                {
+                    var scraps = item.GetComponent<FoodScraps>();
+                    if (scraps == null) scraps = item.gameObject.AddComponent<FoodScraps>();
+                    scraps.RestoreExpiry(s.foodScrapsRotAtHour);
+                }
                 var body = item.GetComponent<Rigidbody>();
                 item.stuckInGround = s.stuckInGround;
                 if (body == null) continue;
@@ -135,10 +141,13 @@ namespace LastEmber.World
             foreach (var w in WorldItem.Dropped)
             {
                 if (w == null || w.item == null || w.count <= 0) continue;
+                var scraps = w.GetComponent<FoodScraps>();
                 data.droppedItems.Add(new DroppedItemSave
                 {
                     stack = new StackSave { item = w.item.id, count = w.count, durabilityLeft = w.durabilityLeft, collectedAtHour = w.collectedAtHour, burnedMinutes = w.burnedMinutes, lit = w.lit },
                     position = w.transform.position, rotation = w.transform.rotation, stuckInGround = w.stuckInGround, id = w.netId,
+                    hasFoodScraps = scraps != null,
+                    foodScrapsRotAtHour = scraps != null ? scraps.RotAtHour : 0d,
                 });
             }
             // A spear in the air when the game is saved comes back where it was and falls.

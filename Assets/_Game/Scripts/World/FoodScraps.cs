@@ -7,7 +7,6 @@ namespace LastEmber.World
     /// <summary>
     /// Bones with meat still on them left after a meal (#191). Until they rot or you pick them up, they smell:
     /// predators downwind smell you from further away. Clean camp, safer nights.
-    /// shortcut: the smell is not saved (after loading only the bone item is there), save it if it matters in play.
     /// </summary>
     public class FoodScraps : MonoBehaviour
     {
@@ -20,11 +19,32 @@ namespace LastEmber.World
 
         private static readonly List<FoodScraps> all = new List<FoodScraps>();
         private double rotAtHour;
+        private bool expiryInitialized;
+
+        /// <summary>Absolute game hour when the scraps stop smelling and disappear.</summary>
+        public double RotAtHour => rotAtHour;
 
         private void OnEnable()
         {
             all.Add(this);
-            rotAtHour = GameClock.TotalHours + rotDays * 24f;
+            if (!expiryInitialized)
+            {
+                rotAtHour = GameClock.TotalHours + rotDays * 24f;
+                expiryInitialized = true;
+            }
+        }
+
+        /// <summary>Restores the original expiry instead of granting the scraps a fresh three days.</summary>
+        public bool RestoreExpiry(double savedRotAtHour)
+        {
+            rotAtHour = savedRotAtHour;
+            expiryInitialized = true;
+            if (rotAtHour > GameClock.TotalHours) return true;
+
+            all.Remove(this);
+            enabled = false;
+            Destroy(this);
+            return false;
         }
 
         private void OnDisable() => all.Remove(this);

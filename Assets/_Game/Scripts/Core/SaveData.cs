@@ -197,6 +197,8 @@ namespace LastEmber.Core
         public Quaternion rotation;
         public bool stuckInGround;
         public string id; // same on every player's computer (online), empty in old saves
+        public bool hasFoodScraps; // bones left after eating; false in saves made before #201
+        public double foodScrapsRotAtHour; // absolute game hour; 0 in older saves
     }
 
     [Serializable]
