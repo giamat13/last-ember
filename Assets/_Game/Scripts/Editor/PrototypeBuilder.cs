@@ -107,6 +107,13 @@ namespace LastEmber.EditorTools
             return c;
         }
 
+        private static AnimationCurve ElevationCurve(params (float elevation, float v)[] keys)
+        {
+            var c = new AnimationCurve(keys.Select(k => new Keyframe(k.elevation, k.v)).ToArray());
+            for (int i = 0; i < c.length; i++) c.SmoothTangents(i, 0f);
+            return c;
+        }
+
         private static void BuildData(Build b)
         {
             string s = DataDir + "/Settings";
@@ -114,19 +121,72 @@ namespace LastEmber.EditorTools
             // --- Time: a fast day for the prototype (12 real minutes), long enough nights to need a fire.
             var t = b.time = BuildUtil.LoadOrCreate<TimeSettings>(s + "/TimeSettings.asset");
             t.realMinutesPerDay = 12f; t.startHour = 9f; t.sunriseHour = 6f; t.sunsetHour = 21f; t.daysPerSeason = 6;
-            Color night = new Color(0.05f, 0.07f, 0.14f), dawn = new Color(1f, 0.55f, 0.32f), day = new Color(1f, 0.95f, 0.86f), dusk = new Color(1f, 0.58f, 0.34f);
-            t.sunColor = G((0, night), (5.5f, night), (6.6f, dawn), (9f, day), (18f, day), (20.4f, dusk), (21.5f, night), (24, night));
-            t.sunIntensity = Curve((0, 0), (5.6f, 0), (7f, 0.75f), (10f, 1.25f), (17f, 1.25f), (20.3f, 0.6f), (21.4f, 0f), (24, 0));
-            t.ambientSky = G((0, new Color(0.025f, 0.03f, 0.055f)), (5f, new Color(0.03f, 0.035f, 0.06f)), (6.8f, new Color(0.28f, 0.25f, 0.30f)),
-                (10f, new Color(0.45f, 0.50f, 0.58f)), (17f, new Color(0.45f, 0.50f, 0.58f)), (20.5f, new Color(0.32f, 0.24f, 0.24f)), (22f, new Color(0.03f, 0.035f, 0.06f)), (24, new Color(0.025f, 0.03f, 0.055f)));
-            t.ambientEquator = G((0, new Color(0.018f, 0.02f, 0.035f)), (5f, new Color(0.02f, 0.022f, 0.04f)), (6.8f, new Color(0.25f, 0.2f, 0.2f)),
-                (10f, new Color(0.34f, 0.35f, 0.34f)), (17f, new Color(0.34f, 0.35f, 0.34f)), (20.5f, new Color(0.28f, 0.2f, 0.17f)), (22f, new Color(0.02f, 0.022f, 0.04f)), (24, new Color(0.018f, 0.02f, 0.035f)));
-            t.ambientGround = G((0, new Color(0.01f, 0.01f, 0.015f)), (6.8f, new Color(0.12f, 0.1f, 0.09f)), (10f, new Color(0.19f, 0.18f, 0.15f)),
-                (17f, new Color(0.19f, 0.18f, 0.15f)), (20.5f, new Color(0.14f, 0.1f, 0.08f)), (22f, new Color(0.01f, 0.01f, 0.015f)), (24, new Color(0.01f, 0.01f, 0.015f)));
-            t.fogColor = G((0, new Color(0.02f, 0.025f, 0.045f)), (5f, new Color(0.03f, 0.035f, 0.06f)), (6.8f, new Color(0.55f, 0.47f, 0.45f)),
-                (10f, new Color(0.62f, 0.68f, 0.74f)), (17f, new Color(0.62f, 0.68f, 0.74f)), (20.5f, new Color(0.5f, 0.36f, 0.3f)), (22f, new Color(0.03f, 0.035f, 0.06f)), (24, new Color(0.02f, 0.025f, 0.045f)));
+            Color night = new Color(0.05f, 0.07f, 0.14f);
+            Color blueHour = new Color(0.28f, 0.32f, 0.48f);
+            Color dawn = new Color(1f, 0.42f, 0.25f);
+            Color warmLight = new Color(1f, 0.72f, 0.52f);
+            Color day = new Color(1f, 0.95f, 0.86f);
+            Color dusk = new Color(1f, 0.48f, 0.29f);
+            t.sunColor = G(
+                (0, night), (5.2f, blueHour), (6.0f, dawn), (6.8f, warmLight), (7.8f, day),
+                (9f, day), (18f, day), (19.4f, warmLight), (20.3f, dusk), (21.1f, blueHour),
+                (22.2f, night), (24, night));
+            t.sunIntensity = Curve(
+                (0, 0), (5.6f, 0), (6.2f, 0.15f), (6.8f, 0.55f), (8f, 0.9f), (10f, 1.25f),
+                (17f, 1.25f), (18.5f, 1.1f), (19.5f, 0.85f), (20.3f, 0.5f), (21.1f, 0.05f),
+                (21.5f, 0), (24, 0));
+
+            // The world light and fog share the longer blue-hour and warm-horizon transitions.
+            t.ambientSky = G(
+                (0, new Color(0.025f, 0.03f, 0.055f)), (5f, new Color(0.035f, 0.045f, 0.075f)),
+                (5.8f, new Color(0.13f, 0.11f, 0.18f)), (6.5f, new Color(0.29f, 0.19f, 0.21f)),
+                (7.5f, new Color(0.38f, 0.32f, 0.36f)), (9.5f, new Color(0.45f, 0.50f, 0.58f)),
+                (18f, new Color(0.45f, 0.50f, 0.58f)), (19.5f, new Color(0.40f, 0.25f, 0.25f)),
+                (20.4f, new Color(0.30f, 0.18f, 0.21f)), (21.3f, new Color(0.12f, 0.085f, 0.14f)),
+                (22.2f, new Color(0.03f, 0.035f, 0.06f)), (24, new Color(0.025f, 0.03f, 0.055f)));
+            t.ambientEquator = G(
+                (0, new Color(0.018f, 0.02f, 0.035f)), (5f, new Color(0.025f, 0.03f, 0.052f)),
+                (5.8f, new Color(0.10f, 0.075f, 0.12f)), (6.5f, new Color(0.24f, 0.15f, 0.15f)),
+                (7.5f, new Color(0.29f, 0.24f, 0.24f)), (9.5f, new Color(0.34f, 0.35f, 0.34f)),
+                (18f, new Color(0.34f, 0.35f, 0.34f)), (19.5f, new Color(0.28f, 0.17f, 0.15f)),
+                (20.4f, new Color(0.20f, 0.12f, 0.12f)), (21.3f, new Color(0.08f, 0.055f, 0.09f)),
+                (22.2f, new Color(0.02f, 0.022f, 0.04f)), (24, new Color(0.018f, 0.02f, 0.035f)));
+            t.ambientGround = G(
+                (0, new Color(0.01f, 0.01f, 0.015f)), (5.8f, new Color(0.035f, 0.025f, 0.03f)),
+                (6.5f, new Color(0.10f, 0.07f, 0.06f)), (8f, new Color(0.16f, 0.14f, 0.12f)),
+                (10f, new Color(0.19f, 0.18f, 0.15f)), (17f, new Color(0.19f, 0.18f, 0.15f)),
+                (19.5f, new Color(0.13f, 0.075f, 0.06f)), (20.4f, new Color(0.075f, 0.045f, 0.05f)),
+                (22f, new Color(0.01f, 0.01f, 0.015f)), (24, new Color(0.01f, 0.01f, 0.015f)));
+            t.fogColor = G(
+                (0, new Color(0.02f, 0.025f, 0.045f)), (5f, new Color(0.035f, 0.04f, 0.07f)),
+                (5.8f, new Color(0.19f, 0.13f, 0.17f)), (6.6f, new Color(0.57f, 0.34f, 0.27f)),
+                (8.2f, new Color(0.56f, 0.58f, 0.62f)), (10f, new Color(0.62f, 0.68f, 0.74f)),
+                (17f, new Color(0.62f, 0.68f, 0.74f)), (19.5f, new Color(0.52f, 0.29f, 0.22f)),
+                (20.5f, new Color(0.40f, 0.22f, 0.20f)), (21.5f, new Color(0.08f, 0.07f, 0.12f)),
+                (22.2f, new Color(0.03f, 0.035f, 0.06f)), (24, new Color(0.02f, 0.025f, 0.045f)));
             t.fogDensity = Curve((0, 0.012f), (5f, 0.014f), (7f, 0.018f), (10f, 0.008f), (18f, 0.008f), (21f, 0.011f), (24, 0.012f));
-            t.moonMaxIntensity = 0.09f;
+
+            // The whole procedural sky dome changes over the day; low sun thickens the atmosphere.
+            t.skyboxTint = G(
+                (0, new Color(0.30f, 0.36f, 0.52f)), (4.8f, new Color(0.36f, 0.42f, 0.58f)),
+                (5.6f, new Color(0.48f, 0.40f, 0.52f)), (6.3f, new Color(0.78f, 0.48f, 0.38f)),
+                (7.2f, new Color(0.64f, 0.55f, 0.56f)), (9f, new Color(0.52f, 0.62f, 0.76f)),
+                (18f, new Color(0.52f, 0.62f, 0.76f)), (19.4f, new Color(0.69f, 0.48f, 0.42f)),
+                (20.2f, new Color(0.86f, 0.48f, 0.34f)), (21.1f, new Color(0.47f, 0.38f, 0.52f)),
+                (22.2f, new Color(0.31f, 0.36f, 0.52f)), (24, new Color(0.30f, 0.36f, 0.52f)));
+            t.skyboxGroundColor = G(
+                (0, new Color(0.018f, 0.025f, 0.05f)), (4.8f, new Color(0.045f, 0.055f, 0.09f)),
+                (5.6f, new Color(0.10f, 0.065f, 0.09f)), (6.3f, new Color(0.34f, 0.16f, 0.12f)),
+                (7.2f, new Color(0.30f, 0.21f, 0.19f)), (9f, new Color(0.25f, 0.28f, 0.31f)),
+                (18f, new Color(0.25f, 0.28f, 0.31f)), (19.4f, new Color(0.34f, 0.17f, 0.12f)),
+                (20.2f, new Color(0.42f, 0.18f, 0.12f)), (21.1f, new Color(0.09f, 0.065f, 0.11f)),
+                (22.2f, new Color(0.025f, 0.03f, 0.06f)), (24, new Color(0.018f, 0.025f, 0.05f)));
+            t.skyboxExposureByElevation = ElevationCurve(
+                (-90f, 0.02f), (-18f, 0.02f), (-8f, 0.035f), (-4f, 0.10f), (-1f, 0.25f),
+                (0f, 0.42f), (1f, 0.56f), (4f, 0.78f), (10f, 0.98f), (20f, 1.08f), (90f, 1.1f));
+            t.skyboxAtmosphereByElevation = ElevationCurve(
+                (-90f, 1.05f), (-18f, 1.05f), (-8f, 1.12f), (-4f, 1.35f), (-1f, 2.05f),
+                (0f, 2.4f), (2f, 2.2f), (6f, 1.55f), (12f, 1.2f), (30f, 1.1f), (90f, 1.1f));            t.moonMaxIntensity = 0.09f;
             t.moonColor = new Color(0.55f, 0.65f, 0.9f);
             t.latitude = 46f;
             t.starCatalog = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Game/Data/Sky/Stars_BSC5.txt");

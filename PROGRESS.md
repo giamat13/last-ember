@@ -1,6 +1,6 @@
 # Progress
 
-Phase 2 – Prototype ("is it fun?"). Updated 2026-12-02.
+Phase 2 – Prototype ("is it fun?"). Updated 2026-12-06.
 
 ## Done
 - **Hide covering (#173):** added a discoverable "Hide covering" insight to the technology tree. The Cover action is locked until the insight is learned; old saves that are already covered can still remove the hide. Existing inventory is re-checked on startup so a hide in an older save can trigger the idea.
@@ -101,3 +101,5 @@ FPS was not measured again after the skills and ideas work (2026-11-29).
 - 2026-12-04 Camp atmosphere: recorded fire crackle (#122) and far wolves at night (#121), breath vapor in the cold (#92), smoke and sparks drift with the wind (#188), stone seat by the fire (#187), worn paths (#190), bones and scraps after meals (#191). Fire flicker (#189) already existed.
 - **Performance pass (2026-12-04):** profiled Low in Play Mode (`AgentScripts/Prof.cs`). The game is GPU-bound (Intel Graphics, ~11 ms GPU per frame, 38 SetPass calls, render settings already lean), so only invisible CPU work was cut: berry/plant `Harvestable.Update` ~4× cheaper per plant (cached shown state), nettle patches update their look once per game hour, and per-frame `LayerMask.GetMask` allocations were cached (dismantle, animal sight, crouch headroom, build ghost). No gameplay or visual change; 142 edit-mode tests pass.
 - **Real night sky (#9) and fog sight (#129) (2026-12-04):** real Ice-Age stars (Yale catalogue + proper motion + precession), Milky Way, moon with real phase and rise/set; moonlight follows the moon. Animals see less in thick fog (`fog set <n>` / `fog reset`). 150 edit-mode tests pass; checked in Play Mode at full moon and new moon. FPS not reprofiled (3 extra draws at night only).
+
+- **Dynamic sky and sunrise/sunset (#26, #30) (2026-12-06):** the existing procedural skybox now changes tint and ground/horizon colour over the day; exposure and atmospheric thickness follow sun elevation for a warm, gradual dawn and dusk. Sunlight, ambient light and fog use longer blue-hour and golden-hour transitions. Settings are stored in `TimeSettings`; legacy assets retain fallbacks. Added Edit Mode tests for the sky gradients and elevation curves. Unity tests, Play Mode and FPS profiling have not yet been run for this change.

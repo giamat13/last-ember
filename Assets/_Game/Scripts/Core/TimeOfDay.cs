@@ -140,10 +140,25 @@ namespace LastEmber.Core
 
             if (skyMaterial != null)
             {
+                // Skybox colours follow the clock; exposure and atmospheric depth follow the sun's height.
+                if (skyMaterial.HasProperty("_SkyTint") && settings.skyboxTint != null)
+                    skyMaterial.SetColor("_SkyTint", settings.skyboxTint.Evaluate(t01));
+                if (skyMaterial.HasProperty("_GroundColor") && settings.skyboxGroundColor != null)
+                    skyMaterial.SetColor("_GroundColor", settings.skyboxGroundColor.Evaluate(t01));
                 if (skyMaterial.HasProperty("_Exposure"))
-                    skyMaterial.SetFloat("_Exposure", Mathf.Lerp(0.02f, 1.1f, Mathf.Clamp01(elevation / 15f + 0.25f)));
+                {
+                    float exposure = settings.skyboxExposureByElevation != null
+                        ? settings.skyboxExposureByElevation.Evaluate(elevation)
+                        : Mathf.Lerp(0.02f, 1.1f, Mathf.Clamp01(elevation / 15f + 0.25f));
+                    skyMaterial.SetFloat("_Exposure", exposure);
+                }
                 if (skyMaterial.HasProperty("_AtmosphereThickness"))
-                    skyMaterial.SetFloat("_AtmosphereThickness", 1.1f);
+                {
+                    float atmosphere = settings.skyboxAtmosphereByElevation != null
+                        ? settings.skyboxAtmosphereByElevation.Evaluate(elevation)
+                        : 1.1f;
+                    skyMaterial.SetFloat("_AtmosphereThickness", atmosphere);
+                }
             }
             if (sun != null) RenderSettings.sun = sun;
         }
