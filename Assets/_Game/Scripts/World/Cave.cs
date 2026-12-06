@@ -31,7 +31,14 @@ namespace LastEmber.World
             IsDen = den;
             HasArt = art;
             var wall = transform.Find("Art");
-            if (wall != null) wall.gameObject.SetActive(art);
+            if (wall == null) return;
+            wall.gameObject.SetActive(art);
+            // every cave shows its own few paintings, the same each time (the key's characters stand in for a seed)
+            int h = 17;
+            foreach (char c in key) h = h * 31 + c;
+            int must = (h & 0xFF) % wall.childCount;
+            for (int i = 0; i < wall.childCount; i++)
+                wall.GetChild(i).gameObject.SetActive(i == must || ((h >> (8 + i * 3)) & 7) < 5);
         }
 
         private void Update()

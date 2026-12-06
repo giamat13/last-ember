@@ -319,7 +319,7 @@ namespace LastEmber.Core
             {"msg.doused", "The water puts the fire out."},
             {"msg.cooked", "It sizzles over the fire. Cooked."},
             {"msg.nettle_sting", "The nettle stings your hands."},
-            {"msg.cave_art", "Faded paintings cover the wall: hands and a mammoth. A tribe lived here long ago."},
+            {"msg.cave_art", "Faded paintings cover the walls: hands, hunters, animals. A tribe lived here long ago."},
             {"msg.spoiled", "It smells rotten."},
             {"msg.needhide", "You need a hide to cover yourself."},
             {"msg.needcovertech", "Discover Hide covering in the technology tree first."},

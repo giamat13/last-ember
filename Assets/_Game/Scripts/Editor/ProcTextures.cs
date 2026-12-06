@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.IO;
 using UnityEditor;
@@ -275,31 +276,107 @@ namespace LastEmber.EditorTools
             return Mathf.Min(d, SegDist(lx, ly, 0.07f, -0.03f, 0.17f, 0.07f) - 0.017f);
         }
 
-        /// <summary>Old cave paintings (#141). Kind 0: stencilled hands in red ochre; kind 1: a mammoth in charcoal. Worn and patchy.</summary>
-        public static Texture2D CavePaint(int kind) => Make(kind == 0 ? "T_CavePaint_Hands" : "T_CavePaint_Mammoth", 512, (u, v) =>
+        public static readonly string[] CavePaintNames = { "Hands", "Mammoth", "Reindeer", "Hunters", "Signs" };
+
+        private static Vector2[] Line(params float[] xy)
         {
-            float wear = Mathf.Clamp01(Fbm(u, v, 6, 31 + kind, 4) * 2.2f - 0.35f); // 0 = rubbed away
-            float a; Color c;
-            if (kind == 0)
+            var p = new Vector2[xy.Length / 2];
+            for (int i = 0; i < p.Length; i++) p[i] = new Vector2(xy[2 * i], xy[2 * i + 1]);
+            return p;
+        }
+
+        private static Vector2[] Loop(float cx, float cy, float r, float from = 0f, float to = 360f, int n = 14)
+        {
+            var p = new Vector2[n + 1];
+            for (int i = 0; i <= n; i++) { float a = Mathf.Lerp(from, to, (float)i / n) * Mathf.Deg2Rad; p[i] = new Vector2(cx + r * Mathf.Cos(a), cy + r * Mathf.Sin(a)); }
+            return p;
+        }
+
+        /// <summary>The strokes of one painting, each a polyline in 0..1 (drawn by hand: no ellipses, no straight rulers).</summary>
+        private static List<Vector2[]> CavePaintStrokes(int kind)
+        {
+            var s = new List<Vector2[]>();
+            switch (kind)
             {
-                // pigment blown round the hand: the hand itself stays bare
-                float d = Mathf.Min(HandDist(u, v, 0.3f, 0.32f, 15f), Mathf.Min(HandDist(u, v, 0.66f, 0.45f, -20f), HandDist(u, v, 0.45f, 0.72f, 5f)));
-                a = d > 0f ? Mathf.Clamp01(1f - d / 0.06f) : 0f;
-                c = new Color(0.5f, 0.17f, 0.09f);
+                case 1: // mammoth: back and hump, belly, four legs, trunk, tusk, a few hair strokes
+                    s.Add(Line(0.9f, 0.16f, 0.88f, 0.3f, 0.84f, 0.42f, 0.78f, 0.56f, 0.68f, 0.62f, 0.55f, 0.66f, 0.42f, 0.74f, 0.3f, 0.66f, 0.2f, 0.5f, 0.18f, 0.36f, 0.22f, 0.3f));
+                    s.Add(Line(0.82f, 0.36f, 0.74f, 0.34f, 0.6f, 0.32f, 0.45f, 0.33f, 0.3f, 0.32f, 0.22f, 0.3f));
+                    s.Add(Line(0.3f, 0.32f, 0.31f, 0.1f)); s.Add(Line(0.39f, 0.33f, 0.37f, 0.1f));
+                    s.Add(Line(0.6f, 0.32f, 0.6f, 0.1f)); s.Add(Line(0.7f, 0.34f, 0.73f, 0.12f));
+                    s.Add(Line(0.82f, 0.4f, 0.92f, 0.34f, 0.95f, 0.26f));
+                    s.Add(Line(0.3f, 0.5f, 0.45f, 0.52f)); s.Add(Line(0.32f, 0.42f, 0.5f, 0.44f)); s.Add(Line(0.5f, 0.56f, 0.64f, 0.54f));
+                    break;
+                case 2: // reindeer with big antlers
+                    s.Add(Line(0.25f, 0.5f, 0.4f, 0.54f, 0.6f, 0.52f, 0.66f, 0.48f, 0.74f, 0.62f, 0.8f, 0.7f, 0.88f, 0.66f, 0.9f, 0.6f));
+                    s.Add(Line(0.25f, 0.5f, 0.24f, 0.42f, 0.35f, 0.38f, 0.55f, 0.38f, 0.64f, 0.42f));
+                    s.Add(Line(0.3f, 0.4f, 0.28f, 0.1f)); s.Add(Line(0.36f, 0.39f, 0.38f, 0.1f));
+                    s.Add(Line(0.56f, 0.38f, 0.55f, 0.1f)); s.Add(Line(0.62f, 0.4f, 0.66f, 0.1f));
+                    s.Add(Line(0.8f, 0.7f, 0.77f, 0.84f, 0.7f, 0.95f)); s.Add(Line(0.77f, 0.84f, 0.84f, 0.92f));
+                    s.Add(Line(0.78f, 0.78f, 0.69f, 0.82f)); s.Add(Line(0.82f, 0.7f, 0.9f, 0.82f, 0.93f, 0.94f));
+                    break;
+                case 3: // hunters with spears, one behind the other
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float x = 0.2f + i * 0.28f, y = i == 1 ? 0.04f : 0f;
+                        s.Add(Loop(x, 0.66f + y, 0.035f, 0f, 360f, 8));
+                        s.Add(Line(x, 0.62f + y, x + 0.01f, 0.4f + y));
+                        s.Add(Line(x + 0.01f, 0.4f + y, x - 0.06f, 0.18f + y)); s.Add(Line(x + 0.01f, 0.4f + y, x + 0.07f, 0.2f + y));
+                        s.Add(Line(x, 0.56f + y, x + 0.1f, 0.6f + y));
+                        s.Add(Line(x + 0.04f, 0.22f + y, x + 0.12f, 0.58f + y, x + 0.2f, 0.92f + y));
+                    }
+                    break;
+                case 4: // signs: rows of dots, a zigzag, a spiral, a sun
+                    for (int i = 0; i < 6; i++) s.Add(Line(0.08f + i * 0.07f, 0.88f, 0.082f + i * 0.07f, 0.885f));
+                    s.Add(Line(0.1f, 0.62f, 0.18f, 0.74f, 0.26f, 0.6f, 0.34f, 0.74f, 0.42f, 0.6f, 0.5f, 0.74f));
+                    var sp = new Vector2[28];
+                    for (int i = 0; i < sp.Length; i++) { float a = i * 0.45f, r = 0.012f + i * 0.0045f; sp[i] = new Vector2(0.75f + r * Mathf.Cos(a), 0.7f + r * Mathf.Sin(a)); }
+                    s.Add(sp);
+                    s.Add(Loop(0.3f, 0.3f, 0.09f, 0f, 360f, 10));
+                    for (int i = 0; i < 9; i++) { float a = i * 40f * Mathf.Deg2Rad; s.Add(Line(0.3f + 0.12f * Mathf.Cos(a), 0.3f + 0.12f * Mathf.Sin(a), 0.3f + 0.19f * Mathf.Cos(a), 0.3f + 0.19f * Mathf.Sin(a))); }
+                    s.Add(Line(0.6f, 0.15f, 0.64f, 0.4f)); s.Add(Line(0.68f, 0.15f, 0.71f, 0.4f)); s.Add(Line(0.76f, 0.15f, 0.78f, 0.4f)); s.Add(Line(0.58f, 0.3f, 0.82f, 0.28f));
+                    break;
             }
-            else
+            return s;
+        }
+
+        /// <summary>
+        /// Old cave paintings (#141), made to look done by hand with chalk, charcoal and ochre on rock: wobbling lines of uneven
+        /// pressure, gritty edges that break up, and patches rubbed away. Kind 0 is stencilled hands (pigment blown round them).
+        /// </summary>
+        public static Texture2D CavePaint(int kind)
+        {
+            var strokes = CavePaintStrokes(kind);
+            var ochre = new Color(0.55f, 0.18f, 0.09f);
+            var chalk = new Color(0.9f, 0.86f, 0.75f);
+            var col = kind == 0 || kind == 2 ? ochre : chalk;
+            return Make("T_CavePaint_" + CavePaintNames[kind], 512, (u, v) =>
             {
-                float E(float cx, float cy, float rx, float ry) => Mathf.Sqrt((u - cx) * (u - cx) / (rx * rx) + (v - cy) * (v - cy) / (ry * ry)) - 1f;
-                float d = Mathf.Min(Mathf.Min(E(0.48f, 0.45f, 0.3f, 0.17f), E(0.38f, 0.58f, 0.15f, 0.14f)), E(0.76f, 0.44f, 0.1f, 0.13f));
-                float legs = Mathf.Min(Mathf.Min(SegDist(u, v, 0.28f, 0.4f, 0.27f, 0.1f), SegDist(u, v, 0.4f, 0.35f, 0.4f, 0.1f)),
-                                       Mathf.Min(SegDist(u, v, 0.58f, 0.35f, 0.58f, 0.1f), SegDist(u, v, 0.7f, 0.4f, 0.72f, 0.1f))) - 0.028f;
-                float trunk = SegDist(u, v, 0.83f, 0.42f, 0.9f, 0.2f) - 0.03f, tusk = SegDist(u, v, 0.82f, 0.36f, 0.93f, 0.3f) - 0.012f;
-                float s = Mathf.Min(Mathf.Min(d * 0.2f, legs), Mathf.Min(trunk, tusk));
-                a = s < 0.01f ? 1f : 0f;
-                c = new Color(0.07f, 0.065f, 0.06f);
-            }
-            return new Color(c.r, c.g, c.b, a * wear * 0.9f);
-        }, alpha: true, maxSize: 512, clamp: true);
+                // the hand wobbles: slow drift plus a little jitter
+                float wu = u + (Fbm(u, v, 4, 41 + kind, 2) - 0.5f) * 0.03f + (Value(u, v, 24, 7) - 0.5f) * 0.006f;
+                float wv = v + (Fbm(u, v, 4, 59 + kind, 2) - 0.5f) * 0.03f + (Value(u, v, 24, 9) - 0.5f) * 0.006f;
+                float grit = Value(u, v, 256, 13 + kind);
+                float wear = Mathf.Clamp01(Fbm(u, v, 6, 31 + kind, 4) * 2.4f - 0.45f); // 0 = rubbed away
+                float a;
+                if (kind == 0)
+                {
+                    float d = Mathf.Min(HandDist(wu, wv, 0.3f, 0.32f, 15f), Mathf.Min(HandDist(wu, wv, 0.66f, 0.45f, -20f), HandDist(wu, wv, 0.45f, 0.72f, 5f)));
+                    // blown pigment: a thick speckle near the hand, thinning out
+                    float spray = d > 0f ? Mathf.Clamp01(1f - d / 0.08f) : 0f;
+                    a = Mathf.Clamp01(spray * 1.5f - (1f - grit) * 0.9f);
+                }
+                else
+                {
+                    float d = float.MaxValue;
+                    foreach (var line in strokes)
+                        for (int i = 0; i < line.Length - 1; i++)
+                            d = Mathf.Min(d, SegDist(wu, wv, line[i].x, line[i].y, line[i + 1].x, line[i + 1].y));
+                    float width = 0.011f * (0.6f + 0.9f * Value(u, v, 10, 23 + kind)); // pressure changes along the line
+                    float cover = Mathf.Clamp01(1f - d / width);
+                    a = Mathf.Clamp01(cover * 1.5f - (1f - grit) * 0.75f);
+                }
+                return new Color(col.r, col.g, col.b, a * wear * 0.95f);
+            }, alpha: true, maxSize: 512, clamp: true);
+        }
 
         /// <summary>Soft round particle (flame, smoke).</summary>
         /// <summary>A few pale, thin cuts left by a sharp edge, fading at their ends.</summary>

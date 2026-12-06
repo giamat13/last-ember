@@ -63,13 +63,11 @@ namespace LastEmber.EditorTools
         private static void BuildCaveArt(WorldGenSettings s, Transform cave)
         {
             var art = BuildUtil.Child("Art", cave, Vector3.zero);
-            var mats = new[]
-            {
-                BuildUtil.TransparentMaterial(MatDir + "/M_CavePaint_Hands.mat", BuildUtil.Lit, Color.white, false, ProcTextures.CavePaint(0), 0.05f),
-                BuildUtil.TransparentMaterial(MatDir + "/M_CavePaint_Mammoth.mat", BuildUtil.Lit, Color.white, false, ProcTextures.CavePaint(1), 0.05f),
-            };
-            // z along the hall, side (+1 right / -1 left), which painting
-            var spots = new[] { (15.5f, 1f, 0), (18.5f, -1f, 1), (19.8f, 1f, 1), (16.5f, -1f, 0) };
+            var mats = new Material[ProcTextures.CavePaintNames.Length];
+            for (int i = 0; i < mats.Length; i++)
+                mats[i] = BuildUtil.TransparentMaterial($"{MatDir}/M_CavePaint_{ProcTextures.CavePaintNames[i]}.mat", BuildUtil.Lit, Color.white, false, ProcTextures.CavePaint(i), 0.05f);
+            // z along the hall, side (+1 right / -1 left), which painting; each cave shows only some of them (see Cave.Init)
+            var spots = new[] { (14.5f, 1f, 0), (15.5f, -1f, 2), (17.5f, 1f, 1), (18f, -1f, 3), (19.8f, 1f, 4), (19.8f, -1f, 0) };
             foreach (var (z, side, kind) in spots)
             {
                 float hw = Caves.OpenHalfWidth(s, z), h = Caves.OpenHeight(s, z);
@@ -78,7 +76,7 @@ namespace LastEmber.EditorTools
                 var onWall = new Vector3(side * Mathf.Cos(th) * hw, Mathf.Sin(th) * h, 0f);
                 var outward = new Vector3(side * Mathf.Cos(th) / hw, Mathf.Sin(th) / h, 0f).normalized;
                 var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                go.name = kind == 0 ? "Hands" : "Mammoth";
+                go.name = ProcTextures.CavePaintNames[kind];
                 Object.DestroyImmediate(go.GetComponent<Collider>());
                 go.transform.SetParent(art.transform, false);
                 go.transform.localPosition = new Vector3(Caves.PathX(s, z), 0f, z) + onWall - outward * 0.35f;
