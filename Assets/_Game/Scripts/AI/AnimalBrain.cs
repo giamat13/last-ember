@@ -30,7 +30,7 @@ namespace LastEmber.AI
         private Vector3 waterSpot;
         private bool hasWaterSpot;
         public bool IsBurning => burnLeft > 0f;
-        private bool restoring;
+        protected bool restoring;
 
         public AnimalDefinition Definition => definition;
         public bool IsDead { get; private set; }

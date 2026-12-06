@@ -104,6 +104,9 @@ namespace LastEmber.UI
             var amb = UIFactory.Row(list, Loc.Get("settings.ambience"));
             UIFactory.Slider("Ambience", amb, 0f, 1f, SoundSettings.Ambience, v => SoundSettings.SetAmbience(v), 300f);
 
+            var mus = UIFactory.Row(list, Loc.Get("settings.music"));
+            UIFactory.Slider("Music", mus, 0f, 1f, SoundSettings.Music, v => SoundSettings.SetMusic(v), 300f);
+
             info = UIFactory.Text("Info", list, "", 20f, UIFactory.InkDim);
             info.rectTransform.sizeDelta = new Vector2(760f, 60f);
 

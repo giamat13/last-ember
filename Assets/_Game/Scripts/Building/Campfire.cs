@@ -342,7 +342,7 @@ namespace LastEmber.Building
             if (firstFireEver)
             {
                 firstFireEver = false;
-                PlayerAudio.Play(PlayerAudio.Sfx.Sting, 0.5f);
+                PlayerAudio.PlayMusic(PlayerAudio.Sfx.Sting);
             }
         }
     }

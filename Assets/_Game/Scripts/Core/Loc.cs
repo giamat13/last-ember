@@ -208,6 +208,7 @@ namespace LastEmber.Core
             {"settings.invert", "Invert vertical look"},
             {"settings.effects", "Sound effects"},
             {"settings.ambience", "Ambience"},
+            {"settings.music", "Music"},
             {"quality.Low", "Low"},
             {"quality.Medium", "Medium"},
             {"quality.High", "High"},

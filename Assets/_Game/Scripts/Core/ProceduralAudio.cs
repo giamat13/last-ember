@@ -62,6 +62,7 @@ namespace LastEmber.Core
                 case "drill": return Variants("drill", 2, (i, r) => Drill(r));
                 case "ignite": return new[] { Make("ignite", 1.6f, Ignite(new System.Random(5))) };
                 case "sting": return new[] { Make("sting", 6f, Sting()) };
+                case "triumph": return new[] { Make("triumph", 9f, Triumph()) };
                 default: return new AudioClip[0];
             }
         }
@@ -514,6 +515,27 @@ namespace LastEmber.Core
                 d[i] = lp * env * 3f;
             }
             Normalize(d, 0.7f);
+            return d;
+        }
+
+        /// <summary>A slow, low moment for a great hunt: deep open fifths over a soft drum pulse.</summary>
+        private static float[] Triumph()
+        {
+            int n = 9 * Rate;
+            var d = new float[n];
+            float[] freqs = { 82.41f, 123.47f, 164.81f, 246.94f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float env = Mathf.Clamp01(t / 2f) * Mathf.Clamp01((9f - t) / 4f);
+                float v = 0f;
+                for (int k = 0; k < freqs.Length; k++)
+                    v += Mathf.Sin(t * 2f * Mathf.PI * freqs[k] * (1f + 0.002f * k)) * (k == 0 ? 0.5f : 0.25f) * Mathf.Clamp01((t - k * 0.8f) * 1.5f);
+                float beat = t % 1.5f;
+                float drum = Mathf.Sin(beat * 2f * Mathf.PI * 55f) * Mathf.Exp(-beat * 9f) * 0.4f * Mathf.Clamp01((t - 2f) / 2f);
+                d[i] = (v + drum) * env;
+            }
+            Normalize(d, 0.35f);
             return d;
         }
 

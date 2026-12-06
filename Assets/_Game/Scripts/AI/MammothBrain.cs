@@ -130,6 +130,14 @@ namespace LastEmber.AI
             return true;
         }
 
+        protected override void Die()
+        {
+            base.Die();
+            // A great hunt: a rare music moment for a player close enough to have taken part.
+            if (!restoring && player != null && (player.position - transform.position).sqrMagnitude < 60f * 60f)
+                PlayerAudio.PlayMusic(PlayerAudio.Sfx.Triumph);
+        }
+
         private void Trumpet() => PlayerAudio.PlayNamedAt("trumpet", transform.position, 1f, 250f);
 
         protected override void OnHurt(HitInfo hit)

@@ -10,7 +10,7 @@ namespace LastEmber.Player
     /// </summary>
     public class PlayerAudio : MonoBehaviour
     {
-        public enum Sfx { Swing, Throw, HitFlesh, HitHard, Pickup, Eat, Drink, Hurt, Craft, Drill, Ignite, Sting }
+        public enum Sfx { Swing, Throw, HitFlesh, HitHard, Pickup, Eat, Drink, Hurt, Craft, Drill, Ignite, Sting, Triumph }
 
         private static PlayerAudio instance;
         [SerializeField] private AudioSource oneShot;
@@ -139,6 +139,7 @@ namespace LastEmber.Player
                 case Sfx.Craft: return "craft";
                 case Sfx.Drill: return "drill";
                 case Sfx.Ignite: return "ignite";
+                case Sfx.Triumph: return "triumph";
                 default: return "sting";
             }
         }
@@ -148,6 +149,17 @@ namespace LastEmber.Player
         {
             if (instance == null) return;
             instance.PlayClip(ClipName(s), volume, Random.Range(0.94f, 1.06f));
+        }
+
+        private const double MusicCooldownSeconds = 600.0;
+        private static double lastMusic = -MusicCooldownSeconds;
+
+        /// <summary>A rare music moment at the player: plays only if none played in the last 10 minutes, scaled by the music volume.</summary>
+        public static void PlayMusic(Sfx s, float volume = 0.5f)
+        {
+            if (instance == null || Time.realtimeSinceStartupAsDouble - lastMusic < MusicCooldownSeconds) return;
+            lastMusic = Time.realtimeSinceStartupAsDouble;
+            instance.PlayClip(ClipName(s), volume * SoundSettings.Music / Mathf.Max(0.01f, SoundSettings.Effects), 1f);
         }
 
         /// <summary>3D one-shot at a world position.</summary>
