@@ -6,6 +6,13 @@ namespace LastEmber.Tests
 {
     public class TerrainLayerTilingTests
     {
+        private static void AssertSamePhase(float a, float b)
+        {
+            float difference = Mathf.Abs(Mathf.Repeat(a, 1f) - Mathf.Repeat(b, 1f));
+            difference = Mathf.Min(difference, 1f - difference);
+            Assert.LessOrEqual(difference, 0.0001f);
+        }
+
         [Test]
         public void AdjacentChunksHaveTheSameTexturePhaseAtTheirSharedEdge()
         {
@@ -21,8 +28,8 @@ namespace LastEmber.Tests
             float lowerEdgeV = Mathf.Repeat(lower.y + 128f / tileSize.y, 1f);
             float upperStartV = Mathf.Repeat(upper.y, 1f);
 
-            Assert.AreEqual(rightStartU, leftEdgeU, 0.0001f);
-            Assert.AreEqual(upperStartV, lowerEdgeV, 0.0001f);
+            AssertSamePhase(rightStartU, leftEdgeU);
+            AssertSamePhase(upperStartV, lowerEdgeV);
         }
 
         [Test]
@@ -32,10 +39,9 @@ namespace LastEmber.Tests
             var negative = TerrainLayerTiling.GetAlignedOffset(new Vector2(-128f, -256f), tileSize, Vector2.zero);
             var next = TerrainLayerTiling.GetAlignedOffset(new Vector2(0f, -256f), tileSize, Vector2.zero);
 
-            Assert.AreEqual(
+            AssertSamePhase(
                 Mathf.Repeat(negative.x + 128f / tileSize.x, 1f),
-                next.x,
-                0.0001f);
+                next.x);
         }
 
         [Test]
@@ -76,6 +82,31 @@ namespace LastEmber.Tests
             {
                 Object.DestroyImmediate(source);
             }
+        }
+
+
+        [Test]
+        public void TexturePhaseStaysContinuousAcrossManyPositiveAndNegativeChunkBorders()
+        {
+            var tileSizes = new[]
+            {
+                new Vector2(7f, 7f),
+                new Vector2(5f, 5f),
+                new Vector2(9f, 9f),
+                new Vector2(4f, 4f)
+            };
+
+            foreach (var tileSize in tileSizes)
+                for (int chunk = -100; chunk < 100; chunk++)
+                {
+                    float x = chunk * 128f;
+                    var left = TerrainLayerTiling.GetAlignedOffset(new Vector2(x, x), tileSize, Vector2.zero);
+                    var right = TerrainLayerTiling.GetAlignedOffset(new Vector2(x + 128f, x), tileSize, Vector2.zero);
+                    var nextZ = TerrainLayerTiling.GetAlignedOffset(new Vector2(x, x + 128f), tileSize, Vector2.zero);
+
+                    AssertSamePhase(left.x + 128f / tileSize.x, right.x);
+                    AssertSamePhase(left.y + 128f / tileSize.y, nextZ.y);
+                }
         }
 
         [Test]
