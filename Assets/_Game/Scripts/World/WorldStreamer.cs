@@ -51,6 +51,7 @@ namespace LastEmber.World
             public ChunkData data;
             public GameObject root;
             public TerrainData terrainData;
+            public TerrainLayer[] terrainLayers;
             public Mesh waterMesh;
             public MeshRenderer water;
             public Collider ice;
@@ -470,7 +471,10 @@ namespace LastEmber.World
             td.size = new Vector3(Size, settings.terrainHeight, Size);
             td.SetHeights(0, 0, d.heights01);
             if (d.holes != null) td.SetHoles(0, 0, d.holes);
-            td.terrainLayers = settings.terrainLayers;
+            // TerrainLayer assets are shared project assets. Clone them per chunk so each tile can
+            // keep the same world-space texture phase without mutating the shared source assets.
+            chunk.terrainLayers = TerrainLayerTiling.CreateAlignedLayers(settings.terrainLayers, d.origin);
+            td.terrainLayers = chunk.terrainLayers;
 
             var go = Terrain.CreateTerrainGameObject(td);
             go.name = $"Chunk_{chunk.coord.x}_{chunk.coord.y}";
@@ -813,8 +817,13 @@ namespace LastEmber.World
             ignoreRoots.Remove(chunk.pickups);
             if (chunk.root != null) Destroy(chunk.root);
             if (chunk.terrainData != null) Destroy(chunk.terrainData);
+            if (chunk.terrainLayers != null)
+            {
+                foreach (var layer in chunk.terrainLayers)
+                    if (layer != null) Destroy(layer);
+            }
             if (chunk.waterMesh != null) Destroy(chunk.waterMesh);
-            chunk.root = null; chunk.terrainData = null; chunk.waterMesh = null; chunk.data = null;
+            chunk.root = null; chunk.terrainData = null; chunk.terrainLayers = null; chunk.waterMesh = null; chunk.data = null;
         }
 
         // =====================================================================

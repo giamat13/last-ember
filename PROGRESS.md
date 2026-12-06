@@ -3,6 +3,7 @@
 Phase 2 – Prototype ("is it fun?"). Updated 2026-12-06.
 
 ## Done
+- **Terrain texture seams (#199):** each streamed chunk now gets its own cloned TerrainLayer assets with UV offsets derived from its world-space origin, so repeated ground textures keep the same phase across chunk borders. Clones are destroyed with their chunk; shared project assets remain unchanged. Added 5 Edit Mode tests for X/Z borders, negative coordinates, many chunk coordinates, copied settings and zero tile sizes. A separate mathematical stress check passed 6,000 adjacent-border phase cases; Unity tests and in-game rendering still need verification.
 - **Hide covering (#173):** added a discoverable "Hide covering" insight to the technology tree. The Cover action is locked until the insight is learned; old saves that are already covered can still remove the hide. Existing inventory is re-checked on startup so a hide in an older save can trigger the idea.
 - **World:** endless, seeded terrain streamed in chunks; river, slopes, rock/dirt/gravel layers; Blender trees (spruce, pine, birch, with LODs and billboards), rocks, bilberry bushes, deadwood, collectable tall grass, mud banks along the river; 3D Blender grass patches (GPU instanced); fog, day/night, wind, ambient sound.
 - **Player:** first-person movement, look, sprint/stamina, Blender arms with the held item, pick up, harvest, throw, interact.
@@ -55,7 +56,6 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-06.
 - Grass and leaves swaying in the wind.
 
 ## Known bugs
-- A thin seam in the ground texture can show where two terrain chunks meet.
 - Grass and tree leaves do not sway in the wind yet.
 - Animal paths may not go around tree trunks (not checked yet).
 - Underwater muffled sound is not verified by ear.
