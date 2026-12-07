@@ -16,6 +16,8 @@ namespace LastEmber.UI
         private TextMeshProUGUI note;
 
         public bool SettingsOpen => settings != null && settings.gameObject.activeSelf;
+        public bool LearningOpen => settings != null && settings.LearnOpen;
+        public void CloseLearning() => settings?.CloseLearn();
 
         public static PauseMenu Create(Transform parent, System.Action resume)
         {

@@ -154,7 +154,8 @@ namespace LastEmber.UI
                 var build = ctx.GetComponent<BuildMode>();
                 if (pause.gameObject.activeSelf)
                 {
-                    if (pause.SettingsOpen) pause.HideSettings();
+                    if (pause.LearningOpen) pause.CloseLearning();
+                    else if (pause.SettingsOpen) pause.HideSettings();
                     else SetPause(false);
                 }
                 else if (carving.Showing) carving.Close(false);

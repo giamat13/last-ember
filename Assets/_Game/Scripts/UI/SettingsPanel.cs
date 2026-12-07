@@ -19,6 +19,8 @@ namespace LastEmber.UI
         private Button shadows, adaptive, fps, invert;
         private TextMeshProUGUI renderScaleValue, viewDistanceValue, grassValue, info;
         private Action onBack;
+        private Button learnEnabled, learnMode, learnOpen;
+        private LearnEmberPanel learnPanel;
 
         public static SettingsPanel Create(Transform parent, Action onBack)
         {
@@ -30,6 +32,7 @@ namespace LastEmber.UI
             var panel = root.gameObject.AddComponent<SettingsPanel>();
             panel.onBack = onBack;
             panel.Build(root);
+            panel.learnPanel = LearnEmberPanel.Create(root);
             root.gameObject.SetActive(false);
             return panel;
         }
@@ -107,6 +110,11 @@ namespace LastEmber.UI
             var mus = UIFactory.Row(list, Loc.Get("settings.music"));
             UIFactory.Slider("Music", mus, 0f, 1f, SoundSettings.Music, v => SoundSettings.SetMusic(v), 300f);
 
+            var learn = UIFactory.Row(list, Loc.Get("settings.learnember"));
+            learnEnabled = UIFactory.Button("LearnEnabled", learn, "", ToggleLearn, 112f, 40f, 18f);
+            learnMode = UIFactory.Button("LearnMode", learn, "", CycleLearnMode, 150f, 40f, 16f);
+            learnOpen = UIFactory.Button("LearnOpen", learn, Loc.Get("settings.learn.open"), OpenLearn, 120f, 40f, 16f);
+
             info = UIFactory.Text("Info", list, "", 20f, UIFactory.InkDim);
             info.rectTransform.sizeDelta = new Vector2(760f, 60f);
 
@@ -137,6 +145,11 @@ namespace LastEmber.UI
 
         public void Refresh()
         {
+            bool enabled = PlayerPrefs.GetInt("le.learn.enabled", 0) == 1;
+            int mode = Mathf.Clamp(PlayerPrefs.GetInt("le.learn.mode", 0), 0, 2);
+            if (learnEnabled != null) learnEnabled.SetLabel(Loc.Get(enabled ? "settings.on" : "settings.off"));
+            if (learnMode != null) learnMode.SetLabel(Loc.Get("settings.learn.mode." + mode));
+            if (learnOpen != null) learnOpen.interactable = enabled;
             if (Q == null || renderScale == null) return;
             for (int i = 0; i < levelButtons.Count; i++)
             {
@@ -155,6 +168,31 @@ namespace LastEmber.UI
             fps.SetLabel(Loc.Get(Q.ShowFps ? "settings.on" : "settings.off"));
             invert.SetLabel(Loc.Get(PlayerLook.InvertY ? "settings.on" : "settings.off"));
             UpdateInfo();
+        }
+
+        public bool LearnOpen => learnPanel != null && learnPanel.Showing;
+
+        public void CloseLearn() => learnPanel?.CloseFromOwner();
+
+        private void ToggleLearn()
+        {
+            PlayerPrefs.SetInt("le.learn.enabled", PlayerPrefs.GetInt("le.learn.enabled", 0) == 1 ? 0 : 1);
+            PlayerPrefs.Save();
+            Refresh();
+        }
+
+        private void CycleLearnMode()
+        {
+            int mode = (PlayerPrefs.GetInt("le.learn.mode", 0) + 1) % 3;
+            PlayerPrefs.SetInt("le.learn.mode", mode);
+            PlayerPrefs.Save();
+            Refresh();
+        }
+
+        private void OpenLearn()
+        {
+            if (PlayerPrefs.GetInt("le.learn.enabled", 0) != 1 || learnPanel == null) return;
+            learnPanel.Open();
         }
 
         private void UpdateInfo()
