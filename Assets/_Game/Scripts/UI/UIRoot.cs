@@ -26,6 +26,7 @@ namespace LastEmber.UI
         private CraftingPanel crafting;
         private TechnologyTreePanel technologyTree;
         private PauseMenu pause;
+        private LearnEmberController learning;
         private DeathScreen death;
         private SkillsPanel skills;
         private CharacterCreator creator;
@@ -61,6 +62,7 @@ namespace LastEmber.UI
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
             CreateDebugCommandPanel(canvas.transform);
             CreateCheatHistoryPanel(canvas.transform);
+            learning = LearnEmberController.Create(canvas.transform);
         }
 
         private void OnDestroy()
@@ -91,7 +93,7 @@ namespace LastEmber.UI
 
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
                                  technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || pause.gameObject.activeSelf ||
-                                 carving.Showing || creator.Showing ||
+                                 carving.Showing || creator.Showing || (learning != null && learning.Showing) ||
                                  (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf) ||
                                  (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf);
 
@@ -106,6 +108,14 @@ namespace LastEmber.UI
                 if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
                     CloseCheatHistory();
 
+                ctx.InputBlocked = true;
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                return;
+            }
+
+            if (learning != null && learning.Showing)
+            {
                 ctx.InputBlocked = true;
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;

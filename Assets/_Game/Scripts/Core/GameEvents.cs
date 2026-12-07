@@ -30,6 +30,7 @@ namespace LastEmber.Core
 
         public static event Action OnInventoryChanged;
         public static event Action<string> OnItemCollected;            // item id
+        public static event Action<string, int> OnItemsCollected;       // item id, amount actually added to the bag
         public static event Action<string> OnRecipeLearned;            // recipe id
         public static event Action<string> OnItemCrafted;              // item id
         public static event Action<Vector3> OnFireLit;
@@ -89,6 +90,7 @@ namespace LastEmber.Core
         public static void PlayerRespawned() => OnPlayerRespawned?.Invoke();
         public static void InventoryChanged() => OnInventoryChanged?.Invoke();
         public static void ItemCollected(string itemId) => OnItemCollected?.Invoke(itemId);
+        public static void ItemsCollected(string itemId, int count) => OnItemsCollected?.Invoke(itemId, count);
         public static void RecipeLearned(string recipeId) => OnRecipeLearned?.Invoke(recipeId);
         public static void ItemCrafted(string itemId) => OnItemCrafted?.Invoke(itemId);
         public static void FireLit(Vector3 position) => OnFireLit?.Invoke(position);
@@ -108,7 +110,7 @@ namespace LastEmber.Core
         {
             OnTimeOfDayChanged = null; OnNewDay = null; OnNightStarted = null; OnDayStarted = null;
             OnPlayerDamaged = null; OnPlayerDied = null; OnPlayerRespawned = null;
-            OnInventoryChanged = null; OnItemCollected = null; OnRecipeLearned = null; OnItemCrafted = null;
+            OnInventoryChanged = null; OnItemCollected = null; OnItemsCollected = null; OnRecipeLearned = null; OnItemCrafted = null;
             OnFireLit = null; // the online events (OnStructureChanged, OnItemDropped...) are not cleared: the network part listens to them for good
             OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
             OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnStoneShapeRequested = null;

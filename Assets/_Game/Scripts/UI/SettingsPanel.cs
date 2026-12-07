@@ -17,7 +17,11 @@ namespace LastEmber.UI
         private readonly List<Button> levelButtons = new List<Button>();
         private Slider renderScale, viewDistance, grass;
         private Button shadows, adaptive, fps, invert;
-        private TextMeshProUGUI renderScaleValue, viewDistanceValue, grassValue, info;
+        private TextMeshProUGUI renderScaleValue, viewDistanceValue, grassValue, info, depthDescription;
+        private RectTransform settingsList, learnScreen;
+        private Button learnEnabledButton, learnScreenEnableButton;
+        private readonly Button[] topicButtons = new Button[6];
+        private readonly Button[] depthButtons = new Button[3];
         private Action onBack;
 
         public static SettingsPanel Create(Transform parent, Action onBack)
@@ -36,9 +40,9 @@ namespace LastEmber.UI
 
         private void Build(RectTransform root)
         {
-            var list = UIFactory.Rect("List", root);
+            var list = settingsList = UIFactory.Rect("List", root);
             list.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 900f));
-            UIFactory.VerticalList(list, 10f, TextAnchor.UpperCenter);
+            UIFactory.VerticalList(list, 6f, TextAnchor.UpperCenter);
 
             var title = UIFactory.Text("Title", list, Loc.Get("menu.settings"), 40f, UIFactory.Ink);
             title.fontStyle = FontStyles.SmallCaps;
@@ -107,10 +111,148 @@ namespace LastEmber.UI
             var mus = UIFactory.Row(list, Loc.Get("settings.music"));
             UIFactory.Slider("Music", mus, 0f, 1f, SoundSettings.Music, v => SoundSettings.SetMusic(v), 300f);
 
+            var learnRow = UIFactory.Row(list, Loc.Get("learn.title"));
+            learnEnabledButton = UIFactory.Button("LearnEmberToggle", learnRow, "", ToggleLearnEmber, 150f, 40f, 18f);
+            UIFactory.Button("LearnEmberTopics", learnRow, Loc.Get("learn.configure"), ShowLearnSettings, 150f, 40f, 17f);
+
             info = UIFactory.Text("Info", list, "", 20f, UIFactory.InkDim);
-            info.rectTransform.sizeDelta = new Vector2(760f, 60f);
+            info.rectTransform.sizeDelta = new Vector2(760f, 44f);
 
             UIFactory.Button("Back", list, Loc.Get("menu.back"), () => { PlayerPrefs.Save(); onBack?.Invoke(); });
+            BuildLearnSettings(root);
+        }
+
+
+        private void BuildLearnSettings(RectTransform root)
+        {
+            learnScreen = UIFactory.Rect("LearnEmberSettingsScreen", root).Stretch();
+            var backdrop = UIFactory.Image("OpaqueSettingsBackdrop", learnScreen, new Color(0.012f, 0.01f, 0.008f, 1f));
+            backdrop.rectTransform.Stretch();
+            backdrop.raycastTarget = true;
+
+            var frame = UIFactory.Image("LearnSettingsFrame", learnScreen,
+                new Color(0.055f, 0.047f, 0.038f, 1f), UIFactory.PanelFrame).rectTransform;
+            frame.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1120f, 900f));
+
+            var title = UIFactory.Text("LearnSettingsTitle", frame, Loc.Get("learn.settings.title"),
+                36f, UIFactory.Ink, TextAlignmentOptions.Center);
+            title.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
+            title.characterSpacing = 5f;
+            title.rectTransform.Anchor(new Vector2(0.05f, 1f), new Vector2(0.95f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(0f, 50f));
+
+            var description = UIFactory.Text("LearnSettingsDescription", frame,
+                Loc.Get("learn.settings.description"), 19f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            description.rectTransform.Anchor(new Vector2(0.08f, 1f), new Vector2(0.92f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -91f), new Vector2(0f, 52f));
+
+            var enabledLabel = UIFactory.Text("LearnEnabledLabel", frame, Loc.Get("learn.title"),
+                23f, UIFactory.Ink, TextAlignmentOptions.Left);
+            enabledLabel.rectTransform.Anchor(new Vector2(0.12f, 1f), new Vector2(0.56f, 1f),
+                new Vector2(0f, 1f), new Vector2(0f, -165f), new Vector2(0f, 45f));
+            learnScreenEnableButton = UIFactory.Button("LearnEnabledInConfig", frame, "", ToggleLearnEmber, 170f, 46f, 19f);
+            learnScreenEnableButton.GetComponent<RectTransform>().Anchor(new Vector2(0.66f, 1f),
+                new Vector2(0.66f, 1f), new Vector2(0f, 1f), new Vector2(0f, -163f), new Vector2(170f, 46f));
+
+            var depthTitle = UIFactory.Text("LearningDepthTitle", frame, Loc.Get("learn.settings.depth"),
+                22f, UIFactory.Ember, TextAlignmentOptions.Left);
+            depthTitle.rectTransform.Anchor(new Vector2(0.12f, 1f), new Vector2(0.9f, 1f),
+                new Vector2(0f, 1f), new Vector2(0f, -232f), new Vector2(0f, 30f));
+
+            string[] depthLabels = { Loc.Get("learn.depth.deep"), Loc.Get("learn.depth.balanced"), Loc.Get("learn.depth.game") };
+            for (int i = 0; i < depthButtons.Length; i++)
+            {
+                int level = i;
+                depthButtons[i] = UIFactory.Button("LearnDepth" + i, frame, depthLabels[i],
+                    () => { LearnEmberSettings.Depth = (LearnDepth)level; RefreshLearningSettings(); },
+                    235f, 50f, 17f);
+                depthButtons[i].GetComponent<RectTransform>().Anchor(new Vector2(0.12f + i * 0.26f, 1f),
+                    new Vector2(0.12f + i * 0.26f, 1f), new Vector2(0f, 1f),
+                    new Vector2(0f, -272f), new Vector2(235f, 50f));
+            }
+
+            depthDescription = UIFactory.Text("LearningDepthDescription", frame, "", 17f, UIFactory.InkDim, TextAlignmentOptions.Left);
+            depthDescription.rectTransform.Anchor(new Vector2(0.12f, 1f), new Vector2(0.9f, 1f),
+                new Vector2(0f, 1f), new Vector2(0f, -326f), new Vector2(0f, 34f));
+
+            var topicsTitle = UIFactory.Text("LearningTopicsTitle", frame, Loc.Get("learn.settings.topics"),
+                22f, UIFactory.Ember, TextAlignmentOptions.Left);
+            topicsTitle.rectTransform.Anchor(new Vector2(0.12f, 1f), new Vector2(0.9f, 1f),
+                new Vector2(0f, 1f), new Vector2(0f, -370f), new Vector2(0f, 30f));
+
+            for (int i = 0; i < topicButtons.Length; i++)
+            {
+                var topic = (LearnTopic)i;
+                float y = -410f - i * 52f;
+                var label = UIFactory.Text("TopicLabel" + i, frame, Loc.Get(LearnEmberSettings.TopicLocalizationKey(topic)),
+                    21f, UIFactory.Ink, TextAlignmentOptions.Left);
+                label.rectTransform.Anchor(new Vector2(0.12f, 1f), new Vector2(0.72f, 1f),
+                    new Vector2(0f, 1f), new Vector2(0f, y), new Vector2(0f, 38f));
+                topicButtons[i] = UIFactory.Button("TopicToggle" + i, frame, "",
+                    () => { LearnEmberSettings.SetTopicEnabled(topic, !LearnEmberSettings.TopicEnabled(topic)); RefreshLearningSettings(); },
+                    150f, 40f, 18f);
+                topicButtons[i].GetComponent<RectTransform>().Anchor(new Vector2(0.76f, 1f),
+                    new Vector2(0.76f, 1f), new Vector2(0f, 1f), new Vector2(0f, y), new Vector2(150f, 40f));
+            }
+
+            UIFactory.Button("BackFromLearnSettings", frame, Loc.Get("menu.back"), HideLearnSettings, 220f, 52f, 20f)
+                .GetComponent<RectTransform>().Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                    new Vector2(0.5f, 0f), new Vector2(0f, 28f), new Vector2(220f, 52f));
+
+            learnScreen.gameObject.SetActive(false);
+            RefreshLearningSettings();
+        }
+
+        private void ToggleLearnEmber()
+        {
+            LearnEmberSettings.Enabled = !LearnEmberSettings.Enabled;
+            RefreshLearningSettings();
+        }
+
+        private void ShowLearnSettings()
+        {
+            settingsList.gameObject.SetActive(false);
+            learnScreen.gameObject.SetActive(true);
+            RefreshLearningSettings();
+        }
+
+        private void HideLearnSettings()
+        {
+            learnScreen.gameObject.SetActive(false);
+            settingsList.gameObject.SetActive(true);
+        }
+
+        private void RefreshLearningSettings()
+        {
+            if (learnEnabledButton != null)
+                learnEnabledButton.SetLabel(Loc.Get(LearnEmberSettings.Enabled ? "learn.on" : "learn.off"));
+            if (learnScreenEnableButton != null)
+                learnScreenEnableButton.SetLabel(Loc.Get(LearnEmberSettings.Enabled ? "learn.on" : "learn.off"));
+
+            for (int i = 0; i < topicButtons.Length; i++)
+            {
+                if (topicButtons[i] == null) continue;
+                bool on = LearnEmberSettings.TopicEnabled((LearnTopic)i);
+                topicButtons[i].SetLabel(Loc.Get(on ? "learn.on" : "learn.off"));
+                var image = topicButtons[i].targetGraphic as Image;
+                if (image != null) image.color = on ? new Color(1f, 0.68f, 0.39f) : Color.white;
+            }
+
+            for (int i = 0; i < depthButtons.Length; i++)
+            {
+                if (depthButtons[i] == null) continue;
+                var image = depthButtons[i].targetGraphic as Image;
+                if (image != null) image.color = (int)LearnEmberSettings.Depth == i
+                    ? new Color(1f, 0.68f, 0.39f) : Color.white;
+            }
+            if (depthDescription != null)
+            {
+                string key = LearnEmberSettings.Depth == LearnDepth.DeepStudy ? "learn.depth.description.deep" :
+                    LearnEmberSettings.Depth == LearnDepth.Balanced ? "learn.depth.description.balanced" :
+                    "learn.depth.description.game";
+                depthDescription.text = Loc.Get(key);
+            }
         }
 
         private static TextMeshProUGUI ValueLabel(Transform row)
@@ -137,6 +279,7 @@ namespace LastEmber.UI
 
         public void Refresh()
         {
+            RefreshLearningSettings();
             if (Q == null || renderScale == null) return;
             for (int i = 0; i < levelButtons.Count; i++)
             {

@@ -43,7 +43,11 @@ namespace LastEmber.Player
         public int Give(ItemDefinition item, int count)
         {
             int added = Inventory.Add(item, count, GameClock.TotalHours);
-            if (added > 0) GameEvents.ItemCollected(item.id);
+            if (added > 0)
+            {
+                GameEvents.ItemCollected(item.id);
+                GameEvents.ItemsCollected(item.id, added);
+            }
             if (added < count)
             {
                 bool weight = Inventory.TotalWeight + item.weightKg > Inventory.MaxWeightKg;
