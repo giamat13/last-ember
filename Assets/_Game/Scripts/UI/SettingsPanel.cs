@@ -18,6 +18,7 @@ namespace LastEmber.UI
         private Slider renderScale, viewDistance, grass;
         private Button shadows, adaptive, fps, invert;
         private LearnEmberSettingsPanel learnSettings;
+        private RectTransform listRoot;
         private TextMeshProUGUI renderScaleValue, viewDistanceValue, grassValue, info;
         private Action onBack;
 
@@ -43,6 +44,7 @@ namespace LastEmber.UI
             viewport.gameObject.AddComponent<RectMask2D>();
 
             var list = UIFactory.Rect("List", viewport);
+            listRoot = list;
             list.anchorMin = new Vector2(0.5f, 1f);
             list.anchorMax = new Vector2(0.5f, 1f);
             list.pivot = new Vector2(0.5f, 1f);
@@ -156,7 +158,13 @@ namespace LastEmber.UI
             Refresh();
         }
 
-        private void OnEnable() => Refresh();
+        private void OnEnable()
+        {
+            if (learnSettings != null && learnSettings.gameObject.activeSelf)
+                learnSettings.ReturnToSettings();
+            if (listRoot != null) listRoot.gameObject.SetActive(true);
+            Refresh();
+        }
 
         private void Update()
         {
