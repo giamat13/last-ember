@@ -1,26 +1,41 @@
 # Learn Ember question bank
 
-The in-game study screen loads `Assets/_Game/Data/Resources/learn-ember.json` with
-`Resources.Load<TextAsset>("learn-ember")`. Keep the filename and the top-level
-`version` and `topics` fields.
+The in-game study screen is opened by game events, not by a player hotkey. Automatic learning is configured in Settings:
+- Turn the feature on or off
+- Choose the topics that are allowed to appear
+- Set the learning/game balance (default: 80% learning)
+
+The data file is `Assets/_Game/Data/Resources/learn-ember.json`, loaded with
+`Resources.Load<TextAsset>("learn-ember")`. It contains topic metadata and links to existing game cues/events, not a short list of fixed questions.
 
 ## Add a topic
 
-Copy one object from the `topics` array and give it a unique `id`. Set:
-- `title`: short heading shown in the topic list
+Copy a topic object from the `topics` array and give it a unique `id`. Set:
+- `title`: short heading shown in the lesson screen and Settings
 - `subtitle`: the skill or math idea being practised
-- `symbol`: a one-character marker for the list
-- `questions`: an array of questions
+- `symbol`: a short marker for the topic list
+- `generator`: one of the generator families below
+- `cues`: names from `CueType` that should trigger this topic
+- `events`: gameplay event tags such as `FireLit`, `ItemCrafted`, `RecipeLearned`, `ItemCollected`, `NewDay`, `NightStarted`, or `Skill:Hands`
 
-## Add a question
+All topics are selected by default on a fresh profile. A player can turn any topic off in Settings.
 
-Each question needs a unique, stable `id` and these fields:
-- `prompt`: the full game-themed question, including all measurements and assumptions
-- `answer`: the numeric answer
-- `unit`: the unit shown beside the answer box (use an empty string for a unitless result)
-- `tolerance`: optional numeric rounding tolerance (defaults to 0.05)
-- `hint`: a clue that helps without giving the answer
-- `explanation`: the worked calculation shown after a correct answer or after two attempts
+## Question generators
 
-Questions currently use numeric answers. Use dot decimals in JSON and include units and the value of π in prompts when needed.
-Completed question IDs are stored locally in PlayerPrefs. Keep IDs stable when editing wording so progress is preserved.
+Each trigger asks the generator for a fresh question. The current generator families are:
+- `circles`: circumference, area, diameter and scaling of fire-light circles
+- `cylinders`: curved surface area, total surface area and volume of sticks/shafts
+- `containers`: cylinder and cone volume and cone surface area
+- `percentages`: spoilage, growth and percentage-of-total problems
+- `statistics`: randomized averages, medians and relative frequency
+- `equations`: resource division, simple equations and linear growth
+
+Every time one of these generators runs, it chooses a pattern and random measurements. Thus a topic can produce many different exercises without storing each question in JSON.
+
+To add a new subject, add its metadata to the JSON and connect it to an existing generator. To add a completely new kind of mathematical question, add one generator family in `LearnEmberQuestionGenerator.cs`.
+
+## Trigger pacing
+
+The learning/game slider is the chance that a matching game event becomes a lesson. A short cooldown also prevents a chain of events from opening several lessons immediately. The default is deliberately learning-heavy (80% chance) while still leaving space for uninterrupted play.
+
+Question progress is stored locally by topic. Keep topic IDs stable when editing the bank so that Settings and progress remain attached to the same topic.
