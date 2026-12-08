@@ -46,22 +46,29 @@ namespace LastEmber.UI
         }
 
         private const string SolvedPrefix = "learn-ember.solved.";
-        private static readonly Color Card = new Color(0.12f, 0.105f, 0.09f, 0.97f);
-        private static readonly Color Good = new Color(0.58f, 0.78f, 0.48f, 1f);
+        private static readonly Color Card = new Color(0.075f, 0.062f, 0.052f, 0.99f);
+        private static readonly Color Good = new Color(0.55f, 0.86f, 0.42f, 1f);
+        private static readonly Color Gold = new Color(1f, 0.82f, 0.35f, 1f);
+        private const float PopSeconds = 0.25f;
 
         private Bank bank;
         private int topicIndex = -1;
+        private int variant = -1;
         private Question currentQuestion;
         private int attempts;
         private bool currentQuestionSolved;
+        private bool missed;
+        private float resultShownAt;
         private Action closeRequested;
         private string pendingTopicId;
         private float pendingExpiresAt;
         private float nextTriggerAllowedAt;
-        private RectTransform topicArea;
-        private TextMeshProUGUI topicHeading, topicSubheading, questionCounter, prompt;
-        private TextMeshProUGUI hintText, feedback, progressText, answerUnit;
-        private Image progressFill;
+        private RectTransform pips, result, resultCard;
+        private TextMeshProUGUI topicHeading, topicSubheading, badge, prompt, hintText, notice, answerUnit;
+        private TextMeshProUGUI streakText, sparksText, rankText, owedText;
+        private TextMeshProUGUI resultTitle, resultReward, resultBody;
+        private Image rankFill, flame, resultEdge;
+        private Button resultButton;
         private TMP_InputField answerInput;
         private LearnEmberCalculator calculator;
 
@@ -139,144 +146,113 @@ namespace LastEmber.UI
 
         private void Build(RectTransform root)
         {
-            var shade = UIFactory.Image("Backdrop", root, new Color(0.015f, 0.012f, 0.01f, 0.84f));
+            var shade = UIFactory.Image("Backdrop", root, new Color(0.015f, 0.012f, 0.01f, 0.92f));
             shade.rectTransform.Stretch();
             shade.raycastTarget = true;
 
-            var frame = UIFactory.Panel("LearnFrame", root, new Vector2(1510f, 840f), Loc.Get("learn.title"));
-            var subtitle = UIFactory.Text("Subtitle", frame, Loc.Get("learn.subtitle"),
-                16f, UIFactory.InkDim, TextAlignmentOptions.Center);
-            subtitle.fontStyle = FontStyles.SmallCaps;
-            subtitle.characterSpacing = 2.2f;
-            subtitle.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(-120f, 28f));
+            var frame = UIFactory.Image("LearnFrame", root, Card, UIFactory.PanelFrame).rectTransform;
+            Middle(frame, 0f, 0f, 1080f, 800f);
 
+            // Top bar: streak flame, sparks and the next rank.
+            flame = UIFactory.Image("Flame", frame, UIFactory.Ember, UIFactory.Circle);
+            Place(flame.rectTransform, 52f, 40f, 34f, 34f);
+            streakText = Label(frame, 98f, 30f, 300f, 54f, 30f, UIFactory.Ember);
+            sparksText = Label(frame, 640f, 24f, 400f, 36f, 26f, Gold, TextAlignmentOptions.Right);
+            rankText = Label(frame, 640f, 60f, 400f, 24f, 15f, UIFactory.InkDim, TextAlignmentOptions.Right);
+            var track = UIFactory.Image("RankTrack", frame, new Color(1f, 1f, 1f, 0.1f));
+            Place(track.rectTransform, 40f, 96f, 1000f, 8f);
+            rankFill = UIFactory.Image("RankFill", track.transform, Gold);
+            rankFill.rectTransform.Stretch();
 
-
-            var left = UIFactory.Image("TopicPanel", frame, Card, UIFactory.SlotFrame);
-            left.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(34f, -140f), new Vector2(392f, 650f));
-
-            var leftTitle = UIFactory.Text("TopicHeader", left.transform, Loc.Get("learn.topics"),
-                20f, UIFactory.Ink, TextAlignmentOptions.Left);
-            leftTitle.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
-            leftTitle.characterSpacing = 2f;
-            leftTitle.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f), new Vector2(24f, -20f), new Vector2(-48f, 32f));
-
-            var topicViewport = UIFactory.Rect("TopicViewport", left.transform);
-            topicViewport.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f), new Vector2(16f, -68f), new Vector2(-32f, 450f));
-            topicViewport.gameObject.AddComponent<RectMask2D>();
-
-            topicArea = UIFactory.Rect("TopicChoices", topicViewport);
-            topicArea.anchorMin = new Vector2(0f, 1f);
-            topicArea.anchorMax = new Vector2(1f, 1f);
-            topicArea.pivot = new Vector2(0.5f, 1f);
-
-            var scroll = topicViewport.gameObject.AddComponent<ScrollRect>();
-            scroll.viewport = topicViewport;
-            scroll.content = topicArea;
-            scroll.horizontal = false;
-            scroll.vertical = true;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 34f;
-            scroll.verticalNormalizedPosition = 1f;
-
-            progressText = UIFactory.Text("OverallProgress", left.transform, "",
-                15f, UIFactory.InkDim, TextAlignmentOptions.Left);
-            progressText.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
-                new Vector2(0f, 0f), new Vector2(24f, 66f), new Vector2(-48f, 24f));
-
-            var track = UIFactory.Image("ProgressTrack", left.transform,
-                new Color(1f, 1f, 1f, 0.1f), UIFactory.SlotFrame);
-            track.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
-                new Vector2(0.5f, 0f), new Vector2(0f, 48f), new Vector2(-48f, 8f));
-            progressFill = UIFactory.Image("ProgressFill", track.transform, UIFactory.Ember);
-            progressFill.type = Image.Type.Filled;
-            progressFill.fillMethod = Image.FillMethod.Horizontal;
-            progressFill.fillOrigin = (int)Image.OriginHorizontal.Left;
-            progressFill.rectTransform.Stretch();
-
-            var right = UIFactory.Image("QuestionPanel", frame, Card, UIFactory.SlotFrame);
-            right.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f), new Vector2(448f, -140f), new Vector2(-482f, 650f));
-
-            topicHeading = UIFactory.Text("TopicTitle", right.transform, "",
-                30f, UIFactory.Ember, TextAlignmentOptions.Left);
+            topicHeading = Label(frame, 40f, 126f, 700f, 40f, 30f, UIFactory.Ink);
             topicHeading.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
-            topicHeading.characterSpacing = 2f;
-            topicHeading.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0.7f, 1f),
-                new Vector2(0f, 1f), new Vector2(30f, -24f), new Vector2(0f, 42f));
+            topicSubheading = Label(frame, 40f, 168f, 700f, 26f, 17f, UIFactory.InkDim);
+            badge = Label(frame, 640f, 130f, 400f, 30f, 20f, UIFactory.Ember, TextAlignmentOptions.Right);
+            pips = UIFactory.Rect("Mastery", frame);
+            Place(pips, 640f, 172f, 400f, 14f);
 
-            topicSubheading = UIFactory.Text("TopicSubtitle", right.transform, "",
-                15f, UIFactory.InkDim, TextAlignmentOptions.Left);
-            topicSubheading.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0.72f, 1f),
-                new Vector2(0f, 1f), new Vector2(30f, -64f), new Vector2(0f, 26f));
+            var questionCard = UIFactory.Image("QuestionCard", frame, new Color(1f, 1f, 1f, 0.05f), UIFactory.SlotFrame);
+            Place(questionCard.rectTransform, 40f, 208f, 1000f, 126f);
+            prompt = Label(questionCard.transform, 26f, 12f, 948f, 102f, 27f, UIFactory.Ink, TextAlignmentOptions.MidlineLeft);
+            prompt.enableAutoSizing = true;
+            prompt.fontSizeMin = 18f;
+            prompt.fontSizeMax = 28f;
 
-            questionCounter = UIFactory.Text("QuestionCounter", right.transform, "",
-                16f, UIFactory.InkDim, TextAlignmentOptions.Right);
-            questionCounter.rectTransform.Anchor(new Vector2(0.7f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), new Vector2(-28f, -30f), new Vector2(0f, 28f));
-
-            var questionCard = UIFactory.Image("QuestionCard", right.transform,
-                new Color(0.055f, 0.05f, 0.045f, 0.78f), UIFactory.PanelFrame);
-            questionCard.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(-56f, 180f));
-
-            prompt = UIFactory.Text("Question", questionCard.transform, "",
-                26f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
-            prompt.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f), new Vector2(28f, -24f), new Vector2(-56f, 132f));
-            prompt.lineSpacing = 8f;
-
-            var answerLabel = UIFactory.Text("AnswerLabel", right.transform, Loc.Get("learn.answer"),
-                17f, UIFactory.InkDim, TextAlignmentOptions.Left);
-            answerLabel.fontStyle = FontStyles.SmallCaps;
-            answerLabel.characterSpacing = 1.5f;
-            answerLabel.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(34f, -316f), new Vector2(190f, 24f));
-
-            answerInput = UIFactory.InputField("AnswerInput", right.transform,
-                Loc.Get("learn.answer.placeholder"), 470f, 60f, 26f);
+            // y = 350 matches the calculator button, which positions itself in this frame.
+            answerInput = UIFactory.InputField("AnswerInput", frame, Loc.Get("learn.answer.placeholder"), 470f, 60f, 30f);
             answerInput.contentType = TMP_InputField.ContentType.DecimalNumber;
             answerInput.characterLimit = 18;
             answerInput.targetGraphic = answerInput.GetComponent<Image>();
-            ((RectTransform)answerInput.transform).Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(30f, -350f), new Vector2(470f, 60f));
-            answerInput.onSubmit.AddListener(_ => CheckAnswerAndReturn());
+            Place((RectTransform)answerInput.transform, 40f, 350f, 470f, 60f);
+            answerInput.onSubmit.AddListener(_ => CheckAnswer());
+            answerUnit = Label(frame, 528f, 362f, 230f, 36f, 22f, UIFactory.InkDim);
 
-            answerUnit = UIFactory.Text("AnswerUnit", right.transform, "",
-                20f, UIFactory.InkDim, TextAlignmentOptions.MidlineLeft);
-            answerUnit.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(516f, -365f), new Vector2(230f, 36f));
+            notice = Label(frame, 40f, 424f, 700f, 30f, 19f, UIFactory.Bad);
+            var hint = UIFactory.Button("HintButton", frame, Loc.Get("learn.hint.button"), ShowHint, 220f, 52f, 19f);
+            Place((RectTransform)hint.transform, 40f, 466f, 220f, 52f);
+            hintText = Label(frame, 40f, 532f, 580f, 120f, 20f, Gold, TextAlignmentOptions.TopLeft);
 
-            UIFactory.Button("HintButton", right.transform, Loc.Get("learn.hint.button"),
-                ShowHint, 190f, 50f, 18f).GetComponent<RectTransform>().Anchor(
-                    new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(0f, 1f), new Vector2(30f, -440f), new Vector2(190f, 50f));
+            var check = UIFactory.Button("Check", frame, Loc.Get("learn.check"), CheckAnswer, 360f, 72f, 28f);
+            Place((RectTransform)check.transform, 40f, 664f, 360f, 72f);
+            owedText = Label(frame, 430f, 686f, 350f, 30f, 17f, UIFactory.InkDim);
+            var footnote = Label(frame, 40f, 756f, 1000f, 24f, 15f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            footnote.text = Loc.Get("learn.pause.note");
 
-            hintText = UIFactory.Text("HintText", right.transform, "",
-                16f, new Color(0.95f, 0.72f, 0.43f, 1f), TextAlignmentOptions.TopLeft);
-            hintText.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f), new Vector2(246f, -436f), new Vector2(-276f, 62f));
+            calculator = LearnEmberCalculator.Create(frame, answerInput);
+            BuildResult(frame);
+        }
 
-            feedback = UIFactory.Text("Feedback", right.transform, "",
-                16f, UIFactory.InkDim, TextAlignmentOptions.TopLeft);
-            feedback.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f), new Vector2(30f, -518f), new Vector2(-60f, 58f));
+        private void BuildResult(RectTransform frame)
+        {
+            var cover = UIFactory.Image("Result", frame, new Color(0.02f, 0.016f, 0.012f, 0.96f));
+            cover.raycastTarget = true;
+            result = cover.rectTransform.Stretch(6f);
 
-            UIFactory.Button("CheckAndReturn", right.transform, Loc.Get("learn.check.return"),
-                CheckAnswerAndReturn, 250f, 54f, 19f).GetComponent<RectTransform>().Anchor(
-                    new Vector2(0f, 0f), new Vector2(0f, 0f),
-                    new Vector2(0f, 0f), new Vector2(30f, 26f), new Vector2(250f, 54f));
+            resultEdge = UIFactory.Image("ResultEdge", result, Good, UIFactory.SlotFrame);
+            resultCard = resultEdge.rectTransform;
+            Middle(resultCard, 0f, 0f, 920f, 620f);
+            var inner = UIFactory.Image("ResultInner", resultCard, Card, UIFactory.SlotFrame);
+            inner.rectTransform.Stretch(5f);
 
-            var footnote = UIFactory.Text("Footnote", frame, Loc.Get("learn.pause.note"),
-                14f, UIFactory.InkDim, TextAlignmentOptions.Center);
-            footnote.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
-                new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(-80f, 22f));
+            resultTitle = Label(resultCard, 30f, 34f, 860f, 90f, 72f, Good, TextAlignmentOptions.Center);
+            resultTitle.fontStyle = FontStyles.Bold;
+            resultReward = Label(resultCard, 30f, 132f, 860f, 76f, 28f, Gold, TextAlignmentOptions.Center);
+            resultBody = Label(resultCard, 50f, 220f, 820f, 270f, 25f, UIFactory.Ink, TextAlignmentOptions.Top);
+            resultBody.enableAutoSizing = true;
+            resultBody.fontSizeMin = 16f;
+            resultBody.fontSizeMax = 26f;
+            resultButton = UIFactory.Button("ResultContinue", resultCard, "", ContinueAfterResult, 440f, 76f, 26f);
+            Place((RectTransform)resultButton.transform, 240f, 512f, 440f, 76f);
+        }
 
-            calculator = LearnEmberCalculator.Create(right.transform, answerInput);
+        private static void Place(RectTransform rt, float x, float y, float width, float height) =>
+            rt.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, -y), new Vector2(width, height));
+
+        private static void Middle(RectTransform rt, float x, float y, float width, float height)
+        {
+            var half = new Vector2(0.5f, 0.5f);
+            rt.Anchor(half, half, half, new Vector2(x, y), new Vector2(width, height));
+        }
+
+        private static TextMeshProUGUI Label(Transform parent, float x, float y, float width, float height, float size,
+            Color color, TextAlignmentOptions align = TextAlignmentOptions.Left)
+        {
+            var text = UIFactory.Text("Text", parent, "", size, color, align);
+            Place(text.rectTransform, x, y, width, height);
+            return text;
+        }
+
+        private void Update()
+        {
+            // The world is paused, so animate on unscaled time.
+            float flicker = 1f + Mathf.Sin(Time.unscaledTime * 7f) * 0.08f;
+            float size = 0.7f + Mathf.Min(LearnEmberMemory.Streak, 10) * 0.08f;
+            flame.rectTransform.localScale = Vector3.one * (size * flicker);
+            if (result.gameObject.activeSelf)
+            {
+                float t = Mathf.Clamp01((Time.unscaledTime - resultShownAt) / PopSeconds);
+                resultCard.localScale = Vector3.one * Mathf.Lerp(0.8f, 1f, Mathf.SmoothStep(0f, 1f, t));
+            }
         }
 
         /// <summary>Receives any existing game cue or event tag, chooses an enabled matching topic, and queues one question.</summary>
@@ -339,8 +315,6 @@ namespace LastEmber.UI
                 if (!LearnEmberSettings.TopicEnabled(topic.id)) return false;
 
                 topicIndex = i;
-                currentQuestion = LearnEmberQuestionGenerator.Generate(topic.generator);
-                if (currentQuestion == null) return false;
                 OpenQuestion(topic);
                 return true;
             }
@@ -349,25 +323,58 @@ namespace LastEmber.UI
 
         private void OpenQuestion(Topic topic)
         {
-            currentQuestionSolved = false;
-            attempts = 0;
-            calculator?.SetAvailable(LearnEmberSettings.ALLOW_CALC);
-
             // Freeze the world before showing the exercise. The close callback resumes it.
             GameManager.Instance?.SetPaused(true);
             gameObject.SetActive(true);
+            currentQuestionSolved = false;
+            missed = false;
             topicHeading.text = topic.title;
             topicSubheading.text = topic.subtitle;
-            questionCounter.text = Loc.Get("learn.question.new");
+            variant = LearnEmberMemory.Pick(topic.id, LearnEmberQuestionGenerator.VariantCount(topic.generator), variant);
+            NewNumbers(topic);
+        }
+
+        /// <summary>Shows the current pattern with fresh numbers.</summary>
+        private void NewNumbers(Topic topic)
+        {
+            currentQuestion = LearnEmberQuestionGenerator.Generate(topic.generator, variant);
+            attempts = 0;
+            result.gameObject.SetActive(false);
+            calculator?.SetAvailable(LearnEmberSettings.ALLOW_CALC);
             prompt.text = currentQuestion.prompt;
+            badge.text = LearnEmberMemory.Owed(topic.id, variant) > 0 ? Loc.Get("learn.badge.mistake")
+                : LearnEmberMemory.Mastered(topic.id, variant) ? Loc.Get("learn.badge.review")
+                : Loc.Get("learn.question.new");
             answerInput.SetTextWithoutNotify("");
             answerInput.interactable = true;
             answerUnit.text = currentQuestion.unit ?? "";
             hintText.text = "";
-            feedback.text = "";
-            feedback.color = UIFactory.InkDim;
-            RebuildTopicNotes();
-            UpdateProgress();
+            notice.text = "";
+            RefreshStats(topic);
+        }
+
+        private void RefreshStats(Topic topic)
+        {
+            int sparks = LearnEmberMemory.Sparks;
+            int step = LearnEmberMemory.SparksPerRank;
+            streakText.text = Loc.Format("learn.streak", LearnEmberMemory.Streak, LearnEmberMemory.Best);
+            sparksText.text = Loc.Format("learn.sparks", sparks);
+            rankText.text = Loc.Format("learn.rank", sparks / step + 1, step - sparks % step);
+            // Anchors, not Image.Filled: the plain white sprite stretches reliably.
+            rankFill.rectTransform.anchorMax = new Vector2(sparks % step / (float)step, 1f);
+
+            foreach (Transform child in pips) Destroy(child.gameObject);
+            int count = LearnEmberQuestionGenerator.VariantCount(topic.generator);
+            int owed = 0;
+            for (int i = 0; i < count; i++)
+            {
+                bool wrong = LearnEmberMemory.Owed(topic.id, i) > 0;
+                if (wrong) owed++;
+                var pip = UIFactory.Image("Pip", pips, wrong ? UIFactory.Bad
+                    : LearnEmberMemory.Mastered(topic.id, i) ? Good : new Color(1f, 1f, 1f, 0.16f), UIFactory.Circle);
+                Place(pip.rectTransform, 400f - (count - i) * 18f, 0f, 14f, 14f);
+            }
+            owedText.text = owed > 0 ? Loc.Format("learn.owed", owed) : "";
         }
 
         public bool CanReturnToGame => currentQuestionSolved;
@@ -387,94 +394,89 @@ namespace LastEmber.UI
             gameObject.SetActive(false);
         }
 
-        private void CheckAnswerAndReturn()
-        {
-            CheckAnswer();
-            if (currentQuestionSolved) Close();
-        }
-
-        private void RebuildTopicNotes()
-        {
-            foreach (Transform child in topicArea) Destroy(child.gameObject);
-            if (bank == null || bank.topics == null) return;
-
-            int count = 0;
-            foreach (Topic topic in bank.topics)
-                if (topic != null) count++;
-
-            topicArea.sizeDelta = new Vector2(0f, Mathf.Max(450f, count * 72f));
-            int row = 0;
-            foreach (Topic topic in bank.topics)
-            {
-                if (topic == null) continue;
-                bool selected = LearnEmberSettings.TopicEnabled(topic.id);
-                string label = (string.IsNullOrWhiteSpace(topic.symbol) ? "•" : topic.symbol) +
-                    "   " + topic.title + "   ·   " +
-                    PlayerPrefs.GetInt(SolvedPrefix + topic.id, 0) + " " + Loc.Get("learn.solved");
-                var button = UIFactory.Button("Topic_" + topic.id, topicArea, label,
-                    null, 344f, 62f, 17f);
-                button.interactable = false;
-                var image = button.targetGraphic as Image;
-                if (image != null)
-                    image.color = selected ? new Color(1f, 0.72f, 0.42f, 1f) : new Color(0.52f, 0.5f, 0.47f, 0.65f);
-                button.GetComponent<RectTransform>().Anchor(
-                    new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(0f, 1f), new Vector2(0f, -row * 72f), new Vector2(344f, 62f));
-                row++;
-            }
-        }
-
         private void CheckAnswer()
         {
-            if (currentQuestion == null || answerInput == null || currentQuestionSolved) return;
+            if (currentQuestion == null || currentQuestionSolved || result.gameObject.activeSelf) return;
 
             string typed = (answerInput.text ?? "").Trim().Replace(',', '.');
             if (!double.TryParse(typed, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ||
                 double.IsNaN(value) || double.IsInfinity(value))
             {
-                feedback.text = Loc.Get("learn.answer.invalid");
-                feedback.color = UIFactory.Bad;
+                notice.text = Loc.Get("learn.answer.invalid");
                 return;
             }
 
+            Topic topic = bank.topics[topicIndex];
             if (Math.Abs(value - currentQuestion.answer) <= Math.Max(0.0001f, currentQuestion.tolerance))
             {
                 currentQuestionSolved = true;
-                string id = bank.topics[topicIndex].id;
-                PlayerPrefs.SetInt(SolvedPrefix + id, PlayerPrefs.GetInt(SolvedPrefix + id, 0) + 1);
-                PlayerPrefs.Save();
-                feedback.text = Loc.Format("learn.answer.correct", currentQuestion.explanation ?? "");
-                feedback.color = Good;
-                answerInput.interactable = false;
-                RebuildTopicNotes();
-                UpdateProgress();
+                PlayerPrefs.SetInt(SolvedPrefix + topic.id, PlayerPrefs.GetInt(SolvedPrefix + topic.id, 0) + 1);
+                int sparks = LearnEmberMemory.RecordCorrect(topic.id, variant, !missed, out bool lucky, out bool mended);
+                string reward = Loc.Format(lucky ? "learn.reward.lucky" : "learn.reward", sparks);
+                if (mended) reward += "\n" + Loc.Get("learn.reward.mended");
+                else if (!missed && LearnEmberMemory.Streak > 1)
+                    reward += "\n" + Loc.Format("learn.reward.streak", LearnEmberMemory.Streak);
+                ShowResult(topic, Good, Loc.Get("learn.result.correct"), reward,
+                    currentQuestion.explanation, "learn.result.return");
                 return;
             }
 
             attempts++;
-            feedback.color = UIFactory.Bad;
-            feedback.text = attempts >= 2
-                ? Loc.Format("learn.answer.reveal",
-                    currentQuestion.answer.ToString("0.##", CultureInfo.InvariantCulture),
+            missed = true;
+            LearnEmberMemory.RecordMistake(topic.id, variant);
+            bool usesPi = currentQuestion.prompt.Contains("π");
+            string why = LearnEmberMemory.Diagnose(value, currentQuestion.answer, usesPi);
+            string body = Loc.Format("learn.result.yours", typed) + "\n\n" +
+                Loc.Get(why ?? "learn.why.unknown") + "\n\n";
+            bool reveal = attempts >= 2;
+            body += reveal
+                ? Loc.Format("learn.answer.reveal", currentQuestion.answer.ToString("0.##", CultureInfo.InvariantCulture),
                     currentQuestion.unit ?? "", currentQuestion.explanation ?? "")
-                : Loc.Get("learn.answer.wrong");
+                : Loc.Format("learn.hint.prefix", currentQuestion.hint ?? "");
+            ShowResult(topic, UIFactory.Bad, Loc.Get("learn.result.wrong"), Loc.Get("learn.result.comeback"),
+                body, reveal ? "learn.result.similar" : "learn.result.retry");
+        }
+
+        private void ShowResult(Topic topic, Color color, string title, string reward, string body, string buttonKey)
+        {
+            RefreshStats(topic);
+            answerInput.DeactivateInputField();
+            calculator?.SetAvailable(false);
+            resultEdge.color = color;
+            resultTitle.color = color;
+            resultTitle.text = title;
+            resultReward.text = reward;
+            resultBody.text = body;
+            resultButton.SetLabel(Loc.Get(buttonKey));
+            resultShownAt = Time.unscaledTime;
+            result.SetAsLastSibling();
+            result.gameObject.SetActive(true);
+        }
+
+        private void ContinueAfterResult()
+        {
+            if (currentQuestionSolved)
+            {
+                Close();
+                return;
+            }
+            // Twice wrong: the answer was shown, so practise the same pattern with new numbers.
+            if (attempts >= 2)
+            {
+                NewNumbers(bank.topics[topicIndex]);
+                return;
+            }
+            result.gameObject.SetActive(false);
+            calculator?.SetAvailable(LearnEmberSettings.ALLOW_CALC);
+            answerInput.SetTextWithoutNotify("");
+            answerInput.ActivateInputField();
+            notice.text = "";
         }
 
         private void ShowHint()
         {
             if (currentQuestion == null) return;
             hintText.text = Loc.Format("learn.hint.prefix", currentQuestion.hint ?? "");
-        }
-
-        private void UpdateProgress()
-        {
-            if (bank == null || bank.topics == null) return;
-            int solved = 0;
-            foreach (Topic topic in bank.topics)
-                if (topic != null) solved += PlayerPrefs.GetInt(SolvedPrefix + topic.id, 0);
-            progressText.text = Loc.Format("learn.progress", solved);
-            // The ember fills one segment for every 10 solved challenges.
-            progressFill.fillAmount = (solved % 10) / 10f;
         }
     }
 }
