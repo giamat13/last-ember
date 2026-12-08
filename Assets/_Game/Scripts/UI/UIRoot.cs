@@ -54,7 +54,7 @@ namespace LastEmber.UI
             crafting = CraftingPanel.Create(canvas.transform, CloseAll);
             technologyTree = TechnologyTreePanel.Create(canvas.transform, CloseAll);
             skills = SkillsPanel.Create(canvas.transform);
-            learn = LearnEmberPanel.Create(canvas.transform);
+            learn = LearnEmberPanel.Create(canvas.transform, CloseLearnEmber);
             carving = CarvingPanel.Create(canvas.transform);
             GameEvents.OnCarvingRequested += OpenCarving;
             GameEvents.OnStoneShapeRequested += OpenStoneShape;
@@ -1247,7 +1247,7 @@ namespace LastEmber.UI
 
         private void CloseLearnEmber()
         {
-            learn.Close();
+            learn.Hide();
             GameManager.Instance?.SetPaused(false);
         }
 
