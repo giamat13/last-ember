@@ -173,7 +173,7 @@ namespace LastEmber.UI
                 }
                 case 2:
                 {
-                    int slant = h + Range(2, 15);
+                    float slant = h + Range(2, 15);
                     float answer = Pi * r * (r + slant);
                     return Make(
                         "A cone-shaped container has radius " + r +
