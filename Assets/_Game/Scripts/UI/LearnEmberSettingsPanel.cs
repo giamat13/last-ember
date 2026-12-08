@@ -17,6 +17,8 @@ namespace LastEmber.UI
         private TextMeshProUGUI balanceLabel;
         private TextMeshProUGUI summary;
         private Button enableButton;
+        private Button calculatorButton;
+        private TextMeshProUGUI calculatorLabel;
         private Slider balance;
         private System.Action onBack;
 
@@ -67,15 +69,26 @@ namespace LastEmber.UI
             balanceLabel.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0.5f, 1f), new Vector2(0f, -264f), new Vector2(-100f, 28f));
 
+            var calculatorCaption = UIFactory.Text("CalculatorCaption", frame,
+                Loc.Get("learn.settings.calculator"), 21f, UIFactory.Ink, TextAlignmentOptions.Left);
+            calculatorCaption.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0.55f, 1f),
+                new Vector2(0f, 1f), new Vector2(54f, -306f), new Vector2(0f, 38f));
+            calculatorButton = UIFactory.Button("AllowCalculator", frame, "", ToggleCalculator,
+                170f, 42f, 20f);
+            calculatorButton.GetComponent<RectTransform>().Anchor(
+                new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(1f, 1f), new Vector2(-54f, -302f), new Vector2(170f, 42f));
+            calculatorLabel = calculatorButton.GetComponentInChildren<TextMeshProUGUI>();
+
             var topicTitle = UIFactory.Text("TopicTitle", frame, Loc.Get("learn.settings.topics"),
                 21f, UIFactory.Ink, TextAlignmentOptions.Left);
             topicTitle.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
             topicTitle.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f), new Vector2(54f, -316f), new Vector2(-108f, 32f));
+                new Vector2(0f, 1f), new Vector2(54f, -366f), new Vector2(-108f, 32f));
 
             var viewport = UIFactory.Rect("TopicViewport", frame);
             viewport.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0f, -360f), new Vector2(-108f, 390f));
+                new Vector2(0.5f, 1f), new Vector2(0f, -410f), new Vector2(-108f, 340f));
             viewport.gameObject.AddComponent<RectMask2D>();
 
             topicContent = UIFactory.Rect("TopicContent", viewport);
@@ -160,6 +173,12 @@ namespace LastEmber.UI
                 Loc.Get("learn.settings.learning") + "  ·  " +
                 Mathf.RoundToInt((1f - ratio) * 100f) + "% " + Loc.Get("learn.settings.game");
 
+            bool calculatorEnabled = LearnEmberSettings.ALLOW_CALC;
+            calculatorLabel.text = Loc.Get(calculatorEnabled ? "settings.on" : "settings.off");
+            var calculatorGraphic = calculatorButton.targetGraphic as Image;
+            if (calculatorGraphic != null)
+                calculatorGraphic.color = calculatorEnabled ? UIFactory.Ember : Color.white;
+
             for (int i = 0; i < topicButtons.Count; i++)
             {
                 string id = topicIds[i];
@@ -195,6 +214,12 @@ namespace LastEmber.UI
         private void SetBalance(float value)
         {
             LearnEmberSettings.LearningRatio = value;
+            Refresh();
+        }
+
+        private void ToggleCalculator()
+        {
+            LearnEmberSettings.ALLOW_CALC = !LearnEmberSettings.ALLOW_CALC;
             Refresh();
         }
 
