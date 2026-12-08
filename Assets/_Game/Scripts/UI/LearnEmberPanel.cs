@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
@@ -47,7 +46,6 @@ namespace LastEmber.UI
         private static readonly Color Card = new Color(0.12f, 0.105f, 0.09f, 0.97f);
         private static readonly Color Good = new Color(0.58f, 0.78f, 0.48f, 1f);
 
-        private readonly List<Button> topicButtons = new List<Button>();
         private Bank bank;
         private int topicIndex;
         private int questionIndex;
@@ -108,7 +106,7 @@ namespace LastEmber.UI
 
             topicArea = UIFactory.Rect("TopicChoices", left.transform);
             topicArea.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f), new Vector2(16f, -68f), new Vector2(-32f, -172f));
+                new Vector2(0f, 1f), new Vector2(16f, -68f), new Vector2(-32f, 450f));
 
             progressText = UIFactory.Text("OverallProgress", left.transform, "",
                 15f, UIFactory.InkDim, TextAlignmentOptions.Left);
@@ -154,7 +152,7 @@ namespace LastEmber.UI
             prompt = UIFactory.Text("Question", questionCard.transform, "",
                 26f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             prompt.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, 1f), new Vector2(28f, -24f), new Vector2(-56f, -48f));
+                new Vector2(0f, 1f), new Vector2(28f, -24f), new Vector2(-56f, 132f));
             prompt.lineSpacing = 8f;
 
             var answerLabel = UIFactory.Text("AnswerLabel", right.transform, Loc.Get("learn.answer"),
@@ -168,7 +166,7 @@ namespace LastEmber.UI
                 Loc.Get("learn.answer.placeholder"), 470f, 60f, 26f);
             answerInput.contentType = TMP_InputField.ContentType.DecimalNumber;
             answerInput.characterLimit = 18;
-            answerInput.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
+            ((RectTransform)answerInput.transform).Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(30f, -350f), new Vector2(470f, 60f));
             answerInput.onSubmit.AddListener(_ => CheckAnswer());
 
@@ -260,7 +258,6 @@ namespace LastEmber.UI
         private void RebuildTopicButtons()
         {
             foreach (Transform child in topicArea) Destroy(child.gameObject);
-            topicButtons.Clear();
 
             if (bank == null || bank.topics == null) return;
             for (int i = 0; i < bank.topics.Length; i++)
@@ -273,7 +270,6 @@ namespace LastEmber.UI
                     TopicButtonLabel(topic), () => SelectTopic(captured), 344f, 62f, 18f);
                 button.GetComponent<RectTransform>().Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
                     new Vector2(0f, 1f), new Vector2(0f, -captured * 72f), new Vector2(344f, 62f));
-                topicButtons.Add(button);
             }
         }
 
