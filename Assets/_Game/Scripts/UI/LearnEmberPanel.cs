@@ -9,8 +9,8 @@ using LastEmber.Core;
 namespace LastEmber.UI
 {
     /// <summary>
-    /// In-game study mode. Questions and topics are loaded from the learn-ember TextAsset so new
-    /// lessons can be added without changing this UI component.
+    /// Automatically opens a fresh, generated exercise when a selected game event occurs.
+    /// The bank contains topic metadata and trigger links; numbers and questions are generated at runtime.
     /// </summary>
     public class LearnEmberPanel : MonoBehaviour
     {
@@ -28,7 +28,9 @@ namespace LastEmber.UI
             public string title;
             public string subtitle;
             public string symbol;
-            public Question[] questions;
+            public string generator;
+            public string[] cues;
+            public string[] events;
         }
 
         [Serializable]
@@ -43,29 +45,27 @@ namespace LastEmber.UI
             public string explanation;
         }
 
-        private const string ProgressPrefix = "learn-ember.done.";
+        private const string SolvedPrefix = "learn-ember.solved.";
         private static readonly Color Card = new Color(0.12f, 0.105f, 0.09f, 0.97f);
         private static readonly Color Good = new Color(0.58f, 0.78f, 0.48f, 1f);
 
         private Bank bank;
-        private int topicIndex;
-        private int questionIndex;
+        private int topicIndex = -1;
+        private Question currentQuestion;
         private int attempts;
+        private bool currentQuestionSolved;
         private Action closeRequested;
-        private RectTransform frame;
+        private string pendingTopicId;
+        private float pendingExpiresAt;
+        private float nextTriggerAllowedAt;
         private RectTransform topicArea;
-        private TextMeshProUGUI topicHeading;
-        private TextMeshProUGUI topicSubheading;
-        private TextMeshProUGUI questionCounter;
-        private TextMeshProUGUI prompt;
-        private TextMeshProUGUI hintText;
-        private TextMeshProUGUI feedback;
-        private TextMeshProUGUI progressText;
+        private TextMeshProUGUI topicHeading, topicSubheading, questionCounter, prompt;
+        private TextMeshProUGUI hintText, feedback, progressText, answerUnit;
         private Image progressFill;
         private TMP_InputField answerInput;
-        private TextMeshProUGUI answerUnit;
 
         public bool Showing => gameObject.activeSelf;
+        public bool HasPending => !string.IsNullOrEmpty(pendingTopicId);
 
         public static LearnEmberPanel Create(Transform parent, Action onClose)
         {
@@ -77,13 +77,64 @@ namespace LastEmber.UI
             return panel;
         }
 
+        public static Bank LoadCatalog()
+        {
+            var asset = Resources.Load<TextAsset>("learn-ember");
+            if (asset == null)
+            {
+                Debug.LogError("Learn Ember: Resources/learn-ember.json was not found.");
+                return null;
+            }
+
+            try
+            {
+                var loaded = JsonUtility.FromJson<Bank>(asset.text);
+                if (loaded == null || loaded.version < 2 || loaded.topics == null ||
+                    !ValidateBank(loaded, out string validationError))
+                {
+                    Debug.LogError("Learn Ember: invalid question bank. " +
+                        (loaded != null ? validationError : "Missing topics."));
+                    return null;
+                }
+                return loaded;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("Learn Ember: could not read learn-ember.json. " + ex.Message);
+                return null;
+            }
+        }
+
+        private static bool ValidateBank(Bank source, out string error)
+        {
+            var topicIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Topic topic in source.topics)
+            {
+                if (topic == null || string.IsNullOrWhiteSpace(topic.id) ||
+                    string.IsNullOrWhiteSpace(topic.generator))
+                {
+                    error = "Every topic must have an id and a generator.";
+                    return false;
+                }
+                if (!topicIds.Add(topic.id))
+                {
+                    error = "Duplicate topic id: " + topic.id;
+                    return false;
+                }
+                if (topic.cues == null) topic.cues = Array.Empty<string>();
+                if (topic.events == null) topic.events = Array.Empty<string>();
+            }
+            error = "";
+            return true;
+        }
+
         private void Build(RectTransform root)
         {
-            var shade = UIFactory.Image("Backdrop", root, new Color(0.015f, 0.012f, 0.01f, 0.82f));
+            var shade = UIFactory.Image("Backdrop", root, new Color(0.015f, 0.012f, 0.01f, 0.84f));
             shade.rectTransform.Stretch();
             shade.raycastTarget = true;
 
-            frame = UIFactory.Panel("LearnFrame", root, new Vector2(1510f, 840f), Loc.Get("learn.title"));
+            var frame = UIFactory.Panel("LearnFrame", root, new Vector2(1510f, 840f), Loc.Get("learn.title"));
             var subtitle = UIFactory.Text("Subtitle", frame, Loc.Get("learn.subtitle"),
                 16f, UIFactory.InkDim, TextAlignmentOptions.Center);
             subtitle.fontStyle = FontStyles.SmallCaps;
@@ -91,10 +142,10 @@ namespace LastEmber.UI
             subtitle.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(-120f, 28f));
 
-            var close = UIFactory.Button("Close", frame, Loc.Get("learn.close"), Close,
-                132f, 44f, 18f);
-            close.GetComponent<RectTransform>().Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), new Vector2(-28f, -22f), new Vector2(132f, 44f));
+            UIFactory.Button("Close", frame, Loc.Get("learn.close"), Close,
+                132f, 44f, 18f).GetComponent<RectTransform>().Anchor(
+                    new Vector2(1f, 1f), new Vector2(1f, 1f),
+                    new Vector2(1f, 1f), new Vector2(-28f, -22f), new Vector2(132f, 44f));
 
             var left = UIFactory.Image("TopicPanel", frame, Card, UIFactory.SlotFrame);
             left.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
@@ -116,27 +167,26 @@ namespace LastEmber.UI
             topicArea.anchorMin = new Vector2(0f, 1f);
             topicArea.anchorMax = new Vector2(1f, 1f);
             topicArea.pivot = new Vector2(0.5f, 1f);
-            topicArea.sizeDelta = new Vector2(0f, 450f);
 
-            var topicScroll = topicViewport.gameObject.AddComponent<ScrollRect>();
-            topicScroll.viewport = topicViewport;
-            topicScroll.content = topicArea;
-            topicScroll.horizontal = false;
-            topicScroll.vertical = true;
-            topicScroll.movementType = ScrollRect.MovementType.Clamped;
-            topicScroll.scrollSensitivity = 34f;
-            topicScroll.verticalNormalizedPosition = 1f;
+            var scroll = topicViewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = topicViewport;
+            scroll.content = topicArea;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 34f;
+            scroll.verticalNormalizedPosition = 1f;
 
             progressText = UIFactory.Text("OverallProgress", left.transform, "",
                 15f, UIFactory.InkDim, TextAlignmentOptions.Left);
             progressText.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
                 new Vector2(0f, 0f), new Vector2(24f, 66f), new Vector2(-48f, 24f));
 
-            var progressTrack = UIFactory.Image("ProgressTrack", left.transform,
+            var track = UIFactory.Image("ProgressTrack", left.transform,
                 new Color(1f, 1f, 1f, 0.1f), UIFactory.SlotFrame);
-            progressTrack.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
+            track.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(0f, 48f), new Vector2(-48f, 8f));
-            progressFill = UIFactory.Image("ProgressFill", progressTrack.transform, UIFactory.Ember);
+            progressFill = UIFactory.Image("ProgressFill", track.transform, UIFactory.Ember);
             progressFill.type = Image.Type.Filled;
             progressFill.fillMethod = Image.FillMethod.Horizontal;
             progressFill.fillOrigin = (int)Image.OriginHorizontal.Left;
@@ -195,10 +245,10 @@ namespace LastEmber.UI
             answerUnit.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(516f, -365f), new Vector2(230f, 36f));
 
-            var hintButton = UIFactory.Button("HintButton", right.transform,
-                Loc.Get("learn.hint.button"), ShowHint, 190f, 50f, 18f);
-            hintButton.GetComponent<RectTransform>().Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(30f, -440f), new Vector2(190f, 50f));
+            UIFactory.Button("HintButton", right.transform, Loc.Get("learn.hint.button"),
+                ShowHint, 190f, 50f, 18f).GetComponent<RectTransform>().Anchor(
+                    new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(0f, 1f), new Vector2(30f, -440f), new Vector2(190f, 50f));
 
             hintText = UIFactory.Text("HintText", right.transform, "",
                 16f, new Color(0.95f, 0.72f, 0.43f, 1f), TextAlignmentOptions.TopLeft);
@@ -210,40 +260,107 @@ namespace LastEmber.UI
             feedback.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, 1f), new Vector2(30f, -518f), new Vector2(-60f, 58f));
 
-            var check = UIFactory.Button("CheckAnswer", right.transform,
-                Loc.Get("learn.check"), CheckAnswer, 250f, 54f, 19f);
-            check.GetComponent<RectTransform>().Anchor(new Vector2(0f, 0f), new Vector2(0f, 0f),
-                new Vector2(0f, 0f), new Vector2(30f, 26f), new Vector2(250f, 54f));
+            UIFactory.Button("CheckAnswer", right.transform, Loc.Get("learn.check"),
+                CheckAnswer, 250f, 54f, 19f).GetComponent<RectTransform>().Anchor(
+                    new Vector2(0f, 0f), new Vector2(0f, 0f),
+                    new Vector2(0f, 0f), new Vector2(30f, 26f), new Vector2(250f, 54f));
 
-            var next = UIFactory.Button("NextQuestion", right.transform,
-                Loc.Get("learn.next"), NextQuestion, 250f, 54f, 19f);
-            next.GetComponent<RectTransform>().Anchor(new Vector2(0f, 0f), new Vector2(0f, 0f),
-                new Vector2(0f, 0f), new Vector2(300f, 26f), new Vector2(250f, 54f));
+            UIFactory.Button("ReturnToGame", right.transform, Loc.Get("learn.return"),
+                Close, 250f, 54f, 19f).GetComponent<RectTransform>().Anchor(
+                    new Vector2(0f, 0f), new Vector2(0f, 0f),
+                    new Vector2(0f, 0f), new Vector2(300f, 26f), new Vector2(250f, 54f));
 
-            var backToGame = UIFactory.Text("Footnote", frame.transform, Loc.Get("learn.pause.note"),
+            var footnote = UIFactory.Text("Footnote", frame, Loc.Get("learn.pause.note"),
                 14f, UIFactory.InkDim, TextAlignmentOptions.Center);
-            backToGame.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
+            footnote.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(-80f, 22f));
         }
 
-        public void Open()
+        /// <summary>Receives any existing game cue or event tag, chooses an enabled matching topic, and queues one question.</summary>
+        public bool QueueTrigger(string trigger)
         {
-            LoadBank();
+            if (!LearnEmberSettings.Enabled || string.IsNullOrWhiteSpace(trigger) || Showing || HasPending)
+                return false;
+            if (Time.unscaledTime < nextTriggerAllowedAt) return false;
+
+            float ratio = LearnEmberSettings.LearningRatio;
+            if (ratio <= 0f || UnityEngine.Random.value > ratio) return false;
+
+            if (bank == null) bank = LoadCatalog();
+            if (bank == null || bank.topics == null) return false;
+
+            var candidates = new List<Topic>();
+            foreach (Topic topic in bank.topics)
+            {
+                if (topic == null || !LearnEmberSettings.TopicEnabled(topic.id)) continue;
+                if (Matches(topic.cues, trigger) || Matches(topic.events, trigger))
+                    candidates.Add(topic);
+            }
+            if (candidates.Count == 0) return false;
+
+            Topic chosen = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+            pendingTopicId = chosen.id;
+            pendingExpiresAt = Time.unscaledTime + 180f;
+            // 80% learning gives frequent prompts but still leaves uninterrupted play between them.
+            nextTriggerAllowedAt = Time.unscaledTime + Mathf.Lerp(150f, 45f, ratio);
+            return true;
+        }
+
+        private static bool Matches(string[] values, string trigger)
+        {
+            if (values == null) return false;
+            foreach (string value in values)
+                if (string.Equals(value, trigger, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        /// <summary>Called by UIRoot only when no other screen is open.</summary>
+        public bool TryOpenPending()
+        {
+            if (!HasPending) return false;
+            if (!LearnEmberSettings.Enabled || Time.unscaledTime > pendingExpiresAt)
+            {
+                pendingTopicId = null;
+                return false;
+            }
+
+            string id = pendingTopicId;
+            pendingTopicId = null;
+            if (bank == null) bank = LoadCatalog();
+            if (bank == null) return false;
+
+            for (int i = 0; i < bank.topics.Length; i++)
+            {
+                Topic topic = bank.topics[i];
+                if (topic == null || !string.Equals(topic.id, id, StringComparison.Ordinal)) continue;
+                if (!LearnEmberSettings.TopicEnabled(topic.id)) return false;
+
+                topicIndex = i;
+                currentQuestion = LearnEmberQuestionGenerator.Generate(topic.generator);
+                if (currentQuestion == null) return false;
+                OpenQuestion(topic);
+                return true;
+            }
+            return false;
+        }
+
+        private void OpenQuestion(Topic topic)
+        {
+            currentQuestionSolved = false;
+            attempts = 0;
             gameObject.SetActive(true);
-            if (bank != null && bank.topics != null && bank.topics.Length > 0)
-            {
-                topicIndex = Mathf.Clamp(topicIndex, 0, bank.topics.Length - 1);
-                RebuildTopicButtons();
-                RenderTopic();
-            }
-            else
-            {
-                topicHeading.text = Loc.Get("learn.load.error");
-                topicSubheading.text = "";
-                questionCounter.text = "";
-                prompt.text = Loc.Get("learn.load.help");
-                feedback.text = "";
-            }
+            topicHeading.text = topic.title;
+            topicSubheading.text = topic.subtitle;
+            questionCounter.text = Loc.Get("learn.question.new");
+            prompt.text = currentQuestion.prompt;
+            answerInput.SetTextWithoutNotify("");
+            answerInput.interactable = true;
+            answerUnit.text = currentQuestion.unit ?? "";
+            hintText.text = "";
+            feedback.text = "";
+            feedback.color = UIFactory.InkDim;
+            RebuildTopicNotes();
+            UpdateProgress();
         }
 
         public void Close()
@@ -254,161 +371,45 @@ namespace LastEmber.UI
 
         public void Hide()
         {
+            pendingTopicId = null;
             if (answerInput != null) answerInput.DeactivateInputField();
             gameObject.SetActive(false);
         }
 
-        private void LoadBank()
-        {
-            if (bank != null) return;
-            var asset = Resources.Load<TextAsset>("learn-ember");
-            if (asset == null)
-            {
-                Debug.LogError("Learn Ember: Resources/learn-ember.json was not found.");
-                return;
-            }
-
-            try
-            {
-                bank = JsonUtility.FromJson<Bank>(asset.text);
-                if (bank == null || bank.version < 1 || bank.topics == null)
-                    throw new FormatException("The learn-ember.json file has no valid topics array.");
-                if (!ValidateBank(bank, out string validationError))
-                    throw new FormatException(validationError);
-            }
-            catch (Exception ex)
-            {
-                bank = null;
-                Debug.LogError("Learn Ember: could not read learn-ember.json. " + ex.Message);
-            }
-        }
-
-        private static bool ValidateBank(Bank source, out string error)
-        {
-            var topicIds = new HashSet<string>(StringComparer.Ordinal);
-            var questionIds = new HashSet<string>(StringComparer.Ordinal);
-
-            foreach (Topic topic in source.topics)
-            {
-                if (topic == null || string.IsNullOrWhiteSpace(topic.id))
-                {
-                    error = "Every topic must have a non-empty id.";
-                    return false;
-                }
-                if (!topicIds.Add(topic.id))
-                {
-                    error = "Duplicate topic id: " + topic.id;
-                    return false;
-                }
-                if (topic.questions == null) continue;
-
-                foreach (Question question in topic.questions)
-                {
-                    if (question == null || string.IsNullOrWhiteSpace(question.id) ||
-                        string.IsNullOrWhiteSpace(question.prompt))
-                    {
-                        error = "Every question must have an id and a prompt.";
-                        return false;
-                    }
-                    if (!questionIds.Add(question.id))
-                    {
-                        error = "Duplicate question id: " + question.id;
-                        return false;
-                    }
-                    if (float.IsNaN(question.answer) || float.IsInfinity(question.answer) ||
-                        float.IsNaN(question.tolerance) || float.IsInfinity(question.tolerance) ||
-                        question.tolerance < 0f)
-                    {
-                        error = "Question " + question.id + " has an invalid answer or tolerance.";
-                        return false;
-                    }
-                }
-            }
-
-            error = "";
-            return true;
-        }
-
-        private void RebuildTopicButtons()
+        private void RebuildTopicNotes()
         {
             foreach (Transform child in topicArea) Destroy(child.gameObject);
-
             if (bank == null || bank.topics == null) return;
-            topicArea.sizeDelta = new Vector2(0f, Mathf.Max(450f, bank.topics.Length * 72f));
-            for (int i = 0; i < bank.topics.Length; i++)
+
+            int count = 0;
+            foreach (Topic topic in bank.topics)
+                if (topic != null) count++;
+
+            topicArea.sizeDelta = new Vector2(0f, Mathf.Max(450f, count * 72f));
+            int row = 0;
+            foreach (Topic topic in bank.topics)
             {
-                int captured = i;
-                Topic topic = bank.topics[i];
                 if (topic == null) continue;
-
-                var button = UIFactory.Button("Topic_" + topic.id, topicArea,
-                    TopicButtonLabel(topic), () => SelectTopic(captured), 344f, 62f, 18f);
-                button.GetComponent<RectTransform>().Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(0f, 1f), new Vector2(0f, -captured * 72f), new Vector2(344f, 62f));
+                bool selected = LearnEmberSettings.TopicEnabled(topic.id);
+                string label = (string.IsNullOrWhiteSpace(topic.symbol) ? "•" : topic.symbol) +
+                    "   " + topic.title + "   ·   " +
+                    PlayerPrefs.GetInt(SolvedPrefix + topic.id, 0) + " " + Loc.Get("learn.solved");
+                var button = UIFactory.Button("Topic_" + topic.id, topicArea, label,
+                    null, 344f, 62f, 17f);
+                button.interactable = false;
+                var image = button.targetGraphic as Image;
+                if (image != null)
+                    image.color = selected ? new Color(1f, 0.72f, 0.42f, 1f) : new Color(0.52f, 0.5f, 0.47f, 0.65f);
+                button.GetComponent<RectTransform>().Anchor(
+                    new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(0f, 1f), new Vector2(0f, -row * 72f), new Vector2(344f, 62f));
+                row++;
             }
-        }
-
-        private string TopicButtonLabel(Topic topic)
-        {
-            int done = CompletedIn(topic);
-            int total = topic.questions != null ? topic.questions.Length : 0;
-            string symbol = string.IsNullOrWhiteSpace(topic.symbol) ? "•" : topic.symbol;
-            return symbol + "   " + topic.title + "   " + done + "/" + total;
-        }
-
-        private void SelectTopic(int index)
-        {
-            if (bank == null || index < 0 || index >= bank.topics.Length) return;
-            topicIndex = index;
-            questionIndex = 0;
-            RebuildTopicButtons();
-            RenderTopic();
-        }
-
-        private void RenderTopic()
-        {
-            Topic topic = CurrentTopic;
-            if (topic == null || topic.questions == null || topic.questions.Length == 0)
-            {
-                topicHeading.text = topic != null ? topic.title : Loc.Get("learn.title");
-                topicSubheading.text = topic != null ? topic.subtitle : "";
-                questionCounter.text = "";
-                prompt.text = Loc.Get("learn.empty.topic");
-                answerInput.SetTextWithoutNotify("");
-                answerUnit.text = "";
-                hintText.text = "";
-                feedback.text = "";
-                return;
-            }
-
-            topicHeading.text = topic.title;
-            topicSubheading.text = topic.subtitle;
-            RenderQuestion();
-        }
-
-        private void RenderQuestion()
-        {
-            Topic topic = CurrentTopic;
-            if (topic == null || topic.questions == null || topic.questions.Length == 0) return;
-            questionIndex = Mathf.Clamp(questionIndex, 0, topic.questions.Length - 1);
-            Question question = topic.questions[questionIndex];
-
-            questionCounter.text = Loc.Format("learn.question.count",
-                questionIndex + 1, topic.questions.Length);
-            prompt.text = question.prompt;
-            answerInput.SetTextWithoutNotify("");
-            answerUnit.text = question.unit ?? "";
-            hintText.text = "";
-            feedback.text = IsCompleted(question.id) ? Loc.Get("learn.previously.done") : "";
-            feedback.color = UIFactory.InkDim;
-            attempts = 0;
-            UpdateProgress();
         }
 
         private void CheckAnswer()
         {
-            Question question = CurrentQuestion;
-            if (question == null || answerInput == null) return;
+            if (currentQuestion == null || answerInput == null || currentQuestionSolved) return;
 
             string typed = (answerInput.text ?? "").Trim().Replace(',', '.');
             if (!double.TryParse(typed, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) ||
@@ -419,14 +420,16 @@ namespace LastEmber.UI
                 return;
             }
 
-            if (Math.Abs(value - question.answer) <= Math.Max(0.0001f, question.tolerance))
+            if (Math.Abs(value - currentQuestion.answer) <= Math.Max(0.0001f, currentQuestion.tolerance))
             {
-                PlayerPrefs.SetInt(ProgressPrefix + question.id, 1);
+                currentQuestionSolved = true;
+                string id = bank.topics[topicIndex].id;
+                PlayerPrefs.SetInt(SolvedPrefix + id, PlayerPrefs.GetInt(SolvedPrefix + id, 0) + 1);
                 PlayerPrefs.Save();
-                feedback.text = Loc.Format("learn.answer.correct",
-                    question.explanation ?? "");
+                feedback.text = Loc.Format("learn.answer.correct", currentQuestion.explanation ?? "");
                 feedback.color = Good;
-                RebuildTopicButtons();
+                answerInput.interactable = false;
+                RebuildTopicNotes();
                 UpdateProgress();
                 return;
             }
@@ -434,62 +437,27 @@ namespace LastEmber.UI
             attempts++;
             feedback.color = UIFactory.Bad;
             feedback.text = attempts >= 2
-                ? Loc.Format("learn.answer.reveal", question.answer.ToString("0.##", CultureInfo.InvariantCulture),
-                    question.unit ?? "", question.explanation ?? "")
+                ? Loc.Format("learn.answer.reveal",
+                    currentQuestion.answer.ToString("0.##", CultureInfo.InvariantCulture),
+                    currentQuestion.unit ?? "", currentQuestion.explanation ?? "")
                 : Loc.Get("learn.answer.wrong");
         }
 
         private void ShowHint()
         {
-            Question question = CurrentQuestion;
-            if (question == null) return;
-            hintText.text = Loc.Format("learn.hint.prefix", question.hint ?? "");
-        }
-
-        private void NextQuestion()
-        {
-            Topic topic = CurrentTopic;
-            if (topic == null || topic.questions == null || topic.questions.Length == 0) return;
-            questionIndex = (questionIndex + 1) % topic.questions.Length;
-            RenderQuestion();
+            if (currentQuestion == null) return;
+            hintText.text = Loc.Format("learn.hint.prefix", currentQuestion.hint ?? "");
         }
 
         private void UpdateProgress()
         {
             if (bank == null || bank.topics == null) return;
-            int total = 0;
-            int done = 0;
+            int solved = 0;
             foreach (Topic topic in bank.topics)
-            {
-                if (topic == null || topic.questions == null) continue;
-                total += topic.questions.Length;
-                done += CompletedIn(topic);
-            }
-            progressText.text = Loc.Format("learn.progress", done, total);
-            progressFill.fillAmount = total > 0 ? (float)done / total : 0f;
+                if (topic != null) solved += PlayerPrefs.GetInt(SolvedPrefix + topic.id, 0);
+            progressText.text = Loc.Format("learn.progress", solved);
+            // The ember fills one segment for every 10 solved challenges.
+            progressFill.fillAmount = (solved % 10) / 10f;
         }
-
-        private int CompletedIn(Topic topic)
-        {
-            if (topic == null || topic.questions == null) return 0;
-            int count = 0;
-            foreach (Question question in topic.questions)
-                if (question != null && IsCompleted(question.id)) count++;
-            return count;
-        }
-
-        private static bool IsCompleted(string id)
-        {
-            return !string.IsNullOrWhiteSpace(id) && PlayerPrefs.GetInt(ProgressPrefix + id, 0) == 1;
-        }
-
-        private Topic CurrentTopic =>
-            bank != null && bank.topics != null && topicIndex >= 0 && topicIndex < bank.topics.Length
-                ? bank.topics[topicIndex] : null;
-
-        private Question CurrentQuestion =>
-            CurrentTopic != null && CurrentTopic.questions != null &&
-            questionIndex >= 0 && questionIndex < CurrentTopic.questions.Length
-                ? CurrentTopic.questions[questionIndex] : null;
     }
 }
