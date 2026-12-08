@@ -44,6 +44,11 @@ namespace LastEmber.UI
         private void Build(RectTransform root)
         {
             var panel = UIFactory.Panel("SkillsFrame", root, new Vector2(1040f, 760f), Loc.Get("skills.title"));
+            UIFactory.Button("Close", panel, Loc.Get("ui.close"),
+                () => gameObject.SetActive(false), 116f, 36f, 16f)
+                .GetComponent<RectTransform>().Anchor(
+                    Vector2.one, Vector2.one, Vector2.one,
+                    new Vector2(-24f, -22f), new Vector2(116f, 36f));
 
             var hint = UIFactory.Text("Hint", panel,
                 "WHAT YOU PRACTICE SHAPES WHAT YOU BECOME", 15f, UIFactory.InkDim,

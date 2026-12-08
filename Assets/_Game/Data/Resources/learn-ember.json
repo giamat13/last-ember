@@ -1,0 +1,98 @@
+{
+  "version": 2,
+  "topics": [
+    {
+      "id": "fire-circles",
+      "title": "Around the fire",
+      "subtitle": "Circumference and area of a circle",
+      "symbol": "◉",
+      "generator": "circles",
+      "cues": [
+        "RubStick",
+        "Spark",
+        "SeeFire"
+      ],
+      "events": [
+        "FireLit",
+        "NightStarted"
+      ]
+    },
+    {
+      "id": "sticks-and-tools",
+      "title": "Sticks and tools",
+      "subtitle": "Cylinder surface area and volume",
+      "symbol": "╱",
+      "generator": "cylinders",
+      "cues": [
+        "StrikeStone",
+        "SeeSharpStone",
+        "SeeOldTool",
+        "Scratch"
+      ],
+      "events": [
+        "Skill:Hands",
+        "ItemCrafted"
+      ]
+    },
+    {
+      "id": "containers",
+      "title": "Containers",
+      "subtitle": "Cylinders and cones",
+      "symbol": "▱",
+      "generator": "containers",
+      "cues": [],
+      "events": [
+        "ItemCrafted",
+        "RecipeLearned",
+        "StructureBuilt",
+        "StructureChanged",
+        "InventoryChanged"
+      ]
+    },
+    {
+      "id": "resources-and-percent",
+      "title": "Gathering resources",
+      "subtitle": "Percentages and successive changes",
+      "symbol": "%",
+      "generator": "percentages",
+      "cues": [],
+      "events": [
+        "ItemCollected",
+        "Skill:Gathering",
+        "InventoryChanged"
+      ]
+    },
+    {
+      "id": "camp-records",
+      "title": "Camp records",
+      "subtitle": "Averages, median and relative frequency",
+      "symbol": "≋",
+      "generator": "statistics",
+      "cues": [
+        "SeeHunter",
+        "SeeScratch"
+      ],
+      "events": [
+        "NewDay",
+        "Skill:Perception",
+        "Skill:Gathering"
+      ]
+    },
+    {
+      "id": "camp-planning",
+      "title": "Planning the camp",
+      "subtitle": "Equations and simple linear relationships",
+      "symbol": "⌁",
+      "generator": "equations",
+      "cues": [],
+      "events": [
+        "RecipeLearned",
+        "Skill:Creativity",
+        "NightStarted",
+        "StructureBuilt",
+        "StructureChanged",
+        "InventoryChanged"
+      ]
+    }
+  ]
+}

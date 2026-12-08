@@ -17,6 +17,8 @@ namespace LastEmber.UI
         private readonly List<Button> levelButtons = new List<Button>();
         private Slider renderScale, viewDistance, grass;
         private Button shadows, adaptive, fps, invert;
+        private LearnEmberSettingsPanel learnSettings;
+        private RectTransform listRoot;
         private TextMeshProUGUI renderScaleValue, viewDistanceValue, grassValue, info;
         private Action onBack;
 
@@ -36,9 +38,38 @@ namespace LastEmber.UI
 
         private void Build(RectTransform root)
         {
-            var list = UIFactory.Rect("List", root);
-            list.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 900f));
+            var frame = root.Find("Frame").GetComponent<RectTransform>();
+            UIFactory.Button("Close", frame, Loc.Get("ui.close"),
+                () => { PlayerPrefs.Save(); onBack?.Invoke(); }, 116f, 36f, 16f)
+                .GetComponent<RectTransform>().Anchor(
+                    Vector2.one, Vector2.one, Vector2.one,
+                    new Vector2(-24f, -22f), new Vector2(116f, 36f));
+
+            var viewport = UIFactory.Rect("ListViewport", root);
+            viewport.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 900f));
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            var list = UIFactory.Rect("List", viewport);
+            listRoot = list;
+            list.anchorMin = new Vector2(0.5f, 1f);
+            list.anchorMax = new Vector2(0.5f, 1f);
+            list.pivot = new Vector2(0.5f, 1f);
+            list.anchoredPosition = Vector2.zero;
+            list.sizeDelta = new Vector2(800f, 900f);
             UIFactory.VerticalList(list, 10f, TextAnchor.UpperCenter);
+            var contentSize = list.gameObject.AddComponent<ContentSizeFitter>();
+            contentSize.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            contentSize.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = list;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 36f;
+            scroll.verticalNormalizedPosition = 1f;
 
             var title = UIFactory.Text("Title", list, Loc.Get("menu.settings"), 40f, UIFactory.Ink);
             title.fontStyle = FontStyles.SmallCaps;
@@ -107,6 +138,12 @@ namespace LastEmber.UI
             var mus = UIFactory.Row(list, Loc.Get("settings.music"));
             UIFactory.Slider("Music", mus, 0f, 1f, SoundSettings.Music, v => SoundSettings.SetMusic(v), 300f);
 
+            var le = UIFactory.Row(list, Loc.Get("settings.learn.ember"));
+            UIFactory.Button("LearnEmberSettings", le, Loc.Get("settings.configure"),
+                () => { list.gameObject.SetActive(false); learnSettings.Open(); }, 190f, 40f, 18f);
+
+            learnSettings = LearnEmberSettingsPanel.Create(root, () => list.gameObject.SetActive(true));
+
             info = UIFactory.Text("Info", list, "", 20f, UIFactory.InkDim);
             info.rectTransform.sizeDelta = new Vector2(760f, 60f);
 
@@ -128,7 +165,13 @@ namespace LastEmber.UI
             Refresh();
         }
 
-        private void OnEnable() => Refresh();
+        private void OnEnable()
+        {
+            if (learnSettings != null && learnSettings.gameObject.activeSelf)
+                learnSettings.ReturnToSettings();
+            if (listRoot != null) listRoot.gameObject.SetActive(true);
+            Refresh();
+        }
 
         private void Update()
         {

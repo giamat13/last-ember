@@ -28,6 +28,7 @@ namespace LastEmber.UI
         private PauseMenu pause;
         private DeathScreen death;
         private SkillsPanel skills;
+        private LearnEmberPanel learn;
         private CharacterCreator creator;
         private CarvingPanel carving;
         private PlayerContext ctx;
@@ -53,6 +54,7 @@ namespace LastEmber.UI
             crafting = CraftingPanel.Create(canvas.transform, CloseAll);
             technologyTree = TechnologyTreePanel.Create(canvas.transform, CloseAll);
             skills = SkillsPanel.Create(canvas.transform);
+            learn = LearnEmberPanel.Create(canvas.transform, CloseLearnEmber);
             carving = CarvingPanel.Create(canvas.transform);
             GameEvents.OnCarvingRequested += OpenCarving;
             GameEvents.OnStoneShapeRequested += OpenStoneShape;
@@ -61,6 +63,21 @@ namespace LastEmber.UI
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
             CreateDebugCommandPanel(canvas.transform);
             CreateCheatHistoryPanel(canvas.transform);
+        }
+
+        private void OnEnable()
+        {
+            GameEvents.OnCue += OnLearnCue;
+            GameEvents.OnFireLit += OnLearnFireLit;
+            GameEvents.OnItemCrafted += OnLearnItemCrafted;
+            GameEvents.OnItemCollected += OnLearnItemCollected;
+            GameEvents.OnInventoryChanged += OnLearnInventoryChanged;
+            GameEvents.OnRecipeLearned += OnLearnRecipe;
+            GameEvents.OnNewDay += OnLearnNewDay;
+            GameEvents.OnNightStarted += OnLearnNight;
+            GameEvents.OnSkillPractice += OnLearnSkill;
+            GameEvents.OnStructureBuilt += OnLearnStructure;
+            GameEvents.OnStructureChanged += OnLearnStructure;
         }
 
         private void OnDestroy()
@@ -90,7 +107,7 @@ namespace LastEmber.UI
         }
 
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
-                                 technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || pause.gameObject.activeSelf ||
+                                 technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || learn.Showing || pause.gameObject.activeSelf ||
                                  carving.Showing || creator.Showing ||
                                  (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf) ||
                                  (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf);
@@ -148,7 +165,12 @@ namespace LastEmber.UI
             if (!dead && !AnyPanel && !death.Showing && keyboard != null && keyboard.slashKey.wasPressedThisFrame)
                 OpenDebugCommand();
 
-            if (creator.Showing) { } // must finish: the world needs a look
+            if (learn.Showing)
+            {
+                // The learning question must be solved before the world can resume.
+                // Esc is intentionally ignored while this mandatory exercise is open.
+            }
+            else if (creator.Showing) { } // must finish: the world needs a look
             else if (c.Menu.WasPressedThisFrame())
             {
                 var build = ctx.GetComponent<BuildMode>();
@@ -165,12 +187,16 @@ namespace LastEmber.UI
             else if (!dead && !pause.gameObject.activeSelf)
             {
                 if (c.Inventory.WasPressedThisFrame()) Toggle(inventory.gameObject);
-                if (c.Crafting.WasPressedThisFrame()) Toggle(crafting.gameObject);
-                if (c.TechnologyTree.WasPressedThisFrame()) Toggle(technologyTree.gameObject);
-                if (c.Skills.WasPressedThisFrame()) Toggle(skills.gameObject);
+                else if (c.Crafting.WasPressedThisFrame()) Toggle(crafting.gameObject);
+                else if (c.TechnologyTree.WasPressedThisFrame()) Toggle(technologyTree.gameObject);
+                else if (c.Skills.WasPressedThisFrame()) Toggle(skills.gameObject);
             }
             if (dead && carving.Showing) carving.Close(false);
+
             if (dead && (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf)) CloseAll();
+
+            if (!dead && !AnyPanel && !death.Showing)
+                learn.TryOpenPending();
 
             bool free = AnyPanel || death.Showing;
             ctx.InputBlocked = free;
@@ -1226,6 +1252,25 @@ namespace LastEmber.UI
         private static bool TryParseDebugNumber(string value, out float number) =>
             float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number) &&
             !float.IsNaN(number) && !float.IsInfinity(number);
+        private void OnLearnCue(CueType cue) => learn?.QueueTrigger(cue.ToString());
+        private void OnLearnFireLit(Vector3 position) => learn?.QueueTrigger("FireLit");
+        private void OnLearnItemCrafted(string itemId) => learn?.QueueTrigger("ItemCrafted");
+        private void OnLearnItemCollected(string itemId) => learn?.QueueTrigger("ItemCollected");
+        private void OnLearnInventoryChanged() => learn?.QueueTrigger("InventoryChanged");
+        private void OnLearnRecipe(string recipeId) => learn?.QueueTrigger("RecipeLearned");
+        private void OnLearnNewDay(int day) => learn?.QueueTrigger("NewDay");
+        private void OnLearnNight() => learn?.QueueTrigger("NightStarted");
+        private void OnLearnSkill(Skill skill, string action, float amount, bool failed) =>
+            learn?.QueueTrigger("Skill:" + skill);
+        private void OnLearnStructure(StructureSave structure) => learn?.QueueTrigger("StructureBuilt");
+
+        private void CloseLearnEmber()
+        {
+            if (learn.Showing && !learn.CanReturnToGame) return;
+            learn.Hide();
+            GameManager.Instance?.SetPaused(false);
+        }
+
         private void Toggle(GameObject panel)
         {
             bool open = !panel.activeSelf;
@@ -1244,6 +1289,8 @@ namespace LastEmber.UI
             crafting.gameObject.SetActive(false);
             technologyTree.gameObject.SetActive(false);
             skills.gameObject.SetActive(false);
+            if (!learn.Showing || learn.CanReturnToGame)
+                learn.gameObject.SetActive(false);
         }
 
         private void SetPause(bool on)
@@ -1255,6 +1302,17 @@ namespace LastEmber.UI
 
         private void OnDisable()
         {
+            GameEvents.OnCue -= OnLearnCue;
+            GameEvents.OnFireLit -= OnLearnFireLit;
+            GameEvents.OnItemCrafted -= OnLearnItemCrafted;
+            GameEvents.OnItemCollected -= OnLearnItemCollected;
+            GameEvents.OnInventoryChanged -= OnLearnInventoryChanged;
+            GameEvents.OnRecipeLearned -= OnLearnRecipe;
+            GameEvents.OnNewDay -= OnLearnNewDay;
+            GameEvents.OnNightStarted -= OnLearnNight;
+            GameEvents.OnSkillPractice -= OnLearnSkill;
+            GameEvents.OnStructureBuilt -= OnLearnStructure;
+            GameEvents.OnStructureChanged -= OnLearnStructure;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
