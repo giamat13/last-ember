@@ -71,6 +71,7 @@ namespace LastEmber.UI
             GameEvents.OnFireLit += OnLearnFireLit;
             GameEvents.OnItemCrafted += OnLearnItemCrafted;
             GameEvents.OnItemCollected += OnLearnItemCollected;
+            GameEvents.OnInventoryChanged += OnLearnInventoryChanged;
             GameEvents.OnRecipeLearned += OnLearnRecipe;
             GameEvents.OnNewDay += OnLearnNewDay;
             GameEvents.OnNightStarted += OnLearnNight;
@@ -1254,6 +1255,7 @@ namespace LastEmber.UI
         private void OnLearnFireLit(Vector3 position) => learn?.QueueTrigger("FireLit");
         private void OnLearnItemCrafted(string itemId) => learn?.QueueTrigger("ItemCrafted");
         private void OnLearnItemCollected(string itemId) => learn?.QueueTrigger("ItemCollected");
+        private void OnLearnInventoryChanged() => learn?.QueueTrigger("InventoryChanged");
         private void OnLearnRecipe(string recipeId) => learn?.QueueTrigger("RecipeLearned");
         private void OnLearnNewDay(int day) => learn?.QueueTrigger("NewDay");
         private void OnLearnNight() => learn?.QueueTrigger("NightStarted");
@@ -1301,6 +1303,7 @@ namespace LastEmber.UI
             GameEvents.OnFireLit -= OnLearnFireLit;
             GameEvents.OnItemCrafted -= OnLearnItemCrafted;
             GameEvents.OnItemCollected -= OnLearnItemCollected;
+            GameEvents.OnInventoryChanged -= OnLearnInventoryChanged;
             GameEvents.OnRecipeLearned -= OnLearnRecipe;
             GameEvents.OnNewDay -= OnLearnNewDay;
             GameEvents.OnNightStarted -= OnLearnNight;
