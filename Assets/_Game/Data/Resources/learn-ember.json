@@ -46,7 +46,9 @@
       ],
       "events": [
         "ItemCrafted",
-        "RecipeLearned"
+        "RecipeLearned",
+        "StructureBuilt",
+        "StructureChanged"
       ]
     },
     {
@@ -61,7 +63,8 @@
       ],
       "events": [
         "ItemCollected",
-        "Skill:Gathering"
+        "Skill:Gathering",
+        "PlayerDamaged"
       ]
     },
     {
@@ -78,7 +81,8 @@
         "NewDay",
         "Skill:Perception",
         "Skill:Gathering",
-        "Skill:Running"
+        "Skill:Running",
+        "Danger"
       ]
     },
     {
@@ -95,7 +99,9 @@
       "events": [
         "RecipeLearned",
         "Skill:Creativity",
-        "NightStarted"
+        "NightStarted",
+        "StructureBuilt",
+        "StructureChanged"
       ]
     }
   ]
