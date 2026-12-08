@@ -285,7 +285,7 @@ namespace LastEmber.UI
 
                 string name = ParseName();
                 if (name.Length == 0) throw new FormatException("A number was expected.");
-                if (string.Equals(name, "pi", StringComparison.OrdinalIgnoreCase)) return Math.PI;
+                if (string.Equals(name, "pi", StringComparison.OrdinalIgnoreCase)) return 3.14; // the questions say π = 3.14; Math.PI gave "wrong" answers
                 if (string.Equals(name, "e", StringComparison.OrdinalIgnoreCase)) return Math.E;
 
                 Require('(');
