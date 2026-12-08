@@ -1,0 +1,198 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using LastEmber.Core;
+
+namespace LastEmber.UI
+{
+    /// <summary>Preferences for automatic learning: master switch, learning/game balance and topic selection.</summary>
+    public class LearnEmberSettingsPanel : MonoBehaviour
+    {
+        private readonly List<Button> topicButtons = new List<Button>();
+        private LearnEmberPanel.Bank bank;
+        private RectTransform topicContent;
+        private TextMeshProUGUI enableLabel;
+        private TextMeshProUGUI balanceLabel;
+        private TextMeshProUGUI summary;
+        private Button enableButton;
+        private Slider balance;
+        private System.Action onBack;
+
+        public static LearnEmberSettingsPanel Create(Transform parent, System.Action back)
+        {
+            var root = UIFactory.Rect("LearnEmberSettings", parent).Stretch();
+            var page = root.gameObject.AddComponent<LearnEmberSettingsPanel>();
+            page.onBack = back;
+            page.Build(root);
+            root.gameObject.SetActive(false);
+            return page;
+        }
+
+        private void Build(RectTransform root)
+        {
+            var shade = UIFactory.Image("Shade", root, new Color(0f, 0f, 0f, 0.72f));
+            shade.rectTransform.Stretch();
+            shade.raycastTarget = true;
+
+            var frame = UIFactory.Panel("Frame", root, new Vector2(900f, 900f), Loc.Get("learn.settings.title"));
+
+            var intro = UIFactory.Text("Intro", frame, Loc.Get("learn.settings.intro"),
+                17f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            intro.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(-80f, 34f));
+
+            var enableRow = UIFactory.Row(frame, Loc.Get("learn.settings.enabled"), 800f, 52f);
+            enableButton = UIFactory.Button("Enabled", enableRow, "", ToggleEnabled, 170f, 42f, 20f);
+            enableLabel = enableButton.GetComponentInChildren<TextMeshProUGUI>();
+
+            var ratioTitle = UIFactory.Text("BalanceTitle", frame, Loc.Get("learn.settings.balance"),
+                21f, UIFactory.Ink, TextAlignmentOptions.Left);
+            ratioTitle.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
+            ratioTitle.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0f, 1f), new Vector2(54f, -180f), new Vector2(-108f, 30f));
+
+            balance = UIFactory.Slider("Balance", frame, 0f, 1f, LearnEmberSettings.LearningRatio,
+                SetBalance, 580f);
+            balance.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -228f), new Vector2(580f, 34f));
+
+            balanceLabel = UIFactory.Text("BalanceValue", frame, "", 18f, UIFactory.Ember, TextAlignmentOptions.Center);
+            balanceLabel.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -264f), new Vector2(-100f, 28f));
+
+            var topicTitle = UIFactory.Text("TopicTitle", frame, Loc.Get("learn.settings.topics"),
+                21f, UIFactory.Ink, TextAlignmentOptions.Left);
+            topicTitle.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
+            topicTitle.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0f, 1f), new Vector2(54f, -316f), new Vector2(-108f, 32f));
+
+            var viewport = UIFactory.Rect("TopicViewport", frame);
+            viewport.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -360f), new Vector2(-108f, 390f));
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            topicContent = UIFactory.Rect("TopicContent", viewport);
+            topicContent.anchorMin = new Vector2(0f, 1f);
+            topicContent.anchorMax = new Vector2(1f, 1f);
+            topicContent.pivot = new Vector2(0.5f, 1f);
+
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = topicContent;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 36f;
+            scroll.verticalNormalizedPosition = 1f;
+
+            summary = UIFactory.Text("TopicSummary", frame, "", 15f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            summary.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
+                new Vector2(0.5f, 0f), new Vector2(0f, 62f), new Vector2(-100f, 26f));
+
+            UIFactory.Button("Back", frame, Loc.Get("menu.back"), Back,
+                220f, 52f, 20f).GetComponent<RectTransform>().Anchor(
+                    new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                    new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(220f, 52f));
+
+            LoadTopics();
+            Refresh();
+        }
+
+        private void LoadTopics()
+        {
+            var asset = Resources.Load<TextAsset>("learn-ember");
+            if (asset == null)
+            {
+                summary.text = Loc.Get("learn.load.error");
+                return;
+            }
+
+            bank = JsonUtility.FromJson<LearnEmberPanel.Bank>(asset.text);
+            if (bank == null || bank.topics == null)
+            {
+                summary.text = Loc.Get("learn.load.error");
+                return;
+            }
+
+            foreach (Transform child in topicContent) Destroy(child.gameObject);
+            topicButtons.Clear();
+            topicContent.sizeDelta = new Vector2(0f, Mathf.Max(390f, bank.topics.Length * 62f));
+
+            for (int i = 0; i < bank.topics.Length; i++)
+            {
+                var topic = bank.topics[i];
+                if (topic == null || string.IsNullOrWhiteSpace(topic.id)) continue;
+                string id = topic.id;
+                var button = UIFactory.Button("Topic_" + id, topicContent, "",
+                    () => ToggleTopic(id), 680f, 52f, 18f);
+                button.GetComponent<RectTransform>().Anchor(
+                    new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(0f, 1f), new Vector2(0f, -i * 62f), new Vector2(680f, 52f));
+                topicButtons.Add(button);
+            }
+        }
+
+        public void Open()
+        {
+            gameObject.SetActive(true);
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            if (enableLabel == null) return;
+            bool enabled = LearnEmberSettings.Enabled;
+            enableLabel.text = Loc.Get(enabled ? "settings.on" : "settings.off");
+            enableButton.interactable = true;
+            var graphic = enableButton.targetGraphic as Image;
+            if (graphic != null) graphic.color = enabled ? UIFactory.Ember : Color.white;
+
+            float ratio = LearnEmberSettings.LearningRatio;
+            balance.SetValueWithoutNotify(ratio);
+            balanceLabel.text = Mathf.RoundToInt(ratio * 100f) + "% " +
+                Loc.Get("learn.settings.learning") + "  ·  " +
+                Mathf.RoundToInt((1f - ratio) * 100f) + "% " + Loc.Get("learn.settings.game");
+
+            for (int i = 0; i < topicButtons.Count; i++)
+            {
+                var topic = bank.topics[i];
+                if (topic == null) continue;
+                bool selected = LearnEmberSettings.TopicEnabled(topic.id);
+                topicButtons[i].SetLabel((string.IsNullOrWhiteSpace(topic.symbol) ? "•" : topic.symbol) +
+                    "   " + topic.title + "   ·   " + Loc.Get(selected ? "settings.on" : "settings.off"));
+                var image = topicButtons[i].targetGraphic as Image;
+                if (image != null) image.color = selected ? new Color(1f, 0.72f, 0.42f, 1f) : Color.white;
+            }
+
+            int selectedCount = 0;
+            foreach (var topic in bank.topics)
+                if (topic != null && LearnEmberSettings.TopicEnabled(topic.id)) selectedCount++;
+            summary.text = Loc.Format("learn.settings.selected", selectedCount, bank.topics.Length);
+        }
+
+        private void ToggleEnabled()
+        {
+            LearnEmberSettings.Enabled = !LearnEmberSettings.Enabled;
+            Refresh();
+        }
+
+        private void SetBalance(float value)
+        {
+            LearnEmberSettings.LearningRatio = value;
+            Refresh();
+        }
+
+        private void ToggleTopic(string id)
+        {
+            LearnEmberSettings.SetTopicEnabled(id, !LearnEmberSettings.TopicEnabled(id));
+            Refresh();
+        }
+
+        private void Back()
+        {
+            gameObject.SetActive(false);
+            onBack?.Invoke();
+        }
+    }
+}
