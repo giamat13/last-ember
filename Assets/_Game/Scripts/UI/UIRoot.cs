@@ -194,8 +194,8 @@ namespace LastEmber.UI
             if (dead && learn.Showing) CloseLearnEmber();
             if (dead && (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf)) CloseAll();
 
-            if (!dead && !AnyPanel && !death.Showing && learn.TryOpenPending())
-                GameManager.Instance?.SetPaused(true);
+            if (!dead && !AnyPanel && !death.Showing)
+                learn.TryOpenPending();
 
             bool free = AnyPanel || death.Showing;
             ctx.InputBlocked = free;
