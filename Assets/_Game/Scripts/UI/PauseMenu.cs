@@ -17,7 +17,7 @@ namespace LastEmber.UI
 
         public bool SettingsOpen => settings != null && settings.gameObject.activeSelf;
 
-        public static PauseMenu Create(Transform parent, System.Action resume, System.Action openLearn)
+        public static PauseMenu Create(Transform parent, System.Action resume)
         {
             var root = UIFactory.Rect("Pause", parent).Stretch();
             var dim = UIFactory.Image("Dim", root, new Color(0f, 0f, 0f, 0.35f));
@@ -43,10 +43,9 @@ namespace LastEmber.UI
 
             // Choices
             var list = UIFactory.Rect("Buttons", p.main);
-            list.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 1f), new Vector2(116f, 100f), new Vector2(480f, 510f));
+            list.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 1f), new Vector2(116f, 100f), new Vector2(480f, 440f));
             UIFactory.VerticalList(list, 6f, TextAnchor.UpperLeft);
             MenuItem(list, Loc.Get("menu.continue"), resume, true);
-            MenuItem(list, Loc.Get("menu.learn"), openLearn, false);
             MenuItem(list, Loc.Get("menu.save"), p.SaveNow, false);
             MenuItem(list, Loc.Get("menu.export"), p.ExportSave, false);
             MenuItem(list, Loc.Get("menu.settings"), p.ShowSettings, false);
