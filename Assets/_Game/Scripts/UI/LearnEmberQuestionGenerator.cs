@@ -14,6 +14,22 @@ namespace LastEmber.UI
     {
         private const float Pi = 3.14f;
 
+        public static bool IsSupported(string generator)
+        {
+            switch ((generator ?? "").Trim().ToLowerInvariant())
+            {
+                case "circles":
+                case "cylinders":
+                case "containers":
+                case "percentages":
+                case "statistics":
+                case "equations":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         public static LearnEmberPanel.Question Generate(string generator)
         {
             switch ((generator ?? "").Trim().ToLowerInvariant())
