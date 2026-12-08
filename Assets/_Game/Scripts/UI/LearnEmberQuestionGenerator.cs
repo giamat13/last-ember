@@ -171,11 +171,12 @@ namespace LastEmber.UI
                 default:
                 {
                     return Make(
-                        "You have a cone and a cylinder with exactly the same base radius and height. " +
-                        "How many full cone-shaped pours fill the cylinder?",
+                        "A cone-shaped cup has radius " + r + " cm and height " + h +
+                        " cm. A cylinder has the same base radius and height. How many full cups " +
+                        "of this cone shape will fill the cylinder?",
                         3f, "pours",
                         "Compare the formulas: a cone has one third of the matching cylinder's volume.",
-                        "V cone = (πr²h) ÷ 3, so three matching cone volumes fill one cylinder.",
+                        "V cone = (π × " + r + "² × " + h + ") ÷ 3. A matching cylinder is three times that volume, so the answer is 3 pours.",
                         0.01f);
                 }
             }
