@@ -487,6 +487,7 @@ namespace LastEmber.Core
             {"vital.health", "Health"},
             {"vital.stamina", "Stamina"},
             {"vital.air", "Breath"},
+            {"ui.close", "CLOSE"},
             {"learn.title", "LEARN EMBER"},
             {"learn.subtitle", "Knowledge is another tool for survival."},
             {"learn.topics", "FIELD NOTES"},
