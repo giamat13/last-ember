@@ -54,7 +54,7 @@
         {
           "id": "stick-volume-01",
           "prompt": "A wooden shaft is modelled as a cylinder with radius 1.5 cm and length 30 cm. Use π = 3.14. What is its volume?",
-          "answer": 211.5,
+          "answer": 211.95,
           "unit": "cm³",
           "tolerance": 0.05,
           "hint": "The cylinder's volume is the area of its circular base multiplied by its length.",
