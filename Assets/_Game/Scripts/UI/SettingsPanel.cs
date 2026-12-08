@@ -38,6 +38,13 @@ namespace LastEmber.UI
 
         private void Build(RectTransform root)
         {
+            var frame = root.Find("Frame").GetComponent<RectTransform>();
+            UIFactory.Button("Close", frame, Loc.Get("ui.close"),
+                () => { PlayerPrefs.Save(); onBack?.Invoke(); }, 116f, 36f, 16f)
+                .GetComponent<RectTransform>().Anchor(
+                    Vector2.one, Vector2.one, Vector2.one,
+                    new Vector2(-24f, -22f), new Vector2(116f, 36f));
+
             var viewport = UIFactory.Rect("ListViewport", root);
             viewport.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 900f));
