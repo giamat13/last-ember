@@ -60,6 +60,11 @@ namespace LastEmber.UI
         private void Build(RectTransform root)
         {
             panel = UIFactory.Panel("Frame", root, new Vector2(1680f, 960f), Loc.Get("tree.title"));
+            UIFactory.Button("Close", panel, Loc.Get("ui.close"),
+                () => closePanel?.Invoke(), 116f, 36f, 16f)
+                .GetComponent<RectTransform>().Anchor(
+                    Vector2.one, Vector2.one, Vector2.one,
+                    new Vector2(-24f, -22f), new Vector2(116f, 36f));
 
             var subtitle = UIFactory.Text("Subtitle", panel, Loc.Get("tree.subtitle"), 17f,
                 UIFactory.InkDim, TextAlignmentOptions.TopLeft);
@@ -70,12 +75,12 @@ namespace LastEmber.UI
                 UIFactory.Ink, TextAlignmentOptions.TopRight);
             progressLabel.characterSpacing = 1.2f;
             progressLabel.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one,
-                new Vector2(-54f, -25f), new Vector2(300f, 24f));
+                new Vector2(-176f, -25f), new Vector2(220f, 24f));
 
             var progressTrack = UIFactory.Image("ProgressTrack", panel,
                 new Color(1f, 1f, 1f, 0.1f), UIFactory.SlotFrame);
             progressTrack.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one,
-                new Vector2(-54f, -53f), new Vector2(300f, 7f));
+                new Vector2(-176f, -53f), new Vector2(220f, 7f));
             var fill = UIFactory.Image("ProgressFill", progressTrack.rectTransform, UIFactory.Ember);
             progressFill = fill.rectTransform;
             progressFill.anchorMin = new Vector2(0f, 0f);
