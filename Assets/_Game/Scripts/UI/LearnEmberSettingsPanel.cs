@@ -39,6 +39,10 @@ namespace LastEmber.UI
             shade.raycastTarget = true;
 
             var frame = UIFactory.Panel("Frame", root, new Vector2(900f, 900f), Loc.Get("learn.settings.title"));
+            UIFactory.Button("Close", frame, Loc.Get("ui.close"), Back,
+                116f, 36f, 16f).GetComponent<RectTransform>().Anchor(
+                    Vector2.one, Vector2.one, Vector2.one,
+                    new Vector2(-24f, -22f), new Vector2(116f, 36f));
 
             var intro = UIFactory.Text("Intro", frame, Loc.Get("learn.settings.intro"),
                 17f, UIFactory.InkDim, TextAlignmentOptions.Center);
