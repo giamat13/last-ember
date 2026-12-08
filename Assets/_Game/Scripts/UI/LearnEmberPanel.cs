@@ -119,6 +119,11 @@ namespace LastEmber.UI
                     error = "Every topic must have an id and a generator.";
                     return false;
                 }
+                if (!LearnEmberQuestionGenerator.IsSupported(topic.generator))
+                {
+                    error = "Unknown question generator '" + topic.generator + "' on topic " + topic.id + ".";
+                    return false;
+                }
                 if (!topicIds.Add(topic.id))
                 {
                     error = "Duplicate topic id: " + topic.id;
