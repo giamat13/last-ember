@@ -60,7 +60,7 @@ namespace LastEmber.UI
 
             balance = UIFactory.Slider("Balance", frame, 0f, 1f, LearnEmberSettings.LearningRatio,
                 SetBalance, 580f);
-            balance.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+            balance.GetComponent<RectTransform>().Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 1f), new Vector2(0f, -228f), new Vector2(580f, 34f));
 
             balanceLabel = UIFactory.Text("BalanceValue", frame, "", 18f, UIFactory.Ember, TextAlignmentOptions.Center);
