@@ -173,8 +173,8 @@ namespace LastEmber.UI
                 if (c.Learn.WasPressedThisFrame()) OpenLearnEmber();
                 else if (c.Inventory.WasPressedThisFrame()) Toggle(inventory.gameObject);
                 else if (c.Crafting.WasPressedThisFrame()) Toggle(crafting.gameObject);
-                if (c.TechnologyTree.WasPressedThisFrame()) Toggle(technologyTree.gameObject);
-                if (c.Skills.WasPressedThisFrame()) Toggle(skills.gameObject);
+                else if (c.TechnologyTree.WasPressedThisFrame()) Toggle(technologyTree.gameObject);
+                else if (c.Skills.WasPressedThisFrame()) Toggle(skills.gameObject);
             }
             if (dead && carving.Showing) carving.Close(false);
             if (dead && learn.Showing) CloseLearnEmber();
