@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
@@ -14,14 +15,14 @@ namespace LastEmber.UI
     public class LearnEmberPanel : MonoBehaviour
     {
         [Serializable]
-        private sealed class Bank
+        public sealed class Bank
         {
             public int version;
             public Topic[] topics;
         }
 
         [Serializable]
-        private sealed class Topic
+        public sealed class Topic
         {
             public string id;
             public string title;
@@ -31,7 +32,7 @@ namespace LastEmber.UI
         }
 
         [Serializable]
-        private sealed class Question
+        public sealed class Question
         {
             public string id;
             public string prompt;
@@ -182,6 +183,7 @@ namespace LastEmber.UI
                 Loc.Get("learn.answer.placeholder"), 470f, 60f, 26f);
             answerInput.contentType = TMP_InputField.ContentType.DecimalNumber;
             answerInput.characterLimit = 18;
+            answerInput.targetGraphic = answerInput.GetComponent<Image>();
             ((RectTransform)answerInput.transform).Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(30f, -350f), new Vector2(470f, 60f));
             answerInput.onSubmit.AddListener(_ => CheckAnswer());
@@ -263,12 +265,60 @@ namespace LastEmber.UI
                 bank = JsonUtility.FromJson<Bank>(asset.text);
                 if (bank == null || bank.version < 1 || bank.topics == null)
                     throw new FormatException("The learn-ember.json file has no valid topics array.");
+                if (!ValidateBank(bank, out string validationError))
+                    throw new FormatException(validationError);
             }
             catch (Exception ex)
             {
                 bank = null;
                 Debug.LogError("Learn Ember: could not read learn-ember.json. " + ex.Message);
             }
+        }
+
+        private static bool ValidateBank(Bank source, out string error)
+        {
+            var topicIds = new HashSet<string>(StringComparer.Ordinal);
+            var questionIds = new HashSet<string>(StringComparer.Ordinal);
+
+            foreach (Topic topic in source.topics)
+            {
+                if (topic == null || string.IsNullOrWhiteSpace(topic.id))
+                {
+                    error = "Every topic must have a non-empty id.";
+                    return false;
+                }
+                if (!topicIds.Add(topic.id))
+                {
+                    error = "Duplicate topic id: " + topic.id;
+                    return false;
+                }
+                if (topic.questions == null) continue;
+
+                foreach (Question question in topic.questions)
+                {
+                    if (question == null || string.IsNullOrWhiteSpace(question.id) ||
+                        string.IsNullOrWhiteSpace(question.prompt))
+                    {
+                        error = "Every question must have an id and a prompt.";
+                        return false;
+                    }
+                    if (!questionIds.Add(question.id))
+                    {
+                        error = "Duplicate question id: " + question.id;
+                        return false;
+                    }
+                    if (float.IsNaN(question.answer) || float.IsInfinity(question.answer) ||
+                        float.IsNaN(question.tolerance) || float.IsInfinity(question.tolerance) ||
+                        question.tolerance < 0f)
+                    {
+                        error = "Question " + question.id + " has an invalid answer or tolerance.";
+                        return false;
+                    }
+                }
+            }
+
+            error = "";
+            return true;
         }
 
         private void RebuildTopicButtons()
