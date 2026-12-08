@@ -58,12 +58,12 @@ namespace LastEmber.UI
             {
                 new[] { "sin(", "cos(", "tan(", "sqrt(" },
                 new[] { "log(", "ln(", "abs(", "exp(" },
-                new[] { "(", ")", "pi", "^" },
+                new[] { "(", ")", "pi", "e" },
                 new[] { "7", "8", "9", "/" },
                 new[] { "4", "5", "6", "*" },
                 new[] { "1", "2", "3", "-" },
                 new[] { "0", ".", "DEL", "+" },
-                new[] { "AC", "x²", "=", "USE" }
+                new[] { "AC", "Ans", "=", "USE" }
             };
 
             for (int row = 0; row < keys.Length; row++)
@@ -123,6 +123,9 @@ namespace LastEmber.UI
                 case "x²":
                     expression += "^2";
                     break;
+                case "Ans":
+                    if (hasLastResult) expression += Format(lastResult);
+                    break;
                 default:
                     expression += key;
                     break;
@@ -172,7 +175,7 @@ namespace LastEmber.UI
 
             lastResult = result;
             hasLastResult = true;
-            display.text = Format(result);
+            display.text = expression + " = " + Format(result);
         }
 
         private void UseResult()
