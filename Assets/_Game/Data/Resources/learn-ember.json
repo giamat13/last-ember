@@ -1,39 +1,20 @@
 {
-  "version": 1,
+  "version": 2,
   "topics": [
     {
       "id": "fire-circles",
       "title": "Around the fire",
       "subtitle": "Circumference and area of a circle",
       "symbol": "◉",
-      "questions": [
-        {
-          "id": "fire-circumference-01",
-          "prompt": "Your campfire warms a circular area with a radius of 2.5 metres. Use π = 3.14. What is the circumference of the warm area?",
-          "answer": 15.7,
-          "unit": "m",
-          "tolerance": 0.05,
-          "hint": "Circumference measures the distance all the way around the circle. The radius is half the diameter.",
-          "explanation": "C = 2 × π × r = 2 × 3.14 × 2.5 = 15.7 metres."
-        },
-        {
-          "id": "fire-area-01",
-          "prompt": "The visible firelight covers a circle with a radius of 3 metres. Use π = 3.14. How many square metres are lit?",
-          "answer": 28.26,
-          "unit": "m²",
-          "tolerance": 0.05,
-          "hint": "Area counts the space inside the circle. Use the radius, not the diameter.",
-          "explanation": "A = π × r² = 3.14 × 3² = 3.14 × 9 = 28.26 square metres."
-        },
-        {
-          "id": "fire-scale-01",
-          "prompt": "A fire's light circle grows from a diameter of 4 metres to a diameter of 8 metres. By what factor does the lit area grow?",
-          "answer": 4,
-          "unit": "times",
-          "tolerance": 0.01,
-          "hint": "Compare the radii. Area depends on the radius multiplied by itself.",
-          "explanation": "The radius doubles. Since area uses r², the area becomes 2² = 4 times as large."
-        }
+      "generator": "circles",
+      "cues": [
+        "RubStick",
+        "Spark",
+        "SeeFire"
+      ],
+      "events": [
+        "FireLit",
+        "NightStarted"
       ]
     },
     {
@@ -41,25 +22,16 @@
       "title": "Sticks and tools",
       "subtitle": "Cylinder surface area and volume",
       "symbol": "╱",
-      "questions": [
-        {
-          "id": "stick-surface-01",
-          "prompt": "Treat a straight stick as a cylinder. Its radius is 1 cm and its length is 20 cm. Use π = 3.14. What is its total surface area, including both circular ends?",
-          "answer": 131.88,
-          "unit": "cm²",
-          "tolerance": 0.05,
-          "hint": "Add the curved side area and the areas of the two circular ends.",
-          "explanation": "S = 2πrh + 2πr² = 2×3.14×1×20 + 2×3.14×1² = 125.6 + 6.28 = 131.88 cm²."
-        },
-        {
-          "id": "stick-volume-01",
-          "prompt": "A wooden shaft is modelled as a cylinder with radius 1.5 cm and length 30 cm. Use π = 3.14. What is its volume?",
-          "answer": 211.95,
-          "unit": "cm³",
-          "tolerance": 0.05,
-          "hint": "The cylinder's volume is the area of its circular base multiplied by its length.",
-          "explanation": "V = πr²h = 3.14 × 1.5² × 30 = 3.14 × 2.25 × 30 = 211.95 cm³."
-        }
+      "generator": "cylinders",
+      "cues": [
+        "StrikeStone",
+        "SeeSharpStone",
+        "SeeOldTool",
+        "Scratch"
+      ],
+      "events": [
+        "Skill:Hands",
+        "ItemCrafted"
       ]
     },
     {
@@ -67,34 +39,14 @@
       "title": "Containers",
       "subtitle": "Cylinders and cones",
       "symbol": "▱",
-      "questions": [
-        {
-          "id": "container-cylinder-01",
-          "prompt": "You shape a bark container like a cylinder. Its inside radius is 4 cm and its height is 10 cm. Use π = 3.14. What is its inside volume?",
-          "answer": 502.4,
-          "unit": "cm³",
-          "tolerance": 0.05,
-          "hint": "Find the area of the circular base, then multiply by the height.",
-          "explanation": "V = πr²h = 3.14 × 4² × 10 = 3.14 × 16 × 10 = 502.4 cm³."
-        },
-        {
-          "id": "container-cone-01",
-          "prompt": "A small cone-shaped stone vessel has radius 3 cm and height 8 cm. Use π = 3.14. What is its volume?",
-          "answer": 75.36,
-          "unit": "cm³",
-          "tolerance": 0.05,
-          "hint": "A cone with the same base and height as a cylinder holds one third as much.",
-          "explanation": "V = (πr²h) ÷ 3 = (3.14 × 3² × 8) ÷ 3 = 226.08 ÷ 3 = 75.36 cm³."
-        },
-        {
-          "id": "container-ratio-01",
-          "prompt": "A cone and a cylinder have the same circular base and the same height. How many identical cone-shaped fills are needed to fill the cylinder?",
-          "answer": 3,
-          "unit": "fills",
-          "tolerance": 0.01,
-          "hint": "Compare the volume formulas for a cone and a cylinder when their radius and height match.",
-          "explanation": "A cone's volume is one third of the matching cylinder's volume, so three cone-shaped fills make one cylinder."
-        }
+      "generator": "containers",
+      "cues": [
+        "HoldMaterials",
+        "Combine"
+      ],
+      "events": [
+        "ItemCrafted",
+        "RecipeLearned"
       ]
     },
     {
@@ -102,34 +54,14 @@
       "title": "Gathering resources",
       "subtitle": "Percentages and successive changes",
       "symbol": "%",
-      "questions": [
-        {
-          "id": "fish-spoilage-01",
-          "prompt": "You gathered 40 fish for the tribe. 25% spoiled before they could be dried. How many fish are still usable?",
-          "answer": 30,
-          "unit": "fish",
-          "tolerance": 0.01,
-          "hint": "First find one quarter of the gathered amount. Then subtract the spoiled fish.",
-          "explanation": "25% of 40 is 10. The usable amount is 40 − 10 = 30 fish."
-        },
-        {
-          "id": "meat-successive-percent-01",
-          "prompt": "A store has 100 portions of dried meat. The tribe eats 15% of them, then uses 20% of what remains. How many portions are left?",
-          "answer": 68,
-          "unit": "portions",
-          "tolerance": 0.01,
-          "hint": "The second percentage is taken from the amount left after the first change, not from the original 100.",
-          "explanation": "After eating 15%, 85 portions remain. Then 20% of 85 is 17, so 85 − 17 = 68 portions."
-        },
-        {
-          "id": "sticks-loss-01",
-          "prompt": "You collect 50 dry branches. 10% are too damaged to use. How many usable branches remain?",
-          "answer": 45,
-          "unit": "branches",
-          "tolerance": 0.01,
-          "hint": "Find 10% of 50, then subtract that amount from the total.",
-          "explanation": "10% of 50 is 5. The usable amount is 50 − 5 = 45 branches."
-        }
+      "generator": "percentages",
+      "cues": [
+        "Hunger",
+        "HoldMaterials"
+      ],
+      "events": [
+        "ItemCollected",
+        "Skill:Gathering"
       ]
     },
     {
@@ -137,34 +69,16 @@
       "title": "Camp records",
       "subtitle": "Averages, median and relative frequency",
       "symbol": "≋",
-      "questions": [
-        {
-          "id": "wood-average-01",
-          "prompt": "The camp gathered 6, 8, 10 and 12 branches on four successive days. What was the average number gathered per day?",
-          "answer": 9,
-          "unit": "branches per day",
-          "tolerance": 0.01,
-          "hint": "Add the four daily amounts and divide by the number of days.",
-          "explanation": "The total is 6 + 8 + 10 + 12 = 36. Divide by 4 days: 36 ÷ 4 = 9 branches per day."
-        },
-        {
-          "id": "tracks-median-01",
-          "prompt": "The lengths of five tracks are 3, 5, 5, 8 and 9 cm. What is the median length?",
-          "answer": 5,
-          "unit": "cm",
-          "tolerance": 0.01,
-          "hint": "Put the measurements in order and find the middle value.",
-          "explanation": "The ordered values are 3, 5, 5, 8, 9. The middle (third) value is 5 cm."
-        },
-        {
-          "id": "tracks-frequency-01",
-          "prompt": "You find 20 animal tracks. Five of them are reindeer tracks. What percentage of the tracks are from reindeer?",
-          "answer": 25,
-          "unit": "%",
-          "tolerance": 0.01,
-          "hint": "Compare the reindeer tracks with the total number of tracks, then convert the fraction to a percentage.",
-          "explanation": "5 out of 20 is 5 ÷ 20 = 0.25, which is 25%."
-        }
+      "generator": "statistics",
+      "cues": [
+        "SeeHunter",
+        "SeeScratch"
+      ],
+      "events": [
+        "NewDay",
+        "Skill:Perception",
+        "Skill:Gathering",
+        "Skill:Running"
       ]
     },
     {
@@ -172,34 +86,16 @@
       "title": "Planning the camp",
       "subtitle": "Equations and simple linear relationships",
       "symbol": "⌁",
-      "questions": [
-        {
-          "id": "rope-equation-01",
-          "prompt": "Each rope needs 4 pieces of grass. You have 28 pieces. How many complete ropes can you make?",
-          "answer": 7,
-          "unit": "ropes",
-          "tolerance": 0.01,
-          "hint": "Divide the total material by the amount needed for one rope.",
-          "explanation": "28 ÷ 4 = 7 complete ropes."
-        },
-        {
-          "id": "gathering-equation-01",
-          "prompt": "You begin with 4 branches. After 4 gathering trips you have 28 branches. If every trip adds the same amount, how many branches did you collect on each trip?",
-          "answer": 6,
-          "unit": "branches per trip",
-          "tolerance": 0.01,
-          "hint": "Subtract the starting amount first. Then share the collected branches equally between the four trips.",
-          "explanation": "28 − 4 = 24 branches were collected. 24 ÷ 4 trips = 6 branches per trip."
-        },
-        {
-          "id": "firewood-function-01",
-          "prompt": "A wood pile starts with 5 branches. Each trip adds 3 more branches. How many branches are in the pile after 4 trips?",
-          "answer": 17,
-          "unit": "branches",
-          "tolerance": 0.01,
-          "hint": "The total is the starting amount plus the same increase repeated once per trip.",
-          "explanation": "5 + 3 × 4 = 5 + 12 = 17 branches."
-        }
+      "generator": "equations",
+      "cues": [
+        "ColdNight",
+        "Combine",
+        "HoldMaterials"
+      ],
+      "events": [
+        "RecipeLearned",
+        "Skill:Creativity",
+        "NightStarted"
       ]
     }
   ]
