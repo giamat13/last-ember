@@ -21,7 +21,7 @@ namespace LastEmber.UI
 
         public static LearnEmberCalculator Create(Transform parent, TMP_InputField target)
         {
-            var root = UIFactory.Rect("ScientificCalculator", parent);
+            var root = UIFactory.Rect("ScientificCalculator", parent).Stretch();
             var calculator = root.gameObject.AddComponent<LearnEmberCalculator>();
             calculator.answerTarget = target;
             calculator.Build(root);
@@ -37,10 +37,10 @@ namespace LastEmber.UI
                 new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(780f, -350f), new Vector2(210f, 54f));
 
-            popup = UIFactory.Panel("CalculatorPopup", root, new Vector2(390f, 480f),
+            popup = UIFactory.Panel("CalculatorPopup", root, new Vector2(390f, 440f),
                 Loc.Get("learn.calc.title"));
             popup.Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), new Vector2(-18f, -108f), new Vector2(390f, 480f));
+                new Vector2(1f, 1f), new Vector2(-18f, -220f), new Vector2(390f, 440f));
 
             var closeButton = UIFactory.Button("CalculatorClose", popup, "×",
                 ClosePopup, 40f, 34f, 22f);
@@ -79,12 +79,12 @@ namespace LastEmber.UI
                     string key = keys[row][column];
                     var button = UIFactory.Button("Calc_" + row + "_" + column, popup,
                         key == "USE" ? Loc.Get("learn.calc.use") : key,
-                        () => Press(key), 82f, 36f, 16f);
+                        () => Press(key), 82f, 30f, 15f);
                     button.GetComponent<RectTransform>().Anchor(
                         new Vector2(0f, 1f), new Vector2(0f, 1f),
                         new Vector2(0f, 1f),
-                        new Vector2(16f + column * 92f, -140f - row * 42f),
-                        new Vector2(82f, 36f));
+                        new Vector2(16f + column * 92f, -140f - row * 34f),
+                        new Vector2(82f, 30f));
                 }
             }
 
@@ -95,7 +95,7 @@ namespace LastEmber.UI
         {
             available = value;
             if (toggleButton != null) toggleButton.gameObject.SetActive(value);
-            if (popup != null && !value) popup.gameObject.SetActive(false);
+            if (popup != null) popup.gameObject.SetActive(false);
             if (value) Clear();
         }
 
