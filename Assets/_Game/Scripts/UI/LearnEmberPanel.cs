@@ -89,11 +89,14 @@ namespace LastEmber.UI
             try
             {
                 var loaded = JsonUtility.FromJson<Bank>(asset.text);
-                if (loaded == null || loaded.version < 2 || loaded.topics == null ||
-                    !ValidateBank(loaded, out string validationError))
+                if (loaded == null || loaded.version < 2 || loaded.topics == null)
                 {
-                    Debug.LogError("Learn Ember: invalid question bank. " +
-                        (loaded != null ? validationError : "Missing topics."));
+                    Debug.LogError("Learn Ember: question bank is missing version 2 topics.");
+                    return null;
+                }
+                if (!ValidateBank(loaded, out string validationError))
+                {
+                    Debug.LogError("Learn Ember: invalid question bank. " + validationError);
                     return null;
                 }
                 return loaded;
