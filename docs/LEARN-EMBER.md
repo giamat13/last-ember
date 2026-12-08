@@ -4,6 +4,9 @@ The in-game study screen is opened by game events, not by a player hotkey. Autom
 - Turn the feature on or off
 - Choose the topics that are allowed to appear
 - Set the learning/game balance (default: 80% learning)
+- Toggle `ALLOW_CALC` to show or hide the scientific calculator during a question (off by default)
+
+The optional calculator supports arithmetic, parentheses, powers, square roots, `pi`, `e`, trigonometric functions (degrees), logarithms, absolute value and exponentials. Its `USE` key transfers the calculated value into the answer field.
 
 The data file is `Assets/_Game/Data/Resources/learn-ember.json`, loaded with
 `Resources.Load<TextAsset>("learn-ember")`. It contains topic metadata and links to existing game cues/events, not a short list of fixed questions.
