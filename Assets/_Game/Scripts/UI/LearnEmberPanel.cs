@@ -51,6 +51,7 @@ namespace LastEmber.UI
         private int topicIndex;
         private int questionIndex;
         private int attempts;
+        private Action closeRequested;
         private RectTransform frame;
         private RectTransform topicArea;
         private TextMeshProUGUI topicHeading;
@@ -66,10 +67,11 @@ namespace LastEmber.UI
 
         public bool Showing => gameObject.activeSelf;
 
-        public static LearnEmberPanel Create(Transform parent)
+        public static LearnEmberPanel Create(Transform parent, Action onClose)
         {
             var root = UIFactory.Rect("LearnEmber", parent).Stretch();
             var panel = root.gameObject.AddComponent<LearnEmberPanel>();
+            panel.closeRequested = onClose;
             panel.Build(root);
             root.gameObject.SetActive(false);
             return panel;
@@ -245,6 +247,12 @@ namespace LastEmber.UI
         }
 
         public void Close()
+        {
+            Hide();
+            closeRequested?.Invoke();
+        }
+
+        public void Hide()
         {
             if (answerInput != null) answerInput.DeactivateInputField();
             gameObject.SetActive(false);
