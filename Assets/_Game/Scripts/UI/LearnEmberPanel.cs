@@ -356,6 +356,9 @@ namespace LastEmber.UI
         {
             currentQuestionSolved = false;
             attempts = 0;
+
+            // Freeze the world before showing the exercise. The close callback resumes it.
+            GameManager.Instance?.SetPaused(true);
             gameObject.SetActive(true);
             topicHeading.text = topic.title;
             topicSubheading.text = topic.subtitle;
