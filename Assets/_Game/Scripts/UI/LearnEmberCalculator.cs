@@ -42,6 +42,12 @@ namespace LastEmber.UI
             popup.Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f),
                 new Vector2(1f, 1f), new Vector2(-18f, -108f), new Vector2(390f, 480f));
 
+            var closeButton = UIFactory.Button("CalculatorClose", popup, "×",
+                ClosePopup, 40f, 34f, 22f);
+            closeButton.GetComponent<RectTransform>().Anchor(
+                new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(1f, 1f), new Vector2(-12f, -14f), new Vector2(40f, 34f));
+
             var displayBackground = UIFactory.Image("CalculatorDisplay", popup,
                 new Color(0.045f, 0.04f, 0.035f, 1f), UIFactory.SlotFrame);
             displayBackground.rectTransform.Anchor(
@@ -91,6 +97,11 @@ namespace LastEmber.UI
             if (toggleButton != null) toggleButton.gameObject.SetActive(value);
             if (popup != null && !value) popup.gameObject.SetActive(false);
             if (value) Clear();
+        }
+
+        private void ClosePopup()
+        {
+            if (popup != null) popup.gameObject.SetActive(false);
         }
 
         private void TogglePopup()
