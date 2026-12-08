@@ -7,6 +7,7 @@ namespace LastEmber.UI
     {
         private const string EnabledKey = "learn-ember.enabled";
         private const string BalanceKey = "learn-ember.balance";
+        private const string CalculatorKey = "learn-ember.allow-calc";
         private const string TopicPrefix = "learn-ember.topic.";
 
         public static bool Enabled
@@ -20,6 +21,13 @@ namespace LastEmber.UI
         {
             get => Mathf.Clamp01(PlayerPrefs.GetFloat(BalanceKey, 0.8f));
             set { PlayerPrefs.SetFloat(BalanceKey, Mathf.Clamp01(value)); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Whether the optional scientific calculator is available during exercises.</summary>
+        public static bool ALLOW_CALC
+        {
+            get => PlayerPrefs.GetInt(CalculatorKey, 0) == 1;
+            set { PlayerPrefs.SetInt(CalculatorKey, value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
         public static bool TopicEnabled(string id)
