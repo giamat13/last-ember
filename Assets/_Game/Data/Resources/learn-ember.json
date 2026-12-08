@@ -40,15 +40,13 @@
       "subtitle": "Cylinders and cones",
       "symbol": "▱",
       "generator": "containers",
-      "cues": [
-        "HoldMaterials",
-        "Combine"
-      ],
+      "cues": [],
       "events": [
         "ItemCrafted",
         "RecipeLearned",
         "StructureBuilt",
-        "StructureChanged"
+        "StructureChanged",
+        "InventoryChanged"
       ]
     },
     {
@@ -57,13 +55,11 @@
       "subtitle": "Percentages and successive changes",
       "symbol": "%",
       "generator": "percentages",
-      "cues": [
-        "Hunger",
-        "HoldMaterials"
-      ],
+      "cues": [],
       "events": [
         "ItemCollected",
-        "Skill:Gathering"
+        "Skill:Gathering",
+        "InventoryChanged"
       ]
     },
     {
@@ -79,8 +75,7 @@
       "events": [
         "NewDay",
         "Skill:Perception",
-        "Skill:Gathering",
-        "Skill:Running"
+        "Skill:Gathering"
       ]
     },
     {
@@ -89,17 +84,14 @@
       "subtitle": "Equations and simple linear relationships",
       "symbol": "⌁",
       "generator": "equations",
-      "cues": [
-        "ColdNight",
-        "Combine",
-        "HoldMaterials"
-      ],
+      "cues": [],
       "events": [
         "RecipeLearned",
         "Skill:Creativity",
         "NightStarted",
         "StructureBuilt",
-        "StructureChanged"
+        "StructureChanged",
+        "InventoryChanged"
       ]
     }
   ]
