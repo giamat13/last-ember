@@ -63,6 +63,7 @@ namespace LastEmber.UI
         private TextMeshProUGUI hintText, feedback, progressText, answerUnit;
         private Image progressFill;
         private TMP_InputField answerInput;
+        private LearnEmberCalculator calculator;
 
         public bool Showing => gameObject.activeSelf;
         public bool HasPending => !string.IsNullOrEmpty(pendingTopicId);
@@ -274,6 +275,8 @@ namespace LastEmber.UI
                 14f, UIFactory.InkDim, TextAlignmentOptions.Center);
             footnote.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(-80f, 22f));
+
+            calculator = LearnEmberCalculator.Create(right.transform, answerInput);
         }
 
         /// <summary>Receives any existing game cue or event tag, chooses an enabled matching topic, and queues one question.</summary>
@@ -348,6 +351,7 @@ namespace LastEmber.UI
         {
             currentQuestionSolved = false;
             attempts = 0;
+            calculator?.SetAvailable(LearnEmberSettings.ALLOW_CALC);
 
             // Freeze the world before showing the exercise. The close callback resumes it.
             GameManager.Instance?.SetPaused(true);
