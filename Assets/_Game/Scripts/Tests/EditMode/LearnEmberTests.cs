@@ -31,6 +31,25 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void GameQuestionsUseTheRealData()
+        {
+            var world = new LearnEmberGameQuestions.World
+            {
+                items = UnityEditor.AssetDatabase.LoadAssetAtPath<LastEmber.Crafting.ItemDatabase>("Assets/_Game/Data/ItemDatabase.asset"),
+                survival = UnityEditor.AssetDatabase.LoadAssetAtPath<LastEmber.Survival.SurvivalSettings>("Assets/_Game/Data/Settings/SurvivalSettings.asset"),
+                health = 80, hunger = 60, thirst = 50, bagKg = 4.5f, bagMaxKg = 20, day = 3
+            };
+            foreach (var topic in LearnEmberPanel.LoadCatalog().topics)
+                for (int v = 0; v < LearnEmberGameQuestions.PerTopic; v++)
+                    for (int run = 0; run < 100; run++)
+                    {
+                        var q = LearnEmberGameQuestions.Generate(topic.generator, v, world);
+                        Assert.IsFalse(float.IsNaN(q.answer) || float.IsInfinity(q.answer), q.prompt);
+                        Assert.GreaterOrEqual(q.answer, 0f, q.prompt);
+                    }
+        }
+
+        [Test]
         public void MistakesComeBackMoreThanNewOrMastered()
         {
             Assert.Greater(LearnEmberMemory.Weight(1, true), LearnEmberMemory.Weight(0, false));

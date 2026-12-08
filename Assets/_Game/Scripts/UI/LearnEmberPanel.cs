@@ -330,14 +330,18 @@ namespace LastEmber.UI
             missed = false;
             topicHeading.text = topic.title;
             topicSubheading.text = topic.subtitle;
-            variant = LearnEmberMemory.Pick(topic.id, LearnEmberQuestionGenerator.VariantCount(topic.generator), variant);
+            variant = LearnEmberMemory.Pick(topic.id, VariantCount(topic), variant,
+                LearnEmberQuestionGenerator.VariantCount(topic.generator));
             NewNumbers(topic);
         }
 
         /// <summary>Shows the current pattern with fresh numbers.</summary>
         private void NewNumbers(Topic topic)
         {
-            currentQuestion = LearnEmberQuestionGenerator.Generate(topic.generator, variant);
+            int generic = LearnEmberQuestionGenerator.VariantCount(topic.generator);
+            currentQuestion = variant >= generic && LearnEmberGameQuestions.World.TryRead(out var world)
+                ? LearnEmberGameQuestions.Generate(topic.generator, variant - generic, world)
+                : LearnEmberQuestionGenerator.Generate(topic.generator, variant % generic);
             attempts = 0;
             result.gameObject.SetActive(false);
             calculator?.SetAvailable(LearnEmberSettings.ALLOW_CALC);
@@ -353,6 +357,9 @@ namespace LastEmber.UI
             RefreshStats(topic);
         }
 
+        private static int VariantCount(Topic topic) => LearnEmberQuestionGenerator.VariantCount(topic.generator) +
+            (LearnEmberGameQuestions.World.TryRead(out _) ? LearnEmberGameQuestions.PerTopic : 0);
+
         private void RefreshStats(Topic topic)
         {
             int sparks = LearnEmberMemory.Sparks;
@@ -364,7 +371,7 @@ namespace LastEmber.UI
             rankFill.rectTransform.anchorMax = new Vector2(sparks % step / (float)step, 1f);
 
             foreach (Transform child in pips) Destroy(child.gameObject);
-            int count = LearnEmberQuestionGenerator.VariantCount(topic.generator);
+            int count = VariantCount(topic);
             int owed = 0;
             for (int i = 0; i < count; i++)
             {

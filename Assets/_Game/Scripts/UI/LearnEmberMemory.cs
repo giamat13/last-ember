@@ -13,6 +13,7 @@ namespace LastEmber.UI
         public const int SparksPerRank = 50;
         private const int BaseSparks = 10, StreakSparks = 2, StreakCap = 10, LuckyFactor = 3;
         private const float LuckyChance = 0.15f;
+        private const float GameWeight = 8f; // questions with real game numbers come up most
         private const string Prefix = "learn-ember.";
 
         public static int Streak => PlayerPrefs.GetInt(Prefix + "streak");
@@ -25,13 +26,13 @@ namespace LastEmber.UI
 
         public static float Weight(int owed, bool mastered) => owed > 0 ? 12f : mastered ? 1f : 4f;
 
-        public static int Pick(string topic, int count, int last)
+        public static int Pick(string topic, int count, int last, int gameFrom)
         {
             var weights = new float[count];
             float total = 0f;
             for (int i = 0; i < count; i++)
             {
-                weights[i] = i == last && count > 1 ? 0f : Weight(Owed(topic, i), Mastered(topic, i));
+                weights[i] = i == last && count > 1 ? 0f : Weight(Owed(topic, i), Mastered(topic, i)) * (i >= gameFrom ? GameWeight : 1f);
                 total += weights[i];
             }
             float roll = UnityEngine.Random.value * total;
