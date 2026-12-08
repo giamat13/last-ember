@@ -16,7 +16,7 @@ Copy a topic object from the `topics` array and give it a unique `id`. Set:
 - `symbol`: a short marker for the topic list
 - `generator`: one of the generator families below
 - `cues`: names from `CueType` that should trigger this topic
-- `events`: gameplay event tags such as `FireLit`, `ItemCrafted`, `RecipeLearned`, `ItemCollected`, `NewDay`, `NightStarted`, `Danger`, `PlayerDamaged`, `StructureBuilt`, `StructureChanged`, or `Skill:Hands`
+- `events`: gameplay event tags such as `FireLit`, `ItemCrafted`, `RecipeLearned`, `ItemCollected`, `NewDay`, `NightStarted`, `StructureBuilt`, `StructureChanged`, or `Skill:Hands`
 
 All topics are selected by default on a fresh profile. A player can turn any topic off in Settings.
 
