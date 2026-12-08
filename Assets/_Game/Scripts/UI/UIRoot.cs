@@ -28,6 +28,7 @@ namespace LastEmber.UI
         private PauseMenu pause;
         private DeathScreen death;
         private SkillsPanel skills;
+        private LearnEmberPanel learn;
         private CharacterCreator creator;
         private CarvingPanel carving;
         private PlayerContext ctx;
@@ -53,12 +54,13 @@ namespace LastEmber.UI
             crafting = CraftingPanel.Create(canvas.transform, CloseAll);
             technologyTree = TechnologyTreePanel.Create(canvas.transform, CloseAll);
             skills = SkillsPanel.Create(canvas.transform);
+            learn = LearnEmberPanel.Create(canvas.transform);
             carving = CarvingPanel.Create(canvas.transform);
             GameEvents.OnCarvingRequested += OpenCarving;
             GameEvents.OnStoneShapeRequested += OpenStoneShape;
             death = DeathScreen.Create(canvas.transform);
             creator = CharacterCreator.Create(canvas.transform);
-            pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
+            pause = PauseMenu.Create(canvas.transform, () => SetPause(false), OpenLearnEmber);
             CreateDebugCommandPanel(canvas.transform);
             CreateCheatHistoryPanel(canvas.transform);
         }
@@ -90,7 +92,7 @@ namespace LastEmber.UI
         }
 
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
-                                 technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || pause.gameObject.activeSelf ||
+                                 technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || learn.Showing || pause.gameObject.activeSelf ||
                                  carving.Showing || creator.Showing ||
                                  (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf) ||
                                  (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf);
@@ -148,7 +150,11 @@ namespace LastEmber.UI
             if (!dead && !AnyPanel && !death.Showing && keyboard != null && keyboard.slashKey.wasPressedThisFrame)
                 OpenDebugCommand();
 
-            if (creator.Showing) { } // must finish: the world needs a look
+            if (learn.Showing)
+            {
+                if (c.Menu.WasPressedThisFrame()) CloseLearnEmber();
+            }
+            else if (creator.Showing) { } // must finish: the world needs a look
             else if (c.Menu.WasPressedThisFrame())
             {
                 var build = ctx.GetComponent<BuildMode>();
@@ -164,12 +170,14 @@ namespace LastEmber.UI
             }
             else if (!dead && !pause.gameObject.activeSelf)
             {
-                if (c.Inventory.WasPressedThisFrame()) Toggle(inventory.gameObject);
-                if (c.Crafting.WasPressedThisFrame()) Toggle(crafting.gameObject);
+                if (c.Learn.WasPressedThisFrame()) OpenLearnEmber();
+                else if (c.Inventory.WasPressedThisFrame()) Toggle(inventory.gameObject);
+                else if (c.Crafting.WasPressedThisFrame()) Toggle(crafting.gameObject);
                 if (c.TechnologyTree.WasPressedThisFrame()) Toggle(technologyTree.gameObject);
                 if (c.Skills.WasPressedThisFrame()) Toggle(skills.gameObject);
             }
             if (dead && carving.Showing) carving.Close(false);
+            if (dead && learn.Showing) CloseLearnEmber();
             if (dead && (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf)) CloseAll();
 
             bool free = AnyPanel || death.Showing;
@@ -1226,6 +1234,23 @@ namespace LastEmber.UI
         private static bool TryParseDebugNumber(string value, out float number) =>
             float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number) &&
             !float.IsNaN(number) && !float.IsInfinity(number);
+        private void OpenLearnEmber()
+        {
+            if (ctx != null && ctx.Vitals != null && ctx.Vitals.IsDead) return;
+            var build = ctx != null ? ctx.GetComponent<BuildMode>() : null;
+            if (build != null && build.Active) build.Cancel();
+            CloseAll();
+            pause.gameObject.SetActive(false);
+            learn.Open();
+            GameManager.Instance?.SetPaused(true);
+        }
+
+        private void CloseLearnEmber()
+        {
+            learn.Close();
+            GameManager.Instance?.SetPaused(false);
+        }
+
         private void Toggle(GameObject panel)
         {
             bool open = !panel.activeSelf;
@@ -1244,6 +1269,7 @@ namespace LastEmber.UI
             crafting.gameObject.SetActive(false);
             technologyTree.gameObject.SetActive(false);
             skills.gameObject.SetActive(false);
+            learn.gameObject.SetActive(false);
         }
 
         private void SetPause(bool on)
