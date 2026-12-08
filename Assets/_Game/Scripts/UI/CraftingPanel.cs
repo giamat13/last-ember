@@ -38,6 +38,12 @@ namespace LastEmber.UI
         private void Build(RectTransform root)
         {
             var pr = panel = UIFactory.Panel("Panel", root, new Vector2(980f, 700f), Loc.Get("hud.crafting"));
+            UIFactory.Button("Close", pr, Loc.Get("ui.close"),
+                () => closePanel?.Invoke(), 116f, 36f, 16f)
+                .GetComponent<RectTransform>().Anchor(
+                    Vector2.one, Vector2.one, Vector2.one,
+                    new Vector2(-24f, -22f), new Vector2(116f, 36f));
+
             // Scroll view: more recipes than fit in the panel (mouse wheel / drag).
             var viewport = UIFactory.Rect("Viewport", pr);
             // Stretches with the panel: the list uses all of the window, which grows to fill the screen.
