@@ -60,9 +60,21 @@ namespace LastEmber.UI
             GameEvents.OnStoneShapeRequested += OpenStoneShape;
             death = DeathScreen.Create(canvas.transform);
             creator = CharacterCreator.Create(canvas.transform);
-            pause = PauseMenu.Create(canvas.transform, () => SetPause(false), OpenLearnEmber);
+            pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
             CreateDebugCommandPanel(canvas.transform);
             CreateCheatHistoryPanel(canvas.transform);
+        }
+
+        private void OnEnable()
+        {
+            GameEvents.OnCue += OnLearnCue;
+            GameEvents.OnFireLit += OnLearnFireLit;
+            GameEvents.OnItemCrafted += OnLearnItemCrafted;
+            GameEvents.OnItemCollected += OnLearnItemCollected;
+            GameEvents.OnRecipeLearned += OnLearnRecipe;
+            GameEvents.OnNewDay += OnLearnNewDay;
+            GameEvents.OnNightStarted += OnLearnNight;
+            GameEvents.OnSkillPractice += OnLearnSkill;
         }
 
         private void OnDestroy()
@@ -170,8 +182,7 @@ namespace LastEmber.UI
             }
             else if (!dead && !pause.gameObject.activeSelf)
             {
-                if (c.Learn.WasPressedThisFrame()) OpenLearnEmber();
-                else if (c.Inventory.WasPressedThisFrame()) Toggle(inventory.gameObject);
+                if (c.Inventory.WasPressedThisFrame()) Toggle(inventory.gameObject);
                 else if (c.Crafting.WasPressedThisFrame()) Toggle(crafting.gameObject);
                 else if (c.TechnologyTree.WasPressedThisFrame()) Toggle(technologyTree.gameObject);
                 else if (c.Skills.WasPressedThisFrame()) Toggle(skills.gameObject);
@@ -179,6 +190,9 @@ namespace LastEmber.UI
             if (dead && carving.Showing) carving.Close(false);
             if (dead && learn.Showing) CloseLearnEmber();
             if (dead && (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf)) CloseAll();
+
+            if (!dead && !AnyPanel && !death.Showing && learn.TryOpenPending())
+                GameManager.Instance?.SetPaused(true);
 
             bool free = AnyPanel || death.Showing;
             ctx.InputBlocked = free;
@@ -1234,16 +1248,15 @@ namespace LastEmber.UI
         private static bool TryParseDebugNumber(string value, out float number) =>
             float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number) &&
             !float.IsNaN(number) && !float.IsInfinity(number);
-        private void OpenLearnEmber()
-        {
-            if (ctx != null && ctx.Vitals != null && ctx.Vitals.IsDead) return;
-            var build = ctx != null ? ctx.GetComponent<BuildMode>() : null;
-            if (build != null && build.Active) build.Cancel();
-            CloseAll();
-            pause.gameObject.SetActive(false);
-            learn.Open();
-            GameManager.Instance?.SetPaused(true);
-        }
+        private void OnLearnCue(CueType cue) => learn?.QueueTrigger(cue.ToString());
+        private void OnLearnFireLit(Vector3 position) => learn?.QueueTrigger("FireLit");
+        private void OnLearnItemCrafted(string itemId) => learn?.QueueTrigger("ItemCrafted");
+        private void OnLearnItemCollected(string itemId) => learn?.QueueTrigger("ItemCollected");
+        private void OnLearnRecipe(string recipeId) => learn?.QueueTrigger("RecipeLearned");
+        private void OnLearnNewDay(int day) => learn?.QueueTrigger("NewDay");
+        private void OnLearnNight() => learn?.QueueTrigger("NightStarted");
+        private void OnLearnSkill(Skill skill, string action, float amount, bool failed) =>
+            learn?.QueueTrigger("Skill:" + skill);
 
         private void CloseLearnEmber()
         {
@@ -1281,6 +1294,14 @@ namespace LastEmber.UI
 
         private void OnDisable()
         {
+            GameEvents.OnCue -= OnLearnCue;
+            GameEvents.OnFireLit -= OnLearnFireLit;
+            GameEvents.OnItemCrafted -= OnLearnItemCrafted;
+            GameEvents.OnItemCollected -= OnLearnItemCollected;
+            GameEvents.OnRecipeLearned -= OnLearnRecipe;
+            GameEvents.OnNewDay -= OnLearnNewDay;
+            GameEvents.OnNightStarted -= OnLearnNight;
+            GameEvents.OnSkillPractice -= OnLearnSkill;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
