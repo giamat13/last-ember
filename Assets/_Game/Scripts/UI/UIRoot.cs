@@ -167,7 +167,8 @@ namespace LastEmber.UI
 
             if (learn.Showing)
             {
-                if (c.Menu.WasPressedThisFrame()) CloseLearnEmber();
+                // The learning question must be solved before the world can resume.
+                // Esc is intentionally ignored while this mandatory exercise is open.
             }
             else if (creator.Showing) { } // must finish: the world needs a look
             else if (c.Menu.WasPressedThisFrame())
@@ -191,7 +192,7 @@ namespace LastEmber.UI
                 else if (c.Skills.WasPressedThisFrame()) Toggle(skills.gameObject);
             }
             if (dead && carving.Showing) carving.Close(false);
-            if (dead && learn.Showing) CloseLearnEmber();
+
             if (dead && (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf)) CloseAll();
 
             if (!dead && !AnyPanel && !death.Showing)
@@ -1265,6 +1266,7 @@ namespace LastEmber.UI
 
         private void CloseLearnEmber()
         {
+            if (learn.Showing && !learn.CanReturnToGame) return;
             learn.Hide();
             GameManager.Instance?.SetPaused(false);
         }
@@ -1287,7 +1289,8 @@ namespace LastEmber.UI
             crafting.gameObject.SetActive(false);
             technologyTree.gameObject.SetActive(false);
             skills.gameObject.SetActive(false);
-            learn.gameObject.SetActive(false);
+            if (!learn.Showing || learn.CanReturnToGame)
+                learn.gameObject.SetActive(false);
         }
 
         private void SetPause(bool on)
