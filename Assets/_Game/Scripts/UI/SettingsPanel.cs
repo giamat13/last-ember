@@ -37,9 +37,30 @@ namespace LastEmber.UI
 
         private void Build(RectTransform root)
         {
-            var list = UIFactory.Rect("List", root);
-            list.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 900f));
+            var viewport = UIFactory.Rect("ListViewport", root);
+            viewport.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 900f));
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            var list = UIFactory.Rect("List", viewport);
+            list.anchorMin = new Vector2(0.5f, 1f);
+            list.anchorMax = new Vector2(0.5f, 1f);
+            list.pivot = new Vector2(0.5f, 1f);
+            list.anchoredPosition = Vector2.zero;
+            list.sizeDelta = new Vector2(800f, 900f);
             UIFactory.VerticalList(list, 10f, TextAnchor.UpperCenter);
+            var contentSize = list.gameObject.AddComponent<ContentSizeFitter>();
+            contentSize.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            contentSize.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = list;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 36f;
+            scroll.verticalNormalizedPosition = 1f;
 
             var title = UIFactory.Text("Title", list, Loc.Get("menu.settings"), 40f, UIFactory.Ink);
             title.fontStyle = FontStyles.SmallCaps;
