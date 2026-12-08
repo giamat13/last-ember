@@ -204,6 +204,12 @@ namespace LastEmber.UI
             Refresh();
         }
 
+        public void ReturnToSettings()
+        {
+            gameObject.SetActive(false);
+            onBack?.Invoke();
+        }
+
         private void Back()
         {
             gameObject.SetActive(false);
