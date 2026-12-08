@@ -10,6 +10,7 @@ namespace LastEmber.UI
     public class LearnEmberSettingsPanel : MonoBehaviour
     {
         private readonly List<Button> topicButtons = new List<Button>();
+        private readonly List<string> topicIds = new List<string>();
         private LearnEmberPanel.Bank bank;
         private RectTransform topicContent;
         private TextMeshProUGUI enableLabel;
@@ -42,8 +43,13 @@ namespace LastEmber.UI
             intro.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(-80f, 34f));
 
-            var enableRow = UIFactory.Row(frame, Loc.Get("learn.settings.enabled"), 800f, 52f);
-            enableButton = UIFactory.Button("Enabled", enableRow, "", ToggleEnabled, 170f, 42f, 20f);
+            var enableCaption = UIFactory.Text("EnabledCaption", frame,
+                Loc.Get("learn.settings.enabled"), 21f, UIFactory.Ink, TextAlignmentOptions.Left);
+            enableCaption.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0.55f, 1f),
+                new Vector2(0f, 1f), new Vector2(54f, -126f), new Vector2(0f, 40f));
+            enableButton = UIFactory.Button("Enabled", frame, "", ToggleEnabled, 170f, 42f, 20f);
+            enableButton.GetComponent<RectTransform>().Anchor(new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(1f, 1f), new Vector2(-54f, -126f), new Vector2(170f, 42f));
             enableLabel = enableButton.GetComponentInChildren<TextMeshProUGUI>();
 
             var ratioTitle = UIFactory.Text("BalanceTitle", frame, Loc.Get("learn.settings.balance"),
@@ -101,14 +107,7 @@ namespace LastEmber.UI
 
         private void LoadTopics()
         {
-            var asset = Resources.Load<TextAsset>("learn-ember");
-            if (asset == null)
-            {
-                summary.text = Loc.Get("learn.load.error");
-                return;
-            }
-
-            bank = JsonUtility.FromJson<LearnEmberPanel.Bank>(asset.text);
+            bank = LearnEmberPanel.LoadCatalog();
             if (bank == null || bank.topics == null)
             {
                 summary.text = Loc.Get("learn.load.error");
@@ -117,6 +116,7 @@ namespace LastEmber.UI
 
             foreach (Transform child in topicContent) Destroy(child.gameObject);
             topicButtons.Clear();
+            topicIds.Clear();
             topicContent.sizeDelta = new Vector2(0f, Mathf.Max(390f, bank.topics.Length * 62f));
 
             for (int i = 0; i < bank.topics.Length; i++)
@@ -130,6 +130,7 @@ namespace LastEmber.UI
                     new Vector2(0f, 1f), new Vector2(0f, 1f),
                     new Vector2(0f, 1f), new Vector2(0f, -i * 62f), new Vector2(680f, 52f));
                 topicButtons.Add(button);
+                topicIds.Add(id);
             }
         }
 
@@ -142,6 +143,11 @@ namespace LastEmber.UI
         private void Refresh()
         {
             if (enableLabel == null) return;
+            if (bank == null || bank.topics == null)
+            {
+                summary.text = Loc.Get("learn.load.error");
+                return;
+            }
             bool enabled = LearnEmberSettings.Enabled;
             enableLabel.text = Loc.Get(enabled ? "settings.on" : "settings.off");
             enableButton.interactable = true;
@@ -156,9 +162,10 @@ namespace LastEmber.UI
 
             for (int i = 0; i < topicButtons.Count; i++)
             {
-                var topic = bank.topics[i];
+                string id = topicIds[i];
+                var topic = FindTopic(id);
                 if (topic == null) continue;
-                bool selected = LearnEmberSettings.TopicEnabled(topic.id);
+                bool selected = LearnEmberSettings.TopicEnabled(id);
                 topicButtons[i].SetLabel((string.IsNullOrWhiteSpace(topic.symbol) ? "•" : topic.symbol) +
                     "   " + topic.title + "   ·   " + Loc.Get(selected ? "settings.on" : "settings.off"));
                 var image = topicButtons[i].targetGraphic as Image;
@@ -169,6 +176,14 @@ namespace LastEmber.UI
             foreach (var topic in bank.topics)
                 if (topic != null && LearnEmberSettings.TopicEnabled(topic.id)) selectedCount++;
             summary.text = Loc.Format("learn.settings.selected", selectedCount, bank.topics.Length);
+        }
+
+        private LearnEmberPanel.Topic FindTopic(string id)
+        {
+            if (bank == null || bank.topics == null) return null;
+            foreach (var topic in bank.topics)
+                if (topic != null && topic.id == id) return topic;
+            return null;
         }
 
         private void ToggleEnabled()
