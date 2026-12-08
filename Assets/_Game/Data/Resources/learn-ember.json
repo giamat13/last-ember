@@ -63,8 +63,7 @@
       ],
       "events": [
         "ItemCollected",
-        "Skill:Gathering",
-        "PlayerDamaged"
+        "Skill:Gathering"
       ]
     },
     {
@@ -81,8 +80,7 @@
         "NewDay",
         "Skill:Perception",
         "Skill:Gathering",
-        "Skill:Running",
-        "Danger"
+        "Skill:Running"
       ]
     },
     {
