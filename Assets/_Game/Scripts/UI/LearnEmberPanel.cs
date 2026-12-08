@@ -104,9 +104,25 @@ namespace LastEmber.UI
             leftTitle.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, 1f), new Vector2(24f, -20f), new Vector2(-48f, 32f));
 
-            topicArea = UIFactory.Rect("TopicChoices", left.transform);
-            topicArea.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
+            var topicViewport = UIFactory.Rect("TopicViewport", left.transform);
+            topicViewport.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, 1f), new Vector2(16f, -68f), new Vector2(-32f, 450f));
+            topicViewport.gameObject.AddComponent<RectMask2D>();
+
+            topicArea = UIFactory.Rect("TopicChoices", topicViewport);
+            topicArea.anchorMin = new Vector2(0f, 1f);
+            topicArea.anchorMax = new Vector2(1f, 1f);
+            topicArea.pivot = new Vector2(0.5f, 1f);
+            topicArea.sizeDelta = new Vector2(0f, 450f);
+
+            var topicScroll = topicViewport.gameObject.AddComponent<ScrollRect>();
+            topicScroll.viewport = topicViewport;
+            topicScroll.content = topicArea;
+            topicScroll.horizontal = false;
+            topicScroll.vertical = true;
+            topicScroll.movementType = ScrollRect.MovementType.Clamped;
+            topicScroll.scrollSensitivity = 34f;
+            topicScroll.verticalNormalizedPosition = 1f;
 
             progressText = UIFactory.Text("OverallProgress", left.transform, "",
                 15f, UIFactory.InkDim, TextAlignmentOptions.Left);
@@ -260,6 +276,7 @@ namespace LastEmber.UI
             foreach (Transform child in topicArea) Destroy(child.gameObject);
 
             if (bank == null || bank.topics == null) return;
+            topicArea.sizeDelta = new Vector2(0f, Mathf.Max(450f, bank.topics.Length * 72f));
             for (int i = 0; i < bank.topics.Length; i++)
             {
                 int captured = i;
