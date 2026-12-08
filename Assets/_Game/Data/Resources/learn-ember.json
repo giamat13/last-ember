@@ -104,7 +104,7 @@
       "symbol": "%",
       "questions": [
         {
-          "id": "berries-percent-01",
+          "id": "fish-spoilage-01",
           "prompt": "You gathered 40 fish for the tribe. 25% spoiled before they could be dried. How many fish are still usable?",
           "answer": 30,
           "unit": "fish",
