@@ -66,6 +66,12 @@ namespace LastEmber.UI
             title.text = "INVENTORY";
             title.characterSpacing = 4f;
 
+            UIFactory.Button("Close", pr, Loc.Get("ui.close"),
+                () => gameObject.SetActive(false), 116f, 36f, 16f)
+                .GetComponent<RectTransform>().Anchor(
+                    Vector2.one, Vector2.one, Vector2.one,
+                    new Vector2(-330f, -30f), new Vector2(116f, 36f));
+
             weight = UIFactory.Text("Weight", pr, "", 15f, UIFactory.Ink, TextAlignmentOptions.Right);
             weight.fontStyle = FontStyles.SmallCaps;
             weight.characterSpacing = 1.2f;
