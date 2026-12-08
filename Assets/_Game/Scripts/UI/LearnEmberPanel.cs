@@ -150,10 +150,7 @@ namespace LastEmber.UI
             subtitle.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(-120f, 28f));
 
-            UIFactory.Button("Close", frame, Loc.Get("learn.close"), Close,
-                132f, 44f, 18f).GetComponent<RectTransform>().Anchor(
-                    new Vector2(1f, 1f), new Vector2(1f, 1f),
-                    new Vector2(1f, 1f), new Vector2(-28f, -22f), new Vector2(132f, 44f));
+
 
             var left = UIFactory.Image("TopicPanel", frame, Card, UIFactory.SlotFrame);
             left.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
@@ -246,7 +243,7 @@ namespace LastEmber.UI
             answerInput.targetGraphic = answerInput.GetComponent<Image>();
             ((RectTransform)answerInput.transform).Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(30f, -350f), new Vector2(470f, 60f));
-            answerInput.onSubmit.AddListener(_ => CheckAnswer());
+            answerInput.onSubmit.AddListener(_ => CheckAnswerAndReturn());
 
             answerUnit = UIFactory.Text("AnswerUnit", right.transform, "",
                 20f, UIFactory.InkDim, TextAlignmentOptions.MidlineLeft);
@@ -268,15 +265,10 @@ namespace LastEmber.UI
             feedback.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, 1f), new Vector2(30f, -518f), new Vector2(-60f, 58f));
 
-            UIFactory.Button("CheckAnswer", right.transform, Loc.Get("learn.check"),
-                CheckAnswer, 250f, 54f, 19f).GetComponent<RectTransform>().Anchor(
+            UIFactory.Button("CheckAndReturn", right.transform, Loc.Get("learn.check.return"),
+                CheckAnswerAndReturn, 250f, 54f, 19f).GetComponent<RectTransform>().Anchor(
                     new Vector2(0f, 0f), new Vector2(0f, 0f),
                     new Vector2(0f, 0f), new Vector2(30f, 26f), new Vector2(250f, 54f));
-
-            UIFactory.Button("ReturnToGame", right.transform, Loc.Get("learn.return"),
-                Close, 250f, 54f, 19f).GetComponent<RectTransform>().Anchor(
-                    new Vector2(0f, 0f), new Vector2(0f, 0f),
-                    new Vector2(0f, 0f), new Vector2(300f, 26f), new Vector2(250f, 54f));
 
             var footnote = UIFactory.Text("Footnote", frame, Loc.Get("learn.pause.note"),
                 14f, UIFactory.InkDim, TextAlignmentOptions.Center);
@@ -374,17 +366,27 @@ namespace LastEmber.UI
             UpdateProgress();
         }
 
+        public bool CanReturnToGame => currentQuestionSolved;
+
         public void Close()
         {
+            if (!currentQuestionSolved) return;
             Hide();
             closeRequested?.Invoke();
         }
 
         public void Hide()
         {
+            if (Showing && !currentQuestionSolved) return;
             pendingTopicId = null;
             if (answerInput != null) answerInput.DeactivateInputField();
             gameObject.SetActive(false);
+        }
+
+        private void CheckAnswerAndReturn()
+        {
+            CheckAnswer();
+            if (currentQuestionSolved) Close();
         }
 
         private void RebuildTopicNotes()
