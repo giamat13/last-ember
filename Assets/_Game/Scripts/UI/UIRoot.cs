@@ -75,8 +75,6 @@ namespace LastEmber.UI
             GameEvents.OnNewDay += OnLearnNewDay;
             GameEvents.OnNightStarted += OnLearnNight;
             GameEvents.OnSkillPractice += OnLearnSkill;
-            GameEvents.OnDanger += OnLearnDanger;
-            GameEvents.OnPlayerDamaged += OnLearnDamage;
             GameEvents.OnStructureBuilt += OnLearnStructure;
             GameEvents.OnStructureChanged += OnLearnStructure;
         }
@@ -1261,8 +1259,6 @@ namespace LastEmber.UI
         private void OnLearnNight() => learn?.QueueTrigger("NightStarted");
         private void OnLearnSkill(Skill skill, string action, float amount, bool failed) =>
             learn?.QueueTrigger("Skill:" + skill);
-        private void OnLearnDanger(Vector3 position) => learn?.QueueTrigger("Danger");
-        private void OnLearnDamage(float amount, DamageType type) => learn?.QueueTrigger("PlayerDamaged");
         private void OnLearnStructure(StructureSave structure) => learn?.QueueTrigger("StructureBuilt");
 
         private void CloseLearnEmber()
@@ -1309,8 +1305,6 @@ namespace LastEmber.UI
             GameEvents.OnNewDay -= OnLearnNewDay;
             GameEvents.OnNightStarted -= OnLearnNight;
             GameEvents.OnSkillPractice -= OnLearnSkill;
-            GameEvents.OnDanger -= OnLearnDanger;
-            GameEvents.OnPlayerDamaged -= OnLearnDamage;
             GameEvents.OnStructureBuilt -= OnLearnStructure;
             GameEvents.OnStructureChanged -= OnLearnStructure;
             Cursor.lockState = CursorLockMode.None;
