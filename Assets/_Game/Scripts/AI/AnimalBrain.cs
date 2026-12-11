@@ -87,6 +87,7 @@ namespace LastEmber.AI
             living.Add(this);
             prey = null;
             huntRestUntil = 0.0;
+            food = null;
             OnSpawned();
         }
 
@@ -344,6 +345,45 @@ namespace LastEmber.AI
                 if (d < rangeSq) { rangeSq = d; best = other; }
             }
             return best;
+        }
+
+        // ---------- Food on the ground ----------
+
+        private const float FoodLookSeconds = 5f, FoodGiveUpSeconds = 60f;
+        private WorldItem food;
+        private float nextFoodLook, chewLeft, foodGiveUpAt;
+
+        /// <summary>Walks to food lying about and eats it. True while it is busy with that.</summary>
+        protected bool TickForage(float dt)
+        {
+            if (food != null && (food.count <= 0 || Time.time > foodGiveUpAt)) food = null;
+            if (food == null)
+            {
+                if (Time.time < nextFoodLook) return false;
+                nextFoodLook = Time.time + FoodLookSeconds;
+                float bestSq = definition.foodSmellRange * definition.foodSmellRange;
+                foreach (var w in WorldItem.Dropped)
+                {
+                    if (w == null || w.item == null || w.count <= 0 || !definition.Eats(w.item.id)) continue;
+                    float d = (w.transform.position - transform.position).sqrMagnitude;
+                    if (d < bestSq) { bestSq = d; food = w; }
+                }
+                if (food == null) return false;
+                if (!MoveTo(food.transform.position, definition.walkSpeed * 1.3f)) { food = null; return false; }
+                chewLeft = definition.foodEatSeconds;
+                foodGiveUpAt = Time.time + FoodGiveUpSeconds;
+            }
+            Vector3 to = food.transform.position - transform.position; to.y = 0f;
+            float reach = definition.attackRange;
+            if (to.sqrMagnitude > reach * reach) { if (Arrived()) MoveTo(food.transform.position, definition.walkSpeed * 1.3f); return true; }
+            Stop();
+            if ((chewLeft -= dt) > 0f) return true;
+            PlayerAudio.PlayNamedAt("eat", transform.position, 0.4f, 15f);
+            food.count--;
+            GameEvents.ItemTaken(food.netId, food.count);
+            if (food.count <= 0) Destroy(food.gameObject);
+            food = null;
+            return true;
         }
 
         // ---------- Saving ----------

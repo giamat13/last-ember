@@ -95,6 +95,9 @@ namespace LastEmber.Player
 
             IInteractable waterTarget = null;
             RaycastHit waterHit = default;
+            // a tree's wide reach zone must not hide the fruit lying under it
+            IInteractable plant = null;
+            RaycastHit plantHit = default;
 
             for (int i = 0; i < hitCount; i++)
             {
@@ -115,8 +118,15 @@ namespace LastEmber.Player
                     continue;
                 }
 
+                if (candidate is Harvestable && hit.collider.isTrigger)
+                {
+                    if (plant == null) { plant = candidate; plantHit = hit; }
+                    continue;
+                }
+
                 if (candidate != null)
                 {
+                    if (plant != null && !(candidate is WorldItem)) break;
                     // Do not select an interactable on the far bank through the water surface.
                     if (waterTarget != null && hit.point.y > RiverWater.Level)
                         break;
@@ -128,6 +138,13 @@ namespace LastEmber.Player
 
                 // Ignore overlapping triggers behind the water surface, but keep ordinary colliders as blockers.
                 if (waterTarget == null || !hit.collider.isTrigger) break;
+            }
+
+            if (plant != null)
+            {
+                target = plant;
+                targetHit = plantHit;
+                return true;
             }
 
             // Drinking remains available when no submerged interactable is behind the water trigger.

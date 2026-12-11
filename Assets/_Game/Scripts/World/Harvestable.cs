@@ -25,6 +25,12 @@ namespace LastEmber.World
         [Tooltip("Optional alternate plant appearance shown when no harvest is available.")]
         public GameObject emptyVisual;
         public float holdSeconds = 0.6f;
+        [Tooltip("Trees: what is left drops to the ground at the end of its last fruit season.")]
+        public bool fruitFalls;
+        [Tooltip("That many last days of the season the fruit comes down.")]
+        public int fallDays = 2;
+        [Tooltip("Fallen fruit lands this far from the trunk (m).")]
+        public Vector2 fallRadius = new Vector2(0.6f, 2f);
         [Tooltip("Sometimes something else comes with it (leaves off a berry bush). Never in winter: the leaves are gone.")]
         public ItemDefinition bonus;
         [Range(0f, 1f)] public float bonusChance;
@@ -70,11 +76,32 @@ namespace LastEmber.World
                 harvestsLeft = harvestsBeforeEmpty;
                 emptySince = -1;
             }
+            if (fruitFalls && HasYield && SeasonEnding) DropFruit();
             bool yield = HasYield;
             if (shownYield == (yield ? 1 : 0)) return;
             shownYield = yield ? 1 : 0;
             if (fruitVisual != null && fruitVisual.activeSelf != yield) fruitVisual.SetActive(yield);
             if (emptyVisual != null && emptyVisual.activeSelf == yield) emptyVisual.SetActive(!yield);
+        }
+
+        private bool SeasonEnding => GameClock.DaysLeftInSeason < fallDays &&
+            !IsInSeason(seasons, onlySummerAutumn, (Season)(((int)GameClock.Season + 1) % 4));
+
+        private void DropFruit()
+        {
+            // online the host drops it and everyone gets it; a guest must not drop a second lot
+            if (SaveService.SavingDisabled) return;
+            int n = Random.Range(minAmount, maxAmount + 1);
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 o = Random.insideUnitCircle.normalized * Random.Range(fallRadius.x, fallRadius.y);
+                Vector3 p = transform.position + new Vector3(o.x, 3f, o.y);
+                if (!Physics.Raycast(p, Vector3.down, out var ground, 8f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                WorldItem.Spawn(new ItemStack(gives, 1, GameClock.TotalHours), ground.point + Vector3.up * 0.15f, Random.rotation);
+            }
+            harvestsLeft = 0;
+            emptySince = GameClock.TotalHours;
+            GameEvents.WorldChanged(new WorldChange { kind = "plant", position = transform.position, a = harvestsLeft, hour = emptySince });
         }
 
         public string GetDisplayName(PlayerContext p) =>

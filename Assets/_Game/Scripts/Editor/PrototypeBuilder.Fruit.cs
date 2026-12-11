@@ -136,7 +136,7 @@ namespace LastEmber.EditorTools
             }
             var hv = root.AddComponent<Harvestable>();
             hv.displayName = f.plantName; hv.gives = b.items[f.item]; hv.minAmount = f.min; hv.maxAmount = f.max;
-            hv.harvestsBeforeEmpty = 2; hv.regrowDays = tree ? 3f : 2f; hv.seasons = f.seasons; hv.fruitVisual = fruit; hv.holdSeconds = 0.8f;
+            hv.harvestsBeforeEmpty = 2; hv.regrowDays = tree ? 3f : 2f; hv.seasons = f.seasons; hv.fruitVisual = fruit; hv.holdSeconds = 0.8f; hv.fruitFalls = tree;
             return BuildUtil.SavePrefab(root, $"{PrefabDir}/World/PF_Fruit_{key}.prefab");
         }
     }

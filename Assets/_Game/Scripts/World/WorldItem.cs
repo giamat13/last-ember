@@ -32,6 +32,16 @@ namespace LastEmber.World
 
         private void OnDestroy() => dropped.Remove(this);
 
+        private const float RotCheckSeconds = 5f;
+
+        /// <summary>Food left lying long after it spoiled is gone (so fallen fruit does not pile up for ever).</summary>
+        private void RotAway()
+        {
+            if (collectedAtHour < 0 || GameClock.TotalHours - collectedAtHour < item.spoilDays * 24.0 * 2.0) return;
+            GameEvents.ItemTaken(netId, 0);
+            Destroy(gameObject);
+        }
+
         /// <summary>Another player took some of this item (count left; 0 = all of it).</summary>
         public static void ApplyTaken(string id, int left)
         {
@@ -95,6 +105,7 @@ namespace LastEmber.World
                 rb.interpolation = RigidbodyInterpolation.Interpolate;
             }
             dropped.Add(wi);
+            if (stack.item.spoilDays > 0f) wi.InvokeRepeating(nameof(RotAway), RotCheckSeconds, RotCheckSeconds);
             wi.netId = System.Guid.NewGuid().ToString("N");
             if (!Quiet) GameEvents.ItemDropped(new DroppedItemSave { stack = stack.ToSave(), position = pos, rotation = rot, id = wi.netId });
             return wi;

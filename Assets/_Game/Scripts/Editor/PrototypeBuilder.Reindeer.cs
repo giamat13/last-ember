@@ -40,8 +40,9 @@ namespace LastEmber.EditorTools
         {
             var d = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_Reindeer.asset");
             d.id = "reindeer"; d.displayName = "Reindeer"; d.health = 90f; d.hurtSound = "snort";
-            d.walkSpeed = 1.4f; d.runSpeed = 12f; d.turnSpeed = 280f; d.sprintSeconds = 6f; d.tiredRunSpeed = 6f;
-            d.sprintSeconds = 25f; d.recoverySeconds = 40f; d.recoveredFraction = 0.5f; d.tiredRunSpeed = 6f;
+            d.walkSpeed = 1.4f; d.runSpeed = 12f; d.turnSpeed = 280f;
+            d.sprintSeconds = 6f; d.recoverySeconds = 40f; d.recoveredFraction = 0.5f; d.tiredRunSpeed = 6f;
+            d.foodIds = new[] { "wild_apple", "wild_pear", "wild_cherries", "rowan_berries" };
             d.sightRange = 35f; d.sightAngle = 300f; d.nightSightMultiplier = 0.6f; d.fogSightFactor = 0.5f;
             d.hearing = 1.4f; d.smellRange = 45f; d.suspicionSeconds = 0.5f;
             d.wanderRadius = 18f; d.fleeDistance = 90f; d.fleeHealthFraction = 1f;

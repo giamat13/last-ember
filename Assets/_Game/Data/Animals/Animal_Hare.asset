@@ -52,3 +52,8 @@ MonoBehaviour:
     count: 1
   coldSeasonDrops: []
   butcherSeconds: 3
+  foodIds:
+  - wild_apple
+  - wild_pear
+  - wild_cherries
+  - rowan_berries

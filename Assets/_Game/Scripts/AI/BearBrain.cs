@@ -107,7 +107,7 @@ namespace LastEmber.AI
                 case State.Roam:
                 case State.Fish:
                     if (threat && distToPlayer < personalSpace && Time.time > calmUntil) { Stop(); SetState(State.Warn); break; }
-                    if (TickHunt(dt)) break;
+                    if (TickHunt(dt) || TickForage(dt)) break;
                     if (state == State.Roam) Roam(); else FishAtBank();
                     break;
 

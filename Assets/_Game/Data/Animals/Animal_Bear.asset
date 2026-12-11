@@ -54,3 +54,8 @@ MonoBehaviour:
   butcherSeconds: 12
   preyIds: 
   - reindeer
+  foodIds:
+  - wild_apple
+  - wild_pear
+  - wild_cherries
+  - rowan_berries

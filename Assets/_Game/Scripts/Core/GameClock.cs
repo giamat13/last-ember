@@ -22,6 +22,10 @@ namespace LastEmber.Core
         /// <summary>Years since the start (each starts on the first day of spring, so a winter lies in one year).</summary>
         public static int Year => (Day + StartSeasonDayOffset) / (4 * System.Math.Max(1, DaysPerSeason));
 
+        /// <summary>Whole days after today before the season changes (0 on its last day).</summary>
+        public static int DaysLeftInSeason =>
+            System.Math.Max(1, DaysPerSeason) - 1 - (Day + StartSeasonDayOffset) % System.Math.Max(1, DaysPerSeason);
+
         /// <summary>Share of daylight that reaches the eye (1 outside, near 0 deep in a cave). Set by the caves.</summary>
         public static float EnclosedLight { get; set; } = 1f;
 

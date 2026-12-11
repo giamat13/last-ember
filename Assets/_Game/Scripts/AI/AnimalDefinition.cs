@@ -79,6 +79,15 @@ namespace LastEmber.AI
         [Tooltip("Game hours without hunting after a meal or a failed chase (the latter a quarter of this).")]
         public float huntRestHours = 6f;
 
+        [Header("Food on the ground")]
+        [Tooltip("Item ids it comes to eat when they lie on the ground (fallen fruit).")]
+        public string[] foodIds = new string[0];
+        public float foodSmellRange = 50f;
+        [Tooltip("Real seconds to eat one.")]
+        public float foodEatSeconds = 15f;
+
+        public bool Eats(string itemId) => foodIds != null && System.Array.IndexOf(foodIds, itemId) >= 0;
+
         [Header("Drops (butchering)")]
         public ItemAmount[] drops;
         [Tooltip("Added to the drops in autumn and winter only (reindeer antlers: shed in spring, growing in summer).")]

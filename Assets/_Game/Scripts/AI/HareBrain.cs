@@ -52,6 +52,7 @@ namespace LastEmber.AI
                 case State.Graze:
                     if (a > fleeAwareness || (a > freezeAwareness && distToPlayer < 6f)) { StartFlee(); break; }
                     if (a > freezeAwareness) { SetState(State.Freeze); break; }
+                    if (TickForage(dt)) break;
                     if (Arrived() && stateTime > Random.Range(2f, 6f))
                     {
                         MoveTo(RandomPointAround(home, definition.wanderRadius), definition.walkSpeed);

@@ -249,7 +249,7 @@ namespace LastEmber.AI
             float bestSq = baitRange * baitRange;
             foreach (var w in WorldItem.Dropped)
             {
-                if (w == null || w.item == null || w.item.id != baitItemId || w.count <= 0) continue;
+                if (w == null || w.item == null || w.count <= 0 || (w.item.id != baitItemId && !definition.Eats(w.item.id))) continue;
                 float d = (w.transform.position - transform.position).sqrMagnitude;
                 if (d < bestSq) { bestSq = d; best = w; }
             }

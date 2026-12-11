@@ -54,3 +54,8 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 707a794894d683c4f835c822ea6fc3ca, type: 2}
     count: 2
   butcherSeconds: 12
+  foodIds:
+  - wild_apple
+  - wild_pear
+  - wild_cherries
+  - rowan_berries
