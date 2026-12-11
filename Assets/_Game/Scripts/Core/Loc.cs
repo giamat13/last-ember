@@ -192,6 +192,7 @@ namespace LastEmber.Core
             {"save.error.Failed", "The file could not be read or written."},
             {"menu.paused", "Paused"},
             {"menu.pause.status", "Day {0}  ·  {1}  ·  {2}"},
+            {"menu.look", "Change look"},
             {"menu.pause.hint", "Esc  —  back to the fire"},
             {"season.spring", "Spring"},
             {"season.summer", "Summer"},

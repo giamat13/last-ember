@@ -6,13 +6,14 @@ using UnityEngine;
 namespace LastEmber.Player
 {
     /// <summary>
-    /// The local player's look in this world: asks for one when the world has none (new world, old save, or a
-    /// friend's world joined for the first time), keeps it in the save, and shows it in third-person view.
+    /// The local player's look in this world: a world without one takes the last look used on this computer, and only
+    /// the very first time asks for one. Kept in the save and shown in third-person view.
     /// A guest does not save, so their look for a friend's world is kept on their own computer.
     /// </summary>
     public class PlayerAppearance : MonoBehaviour, ISaveParticipant
     {
         private const string GuestKey = "look.guest.";
+        private const string LastKey = "look.last";
 
         /// <summary>Raised whenever the local look changes (online players send it to the others).</summary>
         public static event Action<CharacterLook> Changed;
@@ -41,6 +42,8 @@ namespace LastEmber.Player
                 string kept = PlayerPrefs.GetString(GuestKey + GameSession.Seed, "");
                 if (!string.IsNullOrEmpty(kept)) Set(JsonUtility.FromJson<CharacterLook>(kept));
             }
+            string last = PlayerPrefs.GetString(LastKey, "");
+            if (Current == null && !string.IsNullOrEmpty(last)) Set(JsonUtility.FromJson<CharacterLook>(last));
             if (Current == null) OpenCreator(new CharacterLook());
         }
 
@@ -62,6 +65,7 @@ namespace LastEmber.Player
         {
             Current = look.Clone();
             Show(Current);
+            PlayerPrefs.SetString(LastKey, JsonUtility.ToJson(Current));
             if (SaveService.SavingDisabled) PlayerPrefs.SetString(GuestKey + GameSession.Seed, JsonUtility.ToJson(Current));
             Changed?.Invoke(Current);
         }

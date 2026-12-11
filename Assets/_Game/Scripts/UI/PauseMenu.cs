@@ -43,11 +43,18 @@ namespace LastEmber.UI
 
             // Choices
             var list = UIFactory.Rect("Buttons", p.main);
-            list.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 1f), new Vector2(116f, 100f), new Vector2(480f, 440f));
+            list.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 1f), new Vector2(116f, 100f), new Vector2(480f, 510f));
             UIFactory.VerticalList(list, 6f, TextAnchor.UpperLeft);
             MenuItem(list, Loc.Get("menu.continue"), resume, true);
             MenuItem(list, Loc.Get("menu.save"), p.SaveNow, false);
             MenuItem(list, Loc.Get("menu.export"), p.ExportSave, false);
+            MenuItem(list, Loc.Get("menu.look"), () =>
+            {
+                resume?.Invoke();
+                var ctx = LastEmber.Player.PlayerContext.Local;
+                if (ctx != null && ctx.TryGetComponent<LastEmber.Player.PlayerAppearance>(out var look))
+                    look.OpenCreator(LastEmber.Player.PlayerAppearance.Current ?? new CharacterLook());
+            }, false);
             MenuItem(list, Loc.Get("menu.settings"), p.ShowSettings, false);
             MenuItem(list, Loc.Get("menu.mainmenu"), () => GameManager.Instance?.QuitToMenu(), false);
             MenuItem(list, Loc.Get("menu.quit"), GameManager.QuitGame, false);
