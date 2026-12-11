@@ -3,6 +3,7 @@ using LastEmber.Core;
 using LastEmber.Crafting;
 using LastEmber.Player;
 using LastEmber.Survival;
+using LastEmber.World;
 
 namespace LastEmber.Building
 {
@@ -36,6 +37,10 @@ namespace LastEmber.Building
         [SerializeField] private float lightIntensity = 3.2f;
         [SerializeField] private float lightRange = 14f;
         [SerializeField] private float cookSeconds = 2.5f;
+        [Tooltip("A thing lying this close (m) to the middle of a lit fire is in the flames.")]
+        [SerializeField] private float flameRadius = 0.6f;
+        [Tooltip("Real seconds in the flames before it is gone (pick it up before then to save it).")]
+        [SerializeField] private float burnItemSeconds = 3f;
         [Tooltip("Burns forever from the start (main menu decoration).")]
         [SerializeField] private bool eternal;
 
@@ -117,6 +122,7 @@ namespace LastEmber.Building
                 crackle.volume = 0.55f * strength * SoundSettings.Effects;
                 LeanWithWind(smoke, windOnSmoke);
                 LeanWithWind(embers, windOnSparks);
+                BurnThrownItems(Time.deltaTime);
             }
             else if (emberMinutesLeft > 0f)
             {
@@ -131,6 +137,28 @@ namespace LastEmber.Building
             {
                 fireLight.enabled = false;
                 SetEmberGlow(0f);
+            }
+        }
+
+        /// <summary>Things thrown into the flames burn up; fuel among them feeds the fire (#219).</summary>
+        private void BurnThrownItems(float dt)
+        {
+            var items = WorldItem.Dropped;
+            for (int i = items.Count - 1; i >= 0; i--)
+            {
+                var w = items[i];
+                if (w == null || w.item == null || w.item.flameproof || w.count <= 0) continue;
+                Vector3 d = w.transform.position - transform.position;
+                if (Mathf.Abs(d.y) > 1f || d.x * d.x + d.z * d.z > flameRadius * flameRadius) continue;
+                if ((w.secondsInFire += dt) < burnItemSeconds) continue;
+                PlayerAudio.PlayAt(PlayerAudio.Sfx.Ignite, transform.position, 0.4f);
+                float add = (w.item == stickItem ? Mathf.Max(20f, w.item.fuelMinutes) : w.item.fuelMinutes) * w.count;
+                w.count = 0; // gone at once, also for a second fire this frame
+                GameEvents.ItemTaken(w.netId, 0);
+                Destroy(w.gameObject);
+                if (add <= 0f) continue;
+                fuelMinutes = Mathf.Min(maxFuelMinutes, fuelMinutes + add);
+                Share();
             }
         }
 

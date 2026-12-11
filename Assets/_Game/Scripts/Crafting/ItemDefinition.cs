@@ -66,6 +66,8 @@ namespace LastEmber.Crafting
         [Header("Fire")]
         [Tooltip("Game minutes of burning added when used as fuel. 0 = not fuel.")]
         public float fuelMinutes;
+        [Tooltip("Stone, bone and the like: lies in a fire without burning up.")]
+        public bool flameproof;
         [Header("Container")]
         [Tooltip("Bag slots added while this is in the bag (a basket). 0 = none.")]
         public int extraSlots;

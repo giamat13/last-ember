@@ -57,3 +57,4 @@ MonoBehaviour:
   weakAt: 0
   handDamageOnGather: 0
   protectsHands: 0
+  flameproof: 1

@@ -18,6 +18,7 @@ namespace LastEmber.World
         public float burnedMinutes;
         public bool lit;
         [HideInInspector] public bool stuckInGround;
+        [HideInInspector] public float secondsInFire;
         [HideInInspector] public string netId;
         [HideInInspector] public Vector2Int worldChunk; // a stone/stick the world made: its chunk and id there
         [HideInInspector] public int worldId = -1; // the same item on every player's computer
