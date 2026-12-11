@@ -16,6 +16,9 @@ namespace LastEmber.Core
         public static float SunriseHour { get; internal set; } = 6f;
         public static float SunsetHour { get; internal set; } = 21f;
         public static int DaysPerSeason { get; internal set; } = 6;
+        public static float HowlsEndBeforeSunrise { get; internal set; } = 2f;
+        /// <summary>Night, but not the last hours before sunrise, which already feel like morning.</summary>
+        public static bool HowlTime => IsNight && (Hour >= SunsetHour || Hour < SunriseHour - HowlsEndBeforeSunrise);
         /// <summary>The game starts at the end of summer.</summary>
         public static int StartSeasonDayOffset { get; internal set; } = 6 + 4;
 

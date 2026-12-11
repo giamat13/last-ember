@@ -89,7 +89,7 @@ namespace LastEmber.World
         private void MaybeHowl(PlayerContext ctx)
         {
             // asleep the hours race by: they would pile up into one endless howl (#206)
-            if (!GameClock.IsNight || ctx.Asleep) return;
+            if (!GameClock.HowlTime || ctx.Asleep) return;
             double now = GameClock.TotalHours;
             if (now < nextHowlAllowedHour) return;
 

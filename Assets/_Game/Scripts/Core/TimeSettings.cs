@@ -12,6 +12,8 @@ namespace LastEmber.Core
         [Tooltip("Sunrise hour. Day lasts from sunrise to sunset.")]
         [Range(0, 24)] public float sunriseHour = 6f;
         [Range(0, 24)] public float sunsetHour = 21f;
+        [Tooltip("Wolves fall silent this many hours before sunrise.")]
+        [Range(0, 6)] public float howlsEndBeforeSunrise = 2f;
         [Tooltip("Days per season (design: 6).")]
         public int daysPerSeason = 6;
 

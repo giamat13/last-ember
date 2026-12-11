@@ -33,6 +33,7 @@ namespace LastEmber.Core
             GameClock.SunriseHour = settings.sunriseHour;
             GameClock.SunsetHour = settings.sunsetHour;
             GameClock.DaysPerSeason = settings.daysPerSeason;
+            GameClock.HowlsEndBeforeSunrise = settings.howlsEndBeforeSunrise;
             if (GameClock.TotalHours <= 0.0001) GameClock.TotalHours = settings.startHour;
             wasNight = ComputeIsNight(GameClock.Hour);
             GameClock.IsNight = wasNight;

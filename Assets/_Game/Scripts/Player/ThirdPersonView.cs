@@ -9,7 +9,7 @@ namespace LastEmber.Player
     [DefaultExecutionOrder(50)] // after PlayerLook has placed the eye
     public class ThirdPersonView : MonoBehaviour
     {
-        [SerializeField] private CharacterModel model;
+        private CharacterModel model;
         [SerializeField] private Vector3 behind = new Vector3(0.35f, 0.15f, -2.4f);
         [SerializeField] private Vector3 portrait = new Vector3(0f, -0.2f, 1.5f);
         [SerializeField, Min(0f)] private float wallMargin = 0.2f;
@@ -24,7 +24,11 @@ namespace LastEmber.Player
         private readonly RaycastHit[] hits = new RaycastHit[8];
         private bool wasAway;
 
-        private void Awake() => ctx = GetComponent<PlayerContext>();
+        private void Awake()
+        {
+            ctx = GetComponent<PlayerContext>();
+            model = GetComponentInChildren<CharacterModel>(true);
+        }
 
         private void LateUpdate()
         {

@@ -55,6 +55,13 @@ namespace LastEmber.Player
             gameObject.AddComponent<PlayerBreath>();
             gameObject.AddComponent<PlayerBurning>();
             gameObject.AddComponent<PlayerVision>();
+            // Your own body, for V and the look window. Built here because rebuilding the prefab dropped it.
+            var body = new GameObject("Character");
+            body.transform.SetParent(transform, false);
+            body.SetActive(false);
+            body.AddComponent<CharacterModel>();
+            gameObject.AddComponent<ThirdPersonView>();
+            gameObject.AddComponent<PlayerAppearance>();
             if (TryGetComponent<CraftingSystem>(out _))
             {
                 ideas = gameObject.AddComponent<IdeaSystem>();

@@ -324,7 +324,7 @@ namespace LastEmber.AI
                 Vector3 p = center + new Vector3(o.x, 0f, o.y);
                 if (NavMesh.SamplePosition(p, out var hit, 5f, NavMesh.AllAreas)) wolves.Add(Spawn(wolfPrefab, hit.position));
             }
-            if (!GameClock.IsNight) return; // a morning pack comes quietly: no howl "in the dark" (#213)
+            if (!GameClock.HowlTime) return; // a morning pack comes quietly: no howl "in the dark" (#213)
             PlayerAudio.PlayNamedAt("howl", center, 1f, 400f);
             if (!firstHowlDone)
             {
