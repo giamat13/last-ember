@@ -498,7 +498,7 @@ namespace LastEmber.UI
                 if (it.IsFood)
                 {
                     // an uneaten mushroom: you cannot know what it does
-                    statCount = AddStat(statCount, "POISONOUS", !known ? "?" : it.poisonDelayHours > 0f ? "Deadly" : it.Poisonous ? "Yes" : "No");
+                    statCount = AddStat(statCount, "POISONOUS", !known ? "?" : it.PoisonKind);
                     statCount = AddStat(statCount, "HUNGER", known ? it.hungerRestore.ToString("+0.##;-0.##;0") : "?");
                     // only when it quenches thirst: the six stat boxes are full with POISONOUS added
                     if (Mathf.Abs(it.thirstRestore) > 0.01f)

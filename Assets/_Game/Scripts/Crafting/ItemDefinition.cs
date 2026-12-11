@@ -101,5 +101,7 @@ namespace LastEmber.Crafting
 
         /// <summary>Eating it can hurt you: health loss, a chance of food poisoning, or a delayed deadly poisoning.</summary>
         public bool Poisonous => healthChange < 0f || poisonChance > 0f || poisonDelayHours > 0f;
+        /// <summary>What eating it does to you, in a word.</summary>
+        public string PoisonKind => poisonDelayHours > 0f ? "Deadly" : vision ? "Visions" : poisonChance > 0f ? "Sickness" : healthChange < 0f ? "Stings" : "No";
     }
 }
