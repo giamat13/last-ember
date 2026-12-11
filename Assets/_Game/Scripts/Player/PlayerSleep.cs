@@ -17,7 +17,7 @@ namespace LastEmber.Player
 
         private PlayerContext ctx;
         private SurvivalSettings s;
-        private double startHour, wakeHour;
+        private double startHour, wakeHour, noPassOutBefore;
         private bool inBed, woken;
         private Vector3 bedSpot;
         private string wakeKey;
@@ -83,7 +83,7 @@ namespace LastEmber.Player
             startHour = GameClock.TotalHours;
             startedRealTime = Time.unscaledTime;
             float toSunrise = Mathf.Repeat(GameClock.SunriseHour - GameClock.Hour, 24f);
-            wakeHour = startHour + (GameClock.IsNight ? toSunrise + Random.Range(0f, 0.5f) : s.daySleepHours);
+            wakeHour = startHour + Mathf.Max(s.minSleepHours, GameClock.IsNight ? toSunrise + Random.Range(0f, 0.5f) : s.daySleepHours);
             ctx.Vitals.Sleeping = true;
             baseQuality = quality * Random.Range(s.minSleepDepth, 1f);
             qualityHours = sleptHours = 0f;
@@ -109,7 +109,7 @@ namespace LastEmber.Player
             if (!Asleep)
             {
                 // Too tired to stay up: you drop where you are (not in water).
-                if (m.Rest <= 0f && !ctx.Motor.InWater && !ctx.Vitals.IsOnFire)
+                if (m.Rest <= 0f && GameClock.TotalHours >= noPassOutBefore && !ctx.Motor.InWater && !ctx.Vitals.IsOnFire)
                 {
                     GameEvents.Message(Loc.Get("msg.passout"), MessageKind.Ambient);
                     Begin(false, s.groundSleepQuality);
@@ -148,7 +148,12 @@ namespace LastEmber.Player
 
         private void OnDamaged(float amount, DamageType type)
         {
-            if (Asleep && !woken) { woken = true; wakeKey = "msg.wake.hurt"; }
+            if (!Asleep || woken) return;
+            // hunger, thirst, cold and sickness hurt every frame: they must not end a sleep the moment it starts
+            bool slow = type == DamageType.Cold || type == DamageType.Dehydration || type == DamageType.Starvation || type == DamageType.Poison;
+            if (slow && GameClock.TotalHours - startHour < s.minSleepHours) return;
+            woken = true;
+            wakeKey = "msg.wake.hurt";
         }
 
         private void OnDied()
@@ -192,6 +197,8 @@ namespace LastEmber.Player
         {
             Asleep = false;
             woken = false;
+            // up with no rest left: a moment on your feet before dropping again (bodies that tire slower last longer)
+            noPassOutBefore = GameClock.TotalHours + s.passOutGraceHours / GameSession.Human.restDrainMultiplier;
             ctx.Vitals.Sleeping = false;
             ctx.Asleep = false;
             ctx.Look.EyeDrop = 0f;

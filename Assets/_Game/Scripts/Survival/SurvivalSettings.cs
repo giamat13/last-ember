@@ -139,6 +139,8 @@ namespace LastEmber.Survival
         public float daySleepHours = 8f;
         [Tooltip("Shortest sleep, in game hours, before the night alone can wake you.")]
         public float minSleepHours = 1f;
+        [Tooltip("Game hours you stay up after waking with no rest left, before you drop again.")]
+        public float passOutGraceHours = 0.5f;
         [Tooltip("Time runs this many times faster while asleep (the world goes on, as a time-lapse).")]
         public float sleepTimeScale = 40f;
         [Tooltip("Physics steps are made this many times longer while asleep, so the fast time stays light.")]
