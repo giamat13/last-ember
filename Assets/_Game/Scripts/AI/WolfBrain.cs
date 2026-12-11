@@ -101,7 +101,9 @@ namespace LastEmber.AI
             switch (state)
             {
                 case State.Roam:
-                    if (!PlayerDead && senses.Awareness > stalkAwareness) { SetState(State.Stalk); break; }
+                    // over its meal it only minds a player who comes close
+                    if (!PlayerDead && senses.Awareness > stalkAwareness && (!IsEating || distToPlayer < definition.circleRadius)) { SetState(State.Stalk); break; }
+                    if (TickHunt(dt)) break;
                     if (Arrived() && stateTime > 3f)
                     {
                         // Drift towards the player's area: the pack is hunting.
@@ -181,6 +183,7 @@ namespace LastEmber.AI
 
         protected override void OnHurt(HitInfo hit)
         {
+            DropHunt();
             if (Health01 < definition.fleeHealthFraction || (hit.Fire && definition.fearsFire))
             {
                 fleeFrom = player != null ? player.position : hit.Point;

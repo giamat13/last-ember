@@ -52,3 +52,5 @@ MonoBehaviour:
     count: 3
   coldSeasonDrops: []
   butcherSeconds: 12
+  preyIds: 
+  - reindeer

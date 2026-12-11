@@ -66,6 +66,19 @@ namespace LastEmber.AI
         [Tooltip("How far it looks for a river bank to put the fire out (m).")]
         public float waterSearchRadius = 40f;
 
+        [Header("Hunting other animals")]
+        [Tooltip("Ids of the animals it hunts and eats. Empty: hunts none.")]
+        public string[] preyIds = new string[0];
+        public float huntRange = 40f;
+        [Tooltip("It gives up a chase after this many real seconds.")]
+        public float huntChaseSeconds = 30f;
+        [Tooltip("The prey notices it and runs once it is this close (m).")]
+        public float huntSpookDistance = 12f;
+        [Tooltip("Real seconds spent eating a kill before nothing is left.")]
+        public float eatSeconds = 30f;
+        [Tooltip("Game hours without hunting after a meal or a failed chase (the latter a quarter of this).")]
+        public float huntRestHours = 6f;
+
         [Header("Drops (butchering)")]
         public ItemAmount[] drops;
         [Tooltip("Added to the drops in autumn and winter only (reindeer antlers: shed in spring, growing in summer).")]

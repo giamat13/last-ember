@@ -84,11 +84,15 @@ namespace LastEmber.AI
             agent.autoBraking = true;
             var carcass = GetComponent<Carcass>();
             if (carcass != null) carcass.enabled = false;
+            living.Add(this);
+            prey = null;
+            huntRestUntil = 0.0;
             OnSpawned();
         }
 
         protected virtual void OnDisable()
         {
+            living.Remove(this);
             senses?.Dispose();
             senses = null;
         }
@@ -245,7 +249,7 @@ namespace LastEmber.AI
             if (carcass == null) carcass = gameObject.AddComponent<Carcass>();
             carcass.enabled = true;
             carcass.Init(this);
-            if (!restoring) GameEvents.Message(Loc.Format("msg.killed", definition.displayName));
+            if (!restoring && !killedByAnimal) GameEvents.Message(Loc.Format("msg.killed", definition.displayName));
             enabled = false;
         }
 
@@ -254,6 +258,92 @@ namespace LastEmber.AI
         {
             if (Despawned != null) Despawned(this);
             else Destroy(gameObject);
+        }
+
+        // ---------- Hunting other animals ----------
+
+        private static readonly System.Collections.Generic.List<AnimalBrain> living = new System.Collections.Generic.List<AnimalBrain>();
+        private AnimalBrain prey;
+        private float chaseLeft, eatLeft, lastPreyBite;
+        private double huntRestUntil;
+        private bool killedByAnimal, spooked;
+
+        /// <summary>A predator is after it (called every think while it is close).</summary>
+        protected virtual void OnChased(Vector3 from) { }
+
+        private void BittenBy(AnimalBrain hunter)
+        {
+            PlayerAudio.PlayNamedAt(HurtSound, transform.position, 0.8f, 40f);
+            killedByAnimal = true;
+            LoseHealth(hunter.definition.attackDamage);
+            killedByAnimal = false;
+            if (!IsDead) OnChased(hunter.transform.position);
+        }
+
+        protected void DropHunt() => prey = null;
+        protected bool IsEating => prey != null && prey.IsDead && prey.gameObject.activeSelf;
+
+        /// <summary>Chases and eats its prey. True while it is busy with that.</summary>
+        protected bool TickHunt(float dt)
+        {
+            if (prey != null && !prey.gameObject.activeSelf) prey = null; // butchered, eaten up or put away
+            if (prey == null)
+            {
+                if (GameClock.TotalHours < huntRestUntil || (prey = FindPrey()) == null) return false;
+                chaseLeft = definition.huntChaseSeconds;
+                eatLeft = definition.eatSeconds;
+                spooked = false;
+            }
+
+            Vector3 to = prey.transform.position - transform.position; to.y = 0f;
+            float dist = to.magnitude;
+            float reach = definition.attackRange + prey.agent.radius;
+            if (prey.IsDead)
+            {
+                if (dist > reach) { MoveTo(prey.transform.position, definition.walkSpeed * 2f); return true; }
+                Stop();
+                FaceTowards(prey.transform.position, dt);
+                if ((eatLeft -= dt) > 0f) return true;
+                prey.Despawn();
+                EndHunt(definition.huntRestHours);
+                return false;
+            }
+
+            if ((chaseLeft -= dt) <= 0f) { EndHunt(definition.huntRestHours * 0.25f); return false; }
+            if (dist < definition.huntSpookDistance) spooked = true;
+            if (spooked) prey.OnChased(transform.position);
+            // creeps up until the prey is close enough to bolt, then runs it down
+            MoveTo(prey.transform.position, spooked || dist < definition.huntSpookDistance * 2f ? definition.runSpeed : definition.walkSpeed);
+            if (dist < reach && Time.time - lastPreyBite > definition.attackCooldown)
+            {
+                lastPreyBite = Time.time;
+                prey.BittenBy(this);
+            }
+            return true;
+        }
+
+        private void EndHunt(float restHours)
+        {
+            prey = null;
+            huntRestUntil = GameClock.TotalHours + restHours;
+        }
+
+        private AnimalBrain FindPrey()
+        {
+            if (definition.preyIds == null || definition.preyIds.Length == 0) return null;
+            float rangeSq = definition.huntRange * definition.huntRange;
+            // join a pack mate's hunt first
+            foreach (var mate in living)
+                if (mate != this && mate.definition == definition && mate.prey != null && mate.prey.gameObject.activeSelf &&
+                    (mate.transform.position - transform.position).sqrMagnitude < rangeSq) return mate.prey;
+            AnimalBrain best = null;
+            foreach (var other in living)
+            {
+                if (System.Array.IndexOf(definition.preyIds, other.definition.id) < 0) continue;
+                float d = (other.transform.position - transform.position).sqrMagnitude;
+                if (d < rangeSq) { rangeSq = d; best = other; }
+            }
+            return best;
         }
 
         // ---------- Saving ----------

@@ -63,6 +63,7 @@ namespace LastEmber.AI
         private State state;
         private float stateTime, watchFor, nextMove, bleedLeft, nextBaitCheck, shedAt = -1f;
         private Vector3 fleeFrom, lastBlood;
+        private float chasedUntil;
         private WorldItem bait;
 
         public bool IsWatching => state == State.Watch;
@@ -84,6 +85,7 @@ namespace LastEmber.AI
         protected override void OnSpawned()
         {
             bleedLeft = 0f;
+            chasedUntil = 0f;
             bait = null;
             shedAt = GameClock.Season == Season.Spring && antler != null && Random.value < springShedChance
                 ? Time.time + Random.Range(shedAfterSeconds.x, shedAfterSeconds.y) : -1f;
@@ -102,6 +104,10 @@ namespace LastEmber.AI
             stateTime += dt;
             TickBleeding(dt);
             if (IsDead) return;
+            // only a predator's chase wears it down
+            bool chased = Time.time < chasedUntil;
+            endurance.Tick(dt, chased);
+            if (chased && agent.enabled) agent.speed = FleeSpeed();
 
             float notice = state == State.Watch ? watcherNotice : state == State.Bait ? eatingNotice : grazerNotice;
             if (state != State.Flee && !PlayerDead && senses.Awareness >= notice)
@@ -200,6 +206,13 @@ namespace LastEmber.AI
         }
 
         private void Snort() => PlayerAudio.PlayNamedAt("snort", transform.position, 0.9f, 70f);
+
+        protected override void OnChased(Vector3 from)
+        {
+            chasedUntil = Time.time + 1f;
+            if (state != State.Flee) { Snort(); AlarmHerd(from); }
+            else fleeFrom = from;
+        }
 
         // ---------- Wounds ----------
 

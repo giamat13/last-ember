@@ -19,7 +19,7 @@ MonoBehaviour:
   walkSpeed: 1.4
   runSpeed: 12
   turnSpeed: 280
-  sprintSeconds: 25
+  sprintSeconds: 6
   recoverySeconds: 40
   recoveredFraction: 0.5
   tiredRunSpeed: 6

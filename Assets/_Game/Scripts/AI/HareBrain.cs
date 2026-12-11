@@ -100,5 +100,11 @@ namespace LastEmber.AI
         }
 
         protected override void OnHurt(HitInfo hit) => StartFlee();
+
+        protected override void OnChased(Vector3 from)
+        {
+            if (state != State.Flee) { nextZig = 0f; SetState(State.Flee); }
+            threat = from;
+        }
     }
 }
