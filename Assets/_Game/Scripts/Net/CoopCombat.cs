@@ -30,17 +30,17 @@ namespace LastEmber.Net
         }
 
         /// <summary>Host: an animal hit this player (their health lives on their own computer).</summary>
-        public void AnimalHit(float damage, float shake)
+        public void AnimalHit(float damage, float shake, string attacker)
         {
-            if (IsServer) AnimalHurtRpc(Mathf.Clamp(damage, 0f, maxDamage * 3f), shake);
+            if (IsServer) AnimalHurtRpc(Mathf.Clamp(damage, 0f, maxDamage * 3f), shake, attacker);
         }
 
         [Rpc(SendTo.Owner)]
-        private void AnimalHurtRpc(float damage, float shake)
+        private void AnimalHurtRpc(float damage, float shake, string attacker)
         {
             var me = PlayerContext.Local;
             if (me == null || me.Vitals.IsDead) return;
-            me.Vitals.TakeDamage(damage, DamageType.Animal);
+            me.Vitals.TakeDamage(damage, DamageType.Animal, attacker);
             me.Look.Shake(shake);
         }
 

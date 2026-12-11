@@ -54,6 +54,7 @@ Realism: no magic, no metal, no animals that did not exist then. No idea may hur
 - Online co-op (host + friends, see DECISIONS 2026-12-05). The host is the authority: guests send requests, the host decides and replicates. Single player must keep working offline.
 - Each MonoBehaviour in its own file named after the class.
 - Gameplay numbers (rates, chances, distances, durations) are not the same for everyone: each new number should, where it makes sense, change with the kind of person you are (`HumanTypes` in `HumanType.cs`) and with the skills on the K screen (`SkillModel`). Decide for every new number which body trait or skill moves it.
+- On-screen text must match the game: when a change adds or alters a cause, source, animal, item or key, update every message that mentions it in `Loc.cs` (never name one species, item or place in a message shared by several).
 - Every vital/need gets a debug command like the others (`health|warmth|hunger|thirst|rest set|add <n>`).
 - Every new in-game debug command (or new argument, e.g. a `find` target) also goes into the console autocomplete list in `UIRoot.cs`.
 

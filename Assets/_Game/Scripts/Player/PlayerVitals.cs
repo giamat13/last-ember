@@ -84,6 +84,8 @@ namespace LastEmber.Player
             RespawnPoint = wildSpot;
         }
         public DamageType LastDamageType { get; private set; } = DamageType.Generic;
+        /// <summary>Which animal (definition id) did the last animal damage.</summary>
+        public string LastAttacker { get; private set; }
         public float AirRemaining { get; private set; }
         public float Air01 => settings.breathSeconds <= 0f ? 0f : Mathf.Clamp01(AirRemaining / settings.breathSeconds);
         public bool IsHeadUnderwater { get; private set; }
@@ -263,11 +265,12 @@ namespace LastEmber.Player
             if (Model.Thirst > low + 15f) warnedThirst = false;
         }
 
-        public void TakeDamage(float amount, DamageType type)
+        public void TakeDamage(float amount, DamageType type, string attacker = null)
         {
             if (IsDead || amount <= 0f || GameSession.LocalAway) return;
             Model.Damage(amount);
             LastDamageType = type;
+            LastAttacker = attacker;
             GameEvents.PlayerDamaged(amount, type);
             if (type == DamageType.Animal || type == DamageType.Fall) ctx.Look.Shake(Mathf.Clamp(amount / 40f, 0.08f, 0.35f));
             if (Model.IsDead) Die();

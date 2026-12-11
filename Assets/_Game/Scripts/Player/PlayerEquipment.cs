@@ -119,7 +119,7 @@ namespace LastEmber.Player
                         Fire = HeldStack != null && HeldStack.lit && !HeldStack.item.smoulders });
                     PlayerAudio.PlayAt(target is LastEmber.World.IceSheet ? PlayerAudio.Sfx.HitHard : PlayerAudio.Sfx.HitFlesh, hit.point);
                     ctx.Look.Shake(0.08f);
-                    if (item != null && ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Get("msg.spearbroke"));
+                    if (item != null && ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Format("msg.toolbroke", item.displayName.ToLowerInvariant()));
                 }
                 else
                 {

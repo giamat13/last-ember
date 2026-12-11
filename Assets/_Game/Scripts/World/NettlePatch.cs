@@ -102,7 +102,7 @@ namespace LastEmber.World
                 float handDamage = NettleHandling.GatherDamage(greenItem, p.HeldItem);
                 if (handDamage > 0f)
                 {
-                    p.Vitals.TakeDamage(handDamage, DamageType.Burn);
+                    p.Vitals.TakeDamage(handDamage, DamageType.Sting);
                     GameEvents.Message(Loc.Get("msg.nettle_sting"), MessageKind.Denied);
                 }
                 greenLeft--;

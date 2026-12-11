@@ -48,7 +48,7 @@ namespace LastEmber.AI
 
         // Online (set by the network part). Host: the other players animals may go for, and how they get hurt.
         public static System.Func<System.Collections.Generic.IEnumerable<Transform>> OtherPlayers;
-        public static System.Action<Transform, float, float> HurtOther;
+        public static System.Action<Transform, float, float, string> HurtOther;
         /// <summary>Guest: a hit on an animal shown from the host's game goes to the host.</summary>
         public static System.Action<AnimalBrain, HitInfo> HitRemote;
 
@@ -146,12 +146,12 @@ namespace LastEmber.AI
             var local = PlayerContext.Local;
             if (local != null && player == local.transform)
             {
-                local.Vitals.TakeDamage(damage, DamageType.Animal);
+                local.Vitals.TakeDamage(damage, DamageType.Animal, definition.id);
                 local.Look.Shake(shake);
                 return true;
             }
             if (player == null || HurtOther == null) return false;
-            HurtOther(player, damage, shake);
+            HurtOther(player, damage, shake, definition.id);
             return true;
         }
 

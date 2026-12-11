@@ -38,9 +38,9 @@ namespace LastEmber.Net
         private static void Hook()
         {
             AnimalBrain.OtherPlayers = () => CoopNet.IsHost ? CoopAvatar.OthersAlive() : Array.Empty<Transform>();
-            AnimalBrain.HurtOther = (target, damage, shake) =>
+            AnimalBrain.HurtOther = (target, damage, shake, attacker) =>
             {
-                if (target != null && target.TryGetComponent<CoopCombat>(out var combat)) combat.AnimalHit(damage, shake);
+                if (target != null && target.TryGetComponent<CoopCombat>(out var combat)) combat.AnimalHit(damage, shake, attacker);
             };
             AnimalBrain.HitRemote = SendHit;
             CoopNet.Listen(SnapChannel, OnSnapshot);

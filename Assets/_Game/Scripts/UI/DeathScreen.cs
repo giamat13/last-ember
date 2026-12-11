@@ -61,7 +61,10 @@ namespace LastEmber.UI
         {
             diedAt = Time.unscaledTime;
             var ctx = PlayerContext.Local;
-            cause.text = Loc.Get("death." + (ctx != null ? ctx.Vitals.LastDamageType.ToString() : "Generic"));
+            string key = ctx != null ? ctx.Vitals.LastDamageType.ToString() : "Generic";
+            if (ctx != null && ctx.Vitals.LastDamageType == DamageType.Animal && !string.IsNullOrEmpty(ctx.Vitals.LastAttacker))
+                key += "." + ctx.Vitals.LastAttacker;
+            cause.text = Loc.Get("death." + key);
             int survived = GameManager.Instance != null ? GameManager.Instance.DaysSurvived : 0;
             days.text = Loc.Format("hud.days", survived);
             wake.gameObject.SetActive(false);
