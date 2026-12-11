@@ -18,9 +18,9 @@ namespace LastEmber.World
         [SerializeField] private float riverSearchInterval = 0.5f;
         [Header("Distant wolves at night (#121)")]
         [Tooltip("Chance per game hour of night to hear far-off wolves; doubled in winter.")]
-        [SerializeField] private float howlChancePerHour = 0.35f;
+        [SerializeField] private float howlChancePerHour = 0.1f;
         [Tooltip("Minimum game hours between distant background howls.")]
-        [SerializeField] private float howlMinIntervalGameHours = 1f;
+        [SerializeField] private float howlMinIntervalGameHours = 4f;
         [SerializeField] private float howlVolume = 0.35f;
         [Tooltip("Sharper senses (Perception) hear them louder, up to this much.")]
         [SerializeField] private float howlPerceptionBonus = 0.6f;
@@ -88,7 +88,8 @@ namespace LastEmber.World
         /// <summary>Far-off wolves: heard from a random side, not real animals (those howl when a pack comes near).</summary>
         private void MaybeHowl(PlayerContext ctx)
         {
-            if (!GameClock.IsNight) return;
+            // asleep the hours race by: they would pile up into one endless howl (#206)
+            if (!GameClock.IsNight || ctx.Asleep) return;
             double now = GameClock.TotalHours;
             if (now < nextHowlAllowedHour) return;
 

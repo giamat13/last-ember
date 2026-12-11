@@ -159,8 +159,8 @@ MonoBehaviour:
   riverMaxDistance: 60
   fadeSpeed: 0.5
   riverSearchInterval: 0.5
-  howlChancePerHour: 0.35
-  howlMinIntervalGameHours: 1
+  howlChancePerHour: 0.1
+  howlMinIntervalGameHours: 4
   howlVolume: 0.35
   howlPerceptionBonus: 0.6
 --- !u!114 &195850281
