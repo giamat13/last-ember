@@ -153,7 +153,8 @@ namespace LastEmber.Survival
             // Rest healing
             if (r.Total <= 0f && Hunger > s.restHealThreshold && Thirst > s.restHealThreshold &&
                 Warmth > s.restHealThreshold && !IsPoisoned)
-                Health = Cap(Health + s.restHealPerHour * HealScale * (input.Sleeping ? s.sleepHealMultiplier : 1f) * h, Health);
+                Health = Cap(Health + s.restHealPerHour * HealScale * (input.Sleeping ? s.sleepHealMultiplier : 1f)
+                    * (input.NearFire ? s.fireHealMultiplier : 1f) * (input.Seated ? s.seatedHealMultiplier : 1f) * h, Health);
 
             return r;
         }
@@ -189,6 +190,7 @@ namespace LastEmber.Survival
         {
             Hunger = Cap(Hunger + hunger, Hunger);
             Thirst = Cap(Thirst + thirst, Thirst);
+            if (health >= 0f && hunger > 0f) health += hunger * s.foodHealPerHunger * HealScale;
             Health = Cap(Health + health, Health);
         }
 
@@ -215,8 +217,8 @@ namespace LastEmber.Survival
 
         public void ResetForRespawn()
         {
-            Health = 60f; Hunger = Mathf.Max(Hunger, 40f); Thirst = Mathf.Max(Thirst, 40f);
-            Warmth = Mathf.Max(Warmth, 50f); Stamina = Max; Rest = Mathf.Max(Rest, 50f); Wetness = 0f; PoisonHoursLeft = 0f; PoisonDelayHoursLeft = 0f; PendingPoisonStrength = 0f;
+            Health = Hunger = Thirst = Warmth = Stamina = Rest = Max;
+            Wetness = PoisonHoursLeft = PoisonDelayHoursLeft = PendingPoisonStrength = 0f;
         }
     }
 }

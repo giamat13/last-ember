@@ -30,8 +30,8 @@ MonoBehaviour:
   wetnessGainInWaterPerSecond: 40
   wetnessDryPerHour: 25
   wetnessDryNearFirePerHour: 120
-  restHealPerHour: 3
-  restHealThreshold: 50
+  restHealPerHour: 8
+  restHealThreshold: 35
   lowThreshold: 25
   dehydrationBlurStartDistance: 0.5
   dehydrationBlurEndDistance: 12

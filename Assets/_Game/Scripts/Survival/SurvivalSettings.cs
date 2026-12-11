@@ -42,6 +42,11 @@ namespace LastEmber.Survival
         public float restHealPerHour = 2f;
         [Tooltip("Vitals must all be above this to heal by resting.")]
         public float restHealThreshold = 50f;
+        [Tooltip("Resting heal is this much faster by a fire, and when sitting.")]
+        public float fireHealMultiplier = 1.5f;
+        public float seatedHealMultiplier = 1.5f;
+        [Tooltip("Health a meal gives back per point of hunger it fills (food that harms gives none).")]
+        public float foodHealPerHunger = 0.2f;
         public float lowThreshold = 25f;
 
         [Header("Dehydration vision")]
