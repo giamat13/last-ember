@@ -56,6 +56,7 @@ namespace LastEmber.Building
                 if (e.Instance.TryGetComponent<Campfire>(out var fire)) fire.Capture(s);
                 if (e.Instance.TryGetComponent<SmokingRack>(out var rack)) rack.Capture(s);
                 if (e.Instance.TryGetComponent<Basket>(out var basket)) basket.Capture(s);
+                if (e.Instance.TryGetComponent<Trap>(out var trap)) trap.Capture(s);
                 data.structures.Add(s);
             }
         }
@@ -89,6 +90,8 @@ namespace LastEmber.Building
             var go = Spawn(r, s.position, s.yaw);
             if (go.TryGetComponent<Campfire>(out var fire)) fire.Restore(s);
             if (go.TryGetComponent<SmokingRack>(out var rack)) rack.Restore(s, ctx.Bag.Database);
+            // a guest's freshly placed trap arrives without a state: it starts like a new one
+            if (go.TryGetComponent<Trap>(out var trap) && s.trapSince > 0.0) trap.Restore(s);
         }
 
         private static GameObject Spawn(RecipeDefinition r, Vector3 position, float heading)

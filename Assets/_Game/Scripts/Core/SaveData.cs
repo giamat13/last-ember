@@ -189,6 +189,11 @@ namespace LastEmber.Core
         // stones laid in a shape: packed drawing and its grid size (added with stone shapes; empty = a plain pile)
         public string shape;
         public int shapeSize;
+        // snare or pit (#69; no traps in older saves)
+        public int trapState;
+        public string trapDetail;
+        public double trapSince, trapChecked;
+        public float trapQuality, trapHealth;
     }
 
     [Serializable]

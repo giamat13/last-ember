@@ -59,6 +59,8 @@ namespace LastEmber.Building
             var fire = target.GetComponent<Campfire>();
             if (fire != null && fire.IsHot) { GameEvents.Message(Loc.Get("msg.toohot"), MessageKind.Denied); return; }
 
+            if (target.TryGetComponent<Trap>(out var trap) && trap.Occupied) { GameEvents.Message(Loc.Get("msg.trapfull"), MessageKind.Denied); return; }
+
             var shape = target.GetComponent<StoneShape>();
             if (shape != null) Refund(recipe.ingredients[0].item, shape.Count, target.transform.position);
             else

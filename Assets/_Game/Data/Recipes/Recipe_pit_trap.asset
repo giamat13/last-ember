@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b3dc0b167f716d44b2a445f4cc593d7, type: 3}
+  m_Name: Recipe_pit_trap
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.RecipeDefinition
+  id: pit_trap
+  displayName: Pit trap
+  idea: A deep hole under thin branches and grass would swallow a beast too big to
+    fight.
+  tier: 5
+  prerequisites:
+  - digging_stick
+  ingredients:
+  - item: {fileID: 11400000, guid: e7b0d02257fc60e4595c105d84156e92, type: 2}
+    count: 8
+  - item: {fileID: 11400000, guid: af9617a093c7a514ba6d7625ea84c1b0, type: 2}
+    count: 10
+  tools:
+  - {fileID: 11400000, guid: 814cac8c3d085844da20d7166b7ffaa9, type: 2}
+  output: {fileID: 0}
+  outputCount: 1
+  buildPrefab: {fileID: 8117855421426913288, guid: e393ca68a5df82c4e9f659e882d58fa4, type: 3}
+  craftSeconds: 0
+  certain: 0
+  chance: 0.35
+  delayMinutes: 20
+  deadlineHours: 48
+  sleepFactor: 1
+  cues:
+  - type: 0
+    needsMaterials: 1
+  - type: 1
+    needsMaterials: 1
+  - type: 12
+    needsMaterials: 1
+  drawShape: 0
+  canTakeApart: 1
+  icon: {fileID: -7139581914142725507, guid: ed60c78ee2d94b04fa6e66ab7772dc85, type: 3}

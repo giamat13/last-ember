@@ -30,10 +30,15 @@ namespace LastEmber.EditorTools
             foreach (var guid in AssetDatabase.FindAssets("t:RecipeDefinition"))
             {
                 var r = AssetDatabase.LoadAssetAtPath<RecipeDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                if (r == null || r.buildPrefab == null) continue;
-                var sprite = Bake(r.buildPrefab, "recipe_" + r.id);
-                if (sprite != null) { r.icon = sprite; EditorUtility.SetDirty(r); }
+                BakeRecipe(r);
             }
+        }
+
+        public static void BakeRecipe(RecipeDefinition r)
+        {
+            if (r == null || r.buildPrefab == null) return;
+            var sprite = Bake(r.buildPrefab, "recipe_" + r.id);
+            if (sprite != null) { r.icon = sprite; EditorUtility.SetDirty(r); }
         }
 
         private static Sprite Bake(GameObject prefab, string id)

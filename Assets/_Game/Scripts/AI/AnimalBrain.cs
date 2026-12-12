@@ -82,6 +82,7 @@ namespace LastEmber.AI
         {
             health = definition.health;
             IsDead = false;
+            IsTrapped = false;
             Douse();
             endurance = new Endurance(definition.sprintSeconds, definition.recoverySeconds, definition.recoveredFraction);
             senses?.Dispose();
@@ -111,6 +112,7 @@ namespace LastEmber.AI
         {
             if (IsDead) return;
             if (burnLeft > 0f) { TickBurning(Time.deltaTime); return; }
+            if (IsTrapped) return; // stuck in a pit: it can only wait
             // the nearest living player is the one it deals with (online there can be several)
             var local = PlayerContext.Local;
             Transform best = null;
@@ -173,6 +175,20 @@ namespace LastEmber.AI
             if (health <= 0f) Die();
         }
 
+        /// <summary>Stuck at the bottom of a pit (#69).</summary>
+        public bool IsTrapped { get; private set; }
+        private Vector3 pitEdge;
+
+        /// <summary>Falls in: sunk into the ground, unable to move, and hurt by <paramref name="hurt"/> of its full health.</summary>
+        public void Trap(Vector3 at, float depth, float hurt)
+        {
+            IsTrapped = true;
+            pitEdge = at;
+            if (agent.enabled) { agent.ResetPath(); agent.enabled = false; }
+            transform.position = at + Vector3.down * Mathf.Min(depth, agent.height * 0.65f);
+            LoseHealth(definition.health * hurt);
+        }
+
         protected abstract void OnSpawned();
         protected abstract void Think(float dt, float distToPlayer);
         protected virtual void OnHurt(HitInfo hit) { }
@@ -186,7 +202,7 @@ namespace LastEmber.AI
             if (health <= 0f) { Die(); return; }
             if (hit.Fire && definition.burnSeconds > 0f) { Ignite(); return; }
             senses.Alert(hit.Source != null ? hit.Source.transform.position : hit.Point - hit.Direction * 5f);
-            OnHurt(hit);
+            if (!IsTrapped) OnHurt(hit);
         }
 
         /// <summary>Set alight: it runs to the nearest shallow water, the fire goes out there, then it carries on.</summary>
@@ -252,6 +268,8 @@ namespace LastEmber.AI
         {
             IsDead = true;
             if (agent.enabled) { agent.ResetPath(); agent.enabled = false; }
+            // dead in a pit: hauled up to the edge, where it can be butchered
+            if (IsTrapped) { IsTrapped = false; transform.position = pitEdge; }
             // Fall on the side and become something to butcher.
             transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 90f);
             transform.position += Vector3.up * 0.05f;

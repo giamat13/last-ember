@@ -231,3 +231,5 @@ Tuning only, in the data assets (old saves get it too):
 - Logs 4 kg, stack 3, burn 8 game hours. Felled trees are saved per chunk by tree id; no stump.
 
 - 2026-12-12: the stone axe can be thrown only with the Throwing skill at 100% (speed 16 vs spear 24, 1.5x stamina, tumbles in the air).
+- 2026-12-12 (user), traps #69: a mammoth that falls into the covered pit is stuck and hurt, not dead; the player finishes it with spears.
+- 2026-12-12 (user), traps #69: the pit is dug with a digging stick (long, tiring), not bare hands. Snare first, pit second.

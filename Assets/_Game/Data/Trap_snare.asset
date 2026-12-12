@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebe6b9a26508030458881f3adf85a636, type: 3}
+  m_Name: Trap_snare
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Building.TrapDefinition
+  catches:
+  - hare
+  holdsAlive: 0
+  triggerRadius: 0.8
+  catchChance: 0.5
+  breakChance: 0.25
+  awayAnimal: hare
+  awayPerHour: 0.05
+  baitIds:
+  - berries
+  - hazelnuts
+  baitFactor: 3
+  awayDistance: 60
+  spoilHours: 36
+  scavengeAfterHours: 6
+  scavengePerHour: 0.06
+  digSeconds: 0
+  digTool: {fileID: 0}
+  digStamina: 40
+  sinkDepth: 2
+  animalHurt: 0.35
+  playerHurt: 0
+  resetCost: []
+  repairCost:
+  - item: {fileID: 11400000, guid: 6af470fbde85fc9428b9a9e56758f08e, type: 2}
+    count: 1

@@ -51,6 +51,7 @@ namespace LastEmber.Building
                     if (e.Instance.TryGetComponent<Campfire>(out var fire)) fire.Restore(s);
                     else if (e.Instance.TryGetComponent<Basket>(out var basket)) basket.SetFrom(s, database);
                     else if (e.Instance.TryGetComponent<SmokingRack>(out var rack)) rack.SetFrom(s, database);
+                    else if (e.Instance.TryGetComponent<Trap>(out var trap)) trap.Restore(s);
                     else continue;
                 }
                 finally { ApplyingRemote = false; }

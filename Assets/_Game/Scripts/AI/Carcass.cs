@@ -31,13 +31,26 @@ namespace LastEmber.AI
             if (animal != null && GameClock.TotalHours - diedAt > rotGameHours) animal.Despawn();
         }
 
-        private static bool HasCuttingTool(PlayerContext p)
+        public static bool HasCuttingTool(PlayerContext p)
         {
             var inv = p.Bag.Inventory;
             foreach (var s in inv.Slots)
                 if (s != null && s.item != null && (s.item.toolType == ToolType.SharpStone || s.item.toolType == ToolType.Knife))
                     return true;
             return false;
+        }
+
+        /// <summary>What butchering this kind gives; what does not fit the bag is left on the ground.</summary>
+        public static void GiveDrops(PlayerContext p, AnimalDefinition kind, Vector3 at)
+        {
+            foreach (var d in kind.DropsFor(GameClock.Season))
+                if (d.item != null && d.count > 0)
+                {
+                    int given = p.Bag.Give(d.item, d.count);
+                    if (given < d.count)
+                        WorldItem.Spawn(new ItemStack(d.item, d.count - given, GameClock.TotalHours), at + Vector3.up * 0.4f, Quaternion.identity);
+                }
+            PlayerAudio.Play(PlayerAudio.Sfx.HitFlesh, 0.5f);
         }
 
         public string GetDisplayName(PlayerContext p) => animal != null ? Loc.Format("name.dead", animal.Definition.displayName) : "Carcass";
@@ -51,15 +64,7 @@ namespace LastEmber.AI
         {
             if (animal == null) return;
             if (!HasCuttingTool(p)) { GameEvents.Message(Loc.Get("msg.neededge"), MessageKind.Denied); return; }
-            foreach (var d in animal.Definition.DropsFor(GameClock.Season))
-                if (d.item != null && d.count > 0)
-                {
-                    int given = p.Bag.Give(d.item, d.count);
-                    if (given < d.count)
-                        WorldItem.Spawn(new ItemStack(d.item, d.count - given, GameClock.TotalHours),
-                            transform.position + Vector3.up * 0.4f, Quaternion.identity);
-                }
-            PlayerAudio.Play(PlayerAudio.Sfx.HitFlesh, 0.5f);
+            GiveDrops(p, animal.Definition, transform.position);
             GameEvents.Message(Loc.Format("msg.butchered", animal.Definition.displayName));
             animal.Despawn();
         }

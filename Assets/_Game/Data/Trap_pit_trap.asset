@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebe6b9a26508030458881f3adf85a636, type: 3}
+  m_Name: Trap_pit_trap
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Building.TrapDefinition
+  catches:
+  - reindeer
+  - wolf
+  - bear
+  - mammoth
+  holdsAlive: 1
+  triggerRadius: 1.7
+  catchChance: 0.9
+  breakChance: 0
+  awayAnimal: reindeer
+  awayPerHour: 0.015
+  baitIds:
+  - fly_agaric
+  baitFactor: 3
+  awayDistance: 60
+  spoilHours: 48
+  scavengeAfterHours: 6
+  scavengePerHour: 0.06
+  digSeconds: 45
+  digTool: {fileID: 11400000, guid: 814cac8c3d085844da20d7166b7ffaa9, type: 2}
+  digStamina: 60
+  sinkDepth: 2.1
+  animalHurt: 0.35
+  playerHurt: 30
+  resetCost:
+  - item: {fileID: 11400000, guid: e7b0d02257fc60e4595c105d84156e92, type: 2}
+    count: 3
+  - item: {fileID: 11400000, guid: af9617a093c7a514ba6d7625ea84c1b0, type: 2}
+    count: 6
+  repairCost: []
