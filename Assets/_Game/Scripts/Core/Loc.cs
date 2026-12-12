@@ -333,7 +333,6 @@ namespace LastEmber.Core
             {"msg.night", "The light is fading..."},
             {"msg.notools", "You need something sharp."},
             {"msg.blocked", "Can't place it here."},
-            {"msg.spearbroke", "Your spear broke."},
             {"msg.toolbroke", "Your {0} broke."},
             {"msg.rodbroke", "Your fishing rod broke."},
             {"msg.fishbite", "The float goes under - pull now!"},

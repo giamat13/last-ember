@@ -229,3 +229,5 @@ Tuning only, in the data assets (old saves get it too):
 - Axe (user): short reach (1.6 m), big damage (48), not throwable, slow (1.3 s), 1.5x stamina. Chosen: 1.8 kg, durability 90, ice x1.5.
 - Felling: 6-20 blows and 1-6 logs by trunk radius; a blow counts for carry strength of the kind of person x Strength skill. Half-cut trunks heal on reload.
 - Logs 4 kg, stack 3, burn 8 game hours. Felled trees are saved per chunk by tree id; no stump.
+
+- 2026-12-12: the stone axe can be thrown only with the Throwing skill at 100% (speed 16 vs spear 24, 1.5x stamina, tumbles in the air).

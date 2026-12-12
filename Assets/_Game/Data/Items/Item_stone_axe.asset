@@ -43,7 +43,8 @@ MonoBehaviour:
   swingSeconds: 1.3
   staminaFactor: 1.5
   throwable: 0
-  throwSpeed: 22
+  throwSpeed: 16
+  throwableWhenMastered: 1
   durability: 90
   iceDamageFactor: 1.5
   fuelMinutes: 0

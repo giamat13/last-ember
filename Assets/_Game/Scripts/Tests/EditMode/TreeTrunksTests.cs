@@ -28,6 +28,16 @@ namespace LastEmber.Tests
         public void PointAwayFromEveryTrunkFindsNone() => Assert.AreEqual(-1, At(126f, 225f));
 
         [Test]
+        public void AnAxeIsThrownOnlyByAMaster()
+        {
+            var axe = ScriptableObject.CreateInstance<LastEmber.Crafting.ItemDefinition>();
+            axe.throwableWhenMastered = true;
+            Assert.IsFalse(axe.CanThrow(0.99f));
+            Assert.IsTrue(axe.CanThrow(1f));
+            Object.DestroyImmediate(axe);
+        }
+
+        [Test]
         public void AFelledTreeIsNoLongerFound()
         {
             var trees = new[] { new TreeInstance { position = new Vector3(0.5f, 0f, 0.5f), widthScale = 1f, prototypeIndex = 0 } };

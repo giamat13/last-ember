@@ -307,7 +307,8 @@ namespace LastEmber.EditorTools
             var sinew = Item("sinew", "Sinew", ItemCategory.Material, 0.05f, 20, new Color(0.7f, 0.56f, 0.36f));
             sinew.damage = 1f; sinew.heldPosition = Vector3.zero;
             var stoneAxe = Item("stone_axe", "Stone axe", ItemCategory.Tool, 1.8f, 1, new Color(0.42f, 0.36f, 0.3f));
-            // short, heavy and slow: never thrown
+            // short, heavy and slow: only a master thrower can throw it
+            stoneAxe.throwableWhenMastered = true; stoneAxe.throwSpeed = 16f;
             stoneAxe.toolType = ToolType.Axe; stoneAxe.damage = 48f; stoneAxe.reach = 1.6f; stoneAxe.swingSeconds = 1.3f;
             stoneAxe.staminaFactor = 1.5f; stoneAxe.durability = 90; stoneAxe.iceDamageFactor = 1.5f;
             // upright in the fist like the torch, edge towards the middle of the view (play-mode pose study)

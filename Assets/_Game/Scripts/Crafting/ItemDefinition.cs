@@ -62,6 +62,11 @@ namespace LastEmber.Crafting
         public float staminaFactor = 1f;
         public bool throwable;
         public float throwSpeed = 22f;
+        [Tooltip("Too heavy to throw, except by someone whose Throwing skill is at its maximum.")]
+        public bool throwableWhenMastered;
+
+        /// <param name="throwing01">The Throwing skill, 0..1.</param>
+        public bool CanThrow(float throwing01) => throwable || (throwableWhenMastered && throwing01 >= 1f);
         [Tooltip("Uses before it breaks. 0 = unbreakable.")]
         public int durability;
         [Tooltip("Blows on ice count this many times (an antler pick bites into it).")]

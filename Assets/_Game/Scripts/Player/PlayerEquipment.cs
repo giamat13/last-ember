@@ -59,7 +59,7 @@ namespace LastEmber.Player
             }
 
             var item = HeldItem;
-            IsAiming = item != null && item.throwable && c.Aim.IsPressed();
+            IsAiming = item != null && item.CanThrow(ctx.Skills.Model.Level01(Skill.Throwing)) && c.Aim.IsPressed();
             hands.SetAiming(IsAiming);
 
             if (BuildModeActive) return;
@@ -86,7 +86,7 @@ namespace LastEmber.Player
                 return;
             }
             if (FishingSystem.IsRod(item)) return; // a rod is for fishing (E at the water), not for hitting
-            if (item != null && item.throwable && IsAiming)
+            if (item != null && IsAiming)
             {
                 Throw(item);
                 return;
@@ -144,7 +144,7 @@ namespace LastEmber.Player
 
         private void Throw(ItemDefinition item)
         {
-            if (!ctx.Vitals.Model.TrySpendStamina(ctx.Vitals.Settings.attackStaminaCost * 1.5f)) return;
+            if (!ctx.Vitals.Model.TrySpendStamina(ctx.Vitals.Settings.attackStaminaCost * 1.5f * item.staminaFactor)) return;
             cooldown = 0.8f;
             var cam = ctx.Camera.transform;
             var stack = ctx.Bag.Inventory.TakeSlot(selected, 1);

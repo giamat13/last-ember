@@ -17,6 +17,7 @@ namespace LastEmber.World
         private Vector3 velocity;
         private GameObject thrower;
         private bool landed;
+        private const float SpinDegrees = 720f;
         private float life;
 
         private static readonly List<ThrownProjectile> inFlight = new List<ThrownProjectile>();
@@ -51,7 +52,8 @@ namespace LastEmber.World
                 return;
             }
             transform.position = start + step;
-            if (velocity.sqrMagnitude > 0.1f) transform.rotation = Quaternion.LookRotation(velocity);
+            if (stack.item.throwableWhenMastered) transform.Rotate(SpinDegrees * dt, 0f, 0f); // an axe turns end over end
+            else if (velocity.sqrMagnitude > 0.1f) transform.rotation = Quaternion.LookRotation(velocity);
             if (life > 8f) Land(transform.position, null);
         }
 
@@ -106,7 +108,7 @@ namespace LastEmber.World
                 stack.durabilityLeft--;
                 if (stack.durabilityLeft <= 0)
                 {
-                    GameEvents.Message(Loc.Get("msg.spearbroke"));
+                    GameEvents.Message(Loc.Format("msg.toolbroke", stack.item.displayName.ToLowerInvariant()));
                     Destroy(gameObject);
                     return;
                 }
