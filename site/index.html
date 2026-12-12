@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Ember – survive the end of the Ice Age</title>
+<meta name="description" content="A free, realistic first-person survival game set 15,000 years ago. Keep your fire alive.">
+<meta property="og:title" content="Last Ember">
+<meta property="og:description" content="Survive the end of the Ice Age. Keep your fire alive.">
+<meta property="og:image" content="https://giamat13.github.io/last-ember/img/cover.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+<style>
+:root{--bg:#0c0b0f;--panel:#17141a;--text:#eee6da;--dim:#a99f93;--ember:#ff8a2a;--hot:#ffc46b}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:17px/1.6 system-ui,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15}
+a{color:var(--hot)}
+img{max-width:100%;display:block}
+header{position:relative;min-height:100vh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:2rem}
+header::before{content:"";position:absolute;inset:0;background:url(img/1_campfire.jpg) center/cover;animation:flicker 4s ease-in-out infinite}
+header::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#0c0b0f22,#0c0b0fdd 80%),linear-gradient(#0000 70%,var(--bg))}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hero{position:relative;z-index:2}
+.kicker{color:var(--hot);letter-spacing:.3em;text-transform:uppercase;font-size:.8rem}
+h1{font-size:clamp(3.2rem,12vw,8rem);letter-spacing:.06em;text-shadow:0 0 40px #ff7a1a88,0 4px 20px #000;margin:.3rem 0}
+.tag{font-size:1.25rem;max-width:34rem;margin:0 auto 2rem;text-shadow:0 2px 8px #000}
+.btn{display:inline-block;padding:1rem 2.4rem;border-radius:6px;font-weight:700;font-size:1.15rem;text-decoration:none;background:linear-gradient(180deg,var(--hot),var(--ember));color:#241000;box-shadow:0 0 30px #ff7a1a77;transition:transform .15s,box-shadow .15s}
+.btn:hover,.btn:focus-visible{transform:translateY(-3px);box-shadow:0 0 55px #ff7a1acc}
+.meta{color:var(--dim);font-size:.9rem;margin-top:1rem}
+section{max-width:1100px;margin:auto;padding:5rem 1.25rem}
+h2{font-size:clamp(2rem,5vw,3rem);text-align:center;margin-bottom:2.5rem}
+.grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--panel);border:1px solid #ffffff14;border-top:2px solid var(--ember);border-radius:8px;padding:1.5rem}
+.card h3{margin-bottom:.5rem;color:var(--hot)}
+.card p{color:var(--dim)}
+figure{background:var(--panel);border-radius:8px;overflow:hidden}
+figure img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .4s}
+figure:hover img{transform:scale(1.05)}
+figcaption{position:relative;background:var(--panel);padding:.7rem 1rem;color:var(--dim)}
+.wide{grid-column:1/-1}
+.wide img{aspect-ratio:21/9}
+ol{max-width:36rem;margin:0 auto 2rem;padding-left:1.3rem}
+.center{text-align:center}
+footer{border-top:1px solid #ffffff14;text-align:center;padding:2rem 1rem;color:var(--dim);font-size:.9rem}
+@keyframes flicker{0%,100%{filter:brightness(1)}30%{filter:brightness(1.18)}55%{filter:brightness(.94)}75%{filter:brightness(1.1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}canvas{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <div class="hero">
+    <p class="kicker">15,000 years ago · End of the Ice Age</p>
+    <h1>LAST EMBER</h1>
+    <p class="tag">You wake by a river in a frozen valley with nothing. You are hungry, cold, and night is coming.</p>
+    <a class="btn download" href="https://github.com/giamat13/last-ember/releases/latest">Download for Windows</a>
+    <p class="meta"><span class="version">Free · Early development</span> · <a href="https://giamat13.itch.io/last-ember">also on itch.io</a></p>
+  </div>
+</header>
+
+<main>
+<section>
+  <h2>Keep the fire alive</h2>
+  <div class="grid">
+    <div class="card"><h3>🔥 Survive</h3><p>Hunger, thirst, body warmth, stamina and health. Food spoils, injuries take time, nights are truly dark.</p></div>
+    <div class="card"><h3>🪓 Craft</h3><p>A sharp stone, fire, a spear, an axe, traps, fur clothing. Every step changes what you can do.</p></div>
+    <div class="card"><h3>🦌 Hunt</h3><p>Animals see, hear and smell you, so mind the wind. Follow blood trails, and steal a predator's kill.</p></div>
+    <div class="card"><h3>🏔️ Explore</h3><p>Forests, rivers, hot springs, winter ice and deep caves with old paintings. No map markers.</p></div>
+    <div class="card"><h3>🤝 Play together</h3><p>Online co-op with friends. Always-open worlds stay in the cloud for whoever comes next.</p></div>
+    <div class="card"><h3>🎮 No story</h3><p>Pure sandbox: no quests, no missions. First person, keyboard and mouse or gamepad.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>From the game</h2>
+  <div class="grid">
+    <figure class="wide"><img src="img/5_valley.jpg" alt="A misty river valley with birch and pine forest" loading="lazy"><figcaption>The valley</figcaption></figure>
+    <figure><img src="img/2_stone_axe.jpg" alt="Swinging a stone axe at a tree" loading="lazy"><figcaption>Felling a tree with a stone axe</figcaption></figure>
+    <figure><img src="img/3_animals.jpg" alt="Deer grazing at the edge of a forest" loading="lazy"><figcaption>Animals at the forest edge</figcaption></figure>
+    <figure><img src="img/4_hot_spring.jpg" alt="A steaming hot spring between rocks" loading="lazy"><figcaption>A hot spring</figcaption></figure>
+  </div>
+</section>
+
+<section class="center">
+  <h2>Start playing</h2>
+  <ol style="text-align:left">
+    <li>Download the zip file.</li>
+    <li>Unzip it.</li>
+    <li>Run <strong>Last Ember.exe</strong>.</li>
+  </ol>
+  <a class="btn download" href="https://github.com/giamat13/last-ember/releases/latest">Download for Windows</a>
+  <p class="meta"><a class="notes" href="https://github.com/giamat13/last-ember/releases">What's new</a></p>
+</section>
+</main>
+
+<footer>Last Ember · © 2026 GIAMAT13 · MIT license · <a href="https://github.com/giamat13/last-ember">Source on GitHub</a></footer>
+
+<script>
+// Point the buttons straight at the newest zip; without the API they stay on the releases page.
+fetch("https://api.github.com/repos/giamat13/last-ember/releases/latest")
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(rel => {
+    const zip = rel.assets.find(a => a.name.endsWith("-windows.zip"));
+    if (!zip) return;
+    document.querySelectorAll(".download").forEach(a => a.href = zip.browser_download_url);
+    document.querySelector(".version").textContent = `${rel.tag_name} · ${Math.round(zip.size / 1048576)} MB · Free`;
+    document.querySelector(".notes").href = rel.html_url;
+  })
+  .catch(() => {});
+
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const c = document.getElementById("embers"), g = c.getContext("2d");
+  const spark = y => ({ x: Math.random(), y: y ?? 1.05, r: 1 + Math.random() * 2.2, v: .0008 + Math.random() * .0022, p: Math.random() * 7 });
+  const sparks = Array.from({ length: 70 }, () => spark(Math.random()));
+  const draw = () => {
+    if (c.width !== c.clientWidth || c.height !== c.clientHeight) { c.width = c.clientWidth; c.height = c.clientHeight; }
+    g.clearRect(0, 0, c.width, c.height);
+    sparks.forEach((s, i) => {
+      s.y -= s.v; s.p += .02;
+      if (s.y < 0) sparks[i] = spark();
+      g.globalAlpha = Math.max(0, s.y) * (.6 + .4 * Math.sin(s.p * 3));
+      g.fillStyle = "#ff9a3c";
+      g.beginPath(); g.arc(s.x * c.width + Math.sin(s.p) * 18, s.y * c.height, s.r, 0, 7); g.fill();
+    });
+    requestAnimationFrame(draw);
+  };
+  draw();
+}
+</script>
+</body>
+</html>
