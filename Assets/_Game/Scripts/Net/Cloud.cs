@@ -62,6 +62,31 @@ namespace LastEmber.Net
 
         public static Task SignIn(string email, string password) => Account("accounts:signInWithPassword", email, password);
 
+        /// <summary>Signed in without an account (this computer only), for always-open worlds.</summary>
+        public static bool IsAnonymous { get; private set; }
+
+        private static string AnonKey => "cloud.anon" + CoopSession.CommandLineValue("-coopProfile");
+
+        /// <summary>Signs in with no setup: the account remembered here, or else one without email for this computer.</summary>
+        public static async Task SignInQuietly()
+        {
+            if (await Resume()) return;
+            var reply = await Call("POST", AuthUrl("accounts:signUp"), new JObject { ["returnSecureToken"] = true }, null);
+            TakeTokens((string)reply["idToken"], (string)reply["refreshToken"], (string)reply["localId"], (string)reply["expiresIn"]);
+            Email = null;
+            UserName = "";
+            SetAnonymous(true);
+            Changed?.Invoke();
+        }
+
+        private static void SetAnonymous(bool on)
+        {
+            IsAnonymous = on;
+            if (on) PlayerPrefs.SetInt(AnonKey, 1);
+            else PlayerPrefs.DeleteKey(AnonKey);
+            PlayerPrefs.Save();
+        }
+
         /// <summary>Signs in again with what this computer remembers. False when there is nothing to resume.</summary>
         public static async Task<bool> Resume()
         {
@@ -69,6 +94,7 @@ namespace LastEmber.Net
             string saved = PlayerPrefs.GetString(RefreshKey, "");
             if (string.IsNullOrEmpty(saved)) return false;
             refreshToken = saved;
+            IsAnonymous = PlayerPrefs.GetInt(AnonKey, 0) == 1;
             try
             {
                 await RefreshToken();
@@ -87,7 +113,7 @@ namespace LastEmber.Net
             idToken = refreshToken = Uid = Email = null;
             UserName = "";
             PlayerPrefs.DeleteKey(RefreshKey);
-            PlayerPrefs.Save();
+            SetAnonymous(false);
             Changed?.Invoke();
         }
 
@@ -143,6 +169,7 @@ namespace LastEmber.Net
             var reply = await Call("POST", AuthUrl(action), body, null);
             TakeTokens((string)reply["idToken"], (string)reply["refreshToken"], (string)reply["localId"], (string)reply["expiresIn"]);
             Email = (string)reply["email"];
+            SetAnonymous(false);
             await LoadProfile();
         }
 

@@ -35,6 +35,7 @@ namespace LastEmber.Core
         public bool pvp; // players may hurt each other (old saves: off)
         public CharacterLook look; // null in saves from before looks: the creator asks once
         public PlayerSave player = new PlayerSave();
+        public string hostId; // Unity player id of whose character "player" is (old saves: empty = the owner's)
         public WorldSave world = new WorldSave();
         public List<GuestSave> guests = new List<GuestSave>(); // co-op friends who played here (old saves: empty)
         public List<StructureSave> structures = new List<StructureSave>();
@@ -62,6 +63,25 @@ namespace LastEmber.Core
             var guest = Find(guests, id);
             if (guest == null) guests.Add(new GuestSave { id = id, player = player });
             else guest.player = player;
+        }
+
+        // Saves from before hostId: their main character is the world owner's.
+        private const string OwnerKey = "owner";
+
+        /// <summary>
+        /// Always-open worlds: someone new runs the world. The last runner's character joins the guests, and the
+        /// new runner's own character (or none: a new person) becomes the main one.
+        /// </summary>
+        public static void TakeOver(SaveData data, string me, bool iAmOwner)
+        {
+            data.guests ??= new List<GuestSave>();
+            string last = string.IsNullOrEmpty(data.hostId) ? OwnerKey : data.hostId;
+            if (last == me) return;
+            Put(data.guests, last, data.player);
+            var mine = Find(data.guests, me) ?? (iAmOwner ? Find(data.guests, OwnerKey) : null);
+            if (mine != null) data.guests.Remove(mine);
+            data.player = mine?.player;
+            data.hostId = me;
         }
     }
 

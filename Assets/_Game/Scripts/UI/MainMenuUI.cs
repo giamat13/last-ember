@@ -7,6 +7,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using LastEmber.Core;
+using LastEmber.Net;
+using System.Threading.Tasks;
 
 namespace LastEmber.UI
 {
@@ -60,6 +62,7 @@ namespace LastEmber.UI
                 loading.text = LastEmber.Net.CoopSession.Notice;
                 LastEmber.Net.CoopSession.Notice = null;
             }
+            if (CloudWorlds.Rejoin != null) RejoinShared(CloudWorlds.Rejoin);
 
             LastEmber.Net.Cloud.Changed += ShowAccountName;
             ResumeAccount();
@@ -362,6 +365,7 @@ namespace LastEmber.UI
             UIFactory.Button("Play", actions, Loc.Get("world.play"), () =>
             {
                 if (privacy == WorldPrivacy.Solo) PlayWorld(world);
+                else if (world.alwaysOpen && !string.IsNullOrEmpty(world.cloudId)) OpenShared(world.cloudId);
                 else HostWorld(world, privacy == WorldPrivacy.Public);
             }, 118f, 52f, 19f);
             UIFactory.Button("Privacy", actions, Loc.Get(PrivacyKey(privacy, world.alwaysOpen)), () => ShowPrivacy(world), 118f, 52f, 16f);
@@ -513,6 +517,9 @@ namespace LastEmber.UI
         private async void JoinFriend(string code)
         {
             if (coopBusy || string.IsNullOrWhiteSpace(code)) return;
+            code = code.Trim().ToUpperInvariant();
+            if (await IsSharedWorld(code)) { OpenShared(code); return; }
+            if (coopBusy) return;
             coopBusy = true;
             CloseModal();
             loading.text = Loc.Get("coop.joining");
@@ -526,6 +533,89 @@ namespace LastEmber.UI
                 await Coop.Leave();
             }
             finally { coopBusy = false; }
+        }
+
+        // The code of an always-open world (in the cloud), or else of a game running now.
+        private static async Task<bool> IsSharedWorld(string code)
+        {
+            if (!code.All(char.IsLetterOrDigit)) return false; // it becomes part of a cloud path
+            try
+            {
+                await Cloud.SignInQuietly();
+                return CloudWorlds.IsShared(await Cloud.Get("worlds/" + code));
+            }
+            catch (CloudException e)
+            {
+                Debug.LogWarning("Cloud world lookup failed, trying it as a game code: " + e.Message);
+                return false;
+            }
+        }
+
+        private async void RejoinShared(string code)
+        {
+            CloudWorlds.Rejoin = null;
+            // Friends dropped together should not all try to run the world at the same moment.
+            await Task.Delay(UnityEngine.Random.Range(500, 4000));
+            if (this != null) OpenShared(code);
+        }
+
+        /// <summary>An always-open world: join whoever runs it, or run it here when nobody does. No setup.</summary>
+        private async void OpenShared(string code)
+        {
+            CloseModal();
+            if (coopBusy) return;
+            coopBusy = true;
+            loading.text = Loc.Get("coop.joining");
+            try { await EnterShared(code); }
+            catch (Exception e)
+            {
+                loading.text = Loc.Format("coop.failed", e.Message);
+                await Coop.Leave();
+            }
+            finally { coopBusy = false; }
+        }
+
+        private async Task EnterShared(string code)
+        {
+            var settings = CloudSettings.Instance;
+            await Cloud.SignInQuietly();
+            for (int attempt = 0; ; attempt++)
+            {
+                var doc = await Cloud.Get("worlds/" + code);
+                if (!CloudWorlds.IsShared(doc)) throw new Exception(Loc.Get("coop.shared.closed"));
+                string session = Cloud.Str(doc, "hostSession");
+                if (!CloudWorlds.RunByOther(doc))
+                {
+                    var (world, data) = await CloudWorlds.Claim(doc, await CoopSession.PlayerId());
+                    if (world != null)
+                    {
+                        string gameCode = await Coop.Host(world.seed, world.name, CloudWorlds.PrivacyOf(doc) == WorldPrivacy.Public, code);
+                        await CloudWorlds.Announce(gameCode);
+                        if (!WorldLibrary.ActivateWorld(world.id)) throw new Exception(Loc.Get("save.error.Missing"));
+                        SaveService.BeginLoad(data);
+                        LoadWorld();
+                        return;
+                    }
+                }
+                else if (!string.IsNullOrEmpty(session)) // empty: someone is starting it right now
+                {
+                    try
+                    {
+                        var data = await Coop.JoinByCode(session);
+                        await CloudWorlds.Entered(doc);
+                        EnterAsGuest(data);
+                        return;
+                    }
+                    // the runner may have just crashed: its heartbeat runs out soon, then we run it
+                    catch (Exception e) when (e.Message != Loc.Get("coop.version") && attempt < settings.joinRetries)
+                    {
+                        Debug.LogWarning("Joining the always-open world failed, trying again: " + e.Message);
+                    }
+                }
+                if (attempt >= settings.joinRetries) throw new TimeoutException(Loc.Get("coop.shared.busy"));
+                loading.text = Loc.Get("coop.shared.waiting");
+                await Task.Delay(TimeSpan.FromSeconds(settings.joinRetrySeconds));
+            }
         }
 
         private void EnterAsGuest(SaveData world)
@@ -557,12 +647,12 @@ namespace LastEmber.UI
         }
 
         private static string PrivacyKey(WorldPrivacy privacy, bool alwaysOpen) =>
-            "world.privacy." + privacy.ToString().ToLowerInvariant(); // always-open worlds were dropped (too complex)
+            "world.privacy." + privacy.ToString().ToLowerInvariant() + (alwaysOpen && privacy != WorldPrivacy.Solo ? ".always" : "");
 
         /// <summary>Any world can be changed to any kind: only me, friends with the code, or everyone; always open or not.</summary>
         private void ShowPrivacy(WorldRecord world)
         {
-            var list = ModalList(OpenModal("PrivacyModal", Loc.Get("world.privacy.title"), 600f), 100f);
+            var list = ModalList(OpenModal("PrivacyModal", Loc.Get("world.privacy.title"), 740f), 100f);
             var status = UIFactory.Text("Status", list, Loc.Get("world.privacy.help"), 20f, UIFactory.InkDim, TextAlignmentOptions.Center);
             status.rectTransform.sizeDelta = new Vector2(660f, 50f);
             void Option(WorldPrivacy privacy, bool always)
@@ -572,7 +662,9 @@ namespace LastEmber.UI
             }
             Option(WorldPrivacy.Solo, false);
             Option(WorldPrivacy.Private, false);
+            Option(WorldPrivacy.Private, true);
             Option(WorldPrivacy.Public, false);
+            Option(WorldPrivacy.Public, true);
             Button pvp = null;
             pvp = UIFactory.Button("Pvp", list, Loc.Get(world.pvp ? "world.pvp.on" : "world.pvp.off"), () =>
             {
@@ -585,15 +677,10 @@ namespace LastEmber.UI
 
         private async void SetPrivacy(WorldRecord world, WorldPrivacy privacy, bool always, TextMeshProUGUI status)
         {
-            // Always open: friends play it from the cloud while you are away, so it needs an account.
-            if (always && !LastEmber.Net.Cloud.SignedIn)
-            {
-                status.text = Loc.Get("world.privacy.needaccount");
-                return;
-            }
             CloseModal();
             try
             {
+                if (always) await Cloud.SignInQuietly(); // the world lives in the cloud; no account needed
                 await LastEmber.Net.CloudWorlds.SetSharing(world, privacy, always);
                 if (always) await LastEmber.Net.CloudWorlds.Upload(WorldLibrary.GetWorlds().First(w => w.id == world.id));
             }
@@ -623,8 +710,14 @@ namespace LastEmber.UI
             try
             {
                 var found = await Coop.FindPublic();
+                var shared = await PublicSharedWorlds();
                 if (modal != shownIn) return; // closed while searching
-                status.text = found.Count == 0 ? Loc.Get("coop.public.none") : "";
+                status.text = found.Count + shared.Count == 0 ? Loc.Get("coop.public.none") : "";
+                foreach (var doc in shared)
+                {
+                    string code = Cloud.IdOf(doc);
+                    UIFactory.Button("World_" + code, list, Loc.Format("coop.public.always", Cloud.Str(doc, "name")), () => OpenShared(code), 660f, 54f, 20f);
+                }
                 foreach (var game in found)
                 {
                     string id = game.Id;
@@ -642,6 +735,21 @@ namespace LastEmber.UI
             {
                 UIFactory.Button("Refresh", list, Loc.Get("coop.public.refresh"), ShowOnline, 660f, 54f, 20f);
                 UIFactory.Button("Back", list, Loc.Get("menu.back"), CloseModal, 660f, 54f, 20f);
+            }
+        }
+
+        private static async Task<List<Newtonsoft.Json.Linq.JObject>> PublicSharedWorlds()
+        {
+            try
+            {
+                await Cloud.SignInQuietly();
+                // shortcut: lists every public cloud world then keeps the always-open ones; add a 2-field query when there are many
+                return (await Cloud.Query("worlds", "privacy", "public")).Where(CloudWorlds.IsShared).ToList();
+            }
+            catch (CloudException e)
+            {
+                Debug.LogWarning("Listing always-open worlds failed: " + e.Message);
+                return new List<Newtonsoft.Json.Linq.JObject>();
             }
         }
 
@@ -710,7 +818,7 @@ namespace LastEmber.UI
         private void ShowAccountName()
         {
             if (accountButton == null) return;
-            string label = !LastEmber.Net.Cloud.SignedIn ? Loc.Get("account.button.out")
+            string label = !LastEmber.Net.Cloud.SignedIn || Cloud.IsAnonymous ? Loc.Get("account.button.out")
                 : Loc.Format("account.button.in", string.IsNullOrEmpty(LastEmber.Net.Cloud.UserName) ? LastEmber.Net.Cloud.Email : LastEmber.Net.Cloud.UserName);
             accountButton.GetComponentInChildren<TextMeshProUGUI>().text = label;
         }
@@ -719,7 +827,7 @@ namespace LastEmber.UI
         private void ShowAccount()
         {
             if (coopBusy) return;
-            bool signedIn = LastEmber.Net.Cloud.SignedIn;
+            bool signedIn = LastEmber.Net.Cloud.SignedIn && !Cloud.IsAnonymous;
             var list = ModalList(OpenModal("AccountModal", Loc.Get("account.title"), signedIn ? 560f : 640f), 100f);
             var status = UIFactory.Text("Status", list, "", 21f, UIFactory.InkDim, TextAlignmentOptions.Center);
             status.rectTransform.sizeDelta = new Vector2(660f, 64f);
