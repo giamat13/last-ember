@@ -289,7 +289,7 @@ namespace LastEmber.Player
         /// <summary>Burning clothes keep burning after leaving the fire, until they burn out or the player gets into water.</summary>
         private void BurnOn(float dt)
         {
-            if (ctx.Motor.WaterDepth > settings.douseDepth)
+            if (ctx.Motor.WaterDepth > settings.douseDepth || InHotSpring())
             {
                 onFireLeft = 0f;
                 GameEvents.Message(Loc.Get("msg.doused"), MessageKind.Event);
@@ -301,6 +301,17 @@ namespace LastEmber.Player
             if (burnMessageCooldown > 0f || IsDead) return;
             burnMessageCooldown = settings.fireMessageCooldown;
             GameEvents.Message(Loc.Get("msg.onfire"), MessageKind.Denied);
+        }
+
+        // Hot springs are not part of the river water level the motor measures.
+        private bool InHotSpring()
+        {
+            var w = LastEmber.World.WorldStreamer.Instance;
+            if (w == null || w.Noise == null) return false;
+            var feet = transform.position;
+            return LastEmber.World.HotSprings.TryGet(w.Noise, w.Settings,
+                       Mathf.FloorToInt(feet.x / w.Settings.chunkSize), Mathf.FloorToInt(feet.z / w.Settings.chunkSize), out var c)
+                   && LastEmber.World.HotSprings.InWater(w.Settings, c, feet, settings.douseDepth);
         }
 
         private float onFireLeft;

@@ -50,6 +50,16 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void InWater_OnlyBelowTheSurfaceAndInsideThePool()
+        {
+            var c = new Vector3(10f, 50f, 10f);
+            var bottom = new Vector3(10f, 50f - settings.hotSpringDepth, 10f);
+            Assert.IsTrue(HotSprings.InWater(settings, c, bottom, 0.15f));
+            Assert.IsFalse(HotSprings.InWater(settings, c, c, 0.15f), "standing above the water");
+            Assert.IsFalse(HotSprings.InWater(settings, c, bottom + new Vector3(settings.hotSpringRadius, 0f, 0f), 0.15f));
+        }
+
+        [Test]
         public void FrozenWater_NoDepth_ButBedStillUnderWater()
         {
             RiverWater.Level = 20f;

@@ -41,6 +41,13 @@ namespace LastEmber.World
             return k >= 1f ? h : Mathf.Min(h, centre.y - s.hotSpringDepth * (1f - k));
         }
 
+        /// <summary>Feet at least this deep in the spring's hot water.</summary>
+        public static bool InWater(WorldGenSettings s, Vector3 centre, Vector3 feet, float depth)
+        {
+            float dx = feet.x - centre.x, dz = feet.z - centre.z;
+            return dx * dx + dz * dz < s.hotSpringRadius * s.hotSpringRadius && centre.y - s.hotSpringWaterDrop - feet.y > depth;
+        }
+
         /// <summary>Nearest spring within some chunks of a point (debug "hotspring").</summary>
         public static bool TryFindNearest(WorldNoise noise, WorldGenSettings s, Vector3 from, int maxChunks, out Vector3 centre)
         {
