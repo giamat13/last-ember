@@ -41,9 +41,16 @@ namespace LastEmber.Core
         /// <summary>After the world was written to disk (the cloud copy listens).</summary>
         public static event Action<SaveData> Saved;
 
+        /// <summary>A guest reached a save point: nothing is written here, their character goes to the host.</summary>
+        public static event Action GuestSaving;
+
         public static SaveResult SaveGame()
         {
-            if (SavingDisabled) return SaveResult.Ok;
+            if (SavingDisabled)
+            {
+                GuestSaving?.Invoke();
+                return SaveResult.Ok;
+            }
             var data = Capture();
             var result = Store.Write(data);
             if (result == SaveResult.Ok)

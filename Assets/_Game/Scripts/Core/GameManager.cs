@@ -48,6 +48,8 @@ namespace LastEmber.Core
 
         public bool CheatsUsed => cheatsUsed;
         public IReadOnlyList<CheatHistoryEntrySave> CheatHistory => cheatHistory;
+        /// <summary>Host: the characters of friends who played in this world.</summary>
+        public List<GuestSave> Guests { get; } = new List<GuestSave>();
         public CheatHistoryEntrySave LastCheat => cheatHistory.Count > 0 ? cheatHistory[cheatHistory.Count - 1] : null;
 
         private void Awake()
@@ -92,6 +94,7 @@ namespace LastEmber.Core
         public void Capture(SaveData data)
         {
             data.startDay = StartDay;
+            data.guests = new List<GuestSave>(Guests);
             data.firstNightWarned = firstNightWarned;
             data.cheatsUsed = cheatsUsed;
             data.cheatHistory = new List<CheatHistoryEntrySave>(cheatHistory);
@@ -100,6 +103,8 @@ namespace LastEmber.Core
         public void Restore(SaveData data)
         {
             StartDay = data.startDay;
+            Guests.Clear();
+            if (data.guests != null) Guests.AddRange(data.guests);
             firstNightWarned = data.firstNightWarned;
             cheatHistory.Clear();
             if (data.cheatHistory != null) cheatHistory.AddRange(data.cheatHistory);

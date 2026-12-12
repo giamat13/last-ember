@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using LastEmber.Core;
+using LastEmber.Player;
+using Unity.Services.Authentication;
 using UnityEngine;
 
 namespace LastEmber.Net
@@ -16,17 +18,31 @@ namespace LastEmber.Net
     {
         private const string AskWorldChannel = "world.ask";
         private const string WorldChannel = "world";
+        private const string PlayerChannel = "world.player";
 
         [SerializeField, Min(1f)] private float joinTimeoutSeconds = 30f;
+        [SerializeField, Min(1f)] private float guestUploadSeconds = 5f; // what a crash can lose
 
         private static TaskCompletionSource<string> waitingForWorld;
         private float nextWaitLog;
         private readonly List<ulong> askers = new List<ulong>();
+        // shortcut: the guest tells us who they are; fine among friends, use the session's player list if strangers cheat
+        private readonly Dictionary<ulong, string> guestIds = new Dictionary<ulong, string>();
+        private float nextUpload;
 
         private void Awake()
         {
-            CoopNet.Listen(AskWorldChannel, (from, _) =>
+            SaveService.GuestSaving += UploadPlayer;
+            CoopNet.Listen(PlayerChannel, (from, text) =>
             {
+                var manager = GameManager.Instance;
+                if (!CoopNet.IsHost || manager == null || !manager.WorldReady || !guestIds.TryGetValue(from, out var id)) return;
+                try { GuestSave.Put(manager.Guests, id, JsonUtility.FromJson<PlayerSave>(text)); }
+                catch (ArgumentException e) { Debug.LogWarning($"[Coop] Bad player state from {from}: {e.Message}"); }
+            });
+            CoopNet.Listen(AskWorldChannel, (from, id) =>
+            {
+                if (CoopNet.IsHost) guestIds[from] = id;
                 Debug.Log($"[Coop] World asked by {from}: isHost={CoopNet.IsHost}, worldReady={GameManager.Instance != null && GameManager.Instance.WorldReady}");
                 if (CoopNet.IsHost && !askers.Contains(from)) askers.Add(from);
             });
@@ -37,8 +53,24 @@ namespace LastEmber.Net
             });
         }
 
+        private void OnDestroy() => SaveService.GuestSaving -= UploadPlayer;
+
+        // Guest: the host keeps our character, so leaving and coming back does not empty the bag.
+        private void UploadPlayer()
+        {
+            var manager = GameManager.Instance;
+            var player = PlayerContext.Local;
+            if (!CoopNet.IsGuest || manager == null || !manager.WorldReady || player == null) return;
+            nextUpload = Time.unscaledTime + guestUploadSeconds;
+            var data = new SaveData();
+            player.Capture(data);
+            CoopNet.SendToHost(PlayerChannel, JsonUtility.ToJson(data.player));
+        }
+
         private void Update()
         {
+            if (Time.unscaledTime >= nextUpload) UploadPlayer();
+
             // The host may still be loading its world when a friend asks for it.
             if (askers.Count == 0) return;
             if (GameManager.Instance == null || !GameManager.Instance.WorldReady)
@@ -53,16 +85,23 @@ namespace LastEmber.Net
             Debug.Log($"[Coop] Host world ready, sending it to {askers.Count} guest(s)");
             var guests = askers.ToArray();
             askers.Clear(); // first, so a failed send is not repeated every frame
-            string world = SaveStore.ToText(SaveService.Capture());
-            foreach (ulong guest in guests) CoopNet.Send(WorldChannel, world, guest);
+            var data = SaveService.Capture();
+            var known = data.guests;
+            foreach (ulong guest in guests)
+            {
+                // only their own character goes to them
+                var mine = guestIds.TryGetValue(guest, out var id) ? GuestSave.Find(known, id) : null;
+                data.guests = mine != null ? new List<GuestSave> { mine } : new List<GuestSave>();
+                CoopNet.Send(WorldChannel, SaveStore.ToText(data), guest);
+            }
         }
 
-        /// <summary>Guest: asks the host for the world as it is now. The player part is left out (the guest is someone new).</summary>
+        /// <summary>Guest: asks the host for the world as it is now. The player part is our own from last time, or none (someone new).</summary>
         public async Task<SaveData> FetchWorld()
         {
             Debug.Log($"[Coop] Asking host for the world (online={CoopNet.Online}, guest={CoopNet.IsGuest}, myId={CoopNet.MyId})");
             waitingForWorld = new TaskCompletionSource<string>();
-            CoopNet.SendToHost(AskWorldChannel, "");
+            CoopNet.SendToHost(AskWorldChannel, AuthenticationService.Instance.PlayerId);
             var arrived = waitingForWorld.Task;
             if (await Task.WhenAny(arrived, Task.Delay(TimeSpan.FromSeconds(joinTimeoutSeconds))) != arrived)
             {
@@ -72,7 +111,8 @@ namespace LastEmber.Net
             var result = SaveStore.Parse(arrived.Result, out var data);
             Debug.Log($"[Coop] World parsed: {result}");
             if (result != SaveResult.Ok) throw new InvalidDataException(Loc.Get("save.error." + result));
-            data.player = null;
+            data.player = data.guests.Count > 0 ? data.guests[0].player : null;
+            data.guests.Clear();
             return data;
         }
     }

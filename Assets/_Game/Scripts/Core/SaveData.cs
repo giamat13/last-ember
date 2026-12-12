@@ -36,6 +36,7 @@ namespace LastEmber.Core
         public CharacterLook look; // null in saves from before looks: the creator asks once
         public PlayerSave player = new PlayerSave();
         public WorldSave world = new WorldSave();
+        public List<GuestSave> guests = new List<GuestSave>(); // co-op friends who played here (old saves: empty)
         public List<StructureSave> structures = new List<StructureSave>();
         public List<DroppedItemSave> droppedItems = new List<DroppedItemSave>();
         public List<BagSave> bags = new List<BagSave>();
@@ -44,6 +45,24 @@ namespace LastEmber.Core
         public List<WornSave> worn = new List<WornSave>();
         public List<CarvingSave> carvings = new List<CarvingSave>();
         public List<HintSave> hints = new List<HintSave>(); // the player's world hints (old saves: empty)
+    }
+
+    /// <summary>A co-op guest's character, kept in the host's world so it waits for them.</summary>
+    [Serializable]
+    public class GuestSave
+    {
+        public string id; // the guest's anonymous Unity player id: the same computer, no account needed
+        public PlayerSave player;
+
+        public static GuestSave Find(List<GuestSave> guests, string id) => guests.Find(g => g.id == id);
+
+        public static void Put(List<GuestSave> guests, string id, PlayerSave player)
+        {
+            if (string.IsNullOrEmpty(id) || player == null) return;
+            var guest = Find(guests, id);
+            if (guest == null) guests.Add(new GuestSave { id = id, player = player });
+            else guest.player = player;
+        }
     }
 
     /// <summary>A cheat command recorded for this world.</summary>
