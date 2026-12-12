@@ -21,6 +21,7 @@ namespace LastEmber.Net
     {
         private const string SeedKey = "seed";
         private const string BuildKey = "build";
+        private const string CloudKey = "cloud"; // an always-open world: listed from the cloud instead
         // Every build gets its own id; two different builds may not understand each other's network data.
         // -anyVersion (testing against a game run in the editor) skips the check.
         private static string BuildId => Array.IndexOf(Environment.GetCommandLineArgs(), "-anyVersion") >= 0 ? "" : Application.buildGUID ?? "";
@@ -56,7 +57,7 @@ namespace LastEmber.Net
         /// Opens an online game for the world with this seed. Returns the code friends type to join.
         /// A public game is also listed for everyone under its name.
         /// </summary>
-        public async Task<string> Host(int seed, string worldName, bool isPublic)
+        public async Task<string> Host(int seed, string worldName, bool isPublic, string cloudCode = null)
         {
             Debug.Log($"[Coop] Hosting: world '{worldName}', seed {seed}, public={isPublic}, build '{BuildId}', netListening={NetworkManager.Singleton.IsListening}, oldSession={(session != null)}");
             await SignIn();
@@ -71,6 +72,7 @@ namespace LastEmber.Net
                     { BuildKey, new SessionProperty(BuildId, VisibilityPropertyOptions.Public) }
                 }
             }.WithRelayNetwork();
+            if (cloudCode != null) options.SessionProperties[CloudKey] = new SessionProperty(cloudCode, VisibilityPropertyOptions.Public);
             session = await MultiplayerService.Instance.CreateSessionAsync(options);
             Debug.Log($"[Coop] Host session created: id {session.Id}, code {session.Code}, listening={NetworkManager.Singleton.IsListening}, host={NetworkManager.Singleton.IsHost}");
             NetworkManager.Singleton.OnClientStopped -= OnNetworkStopped;
@@ -94,7 +96,8 @@ namespace LastEmber.Net
             {
                 // shortcut: filtered here, so a page full of other versions can show fewer games; use a query filter if that happens
                 string build = s.Properties != null && s.Properties.TryGetValue(BuildKey, out var b) ? b.Value : "";
-                if (BuildId == "" || build == BuildId) same.Add(s);
+                bool shared = s.Properties != null && s.Properties.ContainsKey(CloudKey);
+                if (!shared && (BuildId == "" || build == BuildId)) same.Add(s);
             }
             return same;
         }
@@ -134,10 +137,11 @@ namespace LastEmber.Net
         /// <summary>Leaves the online game (the host closes it for everyone). Safe to call when not online.</summary>
         public async Task Leave()
         {
-            if (session == null) { Debug.Log("[Coop] Leave: no session"); return; }
             var leaving = session;
-            Debug.Log($"[Coop] Leaving session {leaving.Id} (host={leaving.IsHost})");
             session = null; // first, so the network stopping is not taken as the host being lost
+            await CloudWorlds.Release(); // an always-open world goes back to the cloud before friends are dropped
+            if (leaving == null) { Debug.Log("[Coop] Leave: no session"); return; }
+            Debug.Log($"[Coop] Leaving session {leaving.Id} (host={leaving.IsHost})");
             try
             {
                 if (leaving.IsHost) await leaving.AsHost().DeleteAsync();
@@ -151,6 +155,13 @@ namespace LastEmber.Net
 
         // The same computer is the same player every time (their character waits for them in shared worlds).
         // "-coopProfile <name>" on the command line gives a second copy on one computer its own player.
+        /// <summary>This computer's player id (the key of its character in shared worlds).</summary>
+        public static async Task<string> PlayerId()
+        {
+            await SignIn();
+            return AuthenticationService.Instance.PlayerId;
+        }
+
         private static async Task SignIn()
         {
             if (UnityServices.State == ServicesInitializationState.Uninitialized)
@@ -180,8 +191,9 @@ namespace LastEmber.Net
             NetworkManager.Singleton.OnClientStopped -= OnNetworkStopped;
             Debug.Log($"[Coop] Network stopped (wasHost={wasHost}, onPurpose={session == null})");
             if (session == null) return; // we left on purpose
+            CloudWorlds.Rejoin = CloudWorlds.SharedCode; // an always-open world: someone else will run it
             _ = Leave();
-            Notice = Loc.Get("coop.lost");
+            Notice = Loc.Get(CloudWorlds.Rejoin != null ? "coop.rejoin" : "coop.lost");
             if (GameManager.Instance != null) GameManager.Instance.QuitToMenu();
         }
 

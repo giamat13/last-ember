@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
@@ -36,6 +37,7 @@ namespace LastEmber.Net
         {
             var world = WorldLibrary.ActiveRecord;
             if (!Cloud.SignedIn || world == null || uploading) return;
+            if (Cloud.IsAnonymous && !world.alwaysOpen) return; // no account: only shared worlds go up
             if (Time.realtimeSinceStartup - lastUploadTime < CloudSettings.Instance.uploadMinutes * 60f) return;
             lastUploadTime = Time.realtimeSinceStartup;
             try { await Upload(world); }
@@ -48,7 +50,7 @@ namespace LastEmber.Net
         /// </summary>
         public static async Task<int> Sync()
         {
-            if (!Cloud.SignedIn) return 0;
+            if (!Cloud.SignedIn || Cloud.IsAnonymous) return 0;
             int changed = 0;
             var cloud = new Dictionary<string, JObject>();
             foreach (var doc in await Cloud.Query(Collection, "owner", Cloud.Uid)) cloud[Cloud.IdOf(doc)] = doc;
@@ -85,10 +87,17 @@ namespace LastEmber.Net
             {
                 var meta = Meta(world);
                 string code = world.cloudId;
-                if (string.IsNullOrEmpty(code) || await Cloud.Get($"{Collection}/{code}") == null)
+                var doc = string.IsNullOrEmpty(code) ? null : await Cloud.Get($"{Collection}/{code}");
+                if (doc == null)
                 {
                     code = await CreateDoc(meta);
                     WorldLibrary.SetCloudId(world.id, code);
+                }
+                else if (RunByOther(doc)) return; // a friend's game runs it now: theirs is the newer world
+                else if (Cloud.Str(doc, "owner") != Cloud.Uid)
+                {
+                    if (!IsShared(doc)) return;
+                    meta = new Dictionary<string, object>(); // a friend's world: only the save itself
                 }
                 var parts = Cut(Pack(text), CloudSettings.Instance.worldPartChars);
                 for (int i = 0; i < parts.Count; i++)
@@ -103,13 +112,17 @@ namespace LastEmber.Net
         /// <summary>Changes who may play a world, here and in its cloud copy.</summary>
         public static async Task SetSharing(WorldRecord world, WorldPrivacy privacy, bool alwaysOpen)
         {
-            WorldLibrary.SetSharing(world.id, privacy, alwaysOpen);
+            // An always-open world changes in the cloud first: offline it stays shared, so no copy goes its own way.
+            bool shared = world.alwaysOpen && !string.IsNullOrEmpty(world.cloudId);
+            if (shared) await Cloud.SignInQuietly();
+            else WorldLibrary.SetSharing(world.id, privacy, alwaysOpen);
             if (!Cloud.SignedIn || string.IsNullOrEmpty(world.cloudId)) return;
             await Cloud.Set($"{Collection}/{world.cloudId}", new Dictionary<string, object>
             {
                 { "privacy", privacy.ToString().ToLowerInvariant() },
                 { "alwaysOpen", privacy != WorldPrivacy.Solo && alwaysOpen }
             });
+            if (shared) WorldLibrary.SetSharing(world.id, privacy, alwaysOpen);
         }
 
         /// <summary>Removes the cloud copy too, so it does not come back on the next sync.</summary>
@@ -138,6 +151,111 @@ namespace LastEmber.Net
             }
             try { return Unpack(packed.ToString()); }
             catch (Exception e) when (e is FormatException || e is InvalidDataException) { throw new CloudException("DAMAGED"); }
+        }
+
+        // ---------- always-open worlds: whoever comes first runs it, the others join them ----------
+
+        /// <summary>The always-open world this computer is in (running it or as a guest), or null.</summary>
+        public static string SharedCode { get; private set; }
+
+        /// <summary>Set when the runner of a shared world left: the menu goes straight back in.</summary>
+        public static string Rejoin { get; set; }
+
+        private static bool running;       // this computer runs SharedCode
+        private static string runningId;   // its local copy
+        private static int beatRun;        // stops an old heartbeat loop
+
+        public static bool IsShared(JObject doc) => doc != null && PrivacyOf(doc) != WorldPrivacy.Solo && Cloud.Bool(doc, "alwaysOpen");
+
+        /// <summary>Someone's game runs this world right now (its heartbeat is recent).</summary>
+        // shortcut: compares the other computer's clock with ours; fine with normal clock drift, use server time if clocks are far off
+        public static bool Running(JObject doc)
+        {
+            var s = CloudSettings.Instance;
+            return DateTime.TryParse(Cloud.Str(doc, "heartbeat"), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var beat)
+                && (DateTime.UtcNow - beat.ToUniversalTime()).TotalSeconds < s.heartbeatSeconds * s.missedBeats;
+        }
+
+        /// <summary>Run by another player (our own old heartbeat is from a game that is gone).</summary>
+        public static bool RunByOther(JObject doc) => Running(doc) && Cloud.Str(doc, "hostUid") != Cloud.Uid;
+
+        private static string Now => DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
+
+        /// <summary>The guest side: we play in this shared world, run by someone else.</summary>
+        public static async Task Entered(JObject doc)
+        {
+            SharedCode = Cloud.IdOf(doc);
+            // Keep a copy here so the world shows in our list next time.
+            if (FindLocal(SharedCode) == null)
+                WorldLibrary.PutCloudWorld(SharedCode, Cloud.Str(doc, "name"), PrivacyOf(doc), true, await Download(doc));
+        }
+
+        /// <summary>
+        /// Takes the job of running a shared world nobody runs, and returns it ready to load with our own character.
+        /// world is null when another player took the job first.
+        /// </summary>
+        public static async Task<(WorldRecord world, SaveData data)> Claim(JObject doc, string playerId)
+        {
+            string code = Cloud.IdOf(doc);
+            try
+            {
+                await Cloud.Set($"{Collection}/{code}", new Dictionary<string, object>
+                    { { "hostUid", Cloud.Uid }, { "hostSession", "" }, { "heartbeat", Now } }, Cloud.UpdateTimeOf(doc));
+            }
+            catch (CloudException e) when (e.Code == "FAILED_PRECONDITION") { return (null, null); }
+            SharedCode = code;
+            running = true;
+            Beat(code);
+
+            string text = await Download(doc);
+            var result = WorldLibrary.PutCloudWorld(code, Cloud.Str(doc, "name"), PrivacyOf(doc), true, text);
+            SaveData data = null;
+            if (result == SaveResult.Ok) result = SaveStore.Parse(text, out data);
+            if (result != SaveResult.Ok) throw new InvalidDataException(Loc.Get("save.error." + result));
+            var world = FindLocal(code);
+            runningId = world.id;
+            string owner = Cloud.Str(doc, "owner");
+            if (string.IsNullOrEmpty(data.ownerUid)) data.ownerUid = owner; // cheats stay the owner's, whoever runs it
+            GuestSave.TakeOver(data, playerId, owner == Cloud.Uid);
+            return (world, data);
+        }
+
+        /// <summary>Tells joiners which online game runs the world.</summary>
+        public static Task Announce(string sessionCode) => Cloud.Set($"{Collection}/{SharedCode}",
+            new Dictionary<string, object> { { "hostSession", sessionCode }, { "heartbeat", Now } });
+
+        private static async void Beat(string code)
+        {
+            int run = ++beatRun;
+            var wait = TimeSpan.FromSeconds(CloudSettings.Instance.heartbeatSeconds);
+            while (true)
+            {
+                await Task.Delay(wait);
+                if (run != beatRun || !Application.isPlaying) return;
+                try { await Cloud.Set($"{Collection}/{code}", new Dictionary<string, object> { { "heartbeat", Now } }); }
+                catch (CloudException e) { Debug.LogWarning("Always-open heartbeat failed: " + e.Message); }
+            }
+        }
+
+        /// <summary>
+        /// Leaving a shared world: if we ran it, put it in the cloud (already saved here) and free it, before the
+        /// friends are dropped, so whoever runs it next has everything. Never throws.
+        /// </summary>
+        public static async Task Release()
+        {
+            string code = SharedCode, id = runningId;
+            bool ran = running;
+            SharedCode = runningId = null;
+            running = false;
+            beatRun++;
+            if (!ran) return;
+            try
+            {
+                var world = id == null ? null : FindLocal(code);
+                if (world != null) await Upload(world);
+                await Cloud.Set($"{Collection}/{code}", new Dictionary<string, object> { { "hostSession", "" }, { "heartbeat", "" } });
+            }
+            catch (Exception e) { Debug.LogWarning("Handing back the always-open world failed: " + e.Message); }
         }
 
         public static WorldPrivacy PrivacyOf(JObject doc) =>

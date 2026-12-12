@@ -53,6 +53,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-08.
 - **Characters (2026-12-05, multiplayer branch):** "Who are you?" screen at the start of each world (man/woman, hair style and colour, skin, build, strength, age, African/Asian features), realistic MakeHuman bodies in fur clothes with walk/idle animations; others online see your look and name; V = camera behind you. Old saves ask once.
 
 - **Rare music (2026-12-06, #89):** quiet procedural music only at big moments: first fire (existing sting) and a mammoth hunt (new "triumph", low fifths + soft drum). At most one per 10 minutes. New "Music" volume slider in settings (`SoundSettings.Music`, default 1, old saves unaffected).
+- **Always-open worlds (2026-12-12):** privacy "Friends, always" / "Everyone, always". The world lives in Firebase; whoever opens it first runs it, others join; when the runner leaves, a friend takes over by themselves. No account needed (anonymous Firebase sign-in). Each runner keeps their own character (`SaveData.hostId`, old saves: the owner's).
 - **Reindeer and bone/antler tools (2026-12-05, #82 #202 #203):** new Blender model (le_creatures.py reindeer_parts). Herds with a watcher, whole herd runs, wounded ones bleed (blood trail) and weaken, fly agaric bait, antlers in autumn/winter and shed in spring. New tools: bone awl, bone needle, antler pick (breaks ice faster). Models: Blender/tools/le_antler.py.
 
 ## Left (moved to phase 3)
@@ -67,6 +68,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-08.
 - Sleep (#50, #55) is checked by unit tests only; the time-lapse, waking up and the bed respawn need a play test.
 - **Drowning (#153):** 30 seconds of breath underwater, shown by a circular HUD gauge; breath recovers above water, and running out causes damage over time plus a growing blue-green visual haze. Values are configurable in SurvivalSettings. Unity play-mode verification remains necessary.
 - Rivers have no flow direction yet (#154).
+- Always-open worlds: closing the game window (not "quit to menu") loses up to 5 minutes for that world, and friends wait up to 90 s before one of them takes over. Owner switching "always" off while a friend runs it: that friend's progress is not uploaded.
 
 ## Placeholders
 - Online players are a capsule + head (PF_CoopPlayer, M_CoopPlaceholder) until the human body model is made.

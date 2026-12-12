@@ -21,6 +21,10 @@ namespace LastEmber.Net
         [Min(5f)] public float heartbeatSeconds = 30f;
         [Tooltip("Without a heartbeat for this many beats, the world is taken as not running.")]
         [Min(2)] public int missedBeats = 3;
+        [Tooltip("Opening an always-open world that someone is starting or leaving: wait this long between tries (seconds).")]
+        [Min(1f)] public float joinRetrySeconds = 5f;
+        [Tooltip("...and give up after this many tries (should outlast missedBeats x heartbeatSeconds).")]
+        [Min(1)] public int joinRetries = 24;
 
         private static CloudSettings instance;
         public static CloudSettings Instance => instance != null ? instance : instance = Resources.Load<CloudSettings>("CloudSettings");

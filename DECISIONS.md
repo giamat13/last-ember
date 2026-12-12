@@ -234,3 +234,13 @@ Tuning only, in the data assets (old saves get it too):
 - 2026-12-12 (user), traps #69: a mammoth that falls into the covered pit is stuck and hurt, not dead; the player finishes it with spears.
 - 2026-12-12 (user), traps #69: the pit is dug with a digging stick (long, tiring), not bare hands. Snare first, pit second.
 - 2026-12-12 (user): Learn Ember and auto update are labelled BETA. Auto update runs from the main menu (Windows build): downloads the latest GitHub release, checks its SHA-256, restarts; "Not now" skips. Every release must raise bundleVersion to the tag number.
+
+## 2026-12-12 Always-open worlds back (user: free for everyone, no setup, Firebase)
+- No server: the world lives in Firestore (Spark, free). Whoever opens it first runs it (claim with an updateTime precondition, so only one wins); the others join that player's Relay game. Heartbeat every 30 s; after 3 missed beats anyone may take over.
+- The runner uploads every 5 min and when leaving (before friends are dropped); dropped friends go back in by themselves after a random 0.5-4 s, one of them runs it next.
+- No setup: no account needed. Without one, the game signs in to Firebase anonymously (this computer only). The world code (6 letters) goes in the same box as a game code; after the first time it is in the world list.
+- Nothing happens in an empty world (time stops), so fires and food wait for the players.
+- Each runner keeps their own character: the save remembers whose character is the main one (hostId); others are guests by their Unity player id.
+- Public always-open worlds are listed from the cloud, even when nobody runs them.
+- (user) Offline, an always-open world cannot be played at all, and cannot be switched to "Only me" (the cloud changes first), so no copy splits from the shared one.
+- (user) Cheats only for the world's creator (the cloud owner), whoever runs it; players the creator "op"s keep theirs (the creator's own choice).
