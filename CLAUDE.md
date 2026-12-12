@@ -1,11 +1,11 @@
 # Last Ember – project instructions
 
 First-person realistic survival game. The player is a prehistoric human at the end of the Ice Age (~15,000 years ago).
-The fire is the heart of the game ("Last Ember"). Models are made in Blender, the game in Unity 6 (URP).
+The fire is the heart of the game ("Last Ember"). Models are made in Blender or SolidCraft (whichever fits), the game in Unity 6 (URP).
 Original design doc: https://claude.ai/artifact/VWssXkKiaHs7ezjtSttUjm (the full prompt the user gave wins on conflicts).
 
 ## Working with the user
-- The user does not use Blender or Unity at all. Do all the work there yourself (Unity CLI / Pipeline, Blender MCP).
+- The user does not use Blender, SolidCraft or Unity at all. Do all the work there yourself (Unity CLI / Pipeline, Blender MCP, SolidCraft MCP).
   Ask the user to click only when nothing else works (e.g. account sign-in), step by step.
 - Talk to the user in simple Hebrew. Ask only questions only they can answer, one at a time, with a recommendation.
   Log every other decision in `DECISIONS.md`.
@@ -26,11 +26,12 @@ Original design doc: https://claude.ai/artifact/VWssXkKiaHs7ezjtSttUjm (the full
 | Rules | Realistic: meat spoils, injuries take time, no map markers, no floating markers (except a health bar over animals in sight, user 2026-12-12) |
 | Progress | 5 tiers unlocked by building and gathering. No skill tree |
 | Engine | Unity 6 (LTS) + URP |
-| Models | Blender, FBX export to Unity |
+| Models | Blender or SolidCraft, whichever fits the model; FBX export to Unity (user, 2026-12-12) |
 
 Realism: no magic, no metal, no animals that did not exist then. No idea may hurt Low-quality performance.
 
-## Blender model rules
+## Model rules (Blender / SolidCraft)
+- Pick the tool per model: SolidCraft for precise, hard-surface parts with exact dimensions; Blender for organic shapes, textures, UVs, LODs, rigs and animation. A SolidCraft part goes through Blender for materials and FBX export.
 - 1 unit = 1 m. Human is 1.70 m.
 - FBX: Apply Transforms, Forward = -Z, Up = Y, scale 1 in Unity.
 - Names: `SM_` static mesh, `SK_` skinned, `T_` texture, `M_` material, `_LOD0/_LOD1/_LOD2`. e.g. `SM_Rock_Large_A_LOD0`.
