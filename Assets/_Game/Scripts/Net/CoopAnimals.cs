@@ -22,7 +22,7 @@ namespace LastEmber.Net
         [SerializeField] private float staleSeconds = 2f;
         [SerializeField] private float followSpeed = 10f;
 
-        [Serializable] private class Animal { public int id; public string kind; public Vector3 p; public float y, s; public bool dead; }
+        [Serializable] private class Animal { public int id; public string kind; public Vector3 p; public float y, s, h; public bool dead; }
         [Serializable] private class Snapshot { public Vector3 host; public List<Animal> a = new List<Animal>(); }
         [Serializable] private class Hit { public int id; public float damage; public bool fire; public Vector3 point, dir; }
 
@@ -89,7 +89,7 @@ namespace LastEmber.Net
                     if (b == null || !b.gameObject.activeSelf || b.Definition == null) continue;
                     int id = b.GetInstanceID();
                     hostAnimals[id] = b;
-                    snap.a.Add(new Animal { id = id, kind = b.Definition.id, p = b.transform.position, y = b.transform.eulerAngles.y, s = b.CurrentSpeed, dead = b.IsDead });
+                    snap.a.Add(new Animal { id = id, kind = b.Definition.id, p = b.transform.position, y = b.transform.eulerAngles.y, s = b.CurrentSpeed, h = b.Health01, dead = b.IsDead });
                 }
             CoopNet.SendToGuests(SnapChannel, JsonUtility.ToJson(snap));
         }
@@ -130,6 +130,7 @@ namespace LastEmber.Net
                 }
                 s.pos = a.p; s.yaw = a.y;
                 s.brain.ProxySpeed = a.s;
+                s.brain.ShowHealth(a.h);
                 if (a.dead && !s.dead)
                 {
                     s.dead = true;

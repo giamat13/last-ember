@@ -222,3 +222,5 @@ Tuning only, in the data assets (old saves get it too):
 - 2026-12-08 Learn Ember redesign: one centred card with a full-screen result panel; missed question patterns return until solved first-try twice; streak, sparks, levels and a 15% lucky bonus. Stored in PlayerPrefs (old solved counts kept). These numbers are not tied to human type or skills: they measure the player, not the character.
 
 - 2026-12-12 Gamepad (#95): in menus the left stick moves the mouse pointer and A clicks (one path covers every screen), right stick scrolls, B closes. LB/RB cycle the hotbar and rotate buildings, D-pad left/right open technology/skills. Key hints switch to pad buttons after pad use. Typing fields (world name, Learn Ember answers, console) still need a keyboard.
+
+- 2026-12-12 Animal health bars (user asked; exception to "no floating markers"): every living land animal in line of sight within 30 m (+50% at full Perception). Fish have none. Co-op guests get the health from the host.

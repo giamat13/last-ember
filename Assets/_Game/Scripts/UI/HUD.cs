@@ -88,6 +88,7 @@ namespace LastEmber.UI
 
         private void Build(RectTransform root)
         {
+            UIFactory.Rect("AnimalHealth", root).Stretch().gameObject.AddComponent<AnimalHealthBars>();
             vignetteCold = UIFactory.Image("ColdVignette", root, new Color(0.75f, 0.85f, 1f, 0f), UIFactory.Vignette);
             vignetteCold.rectTransform.Stretch();
             drowningHaze = UIFactory.Image("DrowningHaze", root, new Color(0.18f, 0.42f, 0.5f, 0f));

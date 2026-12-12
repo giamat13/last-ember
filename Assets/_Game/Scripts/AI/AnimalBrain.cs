@@ -67,7 +67,16 @@ namespace LastEmber.AI
         protected virtual void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
+            All.Add(this);
         }
+
+        /// <summary>Every animal object, shown ones included (pooled ones are inactive).</summary>
+        public static readonly System.Collections.Generic.HashSet<AnimalBrain> All = new System.Collections.Generic.HashSet<AnimalBrain>();
+
+        private void OnDestroy() => All.Remove(this);
+
+        /// <summary>A shown animal takes its health from the host.</summary>
+        public void ShowHealth(float health01) => health = health01 * definition.health;
 
         protected virtual void OnEnable()
         {
