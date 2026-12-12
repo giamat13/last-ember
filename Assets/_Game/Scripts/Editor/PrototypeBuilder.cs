@@ -441,6 +441,12 @@ namespace LastEmber.EditorTools
             emberRecipe.tier = 2;
             Bonus(emberRecipe, 0.35f, 20f, 48f, (CueType.SeeFire, true), (CueType.HoldMaterials, true), (CueType.Combine, true));
 
+            // An understanding, not a craft: unlocks the Cover button in the bag (PlayerVitals.HideCoverTechnologyId).
+            var coverRecipe = Recipe(PlayerVitals.HideCoverTechnologyId, "Hide covering", 0f, null, (hide, 1));
+            coverRecipe.tier = 2;
+            coverRecipe.idea = "A hide can be wrapped around the body to slow the loss and gain of warmth.";
+            Basic(coverRecipe, 30f, 24f, (CueType.HoldMaterials, true));
+
             b.db = BuildUtil.LoadOrCreate<ItemDatabase>(DataDir + "/ItemDatabase.asset");
             b.db.items = b.items.Values.ToList();
             b.db.recipes = b.recipes.Values.ToList();
