@@ -17,6 +17,7 @@ namespace LastEmber.Crafting
         private RecipeBook book;
         private RecipeDefinition current;
         private float progress;
+        private int queued; // more of the same still to make after this one
         private float soundTimer;
         [Tooltip("Seconds between work beats: one sound, one hand tap, one puff of dust.")]
         [SerializeField] private float craftBeatSeconds = 0.6f;
@@ -39,7 +40,9 @@ namespace LastEmber.Crafting
 
         public bool CanCraft(RecipeDefinition r) => r != null && book.IsKnown(r) && RecipeBook.CanCraft(r, ctx.Bag.Inventory);
 
-        public void Begin(RecipeDefinition r)
+        public int MaxCraftable(RecipeDefinition r) => CanCraft(r) ? RecipeBook.MaxCraftable(r, ctx.Bag.Inventory) : 0;
+
+        public void Begin(RecipeDefinition r, int amount = 1)
         {
             if (IsCrafting || r.IsInsight || !CanCraft(r)) return;
             if (r.IsStructure)
@@ -49,6 +52,7 @@ namespace LastEmber.Crafting
             }
             current = r;
             progress = 0f;
+            queued = Mathf.Max(0, amount - 1);
         }
 
         public void Cancel() => current = null;
@@ -73,6 +77,7 @@ namespace LastEmber.Crafting
             GameEvents.SkillPractice(Skill.Hands, r.id, 3f);
             GameEvents.Message(Loc.Format("msg.crafted", r.displayName));
             GameEvents.ItemCrafted(r.output != null ? r.output.id : r.id);
+            if (queued > 0 && CanCraft(r)) { queued--; current = r; progress = 0f; } // before the screens refresh
             GameEvents.InventoryChanged();
         }
 

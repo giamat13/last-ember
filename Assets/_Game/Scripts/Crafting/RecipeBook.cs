@@ -135,6 +135,15 @@ namespace LastEmber.Crafting
             return true;
         }
 
+        /// <summary>How many times in a row the bag allows this recipe.</summary>
+        public static int MaxCraftable(RecipeDefinition r, Inventory inv)
+        {
+            if (!CanCraft(r, inv)) return 0;
+            int most = int.MaxValue;
+            foreach (var ing in r.ingredients) most = System.Math.Min(most, inv.Count(ing.item) / System.Math.Max(1, ing.count));
+            return most == int.MaxValue ? 1 : most;
+        }
+
         public static bool ConsumeIngredients(RecipeDefinition r, Inventory inv)
         {
             if (!CanCraft(r, inv)) return false;

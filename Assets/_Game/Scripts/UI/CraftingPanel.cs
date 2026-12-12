@@ -21,6 +21,7 @@ namespace LastEmber.UI
         private TextMeshProUGUI empty;
         private readonly List<GameObject> rows = new List<GameObject>();
         private System.Action closePanel;
+        private readonly Dictionary<string, int> amounts = new Dictionary<string, int>(); // chosen per recipe
 
         public static CraftingPanel Create(Transform parent, System.Action close)
         {
@@ -173,8 +174,15 @@ namespace LastEmber.UI
                 }
 
                 var recipe = r;
-                var b = UIFactory.Button("Make", cr, Loc.Get("hud.craft"), () => Make(recipe), 170f, 56f, 24f);
-                ((RectTransform)b.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-18f, 0f), new Vector2(170f, 56f));
+                var b = UIFactory.Button("Make", cr, Loc.Get("hud.craft"), () => Make(recipe), 140f, 56f, 24f);
+                ((RectTransform)b.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-18f, 0f), new Vector2(140f, 56f));
+                if (!r.IsStructure)
+                {
+                    var stepper = AmountStepper.Create(cr, n => amounts[recipe.id] = n);
+                    ((RectTransform)stepper.transform).Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-170f, 0f), new Vector2(AmountStepper.Width, 44f));
+                    amounts.TryGetValue(r.id, out int chosen);
+                    stepper.Show(chosen, crafting.MaxCraftable(r), r.outputCount);
+                }
                 b.interactable = can && !crafting.IsCrafting;
                 rows.Add(card.gameObject);
             }
@@ -182,7 +190,8 @@ namespace LastEmber.UI
 
         private void Make(RecipeDefinition r)
         {
-            crafting.Begin(r);
+            amounts.TryGetValue(r.id, out int chosen);
+            crafting.Begin(r, chosen);
             // Structures go straight to placing; items craft while you keep moving.
             closePanel?.Invoke();
         }

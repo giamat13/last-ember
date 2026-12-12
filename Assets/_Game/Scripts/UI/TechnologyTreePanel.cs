@@ -27,6 +27,8 @@ namespace LastEmber.UI
         private CraftingSystem crafting;
         private System.Action closePanel;
         private Button makeButton;
+        private AmountStepper amount;
+        private RecipeDefinition amountFor;
         private RecipeDefinition selectedRecipe;
         private RectTransform panel, viewport, content, details;
         private TechnologyTreePanZoom panZoom;
@@ -178,6 +180,13 @@ namespace LastEmber.UI
                 new Vector2(0f, 0f), new Vector2(1f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(-44f, 54f));
             makeButton.gameObject.SetActive(false);
+            // the amount sits to the left of the button, in the room it gives up
+            const float room = AmountStepper.Width + 12f;
+            var make = (RectTransform)makeButton.transform;
+            make.anchoredPosition = new Vector2(room * 0.5f, 22f); make.sizeDelta = new Vector2(-44f - room, 54f);
+            amount = AmountStepper.Create(details, null);
+            ((RectTransform)amount.transform).Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(22f, 27f), new Vector2(AmountStepper.Width, 44f));
+            amount.gameObject.SetActive(false);
 
             hint = UIFactory.Text("Hint", panel, Loc.Get("tree.hint"), 14f,
                 UIFactory.InkDim, TextAlignmentOptions.Bottom);
@@ -633,6 +642,10 @@ namespace LastEmber.UI
             bool canShow = recipe != null && crafting != null &&
                            crafting.Book.IsKnown(recipe) && !recipe.IsInsight;
             makeButton.gameObject.SetActive(canShow);
+            bool many = canShow && !recipe.IsStructure;
+            amount.gameObject.SetActive(many);
+            if (many) amount.Show(recipe == amountFor ? amount.Value : 1, crafting.MaxCraftable(recipe), recipe.outputCount);
+            amountFor = recipe;
             if (canShow)
                 makeButton.interactable = !crafting.IsCrafting && crafting.CanCraft(recipe);
         }
@@ -644,7 +657,7 @@ namespace LastEmber.UI
                 !crafting.Book.IsKnown(recipe) || crafting.IsCrafting ||
                 !crafting.CanCraft(recipe)) return;
 
-            crafting.Begin(recipe);
+            crafting.Begin(recipe, recipe.IsStructure ? 1 : amount.Value);
             closePanel?.Invoke();
         }
     }

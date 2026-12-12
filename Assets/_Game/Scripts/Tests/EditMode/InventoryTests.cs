@@ -24,6 +24,22 @@ namespace LastEmber.Tests
             created.Clear();
         }
 
+        [Test]
+        public void TheAmountToMakeIsLimitedByTheScarcestMaterial()
+        {
+            var stick = Item("stick", 0.1f, 20);
+            var rope = Item("rope", 0.1f, 10);
+            var recipe = ScriptableObject.CreateInstance<RecipeDefinition>();
+            created.Add(recipe);
+            recipe.ingredients.Add(new ItemAmount(stick, 2));
+            recipe.ingredients.Add(new ItemAmount(rope, 1));
+            var inv = new Inventory(4, 100f);
+            Assert.AreEqual(0, RecipeBook.MaxCraftable(recipe, inv));
+            inv.Add(stick, 9, 0);
+            inv.Add(rope, 3, 0);
+            Assert.AreEqual(3, RecipeBook.MaxCraftable(recipe, inv));
+        }
+
         private ItemDefinition Basket(string id)
         {
             var b = Item(id, 1f, 1);
