@@ -576,6 +576,7 @@ namespace LastEmber.Core
             {"hud.sleeping", "Sleeping...  [X] get up"},
             {"inv.cover.hint", "Discover Hide covering in the Technology Tree (D-pad left)."},
             {"carving.hint", "Draw: left stick, hold A"},
+            {"tree.hint", "Right stick to move  ·  LT/RT to zoom  ·  A to inspect  ·  B to close"},
             {"hud.hint.start", "Left stick move · L3 sprint · B sneak · X take · View bag · Y craft · D-pad left technology · right skills"},
         };
 

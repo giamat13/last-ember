@@ -30,6 +30,7 @@ namespace LastEmber.UI
         private RecipeDefinition selectedRecipe;
         private RectTransform panel, viewport, content, details;
         private TechnologyTreePanZoom panZoom;
+        private TMPro.TextMeshProUGUI hint;
         private TextMeshProUGUI progressLabel;
         private RectTransform progressFill;
         private Image detailIcon;
@@ -178,7 +179,7 @@ namespace LastEmber.UI
                 new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(-44f, 54f));
             makeButton.gameObject.SetActive(false);
 
-            var hint = UIFactory.Text("Hint", panel, Loc.Get("tree.hint"), 14f,
+            hint = UIFactory.Text("Hint", panel, Loc.Get("tree.hint"), 14f,
                 UIFactory.InkDim, TextAlignmentOptions.Bottom);
             hint.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(0f, 2f), new Vector2(-80f, 18f));
@@ -210,6 +211,7 @@ namespace LastEmber.UI
 
         private void OnEnable()
         {
+            if (hint != null) hint.text = Loc.Get("tree.hint"); // follows the device in use
             ctx = PlayerContext.Local;
             crafting = ctx != null ? ctx.GetComponent<CraftingSystem>() : null;
             GameEvents.OnRecipeLearned += OnRecipeLearned;
