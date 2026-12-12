@@ -9,6 +9,7 @@ namespace LastEmber.Crafting
     {
         public SkillTuning skills = new SkillTuning();
         public IdeaTuning ideas = new IdeaTuning();
+        public TutorialTuning tutorial = new TutorialTuning();
 
         [Header("Practice")]
         public float runMetresPerPractice = 20f;

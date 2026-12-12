@@ -396,7 +396,7 @@ namespace LastEmber.UI
 
             var q = QualityManager.Instance;
             fpsText.text = q != null && q.ShowFps ? $"{q.AverageFps:0} FPS  ·  {Mathf.RoundToInt(q.EffectiveRenderScale * 100f)}%" : "";
-            startHint.alpha = Mathf.Clamp01((startHintUntil - Time.time) / 3f);
+            startHint.alpha = TutorialPanel.Showing ? 0f : Mathf.Clamp01((startHintUntil - Time.time) / 3f); // the guide teaches the keys itself
         }
 
         private void UpdateRow(IconRow r, float value, bool dead, float targetAlpha, float dt)

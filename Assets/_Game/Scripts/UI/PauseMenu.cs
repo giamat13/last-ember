@@ -17,7 +17,10 @@ namespace LastEmber.UI
 
         public bool SettingsOpen => settings != null && settings.gameObject.activeSelf;
 
-        public static PauseMenu Create(Transform parent, System.Action resume)
+        private TutorialPanel tutorial;
+        private GameObject guideStart, guideNext, guideEnd;
+
+        public static PauseMenu Create(Transform parent, System.Action resume, TutorialPanel tutorial)
         {
             var root = UIFactory.Rect("Pause", parent).Stretch();
             var dim = UIFactory.Image("Dim", root, new Color(0f, 0f, 0f, 0.35f));
@@ -43,9 +46,14 @@ namespace LastEmber.UI
 
             // Choices
             var list = UIFactory.Rect("Buttons", p.main);
-            list.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 1f), new Vector2(116f, 100f), new Vector2(480f, 510f));
+            list.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 1f), new Vector2(116f, 140f), new Vector2(480f, 570f));
             UIFactory.VerticalList(list, 6f, TextAnchor.UpperLeft);
             MenuItem(list, Loc.Get("menu.continue"), resume, true);
+            // the guide: start it when it is off; skip a step or end it while it runs (the only way on a gamepad)
+            p.tutorial = tutorial;
+            p.guideStart = MenuItem(list, Loc.Get("menu.tutorial.start"), () => { tutorial.Begin(); resume?.Invoke(); }, false);
+            p.guideNext = MenuItem(list, Loc.Get("menu.tutorial.next"), () => { tutorial.SkipStep(); resume?.Invoke(); }, false);
+            p.guideEnd = MenuItem(list, Loc.Get("menu.tutorial.end"), () => { tutorial.End(); resume?.Invoke(); }, false);
             MenuItem(list, Loc.Get("menu.save"), p.SaveNow, false);
             MenuItem(list, Loc.Get("menu.export"), p.ExportSave, false);
             MenuItem(list, Loc.Get("menu.look"), () =>
@@ -60,10 +68,10 @@ namespace LastEmber.UI
             MenuItem(list, Loc.Get("menu.quit"), GameManager.QuitGame, false);
 
             var hint = UIFactory.Text("Hint", p.main, Loc.Get("menu.pause.hint"), 20f, new Color(1f, 1f, 1f, 0.4f), TextAlignmentOptions.Left);
-            hint.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(122f, 60f), new Vector2(700f, 30f));
+            hint.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(122f, 34f), new Vector2(700f, 30f));
 
             p.note = UIFactory.Text("SaveNote", p.main, "", 24f, UIFactory.Ember, TextAlignmentOptions.Left);
-            p.note.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(122f, 100f), new Vector2(700f, 34f));
+            p.note.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(122f, 70f), new Vector2(700f, 34f));
 
             p.settings = SettingsPanel.Create(root, p.HideSettings);
             root.gameObject.SetActive(false);
@@ -71,14 +79,14 @@ namespace LastEmber.UI
         }
 
         /// <summary>A text-only choice: warm white, glows ember and slides right a little when the mouse is on it.</summary>
-        private static void MenuItem(Transform parent, string label, System.Action onClick, bool first)
+        private static GameObject MenuItem(Transform parent, string label, System.Action onClick, bool first)
         {
             var go = new GameObject(label, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement), typeof(MenuItemHover));
             go.transform.SetParent(parent, false);
             var le = go.GetComponent<LayoutElement>();
-            le.preferredHeight = 64f;
+            le.preferredHeight = 56f;
             le.preferredWidth = 480f;
-            ((RectTransform)go.transform).sizeDelta = new Vector2(480f, 64f);
+            ((RectTransform)go.transform).sizeDelta = new Vector2(480f, 56f);
             var img = go.GetComponent<Image>();
             img.color = Color.clear;
             var btn = go.GetComponent<Button>();
@@ -96,9 +104,16 @@ namespace LastEmber.UI
             t.rectTransform.offsetMax = new Vector2(0f, 0f);
             t.raycastTarget = false;
             go.GetComponent<MenuItemHover>().Init(t, marker);
+            return go;
         }
 
-        private void Update() => RefreshStatus();
+        private void Update()
+        {
+            RefreshStatus();
+            bool on = tutorial != null && tutorial.Active, tips = tutorial != null && tutorial.TipsOn;
+            if (guideStart.activeSelf == on) { guideStart.SetActive(!on); guideNext.SetActive(on); }
+            if (guideEnd.activeSelf != (on || tips)) guideEnd.SetActive(on || tips);
+        }
 
         private void RefreshStatus()
         {

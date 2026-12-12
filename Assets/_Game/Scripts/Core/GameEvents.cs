@@ -33,6 +33,7 @@ namespace LastEmber.Core
         public static event Action<string> OnRecipeLearned;            // recipe id
         public static event Action<string> OnItemCrafted;              // item id
         public static event Action<Vector3> OnFireLit;
+        public static event Action OnPlayerAte, OnPlayerDrank;
         /// <summary>Someone here changed a built thing (fire lit, basket filled, meat hung): its state, for the other players.</summary>
         public static event Action<StructureSave> OnStructureChanged;
         /// <summary>An item was dropped / thrown here (for the other players).</summary>
@@ -92,6 +93,8 @@ namespace LastEmber.Core
         public static void RecipeLearned(string recipeId) => OnRecipeLearned?.Invoke(recipeId);
         public static void ItemCrafted(string itemId) => OnItemCrafted?.Invoke(itemId);
         public static void FireLit(Vector3 position) => OnFireLit?.Invoke(position);
+        public static void PlayerAte() => OnPlayerAte?.Invoke();
+        public static void PlayerDrank() => OnPlayerDrank?.Invoke();
         public static void StructureChanged(StructureSave s) => OnStructureChanged?.Invoke(s);
         public static void ItemDropped(DroppedItemSave s) => OnItemDropped?.Invoke(s);
         public static void ItemTaken(string id, int left) => OnItemTaken?.Invoke(id, left);

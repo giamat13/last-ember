@@ -244,3 +244,14 @@ Tuning only, in the data assets (old saves get it too):
 - Public always-open worlds are listed from the cloud, even when nobody runs them.
 - (user) Offline, an always-open world cannot be played at all, and cannot be switched to "Only me" (the cloud changes first), so no copy splits from the shared one.
 - (user) Cheats only for the world's creator (the cloud owner), whoever runs it; players the creator "op"s keep theirs (the creator's own choice).
+
+## 2026-12-12 In-game guide for complete beginners (#223)
+- (user) A guide that lets someone who knows nothing play, and that can be skipped. A box in the top-left corner asks for one thing at a time and moves on by itself when it is done (22 steps: look, walk, gather, bag, ideas, make, light and feed a fire, body gauges, drink, eat, sharp stone, more ways to get ideas, technology tree, skills, night).
+- (user) It never asks for what cannot be done yet. While something is missing (the idea, the materials, a fire close by, being thirsty), the box says in orange what to do first, e.g. "Still missing: Stone ×3".
+- (user) Teach every mechanic. After the steps, 21 one-time tips appear when they become relevant (danger, death, hurt, cold, thirst, hunger, tiredness, water, dead animal, raw food, unknown food, spear, throwing, torch, ember, fishing rod, bed, trap, building, new idea, skill up). Danger replaces any other tip. A tip closes with Space or after 40 s.
+- (user) Animals leave the player alone during the guide's first 24 game hours, so a beginner is not killed mid-lesson. The start hour is saved, so restarting the guide is not a permanent shield.
+- Skip and stop: F1 twice ends the guide and its tips. Esc menu: start the guide (from the beginning, tips back on), skip a step, end the guide. After 2 minutes on one step, Enter skips it. Debug: `tutorial start|next|end`.
+- New worlds start the guide. Old saves load with the guide and tips off (those players already play); the menu starts it for them too.
+- Guide numbers are the same for everyone (not tied to body type or skills): they teach, they are not gameplay.
+- Saved: step index, start hour, tips on/off, tips already seen.
+

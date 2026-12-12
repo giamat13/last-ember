@@ -31,6 +31,7 @@ namespace LastEmber.UI
         private LearnEmberPanel learn;
         private CharacterCreator creator;
         private CarvingPanel carving;
+        private TutorialPanel tutorial;
         private PlayerContext ctx;
         private RectTransform debugCommandPanel;
         private TMP_InputField debugCommandInput;
@@ -58,9 +59,10 @@ namespace LastEmber.UI
             carving = CarvingPanel.Create(canvas.transform);
             GameEvents.OnCarvingRequested += OpenCarving;
             GameEvents.OnStoneShapeRequested += OpenStoneShape;
+            tutorial = TutorialPanel.Create(canvas.transform); // over the bag and crafting, under the menus
             death = DeathScreen.Create(canvas.transform);
             creator = CharacterCreator.Create(canvas.transform);
-            pause = PauseMenu.Create(canvas.transform, () => SetPause(false));
+            pause = PauseMenu.Create(canvas.transform, () => SetPause(false), tutorial);
             CreateDebugCommandPanel(canvas.transform);
             CreateCheatHistoryPanel(canvas.transform);
         }
@@ -118,6 +120,10 @@ namespace LastEmber.UI
             var c = ctx.Controls;
             bool dead = ctx.Vitals.IsDead;
             var keyboard = Keyboard.current;
+            bool console = (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf)
+                           || (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf);
+            tutorial.Tick(ctx, console || pause.gameObject.activeSelf || death.Showing || creator.Showing || learn.Showing || carving.Showing,
+                inventory.gameObject.activeSelf, technologyTree.gameObject.activeSelf, skills.gameObject.activeSelf);
             if (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf)
             {
                 if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
@@ -214,7 +220,7 @@ namespace LastEmber.UI
 
             var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
-            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · health · warmth · hunger · thirst · rest · speed · burn · cheats  |  TAB", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · health · warmth · hunger · thirst · rest · speed · burn · tutorial · cheats  |  TAB", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 28f));
 
             debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 664f, 52f, 22f);
@@ -395,7 +401,7 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "aim", "afk", "pvp", "op", "deop" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "aim", "afk", "pvp", "op", "deop", "tutorial" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -449,6 +455,8 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "set", "reset" });
                 else if (command == "afk" || command == "pvp" || command == "aim")
                     options.AddRange(new[] { "on", "off" });
+                else if (command == "tutorial")
+                    options.AddRange(new[] { "start", "next", "end" });
             }
             else if (tokens.Length == 2)
             {
@@ -557,6 +565,17 @@ namespace LastEmber.UI
                     OpenCheatHistory();
                 else
                     GameEvents.Message(Loc.Get("debug.command.cheat.usage"), MessageKind.Denied);
+                return;
+            }
+
+            if (commandName == "tutorial")
+            {
+                // not a cheat: anyone may replay or leave the guide
+                string arg = parts.Length == 2 ? parts[1].ToLowerInvariant() : "";
+                if (arg == "start") tutorial.Begin();
+                else if (arg == "next") tutorial.SkipStep();
+                else if (arg == "end") tutorial.End();
+                else GameEvents.Message(Loc.Get("tutorial.usage"), MessageKind.Denied);
                 return;
             }
 

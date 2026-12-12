@@ -120,7 +120,7 @@ namespace LastEmber.AI
             if (local != null)
             {
                 nearSq = (local.transform.position - transform.position).sqrMagnitude;
-                if (!local.Vitals.IsDead && !GameSession.LocalAway) { best = local.transform; bestSq = nearSq; }
+                if (!local.Vitals.IsDead && !GameSession.LocalAway && !GameSession.LocalLearning) { best = local.transform; bestSq = nearSq; }
             }
             if (OtherPlayers != null)
                 foreach (var other in OtherPlayers())

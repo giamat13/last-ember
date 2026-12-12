@@ -332,6 +332,7 @@ namespace LastEmber.Player
         public void Eat(float hunger, float thirst, float poisonChance, float health = 0f)
         {
             Model.Eat(hunger, thirst, health);
+            GameEvents.PlayerAte();
             if (poisonChance > 0f && Random.value < poisonChance)
             {
                 Model.Poison();
@@ -349,6 +350,7 @@ namespace LastEmber.Player
         public void DrinkRiverWater()
         {
             Model.Drink(settings.riverWaterThirst);
+            GameEvents.PlayerDrank();
             if (Random.value < settings.riverWaterSicknessChance)
             {
                 Model.Poison();
