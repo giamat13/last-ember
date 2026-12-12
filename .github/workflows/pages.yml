@@ -26,9 +26,10 @@ jobs:
           sparse-checkout: |
             site
             docs/press
-          lfs: true
       - name: Build
         run: |
+          # Only the pictures the site uses: `lfs: true` would download every game asset.
+          git lfs pull --include="site/**,docs/press/**"
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null
           mkdir -p _site/img
           cp -r site/. _site/
