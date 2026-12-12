@@ -4,93 +4,215 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Last Ember – survive the end of the Ice Age</title>
-<meta name="description" content="A free, realistic first-person survival game set 15,000 years ago. Keep your fire alive.">
+<meta name="description" content="How to play Last Ember, a free first-person survival game set 15,000 years ago: fire, food, animals, controls and co-op, plus the Windows download.">
+<meta name="theme-color" content="#140c0a">
 <meta property="og:title" content="Last Ember">
 <meta property="og:description" content="Survive the end of the Ice Age. Keep your fire alive.">
 <meta property="og:image" content="https://giamat13.github.io/last-ember/img/cover.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Rubik+Burned&display=swap">
 <style>
-:root{--bg:#0c0b0f;--panel:#17141a;--text:#eee6da;--dim:#a99f93;--ember:#ff8a2a;--hot:#ffc46b}
+:root{color-scheme:dark;--bg:#1d1210;--bar:#140c0a;--panel:#32201a;--border:#6b4636;--ink:#0a0504;--text:#fff6ea;--dim:#e6c7ac;--muted:#b69078;
+  --ember:#ff8a2a;--gold:#ffc93f;--blood:#ff5a4f;--blue:#59b4ff;--moss:#a8d65a;--sticker:0 4px 0 var(--ink)}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font:17px/1.6 system-ui,"Segoe UI",sans-serif}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15}
-a{color:var(--hot)}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg) radial-gradient(circle at 1px 1px,#ffc9a012 1px,#0000 0) 0 0/24px 24px;color:var(--text);font:16.5px/1.6 Rubik,"Segoe UI",system-ui,sans-serif}
+a{color:var(--gold)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 img{max-width:100%;display:block}
-header{position:relative;min-height:100vh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:2rem}
-header::before{content:"";position:absolute;inset:0;background:url(img/1_campfire.jpg) center/cover;animation:flicker 4s ease-in-out infinite}
-header::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#0c0b0f22,#0c0b0fdd 80%),linear-gradient(#0000 70%,var(--bg))}
-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.hero{position:relative;z-index:2}
-.kicker{color:var(--hot);letter-spacing:.3em;text-transform:uppercase;font-size:.8rem}
-h1{font-size:clamp(3.2rem,12vw,8rem);letter-spacing:.06em;text-shadow:0 0 40px #ff7a1a88,0 4px 20px #000;margin:.3rem 0}
-.tag{font-size:1.25rem;max-width:34rem;margin:0 auto 2rem;text-shadow:0 2px 8px #000}
-.btn{display:inline-block;padding:1rem 2.4rem;border-radius:6px;font-weight:700;font-size:1.15rem;text-decoration:none;background:linear-gradient(180deg,var(--hot),var(--ember));color:#241000;box-shadow:0 0 30px #ff7a1a77;transition:transform .15s,box-shadow .15s}
-.btn:hover,.btn:focus-visible{transform:translateY(-3px);box-shadow:0 0 55px #ff7a1acc}
-.meta{color:var(--dim);font-size:.9rem;margin-top:1rem}
-section{max-width:1100px;margin:auto;padding:5rem 1.25rem}
-h2{font-size:clamp(2rem,5vw,3rem);text-align:center;margin-bottom:2.5rem}
-.grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{background:var(--panel);border:1px solid #ffffff14;border-top:2px solid var(--ember);border-radius:8px;padding:1.5rem}
-.card h3{margin-bottom:.5rem;color:var(--hot)}
-.card p{color:var(--dim)}
-figure{background:var(--panel);border-radius:8px;overflow:hidden}
-figure img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .4s}
-figure:hover img{transform:scale(1.05)}
-figcaption{position:relative;background:var(--panel);padding:.7rem 1rem;color:var(--dim)}
-.wide{grid-column:1/-1}
-.wide img{aspect-ratio:21/9}
-ol{max-width:36rem;margin:0 auto 2rem;padding-left:1.3rem}
-.center{text-align:center}
-footer{border-top:1px solid #ffffff14;text-align:center;padding:2rem 1rem;color:var(--dim);font-size:.9rem}
-@keyframes flicker{0%,100%{filter:brightness(1)}30%{filter:brightness(1.18)}55%{filter:brightness(.94)}75%{filter:brightness(1.1)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}canvas{display:none}}
+.wrap{max-width:980px;margin:auto;padding-inline:16px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bar);border-bottom:2px solid var(--ink)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding-block:10px}
+.brand{font-family:"Rubik Burned",Rubik,sans-serif;font-size:24px;color:var(--ember);text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}
+nav a{color:var(--dim);text-decoration:none;font-weight:500;font-size:14px;padding:6px 11px;border-radius:99px;white-space:nowrap}
+nav a:hover{background:var(--panel);color:var(--text)}
+nav a.get{background:var(--ember);color:var(--ink);font-weight:800}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center;padding-block:44px 28px}
+.hero>*{min-width:0}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font:400 clamp(62px,11vw,108px)/.95 "Rubik Burned",Rubik,sans-serif;color:var(--gold);text-shadow:0 5px 0 var(--ink);margin:8px 0 14px}
+h1 span{display:block;color:var(--ember)}
+.lede{font-size:20px;color:var(--dim);margin-bottom:22px}
+.lede b{color:var(--text)}
+.dls{display:flex;flex-wrap:wrap;gap:12px}
+.dl{display:block;text-decoration:none;color:var(--ink);font-weight:800;font-size:17px;line-height:1.2;border:2px solid var(--ink);border-radius:20px;box-shadow:var(--sticker);padding:12px 22px;background:var(--gold);transition:transform .12s,box-shadow .12s}
+.dl:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
+.dl:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.dl small{display:block;font-weight:500;font-size:12.5px}
+.dl.alt{background:var(--text)}
+.ver{margin-top:12px;font-size:13.5px;color:var(--muted)}
+.shot{background:var(--ink);border-radius:26px;padding:10px;box-shadow:0 6px 0 #000;position:relative}
+.shot img{border-radius:18px;aspect-ratio:4/3;object-fit:cover;width:100%;animation:flicker 4s ease-in-out infinite}
+canvas{position:absolute;inset:10px 10px auto;width:calc(100% - 20px);aspect-ratio:4/3;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding-top:10px;font-size:12.5px;color:var(--dim)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;background:var(--c)}
+@keyframes flicker{30%{filter:brightness(1.18)}55%{filter:brightness(.93)}75%{filter:brightness(1.08)}}
+section{padding-block:34px}
+h2{font-weight:800;font-size:clamp(26px,4.4vw,34px);line-height:1.2;margin-bottom:6px}
+h2 em{font-style:normal;color:var(--ember)}
+.sub{color:var(--dim);max-width:64ch;margin-bottom:22px}
+h3{font-size:19px;margin-bottom:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.four{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))}
+.panel{background:var(--panel);border:2px solid var(--ink);border-radius:26px;box-shadow:var(--sticker);padding:20px 22px;min-width:0}
+.panel ul{padding-left:20px}
+li{margin-bottom:6px}
+li::marker{color:var(--ember)}
+.tint{border-top:6px solid var(--c)}
+.badge{display:inline-block;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);background:var(--c);border:2px solid var(--ink);border-radius:99px;padding:2px 12px;margin-bottom:10px}
+.steps{list-style:none;padding:0;display:grid;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:46px 1fr;gap:14px;background:var(--panel);border:2px solid var(--ink);border-radius:20px;padding:14px 16px;margin:0}
+.steps li::before{content:counter(s);width:46px;height:46px;border-radius:50%;background:var(--ember);color:var(--ink);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:grid;place-items:center;font-weight:800;font-size:20px}
+.steps p{color:var(--dim)}
+.strip{margin-top:18px;background:var(--bar);border:2px dashed var(--border);border-radius:20px;padding:16px 18px}
+.seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;text-align:center;font-size:13px;font-weight:800;color:var(--ink)}
+.seasons span{background:var(--c);border-radius:99px;padding:3px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:13px;text-transform:uppercase}
+kbd{font:700 13px Rubik,monospace;background:var(--text);color:var(--ink);border-radius:6px;padding:2px 8px;box-shadow:0 3px 0 var(--ink)}
+figure{background:var(--ink);border-radius:20px;padding:8px;box-shadow:var(--sticker)}
+figure img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:13px}
+figcaption{font-size:13.5px;color:var(--dim);padding:8px 4px 2px}
+details{background:var(--panel);border:2px solid var(--ink);border-radius:20px;box-shadow:var(--sticker);padding:14px 18px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--dim);margin-top:8px}
+footer{border-top:2px solid var(--ink);background:var(--bar);padding:22px 0;margin-top:30px;color:var(--muted);font-size:14px;text-align:center}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}canvas{display:none}}
 </style>
 </head>
 <body>
-<header>
-  <canvas id="embers" aria-hidden="true"></canvas>
-  <div class="hero">
-    <p class="kicker">15,000 years ago · End of the Ice Age</p>
-    <h1>LAST EMBER</h1>
-    <p class="tag">You wake by a river in a frozen valley with nothing. You are hungry, cold, and night is coming.</p>
-    <a class="btn download" href="https://github.com/giamat13/last-ember/releases/latest">Download for Windows</a>
-    <p class="meta"><span class="version">Free · Early development</span> · <a href="https://giamat13.itch.io/last-ember">also on itch.io</a></p>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">Last Ember</a>
+    <nav>
+      <a href="#play">How to play</a><a href="#survive">Survive</a><a href="#controls">Controls</a><a href="#world">World</a><a href="#friends">Friends</a><a href="#shots">Screenshots</a><a href="#faq">FAQ</a><a class="get" href="#get">Download</a>
+    </nav>
   </div>
 </header>
 
-<main>
-<section>
-  <h2>Keep the fire alive</h2>
-  <div class="grid">
-    <div class="card"><h3>🔥 Survive</h3><p>Hunger, thirst, body warmth, stamina and health. Food spoils, injuries take time, nights are truly dark.</p></div>
-    <div class="card"><h3>🪓 Craft</h3><p>A sharp stone, fire, a spear, an axe, traps, fur clothing. Every step changes what you can do.</p></div>
-    <div class="card"><h3>🦌 Hunt</h3><p>Animals see, hear and smell you, so mind the wind. Follow blood trails, and steal a predator's kill.</p></div>
-    <div class="card"><h3>🏔️ Explore</h3><p>Forests, rivers, hot springs, winter ice and deep caves with old paintings. No map markers.</p></div>
-    <div class="card"><h3>🤝 Play together</h3><p>Online co-op with friends. Always-open worlds stay in the cloud for whoever comes next.</p></div>
-    <div class="card"><h3>🎮 No story</h3><p>Pure sandbox: no quests, no missions. First person, keyboard and mouse or gamepad.</p></div>
+<main class="wrap" id="top">
+<div class="hero">
+  <div>
+    <p class="eyebrow">Free survival game · <span class="version">early development</span></p>
+    <h1>Last <span>Ember</span></h1>
+    <p class="lede"><b>15,000 years ago, at the end of the Ice Age.</b> You wake by a river with nothing. You are hungry, cold, and night is coming. Keep your fire alive.</p>
+    <div class="dls">
+      <a class="dl download" href="https://github.com/giamat13/last-ember/releases/latest">Windows PC<small>Download zip</small></a>
+      <a class="dl alt" href="https://giamat13.itch.io/last-ember">itch.io<small>Game page</small></a>
+    </div>
+    <p class="ver">Free · first person · solo or online co-op · keyboard and mouse or gamepad</p>
   </div>
-</section>
+  <figure class="shot">
+    <img src="img/1_campfire.jpg" alt="A campfire in a ring of stones">
+    <canvas id="embers" aria-hidden="true"></canvas>
+    <div class="legend"><span><i style="--c:var(--blood)"></i>Health</span><span><i style="--c:var(--gold)"></i>Hunger</span><span><i style="--c:var(--blue)"></i>Thirst</span><span><i style="--c:var(--ember)"></i>Warmth</span><span><i style="--c:var(--moss)"></i>Stamina</span></div>
+  </figure>
+</div>
 
-<section>
-  <h2>From the game</h2>
-  <div class="grid">
-    <figure class="wide"><img src="img/5_valley.jpg" alt="A misty river valley with birch and pine forest" loading="lazy"><figcaption>The valley</figcaption></figure>
-    <figure><img src="img/2_stone_axe.jpg" alt="Swinging a stone axe at a tree" loading="lazy"><figcaption>Felling a tree with a stone axe</figcaption></figure>
-    <figure><img src="img/3_animals.jpg" alt="Deer grazing at the edge of a forest" loading="lazy"><figcaption>Animals at the forest edge</figcaption></figure>
-    <figure><img src="img/4_hot_spring.jpg" alt="A steaming hot spring between rocks" loading="lazy"><figcaption>A hot spring</figcaption></figure>
-  </div>
-</section>
-
-<section class="center">
-  <h2>Start playing</h2>
-  <ol style="text-align:left">
-    <li>Download the zip file.</li>
-    <li>Unzip it.</li>
-    <li>Run <strong>Last Ember.exe</strong>.</li>
+<section id="play">
+  <h2>How to <em>play</em></h2>
+  <p class="sub">There is no story, no quests and no missions. You decide what to do. The only goal is to stay alive and grow stronger.</p>
+  <ol class="steps">
+    <li><div><h3>Look around</h3><p>Pick up stones, sticks and grass with <kbd>E</kbd>. Find water and something to eat.</p></div></li>
+    <li><div><h3>Make your first tools</h3><p>Open crafting with <kbd>C</kbd>. A sharp stone leads to string, a spear and a stone axe.</p></div></li>
+    <li><div><h3>Light a fire before dark</h3><p>Fire keeps you warm and cooks your food. Feed it, or it dies. Nights are truly dark.</p></div></li>
+    <li><div><h3>Build a shelter</h3><p>Press <kbd>B</kbd> to build: a lean-to, a fur bed, a smoking rack and more.</p></div></li>
+    <li><div><h3>Get ready for winter</h3><p>Hunt, trap, fish and smoke meat. Make warm fur clothing. Ice covers the water.</p></div></li>
   </ol>
-  <a class="btn download" href="https://github.com/giamat13/last-ember/releases/latest">Download for Windows</a>
-  <p class="meta"><a class="notes" href="https://github.com/giamat13/last-ember/releases">What's new</a></p>
+  <div class="strip">
+    <strong>The year keeps turning</strong>
+    <div class="seasons"><span style="--c:var(--moss)">Spring</span><span style="--c:var(--gold)">Summer</span><span style="--c:var(--ember)">Autumn</span><span style="--c:var(--blue)">Winter</span></div>
+  </div>
+</section>
+
+<section id="survive">
+  <h2>What keeps you <em>alive</em></h2>
+  <p class="sub">The rules are realistic. Meat spoils, injuries take time to heal and no markers show you the way.</p>
+  <div class="cols four">
+    <div class="panel tint" style="--c:var(--ember)"><span class="badge">Warmth</span><h3>Don't freeze</h3><ul><li>Stay near your fire.</li><li>Sleep under cover or in a cave.</li><li>Wear hide and fur.</li><li>A hot spring warms you too.</li></ul></div>
+    <div class="panel tint" style="--c:var(--gold)"><span class="badge">Food</span><h3>Eat with care</h3><ul><li>Cook meat and fish, or smoke them to keep.</li><li>Gather berries, fruit, nuts and roots.</li><li>Some mushrooms will kill you.</li></ul></div>
+    <div class="panel tint" style="--c:var(--blue)"><span class="badge">Water</span><h3>Don't run dry</h3><ul><li>Drink from rivers, lakes and springs.</li><li>In winter, break a hole in the ice.</li><li>Watch your breath when you dive.</li></ul></div>
+    <div class="panel tint" style="--c:var(--blood)"><span class="badge">Danger</span><h3>Stay in one piece</h3><ul><li>Wolves, bears and mammoths can kill you.</li><li>So can falls, fire and drowning.</li><li>Rest and food help you heal.</li></ul></div>
+  </div>
+</section>
+
+<section id="controls">
+  <h2>The <em>controls</em></h2>
+  <p class="sub">A gamepad works too, with button hints on screen.</p>
+  <div class="panel scroll">
+    <table>
+      <tr><th>Action</th><th>Keyboard and mouse</th></tr>
+      <tr><td>Move</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td></tr>
+      <tr><td>Sprint · Sneak · Jump</td><td><kbd>Shift</kbd> <kbd>Ctrl</kbd> <kbd>Space</kbd></td></tr>
+      <tr><td>Pick up / interact</td><td><kbd>E</kbd></td></tr>
+      <tr><td>Use the item · Aim</td><td><kbd>Left click</kbd> <kbd>Right click</kbd></td></tr>
+      <tr><td>Switch item</td><td><kbd>1</kbd>–<kbd>6</kbd> or mouse wheel</td></tr>
+      <tr><td>Inventory · Crafting · Build</td><td><kbd>Tab</kbd> <kbd>C</kbd> <kbd>B</kbd></td></tr>
+      <tr><td>Technology tree · Skills</td><td><kbd>T</kbd> <kbd>K</kbd></td></tr>
+      <tr><td>Change view · Take apart</td><td><kbd>V</kbd> <kbd>X</kbd></td></tr>
+      <tr><td>Menu</td><td><kbd>Esc</kbd></td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="world">
+  <h2>A living <em>world</em></h2>
+  <p class="sub">Every new world grows from its own seed.</p>
+  <div class="cols">
+    <div class="panel"><h3>🦌 Animals</h3><p>Hares, reindeer, wolves, bears and mammoths. They see, hear and smell you, so mind the wind. Predators hunt too, and you can steal their kill.</p></div>
+    <div class="panel"><h3>🪤 Hunting</h3><p>Throw a spear, follow blood trails, set a hare snare or a covered pit. Traps keep working while you are away.</p></div>
+    <div class="panel"><h3>🎣 Fishing</h3><p>Trout, salmon, pike, grayling and burbot, with a rod and a bone hook.</p></div>
+    <div class="panel"><h3>🌳 Knowledge</h3><p>There is no experience shop. You learn by gathering, building and trying, and the technology tree grows with you.</p></div>
+    <div class="panel"><h3>🕳️ Caves</h3><p>Warm, dark shelter in the hillsides. Some hold old paintings. Some hold a sleeping bear.</p></div>
+    <div class="panel"><h3>📚 Learn Ember <small>(beta)</small></h3><p>Optional study questions that grow out of what you do in the game. Off by default, turn it on in Settings.</p></div>
+  </div>
+</section>
+
+<section id="friends">
+  <h2>Play with <em>friends</em></h2>
+  <p class="sub">You choose who can join each world, and you can change it any time. Everyone needs the same version.</p>
+  <div class="cols four">
+    <div class="panel tint" style="--c:var(--moss)"><span class="badge">Only me</span><p>A private world, just for you.</p></div>
+    <div class="panel tint" style="--c:var(--blue)"><span class="badge">Friends</span><p>They join with your world code while you play.</p></div>
+    <div class="panel tint" style="--c:var(--gold)"><span class="badge">Everyone</span><p>Your world shows in the public list while you play.</p></div>
+    <div class="panel tint" style="--c:var(--ember)"><span class="badge">Always open</span><p>For friends or everyone. The world stays in the cloud: whoever opens it first runs it, even when you are away.</p></div>
+  </div>
+</section>
+
+<section id="shots">
+  <h2>From the <em>game</em></h2>
+  <p class="sub">Click a picture to see it full size.</p>
+  <div class="cols two">
+    <figure><a href="img/5_valley.jpg"><img src="img/5_valley.jpg" alt="A misty river valley with birch and pine forest" loading="lazy"></a><figcaption>The valley</figcaption></figure>
+    <figure><a href="img/2_stone_axe.jpg"><img src="img/2_stone_axe.jpg" alt="Swinging a stone axe at a tree" loading="lazy"></a><figcaption>Felling a tree with a stone axe</figcaption></figure>
+    <figure><a href="img/3_animals.jpg"><img src="img/3_animals.jpg" alt="Deer grazing at the edge of a forest" loading="lazy"></a><figcaption>Animals at the forest edge</figcaption></figure>
+    <figure><a href="img/4_hot_spring.jpg"><img src="img/4_hot_spring.jpg" alt="A steaming hot spring between rocks" loading="lazy"></a><figcaption>A hot spring</figcaption></figure>
+  </div>
+</section>
+
+<section id="faq">
+  <h2>Questions and <em>answers</em></h2>
+  <details><summary>Does it cost money?</summary><p>No. The game is free and the code is open, under the MIT license.</p></details>
+  <details><summary>Which computers can run it?</summary><p>Windows. The quality can be set to Low, Medium, High or Ultra in Settings.</p></details>
+  <details><summary>Does it update by itself?</summary><p>From version 0.3.0 the game checks for a new version in the main menu and can update itself (beta).</p></details>
+  <details><summary>Will an update delete my world?</summary><p>Old saves keep working in new versions.</p></details>
+  <details><summary>Can I play without internet?</summary><p>Yes, on your own. Always-open worlds and playing with friends need a connection.</p></details>
+</section>
+
+<section id="get">
+  <h2>Get the <em>game</em></h2>
+  <p class="sub">Download the zip, unzip it and run <b>Last Ember.exe</b>.</p>
+  <div class="dls">
+    <a class="dl download" href="https://github.com/giamat13/last-ember/releases/latest">Windows PC<small>Download zip</small></a>
+    <a class="dl alt" href="https://giamat13.itch.io/last-ember">itch.io<small>Game page</small></a>
+  </div>
+  <p class="ver"><a class="notes" href="https://github.com/giamat13/last-ember/releases">What's new</a></p>
 </section>
 </main>
 
@@ -103,25 +225,28 @@ fetch("https://api.github.com/repos/giamat13/last-ember/releases/latest")
   .then(rel => {
     const zip = rel.assets.find(a => a.name.endsWith("-windows.zip"));
     if (!zip) return;
-    document.querySelectorAll(".download").forEach(a => a.href = zip.browser_download_url);
-    document.querySelector(".version").textContent = `${rel.tag_name} · ${Math.round(zip.size / 1048576)} MB · Free`;
+    document.querySelectorAll(".download").forEach(a => {
+      a.href = zip.browser_download_url;
+      a.querySelector("small").textContent = `Download ${rel.tag_name} · ${Math.round(zip.size / 1048576)} MB`;
+    });
+    document.querySelector(".version").textContent = rel.tag_name;
     document.querySelector(".notes").href = rel.html_url;
   })
   .catch(() => {});
 
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const c = document.getElementById("embers"), g = c.getContext("2d");
-  const spark = y => ({ x: Math.random(), y: y ?? 1.05, r: 1 + Math.random() * 2.2, v: .0008 + Math.random() * .0022, p: Math.random() * 7 });
-  const sparks = Array.from({ length: 70 }, () => spark(Math.random()));
+  const spark = y => ({ x: .25 + Math.random() * .5, y: y ?? .7, r: 1 + Math.random() * 2, v: .001 + Math.random() * .0025, p: Math.random() * 7 });
+  const sparks = Array.from({ length: 35 }, () => spark(Math.random() * .7));
   const draw = () => {
     if (c.width !== c.clientWidth || c.height !== c.clientHeight) { c.width = c.clientWidth; c.height = c.clientHeight; }
     g.clearRect(0, 0, c.width, c.height);
     sparks.forEach((s, i) => {
       s.y -= s.v; s.p += .02;
       if (s.y < 0) sparks[i] = spark();
-      g.globalAlpha = Math.max(0, s.y) * (.6 + .4 * Math.sin(s.p * 3));
-      g.fillStyle = "#ff9a3c";
-      g.beginPath(); g.arc(s.x * c.width + Math.sin(s.p) * 18, s.y * c.height, s.r, 0, 7); g.fill();
+      g.globalAlpha = Math.min(1, Math.max(0, s.y * 1.6));
+      g.fillStyle = "#ffb04a";
+      g.beginPath(); g.arc(s.x * c.width + Math.sin(s.p) * 14, s.y * c.height, s.r, 0, 7); g.fill();
     });
     requestAnimationFrame(draw);
   };
