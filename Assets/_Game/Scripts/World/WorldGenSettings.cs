@@ -198,6 +198,13 @@ namespace LastEmber.World
         public float trunkAimSlack = 0.25f;
         [Tooltip("Aim lower than this above the ground (m) is the ground, not the trunk.")]
         public float trunkAimMinHeight = 0.2f;
+        [Header("Felling with an axe")]
+        [Tooltip("Trunk radius (m) of the smallest and the biggest tree.")]
+        public Vector2 trunkRadiusRange = new Vector2(0.12f, 0.42f);
+        [Tooltip("Blows an average unskilled person needs: smallest to biggest trunk.")]
+        public Vector2 chopHits = new Vector2(6f, 20f);
+        [Tooltip("Logs a felled tree gives: smallest to biggest trunk.")]
+        public Vector2 logsPerTree = new Vector2(1f, 6f);
 
         [Header("Loose sticks and stones")]
         [Tooltip("Only this close to the player (m) do loose sticks and stones exist as objects.")]

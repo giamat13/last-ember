@@ -303,6 +303,16 @@ namespace LastEmber.EditorTools
             stoneSpear.toolType = ToolType.Spear; stoneSpear.damage = 34f; stoneSpear.reach = 2.4f; stoneSpear.throwable = true;
             stoneSpear.throwSpeed = 24f; stoneSpear.durability = 60;
             stoneSpear.heldPosition = spear.heldPosition; stoneSpear.heldEuler = spear.heldEuler;
+            // Sinew, the stone axe and the logs it cuts (#37, #40, #105)
+            var sinew = Item("sinew", "Sinew", ItemCategory.Material, 0.05f, 20, new Color(0.7f, 0.56f, 0.36f));
+            sinew.damage = 1f; sinew.heldPosition = Vector3.zero;
+            var stoneAxe = Item("stone_axe", "Stone axe", ItemCategory.Tool, 1.8f, 1, new Color(0.42f, 0.36f, 0.3f));
+            // short, heavy and slow: never thrown
+            stoneAxe.toolType = ToolType.Axe; stoneAxe.damage = 48f; stoneAxe.reach = 1.6f; stoneAxe.swingSeconds = 1.3f;
+            stoneAxe.staminaFactor = 1.5f; stoneAxe.durability = 90; stoneAxe.iceDamageFactor = 1.5f;
+            stoneAxe.heldPosition = new Vector3(0f, 0.12f, 0.02f);
+            var log = Item("log", "Log", ItemCategory.Material, 4f, 3, new Color(0.45f, 0.32f, 0.2f));
+            log.damage = 7f; log.fuelMinutes = 480f; log.heldPosition = Vector3.zero;
             foreach (var it in b.items.Values) EditorUtility.SetDirty(it);
 
             // --- Recipes
@@ -404,6 +414,11 @@ namespace LastEmber.EditorTools
             stoneSpearRecipe.tier = 4;
             Bonus(stoneSpearRecipe, 0.35f, 20f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true), (CueType.SeeHunter, false));
 
+            var axeRecipe = Recipe("stone_axe", "Stone axe", 20f, stoneAxe, (stick, 1), (sharp, 1), (sinew, 1));
+            axeRecipe.tier = 4;
+            axeRecipe.idea = "A heavy stone set across a stout handle and bound tight with sinew would bite into a trunk.";
+            Bonus(axeRecipe, 0.4f, 20f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true));
+
             // Bone and antler tools (#82, #137): the idea comes from holding the bone or antler.
             var awlRecipe = Recipe("bone_awl", "Bone awl", 8f, b.items["bone_awl"], (bone, 1));
             awlRecipe.tools.Add(sharp);
@@ -466,7 +481,7 @@ namespace LastEmber.EditorTools
             h.sightRange = 22f; h.sightAngle = 300f; h.nightSightMultiplier = 0.5f; h.fogSightFactor = 1f; h.hearing = 1.3f; h.smellRange = 12f; h.suspicionSeconds = 0.4f;
             h.wanderRadius = 12f; h.fleeDistance = 40f; h.fleeHealthFraction = 1f; h.predator = false; h.fearsFire = true;
             h.foodIds = new[] { "wild_apple", "wild_pear", "wild_cherries", "rowan_berries" };
-            h.drops = new[] { new ItemAmount { item = raw, count = 1 }, new ItemAmount { item = hide, count = 1 }, new ItemAmount { item = bone, count = 1 } };
+            h.drops = new[] { new ItemAmount { item = raw, count = 1 }, new ItemAmount { item = hide, count = 1 }, new ItemAmount { item = bone, count = 1 }, new ItemAmount { item = b.items["sinew"], count = 1 } };
             h.butcherSeconds = 3f; h.attackDamage = 9f;
             EditorUtility.SetDirty(h);
 
@@ -477,7 +492,7 @@ namespace LastEmber.EditorTools
             w.sightRange = 30f; w.sightAngle = 200f; w.nightSightMultiplier = 0.9f; w.fogSightFactor = 0.3f; w.hearing = 1.2f; w.smellRange = 30f; w.suspicionSeconds = 0.8f;
             w.wanderRadius = 25f; w.fleeDistance = 60f; w.fleeHealthFraction = 0.4f; w.predator = true;
             w.attackDamage = 7f; w.attackRange = 1.7f; w.attackCooldown = 1.6f; w.circleRadius = 9f; w.fearsFire = true;
-            w.drops = new[] { new ItemAmount { item = raw, count = 4 }, new ItemAmount { item = hide, count = 1 }, new ItemAmount { item = bone, count = 2 } };
+            w.drops = new[] { new ItemAmount { item = raw, count = 4 }, new ItemAmount { item = hide, count = 1 }, new ItemAmount { item = bone, count = 2 }, new ItemAmount { item = b.items["sinew"], count = 2 } };
             w.butcherSeconds = 6f;
             EditorUtility.SetDirty(w);
 
@@ -691,6 +706,9 @@ namespace LastEmber.EditorTools
             Make("fishing_rod", "SM_Item_FishingRod", "Item_FishingRod", true);
             Make("stone_spear", "SM_Item_StoneSpear", "Item_StoneSpear", true);
             Make("basket", "SM_Item_Basket", "Item_Basket", false);
+            Make("sinew", "SM_Item_Sinew", "Item_Sinew", false);
+            Make("stone_axe", "SM_Item_StoneAxe", "Item_StoneAxe", true);
+            Make("log", "SM_Item_Log", "Item_Log", true);
             Make("antler", "SM_Item_Antler", "Item_Antler", true);
             Make("bone_awl", "SM_Item_BoneAwl", "Item_BoneAwl", false);
             Make("bone_needle", "SM_Item_BoneNeedle", "Item_BoneNeedle", false);

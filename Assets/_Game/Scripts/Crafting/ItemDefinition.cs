@@ -56,6 +56,10 @@ namespace LastEmber.Crafting
         public ToolType toolType;
         public float damage;
         public float reach = 2f;
+        [Tooltip("Seconds between blows. 0 = the usual pace.")]
+        public float swingSeconds;
+        [Tooltip("Stamina a blow costs, times the usual.")]
+        public float staminaFactor = 1f;
         public bool throwable;
         public float throwSpeed = 22f;
         [Tooltip("Uses before it breaks. 0 = unbreakable.")]

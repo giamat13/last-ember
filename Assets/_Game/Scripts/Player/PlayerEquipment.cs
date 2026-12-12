@@ -26,6 +26,7 @@ namespace LastEmber.Player
         public Transform HeldVisual => heldVisual != null ? heldVisual.transform : null;
         private ItemDefinition visualItem;
         private float cooldown;
+        private WorkDust chips;
 
         public int SelectedSlot => selected;
         public ItemStack HeldStack => ctx.Bag.Inventory[selected];
@@ -95,9 +96,11 @@ namespace LastEmber.Player
 
         private void Melee(ItemDefinition item)
         {
-            if (!ctx.Vitals.Model.TrySpendStamina(ctx.Vitals.Settings.attackStaminaCost)) return;
-            cooldown = attackCooldown;
-            hands.PlaySwing(item != null && item.toolType == ToolType.Spear);
+            if (!ctx.Vitals.Model.TrySpendStamina(ctx.Vitals.Settings.attackStaminaCost * (item != null ? item.staminaFactor : 1f))) return;
+            bool heavy = item != null && item.swingSeconds > 0f;
+            // a strong arm brings a heavy head round a little faster
+            cooldown = heavy ? item.swingSeconds / ctx.Skills.Model.SwingSpeed : attackCooldown;
+            hands.PlaySwing(item != null && item.toolType == ToolType.Spear, heavy ? cooldown / attackCooldown : 1f);
             PlayerAudio.Play(PlayerAudio.Sfx.Swing);
             float reach = item != null ? item.reach : 1.6f;
             float dmg = item != null && item.damage > 0f ? item.damage : bareHandDamage;
@@ -118,13 +121,23 @@ namespace LastEmber.Player
                     target.TakeHit(new HitInfo { Damage = vital ? dmg * 2f : dmg, Point = hit.point, Direction = cam.forward, Source = gameObject,
                         Fire = HeldStack != null && HeldStack.lit && !HeldStack.item.smoulders });
                     PlayerAudio.PlayAt(target is LastEmber.World.IceSheet ? PlayerAudio.Sfx.HitHard : PlayerAudio.Sfx.HitFlesh, hit.point);
-                    ctx.Look.Shake(0.08f);
+                    ctx.Look.Shake(heavy ? 0.16f : 0.08f);
                     if (item != null && ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Format("msg.toolbroke", item.displayName.ToLowerInvariant()));
                 }
                 else
                 {
                     PlayerAudio.PlayAt(PlayerAudio.Sfx.HitHard, hit.point);
-                    ctx.Look.Shake(0.05f);
+                    var trees = item != null && item.toolType == ToolType.Axe ? hit.collider.GetComponent<TreeBranches>() : null;
+                    // body type (how much one can carry) and Strength: how deep each blow bites
+                    if (trees != null && trees.Chop(ctx, hit.point, GameSession.Human.carryMultiplier * ctx.Skills.Model.ChopPower))
+                    {
+                        chips ??= gameObject.AddComponent<WorkDust>().AsWoodChips();
+                        chips.Puff(hit.point);
+                        ctx.Look.Shake(0.14f);
+                        GameEvents.SkillPractice(Skill.Strength, "chop");
+                        if (ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Format("msg.toolbroke", item.displayName.ToLowerInvariant()));
+                    }
+                    else ctx.Look.Shake(0.05f);
                 }
             }
         }

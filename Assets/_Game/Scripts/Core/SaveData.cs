@@ -153,6 +153,8 @@ namespace LastEmber.Core
         public int x, y;
         public List<int> taken = new List<int>();
         public List<CountSave> branches = new List<CountSave>();
+        /// <summary>Trees cut down (their index among the chunk's generated trees). Empty in older saves.</summary>
+        public List<int> felled = new List<int>();
         public List<PlantSave> plants = new List<PlantSave>();
     }
 

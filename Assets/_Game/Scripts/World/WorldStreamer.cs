@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 using LastEmber.Core;
@@ -67,6 +68,7 @@ namespace LastEmber.World
 
         private readonly Dictionary<Vector2Int, Chunk> chunks = new Dictionary<Vector2Int, Chunk>();
         private readonly Dictionary<Vector2Int, HashSet<int>> taken = new Dictionary<Vector2Int, HashSet<int>>();
+        private readonly Dictionary<Vector2Int, HashSet<int>> felled = new Dictionary<Vector2Int, HashSet<int>>();
         /// <summary>Per chunk: branches broken off each tree, kept while the chunk is away.</summary>
         private readonly Dictionary<Vector2Int, Dictionary<int, int>> broken = new Dictionary<Vector2Int, Dictionary<int, int>>();
         private readonly List<Transform> ignoreRoots = new List<Transform>();
@@ -515,11 +517,7 @@ namespace LastEmber.World
             td.wavingGrassTint = new Color(0.8f, 0.8f, 0.7f);
 
             td.treePrototypes = treePrototypes;
-            if (treePrototypes.Length > 0) td.SetTreeInstances(d.trees, true);
-            // The terrain collider only picks up trunks added after it was made when it is switched off and on.
-            var ground = chunk.root.GetComponent<TerrainCollider>();
-            ground.enabled = false;
-            ground.enabled = true;
+            Replant(chunk);
 
             var radii = new float[treePrototypes.Length];
             var barks = new BarkProfile[treePrototypes.Length];
@@ -530,7 +528,28 @@ namespace LastEmber.World
                 radii[i] = trunk != null ? trunk.radius : 0f;
             }
             if (!broken.TryGetValue(chunk.coord, out var perTree)) broken[chunk.coord] = perTree = new Dictionary<int, int>();
-            chunk.root.AddComponent<TreeBranches>().Init(settings, GameSession.Seed, d, radii, barks, perTree);
+            chunk.root.AddComponent<TreeBranches>().Init(settings, GameSession.Seed, d, radii, barks, perTree, FelledIn(chunk.coord), () => Replant(chunk));
+        }
+
+        /// <summary>Puts the chunk's standing trees on its terrain (all but the felled ones; tree ids stay those of the generator).</summary>
+        private void Replant(Chunk chunk)
+        {
+            var d = chunk.data;
+            if (treePrototypes.Length > 0)
+            {
+                var gone = FelledIn(chunk.coord);
+                chunk.terrainData.SetTreeInstances(gone.Count == 0 ? d.trees : d.trees.Where((t, i) => !gone.Contains(i)).ToArray(), true);
+            }
+            // The terrain collider only picks up changed trunks when it is switched off and on.
+            var ground = chunk.root.GetComponent<TerrainCollider>();
+            ground.enabled = false;
+            ground.enabled = true;
+        }
+
+        private HashSet<int> FelledIn(Vector2Int c)
+        {
+            if (!felled.TryGetValue(c, out var set)) felled[c] = set = new HashSet<int>();
+            return set;
         }
 
         private void BuildObjects(Chunk chunk)
@@ -763,6 +782,11 @@ namespace LastEmber.World
                     return;
                 case "ice":
                     IceHoles.Add(w.position, w.hour);
+                    return;
+                case "fell":
+                    // a loaded chunk shows the fall; one that is away just remembers
+                    if (chunks.TryGetValue(c, out var at) && at.root.TryGetComponent<TreeBranches>(out var trees)) trees.Fell(w.id, w.position);
+                    else FelledIn(c).Add(w.id);
                     return;
                 case "branch":
                     if (!broken.TryGetValue(c, out var perTree)) broken[c] = perTree = new Dictionary<int, int>();

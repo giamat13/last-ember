@@ -77,6 +77,18 @@ namespace LastEmber.World
             data.Add(s);
         }
 
+        /// <summary>Drawings on a trunk that is no longer there.</summary>
+        public void RemoveAround(Vector3 trunkBase, float radius)
+        {
+            for (int i = data.Count - 1; i >= 0; i--)
+            {
+                var d = data[i].position - trunkBase;
+                if (d.x * d.x + d.z * d.z > radius * radius) continue;
+                Remove(marks[i]);
+                marks.RemoveAt(i); data.RemoveAt(i);
+            }
+        }
+
         private static void Remove(GameObject mark)
         {
             if (mark == null) return;

@@ -43,6 +43,19 @@ MonoBehaviour:
   burnSeconds: 8
   burnDamagePerSecond: 3
   waterSearchRadius: 40
+  preyIds: []
+  huntRange: 40
+  huntChaseSeconds: 30
+  huntSpookDistance: 12
+  eatSeconds: 30
+  huntRestHours: 6
+  foodIds:
+  - wild_apple
+  - wild_pear
+  - wild_cherries
+  - rowan_berries
+  foodSmellRange: 50
+  foodEatSeconds: 15
   drops:
   - item: {fileID: 11400000, guid: e0ce716de01623d4ca1996fcdec340be, type: 2}
     count: 8
@@ -50,12 +63,9 @@ MonoBehaviour:
     count: 2
   - item: {fileID: 11400000, guid: 47e783f87e3efbc4ab4c18f351cc6bbc, type: 2}
     count: 2
+  - item: {fileID: 11400000, guid: 7a1ca6f4752e668428f1d68532fd5c67, type: 2}
+    count: 2
   coldSeasonDrops:
   - item: {fileID: 11400000, guid: 707a794894d683c4f835c822ea6fc3ca, type: 2}
     count: 2
   butcherSeconds: 12
-  foodIds:
-  - wild_apple
-  - wild_pear
-  - wild_cherries
-  - rowan_berries

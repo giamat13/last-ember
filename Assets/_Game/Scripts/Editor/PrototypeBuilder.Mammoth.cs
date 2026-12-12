@@ -54,6 +54,7 @@ namespace LastEmber.EditorTools
                 new ItemAmount { item = b.items["hide"], count = 4 },
                 new ItemAmount { item = b.items["bone"], count = 8 },
                 new ItemAmount { item = b.items["ivory"], count = 2 },
+                new ItemAmount { item = b.items["sinew"], count = 4 },
             };
             d.butcherSeconds = 40f;
             EditorUtility.SetDirty(d);

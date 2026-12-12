@@ -224,3 +224,8 @@ Tuning only, in the data assets (old saves get it too):
 - 2026-12-12 Gamepad (#95): in menus the left stick moves the mouse pointer and A clicks (one path covers every screen), right stick scrolls, B closes. LB/RB cycle the hotbar and rotate buildings, D-pad left/right open technology/skills. Key hints switch to pad buttons after pad use. Typing fields (world name, Learn Ember answers, console) still need a keyboard.
 
 - 2026-12-12 Animal health bars (user asked; exception to "no floating markers"): every living land animal in line of sight within 30 m (+50% at full Perception). Fish have none. Co-op guests get the health from the host.
+
+## 2026-12-12 Stone axe, sinew, logs (#37, #40, #105, #112)
+- Axe (user): short reach (1.6 m), big damage (48), not throwable, slow (1.3 s), 1.5x stamina. Chosen: 1.8 kg, durability 90, ice x1.5.
+- Felling: 6-20 blows and 1-6 logs by trunk radius; a blow counts for carry strength of the kind of person x Strength skill. Half-cut trunks heal on reload.
+- Logs 4 kg, stack 3, burn 8 game hours. Felled trees are saved per chunk by tree id; no stump.

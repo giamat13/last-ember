@@ -43,6 +43,15 @@ MonoBehaviour:
   burnSeconds: 8
   burnDamagePerSecond: 3
   waterSearchRadius: 40
+  preyIds: []
+  huntRange: 40
+  huntChaseSeconds: 30
+  huntSpookDistance: 12
+  eatSeconds: 30
+  huntRestHours: 6
+  foodIds: []
+  foodSmellRange: 50
+  foodEatSeconds: 15
   drops:
   - item: {fileID: 11400000, guid: e0ce716de01623d4ca1996fcdec340be, type: 2}
     count: 30
@@ -52,5 +61,7 @@ MonoBehaviour:
     count: 8
   - item: {fileID: 11400000, guid: cf4b1089153bb244e95dc09f5f52c0f2, type: 2}
     count: 2
+  - item: {fileID: 11400000, guid: 7a1ca6f4752e668428f1d68532fd5c67, type: 2}
+    count: 4
   coldSeasonDrops: []
   butcherSeconds: 40

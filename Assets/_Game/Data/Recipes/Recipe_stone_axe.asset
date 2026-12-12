@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b3dc0b167f716d44b2a445f4cc593d7, type: 3}
+  m_Name: Recipe_stone_axe
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.RecipeDefinition
+  id: stone_axe
+  displayName: Stone axe
+  idea: A heavy stone set across a stout handle and bound tight with sinew would
+    bite into a trunk.
+  tier: 4
+  prerequisites: []
+  ingredients:
+  - item: {fileID: 11400000, guid: e7b0d02257fc60e4595c105d84156e92, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: c0603ee0184795549a585923c61201fa, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: 7a1ca6f4752e668428f1d68532fd5c67, type: 2}
+    count: 1
+  tools: []
+  output: {fileID: 11400000, guid: d857704eada2a804cb89ed2250edcc7d, type: 2}
+  outputCount: 1
+  buildPrefab: {fileID: 0}
+  craftSeconds: 20
+  certain: 0
+  chance: 0.4
+  delayMinutes: 20
+  deadlineHours: 48
+  sleepFactor: 0.5
+  cues:
+  - type: 0
+    needsMaterials: 1
+  - type: 1
+    needsMaterials: 1
+  drawShape: 0
+  canTakeApart: 0
+  icon: {fileID: 0}

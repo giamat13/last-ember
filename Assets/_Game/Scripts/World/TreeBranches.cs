@@ -20,10 +20,14 @@ namespace LastEmber.World
         private Dictionary<int, int> broken;
         private readonly Dictionary<int, Tree> trees = new Dictionary<int, Tree>();
         private Vector3 lastPoint;
+        private HashSet<int> felled;
+        private System.Action replant;
+        private readonly Dictionary<int, float> chopped = new Dictionary<int, float>(); // shortcut: half-cut trunks heal on reload; save if players care
 
         public void Init(WorldGenSettings worldSettings, int worldSeed, ChunkData chunk, float[] trunkRadii,
-            BarkProfile[] barkProfiles, Dictionary<int, int> brokenPerTree)
+            BarkProfile[] barkProfiles, Dictionary<int, int> brokenPerTree, HashSet<int> felledTrees, System.Action onFelled)
         {
+            felled = felledTrees; replant = onFelled;
             barks = barkProfiles;
             settings = worldSettings; seed = worldSeed; data = chunk; radii = trunkRadii; broken = brokenPerTree;
         }
@@ -31,11 +35,54 @@ namespace LastEmber.World
         public IInteractable At(Vector3 point)
         {
             if (data == null || point.y - data.HeightAt(point.x, point.z) < settings.trunkAimMinHeight) return null;
-            int i = TreeTrunks.IndexAt(data.trees, data.origin, settings.chunkSize, radii, point, settings.trunkAimSlack);
+            int i = TreeTrunks.IndexAt(data.trees, data.origin, settings.chunkSize, radii, point, settings.trunkAimSlack, felled);
             if (i < 0) return null;
             lastPoint = point;
             if (!trees.TryGetValue(i, out var tree)) trees[i] = tree = new Tree(this, i);
             return tree;
+        }
+
+        /// <summary>One axe blow at a world point. False if no trunk is there.</summary>
+        public bool Chop(PlayerContext p, Vector3 point, float power)
+        {
+            if (data == null || point.y - data.HeightAt(point.x, point.z) < settings.trunkAimMinHeight) return false;
+            int i = TreeTrunks.IndexAt(data.trees, data.origin, settings.chunkSize, radii, point, settings.trunkAimSlack, felled);
+            if (i < 0) return false;
+            var t = data.trees[i];
+            float size = TreeTrunks.Size01(radii[t.prototypeIndex] * t.widthScale, settings.trunkRadiusRange);
+            chopped.TryGetValue(i, out float done);
+            done += power;
+            if (done < Mathf.Lerp(settings.chopHits.x, settings.chopHits.y, size)) { chopped[i] = done; return true; }
+            chopped.Remove(i);
+            Fell(i, p.transform.position);
+            GameEvents.WorldChanged(new WorldChange { kind = "fell", position = p.transform.position, chunkX = data.cx, chunkY = data.cz, id = i });
+
+            var log = p.Bag.Database.Get(LogId);
+            if (log != null)
+            {
+                int n = Mathf.RoundToInt(Mathf.Lerp(settings.logsPerTree.x, settings.logsPerTree.y, size));
+                if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
+                int left = n - p.Bag.Give(log, n);
+                var side = p.transform.right;
+                for (; left > 0; left--)
+                    WorldItem.Spawn(new ItemStack(log, 1, GameClock.TotalHours),
+                        p.transform.position + p.transform.forward + side * ((left % 3 - 1) * 0.3f) + Vector3.up * (0.5f + left * 0.2f), Quaternion.identity);
+            }
+            return true;
+        }
+
+        /// <summary>Takes a tree off the terrain and lets a copy of it topple away from the one at from.</summary>
+        public void Fell(int i, Vector3 from)
+        {
+            if (!felled.Add(i)) return;
+            var t = data.trees[i];
+            var treeBase = new Vector3(data.origin.x + t.position.x * settings.chunkSize, 0f, data.origin.z + t.position.z * settings.chunkSize);
+            treeBase.y = data.HeightAt(treeBase.x, treeBase.z);
+            var away = Vector3.ProjectOnPlane(treeBase - from, Vector3.up);
+            TreeFall.Spawn(GetComponent<Terrain>().terrainData.treePrototypes[t.prototypeIndex].prefab, treeBase,
+                t.rotation * Mathf.Rad2Deg, new Vector3(t.widthScale, t.heightScale, t.widthScale), away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward);
+            FindFirstObjectByType<TreeCarvings>()?.RemoveAround(treeBase, radii[t.prototypeIndex] * t.widthScale + 0.3f);
+            replant();
         }
 
         private int BranchesLeft(int tree)
@@ -89,6 +136,7 @@ namespace LastEmber.World
             if (fungus != null && Random.value < s.tinderFungusChance) p.Bag.Give(fungus, 1);
         }
 
+        private const string LogId = "log";
         private const string LeavesId = "leaves";
         private const string BirchBarkId = "birch_bark";
         private const string TinderFungusId = "tinder_fungus";

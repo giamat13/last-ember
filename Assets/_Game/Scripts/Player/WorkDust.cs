@@ -29,6 +29,17 @@ namespace LastEmber.Player
             system.Play();
         }
 
+        /// <summary>Bigger, faster, pale flakes: what an axe knocks out of a trunk.</summary>
+        public WorkDust AsWoodChips()
+        {
+            puffCount = 18; puffSpeed = 1.6f;
+            var main = system.main;
+            main.startSize = 0.035f;
+            main.startLifetime = 0.8f;
+            main.startColor = new Color(0.72f, 0.55f, 0.33f, 1f);
+            return this;
+        }
+
         public void Puff(Vector3 position)
         {
             for (int i = 0; i < puffCount; i++)

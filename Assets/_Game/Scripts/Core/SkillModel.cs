@@ -67,6 +67,8 @@ namespace LastEmber.Core
         public float saveIngredientChance = 0.25f;
         public float extraYieldChance = 0.35f;
         public float gatherSpeedBonus = 0.3f;
+        public float swingSpeedBonus = 0.2f;
+        public float chopPowerBonus = 0.5f;
         [Tooltip("Longer life of a carried ember at the highest Hands level (packed tighter in the fungus).")]
         public float emberLifeBonus = 0.3f;
     }
@@ -191,6 +193,8 @@ namespace LastEmber.Core
         public float CarryFactor => 1f + Level01(Skill.Strength) * tuning.carryBonus;
         public float SwimFactor => 1f + Level01(Skill.Swimming) * tuning.swimBonus;
         /// <summary>Degrees of aim error that practice has not removed yet.</summary>
+        public float SwingSpeed => 1f + Level01(Skill.Strength) * tuning.swingSpeedBonus;
+        public float ChopPower => 1f + Level01(Skill.Strength) * tuning.chopPowerBonus;
         public float ThrowSpread => tuning.beginnerThrowSpread * (1f - Level01(Skill.Throwing));
         public float CraftSpeed => 1f + Level01(Skill.Hands) * tuning.craftSpeedBonus;
         public float SaveIngredientChance => Level01(Skill.Hands) * tuning.saveIngredientChance;

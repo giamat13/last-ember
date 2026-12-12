@@ -28,6 +28,15 @@ namespace LastEmber.Tests
         public void PointAwayFromEveryTrunkFindsNone() => Assert.AreEqual(-1, At(126f, 225f));
 
         [Test]
+        public void AFelledTreeIsNoLongerFound()
+        {
+            var trees = new[] { new TreeInstance { position = new Vector3(0.5f, 0f, 0.5f), widthScale = 1f, prototypeIndex = 0 } };
+            var point = new Vector3(5.2f, 1f, 5f);
+            Assert.AreEqual(0, TreeTrunks.IndexAt(trees, Vector3.zero, 10f, new[] { 0.2f }, point, 0.25f));
+            Assert.AreEqual(-1, TreeTrunks.IndexAt(trees, Vector3.zero, 10f, new[] { 0.2f }, point, 0.25f, new System.Collections.Generic.HashSet<int> { 0 }));
+        }
+
+        [Test]
         public void BranchCountStaysInRangeAndIsRepeatable()
         {
             bool varies = false;

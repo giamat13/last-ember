@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace LastEmber.World
@@ -6,12 +7,14 @@ namespace LastEmber.World
     public static class TreeTrunks
     {
         /// <summary>Index of the tree whose trunk a world point lies on (the nearest one), or -1.</summary>
-        public static int IndexAt(TreeInstance[] trees, Vector3 origin, float chunkSize, float[] radii, Vector3 point, float slack)
+        public static int IndexAt(TreeInstance[] trees, Vector3 origin, float chunkSize, float[] radii, Vector3 point, float slack,
+            ICollection<int> felled = null)
         {
             int best = -1;
             float bestGap = slack;
             for (int i = 0; i < trees.Length; i++)
             {
+                if (felled != null && felled.Contains(i)) continue;
                 var t = trees[i];
                 float dx = origin.x + t.position.x * chunkSize - point.x, dz = origin.z + t.position.z * chunkSize - point.z;
                 float gap = Mathf.Sqrt(dx * dx + dz * dz) - radii[t.prototypeIndex] * t.widthScale;
@@ -21,6 +24,9 @@ namespace LastEmber.World
             }
             return best;
         }
+
+        /// <summary>0 for the thinnest trunk worth the name, 1 for the thickest: what felling it takes and gives.</summary>
+        public static float Size01(float radius, Vector2 radiusRange) => Mathf.InverseLerp(radiusRange.x, radiusRange.y, radius);
 
         /// <summary>How many branches one tree offers. Always the same for the same tree in the same world.</summary>
         public static int BranchCount(int seed, Vector2Int chunk, int tree, int min, int max)

@@ -68,6 +68,8 @@ namespace LastEmber.World
                 if (pair.Value.Count > 0) At(pair.Key).taken.AddRange(pair.Value);
             foreach (var pair in broken)
                 foreach (var tree in pair.Value) At(pair.Key).branches.Add(new CountSave { id = tree.Key, count = tree.Value });
+            foreach (var pair in felled)
+                if (pair.Value.Count > 0) At(pair.Key).felled.AddRange(pair.Value);
             foreach (var pair in gathered)
                 if (pair.Value.Count > 0) At(pair.Key).plants.AddRange(pair.Value.Values);
 
@@ -84,6 +86,7 @@ namespace LastEmber.World
             {
                 var c = new Vector2Int(s.x, s.y);
                 if (s.taken.Count > 0) TakenIn(c).UnionWith(s.taken);
+                if (s.felled.Count > 0) FelledIn(c).UnionWith(s.felled);
                 if (s.branches.Count > 0)
                 {
                     var perTree = broken[c] = new Dictionary<int, int>();
