@@ -338,6 +338,7 @@ namespace LastEmber.UI
             bool takeApart = !denied && !panels && !dead && !building && dismantler != null && dismantler.Prompt != null;
             if (takeApart) prompt.text += (prompt.text.Length > 0 ? "\n" : "") + dismantler.Prompt;
             promptName.text = !denied && hasTarget ? inter.CurrentName : "";
+            buildHint.text = Loc.Get("hud.build.hint"); // follows the device in use
             if (ctx.Asleep) prompt.text = Loc.Get("hud.sleeping");
             float hp = inter != null ? inter.HoldProgress : -1f;
             if (takeApart && dismantler.Progress >= 0f) hp = dismantler.Progress;

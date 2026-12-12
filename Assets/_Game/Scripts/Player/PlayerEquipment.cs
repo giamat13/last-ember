@@ -52,7 +52,7 @@ namespace LastEmber.Player
             if (c.Slot6.WasPressedThisFrame()) Select(5);
             if (!BuildModeActive)
             {
-                float scroll = c.Scroll.ReadValue<float>();
+                float scroll = c.Scroll.WasPerformedThisFrame() ? c.Scroll.ReadValue<float>() : 0f; // once per bumper press
                 if (scroll > 0.1f) Select((selected + Inventory.HotbarSize - 1) % Inventory.HotbarSize);
                 else if (scroll < -0.1f) Select((selected + 1) % Inventory.HotbarSize);
             }

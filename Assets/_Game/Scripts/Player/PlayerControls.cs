@@ -23,7 +23,7 @@ namespace LastEmber.Player
 
             Look = Map.AddAction("Look", InputActionType.Value);
             Look.AddBinding("<Mouse>/delta");
-            Look.AddBinding("<Gamepad>/rightStick").WithProcessor("scaleVector2(x=12,y=12)");
+            Look.AddBinding("<Gamepad>/rightStick").WithProcessor("scaleVector2(x=20,y=20)");
 
             Sprint = Button("Sprint", "<Keyboard>/leftShift", "<Gamepad>/leftStickPress");
             Crouch = Button("Crouch", "<Keyboard>/leftCtrl", "<Gamepad>/buttonEast");
@@ -34,13 +34,15 @@ namespace LastEmber.Player
             Dismantle = Button("Dismantle", "<Keyboard>/x", "<Gamepad>/dpad/up");
             Inventory = Button("Inventory", "<Keyboard>/tab", "<Gamepad>/select");
             Crafting = Button("Crafting", "<Keyboard>/c", "<Gamepad>/buttonNorth");
-            TechnologyTree = Button("TechnologyTree", "<Keyboard>/t", null);
-            Skills = Button("Skills", "<Keyboard>/k", null);
+            TechnologyTree = Button("TechnologyTree", "<Keyboard>/t", "<Gamepad>/dpad/left");
+            Skills = Button("Skills", "<Keyboard>/k", "<Gamepad>/dpad/right");
             Build = Button("Build", "<Keyboard>/b", "<Gamepad>/dpad/down");
             Menu = Button("Menu", "<Keyboard>/escape", "<Gamepad>/start");
             View = Button("View", "<Keyboard>/v", "<Gamepad>/rightStickPress");
             Scroll = Map.AddAction("Scroll", InputActionType.Value);
             Scroll.AddBinding("<Mouse>/scroll/y");
+            // Bumpers cycle the hotbar and rotate a building.
+            Scroll.AddCompositeBinding("1DAxis").With("Positive", "<Gamepad>/leftShoulder").With("Negative", "<Gamepad>/rightShoulder");
             Slot1 = Button("Slot1", "<Keyboard>/1", null);
             Slot2 = Button("Slot2", "<Keyboard>/2", null);
             Slot3 = Button("Slot3", "<Keyboard>/3", null);

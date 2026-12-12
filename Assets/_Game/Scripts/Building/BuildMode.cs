@@ -183,7 +183,7 @@ namespace LastEmber.Building
             // Esc is handled by the UI root, which calls Cancel().
             if (ctx.Vitals.IsDead || c.Aim.WasPressedThisFrame()) { Cancel(); return; }
 
-            float scroll = c.Scroll.ReadValue<float>();
+            float scroll = c.Scroll.WasPerformedThisFrame() ? c.Scroll.ReadValue<float>() : 0f; // once per bumper press
             if (scroll > 0.1f) yaw += rotateStepDegrees;
             else if (scroll < -0.1f) yaw -= rotateStepDegrees;
 

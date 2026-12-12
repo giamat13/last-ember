@@ -171,7 +171,7 @@ namespace LastEmber.UI
                 // Esc is intentionally ignored while this mandatory exercise is open.
             }
             else if (creator.Showing) { } // must finish: the world needs a look
-            else if (c.Menu.WasPressedThisFrame())
+            else if (c.Menu.WasPressedThisFrame() || (AnyPanel && Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame))
             {
                 var build = ctx.GetComponent<BuildMode>();
                 if (pause.gameObject.activeSelf)

@@ -61,6 +61,8 @@ namespace LastEmber.Player
             if (!ctx.InputBlocked && !ctx.Vitals.IsDead)
             {
                 Vector2 d = ctx.Controls.Look.ReadValue<Vector2>() * settings.mouseSensitivity * SensitivityScale;
+                // A stick is a speed, a mouse is a distance: keep the stick the same at any frame rate.
+                if (ctx.Controls.Look.activeControl?.device is UnityEngine.InputSystem.Gamepad) d *= Time.deltaTime * 60f;
                 // Cold hands make aim unsteady.
                 transform.Rotate(0f, d.x, 0f, Space.Self);
                 float vertical = InvertY ? -d.y : d.y;

@@ -564,8 +564,24 @@ namespace LastEmber.Core
             {"skill.Perception", "Perception"}, {"skill.Creativity", "Creativity"},
         };
 
+        public static bool UsingGamepad;
+
+        private static readonly Dictionary<string, string> GamepadHints = new Dictionary<string, string>
+        {
+            {"menu.pause.hint", "B  —  back to the fire"},
+            {"hud.interact", "[X] {0}"},
+            {"hud.takeapart", "[D-pad up] Take apart (hold)"},
+            {"hud.build.hint", "[RT] Place   [LB/RB] Rotate   [LT] Cancel"},
+            {"hud.rub", "Hold [LT]: rub the stick"},
+            {"hud.sleeping", "Sleeping...  [X] get up"},
+            {"inv.cover.hint", "Discover Hide covering in the Technology Tree (D-pad left)."},
+            {"carving.hint", "Draw: left stick, hold A"},
+            {"hud.hint.start", "Left stick move · L3 sprint · B sneak · X take · View bag · Y craft · D-pad left technology · right skills"},
+        };
+
         public static string Get(string key)
         {
+            if (UsingGamepad && GamepadHints.TryGetValue(key, out var pad)) return pad;
             return English.TryGetValue(key, out var v) ? v : key;
         }
 
