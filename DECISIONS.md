@@ -242,3 +242,5 @@ Tuning only, in the data assets (old saves get it too):
 - Nothing happens in an empty world (time stops), so fires and food wait for the players.
 - Each runner keeps their own character: the save remembers whose character is the main one (hostId); others are guests by their Unity player id.
 - Public always-open worlds are listed from the cloud, even when nobody runs them.
+- (user) Offline, an always-open world cannot be played at all, and cannot be switched to "Only me" (the cloud changes first), so no copy splits from the shared one.
+- (user) Cheats only for the world's creator (the cloud owner), whoever runs it; players the creator "op"s keep theirs (the creator's own choice).

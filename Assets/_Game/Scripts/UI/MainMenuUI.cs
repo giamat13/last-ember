@@ -569,7 +569,9 @@ namespace LastEmber.UI
             try { await EnterShared(code); }
             catch (Exception e)
             {
-                loading.text = Loc.Format("coop.failed", e.Message);
+                Debug.LogWarning($"Opening always-open world {code} failed: {e}");
+                // Offline it may not be played at all: a copy played alone would split from everyone else's.
+                loading.text = e is CloudException c && c.Code == "offline" ? Loc.Get("coop.shared.offline") : Loc.Format("coop.failed", e.Message);
                 await Coop.Leave();
             }
             finally { coopBusy = false; }

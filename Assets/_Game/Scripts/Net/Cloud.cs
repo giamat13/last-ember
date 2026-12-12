@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using LastEmber.Core;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -248,7 +249,7 @@ namespace LastEmber.Net
             };
             var found = new List<JObject>();
             var reply = await CallRaw("POST", $"{Documents}:runQuery", query, await Token());
-            foreach (var row in JArray.Parse(reply))
+            foreach (var row in (JArray)Parse(reply))
                 if (row["document"] is JObject doc) found.Add(doc);
             return found;
         }
@@ -314,7 +315,14 @@ namespace LastEmber.Net
         private static async Task<JObject> Call(string method, string url, JObject body, string token)
         {
             string text = await CallRaw(method, url, body, token);
-            return string.IsNullOrWhiteSpace(text) ? new JObject() : JObject.Parse(text);
+            return string.IsNullOrWhiteSpace(text) ? new JObject() : (JObject)Parse(text);
+        }
+
+        // Times stay text exactly as the server sent them (a precondition must send updateTime back unchanged).
+        private static JToken Parse(string text)
+        {
+            using var reader = new JsonTextReader(new System.IO.StringReader(text)) { DateParseHandling = DateParseHandling.None };
+            return JToken.ReadFrom(reader);
         }
 
         private static async Task<string> CallRaw(string method, string url, JObject body, string token)

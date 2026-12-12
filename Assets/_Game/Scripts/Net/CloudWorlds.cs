@@ -112,13 +112,17 @@ namespace LastEmber.Net
         /// <summary>Changes who may play a world, here and in its cloud copy.</summary>
         public static async Task SetSharing(WorldRecord world, WorldPrivacy privacy, bool alwaysOpen)
         {
-            WorldLibrary.SetSharing(world.id, privacy, alwaysOpen);
+            // An always-open world changes in the cloud first: offline it stays shared, so no copy goes its own way.
+            bool shared = world.alwaysOpen && !string.IsNullOrEmpty(world.cloudId);
+            if (shared) await Cloud.SignInQuietly();
+            else WorldLibrary.SetSharing(world.id, privacy, alwaysOpen);
             if (!Cloud.SignedIn || string.IsNullOrEmpty(world.cloudId)) return;
             await Cloud.Set($"{Collection}/{world.cloudId}", new Dictionary<string, object>
             {
                 { "privacy", privacy.ToString().ToLowerInvariant() },
                 { "alwaysOpen", privacy != WorldPrivacy.Solo && alwaysOpen }
             });
+            if (shared) WorldLibrary.SetSharing(world.id, privacy, alwaysOpen);
         }
 
         /// <summary>Removes the cloud copy too, so it does not come back on the next sync.</summary>

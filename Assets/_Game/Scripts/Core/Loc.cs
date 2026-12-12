@@ -163,6 +163,7 @@ namespace LastEmber.Core
             {"coop.shared.waiting", "Someone is starting or leaving this world. Waiting..."},
             {"coop.shared.busy", "This world could not be opened now. Try again in a minute."},
             {"coop.shared.closed", "This world is not open any more."},
+            {"coop.shared.offline", "No internet. Always-open worlds are played online only, so everyone keeps the same world."},
             {"coop.public.always", "{0}   (always open)"},
             {"menu.start", "Start"},
             {"menu.human", "You are"},
