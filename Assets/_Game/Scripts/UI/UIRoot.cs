@@ -395,7 +395,7 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "afk", "pvp", "op", "deop" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "aim", "afk", "pvp", "op", "deop" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -447,7 +447,7 @@ namespace LastEmber.UI
                     options.AddRange(Enum.GetNames(typeof(HumanSpecies)));
                 else if (command == "fog")
                     options.AddRange(new[] { "set", "reset" });
-                else if (command == "afk" || command == "pvp")
+                else if (command == "afk" || command == "pvp" || command == "aim")
                     options.AddRange(new[] { "on", "off" });
             }
             else if (tokens.Length == 2)
@@ -604,6 +604,7 @@ namespace LastEmber.UI
                 case "speed": run = RunSpeedCommand; break;
                 case "human": run = RunHumanCommand; break;
                 case "burn": run = RunBurnCommand; break;
+                case "aim": run = RunAimCommand; break;
                 case "vision": run = _ => { if (ctx != null && ctx.TryGetComponent<PlayerVision>(out var v)) v.Begin(); }; break;
                 default: GameEvents.Message(Loc.Get("debug.command.usage"), MessageKind.Denied); return;
             }
@@ -1081,6 +1082,16 @@ namespace LastEmber.UI
         }
 
         /// <summary>burn: set the player alight for the normal time; burn &lt;seconds&gt;: for that long; burn off (or 0): put it out.</summary>
+        /// <summary>aim on|off: show where a throw will hit.</summary>
+        private void RunAimCommand(string[] parts)
+        {
+            string a = parts.Length == 2 ? parts[1].ToLowerInvariant() : "";
+            if (ctx == null || (a != "on" && a != "off")) { GameEvents.Message(Loc.Get("debug.command.aim.usage"), MessageKind.Denied); return; }
+            ThrowPreview.On = a == "on";
+            if (!ctx.TryGetComponent<ThrowPreview>(out _)) ctx.gameObject.AddComponent<ThrowPreview>();
+            GameEvents.Message(Loc.Get("debug.command.aim." + a), MessageKind.Ambient);
+        }
+
         private void RunBurnCommand(string[] parts)
         {
             if (ctx == null || ctx.Vitals == null) return;

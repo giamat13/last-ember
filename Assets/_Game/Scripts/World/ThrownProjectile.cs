@@ -45,8 +45,7 @@ namespace LastEmber.World
             Vector3 start = transform.position;
             velocity += Physics.gravity * dt;
             Vector3 step = velocity * dt;
-            int mask = ~LayerMask.GetMask("Player", "FirstPerson", "Water");
-            if (Physics.SphereCast(start, 0.05f, step.normalized, out var hit, step.magnitude + 0.6f, mask, QueryTriggerInteraction.Ignore))
+            if (Sweep(start, step, out var hit))
             {
                 OnHit(hit);
                 return;
@@ -54,6 +53,27 @@ namespace LastEmber.World
             transform.position = start + step;
             if (velocity.sqrMagnitude > 0.1f) transform.rotation = Quaternion.LookRotation(velocity);
             if (life > 8f) Land(transform.position, null);
+        }
+
+        private static bool Sweep(Vector3 start, Vector3 step, out RaycastHit hit) =>
+            Physics.SphereCast(start, 0.05f, step.normalized, out hit, step.magnitude + 0.6f,
+                ~LayerMask.GetMask("Player", "FirstPerson", "Water"), QueryTriggerInteraction.Ignore);
+
+        /// <summary>The path a throw will fly. Returns the points used; on a hit the last one is where it lands.</summary>
+        public static int Predict(Vector3 pos, Vector3 velocity, float dt, Vector3[] points, out bool hit)
+        {
+            hit = false;
+            int n = 0;
+            points[n++] = pos;
+            while (n < points.Length)
+            {
+                velocity += Physics.gravity * dt;
+                Vector3 step = velocity * dt;
+                if (Sweep(pos, step, out var h)) { points[n++] = h.point; hit = true; break; }
+                pos += step;
+                points[n++] = pos;
+            }
+            return n;
         }
 
         private void OnHit(RaycastHit hit)
