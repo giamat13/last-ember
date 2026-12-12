@@ -547,7 +547,7 @@ namespace LastEmber.UI
                 statusText.text = status;
 
                 eatButton.gameObject.SetActive(it.IsFood);
-                coverButton.gameObject.SetActive(covered || selectedHide);
+                coverButton.gameObject.SetActive(selectedHide); // covered means a hide is in the bag, so it can be taken off there
                 coverButton.interactable = covered || coverUnlocked;
                 SetButtonLabel(coverButton, covered ? "REMOVE COVER" : coverUnlocked ? "COVER" : "LOCKED");
                 dropButton.gameObject.SetActive(true);
