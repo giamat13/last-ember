@@ -63,6 +63,7 @@ namespace LastEmber.UI
 
             LastEmber.Net.Cloud.Changed += ShowAccountName;
             ResumeAccount();
+            AutoUpdate.Run(gameObject, root);
 
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;

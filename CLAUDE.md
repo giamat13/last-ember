@@ -69,6 +69,7 @@ Realism: no magic, no metal, no animals that did not exist then. No idea may hur
 - Small commits after every working piece. Never commit with compile errors.
 - Messages: English, `feat:`, `fix:`, `art:`, `audio:`, `docs:`, `perf:`, `refactor:`.
 - `main` always works. Each phase on its own branch (`phase-2-prototype`, ...), merged when done and tested.
+- Every release: set `bundleVersion` to the tag number before building, and name the asset `LastEmber-<tag>-windows.zip` (auto update needs both).
 - Tag at phase end: `v0.1-setup`, `v0.2-prototype`, `v0.3-first-version`, ...
 - GitHub (`GIAMAT13/last-ember`): ask the user once whether to push and public/private. If yes, push at the end of each work day.
 
