@@ -2,32 +2,61 @@
 
 
 def item_stone_axe(seed=31):
-    """A 0.6 m wooden haft (along +y) with a knapped flint head set across its top and bound with sinew."""
+    """A 0.6 m curved haft (along +y), a knapped flint blade flaring to its edge (+z), bound with sinew, a wrapped grip."""
     rnd = random.Random(seed)
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new("UVMap")
-    n = 14
-    pts = [Vector((math.sin(k * 0.45) * 0.005, -0.32 + 0.6 * k / n, 0.0)) for k in range(n + 1)]
-    radii = [0.0185 - 0.0025 * min(1.0, k / 4.0) + 0.004 * max(0.0, (k - 10) / 4.0) for k in range(n + 1)]  # butt knob, swell under the head
-    emit_log(bm, uvl, pts, radii, 12, 0, rnd)
-    top = Vector((pts[-1].x, 0.215, 0.0))
+    n = 24
+    pts = [Vector((math.sin(k * 0.45) * 0.003, -0.32 + 0.6 * k / n, -0.022 * math.sin(math.pi * k / n))) for k in range(n + 1)]
 
-    def band(pts_, r):
-        emit_tube(bm, uvl, pts_, lambda k, a: r * (1.0 + 0.12 * math.sin(k * 2.1)), 6, 1)
+    def rad(k):
+        t = k / n
+        return 0.0168 - 0.002 * min(1.0, t * 4) + 0.0045 * max(0.0, (t - 0.68) / 0.32) + 0.004 * max(0.0, 1 - t * 14)
 
-    for j in range(5):  # wraps under and over the head
-        for y in (-0.075 + 0.0065 * j, 0.049 + 0.0065 * j):
-            band([top + Vector((0.0215 * math.cos(t / 14 * TAU), y + 0.002 * t / 14, 0.0215 * math.sin(t / 14 * TAU))) for t in range(15)], 0.0033)
-    for s in (-1.0, 1.0):  # the cross binding over both faces of the head
+    emit_log(bm, uvl, pts, [rad(k) for k in range(n + 1)], 14, 0, rnd)
+    top = Vector((pts[-4].x, 0.212, pts[-4].z))
+
+    def haft_at(y):
+        k = max(0.0, min(n - 1e-3, (y + 0.32) / 0.6 * n))
+        i = int(k)
+        return pts[i].lerp(pts[i + 1], k - i), rad(k)
+
+    def wrap(y0, y1, turns, thick, mat, off=0.001):
+        steps = int(turns * 10)
+        path = []
+        for i in range(steps + 1):
+            t = i / steps
+            y = y0 + (y1 - y0) * t
+            c, r = haft_at(y)
+            a = t * turns * TAU
+            path.append(Vector((c.x + math.cos(a) * (r + off), y, c.z + math.sin(a) * (r + off))))
+        emit_tube(bm, uvl, path, lambda k, _a: thick * (1.0 + 0.12 * math.sin(k * 1.7)), 5, mat)
+
+    wrap(0.136, 0.168, 5, 0.0032, 1)  # sinew under the head
+    wrap(0.252, 0.277, 4, 0.0032, 1)  # and above it
+    for s in (-1.0, 1.0):  # two strands crossing each face of the head
         for d in (-1.0, 1.0):
-            band([top + Vector((s * (0.02 + 0.006 * math.sin(t / 8 * math.pi)), d * (-0.06 + 0.12 * t / 8), -0.022 + 0.044 * t / 8)) for t in range(9)], 0.0032)
+            path = []
+            for i in range(9):
+                t = i / 8
+                y = top.y + d * (-0.055 + 0.11 * t)
+                c, r = haft_at(min(y, 0.279))
+                path.append(Vector((c.x + s * (r + 0.001 + 0.004 * math.sin(t * math.pi)), y, c.z - 0.019 + 0.038 * t)))
+            emit_tube(bm, uvl, path, lambda k, _a: 0.0030, 5, 1)
+    wrap(-0.285, -0.17, 13, 0.0036, 3, 0.0006)  # leather grip
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 
-    # the head: long axis across the haft, cutting edge towards +z
-    head = flint_piece(0.045, 0.085, 0.017, seed + 3, leaf=False, bifacial=True, n_big=9, n_small=34, angles=64, rings=10)
+    head = flint_piece(0.045, 0.082, 0.019, 41, leaf=False, bifacial=True, n_big=11, n_small=46, angles=56, rings=9)
+    for v in head.verts:  # a narrow poll, a flaring blade that thins to a sharp edge (+y before turning)
+        t = max(0.0, min(1.0, (v.co.y + 0.082) / 0.164))
+        v.co.x *= 0.55 + 0.75 * t * t + 0.05 * t
+        v.co.z *= 1.15 - 0.85 * t ** 2.2
     bmesh.ops.rotate(head, verts=head.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2, 3, 'X'))
     bmesh.ops.rotate(head, verts=head.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2, 3, 'Z'))
-    bmesh.ops.translate(head, verts=head.verts, vec=top + Vector((0.0, 0.0, 0.035)))
+    bmesh.ops.translate(head, verts=head.verts, vec=top + Vector((0.0, 0.0, 0.034)))
+    for v in head.verts:
+        v.co.z = top.z + 0.02 + (v.co.z - top.z - 0.02) * 1.12
+        v.co.y = top.y + (v.co.y - top.y) * 1.18
     hm = bpy.data.meshes.new("tmp_head")
     head.to_mesh(hm)
     head.free()
@@ -35,7 +64,7 @@ def item_stone_axe(seed=31):
     for p in hob.data.polygons:
         p.material_index = 2
     ob = _new("SM_Item_StoneAxe", bm, [shaft_material("SRC_AxeHaft"), sinew_material("SRC_AxeSinew", -9.0, 9.0),
-                                       flint_material("SRC_AxeFlint", cortex_y=10.0)])
+                                       flint_material("SRC_AxeFlint", cortex_y=10.0), leather_material("SRC_AxeGrip")])
     for m in ob.data.materials:
         hob.data.materials.append(m)
     select_only(ob, hob)

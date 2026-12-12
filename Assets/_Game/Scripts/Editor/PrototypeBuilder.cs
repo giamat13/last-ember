@@ -311,7 +311,7 @@ namespace LastEmber.EditorTools
             stoneAxe.toolType = ToolType.Axe; stoneAxe.damage = 48f; stoneAxe.reach = 1.6f; stoneAxe.swingSeconds = 1.3f;
             stoneAxe.staminaFactor = 1.5f; stoneAxe.durability = 90; stoneAxe.iceDamageFactor = 1.5f;
             // upright in the fist like the torch, edge towards the middle of the view (play-mode pose study)
-            stoneAxe.grip = HandGrip.Torch; stoneAxe.heldEuler = new Vector3(0f, 70f, 90f); stoneAxe.heldPosition = new Vector3(0f, 0f, -0.065f);
+            stoneAxe.grip = HandGrip.Torch; stoneAxe.heldEuler = new Vector3(0f, 70f, 90f); stoneAxe.heldPosition = new Vector3(-0.045f, 0.001f, 0.019f); // the haft runs through the fist
             var log = Item("log", "Log", ItemCategory.Material, 4f, 3, new Color(0.45f, 0.32f, 0.2f));
             log.damage = 7f; log.fuelMinutes = 480f; log.heldPosition = Vector3.zero;
             foreach (var it in b.items.Values) EditorUtility.SetDirty(it);
