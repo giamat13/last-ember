@@ -152,7 +152,7 @@ namespace LastEmber.Player
             var inv = ctx.Bag.Inventory;
             if (inv.TotalWeight + item.weightKg <= inv.MaxWeightKg)
                 for (int i = 0; i < inv.SlotCount; i++)
-                    if (inv[i] == null) { inv.PutInSlot(i, stack); GameEvents.ItemCollected(item.id); return; }
+                    if (inv[i] == null) { inv.PutInSlot(i, stack); GameEvents.ItemCollected(item.id); GameEvents.ItemGained(item.id, 1); return; }
             Drop(stack);
         }
 

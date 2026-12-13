@@ -150,6 +150,20 @@ namespace LastEmber.UI
             UIFactory.Button("Back", list, Loc.Get("menu.back"), () => { PlayerPrefs.Save(); onBack?.Invoke(); });
         }
 
+        private TutorialPanel guide;
+        private Button guideStart, guideNext, guideEnd;
+
+        /// <summary>In game only: start, skip or end the beginner guide (the way to do it on a gamepad).</summary>
+        public void AddGuideRow(TutorialPanel tutorial, Action done)
+        {
+            guide = tutorial;
+            var row = UIFactory.Row(listRoot, Loc.Get("settings.guide"));
+            guideStart = UIFactory.Button("GuideStart", row, Loc.Get("settings.guide.start"), () => { guide.Begin(); done?.Invoke(); }, 140f, 40f, 20f);
+            guideNext = UIFactory.Button("GuideNext", row, Loc.Get("settings.guide.next"), () => { guide.SkipStep(); done?.Invoke(); }, 140f, 40f, 20f);
+            guideEnd = UIFactory.Button("GuideEnd", row, Loc.Get("settings.guide.end"), () => { guide.End(); done?.Invoke(); }, 140f, 40f, 20f);
+            row.parent.SetSiblingIndex(info.transform.GetSiblingIndex());
+        }
+
         private static TextMeshProUGUI ValueLabel(Transform row)
         {
             var t = UIFactory.Text("Value", row, "", 22f, UIFactory.InkDim, TextAlignmentOptions.MidlineLeft);
@@ -175,6 +189,12 @@ namespace LastEmber.UI
 
         private void Update()
         {
+            if (guide != null)
+            {
+                guideStart.gameObject.SetActive(!guide.Active);
+                guideNext.gameObject.SetActive(guide.Active);
+                guideEnd.gameObject.SetActive(guide.Active || guide.TipsOn);
+            }
             if (Q != null && info != null && Time.frameCount % 30 == 0) UpdateInfo();
         }
 

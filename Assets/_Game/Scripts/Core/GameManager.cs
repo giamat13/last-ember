@@ -57,6 +57,7 @@ namespace LastEmber.Core
         {
             Instance = this;
             StartDay = GameClock.Day;
+            gameObject.AddComponent<StatsRecorder>();
         }
 
         // Everything has had its Awake and Start by the second frame: now a loaded game can be put back.

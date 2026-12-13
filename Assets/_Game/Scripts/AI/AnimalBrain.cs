@@ -196,7 +196,12 @@ namespace LastEmber.AI
         public void TakeHit(HitInfo hit)
         {
             if (IsDead) return;
+            var local = PlayerContext.Local;
+            bool mine = local != null && hit.Source != null && hit.Source.transform.IsChildOf(local.transform);
+            if (mine) GameEvents.DamageDealt(Mathf.Min(hit.Damage, health));
+            // shortcut: a co-op guest's kills are decided by the host and not counted; send them back if guests ask
             if (IsProxy) { HitRemote?.Invoke(this, hit); return; }
+            if (mine && health <= hit.Damage) GameEvents.AnimalKilled(definition.id);
             health -= hit.Damage;
             PlayerAudio.PlayNamedAt(HurtSound, transform.position, 0.8f, 40f);
             if (health <= 0f) { Die(); return; }

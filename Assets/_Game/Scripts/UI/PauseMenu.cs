@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using LastEmber.Core;
-using LastEmber.Player;
 
 namespace LastEmber.UI
 {
@@ -13,12 +12,10 @@ namespace LastEmber.UI
         private RectTransform main;
         private SettingsPanel settings;
         private TextMeshProUGUI status;
-        private TextMeshProUGUI note;
+        private StatsPanel stats;
 
-        public bool SettingsOpen => settings != null && settings.gameObject.activeSelf;
-
-        private TutorialPanel tutorial;
-        private GameObject guideStart, guideNext, guideEnd;
+        /// <summary>Settings or statistics is open over the menu.</summary>
+        public bool SettingsOpen => (settings != null && settings.gameObject.activeSelf) || (stats != null && stats.gameObject.activeSelf);
 
         public static PauseMenu Create(Transform parent, System.Action resume, TutorialPanel tutorial)
         {
@@ -49,37 +46,22 @@ namespace LastEmber.UI
             list.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 1f), new Vector2(116f, 140f), new Vector2(480f, 570f));
             UIFactory.VerticalList(list, 6f, TextAnchor.UpperLeft);
             MenuItem(list, Loc.Get("menu.continue"), resume, true);
-            // the guide: start it when it is off; skip a step or end it while it runs (the only way on a gamepad)
-            p.tutorial = tutorial;
-            p.guideStart = MenuItem(list, Loc.Get("menu.tutorial.start"), () => { tutorial.Begin(); resume?.Invoke(); }, false);
-            p.guideNext = MenuItem(list, Loc.Get("menu.tutorial.next"), () => { tutorial.SkipStep(); resume?.Invoke(); }, false);
-            p.guideEnd = MenuItem(list, Loc.Get("menu.tutorial.end"), () => { tutorial.End(); resume?.Invoke(); }, false);
-            MenuItem(list, Loc.Get("menu.save"), p.SaveNow, false);
-            MenuItem(list, Loc.Get("menu.export"), p.ExportSave, false);
-            MenuItem(list, Loc.Get("menu.look"), () =>
-            {
-                resume?.Invoke();
-                var ctx = LastEmber.Player.PlayerContext.Local;
-                if (ctx != null && ctx.TryGetComponent<LastEmber.Player.PlayerAppearance>(out var look))
-                    look.OpenCreator(LastEmber.Player.PlayerAppearance.Current ?? new CharacterLook());
-            }, false);
+            MenuItem(list, Loc.Get("menu.statistics"), p.ShowStats, false);
             MenuItem(list, Loc.Get("menu.settings"), p.ShowSettings, false);
-            MenuItem(list, Loc.Get("menu.mainmenu"), () => GameManager.Instance?.QuitToMenu(), false);
-            MenuItem(list, Loc.Get("menu.quit"), GameManager.QuitGame, false);
+            MenuItem(list, Loc.Get("menu.leave"), () => GameManager.Instance?.QuitToMenu(), false); // saves first
 
             var hint = UIFactory.Text("Hint", p.main, Loc.Get("menu.pause.hint"), 20f, new Color(1f, 1f, 1f, 0.4f), TextAlignmentOptions.Left);
             hint.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(122f, 34f), new Vector2(700f, 30f));
 
-            p.note = UIFactory.Text("SaveNote", p.main, "", 24f, UIFactory.Ember, TextAlignmentOptions.Left);
-            p.note.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(122f, 70f), new Vector2(700f, 34f));
-
             p.settings = SettingsPanel.Create(root, p.HideSettings);
+            p.settings.AddGuideRow(tutorial, resume);
+            p.stats = StatsPanel.Create(root, p.HideSettings);
             root.gameObject.SetActive(false);
             return p;
         }
 
         /// <summary>A text-only choice: warm white, glows ember and slides right a little when the mouse is on it.</summary>
-        private static GameObject MenuItem(Transform parent, string label, System.Action onClick, bool first)
+        private static void MenuItem(Transform parent, string label, System.Action onClick, bool first)
         {
             var go = new GameObject(label, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement), typeof(MenuItemHover));
             go.transform.SetParent(parent, false);
@@ -104,16 +86,9 @@ namespace LastEmber.UI
             t.rectTransform.offsetMax = new Vector2(0f, 0f);
             t.raycastTarget = false;
             go.GetComponent<MenuItemHover>().Init(t, marker);
-            return go;
         }
 
-        private void Update()
-        {
-            RefreshStatus();
-            bool on = tutorial != null && tutorial.Active, tips = tutorial != null && tutorial.TipsOn;
-            if (guideStart.activeSelf == on) { guideStart.SetActive(!on); guideNext.SetActive(on); }
-            if (guideEnd.activeSelf != (on || tips)) guideEnd.SetActive(on || tips);
-        }
+        private void Update() => RefreshStatus();
 
         private void RefreshStatus()
         {
@@ -126,48 +101,29 @@ namespace LastEmber.UI
         private static string TimeWord(float h) =>
             Loc.Get(h < 5f ? "time.night" : h < 8f ? "time.dawn" : h < 12f ? "time.morning" : h < 17f ? "time.afternoon" : h < 20f ? "time.evening" : "time.night");
 
-        public void SaveNow()
-        {
-            if (TrySave()) note.text = Loc.Get("save.saved");
-        }
-
-        /// <summary>Saves, then copies the save to a file the player chooses.</summary>
-        public void ExportSave()
-        {
-            if (!TrySave()) return;
-            string name = $"last-ember-day{GameClock.Day + 1}.{SaveStore.Extension}";
-            var path = FileDialog.Save(Loc.Get("save.dialog.export"), SaveStore.Extension, name);
-            if (path == null) return;
-            var result = SaveService.Store.Export(path);
-            note.text = Loc.Get(result == SaveResult.Ok ? "save.exported" : "save.error." + result);
-        }
-
-        private bool TrySave()
-        {
-            var player = PlayerContext.Local;
-            if (player == null || player.Vitals.IsDead) { note.text = Loc.Get("save.dead"); return false; }
-            var result = SaveService.SaveGame();
-            if (result != SaveResult.Ok) note.text = Loc.Get("save.error." + result);
-            if (result == SaveResult.Ok) GameManager.Instance?.NoteSaved();
-            return result == SaveResult.Ok;
-        }
-
         public void ShowSettings()
         {
             main.gameObject.SetActive(false);
             settings.gameObject.SetActive(true);
         }
 
+        private void ShowStats()
+        {
+            main.gameObject.SetActive(false);
+            stats.gameObject.SetActive(true);
+        }
+
+        /// <summary>Back from settings or statistics to the menu.</summary>
         public void HideSettings()
         {
             settings.gameObject.SetActive(false);
+            stats.gameObject.SetActive(false);
             main.gameObject.SetActive(true);
         }
 
         private void OnEnable()
         {
             if (main != null) HideSettings();
-            if (note != null) note.text = "";
             RefreshStatus();
         }
     }

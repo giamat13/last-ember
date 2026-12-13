@@ -120,6 +120,7 @@ namespace LastEmber.Core
         public double tutorialStartHour = -1; // game hour the guide began: animals spare the player for a while (-1: from now)
         public bool tutorialTips; // one-time tips after the guide (old saves: off; new worlds and a restarted guide: on)
         public List<string> tutorialSeen = new List<string>(); // tips already shown
+        public PlayerStats stats = new PlayerStats(); // old saves: all zero
     }
 
     [Serializable]

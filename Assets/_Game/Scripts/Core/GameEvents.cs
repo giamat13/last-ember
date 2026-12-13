@@ -47,6 +47,9 @@ namespace LastEmber.Core
         public static event Action<string, MessageKind> OnMessage;     // text and how to show it
         public static event Action<Vector3, float> OnNoise;           // position, loudness radius (m)
         public static event Action<bool> OnPauseChanged;
+        public static event Action<string, int> OnItemGained;         // item id, how many went into the bag
+        public static event Action<float> OnDamageDealt;              // by this player to an animal
+        public static event Action<string> OnAnimalKilled;            // animal id, killed by this player
         public static event Action<Vector3> OnDanger;                 // a predator turns on the player, from here
         public static event Action OnQualityChanged;
         public static event Action OnWorldAreaChanged;               // terrain chunks appeared or went away
@@ -103,6 +106,9 @@ namespace LastEmber.Core
         public static void RemoteWorldChanged(WorldChange c) => OnRemoteWorldChanged?.Invoke(c);
         public static void Message(string text, MessageKind kind = MessageKind.Event) => OnMessage?.Invoke(text, kind);
         public static void Noise(Vector3 position, float radius) => OnNoise?.Invoke(position, radius);
+        public static void ItemGained(string itemId, int count) => OnItemGained?.Invoke(itemId, count);
+        public static void DamageDealt(float amount) => OnDamageDealt?.Invoke(amount);
+        public static void AnimalKilled(string animalId) => OnAnimalKilled?.Invoke(animalId);
         public static void PauseChanged(bool paused) => OnPauseChanged?.Invoke(paused);
         public static void Danger(Vector3 from) => OnDanger?.Invoke(from);
 
@@ -114,6 +120,7 @@ namespace LastEmber.Core
             OnInventoryChanged = null; OnItemCollected = null; OnRecipeLearned = null; OnItemCrafted = null;
             OnFireLit = null; // the online events (OnStructureChanged, OnItemDropped...) are not cleared: the network part listens to them for good
             OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
+            OnItemGained = null; OnDamageDealt = null; OnAnimalKilled = null;
             OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnStoneShapeRequested = null;
         }
     }

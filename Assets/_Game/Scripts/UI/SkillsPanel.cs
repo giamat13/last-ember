@@ -50,6 +50,17 @@ namespace LastEmber.UI
                     Vector2.one, Vector2.one, Vector2.one,
                     new Vector2(-24f, -22f), new Vector2(116f, 36f));
 
+            UIFactory.Button("Look", panel, Loc.Get("menu.look"), () =>
+                {
+                    var player = PlayerContext.Local;
+                    if (player == null || !player.TryGetComponent<PlayerAppearance>(out var look)) return;
+                    gameObject.SetActive(false);
+                    look.OpenCreator(PlayerAppearance.Current ?? new CharacterLook());
+                }, 180f, 36f, 16f)
+                .GetComponent<RectTransform>().Anchor(
+                    new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(24f, -22f), new Vector2(180f, 36f));
+
             var hint = UIFactory.Text("Hint", panel,
                 "WHAT YOU PRACTICE SHAPES WHAT YOU BECOME", 15f, UIFactory.InkDim,
                 TextAlignmentOptions.Center);

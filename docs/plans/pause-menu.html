@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Ember – תכנון תפריט ההשהיה</title>
+<style>
+  body{margin:0;background:#14110e;color:#e6dfd2;font:16px/1.6 "Segoe UI",Arial,sans-serif;padding:24px;max-width:900px;margin-inline:auto}
+  h1,h2{color:#ff9a47;font-weight:600}
+  h2{margin-top:36px}
+  .screen{direction:ltr;text-align:left;position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;
+    background:radial-gradient(circle at 75% 75%,#7a3a12 0,#2a1a0f 18%,transparent 40%),linear-gradient(#1d2a38,#33302a 55%,#171410);
+    container-type:inline-size;font-family:Georgia,serif}
+  .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.55) 45%,transparent 75%)}
+  .menu{position:absolute;left:7cqw;top:12cqw}
+  .title{font-size:4cqw;font-variant:small-caps;letter-spacing:.3cqw;color:#f5e6cc;border-bottom:2px solid #ff9a47;padding-bottom:.4cqw}
+  .status{font-size:1.4cqw;color:#a89f90;font-variant:small-caps;margin:.6cqw 0 2cqw}
+  .item{font-size:2.2cqw;font-variant:small-caps;letter-spacing:.2cqw;margin:.8cqw 0;color:#e0d6c4}
+  .item.on{color:#ff9a47;border-left:3px solid #ff9a47;padding-left:1cqw;font-size:2.6cqw}
+  .hint{position:absolute;left:7cqw;bottom:2cqw;font-size:1.2cqw;opacity:.45}
+  .box{position:absolute;inset:5cqw 14cqw;background:rgba(22,18,14,.96);border:1px solid #5a4630;border-radius:6px;padding:2cqw}
+  .box h3{margin:0 0 1cqw;text-align:center;font-size:2.4cqw;font-variant:small-caps;color:#f5e6cc}
+  .tabs{display:flex;gap:1cqw;justify-content:center;margin-bottom:1.4cqw}
+  .tabs span{font-size:1.4cqw;padding:.4cqw 1.6cqw;border:1px solid #5a4630;border-radius:4px}
+  .tabs span.on{background:#ff9a47;color:#14110e;border-color:#ff9a47}
+  table{width:100%;border-collapse:collapse;font-size:1.35cqw}
+  .box td,.box th{padding:.35cqw 1cqw;text-align:left}
+  .box th{color:#a89f90;font-weight:400;border-bottom:1px solid #5a4630}
+  .box tr:nth-child(even) td{background:rgba(255,255,255,.04)}
+  .box td+td,.box th+th{text-align:right}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
+  table.plain td,table.plain th{border-bottom:1px solid #3a2f24;padding:6px 10px;text-align:right;font-size:15px}
+  .note{color:#a89f90;font-size:14px}
+</style>
+</head>
+<body>
+<h1>תפריט ההשהיה החדש – תכנון</h1>
+<p>מ־10 כפתורים ל־4. זו סקיצה, לא צילום מהמשחק. הטקסט במשחק באנגלית, כמו היום.</p>
+
+<h2>1. התפריט</h2>
+<div class="screen">
+  <div class="shade"></div>
+  <div class="menu">
+    <div class="title">Last Ember</div>
+    <div class="status">Day 7 · Autumn · Evening</div>
+    <div class="item on">Resume</div>
+    <div class="item">Statistics</div>
+    <div class="item">Settings</div>
+    <div class="item">Save &amp; leave</div>
+  </div>
+  <div class="hint">Esc — back to the fire</div>
+</div>
+
+<h2>2. סטטיסטיקות (כמו במיינקראפט, 3 לשוניות)</h2>
+<div class="screen">
+  <div class="box">
+    <h3>Statistics</h3>
+    <div class="tabs"><span class="on">General</span><span>Items</span><span>Animals</span></div>
+    <div class="two">
+      <table>
+        <tr><td>Time played</td><td>3 h 42 min</td></tr>
+        <tr><td>Days survived now</td><td>7</td></tr>
+        <tr><td>Longest survival</td><td>12</td></tr>
+        <tr><td>Deaths</td><td>2</td></tr>
+        <tr><td>Distance walked</td><td>14.2 km</td></tr>
+        <tr><td>Distance run</td><td>3.1 km</td></tr>
+        <tr><td>Distance sneaked</td><td>420 m</td></tr>
+        <tr><td>Distance swum</td><td>95 m</td></tr>
+      </table>
+      <table>
+        <tr><td>Jumps</td><td>318</td></tr>
+        <tr><td>Meals eaten</td><td>41</td></tr>
+        <tr><td>Drinks</td><td>27</td></tr>
+        <tr><td>Times slept</td><td>6</td></tr>
+        <tr><td>Fires lit</td><td>9</td></tr>
+        <tr><td>Things built</td><td>15</td></tr>
+        <tr><td>Damage taken</td><td>236</td></tr>
+        <tr><td>Damage dealt</td><td>410</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+<br>
+<div class="screen">
+  <div class="box">
+    <h3>Statistics</h3>
+    <div class="tabs"><span>General</span><span class="on">Items</span><span>Animals</span></div>
+    <table>
+      <tr><th>Item</th><th>Collected</th><th>Made</th></tr>
+      <tr><td>Stone</td><td>87</td><td>–</td></tr>
+      <tr><td>Stick</td><td>64</td><td>–</td></tr>
+      <tr><td>Flint knife</td><td>1</td><td>3</td></tr>
+      <tr><td>Torch</td><td>0</td><td>11</td></tr>
+    </table>
+    <p style="font-size:1.2cqw;opacity:.5;text-align:center">only things you actually touched appear · scroll</p>
+  </div>
+</div>
+<br>
+<div class="screen">
+  <div class="box">
+    <h3>Statistics</h3>
+    <div class="tabs"><span>General</span><span>Items</span><span class="on">Animals</span></div>
+    <table>
+      <tr><th>Animal</th><th>You killed</th><th>Killed you</th></tr>
+      <tr><td>Hare</td><td>8</td><td>0</td></tr>
+      <tr><td>Reindeer</td><td>3</td><td>0</td></tr>
+      <tr><td>Wolf</td><td>2</td><td>1</td></tr>
+    </table>
+  </div>
+</div>
+<p class="note">המספרים לדוגמה. הספירה נשמרת לכל דמות בתוך העולם. בשמירות ישנות היא מתחילה מאפס.</p>
+
+<h2>3. לאן עובר מה שיצא מהתפריט</h2>
+<table class="plain">
+  <tr><th>היה בתפריט</th><th>איך עושים עכשיו</th></tr>
+  <tr><td>Save game</td><td>שמירה אוטומטית: כל 10 דקות, ביציאה ובסגירת המשחק</td></tr>
+  <tr><td>Export to file</td><td>התפריט הראשי ← רשימת העולמות (כבר קיים שם)</td></tr>
+  <tr><td>Change look</td><td>כפתור חדש במסך המיומנויות (K)</td></tr>
+  <tr><td>Start / end the guide</td><td>F1. ובשלט: שורה בתוך Settings</td></tr>
+  <tr><td>Guide: skip step</td><td>Enter (כבר קיים כשנתקעים). ובשלט: אותה שורה ב־Settings</td></tr>
+  <tr><td>Main Menu</td><td>אוחד ל־Save &amp; leave</td></tr>
+  <tr><td>Quit</td><td>התפריט הראשי (כבר קיים שם)</td></tr>
+</table>
+</body>
+</html>

@@ -163,7 +163,7 @@ namespace LastEmber.UI
             ResetStep();
         }
 
-        /// <summary>Starts the guide from the first step (pause menu, debug command); every tip can come again.</summary>
+        /// <summary>Starts the guide from the first step (F1, settings, debug command); every tip can come again.</summary>
         public void Begin()
         {
             model.Begin();
@@ -199,6 +199,11 @@ namespace LastEmber.UI
 
             bool live = ctx != null && !hidden && !ctx.Vitals.IsDead && !ctx.Asleep;
             if (live && tuning == null && !Setup(ctx)) live = false;
+            if (live && !model.Active && tip == null && Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame)
+            {
+                Begin();
+                return;
+            }
             if (lessons != null) lessons.Listening = tips && !model.Active;
             if (live && !model.Active && tips) TickTips(ctx);
             bool show = live && (model.Active || tip != null);
