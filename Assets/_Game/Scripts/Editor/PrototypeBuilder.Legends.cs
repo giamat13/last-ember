@@ -55,7 +55,7 @@ namespace LastEmber.EditorTools
                 EditorUtility.SetDirty(item);
             }
             Ground("white_hide", "Items/SM_Item_Hide.fbx", "SM_Item_Hide", Recoloured(BuiltMaterial("Item_Hide"), "Item_WhiteHide", new Color(0.92f, 0.9f, 0.84f)), 1.8f);
-            Ground("old_bear_claw", "Items/SM_Item_Bone.fbx", "SM_Item_Bone", Tinted("Item_Bone", "Item_OldBearClaw", new Color(0.45f, 0.38f, 0.3f)), 0.5f);
+            Ground("old_bear_claw", "Items/SM_Item_Bone.fbx", "SM_Item_Bone", Tinted("Item_Bone", "Item_OldBearClaw", new Color(0.45f, 0.38f, 0.3f)), 1.5f);
         }
 
         /// <summary>A legend's definition: its kind's, stronger, with the prize added to what butchering gives.</summary>
@@ -90,26 +90,33 @@ namespace LastEmber.EditorTools
             return BuildUtil.SavePrefab(root, $"{PrefabDir}/Animals/PF_{name}.prefab");
         }
 
-        /// <summary>Three pale claw scars across the left side of the bear's face.</summary>
+        /// <summary>Three pale claw scars lying flat on the left side of the bear's face (thin strips laid onto the fur, found by casting at the head mesh).</summary>
         private static void AddScars(GameObject bear)
         {
             Transform head = null;
             foreach (var t in bear.GetComponentsInChildren<Transform>(true)) if (t.name == "SK_Bear_Head") head = t;
-            var face = head != null ? head.GetComponentInChildren<Renderer>() : null;
+            var face = head != null ? head.GetComponentInChildren<MeshFilter>() : null;
             if (face == null) { Debug.LogWarning("[LastEmber] Old bear: no head mesh for the scars"); return; }
-            var mat = Recoloured(BlenderMaterial("Bear"), "BearScar", new Color(0.62f, 0.5f, 0.45f));
-            var bounds = face.bounds;
+            var probe = face.gameObject.AddComponent<MeshCollider>();
+            probe.sharedMesh = face.sharedMesh;
+            var mat = Recoloured(BlenderMaterial("Bear"), "BearScar", new Color(0.55f, 0.42f, 0.38f));
+            var bounds = face.GetComponent<Renderer>().bounds;
             for (int i = 0; i < 3; i++)
             {
-                var scar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                // aim from the left at the cheek, a little apart each, like one swipe of a paw
+                var from = new Vector3(bounds.min.x - 0.5f, bounds.center.y + 0.05f - i * 0.035f, bounds.center.z + 0.03f + i * 0.015f);
+                if (!probe.Raycast(new Ray(from, Vector3.right), out var hit, 2f)) continue;
+                var scar = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 scar.name = "Scar_" + i;
                 Object.DestroyImmediate(scar.GetComponent<Collider>());
                 scar.GetComponent<Renderer>().sharedMaterial = mat;
-                scar.transform.position = new Vector3(bounds.min.x + 0.015f, bounds.center.y + 0.06f - i * 0.04f, bounds.center.z + 0.02f * i);
-                scar.transform.rotation = Quaternion.Euler(35f, 0f, 0f);
-                scar.transform.localScale = new Vector3(0.02f, 0.012f, 0.16f);
+                scar.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var along = Vector3.ProjectOnPlane(Quaternion.Euler(-35f, 0f, 0f) * Vector3.forward, hit.normal).normalized;
+                scar.transform.SetPositionAndRotation(hit.point + hit.normal * 0.004f, Quaternion.LookRotation(-hit.normal, along));
+                scar.transform.localScale = new Vector3(0.012f, 0.13f, 1f);
                 scar.transform.SetParent(head, true);
             }
+            Object.DestroyImmediate(probe);
         }
 
         /// <summary>Animal step, after the bear and mammoth: the two legends for the spawner.</summary>
