@@ -30,7 +30,7 @@ namespace LastEmber.World
         [Tooltip("Sharper senses (Perception) hear them louder, up to this much.")]
         [SerializeField] private float howlPerceptionBonus = 0.6f;
 
-        private AudioSource wind, river, night, birds;
+        private AudioSource wind, river, night, birds, rain;
         private float nightMix;
         private float riverTimer;
         private bool riverNear;
@@ -40,6 +40,7 @@ namespace LastEmber.World
         private void Start()
         {
             wind = MakeLoop("Wind", "wind", false);
+            rain = MakeLoop("Rain", "rain", false);
             night = MakeLoop("Night", "night", false);
             birds = MakeLoop("Birds", "birds", false);
             river = MakeLoop("River", "river", true);
@@ -77,6 +78,8 @@ namespace LastEmber.World
             float windTarget = windVolume * Mathf.Lerp(0.3f, 1f, WindSystem.Strength) * Mathf.Lerp(1f, 1.25f, nightMix) * SoundSettings.Ambience;
             wind.volume = Mathf.MoveTowards(wind.volume, windTarget, dt * fadeSpeed);
             wind.pitch = Mathf.Lerp(0.85f, 1.15f, WindSystem.Strength);
+            float rainTarget = Weather.Rain * (ctx.Vitals.Sheltered ? 0.35f : 0.7f) * SoundSettings.Ambience;
+            rain.volume = Mathf.MoveTowards(rain.volume, rainTarget, dt * fadeSpeed);
             night.volume = Mathf.MoveTowards(night.volume, nightVolume * nightMix * SoundSettings.Ambience, dt * fadeSpeed);
 
             float birdsTarget = birdsVolume * (1f - nightMix) * (GameClock.Season == Season.Winter ? winterBirdsScale : 1f)

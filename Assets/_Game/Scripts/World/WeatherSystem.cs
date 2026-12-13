@@ -22,8 +22,10 @@ namespace LastEmber.World
         private ParticleSystemRenderer flakeRenderer;
         private double warnedStorm = double.NaN;
         private float snow, blizzard, storm, warning;
-        private float gale;
-        private bool toldGale;
+        private float gale, cloud, rain, mist, thunder;
+        private bool toldGale, toldRain, toldFog, toldThunder;
+        private LightningStrikes lightning;
+        private ParticleSystem drops;
 
         /// <summary>The model the sky runs on (null before the first frame). For debug: when is the next storm.</summary>
         public WeatherModel Model => model;
@@ -33,13 +35,15 @@ namespace LastEmber.World
             if (settings == null) { Debug.LogError("WeatherSystem needs WeatherSettings"); enabled = false; return; }
             Weather.Settings = settings;
             BuildFlakes();
+            drops = BuildDrops();
+            lightning = gameObject.AddComponent<LightningStrikes>();
         }
 
         private void OnDestroy()
         {
             if (Weather.Settings == settings) Weather.Settings = null;
             Weather.Snowfall = Weather.Blizzard = Weather.Storm = Weather.Overcast = Weather.SnowDepth = 0f;
-            Weather.ExtraFog = Weather.ExtraWind = 0f;
+            Weather.ExtraFog = Weather.ExtraWind = Weather.Rain = 0f;
         }
 
         private void Update()
@@ -50,36 +54,49 @@ namespace LastEmber.World
                 modelSeed = GameSession.Seed;
                 modelTemperature = TemperatureService.Settings;
                 model = new WeatherModel(settings, modelSeed, GameClock.DaysPerSeason, GameClock.StartSeasonDayOffset, TemperatureService.StillAirAt);
+                lightning.Model = model;
             }
             double now = GameClock.TotalHours;
             var sky = model.SkyAt(now);
             if (Weather.Override == WeatherOverride.Auto)
             {
                 snow = sky.snow; blizzard = sky.blizzard; storm = sky.storm; warning = sky.warning; gale = sky.gale;
+                cloud = sky.cloud; rain = sky.rain; mist = sky.fog; thunder = sky.thunder;
             }
             else
             {
                 var o = Weather.Override;
                 float step = Time.deltaTime * debugBlendPerSecond;
-                snow = Mathf.MoveTowards(snow, o == WeatherOverride.Clear || o == WeatherOverride.Wind ? 0f : o == WeatherOverride.Snow ? 0.6f : 1f, step);
+                snow = Mathf.MoveTowards(snow, o == WeatherOverride.Snow ? 0.6f : o == WeatherOverride.Blizzard || o == WeatherOverride.Storm ? 1f : 0f, step);
                 blizzard = Mathf.MoveTowards(blizzard, o == WeatherOverride.Blizzard || o == WeatherOverride.Storm ? 1f : 0f, step);
                 storm = Mathf.MoveTowards(storm, o == WeatherOverride.Storm ? 1f : 0f, step);
                 gale = Mathf.MoveTowards(gale, o == WeatherOverride.Wind ? 1f : 0f, step);
+                cloud = Mathf.MoveTowards(cloud, o == WeatherOverride.Cloudy || o == WeatherOverride.Rain || o == WeatherOverride.Thunder ? 1f : 0f, step);
+                rain = Mathf.MoveTowards(rain, o == WeatherOverride.Rain || o == WeatherOverride.Thunder ? 1f : 0f, step);
+                mist = Mathf.MoveTowards(mist, o == WeatherOverride.Fog ? 1f : 0f, step);
+                thunder = Mathf.MoveTowards(thunder, o == WeatherOverride.Thunder ? 1f : 0f, step);
                 warning = 0f;
             }
 
             Weather.Snowfall = snow;
             Weather.Blizzard = blizzard;
             Weather.Storm = storm;
-            Weather.Overcast = Mathf.Clamp01(Mathf.Max(snow * 1.5f, blizzard, warning));
-            Weather.ExtraFog = snow * settings.snowFog + blizzard * settings.blizzardFog + warning * settings.snowFog;
+            Weather.Overcast = Mathf.Clamp01(Mathf.Max(snow * 1.5f, blizzard, warning,
+                cloud * settings.cloudOvercast, rain, mist * 0.5f));
+            Weather.Rain = rain;
+            Weather.ExtraFog = snow * settings.snowFog + blizzard * settings.blizzardFog + warning * settings.snowFog
+                               + rain * settings.rainFog + mist * settings.mistFog;
             Weather.ExtraWind = snow * settings.snowWind + blizzard * settings.blizzardWind + warning * settings.snowWind * 2f
-                                + gale * settings.galeWind;
+                                + gale * settings.galeWind + rain * settings.rainWind;
             Weather.SnowDepth = Weather.ForcedDepth ?? model.DepthAt(now);
 
             WarnOfStorm(now);
             TellOfGale();
+            Tell(rain, ref toldRain, "msg.rain");
+            Tell(mist, ref toldFog, "msg.fog");
+            Tell(thunder, ref toldThunder, "msg.thunder");
             UpdateFlakes();
+            UpdateDrops();
         }
 
         /// <summary>Once per storm, a few hours ahead: what anyone outside would notice.</summary>
@@ -97,6 +114,69 @@ namespace LastEmber.World
             if (toldGale || gale < 0.5f || blizzard > 0.5f) return;
             toldGale = true;
             GameEvents.Message(Loc.Get("msg.strongwind"), MessageKind.Ambient);
+        }
+
+        /// <summary>Once each time a kind of weather sets in.</summary>
+        private static void Tell(float amount, ref bool told, string key)
+        {
+            if (amount <= 0f) told = false;
+            if (told || amount < 0.5f) return;
+            told = true;
+            GameEvents.Message(Loc.Get(key), MessageKind.Ambient);
+        }
+
+        // ---------- Rain ----------
+
+        private ParticleSystem BuildDrops()
+        {
+            var ps = new GameObject("Raindrops").AddComponent<ParticleSystem>();
+            ps.transform.SetParent(transform, false);
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.loop = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startSpeed = 0f;
+            main.startLifetime = 1f;
+            main.startSize = 0.012f;
+            main.maxParticles = 2000;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(24f, 1f, 24f);
+            var vel = ps.velocityOverLifetime;
+            vel.enabled = true;
+            vel.space = ParticleSystemSimulationSpace.World;
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            var r = ps.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = settings.flakeMaterial;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.renderMode = ParticleSystemRenderMode.Stretch;
+            r.velocityScale = 0.04f;
+            ps.Play();
+            return ps;
+        }
+
+        private void UpdateDrops()
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            var q = QualityManager.Instance;
+            float amount = q != null && q.HasProfiles ? q.Profile.particleAmount : 1f;
+            var local = PlayerContext.Local;
+            float open = GameClock.EnclosedLight * (local != null && local.Vitals.Sheltered ? 0.15f : 1f);
+            Vector3 wind = WindSystem.Direction * (WindSystem.Strength * 3f);
+            drops.transform.position = cam.transform.position + Vector3.up * 8f - wind * 0.5f;
+            var c = RenderSettings.fogColor * 1.2f;
+            c.a = 0.5f;
+            var main = drops.main;
+            main.startColor = c;
+            var vel = drops.velocityOverLifetime;
+            vel.x = wind.x;
+            vel.y = -9f;
+            vel.z = wind.z;
+            var emission = drops.emission;
+            emission.rateOverTime = rain * settings.rainDropsPerSecond * amount * open;
         }
 
         // ---------- Flakes ----------

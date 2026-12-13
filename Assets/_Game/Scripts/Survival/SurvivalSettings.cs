@@ -35,6 +35,7 @@ namespace LastEmber.Survival
 
         [Header("Wetness (0-100)")]
         public float wetnessGainInWaterPerSecond = 40f;
+        public float wetnessGainInRainPerHour = 60f;
         public float wetnessDryPerHour = 20f;
         public float wetnessDryNearFirePerHour = 120f;
 

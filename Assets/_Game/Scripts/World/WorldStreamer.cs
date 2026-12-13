@@ -959,6 +959,35 @@ namespace LastEmber.World
             return false;
         }
 
+        /// <summary>The standing tree nearest a point, within a radius (generated chunks only).</summary>
+        public bool TryNearestTree(Vector3 p, float radius, out Vector3 basePos, out float trunkRadius, out float height)
+        {
+            basePos = default; trunkRadius = height = 0f;
+            float best = radius * radius;
+            bool found = false;
+            foreach (var chunk in chunks.Values)
+            {
+                var d = chunk.data;
+                if (d == null || DistanceTo(p, chunk.coord) > radius + 1f) continue;
+                var gone = FelledIn(chunk.coord);
+                for (int i = 0; i < d.trees.Length; i++)
+                {
+                    if (gone != null && gone.Contains(i)) continue;
+                    var t = d.trees[i];
+                    float x = d.origin.x + t.position.x * Size, z = d.origin.z + t.position.z * Size;
+                    float sq = (x - p.x) * (x - p.x) + (z - p.z) * (z - p.z);
+                    if (sq >= best) continue;
+                    best = sq;
+                    found = true;
+                    var trunk = treePrototypes[t.prototypeIndex].prefab.GetComponent<CapsuleCollider>();
+                    basePos = new Vector3(x, d.HeightAt(x, z), z);
+                    trunkRadius = (trunk != null ? trunk.radius : 0.3f) * t.widthScale;
+                    height = (trunk != null ? trunk.height : 6f) * t.heightScale;
+                }
+            }
+            return found;
+        }
+
         /// <summary>Nearest point of flowing river water within a distance, using the generated chunks only (cheap).</summary>
         public bool TryFindNearestRiver(Vector3 from, float maxDistance, out Vector3 point)
         {

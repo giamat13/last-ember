@@ -123,6 +123,49 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void RainFogCloudsAndThunder_ComeAtTheRightTimes()
+        {
+            var m = Model(11);
+            float rain = 0f, fog = 0f, cloud = 0f, thunder = 0f;
+            bool clear = false;
+            for (int i = 0; i < 4 * Dps * 24 * 4; i++)
+            {
+                double h = SeasonStart(1, 0) + i * 0.25;
+                var sky = m.SkyAt(h);
+                if (Air(h) < settings.snowMaxTemperature) Assert.AreEqual(0f, sky.rain, "no rain in frost");
+                double hour = ((h % 24.0) + 24.0) % 24.0;
+                if (sky.fog > 0f) Assert.That(hour, Is.InRange(settings.fogStartHours.x, settings.fogStartHours.y + settings.fogHours));
+                Assert.GreaterOrEqual(sky.cloud, sky.rain);
+                rain = Mathf.Max(rain, sky.rain); fog = Mathf.Max(fog, sky.fog);
+                cloud = Mathf.Max(cloud, sky.cloud); thunder = Mathf.Max(thunder, sky.thunder);
+                clear |= sky.cloud == 0f;
+            }
+            Assert.That(new[] { rain, fog, cloud, thunder }, Is.All.GreaterThan(0.9f));
+            Assert.IsTrue(clear);
+        }
+
+        [Test]
+        public void Lightning_StrikesOnlyInThunder_SameForAll()
+        {
+            var a = Model(11); var b = Model(11);
+            int strikes = 0;
+            long first = (long)(SeasonStart(1, 1) / settings.strikeSlotHours);
+            for (long slot = first; slot < first + 8 * 4 * Dps * 24 * 4; slot++) // eight years
+                for (int x = -1; x <= 1; x++)
+                {
+                    bool hit = a.StrikeIn(slot, x, 0, out float u, out float v);
+                    Assert.AreEqual(hit, b.StrikeIn(slot, x, 0, out float u2, out _));
+                    if (!hit) continue;
+                    strikes++;
+                    Assert.AreEqual(u, u2);
+                    Assert.That(u, Is.InRange(0f, 1f));
+                    Assert.That(v, Is.InRange(0f, 1f));
+                    Assert.Greater(a.SkyAt((slot + 0.5) * settings.strikeSlotHours).thunder, 0.5f);
+                }
+            Assert.Greater(strikes, 0);
+        }
+
+        [Test]
         public void Snowed_KeepsWeights_AndWhitensFlatGroundFirst()
         {
             var alpha = new float[1, 2, 4];

@@ -116,6 +116,27 @@ MonoBehaviour:
   galeHours: 5
   galeRampHours: 1
   galeWind: 0.6
+  cloudChance: 0.45
+  cloudHours: 7
+  cloudOvercast: 0.75
+  rainChancePerHalfDay: 0.22
+  rainHours: 4
+  rainFog: 0.012
+  rainWind: 0.1
+  rainDropsPerSecond: 900
+  fogChancePerDay: 0.25
+  fogStartHours: {x: 3, y: 6}
+  fogHours: 4
+  mistFog: 0.07
+  thunderChancePerDay: 0.12
+  thunderHours: 3
+  thunderMinTemperature: 4
+  strikeSlotHours: 0.25
+  strikeChancePerSlot: 0.08
+  strikeCellMetres: 96
+  strikeTreeReach: 25
+  treeBurnHours: 1.5
+  fireLook: {fileID: 2073517317067300436, guid: f72ac94a48b6aed40b38620b64d34cc1, type: 3}
   flakeMaterial: {fileID: 2100000, guid: 92332ecb1b7338745965baeeb847ad93, type: 2}
   flakesPerSecond: 500
   blizzardFlakesPerSecond: 1300

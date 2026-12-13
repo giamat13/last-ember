@@ -41,6 +41,36 @@ namespace LastEmber.Core
         [Tooltip("Wind added by a spell of strong wind (0..1 wind strength).")]
         public float galeWind = 0.6f;
 
+        [Header("Clouds, rain and fog (#60, #123, #124)")]
+        [Range(0f, 1f)] public float cloudChance = 0.45f;
+        public float cloudHours = 7f;
+        [Tooltip("Overcast (0..1) under a full cloud cover without rain.")]
+        public float cloudOvercast = 0.75f;
+        [Range(0f, 1f)] public float rainChancePerHalfDay = 0.22f;
+        public float rainHours = 4f;
+        public float rainFog = 0.012f;
+        public float rainWind = 0.1f;
+        public float rainDropsPerSecond = 900f;
+        [Range(0f, 1f)] public float fogChancePerDay = 0.25f;
+        [Tooltip("Hours of the day between which the morning fog may start.")]
+        public Vector2 fogStartHours = new Vector2(3f, 6f);
+        public float fogHours = 4f;
+        [Tooltip("Extra fog density in thick fog (0.07 = you see about 40 m).")]
+        public float mistFog = 0.07f;
+
+        [Header("Lightning (#193)")]
+        [Range(0f, 1f)] public float thunderChancePerDay = 0.12f;
+        public float thunderHours = 3f;
+        public float thunderMinTemperature = 4f;
+        public float strikeSlotHours = 0.25f;
+        [Range(0f, 1f)] public float strikeChancePerSlot = 0.08f;
+        public float strikeCellMetres = 96f;
+        [Tooltip("A strike lights the nearest tree within this distance.")]
+        public float strikeTreeReach = 25f;
+        public float treeBurnHours = 1.5f;
+        [Tooltip("The campfire prefab: a burning tree borrows its flames and smoke.")]
+        public Component fireLook;
+
         [Header("Snow on the ground")]
         [Tooltip("Metres of snow an hour of the heaviest snowfall adds.")]
         public float snowfallPerHour = 0.03f;

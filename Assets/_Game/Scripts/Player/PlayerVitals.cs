@@ -184,6 +184,7 @@ namespace LastEmber.Player
                 InWater = ctx.Motor.InWater,
                 NearFire = NearFire,
                 CoveredWithHide = IsCoveredWithHide,
+                Rain = Sheltered ? 0f : Weather.Rain,
                 RealSeconds = dt,
                 Sleeping = Sleeping,
                 Seated = Seated,

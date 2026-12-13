@@ -33,6 +33,8 @@ namespace LastEmber.Core
             switch (name)
             {
                 case "wind": return new[] { Loop("wind", 12f, WindSample) };
+                case "rain": return new[] { Loop("rain", 6f, RainSample) };
+                case "thunder": return Variants("thunder", 3, (i, r) => Thunder(r));
                 case "river": return new[] { Loop("river", 8f, RiverSample) };
                 case "fire": return new[] { Loop("fire", 6f, FireSample) };
                 case "night": return new[] { Loop("night", 10f, NightSample) };
@@ -125,6 +127,31 @@ namespace LastEmber.Core
         }
 
         // ---------- loops ----------
+        private static float RainSample(float t, System.Random r, ref float lp, ref float prev)
+        {
+            // a soft hiss with single drops ticking through it
+            float n = Noise(r);
+            lp += (n - lp) * 0.35f;
+            float drop = r.NextDouble() < 0.002 ? Noise(r) * 2.5f : 0f;
+            return lp * 0.6f + drop;
+        }
+
+        private static float[] Thunder(System.Random r)
+        {
+            var d = new float[Rate * 4];
+            float lp = 0f, lp2 = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                lp += (Noise(r) - lp) * 0.05f;
+                lp2 += (lp - lp2) * 0.05f;
+                float roll = 0.6f + 0.4f * Mathf.Sin(t * 9f) * Mathf.Sin(t * 3.3f);
+                d[i] = lp2 * roll * Mathf.Exp(-t * 0.9f) * Mathf.Min(1f, t * 30f);
+            }
+            Normalize(d, 0.9f);
+            return d;
+        }
+
         private static float WindSample(float t, System.Random r, ref float lp, ref float lp2)
         {
             float gust = 0.55f + 0.45f * Mathf.Sin(t * 0.37f) * Mathf.Sin(t * 0.11f + 1f);

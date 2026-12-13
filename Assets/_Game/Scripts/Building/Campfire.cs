@@ -50,6 +50,13 @@ namespace LastEmber.Building
         private static bool firstFireEver = true;
         private float flickerSeed;
 
+        [Tooltip("Game minutes of hard rain that put out a fire with no roof.")]
+        [SerializeField] private float rainDouseMinutes = 25f;
+        private float soaked;
+
+        public ParticleSystem Flames => flames;
+        public ParticleSystem Smoke => smoke;
+        public ParticleSystem Embers => embers;
         public bool IsLit => lit;
         /// <summary>Burning or embers still glowing: too hot to take apart.</summary>
         public bool IsHot => lit || EmbersHot;
@@ -104,6 +111,7 @@ namespace LastEmber.Building
         private void Update()
         {
             float gameMinutes = GameClock.ToGameHours(Time.deltaTime) * 60f;
+            RainOn(gameMinutes);
             if (lit)
             {
                 if (!eternal) fuelMinutes -= gameMinutes;
@@ -138,6 +146,27 @@ namespace LastEmber.Building
                 fireLight.enabled = false;
                 SetEmberGlow(0f);
             }
+        }
+
+        // rain drowns a fire and its embers unless a roof is over it (#123)
+        private void RainOn(float gameMinutes)
+        {
+            float rain = Weather.Rain;
+            if (eternal || (!lit && !EmbersHot) || rain < 0.2f || Shelter.At(transform.position + Vector3.up * 0.3f) != null)
+            {
+                soaked = Mathf.Max(0f, soaked - gameMinutes);
+                return;
+            }
+            if (!lit) { emberMinutesLeft = Mathf.Max(0f, emberMinutesLeft - gameMinutes * rain * 4f); return; }
+            float half = rainDouseMinutes * 0.5f;
+            bool warn = soaked < half && soaked + gameMinutes * rain >= half;
+            soaked += gameMinutes * rain;
+            if (warn) GameEvents.Message(Loc.Get("msg.fireinrain"), MessageKind.Ambient);
+            if (soaked < rainDouseMinutes) return;
+            soaked = 0f;
+            emberMinutesLeft = 0f;
+            SetLit(false, false);
+            GameEvents.Message(Loc.Get("msg.firedoused"), MessageKind.Ambient);
         }
 
         /// <summary>Things thrown into the flames burn up; fuel among them feeds the fire (#219).</summary>
@@ -248,12 +277,44 @@ namespace LastEmber.Building
             return best;
         }
 
+        /// <summary>What the held torch or ember carrier can do at any open flame.</summary>
+        public static string TakeFireLabel(PlayerContext p)
+        {
+            var torch = Torch(p);
+            if (torch == null) return null;
+            if (torch.item.smoulders) return Loc.Get("hud.takeember");
+            return torch.lit ? null : Loc.Get("hud.lighttorch");
+        }
+
+        public static bool TakeFire(PlayerContext p, Vector3 at)
+        {
+            var torch = Torch(p);
+            if (torch != null && torch.item.smoulders)
+            {
+                // a fresh piece of fungus takes an ember from the fire (and renews a weak one)
+                var fungus = torch.item.refuelItem;
+                if (fungus != null && !p.Bag.Inventory.Remove(fungus, 1)) { GameEvents.Message(Loc.Get("msg.needfungus"), MessageKind.Denied); return true; }
+                torch.lit = true; torch.burnedMinutes = 0f;
+                PlayerAudio.PlayAt(PlayerAudio.Sfx.Ignite, at);
+                GameEvents.Message(Loc.Get("msg.emberfilled"));
+                return true;
+            }
+            if (torch != null && !torch.lit)
+            {
+                torch.lit = true;
+                PlayerAudio.PlayAt(PlayerAudio.Sfx.Ignite, at);
+                GameEvents.Message(Loc.Get("msg.torchlit"));
+                return true;
+            }
+            return false;
+        }
+
         public string GetActionLabel(PlayerContext p)
         {
             var held = p.HeldItem;
             var torch = Torch(p);
-            if (lit && torch != null && torch.item.smoulders) return Loc.Get("hud.takeember");
-            if (lit && torch != null && !torch.lit) return Loc.Get("hud.lighttorch");
+            var take = lit ? TakeFireLabel(p) : null;
+            if (take != null) return take;
             if (!lit && !EmbersHot)
             {
                 var flame = Flame(p);
@@ -289,23 +350,7 @@ namespace LastEmber.Building
         {
             var inv = p.Bag.Inventory;
             var torch = Torch(p);
-            if (lit && torch != null && torch.item.smoulders)
-            {
-                // a fresh piece of fungus takes an ember from the fire (and renews a weak one)
-                var fungus = torch.item.refuelItem;
-                if (fungus != null && !inv.Remove(fungus, 1)) { GameEvents.Message(Loc.Get("msg.needfungus"), MessageKind.Denied); return; }
-                torch.lit = true; torch.burnedMinutes = 0f;
-                PlayerAudio.PlayAt(PlayerAudio.Sfx.Ignite, transform.position);
-                GameEvents.Message(Loc.Get("msg.emberfilled"));
-                return;
-            }
-            if (lit && torch != null && !torch.lit)
-            {
-                torch.lit = true;
-                PlayerAudio.PlayAt(PlayerAudio.Sfx.Ignite, transform.position);
-                GameEvents.Message(Loc.Get("msg.torchlit"));
-                return;
-            }
+            if (lit && TakeFire(p, transform.position)) return;
             var flameIn = lit ? null : Flame(p);
             if (flameIn != null)
             {

@@ -83,6 +83,7 @@ namespace LastEmber.Survival
             public bool InWater;
             public bool NearFire;
             public bool CoveredWithHide;
+            public float Rain;                  // 0..1 falling on you (0 under a roof)
             public float RealSeconds;           // for wetness in water
             public bool Sleeping;
             public bool Seated;                 // sitting rests you a little: rest drains slower
@@ -120,7 +121,13 @@ namespace LastEmber.Survival
 
             // Wetness
             if (input.InWater) Wetness = Mathf.Min(Max, Wetness + s.wetnessGainInWaterPerSecond * input.RealSeconds);
-            else Wetness = Mathf.Max(0f, Wetness - (input.NearFire ? s.wetnessDryNearFirePerHour : s.wetnessDryPerHour) * h);
+            else
+            {
+                // rain soaks you unless a hide covers you; only a fire dries you while it falls (#123)
+                float rain = input.CoveredWithHide ? 0f : input.Rain;
+                float dry = input.NearFire ? s.wetnessDryNearFirePerHour : rain > 0f ? 0f : s.wetnessDryPerHour;
+                Wetness = Mathf.Clamp(Wetness + (rain * s.wetnessGainInRainPerHour - dry) * h, 0f, Max);
+            }
 
             // Warmth moves with the effective temperature.
             float delta = input.EffectiveTemperatureC - s.comfortTemperatureC;

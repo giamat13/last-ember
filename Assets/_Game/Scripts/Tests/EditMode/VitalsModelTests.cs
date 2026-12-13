@@ -17,6 +17,22 @@ namespace LastEmber.Tests
             new VitalsModel.TickInput { GameHours = h, EffectiveTemperatureC = tempC };
 
         [Test]
+        public void Rain_Soaks_UnlessCovered_AndFireDries()
+        {
+            var v = new VitalsModel(settings);
+            var t = Hours(1f, settings.comfortTemperatureC);
+            t.Rain = 1f;
+            v.Tick(t);
+            Assert.AreEqual(settings.wetnessGainInRainPerHour, v.Wetness, 0.01f);
+            t.NearFire = true;
+            v.Tick(t);
+            Assert.AreEqual(0f, v.Wetness, 0.01f);
+            t.NearFire = false; t.CoveredWithHide = true;
+            v.Tick(t);
+            Assert.AreEqual(0f, v.Wetness, 0.01f);
+        }
+
+        [Test]
         public void UntreatedWoundGetsInfectedAndPasses()
         {
             var v = new VitalsModel(settings);
