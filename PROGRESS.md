@@ -119,4 +119,4 @@ Done: 22-step guide for beginners (never asks the impossible: what is missing sh
 
 
 - **Wolf pup taming (2026-12-13, #78):** orphan pup after killing a wolf, fed on different days, follows/guards/warns/hunts (see DECISIONS). Also: brings meat, swims, sit/calm/attack orders, carried in the bag for a short while, walk/run/sprint with breath, hunger, health and skills. Debug `spawn wolf_pup`. Placeholder: the pup is the adult wolf model scaled down. Known limit: co-op guests see it pup-sized and cannot feed it. Verified in editor Play Mode by script (feed, follow, stay, fight, save/load); not yet played by hand.
-- **Healing plants (2026-12-13, #113):** wounds, infection, yarrow and new plantain; debug `wound [infect|clear]`. Not yet tried in game; EditMode tests written, not run.
+- **Healing plants (2026-12-13, #113):** wounds, infection, yarrow and new plantain; debug `wound [infect|clear]`. Not yet tried in game; EditMode tests pass (227).
