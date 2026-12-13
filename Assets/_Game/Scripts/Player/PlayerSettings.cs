@@ -34,6 +34,26 @@ namespace LastEmber.Player
         [Tooltip("How fast the slope slowdown follows the ground (per second).")]
         public float slopeSmoothing = 4f;
 
+        [Header("Wind (#125)")]
+        [Tooltip("Wind strength (0..1) below which it does not change walking speed.")]
+        public float windCalmStrength = 0.3f;
+        [Tooltip("Share of speed lost walking straight into the strongest wind, and gained walking with it.")]
+        public float windAgainstSlowdown = 0.35f;
+        public float windWithBoost = 0.15f;
+        [Tooltip("Wind strength above which it pushes you even while you stand.")]
+        public float windPushStrength = 0.6f;
+        [Tooltip("Push in the strongest wind (m/s).")]
+        public float windPushSpeed = 0.8f;
+
+        /// <param name="along">Dot of the walking direction and the wind: 1 = wind at your back, -1 = in your face.</param>
+        /// <param name="bodyFactor">Below 1 for a strong, heavy build, above 1 for a light one.</param>
+        public float WindSpeedMultiplier(float along, float strength, float bodyFactor) =>
+            1f + along * Mathf.InverseLerp(windCalmStrength, 1f, strength) * bodyFactor * (along < 0f ? windAgainstSlowdown : windWithBoost);
+
+        /// <summary>Metres per second the wind drags a standing body.</summary>
+        public float WindPush(float strength, float bodyFactor) =>
+            Mathf.InverseLerp(windPushStrength, 1f, strength) * windPushSpeed * bodyFactor;
+
         [Header("Swimming (m/s)")]
         [Tooltip("Water this deep at the feet (m) means swimming: about chest deep.")]
         public float swimDepth = 1.1f;

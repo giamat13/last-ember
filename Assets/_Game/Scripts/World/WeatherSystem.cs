@@ -22,6 +22,8 @@ namespace LastEmber.World
         private ParticleSystemRenderer flakeRenderer;
         private double warnedStorm = double.NaN;
         private float snow, blizzard, storm, warning;
+        private float gale;
+        private bool toldGale;
 
         /// <summary>The model the sky runs on (null before the first frame). For debug: when is the next storm.</summary>
         public WeatherModel Model => model;
@@ -53,15 +55,16 @@ namespace LastEmber.World
             var sky = model.SkyAt(now);
             if (Weather.Override == WeatherOverride.Auto)
             {
-                snow = sky.snow; blizzard = sky.blizzard; storm = sky.storm; warning = sky.warning;
+                snow = sky.snow; blizzard = sky.blizzard; storm = sky.storm; warning = sky.warning; gale = sky.gale;
             }
             else
             {
                 var o = Weather.Override;
                 float step = Time.deltaTime * debugBlendPerSecond;
-                snow = Mathf.MoveTowards(snow, o == WeatherOverride.Clear ? 0f : o == WeatherOverride.Snow ? 0.6f : 1f, step);
+                snow = Mathf.MoveTowards(snow, o == WeatherOverride.Clear || o == WeatherOverride.Wind ? 0f : o == WeatherOverride.Snow ? 0.6f : 1f, step);
                 blizzard = Mathf.MoveTowards(blizzard, o == WeatherOverride.Blizzard || o == WeatherOverride.Storm ? 1f : 0f, step);
                 storm = Mathf.MoveTowards(storm, o == WeatherOverride.Storm ? 1f : 0f, step);
+                gale = Mathf.MoveTowards(gale, o == WeatherOverride.Wind ? 1f : 0f, step);
                 warning = 0f;
             }
 
@@ -70,10 +73,12 @@ namespace LastEmber.World
             Weather.Storm = storm;
             Weather.Overcast = Mathf.Clamp01(Mathf.Max(snow * 1.5f, blizzard, warning));
             Weather.ExtraFog = snow * settings.snowFog + blizzard * settings.blizzardFog + warning * settings.snowFog;
-            Weather.ExtraWind = snow * settings.snowWind + blizzard * settings.blizzardWind + warning * settings.snowWind * 2f;
+            Weather.ExtraWind = snow * settings.snowWind + blizzard * settings.blizzardWind + warning * settings.snowWind * 2f
+                                + gale * settings.galeWind;
             Weather.SnowDepth = Weather.ForcedDepth ?? model.DepthAt(now);
 
             WarnOfStorm(now);
+            TellOfGale();
             UpdateFlakes();
         }
 
@@ -83,6 +88,15 @@ namespace LastEmber.World
             if (warning <= 0f || !model.StormIn(model.YearOf(now), out double start, out _) || start == warnedStorm) return;
             warnedStorm = start;
             GameEvents.Message(Loc.Get("msg.stormcoming"), MessageKind.Ambient);
+        }
+
+        /// <summary>Once as a strong wind rises (a blizzard says it for itself).</summary>
+        private void TellOfGale()
+        {
+            if (gale <= 0f) toldGale = false;
+            if (toldGale || gale < 0.5f || blizzard > 0.5f) return;
+            toldGale = true;
+            GameEvents.Message(Loc.Get("msg.strongwind"), MessageKind.Ambient);
         }
 
         // ---------- Flakes ----------

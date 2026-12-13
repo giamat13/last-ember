@@ -92,6 +92,37 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void StrongWind_ComesNowAndThen_InEverySeason_SameForAll()
+        {
+            var a = Model(42); var b = Model(42);
+            for (int season = 0; season < 4; season++)
+            {
+                int hours = 0, windy = 0;
+                for (double h = SeasonStart(1, season); h < SeasonStart(1, season) + Dps * 24; h += 0.25, hours++)
+                {
+                    float g = a.SkyAt(h).gale;
+                    Assert.AreEqual(g, b.SkyAt(h).gale);
+                    Assert.That(g, Is.InRange(0f, 1f));
+                    if (g > 0.5f) windy++;
+                }
+                Assert.That(windy / (float)hours, Is.InRange(0.01f, 0.35f), "season " + season);
+            }
+        }
+
+        [Test]
+        public void Wind_SlowsAgainst_HelpsBehind_PushesOnlyWhenStrong()
+        {
+            var p = ScriptableObject.CreateInstance<LastEmber.Player.PlayerSettings>();
+            Assert.AreEqual(1f, p.WindSpeedMultiplier(-1f, 0.2f, 1f), 1e-5f);
+            Assert.Less(p.WindSpeedMultiplier(-1f, 1f, 1f), p.WindSpeedMultiplier(-1f, 0.6f, 1f));
+            Assert.Greater(p.WindSpeedMultiplier(1f, 1f, 1f), 1f);
+            Assert.AreEqual(0f, p.WindPush(0.5f, 1f));
+            Assert.AreEqual(p.windPushSpeed, p.WindPush(1f, 1f), 1e-5f);
+            Assert.Less(p.WindPush(1f, 0.8f), p.WindPush(1f, 1f));
+            Object.DestroyImmediate(p);
+        }
+
+        [Test]
         public void Snowed_KeepsWeights_AndWhitensFlatGroundFirst()
         {
             var alpha = new float[1, 2, 4];

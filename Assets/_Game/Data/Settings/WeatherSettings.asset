@@ -112,6 +112,10 @@ MonoBehaviour:
   overcastSkyDim: 0.55
   snowWind: 0.15
   blizzardWind: 0.6
+  galeChancePerHalfDay: 0.3
+  galeHours: 5
+  galeRampHours: 1
+  galeWind: 0.6
   flakeMaterial: {fileID: 2100000, guid: 92332ecb1b7338745965baeeb847ad93, type: 2}
   flakesPerSecond: 500
   blizzardFlakesPerSecond: 1300

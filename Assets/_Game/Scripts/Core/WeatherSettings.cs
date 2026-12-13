@@ -32,6 +32,15 @@ namespace LastEmber.Core
         [Tooltip("Game hours before the storm when the sky turns heavy and the wind rises.")]
         public float stormWarningHours = 8f;
 
+        [Header("Strong wind (#125)")]
+        [Tooltip("Chance that a half day has a spell of strong wind.")]
+        [Range(0f, 1f)] public float galeChancePerHalfDay = 0.3f;
+        public float galeHours = 5f;
+        [Tooltip("Game hours the wind takes to rise and to drop.")]
+        public float galeRampHours = 1f;
+        [Tooltip("Wind added by a spell of strong wind (0..1 wind strength).")]
+        public float galeWind = 0.6f;
+
         [Header("Snow on the ground")]
         [Tooltip("Metres of snow an hour of the heaviest snowfall adds.")]
         public float snowfallPerHour = 0.03f;

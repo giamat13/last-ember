@@ -19,6 +19,8 @@ namespace LastEmber.Core
             public float storm;
             /// <summary>0..1 in the hours before the long storm: the sky turns heavy, the wind rises.</summary>
             public float warning;
+            /// <summary>0..1 a spell of strong wind, any season (#125).</summary>
+            public float gale;
         }
 
         private readonly WeatherSettings s;
@@ -99,7 +101,21 @@ namespace LastEmber.Core
             }
             sky.snow = Mathf.Max(sky.snow, sky.storm);
             sky.blizzard = Mathf.Max(sky.blizzard, sky.storm);
+            sky.gale = GaleAt(hours);
             return sky;
+        }
+
+        /// <summary>Each half day may hold one spell of strong wind, at a random time inside it.</summary>
+        private float GaleAt(double hours)
+        {
+            const double block = 12.0;
+            long i = (long)Math.Floor(hours / block);
+            uint h = Hash(seed, (int)i, 125);
+            if ((h & 0xFF) / 256f >= s.galeChancePerHalfDay) return 0f;
+            double length = Math.Min(Math.Max(0.5f, s.galeHours), block);
+            double a = i * block + ((h >> 8) % 1000) / 1000.0 * (block - length);
+            double ramp = Math.Max(0.1, s.galeRampHours);
+            return (float)Math.Max(0.0, Math.Min(1.0, Math.Min(hours - a, a + length - hours) / ramp));
         }
 
         /// <summary>Metres of snow on open flat ground: all that fell since the last summer, less what melted.</summary>

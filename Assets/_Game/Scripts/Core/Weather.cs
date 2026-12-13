@@ -3,7 +3,7 @@ using UnityEngine;
 namespace LastEmber.Core
 {
     /// <summary>Debug: forces the sky (local only, not saved).</summary>
-    public enum WeatherOverride { Auto, Clear, Snow, Blizzard, Storm }
+    public enum WeatherOverride { Auto, Clear, Snow, Blizzard, Storm, Wind }
 
     /// <summary>
     /// Read-only view of the weather now, for every system. Written only by the weather system (see <see cref="WeatherModel"/>).

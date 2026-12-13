@@ -121,6 +121,12 @@ namespace LastEmber.Player
             slopeMultiplier = Mathf.MoveTowards(slopeMultiplier, slopeTarget, dt * settings.slopeSmoothing);
             speed *= slopeMultiplier;
 
+            // wind: a roof or the water keeps it off; a strong build stands firmer in it (#125)
+            bool inWind = !ctx.Vitals.Sheltered && !ctx.Vitals.IsDead && !ctx.Vitals.Seated && !ctx.Sleep.Asleep && !(InWater && WaterDepth > settings.swimDepth);
+            float windBody = 1f / Mathf.Max(0.5f, LastEmber.Core.GameSession.Human.carryMultiplier);
+            if (inWind) speed *= settings.WindSpeedMultiplier(Vector3.Dot(wish.normalized, WindSystem.Direction), WindSystem.Strength, windBody);
+            Vector3 push = inWind ? WindSystem.Direction * settings.WindPush(WindSystem.Strength, windBody) : Vector3.zero;
+
             Vector3 targetVel = wish * speed;
             Vector3 horiz = new Vector3(velocity.x, 0f, velocity.z);
             float accel = cc.isGrounded ? settings.acceleration : settings.acceleration * settings.airControl;
@@ -157,9 +163,11 @@ namespace LastEmber.Player
             velocity.x = horiz.x; velocity.z = horiz.z;
 
             float yBefore = transform.position.y;
-            cc.Move(velocity * dt);
+            cc.Move((velocity + push) * dt);
 
-            HorizontalSpeed = new Vector3(cc.velocity.x, 0f, cc.velocity.z).magnitude;
+            // being blown along is not walking: no steps or footstep noise from the push alone
+            Vector3 own = cc.velocity - push;
+            HorizontalSpeed = Mathf.Min(new Vector2(own.x, own.z).magnitude, horiz.magnitude);
 
             // Landing & falls
             if (!cc.isGrounded && wasGrounded) fallStartY = yBefore;

@@ -469,7 +469,7 @@ namespace LastEmber.UI
                 else if (command == "fog")
                     options.AddRange(new[] { "set", "reset" });
                 else if (command == "weather")
-                    options.AddRange(new[] { "auto", "clear", "snow", "blizzard", "storm" });
+                    options.AddRange(new[] { "auto", "clear", "snow", "blizzard", "storm", "wind" });
                 else if (command == "snow")
                     options.AddRange(new[] { "set", "add", "reset" });
                 else if (command == "afk" || command == "pvp" || command == "aim")
@@ -969,7 +969,7 @@ namespace LastEmber.UI
                         }
                 }
                 GameEvents.Message(Loc.Format("debug.command.weather.state", Weather.Snowfall * 100f, Weather.Blizzard * 100f,
-                    Weather.SnowDepth * 100f, Weather.Override.ToString().ToLowerInvariant(), storm), MessageKind.Ambient);
+                    Weather.SnowDepth * 100f, Weather.Override.ToString().ToLowerInvariant(), storm, LastEmber.Core.WindSystem.Strength * 100f), MessageKind.Ambient);
                 return;
             }
             if (parts.Length != 2 || !Enum.TryParse(parts[1], true, out WeatherOverride o))
