@@ -168,20 +168,17 @@ namespace LastEmber.EditorTools
             t.fogDensity = Curve((0, 0.012f), (5f, 0.014f), (7f, 0.018f), (10f, 0.008f), (18f, 0.008f), (21f, 0.011f), (24, 0.012f));
 
             // The whole procedural sky dome changes over the day; low sun thickens the atmosphere.
+            // Eight keys at most (Unity's gradient limit); before the first and after the last it stays night.
             t.skyboxTint = G(
-                (0, new Color(0.30f, 0.36f, 0.52f)), (4.8f, new Color(0.36f, 0.42f, 0.58f)),
-                (5.6f, new Color(0.48f, 0.40f, 0.52f)), (6.3f, new Color(0.78f, 0.48f, 0.38f)),
+                (4.8f, new Color(0.30f, 0.36f, 0.52f)), (6.3f, new Color(0.78f, 0.48f, 0.38f)),
                 (7.2f, new Color(0.64f, 0.55f, 0.56f)), (9f, new Color(0.52f, 0.62f, 0.76f)),
                 (18f, new Color(0.52f, 0.62f, 0.76f)), (19.4f, new Color(0.69f, 0.48f, 0.42f)),
-                (20.2f, new Color(0.86f, 0.48f, 0.34f)), (21.1f, new Color(0.47f, 0.38f, 0.52f)),
-                (22.2f, new Color(0.31f, 0.36f, 0.52f)), (24, new Color(0.30f, 0.36f, 0.52f)));
+                (20.2f, new Color(0.86f, 0.48f, 0.34f)), (22.2f, new Color(0.30f, 0.36f, 0.52f)));
             t.skyboxGroundColor = G(
-                (0, new Color(0.018f, 0.025f, 0.05f)), (4.8f, new Color(0.045f, 0.055f, 0.09f)),
-                (5.6f, new Color(0.10f, 0.065f, 0.09f)), (6.3f, new Color(0.34f, 0.16f, 0.12f)),
+                (4.8f, new Color(0.018f, 0.025f, 0.05f)), (6.3f, new Color(0.34f, 0.16f, 0.12f)),
                 (7.2f, new Color(0.30f, 0.21f, 0.19f)), (9f, new Color(0.25f, 0.28f, 0.31f)),
                 (18f, new Color(0.25f, 0.28f, 0.31f)), (19.4f, new Color(0.34f, 0.17f, 0.12f)),
-                (20.2f, new Color(0.42f, 0.18f, 0.12f)), (21.1f, new Color(0.09f, 0.065f, 0.11f)),
-                (22.2f, new Color(0.025f, 0.03f, 0.06f)), (24, new Color(0.018f, 0.025f, 0.05f)));
+                (20.2f, new Color(0.42f, 0.18f, 0.12f)), (22.2f, new Color(0.018f, 0.025f, 0.05f)));
             t.skyboxExposureByElevation = ElevationCurve(
                 (-90f, 0.02f), (-18f, 0.02f), (-8f, 0.035f), (-4f, 0.10f), (-1f, 0.25f),
                 (0f, 0.42f), (1f, 0.56f), (4f, 0.78f), (10f, 0.98f), (20f, 1.08f), (90f, 1.1f));

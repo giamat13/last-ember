@@ -88,7 +88,7 @@ namespace LastEmber.Tests
             var v = new VitalsModel(settings);
             for (int i = 0; i < 48 && !v.IsDead; i++)
             {
-                v.Eat(100f, 100f);
+                v.Hunger = v.Thirst = VitalsModel.Max; // fed without eating: a meal would also heal
                 v.Tick(Hours(1f, -10f));
             }
             Assert.IsTrue(v.IsDead);

@@ -64,6 +64,7 @@ namespace LastEmber.Net
             nextUpload = Time.unscaledTime + guestUploadSeconds;
             var data = new SaveData();
             player.Capture(data);
+            if (StatsRecorder.Instance != null) StatsRecorder.Instance.Capture(data);
             CoopNet.SendToHost(PlayerChannel, JsonUtility.ToJson(data.player));
         }
 
