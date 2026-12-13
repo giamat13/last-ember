@@ -257,3 +257,4 @@ Tuning only, in the data assets (old saves get it too):
 
 
 - 2026-12-13: Pause menu cut to Resume / Statistics / Settings / Save & leave (user approved docs/plans/pause-menu.html). Export and Quit live in the main menu; Change look on the K screen; guide: F1, or Settings on a gamepad. Statistics are per character (PlayerSave.stats); a co-op guest's kills are not counted.
+- 2026-12-13: Co-op kick/ban/unban (#224): world owner and ops may use them; bans are saved per world by player id + name. A banned player is refused when the host would send the world (the ban list is only known once it is loaded), not at connection approval. Players without an account are named Stranger-xxxx.

@@ -220,7 +220,7 @@ namespace LastEmber.UI
 
             var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
-            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · health · warmth · hunger · thirst · rest · speed · burn · tutorial · cheats  |  TAB", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · health · warmth · hunger · thirst · rest · speed · burn · kick · ban · unban · tutorial · cheats  |  TAB", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 28f));
 
             debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 664f, 52f, 22f);
@@ -401,7 +401,7 @@ namespace LastEmber.UI
             var options = new List<string>();
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "aim", "afk", "pvp", "op", "deop", "tutorial" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -457,6 +457,12 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "on", "off" });
                 else if (command == "tutorial")
                     options.AddRange(new[] { "start", "next", "end" });
+                else if (command == "kick" || command == "ban" || command == "unban")
+                {
+                    if (command == "ban") options.Add("list");
+                    foreach (var p in LastEmber.Net.CoopPermissions.Players)
+                        if (command != "unban" || p.banned) options.Add(p.name);
+                }
             }
             else if (tokens.Length == 2)
             {
@@ -590,6 +596,13 @@ namespace LastEmber.UI
             {
                 if (parts.Length == 2 && (parts[1] == "on" || parts[1] == "off")) GameEvents.PvpRequested(parts[1] == "on");
                 else GameEvents.Message(Loc.Get("pvp.usage"), MessageKind.Denied);
+                return;
+            }
+            if (commandName == "kick" || commandName == "ban" || commandName == "unban")
+            {
+                if (commandName == "ban" && parts.Length == 2 && parts[1] == "list") GameEvents.ModerationRequested("list", "", "");
+                else if (parts.Length >= 2) GameEvents.ModerationRequested(commandName, parts[1], string.Join(" ", parts, 2, parts.Length - 2));
+                else GameEvents.Message(Loc.Get("mod.usage"), MessageKind.Denied);
                 return;
             }
             if (commandName == "op" || commandName == "deop")

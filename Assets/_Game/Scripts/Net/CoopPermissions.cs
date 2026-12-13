@@ -19,6 +19,8 @@ namespace LastEmber.Net
         /// <summary>Players may hurt each other in this world (the host decides every hit).</summary>
         public static bool Pvp { get; private set; }
         private static readonly HashSet<string> ops = new HashSet<string>();
+        /// <summary>Everyone who joined this world, with who is banned.</summary>
+        public static List<KnownPlayer> Players { get; private set; } = new List<KnownPlayer>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Hook()
@@ -38,6 +40,7 @@ namespace LastEmber.Net
         {
             OwnerUid = "";
             ops.Clear();
+            Players = new List<KnownPlayer>();
             Pvp = false;
         }
 
@@ -86,6 +89,7 @@ namespace LastEmber.Net
             data.ownerUid = OwnerUid;
             data.pvp = Pvp;
             data.ops = new List<string>(ops);
+            data.players = Players;
         }
 
         public void Restore(SaveData data)
@@ -93,6 +97,7 @@ namespace LastEmber.Net
             OwnerUid = data.ownerUid ?? "";
             var world = WorldLibrary.ActiveRecord;
             Pvp = world != null ? world.pvp : data.pvp; // the menu setting wins on the owner's computer
+            Players = data.players ?? new List<KnownPlayer>();
             ops.Clear();
             if (data.ops != null) foreach (var n in data.ops) ops.Add(n);
         }

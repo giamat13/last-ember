@@ -26,13 +26,19 @@ namespace LastEmber.Net
         private static TaskCompletionSource<string> waitingForWorld;
         private float nextWaitLog;
         private readonly List<ulong> askers = new List<ulong>();
+        [SerializeField, Min(0f)] private float dropDelaySeconds = 1f; // time for the kick text to arrive
+        private const string KickChannel = "mod.kick";
         // shortcut: the guest tells us who they are; fine among friends, use the session's player list if strangers cheat
-        private readonly Dictionary<ulong, string> guestIds = new Dictionary<ulong, string>();
+        private readonly Dictionary<ulong, string> guestIds = CoopModeration.ClientIds;
+        private readonly Dictionary<ulong, string> guestNames = new Dictionary<ulong, string>();
         private float nextUpload;
 
         private void Awake()
         {
             SaveService.GuestSaving += UploadPlayer;
+            CoopModeration.Listen();
+            CoopModeration.Drop = Drop;
+            CoopNet.Listen(KickChannel, (from, text) => { if (from == CoopNet.HostId) Kicked(text); });
             CoopNet.Listen(PlayerChannel, (from, text) =>
             {
                 var manager = GameManager.Instance;
@@ -40,8 +46,11 @@ namespace LastEmber.Net
                 try { GuestSave.Put(manager.Guests, id, JsonUtility.FromJson<PlayerSave>(text)); }
                 catch (ArgumentException e) { Debug.LogWarning($"[Coop] Bad player state from {from}: {e.Message}"); }
             });
-            CoopNet.Listen(AskWorldChannel, (from, id) =>
+            CoopNet.Listen(AskWorldChannel, (from, text) =>
             {
+                var who = (text ?? "").Split('\n');
+                string id = who[0];
+                if (CoopNet.IsHost) guestNames[from] = who.Length > 1 ? who[1] : Loc.Get("coop.noname");
                 if (CoopNet.IsHost) guestIds[from] = id;
                 Debug.Log($"[Coop] World asked by {from}: isHost={CoopNet.IsHost}, worldReady={GameManager.Instance != null && GameManager.Instance.WorldReady}");
                 if (CoopNet.IsHost && !askers.Contains(from)) askers.Add(from);
@@ -88,8 +97,18 @@ namespace LastEmber.Net
             askers.Clear(); // first, so a failed send is not repeated every frame
             var data = SaveService.Capture();
             var known = data.guests;
+            var everyone = data.players;
+            data.players = new List<KnownPlayer>(); // who was here and who is banned stays with the host
+            CoopModeration.RememberHost();
             foreach (ulong guest in guests)
             {
+                // checked here, not on asking: the ban list is only there once the world is loaded
+                if (guestIds.TryGetValue(guest, out var asking))
+                {
+                    var player = WorldPlayers.Remember(everyone, asking, guestNames[guest]);
+                    if (player.banned) { Drop(guest, CoopModeration.Text("mod.youbanned", player.banMessage)); continue; }
+                    GameEvents.Message(Loc.Format("mod.joined", player.name));
+                }
                 // only their own character goes to them
                 var mine = guestIds.TryGetValue(guest, out var id) ? GuestSave.Find(known, id) : null;
                 data.guests = mine != null ? new List<GuestSave> { mine } : new List<GuestSave>();
@@ -97,19 +116,40 @@ namespace LastEmber.Net
             }
         }
 
+        // Host: show them why, then cut the line even if their game ignores it.
+        private async void Drop(ulong client, string text)
+        {
+            CoopNet.Send(KickChannel, text, client);
+            await Task.Delay(TimeSpan.FromSeconds(dropDelaySeconds));
+            var net = Unity.Netcode.NetworkManager.Singleton;
+            if (net != null && net.IsServer && net.ConnectedClients.ContainsKey(client)) net.DisconnectClient(client);
+        }
+
+        // Guest: the host put us out.
+        private async void Kicked(string text)
+        {
+            // still joining: the menu shows it as the reason the join failed
+            if (waitingForWorld != null && waitingForWorld.TrySetException(new RefusedException(text))) return;
+            UploadPlayer();
+            CoopSession.Notice = text;
+            await CoopSession.Instance.Leave();
+            if (GameManager.Instance != null) GameManager.Instance.QuitToMenu();
+            else UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+        }
+
         /// <summary>Guest: asks the host for the world as it is now. The player part is our own from last time, or none (someone new).</summary>
         public async Task<SaveData> FetchWorld()
         {
             Debug.Log($"[Coop] Asking host for the world (online={CoopNet.Online}, guest={CoopNet.IsGuest}, myId={CoopNet.MyId})");
             waitingForWorld = new TaskCompletionSource<string>();
-            CoopNet.SendToHost(AskWorldChannel, AuthenticationService.Instance.PlayerId);
+            CoopNet.SendToHost(AskWorldChannel, AuthenticationService.Instance.PlayerId + "\n" + CoopModeration.LocalName());
             var arrived = waitingForWorld.Task;
             if (await Task.WhenAny(arrived, Task.Delay(TimeSpan.FromSeconds(joinTimeoutSeconds))) != arrived)
             {
                 Debug.LogWarning($"[Coop] No world from host after {joinTimeoutSeconds}s (online={CoopNet.Online}, guest={CoopNet.IsGuest})");
                 throw new TimeoutException(Loc.Get("coop.noworld"));
             }
-            var result = SaveStore.Parse(arrived.Result, out var data);
+            var result = SaveStore.Parse(await arrived, out var data);
             Debug.Log($"[Coop] World parsed: {result}");
             if (result != SaveResult.Ok) throw new InvalidDataException(Loc.Get("save.error." + result));
             data.player = data.guests.Count > 0 ? data.guests[0].player : null;

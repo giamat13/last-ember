@@ -609,7 +609,7 @@ namespace LastEmber.UI
                         return;
                     }
                     // the runner may have just crashed: its heartbeat runs out soon, then we run it
-                    catch (Exception e) when (e.Message != Loc.Get("coop.version") && attempt < settings.joinRetries)
+                    catch (Exception e) when (!(e is LastEmber.Net.RefusedException) && e.Message != Loc.Get("coop.version") && attempt < settings.joinRetries)
                     {
                         Debug.LogWarning("Joining the always-open world failed, trying again: " + e.Message);
                     }

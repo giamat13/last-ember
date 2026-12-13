@@ -95,7 +95,7 @@ namespace LastEmber.Net
             all.Add(this);
             if (IsOwner)
             {
-                playerName.Value = new FixedString64Bytes(string.IsNullOrEmpty(Cloud.UserName) ? Loc.Get("coop.noname") : Cloud.UserName);
+                playerName.Value = new FixedString64Bytes(CoopModeration.LocalName());
                 PlayerAppearance.Changed += SendLook;
                 if (PlayerAppearance.Current != null) SendLook(PlayerAppearance.Current);
                 mayCheat.OnValueChanged += OnMayCheat;
@@ -149,9 +149,16 @@ namespace LastEmber.Net
                 provenUid = uid;
                 provenName = Cloud.Str(user, "name");
                 if (IsSpawned) mayCheat.Value = CoopPermissions.MayCheat(provenUid, provenName);
+                if (uid == CoopPermissions.OwnerUid && CoopModeration.ClientIds.TryGetValue(OwnerClientId, out var id))
+                    WorldPlayers.Remember(CoopPermissions.Players, id, PlayerName).owner = true;
             }
             catch (CloudException e) { Debug.LogWarning("Could not check a player's account: " + e.Message); }
         }
+
+        /// <summary>Host: this client's body, or null.</summary>
+        public static CoopAvatar Of(ulong client) => all.Find(a => a != null && a.OwnerClientId == client);
+
+        public bool MayModerate => mayCheat.Value;
 
         /// <summary>Host: after op/deop, tells every guest whether they may cheat now.</summary>
         public static void RefreshCheats()
