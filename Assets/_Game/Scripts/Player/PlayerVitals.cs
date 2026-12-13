@@ -199,6 +199,8 @@ namespace LastEmber.Player
                 pendingPoisonItem = null;
                 GameEvents.Message(Loc.Format("msg.deadlysick", item != null ? item.displayName.ToLowerInvariant() : "mushroom"), MessageKind.WarnSick);
             }
+            if (res.InfectionStarted) GameEvents.Message(Loc.Get("msg.infected"), MessageKind.WarnSick);
+            if (res.InfectionPassed) GameEvents.Message(Loc.Get("msg.infectionpassed"), MessageKind.Event);
             if (res.Total > 0f)
             {
                 DamageType type = res.ColdDamage > 0 ? DamageType.Cold : res.DehydrationDamage > 0 ? DamageType.Dehydration :
@@ -274,6 +276,18 @@ namespace LastEmber.Player
             GameEvents.PlayerDamaged(amount, type);
             if (type == DamageType.Animal || type == DamageType.Fall) ctx.Look.Shake(Mathf.Clamp(amount / 40f, 0.08f, 0.35f));
             if (Model.IsDead) Die();
+            else if (type == DamageType.Animal && Model.Wound(amount))
+                GameEvents.Message(Loc.Get("msg.wounded"), MessageKind.WarnSick);
+        }
+
+        /// <summary>Chewing or pressing a healing plant. A body that heals fast gets more out of it.</summary>
+        public void UseHerb(ItemDefinition herb)
+        {
+            bool wound = herb.treatsWounds && Model.IsWounded;
+            bool infection = herb.curesInfection && Model.IsInfected;
+            Model.Treat(herb.treatsWounds, herb.curesInfection);
+            if (infection) GameEvents.Message(Loc.Get("msg.infectioncured"), MessageKind.Event);
+            else if (wound) GameEvents.Message(Loc.Get("msg.woundtreated"), MessageKind.Event);
         }
 
         /// <summary>Standing in a lit fire burns: damage each second, with a warning line every few seconds.</summary>
@@ -376,6 +390,8 @@ namespace LastEmber.Player
             s.pendingPoisonItem = pendingPoisonItem;
             s.brokenLegHoursLeft = brokenLegHoursLeft;
             s.isCoveredWithHide = IsCoveredWithHide;
+            s.woundHoursLeft = Model.WoundHoursLeft;
+            s.infectionHoursLeft = Model.InfectionHoursLeft;
             s.rest = Model.Rest;
             s.hasSleepSpot = HasSleepSpot;
             s.sleepSpot = RespawnPoint;
@@ -394,6 +410,8 @@ namespace LastEmber.Player
             brokenLegHoursLeft = s.brokenLegHoursLeft;
             IsCoveredWithHide = s.isCoveredWithHide && ctx.Bag.Inventory.Count("hide") > 0;
             Model.Rest = Level(s.rest);
+            Model.WoundHoursLeft = s.woundHoursLeft;
+            Model.InfectionHoursLeft = s.infectionHoursLeft;
             HasSleepSpot = s.hasSleepSpot;
             if (HasSleepSpot) RespawnPoint = s.sleepSpot;
             sleepSpots.Clear();

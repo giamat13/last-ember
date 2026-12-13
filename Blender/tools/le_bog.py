@@ -144,6 +144,7 @@ FLOWERS = {
     "Yarrow": ((0.14, 0.2, 0.08), (0.36, 0.45, 0.2), (0.32, 0.38, 0.2), (0.88, 0.86, 0.78), (0.78, 0.74, 0.55)),
     "Dryas": ((0.08, 0.14, 0.06), (0.24, 0.32, 0.14), (0.35, 0.25, 0.18), (0.93, 0.92, 0.86), (0.85, 0.66, 0.12)),
     "Marigold": ((0.08, 0.18, 0.05), (0.25, 0.42, 0.12), (0.3, 0.4, 0.15), (0.95, 0.72, 0.05), (0.85, 0.55, 0.05)),
+    "Plantain": ((0.1, 0.2, 0.06), (0.28, 0.44, 0.14), (0.36, 0.4, 0.2), (0.45, 0.42, 0.22), (0.62, 0.6, 0.45)),
 }
 
 
@@ -216,10 +217,47 @@ def _marigold(rnd, segs, step, wide):
     return plant, bloom
 
 
+def _oval_leaf(f, base, d, length, width, rise, u, segs):
+    """A broad ribbed leaf: narrow stalk at base, widest past the middle, blunt tip, lifted and folded along the midrib."""
+    up = Vector((0, 0, 1))
+    side = up.cross(d).normalized()
+    rows = []
+    for i in range(segs + 1):
+        t = i / segs
+        w = width * 0.5 * max(0.12, math.sin(math.pi * min(0.96, t ** 1.3)) if t > 0.15 else 0.12)
+        mid = base + d * (length * t) + up * (rise * math.sin(t * 2.2))
+        rows.append((mid + side * w + up * (w * 0.25), mid, mid - side * w + up * (w * 0.25), t))
+    for (l0, m0, r0, t0), (l1, m1, r1, t1) in zip(rows, rows[1:]):
+        f.quad([l0, m0, m1, l1], [(u + 0.09, t0), (u, t0), (u, t1), (u + 0.09, t1)], _up_normal)
+        f.quad([m0, r0, r1, m1], [(u, t0), (u - 0.09, t0), (u - 0.09, t1), (u, t1)], _up_normal)
+
+
+def _plantain(rnd, segs, step, wide):
+    """A flat rosette of broad ribbed leaves with thin upright seed spikes. The outer leaves and spikes are picked."""
+    plant, bloom = _Fiber(), _Fiber()
+    up = Vector((0, 0, 1))
+    for k in range(11):
+        a = TAU * k / 11 * 3 + rnd.uniform(-0.25, 0.25)
+        d = Vector((math.cos(a), math.sin(a), 0.0))
+        big = k < 6
+        length = rnd.uniform(0.17, 0.23) if big else rnd.uniform(0.09, 0.13)
+        _oval_leaf(bloom if big else plant, d * 0.015 + up * (0.004 + 0.002 * (k % 3)), d, length, length * 0.5,
+                   rnd.uniform(0.02, 0.05) if big else rnd.uniform(0.05, 0.08), rnd.uniform(0.14, 0.34), max(3, segs))
+    for k in range(0, 4, max(1, step - 1)):
+        a = rnd.uniform(0, TAU)
+        d = Vector((math.cos(a), math.sin(a), 0.0))
+        h = rnd.uniform(0.22, 0.32)
+        pts = _arc(d * 0.01, d, h, 0.25, max(2, segs - 1))
+        bloom.blade(pts, 0.0028 * wide, U_LEAF + 0.3, _up_normal, taper=0.3)
+        _blob(bloom, pts[-1], (pts[-1] - pts[-2]).normalized(), rnd.uniform(0.06, 0.09), 0.006 * min(wide, 1.6),
+              8 if step == 1 else 4, U_PETAL)
+    return plant, bloom
+
+
 def build_flower(kind, seed=41):
     cols = FLOWERS[kind]
     mat = plant_atlas("Flower_" + kind, *cols, gloss=0.35 if kind == "Marigold" else 0.15, seed=seed)
-    make = {"Yarrow": _yarrow, "Dryas": _dryas, "Marigold": _marigold}[kind]
+    make = {"Yarrow": _yarrow, "Dryas": _dryas, "Marigold": _marigold, "Plantain": _plantain}[kind]
     coll = collection("Props")
     groups = []
     for step, segs, wide in ((1, 5, 1.0), (2, 3, 1.5), (3, 2, 2.2)):
@@ -241,6 +279,12 @@ def item_flowers(kind, seed=51):
     mat = bpy.data.materials.get("M_Flower_" + kind) or plant_atlas("Flower_" + kind, *FLOWERS[kind], seed=41)
     rnd = random.Random(seed)
     f = _Fiber()
+    if kind == "Plantain":  # a few picked leaves fanned out
+        for k in range(4):
+            a = (k - 1.5) * 0.28 + rnd.uniform(-0.05, 0.05)
+            d = Vector((math.sin(a), math.cos(a), 0.0))
+            _oval_leaf(f, Vector((0, 0, 0.004 + 0.003 * k)), d, rnd.uniform(0.15, 0.2), 0.085, 0.008, rnd.uniform(0.14, 0.34), 6)
+        return _item("SM_Item_Flower_" + kind, f, mat)
     length = {"Yarrow": 0.3, "Dryas": 0.12, "Marigold": 0.2}[kind]
     fwd = Vector((0, 1, 0))
     for k in range(5):

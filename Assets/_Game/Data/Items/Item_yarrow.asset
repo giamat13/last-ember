@@ -26,7 +26,9 @@ MonoBehaviour:
   heldScale: 1
   hungerRestore: 0
   thirstRestore: 0
-  healthChange: 2
+  healthChange: 5
+  treatsWounds: 1
+  curesInfection: 1
   poisonChance: 0
   vision: 0
   unknownName: 
@@ -40,11 +42,15 @@ MonoBehaviour:
   toolType: 0
   damage: 1
   reach: 2
+  swingSeconds: 0
+  staminaFactor: 1
   throwable: 0
   throwSpeed: 22
+  throwableWhenMastered: 0
   durability: 0
   iceDamageFactor: 1
   fuelMinutes: 0
+  flameproof: 0
   extraSlots: 0
   placedPrefab: {fileID: 0}
   carryFactor: 1

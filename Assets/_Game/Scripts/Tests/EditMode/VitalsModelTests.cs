@@ -17,6 +17,28 @@ namespace LastEmber.Tests
             new VitalsModel.TickInput { GameHours = h, EffectiveTemperatureC = tempC };
 
         [Test]
+        public void UntreatedWoundGetsInfectedAndPasses()
+        {
+            var v = new VitalsModel(settings);
+            Assert.IsFalse(v.Wound(settings.woundMinDamage - 1f));
+            Assert.IsTrue(v.Wound(settings.woundMinDamage));
+            Assert.IsTrue(v.Tick(Hours(settings.woundInfectionDelayHours, settings.comfortTemperatureC)).InfectionStarted);
+            v.Treat(true, false); // plantain is too weak now
+            Assert.IsTrue(v.IsInfected);
+            v.Health = v.Hunger = v.Thirst = VitalsModel.Max; // a whole day with no food or water would kill first
+            Assert.IsTrue(v.Tick(Hours(settings.infectionHours, settings.comfortTemperatureC)).InfectionPassed);
+        }
+
+        [Test]
+        public void TreatedWoundStaysClean()
+        {
+            var v = new VitalsModel(settings);
+            v.Wound(settings.woundMinDamage);
+            v.Treat(true, false);
+            Assert.IsFalse(v.Tick(Hours(settings.woundInfectionDelayHours, settings.comfortTemperatureC)).InfectionStarted);
+        }
+
+        [Test]
         public void NeedsAboveMaxStayUntilSpent()
         {
             var v = new VitalsModel(settings) { Hunger = 500f, Health = 300f };

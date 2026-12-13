@@ -414,7 +414,7 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -470,6 +470,8 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "set", "reset" });
                 else if (command == "afk" || command == "pvp" || command == "aim")
                     options.AddRange(new[] { "on", "off" });
+                else if (command == "wound")
+                    options.AddRange(new[] { "infect", "clear" });
                 else if (command == "tutorial")
                     options.AddRange(new[] { "start", "next", "end" });
                 else if (command == "kick" || command == "ban" || command == "unban")
@@ -689,6 +691,7 @@ namespace LastEmber.UI
                 case "freeze": run = RunFreezeCommand; break;
                 case "health": case "warmth": case "hunger": case "thirst": case "rest": run = RunNeedCommand; break;
                 case "speed": run = RunSpeedCommand; break;
+                case "wound": run = RunWoundCommand; break;
                 case "human": run = RunHumanCommand; break;
                 case "burn": run = RunBurnCommand; break;
                 case "aim": run = RunAimCommand; break;
@@ -1151,6 +1154,23 @@ namespace LastEmber.UI
             else if (need == "rest") m.Rest = next;
             else m.Thirst = next;
             GameEvents.Message(Loc.Format("debug.command.need.done", need, current, next, VitalsModel.Max), MessageKind.Ambient);
+        }
+
+        /// <summary>wound: an open wound; wound infect: an infected one; wound clear: healed.</summary>
+        private void RunWoundCommand(string[] parts)
+        {
+            if (ctx == null || ctx.Vitals == null) return;
+            var m = ctx.Vitals.Model;
+            string a = parts.Length == 2 ? parts[1].ToLowerInvariant() : "";
+            if (parts.Length > 2 || (a != "" && a != "infect" && a != "clear"))
+            {
+                GameEvents.Message(Loc.Get("debug.command.wound.usage"), MessageKind.Denied);
+                return;
+            }
+            m.Treat(true, true);
+            if (a == "") m.WoundHoursLeft = 24f;
+            else if (a == "infect") m.InfectionHoursLeft = 72f;
+            GameEvents.Message(Loc.Get(a == "clear" ? "debug.command.wound.clear" : a == "infect" ? "msg.infected" : "msg.wounded"), MessageKind.Ambient);
         }
 
         /// <summary>speed: show the game speed; speed &lt;x&gt;: run everything x times faster (below 1: slower).</summary>

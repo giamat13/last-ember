@@ -64,9 +64,11 @@ namespace LastEmber.Player
             string shown = ItemKnowledge.Name(item);
             Inventory.TakeSlot(index, 1);
             ctx.Vitals.Eat(spoiled ? item.hungerRestore * 0.3f : item.hungerRestore, item.thirstRestore,
-                spoiled ? 1f : item.poisonChance, spoiled ? 0f : item.healthChange);
+                spoiled ? 1f : item.poisonChance,
+                spoiled ? 0f : item.healthChange * (item.treatsWounds || item.curesInfection ? ctx.Vitals.Model.HealScale : 1f));
             GameEvents.Message(spoiled ? Loc.Get("msg.spoiled") : Loc.Format("msg.eat", shown.ToLowerInvariant()));
             PlayerAudio.Play(PlayerAudio.Sfx.Eat);
+            if (!spoiled) ctx.Vitals.UseHerb(item);
             if (!spoiled && item.poisonDelayHours > 0f) ctx.Vitals.PoisonLater(item);
             // you learn a mushroom by eating it (a deadly one only when its poison starts)
             else if (!spoiled && ItemKnowledge.Learn(item.id) && !string.IsNullOrEmpty(item.unknownName))

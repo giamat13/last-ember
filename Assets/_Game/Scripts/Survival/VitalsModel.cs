@@ -24,6 +24,8 @@ namespace LastEmber.Survival
         public float PoisonHoursLeft;
         public float PoisonDelayHoursLeft;   // a deadly mushroom was eaten: nothing happens yet
         public float PendingPoisonStrength;  // how bad it will be, times a normal food poisoning
+        public float WoundHoursLeft;         // an open wound: game hours until it gets infected
+        public float InfectionHoursLeft;     // fever until this runs out, or a healing herb
 
         [NonSerialized] public float StaminaRegenCooldown;
 
@@ -40,6 +42,8 @@ namespace LastEmber.Survival
 
         public bool IsDead => Health <= 0f;
         public bool IsPoisoned => PoisonHoursLeft > 0f;
+        public bool IsWounded => WoundHoursLeft > 0f;
+        public bool IsInfected => InfectionHoursLeft > 0f;
         /// <summary>0 above the low-thirst threshold, rising smoothly to 1 when thirst is empty.</summary>
         public float DehydrationBlur01 => Mathf.InverseLerp(s.lowThreshold, 0f, Thirst);
         /// <summary>Tired eyes: 0 above the low threshold, up to tiredBlurMax at rest 0.</summary>
@@ -89,6 +93,7 @@ namespace LastEmber.Survival
         {
             public float StarvationDamage, DehydrationDamage, ColdDamage, PoisonDamage;
             public bool DelayedPoisonStarted;
+            public bool InfectionStarted, InfectionPassed;
             public float Total => StarvationDamage + DehydrationDamage + ColdDamage + PoisonDamage;
         }
 
@@ -126,6 +131,7 @@ namespace LastEmber.Survival
             if (input.CoveredWithHide)
                 change *= Mathf.Clamp01(s.hideCoverWarmthRateMultiplier);
             Warmth = Cap(Warmth + change * h, Warmth);
+            TickWound(h, ref r);
 
             // Damage from empty vitals
             if (Hunger <= 0f) r.StarvationDamage = s.starvationDamagePerHour * h;
@@ -209,6 +215,40 @@ namespace LastEmber.Survival
 
         public void Damage(float amount) => Health = Cap(Health - amount * DamageTakenScale, Health);
 
+        /// <summary>A hit hard enough leaves an open wound. A tougher body has longer before it turns bad.</summary>
+        public bool Wound(float damage)
+        {
+            if (damage * DamageTakenScale < s.woundMinDamage || IsWounded || IsInfected) return false;
+            WoundHoursLeft = s.woundInfectionDelayHours / Mathf.Max(0.1f, DamageTakenScale);
+            return true;
+        }
+
+        /// <summary>A healing plant: cleans an open wound and, if strong enough, ends an infection.</summary>
+        public void Treat(bool wound, bool infection)
+        {
+            if (wound) WoundHoursLeft = 0f;
+            if (infection) InfectionHoursLeft = 0f;
+        }
+
+        private void TickWound(float h, ref TickResult r)
+        {
+            if (IsWounded)
+            {
+                WoundHoursLeft -= h;
+                if (WoundHoursLeft > 0f) return;
+                WoundHoursLeft = 0f;
+                InfectionHoursLeft = s.infectionHours * DamageTakenScale;
+                r.InfectionStarted = true;
+            }
+            else if (IsInfected)
+            {
+                // fever and chills: warmth swings up and down around where it would be
+                Warmth = Cap(Warmth + s.feverWarmthPerHour * Mathf.Cos(InfectionHoursLeft * 2f * Mathf.PI / s.feverCycleHours) * h, Warmth);
+                InfectionHoursLeft = Mathf.Max(0f, InfectionHoursLeft - h);
+                if (!IsInfected) r.InfectionPassed = true;
+            }
+        }
+
         /// <summary>
         /// Keeps a value from 0 to Max, except that a value already above Max (set by a debug command) may stay there:
         /// it only goes down from it, never up past it.
@@ -219,6 +259,7 @@ namespace LastEmber.Survival
         {
             Health = Hunger = Thirst = Warmth = Stamina = Rest = Max;
             Wetness = PoisonHoursLeft = PoisonDelayHoursLeft = PendingPoisonStrength = 0f;
+            WoundHoursLeft = InfectionHoursLeft = 0f;
         }
     }
 }

@@ -555,6 +555,8 @@ namespace LastEmber.UI
 
             string state = ctx.Vitals.Model.IsPoisoned ? "\nYou feel sick." : "";
             if (ctx.Vitals.BrokenLeg) state += "\nYour leg is broken.";
+            if (ctx.Vitals.Model.IsWounded) state += "\n" + Loc.Get("state.wounded");
+            if (ctx.Vitals.Model.IsInfected) state += "\n" + Loc.Get("state.infected");
             if (ctx.Vitals.Model.Wetness > 30f) state += "\nYou are wet.";
             if (ctx.Vitals.IsCoveredWithHide) state += "\n" + Loc.Get("state.covered");
             body.text = "The air feels " + Feel(ctx.Vitals.AmbientTemperature) + "." +

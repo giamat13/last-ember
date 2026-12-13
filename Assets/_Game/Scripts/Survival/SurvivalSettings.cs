@@ -182,5 +182,16 @@ namespace LastEmber.Survival
         [Tooltip("Sitting on a seat (#187): how far the eyes drop (m), and rest drain while seated (x).")]
         public float seatedEyeDrop = 0.85f;
         public float seatedRestDrainFactor = 0.4f;
+
+        [Header("Wounds and infection (#113)")]
+        [Tooltip("A predator hit of at least this much (after toughness) leaves an open wound.")]
+        public float woundMinDamage = 8f;
+        [Tooltip("Game hours an untreated wound takes to get infected (longer for a tough body).")]
+        public float woundInfectionDelayHours = 24f;
+        [Tooltip("Game hours an untreated infection lasts (shorter for a tough body).")]
+        public float infectionHours = 72f;
+        [Tooltip("Fever: warmth gained and lost per hour at the peak of a swing, and hours per full swing.")]
+        public float feverWarmthPerHour = 40f;
+        public float feverCycleHours = 2f;
     }
 }
