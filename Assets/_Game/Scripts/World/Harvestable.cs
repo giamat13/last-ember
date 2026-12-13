@@ -35,6 +35,10 @@ namespace LastEmber.World
         public ItemDefinition bonus;
         [Range(0f, 1f)] public float bonusChance;
         public int bonusMax = 2;
+        [Tooltip("Roots: with this tool in hand it is dug out, faster and with more.")]
+        public ItemDefinition digTool;
+        public float digSpeed = 1.8f;
+        public int digExtra = 1;
 
         private int harvestsLeft;
         private double emptySince = -1;
@@ -68,6 +72,7 @@ namespace LastEmber.World
         }
 
         private bool HasYield => harvestsLeft > 0 && InSeason;
+        private bool Digging(PlayerContext p) => digTool != null && p.HeldItem == digTool;
 
         private void Update()
         {
@@ -106,14 +111,15 @@ namespace LastEmber.World
 
         public string GetDisplayName(PlayerContext p) =>
             gives != null && !string.IsNullOrEmpty(gives.unknownName) ? ItemKnowledge.Name(gives) : displayName;
-        public string GetActionLabel(PlayerContext p) => HasYield ? Loc.Get("hud.gather") : null;
-        public float GetHoldSeconds(PlayerContext p) => holdSeconds / p.Skills.Model.GatherSpeed;
+        public string GetActionLabel(PlayerContext p) => HasYield ? Loc.Get(Digging(p) ? "hud.dig" : "hud.gather") : null;
+        public float GetHoldSeconds(PlayerContext p) => holdSeconds / (p.Skills.Model.GatherSpeed * (Digging(p) ? digSpeed : 1f));
 
         public void Interact(PlayerContext p)
         {
             if (!HasYield) return;
             int n = Random.Range(minAmount, maxAmount + 1);
             if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
+            if (Digging(p)) n += digExtra;
             int added = p.Bag.Give(gives, n);
             if (added <= 0) return;
             GameEvents.SkillPractice(Skill.Gathering, gives.id);

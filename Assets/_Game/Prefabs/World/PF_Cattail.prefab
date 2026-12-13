@@ -383,3 +383,6 @@ MonoBehaviour:
   bonus: {fileID: 0}
   bonusChance: 0
   bonusMax: 2
+  digTool: {fileID: 11400000, guid: 814cac8c3d085844da20d7166b7ffaa9, type: 2}
+  digSpeed: 1.8
+  digExtra: 1

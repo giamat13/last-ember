@@ -429,6 +429,7 @@ namespace LastEmber.Core
             {"msg.trapneeds", "To set it again you need {0} {1}."},
             {"msg.trapfull", "There is an animal in it."},
             {"hud.gather", "Gather"},
+            {"hud.dig", "Dig"},
             {"hud.weight", "Weight {0:0.0} / {1:0} kg"},
             {"hud.inventory", "Bag"},
             {"hud.crafting", "Crafting"},

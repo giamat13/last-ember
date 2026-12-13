@@ -99,6 +99,7 @@ namespace LastEmber.EditorTools
             var hv = root.AddComponent<Harvestable>();
             hv.displayName = "Cattail"; hv.gives = b.items["cattail_root"]; hv.minAmount = 1; hv.maxAmount = 3;
             hv.harvestsBeforeEmpty = 2; hv.regrowDays = 5f; hv.onlySummerAutumn = false; hv.holdSeconds = 1.6f;
+            hv.digTool = BuildUtil.LoadOrCreate<ItemDefinition>($"{DataDir}/Items/Item_digging_stick.asset");
             return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_Cattail.prefab");
         }
 
