@@ -40,6 +40,19 @@ namespace LastEmber.AI
         [Tooltip("Chance that killing a wolf leaves an orphan pup; sharp senses (Perception) add to it.")]
         [SerializeField] private float orphanChance = 0.35f;
         [SerializeField] private float orphanPerceptionBonus = 0.3f;
+        [Header("Legendary animals (#79): one of each per world, at a home fixed by the seed, gone for good once killed")]
+        [SerializeField] private AnimalBrain[] legendPrefabs = new AnimalBrain[0];
+        [Tooltip("Distance (m) of a legend's home from the start point.")]
+        [SerializeField] private Vector2 legendHomeDistance = new Vector2(700f, 1400f);
+        [Tooltip("Within this distance (m) of its home it is out and about (out of sight first).")]
+        [SerializeField] private float legendSpawnDistance = 90f;
+        [Tooltip("From this far (m) you hear it now and then; sharp senses (Perception) add to it.")]
+        [SerializeField] private float legendSignDistance = 450f;
+        [SerializeField] private float legendSignPerceptionBonus = 0.5f;
+        [Tooltip("Chance per check (every checkInterval s) that a far legend is heard.")]
+        [SerializeField] private float legendCallChance = 0.03f;
+        [Tooltip("A call is heard from no farther than this (m), in the direction of its home.")]
+        [SerializeField] private float legendCallDistance = 140f;
         [SerializeField] private int hareCount = 6;
         [SerializeField] private int wolfPackMin = 2;
         [SerializeField] private int wolfPackMax = 3;
@@ -73,6 +86,9 @@ namespace LastEmber.AI
         private bool carryWarned;
         private double noCarryUntil;
         private readonly List<AnimalBrain> pups = new List<AnimalBrain>(); // at most one, plus debug ones
+        private readonly List<AnimalBrain> legends = new List<AnimalBrain>();
+        private readonly HashSet<string> legendsSlain = new HashSet<string>(); // saved
+        private readonly HashSet<string> legendsHeard = new HashSet<string>(); // first call told this session
         // Debug-spawned animals are deliberately exempt from the normal out-of-sight cleanup.
         private readonly HashSet<AnimalBrain> debugSpawned = new HashSet<AnimalBrain>();
 
@@ -101,6 +117,7 @@ namespace LastEmber.AI
         public IReadOnlyList<AnimalBrain> Bears => bears;
         public IReadOnlyList<AnimalBrain> Mammoths => mammoths;
         public IReadOnlyList<AnimalBrain> Reindeer => reindeer;
+        public IReadOnlyList<AnimalBrain> Legends => legends;
 
         public void Capture(SaveData data)
         {
@@ -111,9 +128,11 @@ namespace LastEmber.AI
             foreach (var m in mammoths) if (m != null && m.gameObject.activeSelf) data.animals.Add(m.Capture(MammothKind));
             foreach (var r in reindeer) if (r != null && r.gameObject.activeSelf) data.animals.Add(r.Capture(ReindeerKind));
             foreach (var p in pups) if (p != null && p.gameObject.activeSelf) data.animals.Add(p.Capture(PupKind));
+            foreach (var l in legends) if (l != null && l.gameObject.activeSelf) data.animals.Add(l.Capture(l.Definition.id));
             if (carried != null) data.animals.Add(carried);
             data.animals.AddRange(waiting);
             data.emptyDens.AddRange(emptyDens);
+            data.legendsSlain.AddRange(legendsSlain);
         }
 
         public void Restore(SaveData data)
@@ -125,6 +144,8 @@ namespace LastEmber.AI
             packSentTonight = data.packSentTonight;
             emptyDens.Clear();
             if (data.emptyDens != null) emptyDens.UnionWith(data.emptyDens);
+            legendsSlain.Clear();
+            if (data.legendsSlain != null) legendsSlain.UnionWith(data.legendsSlain);
         }
 
         private void SpawnWaiting()
@@ -134,7 +155,7 @@ namespace LastEmber.AI
                 var s = waiting[i];
                 var prefab = s.kind == HareKind ? harePrefab : s.kind == WolfKind ? wolfPrefab : s.kind == BearKind ? bearPrefab
                     : s.kind == MammothKind ? mammothPrefab : s.kind == ReindeerKind ? reindeerPrefab
-                    : s.kind == PupKind ? pupPrefab : null;
+                    : s.kind == PupKind ? pupPrefab : LegendPrefab(s.kind);
                 if (prefab == null) { waiting.RemoveAt(i); continue; }
                 // a following wolf may have been saved mid-swim: it comes back at your side
                 if (s.kind == PupKind && !s.dead && !s.stay && s.fedDays > 0 && PlayerContext.Local != null)
@@ -294,7 +315,7 @@ namespace LastEmber.AI
             if (ctx == null) return;
             if (ShowingHostAnimals)
             {
-                if (hares.Count + wolves.Count + bears.Count + mammoths.Count + reindeer.Count + pups.Count + waiting.Count > 0) Clear();
+                if (hares.Count + wolves.Count + bears.Count + mammoths.Count + reindeer.Count + pups.Count + legends.Count + waiting.Count > 0) Clear();
                 return;
             }
 
@@ -324,6 +345,8 @@ namespace LastEmber.AI
             mammoths.RemoveAll(m => m == null || !m.gameObject.activeSelf);
             reindeer.RemoveAll(m => m == null || !m.gameObject.activeSelf);
             pups.RemoveAll(m => m == null || !m.gameObject.activeSelf);
+            legends.RemoveAll(m => m == null || !m.gameObject.activeSelf);
+            TickLegends(ctx);
             TrySpawnBear(ctx);
             TrySpawnHerd(ctx, mammothPrefab, mammoths, MammothKind, herdChance, autumnHerdChance, b => b.mammoths);
             TrySpawnHerd(ctx, reindeerPrefab, reindeer, ReindeerKind, reindeerChance, autumnReindeerChance, b => b.reindeer);
@@ -337,7 +360,15 @@ namespace LastEmber.AI
             // The world goes on forever: animals left far behind are put away (far animals don't think).
             Vector3 me = ctx.transform.position;
             float far = despawnDistance * despawnDistance;
-            foreach (var list in new[] { hares, wolves, bears, mammoths, reindeer })
+            // a slain legend's carcass (and its prize) waits, saved, until you come back
+            for (int i = legends.Count - 1; i >= 0; i--)
+            {
+                var l = legends[i];
+                if (!l.IsDead || debugSpawned.Contains(l) || (l.transform.position - me).sqrMagnitude <= far || Visible(ctx, l.transform.position)) continue;
+                waiting.Add(l.Capture(l.Definition.id));
+                l.Despawn();
+            }
+            foreach (var list in new[] { hares, wolves, bears, mammoths, reindeer, legends })
                 for (int i = list.Count - 1; i >= 0; i--)
                 {
                     var a = list[i];
@@ -356,7 +387,82 @@ namespace LastEmber.AI
         }
 
         private List<AnimalBrain> ListFor(AnimalBrain prefab) =>
-            prefab == harePrefab ? hares : prefab == bearPrefab ? bears : prefab == mammothPrefab ? mammoths : prefab == reindeerPrefab ? reindeer : prefab == pupPrefab ? pups : wolves;
+            prefab == harePrefab ? hares : prefab == bearPrefab ? bears : prefab == mammothPrefab ? mammoths : prefab == reindeerPrefab ? reindeer : prefab == pupPrefab ? pups : LegendPrefab(prefab.Definition != null ? prefab.Definition.id : null) == prefab ? legends : wolves;
+
+        private AnimalBrain LegendPrefab(string id)
+        {
+            if (legendPrefabs != null && id != null)
+                foreach (var p in legendPrefabs) if (p != null && p.Definition != null && p.Definition.id == id) return p;
+            return null;
+        }
+
+        /// <summary>Where a legend lives in this world: fixed by the seed, far from the start point.</summary>
+        public static Vector3 LegendHome(int seed, int index, Vector3 start, Vector2 distance)
+        {
+            var rng = new System.Random(unchecked(seed * 7919 + index * 104729 + 79));
+            float angle = (float)(rng.NextDouble() * System.Math.PI * 2.0);
+            float d = Mathf.Lerp(distance.x, distance.y, (float)rng.NextDouble());
+            return start + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * d;
+        }
+
+        /// <summary>Homes of the legends still alive in this world (debug "find legend").</summary>
+        public IEnumerable<(AnimalBrain prefab, Vector3 home)> LivingLegendHomes()
+        {
+            var world = WorldStreamer.Instance;
+            if (world == null || world.Noise == null || legendPrefabs == null) yield break;
+            for (int i = 0; i < legendPrefabs.Length; i++)
+            {
+                var p = legendPrefabs[i];
+                if (p == null || p.Definition == null || legendsSlain.Contains(p.Definition.id)) continue;
+                yield return (p, LegendHome(world.Noise.Seed, i, world.SpawnPoint, legendHomeDistance));
+            }
+        }
+
+        /// <summary>
+        /// Each living legend: out near its home when you come close (never in sight), heard from far away before that.
+        /// Online guests leave them to the host, whose world they belong to. A bear legend sleeps through the winter like any bear.
+        /// </summary>
+        private void TickLegends(PlayerContext ctx)
+        {
+            foreach (var l in legends)
+                if (l.IsDead && legendsSlain.Add(l.Definition.id))
+                    GameEvents.Message(Loc.Format("msg.legend.slain", l.Definition.displayName));
+            if (LastEmber.Net.CoopSession.IsGuest) return;
+            Vector3 me = ctx.transform.position;
+            float signRange = legendSignDistance * (1f + legendSignPerceptionBonus * ctx.Skills.Model.Perception01);
+            foreach (var (prefab, home) in LivingLegendHomes())
+            {
+                string id = prefab.Definition.id;
+                if (prefab is BearBrain && GameClock.Season == Season.Winter) continue;
+                bool present = false;
+                foreach (var l in legends) if (l.Definition.id == id) present = true;
+                foreach (var s in waiting) if (s.kind == id) present = true;
+                if (present) continue;
+                Vector3 toHome = home - me; toHome.y = 0f;
+                float d = toHome.magnitude;
+                if (d <= legendSpawnDistance) { TrySpawnLegend(ctx, prefab, home); continue; }
+                if (d > signRange || Random.value >= legendCallChance) continue;
+                Vector3 from = me + toHome / d * Mathf.Min(d, legendCallDistance);
+                string call = string.IsNullOrEmpty(prefab.Definition.hurtSound) ? "roar" : prefab.Definition.hurtSound;
+                PlayerAudio.PlayNamedAt(call, from, 1f, legendCallDistance * 2f);
+                if (legendsHeard.Add(id)) GameEvents.Message(Loc.Get("msg.legend.call." + id), MessageKind.Ambient);
+            }
+        }
+
+        private void TrySpawnLegend(PlayerContext ctx, AnimalBrain prefab, Vector3 home)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                Vector2 o = i == 0 ? Vector2.zero : Random.insideUnitCircle * 40f;
+                Vector3 p = home + new Vector3(o.x, 0f, o.y);
+                p.y = ctx.transform.position.y + 200f;
+                if (!Physics.Raycast(p, Vector3.down, out var rh, 400f, ~LayerMask.GetMask("Water"), QueryTriggerInteraction.Ignore)) continue;
+                if (RiverWater.HasWater && rh.point.y < RiverWater.Level - 0.02f) continue;
+                if (!NavMesh.SamplePosition(rh.point, out var hit, 6f, NavMesh.AllAreas) || Visible(ctx, hit.position)) continue;
+                legends.Add(Spawn(prefab, hit.position));
+                return;
+            }
+        }
 
         /// <summary>At most one herd of a kind around: 3-6 animals close together, where the biome lets them be.</summary>
         private void TrySpawnHerd(PlayerContext ctx, AnimalBrain prefab, List<AnimalBrain> herd, string kind, float chance, float autumnChance,
@@ -506,7 +612,8 @@ namespace LastEmber.AI
         /// </summary>
         private IEnumerable<AnimalBrain> Prefabs
         {
-            get { foreach (var p in new[] { harePrefab, wolfPrefab, bearPrefab, mammothPrefab, reindeerPrefab, pupPrefab }) if (p != null) yield return p; }
+            get { foreach (var p in new[] { harePrefab, wolfPrefab, bearPrefab, mammothPrefab, reindeerPrefab, pupPrefab }) if (p != null) yield return p;
+                if (legendPrefabs != null) foreach (var p in legendPrefabs) if (p != null) yield return p; }
         }
 
         /// <summary>Ids the debug spawn command accepts: every animal this spawner has a prefab for.</summary>
@@ -573,7 +680,8 @@ namespace LastEmber.AI
             foreach (var m in mammoths) if (m != null && m.gameObject.activeSelf) Recycle(m);
             foreach (var r in reindeer) if (r != null && r.gameObject.activeSelf) Recycle(r);
             foreach (var p in pups) if (p != null && p.gameObject.activeSelf) Recycle(p);
-            pups.Clear();
+            foreach (var l in legends) if (l != null && l.gameObject.activeSelf) Recycle(l);
+            pups.Clear(); legends.Clear();
             hares.Clear(); wolves.Clear(); bears.Clear(); mammoths.Clear(); reindeer.Clear(); waiting.Clear();
             carried = null;
             denBear = null;

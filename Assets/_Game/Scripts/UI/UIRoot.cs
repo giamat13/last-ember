@@ -853,7 +853,7 @@ namespace LastEmber.UI
         }
 
         /// <summary>Special places in the world that "find" can look for (more places and ruins go here).</summary>
-        private static readonly string[] FindPlaces = { "hotspring", "cave", "cavepaint", "reindeer", "antler" };
+        private static readonly string[] FindPlaces = { "hotspring", "cave", "cavepaint", "reindeer", "antler", "legend" };
 
         private static bool TryFindPlace(string place, Vector3 from, out Vector3 at)
         {
@@ -877,6 +877,10 @@ namespace LastEmber.UI
                     return Nearest(LastEmber.AI.ReindeerBrain.All, r => !r.IsDead ? r.transform.position : (Vector3?)null, from, out at);
                 case "antler":
                     return Nearest(LastEmber.World.WorldItem.Dropped, w => w != null && w.item != null && w.item.id == "antler" ? w.transform.position : (Vector3?)null, from, out at);
+                case "legend":
+                    // the home of the nearest legendary animal still alive (#79)
+                    var animals = UnityEngine.Object.FindFirstObjectByType<LastEmber.AI.AnimalSpawner>();
+                    return animals != null && Nearest(animals.LivingLegendHomes(), l => (Vector3?)l.home, from, out at);
                 default: return false;
             }
         }

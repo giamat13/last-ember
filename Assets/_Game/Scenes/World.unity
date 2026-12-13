@@ -221,6 +221,9 @@ MonoBehaviour:
   herdMin: 3
   herdMax: 6
   reindeerPrefab: {fileID: 1596162573000628664, guid: dc799dbf8244b7742a40b7674695e53a, type: 3}
+  legendPrefabs:
+  - {fileID: 8616532704509991750, guid: 8b9312e8267c4b24eabe2b77f4676cab, type: 3}
+  - {fileID: 1390481131121065452, guid: 6111ac1e028a20a449bd29bc08976330, type: 3}
   reindeerChance: 0.04
   autumnReindeerChance: 0.08
   pupPrefab: {fileID: 6074542000750140377, guid: ff9808e1301ba31418aacdd339c8ab60, type: 3}

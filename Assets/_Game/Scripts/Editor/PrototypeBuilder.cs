@@ -51,6 +51,7 @@ namespace LastEmber.EditorTools
             public QualityProfile[] quality;
             public readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
             public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
+            public AnimalBrain[] legends;
             public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, pupPrefab, bearPrefab, mammothPrefab, reindeerPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
             public GameObject[] treePrefabs, rockPrefabs;
             public Material sky;
@@ -264,6 +265,7 @@ namespace LastEmber.EditorTools
                 if (it.heldPosition == new Vector3(0.25f, -0.25f, 0.5f)) it.heldPosition = Vector3.zero;
             BuildBearItems(b);
             BuildMammothItems(b);
+            BuildLegendItems(b);
             BuildReindeerItems(b);
             BuildBogItems(b);
             BuildFruitItems(b);
@@ -660,6 +662,7 @@ namespace LastEmber.EditorTools
             b.fish = BuildFish(b);
             b.bearPrefab = BuildBear(b);
             b.mammothPrefab = BuildMammoth(b);
+            b.legends = BuildLegends(b);
             b.reindeerPrefab = BuildReindeer(b);
             b.recipes["smoking_rack"].buildPrefab = BuildSmokingRack(b);
             EditorUtility.SetDirty(b.recipes["smoking_rack"]);
@@ -754,6 +757,7 @@ namespace LastEmber.EditorTools
             BuildFishItemPrefabs(b);
             BuildBearItemPrefab(b);
             BuildMammothItemPrefab(b);
+            BuildLegendItemPrefabs(b);
             BuildBogItemPrefabs(b);
             BuildFruitItemPrefabs(b);
             foreach (var it in b.items.Values) ItemIconBaker.Bake(it);

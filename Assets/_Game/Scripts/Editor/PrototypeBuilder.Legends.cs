@@ -1,0 +1,130 @@
+using UnityEditor;
+using UnityEngine;
+using LastEmber.AI;
+using LastEmber.Crafting;
+
+namespace LastEmber.EditorTools
+{
+    /// <summary>
+    /// Legendary animals (#79): a white mammoth and an old scarred brown bear, one of each per world.
+    /// Each is a bigger, tougher copy of its kind and leaves a prize that exists only once in the world.
+    /// No sabre-tooth: there were none in Ice-Age Europe 15,000 years ago (and no cave bear: gone ~24,000 years ago).
+    /// </summary>
+    public static partial class PrototypeBuilder
+    {
+        /// <summary>Data step: the two prizes (so the item database lists them).</summary>
+        private static void BuildLegendItems(Build b)
+        {
+            ItemDefinition Prize(string id, string name, float kg, Color color)
+            {
+                var it = BuildUtil.LoadOrCreate<ItemDefinition>($"{DataDir}/Items/Item_{id}.asset");
+                it.id = id; it.displayName = name; it.category = ItemCategory.Material;
+                it.weightKg = kg; it.maxStack = 1; it.iconColor = color; it.damage = 1f; it.heldPosition = Vector3.zero;
+                it.description = "There is only one in the world.";
+                b.items[id] = it;
+                return it;
+            }
+            Prize("white_hide", "White mammoth hide", 9f, new Color(0.9f, 0.88f, 0.82f));
+            Prize("old_bear_claw", "Old bear's claw", 0.1f, new Color(0.25f, 0.2f, 0.16f));
+        }
+
+        /// <summary>A copy of a baked material with its colour map taken off, so the fur shows the given colour (white cannot come from tinting brown).</summary>
+        private static Material Recoloured(Material source, string name, Color color)
+        {
+            var m = new Material(source);
+            m.SetTexture("_BaseMap", null);
+            m.SetColor("_BaseColor", color);
+            return BuildUtil.SaveAsset(m, $"{ModelMatDir}/M_{name}.mat");
+        }
+
+        /// <summary>Item step: the prizes lying on the ground.</summary>
+        private static void BuildLegendItemPrefabs(Build b)
+        {
+            void Ground(string id, string fbx, string mesh, Material mat, float scale)
+            {
+                var item = b.items[id];
+                var go = new GameObject("PF_Item_" + id);
+                var part = BlenderPart(fbx, mesh, "Mesh", go.transform, new[] { mat }, false);
+                part.transform.localScale *= scale;
+                var bounds = LocalBounds(part);
+                var c = go.AddComponent<BoxCollider>();
+                c.center = bounds.center; c.size = Vector3.Max(bounds.size + Vector3.one * 0.03f, Vector3.one * 0.08f);
+                var wi = go.AddComponent<LastEmber.World.WorldItem>();
+                wi.item = item; wi.count = 1;
+                item.worldPrefab = BuildUtil.SavePrefab(go, $"{PrefabDir}/Items/PF_Item_{id}.prefab");
+                EditorUtility.SetDirty(item);
+            }
+            Ground("white_hide", "Items/SM_Item_Hide.fbx", "SM_Item_Hide", Recoloured(BuiltMaterial("Item_Hide"), "Item_WhiteHide", new Color(0.92f, 0.9f, 0.84f)), 1.8f);
+            Ground("old_bear_claw", "Items/SM_Item_Bone.fbx", "SM_Item_Bone", Tinted("Item_Bone", "Item_OldBearClaw", new Color(0.45f, 0.38f, 0.3f)), 0.5f);
+        }
+
+        /// <summary>A legend's definition: its kind's, stronger, with the prize added to what butchering gives.</summary>
+        private static AnimalDefinition LegendDefinition(Build b, AnimalDefinition kind, string id, string name, float health, float damage, string prize)
+        {
+            var d = BuildUtil.LoadOrCreate<AnimalDefinition>($"{DataDir}/Animals/Animal_{id}.asset");
+            EditorUtility.CopySerialized(kind, d);
+            d.name = "Animal_" + id;
+            d.id = id; d.displayName = name; d.health = health; d.attackDamage = damage;
+            var drops = new System.Collections.Generic.List<ItemAmount>(kind.drops) { new ItemAmount { item = b.items[prize], count = 1 } };
+            d.drops = drops.ToArray();
+            d.coldSeasonDrops = new ItemAmount[0];
+            EditorUtility.SetDirty(d);
+            return d;
+        }
+
+        /// <summary>A copy of a kind's prefab: its own definition, size and fur.</summary>
+        private static GameObject LegendPrefab(GameObject kind, AnimalDefinition def, string name, float scale, Material fur, System.Action<GameObject> extra = null)
+        {
+            var root = Object.Instantiate(kind);
+            root.name = "PF_" + name;
+            BuildUtil.Set(root.GetComponent<AnimalBrain>(), "definition", def);
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer) continue; // the on-fire effect keeps its own look
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = fur;
+                r.sharedMaterials = mats;
+            }
+            extra?.Invoke(root);
+            root.transform.localScale = Vector3.one * scale; // bigger animal, bigger snow prints (SnowTracks uses the scale)
+            return BuildUtil.SavePrefab(root, $"{PrefabDir}/Animals/PF_{name}.prefab");
+        }
+
+        /// <summary>Three pale claw scars across the left side of the bear's face.</summary>
+        private static void AddScars(GameObject bear)
+        {
+            Transform head = null;
+            foreach (var t in bear.GetComponentsInChildren<Transform>(true)) if (t.name == "SK_Bear_Head") head = t;
+            var face = head != null ? head.GetComponentInChildren<Renderer>() : null;
+            if (face == null) { Debug.LogWarning("[LastEmber] Old bear: no head mesh for the scars"); return; }
+            var mat = Recoloured(BlenderMaterial("Bear"), "BearScar", new Color(0.62f, 0.5f, 0.45f));
+            var bounds = face.bounds;
+            for (int i = 0; i < 3; i++)
+            {
+                var scar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                scar.name = "Scar_" + i;
+                Object.DestroyImmediate(scar.GetComponent<Collider>());
+                scar.GetComponent<Renderer>().sharedMaterial = mat;
+                scar.transform.position = new Vector3(bounds.min.x + 0.015f, bounds.center.y + 0.06f - i * 0.04f, bounds.center.z + 0.02f * i);
+                scar.transform.rotation = Quaternion.Euler(35f, 0f, 0f);
+                scar.transform.localScale = new Vector3(0.02f, 0.012f, 0.16f);
+                scar.transform.SetParent(head, true);
+            }
+        }
+
+        /// <summary>Animal step, after the bear and mammoth: the two legends for the spawner.</summary>
+        private static AnimalBrain[] BuildLegends(Build b)
+        {
+            var mammothKind = AssetDatabase.LoadAssetAtPath<AnimalDefinition>(DataDir + "/Animals/Animal_Mammoth.asset");
+            var white = LegendDefinition(b, mammothKind, "white_mammoth", "White mammoth", 2400f, 80f, "white_hide");
+            var whiteFur = Recoloured(BlenderMaterial("Mammoth"), "WhiteMammoth", new Color(0.88f, 0.86f, 0.8f));
+            var whitePrefab = LegendPrefab(b.mammothPrefab, white, "WhiteMammoth", 1.2f, whiteFur);
+
+            var oldBear = LegendDefinition(b, b.bear, "old_bear", "Old scarred bear", 280f, 45f, "old_bear_claw");
+            oldBear.hurtSound = "roar";
+            var greyFur = Tinted("Bear", "OldBear", new Color(1.25f, 1.2f, 1.12f)); // greying with age
+            var bearPrefab = LegendPrefab(b.bearPrefab, oldBear, "OldBear", 1.25f, greyFur, AddScars);
+            return new[] { whitePrefab.GetComponent<AnimalBrain>(), bearPrefab.GetComponent<AnimalBrain>() };
+        }
+    }
+}

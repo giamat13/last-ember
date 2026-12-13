@@ -54,6 +54,7 @@ namespace LastEmber.EditorTools
             BuildUtil.Set(spawner, "bearPrefab", b.bearPrefab.GetComponent<AnimalBrain>());
             BuildUtil.Set(spawner, "mammothPrefab", b.mammothPrefab.GetComponent<AnimalBrain>());
             BuildUtil.Set(spawner, "reindeerPrefab", b.reindeerPrefab.GetComponent<AnimalBrain>());
+            BuildUtil.Set(spawner, "legendPrefabs", b.legends.Cast<Object>().ToArray());
             var fishSpawner = systems.AddComponent<FishSpawner>();
             BuildUtil.Set(fishSpawner, "species", b.fish);
             BuildUtil.Set(fishSpawner, "ripplePrefab", b.fishRipples);
