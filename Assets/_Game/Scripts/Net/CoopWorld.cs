@@ -105,6 +105,8 @@ namespace LastEmber.Net
                 // checked here, not on asking: the ban list is only there once the world is loaded
                 if (guestIds.TryGetValue(guest, out var asking))
                 {
+                    // commands find players by name, so two may not share one
+                    if (CoopAvatar.NameTaken(guestNames[guest], guest)) { Drop(guest, Loc.Get("mod.nametaken")); continue; }
                     var player = WorldPlayers.Remember(everyone, asking, guestNames[guest]);
                     if (player.banned) { Drop(guest, CoopModeration.Text("mod.youbanned", player.banMessage)); continue; }
                     GameEvents.Message(Loc.Format("mod.joined", player.name));

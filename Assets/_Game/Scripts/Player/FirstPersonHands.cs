@@ -57,7 +57,7 @@ namespace LastEmber.Player
             leftRest = leftArm.localPosition; leftRestRot = leftArm.localRotation;
         }
 
-        public void PlaySwing(bool isThrust, float slow = 1f) { swing = 0f; thrust = isThrust; swingDuration = (isThrust ? 0.42f : 0.55f) * slow; }
+        public float PlaySwing(bool isThrust, float slow = 1f) { swing = 0f; thrust = isThrust; return swingDuration = (isThrust ? 0.42f : 0.55f) * slow; }
         public void PlayEat() => eat = 0f;
         public void PlayThrow() => throwT = 0f;
         public void SetAiming(bool a) => aiming = a;

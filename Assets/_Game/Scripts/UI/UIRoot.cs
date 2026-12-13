@@ -58,6 +58,7 @@ namespace LastEmber.UI
             learn = LearnEmberPanel.Create(canvas.transform, CloseLearnEmber);
             carving = CarvingPanel.Create(canvas.transform);
             GameEvents.OnCarvingRequested += OpenCarving;
+            GameEvents.OnCommandFromPlayer += RunCommandFrom;
             GameEvents.OnStoneShapeRequested += OpenStoneShape;
             tutorial = TutorialPanel.Create(canvas.transform); // over the bag and crafting, under the menus
             death = DeathScreen.Create(canvas.transform);
@@ -85,6 +86,7 @@ namespace LastEmber.UI
         private void OnDestroy()
         {
             GameEvents.OnCarvingRequested -= OpenCarving;
+            GameEvents.OnCommandFromPlayer -= RunCommandFrom;
             GameEvents.OnStoneShapeRequested -= OpenStoneShape;
         }
 
@@ -220,7 +222,7 @@ namespace LastEmber.UI
 
             var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
-            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · health · warmth · hunger · thirst · rest · speed · burn · kick · ban · unban · tutorial · cheats  |  TAB", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
+            var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · health · warmth · hunger · thirst · rest · speed · burn · kick · ban · unban · tutorial · cheats  |  give <player> …  |  TAB", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 28f));
 
             debugCommandInput = UIFactory.InputField("CommandField", debugCommandPanel, "give hide", 664f, 52f, 22f);
@@ -400,6 +402,17 @@ namespace LastEmber.UI
             string[] tokens = prior.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             var options = new List<string>();
 
+            var names = new List<string>(LastEmber.Net.CoopAvatar.Names());
+            if (tokens.Length >= 2 && !NoTargetCommands.Contains(tokens[0].ToLowerInvariant()) &&
+                names.Exists(n => n.Equals(tokens[1], StringComparison.OrdinalIgnoreCase)))
+            {
+                var without = new List<string>(tokens);
+                without.RemoveAt(1);
+                tokens = without.ToArray();
+            }
+            else if (tokens.Length == 1 && !NoTargetCommands.Contains(tokens[0].ToLowerInvariant()))
+                options.AddRange(names);
+
             if (tokens.Length == 0)
                 options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial" });
             else if (tokens.Length == 1)
@@ -552,12 +565,46 @@ namespace LastEmber.UI
         {
             string command = debugCommandInput.text.Trim();
             CloseDebugCommand();
+            RunCommand(command, false);
+        }
+
+        // Commands about the whole world, or that already take a name of their own.
+        private static readonly HashSet<string> NoTargetCommands = new HashSet<string>
+            { "cheats", "cheat", "afk", "pvp", "op", "deop", "kick", "ban", "unban" };
+
+        private void RunCommandFrom(string who, string line)
+        {
+            string[] parts = line.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0 || NoTargetCommands.Contains(parts[0].TrimStart('/').ToLowerInvariant())) return;
+            GameEvents.Message(Loc.Format("command.from", who, line));
+            RunCommand(line, true);
+        }
+
+        /// <summary>forced: another player with cheats sent it, so this player needs none of their own.</summary>
+        private void RunCommand(string command, bool forced)
+        {
             if (string.IsNullOrEmpty(command)) return;
 
             string[] parts = command.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0) return;
 
             string commandName = parts[0].TrimStart('/').ToLowerInvariant();
+            var target = parts.Length >= 2 && !NoTargetCommands.Contains(commandName) ? LastEmber.Net.CoopAvatar.Named(parts[1]) : null;
+            if (target != null)
+            {
+                var rest = new List<string>(parts);
+                rest.RemoveAt(1);
+                string line = string.Join(" ", rest);
+                if (target.IsOwner) RunCommand(line, forced);
+                else if (!GameSession.CheatsAllowed()) GameEvents.Message(Loc.Get("cheat.denied"), MessageKind.Denied);
+                else
+                {
+                    LastEmber.Net.CoopAvatar.RunOn(target, line);
+                    GameEvents.Message(Loc.Format("command.sent", target.PlayerName));
+                }
+                return;
+            }
+
             if (commandName == "cheats")
             {
                 RunCheatsStatus(parts);
@@ -611,7 +658,7 @@ namespace LastEmber.UI
                 else GameEvents.Message(Loc.Get("op.usage"), MessageKind.Denied);
                 return;
             }
-            if (!GameSession.CheatsAllowed())
+            if (!forced && !GameSession.CheatsAllowed())
             {
                 GameEvents.Message(Loc.Get("cheat.denied"), MessageKind.Denied);
                 return;

@@ -365,8 +365,8 @@ namespace LastEmber.UI
             UIFactory.Button("Play", actions, Loc.Get("world.play"), () =>
             {
                 if (privacy == WorldPrivacy.Solo) PlayWorld(world);
-                else if (world.alwaysOpen && !string.IsNullOrEmpty(world.cloudId)) OpenShared(world.cloudId);
-                else HostWorld(world, privacy == WorldPrivacy.Public);
+                else if (world.alwaysOpen && !string.IsNullOrEmpty(world.cloudId)) WithName(() => OpenShared(world.cloudId));
+                else WithName(() => HostWorld(world, privacy == WorldPrivacy.Public));
             }, 118f, 52f, 19f);
             UIFactory.Button("Privacy", actions, Loc.Get(PrivacyKey(privacy, world.alwaysOpen)), () => ShowPrivacy(world), 118f, 52f, 16f);
             UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 118f, 52f, 18f);
@@ -493,6 +493,34 @@ namespace LastEmber.UI
         private bool coopBusy;
 
         /// <summary>Plays this world and opens it to friends, who join with the code shown in game.</summary>
+        // Commands find players by name: without an account, one is chosen (or confirmed) before going online.
+        private void WithName(Action then)
+        {
+            if (!string.IsNullOrEmpty(Cloud.UserName)) { then(); return; }
+            var panel = OpenModal("NameModal", Loc.Get("coop.name.title"), 360f);
+            var input = UIFactory.InputField("PlayerName", panel, Loc.Get("account.name.placeholder"), 520f, 58f, 26f);
+            input.characterLimit = 16;
+            input.text = LastEmber.Net.CoopModeration.ChosenName;
+            input.GetComponent<RectTransform>().Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 12f), new Vector2(520f, 58f));
+            var hint = UIFactory.Text("Hint", panel, Loc.Get("coop.name.rule"), 18f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            hint.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -42f), new Vector2(660f, 30f));
+            var buttons = UIFactory.Rect("NameButtons", panel);
+            buttons.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 30f), new Vector2(500f, 58f));
+            UIFactory.HorizontalList(buttons, 12f, TextAnchor.MiddleCenter);
+            UIFactory.Button("ConfirmName", buttons, Loc.Get("coop.name.ok"), () =>
+            {
+                if (!Cloud.IsValidUserName(input.text)) { hint.color = Color.red; return; }
+                LastEmber.Net.CoopModeration.ChosenName = input.text;
+                CloseModal();
+                then();
+            }, 220f, 56f, 22f);
+            UIFactory.Button("CancelName", buttons, Loc.Get("menu.back"), CloseModal, 180f, 56f, 22f);
+            input.ActivateInputField();
+        }
+
         private async void HostWorld(WorldRecord world, bool isPublic)
         {
             CloseModal();
@@ -701,7 +729,7 @@ namespace LastEmber.UI
             UIFactory.HorizontalList(codeRow, 12f, TextAnchor.MiddleCenter);
             modalInput = UIFactory.InputField("JoinCode", codeRow, Loc.Get("coop.join.placeholder"), 440f, 56f, 24f);
             modalInput.characterLimit = 12;
-            UIFactory.Button("ConfirmJoin", codeRow, Loc.Get("coop.join.action"), () => JoinFriend(modalInput.text), 200f, 56f, 22f);
+            UIFactory.Button("ConfirmJoin", codeRow, Loc.Get("coop.join.action"), () => { string typed = modalInput.text; WithName(() => JoinFriend(typed)); }, 200f, 56f, 22f);
 
             var heading = UIFactory.Text("PublicHeading", list, Loc.Get("coop.public.title"), 24f, UIFactory.Ink, TextAlignmentOptions.Center);
             heading.rectTransform.sizeDelta = new Vector2(660f, 44f);
@@ -718,13 +746,13 @@ namespace LastEmber.UI
                 foreach (var doc in shared)
                 {
                     string code = Cloud.IdOf(doc);
-                    UIFactory.Button("World_" + code, list, Loc.Format("coop.public.always", Cloud.Str(doc, "name")), () => OpenShared(code), 660f, 54f, 20f);
+                    UIFactory.Button("World_" + code, list, Loc.Format("coop.public.always", Cloud.Str(doc, "name")), () => WithName(() => OpenShared(code)), 660f, 54f, 20f);
                 }
                 foreach (var game in found)
                 {
                     string id = game.Id;
                     string label = Loc.Format("coop.public.row", game.Name, game.MaxPlayers - game.AvailableSlots, game.MaxPlayers);
-                    var b = UIFactory.Button("Game_" + id, list, label, () => JoinPublic(id), 660f, 54f, 20f);
+                    var b = UIFactory.Button("Game_" + id, list, label, () => WithName(() => JoinPublic(id)), 660f, 54f, 20f);
                     b.interactable = game.AvailableSlots > 0;
                 }
             }

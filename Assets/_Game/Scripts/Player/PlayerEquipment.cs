@@ -100,7 +100,9 @@ namespace LastEmber.Player
             bool heavy = item != null && item.swingSeconds > 0f;
             // a strong arm brings a heavy head round a little faster
             cooldown = heavy ? item.swingSeconds / ctx.Skills.Model.SwingSpeed : attackCooldown;
-            hands.PlaySwing(item != null && item.toolType == ToolType.Spear, heavy ? cooldown / attackCooldown : 1f);
+            bool spear = item != null && item.toolType == ToolType.Spear;
+            float slow = heavy ? cooldown / attackCooldown : 1f;
+            GameEvents.ArmSwung(spear, hands.PlaySwing(spear, slow));
             PlayerAudio.Play(PlayerAudio.Sfx.Swing);
             float reach = item != null ? item.reach : 1.6f;
             float dmg = item != null && item.damage > 0f ? item.damage : bareHandDamage;
@@ -156,6 +158,7 @@ namespace LastEmber.Player
             ThrownProjectile.Launch(stack, cam.position + cam.forward * 0.6f + cam.right * 0.15f, dir * item.throwSpeed, gameObject);
             PlayerAudio.Play(PlayerAudio.Sfx.Throw);
             hands.PlayThrow();
+            GameEvents.ArmSwung(false, 0.5f);
         }
 
         private void RefreshVisual()

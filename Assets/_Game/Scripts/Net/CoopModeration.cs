@@ -64,10 +64,20 @@ namespace LastEmber.Net
             WorldPlayers.Remember(CoopPermissions.Players, id, LocalName());
         }
 
+        private static string NameKey => "coop.name" + CoopSession.CommandLineValue("-coopProfile");
+
+        /// <summary>The name picked before going online without an account.</summary>
+        public static string ChosenName
+        {
+            get => PlayerPrefs.GetString(NameKey, "");
+            set { PlayerPrefs.SetString(NameKey, value); PlayerPrefs.Save(); }
+        }
+
         /// <summary>The name a player without an account goes by: told apart by their player id.</summary>
         public static string LocalName()
         {
             if (!string.IsNullOrEmpty(Cloud.UserName)) return Cloud.UserName;
+            if (ChosenName.Length > 0) return ChosenName;
             bool signedIn = UnityServices.State == ServicesInitializationState.Initialized && AuthenticationService.Instance.IsSignedIn;
             string id = signedIn ? AuthenticationService.Instance.PlayerId : "";
             return id.Length < 4 ? Loc.Get("coop.noname") : Loc.Get("coop.noname") + "-" + id.Substring(0, 4);

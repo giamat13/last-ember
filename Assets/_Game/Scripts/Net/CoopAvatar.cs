@@ -46,6 +46,12 @@ namespace LastEmber.Net
         private readonly NetworkVariable<bool> burning = new NetworkVariable<bool>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         private ParticleSystem flames;
+        // Written by its own player: what is in their right hand (item id) and whether it burns.
+        private readonly NetworkVariable<FixedString64Bytes> held = new NetworkVariable<FixedString64Bytes>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        private readonly NetworkVariable<bool> heldLit = new NetworkVariable<bool>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        private CharacterHands hands;
         private readonly NetworkVariable<bool> down = new NetworkVariable<bool>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
@@ -102,6 +108,7 @@ namespace LastEmber.Net
                 LocalMayCheat = mayCheat.Value;
                 if (!IsServer && Cloud.SignedIn) Prove();
                 if (IsServer) GameEvents.OnAfkRequested += SetAway;
+                GameEvents.OnArmSwung += SendSwing;
             }
             else
             {
@@ -116,8 +123,19 @@ namespace LastEmber.Net
             look.OnValueChanged -= ShowLook;
             mayCheat.OnValueChanged -= OnMayCheat;
             GameEvents.OnAfkRequested -= SetAway;
+            GameEvents.OnArmSwung -= SendSwing;
             all.Remove(this);
             if (IsOwner) { LocalMayCheat = false; GameSession.LocalAway = false; }
+        }
+
+        private void SendSwing(bool thrust, float seconds) => SwingRpc(thrust, seconds);
+
+        [Rpc(SendTo.NotOwner)]
+        private void SwingRpc(bool thrust, float seconds)
+        {
+            if (hands == null || !body.activeInHierarchy) return;
+            hands.Swing(thrust, seconds);
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.Swing, transform.position);
         }
 
         private void SetAway(bool on)
@@ -154,6 +172,42 @@ namespace LastEmber.Net
             }
             catch (CloudException e) { Debug.LogWarning("Could not check a player's account: " + e.Message); }
         }
+
+        /// <summary>The connected player with this name (any case), this computer's own included; null if none.</summary>
+        public static CoopAvatar Named(string name) =>
+            all.Find(a => a != null && a.IsSpawned && string.Equals(a.PlayerName, name, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>Everyone connected, for command completion.</summary>
+        public static System.Collections.Generic.IEnumerable<string> Names()
+        {
+            foreach (var a in all) if (a != null && a.IsSpawned && a.PlayerName.Length > 0) yield return a.PlayerName;
+        }
+
+        /// <summary>Host: does another connected player already go by this name?</summary>
+        public static bool NameTaken(string name, ulong except) => all.Exists(a =>
+            a != null && a.IsSpawned && a.OwnerClientId != except && string.Equals(a.PlayerName, name, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>Asks the host to run a command line on that player's computer.</summary>
+        public static void RunOn(CoopAvatar target, string line)
+        {
+            var mine = all.Find(a => a != null && a.IsSpawned && a.IsOwner);
+            var text = new FixedString512Bytes();
+            text.CopyFromTruncated(line);
+            if (mine != null) mine.RunForRpc(target.OwnerClientId, text);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void RunForRpc(ulong target, FixedString512Bytes line, RpcParams rpc = default)
+        {
+            // the host checked itself before sending; a guest must be op'ed here
+            if (rpc.Receive.SenderClientId != OwnerClientId || !(IsOwnedByServer || mayCheat.Value)) return;
+            var to = Of(target);
+            if (to != null) to.RunRpc(PlayerName, line);
+        }
+
+        [Rpc(SendTo.Owner)]
+        private void RunRpc(FixedString64Bytes who, FixedString512Bytes line) =>
+            GameEvents.CommandFromPlayer(who.ToString(), line.ToString());
 
         /// <summary>Host: this client's body, or null.</summary>
         public static CoopAvatar Of(ulong client) => all.Find(a => a != null && a.OwnerClientId == client);
@@ -205,6 +259,11 @@ namespace LastEmber.Net
                 bool onFire = local.Vitals.IsOnFire && !local.Vitals.IsDead;
                 if (burning.Value != onFire) burning.Value = onFire;
                 if (down.Value != local.Vitals.IsDead) down.Value = local.Vitals.IsDead;
+                var stack = local.Equipment.HeldStack;
+                var id = new FixedString64Bytes(stack != null ? stack.item.id : "");
+                if (!held.Value.Equals(id)) held.Value = id;
+                bool lit = stack != null && stack.lit && !stack.item.smoulders;
+                if (heldLit.Value != lit) heldLit.Value = lit;
             }
             else
             {
@@ -221,6 +280,9 @@ namespace LastEmber.Net
                 {
                     if (burning.Value) flames.Play(); else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
                 }
+                if (hands == null) hands = body.AddComponent<CharacterHands>();
+                bool empty = sleeping.Value || down.Value || held.Value.IsEmpty;
+                hands.Hold(empty || local.Bag.Database == null ? null : local.Bag.Database.Get(held.Value.ToString()), heldLit.Value);
                 // asleep: lying on the back instead of standing on the bed
                 body.transform.localRotation = sleeping.Value ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
                 body.transform.localPosition = sleeping.Value ? new Vector3(0f, sleepLift, 0f) : Vector3.zero;
