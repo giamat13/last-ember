@@ -185,7 +185,7 @@ namespace LastEmber.Survival
 
         [Header("Wounds and infection (#113)")]
         [Tooltip("A predator hit of at least this much (after toughness) leaves an open wound.")]
-        public float woundMinDamage = 8f;
+        public float woundMinDamage = 5f;
         [Tooltip("Game hours an untreated wound takes to get infected (longer for a tough body).")]
         public float woundInfectionDelayHours = 24f;
         [Tooltip("Game hours an untreated infection lasts (shorter for a tough body).")]
