@@ -5,7 +5,7 @@ namespace LastEmber.Core
     {
         HoldMaterials, Combine, StrikeStone, RubStick, Spark, Scratch,
         SeeFire, SeeScratch, SeeSharpStone, SeeHunter, SeeOldTool,
-        ColdNight, Hunger
+        ColdNight, Hunger, BrokenLeg
     }
 
     /// <summary>Something a flying spark can set alight.</summary>

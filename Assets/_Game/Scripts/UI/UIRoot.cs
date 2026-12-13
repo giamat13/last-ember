@@ -414,7 +414,7 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -474,6 +474,8 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "set", "add", "reset" });
                 else if (command == "afk" || command == "pvp" || command == "aim")
                     options.AddRange(new[] { "on", "off" });
+                else if (command == "leg")
+                    options.AddRange(new[] { "break", "splint", "heal" });
                 else if (command == "wound")
                     options.AddRange(new[] { "infect", "clear" });
                 else if (command == "tutorial")
@@ -698,6 +700,7 @@ namespace LastEmber.UI
                 case "health": case "warmth": case "hunger": case "thirst": case "rest": run = RunNeedCommand; break;
                 case "speed": run = RunSpeedCommand; break;
                 case "wound": run = RunWoundCommand; break;
+                case "leg": run = RunLegCommand; break;
                 case "human": run = RunHumanCommand; break;
                 case "burn": run = RunBurnCommand; break;
                 case "aim": run = RunAimCommand; break;
@@ -1230,6 +1233,16 @@ namespace LastEmber.UI
             if (a == "") m.WoundHoursLeft = 24f;
             else if (a == "infect") m.InfectionHoursLeft = 72f;
             GameEvents.Message(Loc.Get(a == "clear" ? "debug.command.wound.clear" : a == "infect" ? "msg.infected" : "msg.wounded"), MessageKind.Ambient);
+        }
+
+        private void RunLegCommand(string[] parts)
+        {
+            if (ctx == null || ctx.Vitals == null) return;
+            string a = parts.Length == 2 ? parts[1].ToLowerInvariant() : "";
+            if (a == "break") ctx.Vitals.BreakLeg();
+            else if (a == "splint") ctx.Vitals.ApplySplint();
+            else if (a == "heal") ctx.Vitals.HealLeg();
+            else GameEvents.Message(Loc.Get("debug.command.leg.usage"), MessageKind.Denied);
         }
 
         /// <summary>speed: show the game speed; speed &lt;x&gt;: run everything x times faster (below 1: slower).</summary>

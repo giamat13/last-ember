@@ -102,6 +102,7 @@ namespace LastEmber.Core
         public Vector3 position;
         public float yaw, pitch;
         public float hunger, thirst, warmth, health, stamina, wetness, poisonHoursLeft, brokenLegHoursLeft;
+        public bool brokenLegSplinted;
         public bool isCoveredWithHide;
         public float woundHoursLeft, infectionHoursLeft; // (#113) old saves: not wounded
         // sleep (added with beds; old saves: rested, no sleep spot = wake at the world's start after death)

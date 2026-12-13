@@ -294,7 +294,7 @@ namespace LastEmber.UI
         private void Eat()
         {
             if (picked < 0 || ctx == null) return;
-            ctx.Bag.EatFromSlot(picked);
+            ctx.Bag.UseFromSlot(picked);
             if (ctx.Bag.Inventory[picked] == null) picked = -1;
             Refresh();
         }
@@ -546,7 +546,8 @@ namespace LastEmber.UI
                     : new Color(0.62f, 0.48f, 0.32f, 0.95f);
                 statusText.text = status;
 
-                eatButton.gameObject.SetActive(it.IsFood);
+                eatButton.gameObject.SetActive(it.IsFood || it.splint);
+                SetButtonLabel(eatButton, it.splint ? "TIE ON" : "EAT");
                 coverButton.gameObject.SetActive(selectedHide); // covered means a hide is in the bag, so it can be taken off there
                 coverButton.interactable = covered || coverUnlocked;
                 SetButtonLabel(coverButton, covered ? "REMOVE COVER" : coverUnlocked ? "COVER" : "LOCKED");
@@ -554,7 +555,7 @@ namespace LastEmber.UI
             }
 
             string state = ctx.Vitals.Model.IsPoisoned ? "\nYou feel sick." : "";
-            if (ctx.Vitals.BrokenLeg) state += "\nYour leg is broken.";
+            if (ctx.Vitals.BrokenLeg) state += "\n" + Loc.Get(ctx.Vitals.Splinted ? "state.splinted" : "state.broken");
             if (ctx.Vitals.Model.IsWounded) state += "\n" + Loc.Get("state.wounded");
             if (ctx.Vitals.Model.IsInfected) state += "\n" + Loc.Get("state.infected");
             if (ctx.Vitals.Model.Wetness > 30f) state += "\nYou are wet.";

@@ -1,3 +1,4 @@
+using LastEmber.World;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -113,6 +114,31 @@ namespace LastEmber.EditorTools
             var go = BuildUtil.MeshObject(name, parent, src.sharedMesh, sourceMaterials, Vector3.zero, src.transform.localRotation, shadows);
             go.transform.localScale = src.transform.localScale;
             return go;
+        }
+
+        // Two sticks side by side with two rope lashings, from the stick and rope models already there.
+        private static void BuildSplintItem(Build b)
+        {
+            var item = b.items["splint"];
+            var go = new GameObject("PF_Item_splint");
+            void Add(string model, string bake, Vector3 pos, Vector3 euler, float scale)
+            {
+                var pivot = BuildUtil.Child("Part", go.transform, pos);
+                pivot.transform.localEulerAngles = euler;
+                pivot.transform.localScale = Vector3.one * scale;
+                BlenderPart($"Items/{model}.fbx", model, "Mesh", pivot.transform, new[] { BlenderMaterial(bake) }, false);
+            }
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Add("SM_Item_Stick", "Item_Stick", new Vector3(side * 0.028f, 0f, 0f), new Vector3(0f, 0f, side * 90f), 0.85f);
+                Add("SM_Item_Rope", "Item_Rope", new Vector3(0f, 0f, side * 0.14f), new Vector3(90f, 0f, 0f), 0.6f);
+            }
+            var c = go.AddComponent<CapsuleCollider>();
+            c.direction = 2; c.radius = 0.07f; c.height = 0.7f;
+            var wi = go.AddComponent<WorldItem>();
+            wi.item = item; wi.count = 1;
+            item.worldPrefab = BuildUtil.SavePrefab(go, $"{PrefabDir}/Items/PF_Item_splint.prefab");
+            EditorUtility.SetDirty(item);
         }
 
         /// <summary>An animal part: an empty pivot at pos (moved by AnimalGait), the FBX mesh named name under it.</summary>

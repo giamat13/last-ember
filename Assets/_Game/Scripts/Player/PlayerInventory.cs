@@ -54,6 +54,16 @@ namespace LastEmber.Player
 
         public bool IsSpoiled(ItemStack s) => s != null && s.IsSpoiled(GameClock.TotalHours);
 
+        /// <summary>Uses what is in a slot: ties on a splint, or eats.</summary>
+        public bool UseFromSlot(int index)
+        {
+            var s = Inventory[index];
+            if (s == null || !s.item.splint) return EatFromSlot(index);
+            if (!ctx.Vitals.ApplySplint()) return false;
+            Inventory.TakeSlot(index, 1);
+            return true;
+        }
+
         /// <summary>Eat from a slot. Spoiled food always poisons.</summary>
         public bool EatFromSlot(int index)
         {

@@ -15,9 +15,13 @@ namespace LastEmber.Player
     {
         [SerializeField] private SurvivalSettings settings;
         [SerializeField] private TemperatureSettings temperature;
-        [Tooltip("Game days a broken leg needs to heal (design: 3 with a splint).")]
+        [Tooltip("Game days a broken leg needs to heal with a splint.")]
         [SerializeField] private float brokenLegHealDays = 3f;
         [SerializeField] private float brokenLegFallHeight = 4f;
+        [Tooltip("Healing speed with no splint (1/3 = three times as long).")]
+        [SerializeField] private float unsplintedHealRate = 1f / 3f;
+        [Tooltip("Faster healing from a splint tied by fully skilled hands.")]
+        [SerializeField] private float splintHandsBonus = 0.25f;
 
         public VitalsModel Model { get; private set; }
         public SurvivalSettings Settings => settings;
@@ -37,6 +41,10 @@ namespace LastEmber.Player
             return recipe != null && book.IsKnown(recipe);
         }
         public bool BrokenLeg => brokenLegHoursLeft > 0f;
+        public bool Splinted => BrokenLeg && splinted;
+        /// <summary>Splinted hours of healing done per game hour; a body that heals fast mends sooner.</summary>
+        public static float LegHealRate(bool splinted, float healScale, float hands01, float unsplinted, float handsBonus) =>
+            healScale * (splinted ? 1f + handsBonus * hands01 : unsplinted);
         public bool IsLimping => BrokenLeg || Model.Health < settings.lowThreshold;
         public float MovementMultiplier => BrokenLeg ? 0.55f : Model.Warmth <= 0f ? 0.75f : 1f;
         /// <summary>Where you wake after dying: the last bed you slept in, else where the world began.</summary>
@@ -97,6 +105,7 @@ namespace LastEmber.Player
         private string pendingPoisonItem;  // the deadly mushroom whose poisoning has not started yet
         private float drowningDamageTimer;
         private float brokenLegHoursLeft;
+        private bool splinted;
         private float lowWarnCooldown;
         private bool warnedCold, warnedHunger, warnedThirst, warnedTired;
         private float burnMessageCooldown;
@@ -211,7 +220,7 @@ namespace LastEmber.Player
                 GameEvents.PlayerDamaged(res.Total, type);
             }
 
-            if (brokenLegHoursLeft > 0f) brokenLegHoursLeft -= hours;
+            if (brokenLegHoursLeft > 0f) MendLeg(hours);
             if (HeatSource.IsWithinFireReach(pos, settings.fireBurnRadius)) { Burn(dt); onFireLeft = settings.onFireSeconds; }
             else if (onFireLeft > 0f) BurnOn(dt);
             if (onFireLeft > 0f && !IsDead) Model.Warmth = VitalsModel.Max; // flames warm you fully (and still hurt)
@@ -221,6 +230,42 @@ namespace LastEmber.Player
             ctx.Look.SetShiver(Model.Warmth < settings.lowThreshold ? Mathf.InverseLerp(settings.lowThreshold, 0f, Model.Warmth) : 0f);
 
             if (Model.IsDead) Die();
+        }
+
+        private void MendLeg(float hours)
+        {
+            brokenLegHoursLeft -= hours * LegHealRate(splinted, Model.HealScale, ctx.Skills.Model.Level01(Skill.Hands),
+                unsplintedHealRate, splintHandsBonus);
+            if (brokenLegHoursLeft > 0f) return;
+            brokenLegHoursLeft = 0f;
+            splinted = false;
+            GameEvents.Message(Loc.Get("msg.leghealed"), MessageKind.Event);
+        }
+
+        public void BreakLeg()
+        {
+            brokenLegHoursLeft = brokenLegHealDays * 24f;
+            splinted = false; // a new break needs a new splint
+            GameEvents.Message(Loc.Get("msg.legbroken"), MessageKind.WarnSick);
+        }
+
+        public void HealLeg()
+        {
+            brokenLegHoursLeft = 0f;
+            splinted = false;
+        }
+
+        /// <summary>Ties a splint round a broken leg. False (with the reason) when there is nothing to tie it to.</summary>
+        public bool ApplySplint()
+        {
+            if (!BrokenLeg || splinted)
+            {
+                GameEvents.Message(Loc.Get(BrokenLeg ? "msg.alreadysplinted" : "msg.notbroken"), MessageKind.Denied);
+                return false;
+            }
+            splinted = true;
+            GameEvents.Message(Loc.Get("msg.splinted"), MessageKind.Event);
+            return true;
         }
 
         private void TickBreathing(float dt)
@@ -342,7 +387,7 @@ namespace LastEmber.Player
             if (intoWater) return;
             float over = landSpeed - settings.safeFallSpeed;
             if (over > 0f) TakeDamage(over * settings.fallDamagePerSpeed, DamageType.Fall);
-            if (fallHeight > brokenLegFallHeight && !IsDead) brokenLegHoursLeft = brokenLegHealDays * 24f;
+            if (fallHeight > brokenLegFallHeight && !IsDead) BreakLeg();
         }
 
         public void Eat(float hunger, float thirst, float poisonChance, float health = 0f)
@@ -391,6 +436,7 @@ namespace LastEmber.Player
             s.pendingPoisonStrength = Model.PendingPoisonStrength;
             s.pendingPoisonItem = pendingPoisonItem;
             s.brokenLegHoursLeft = brokenLegHoursLeft;
+            s.brokenLegSplinted = splinted;
             s.isCoveredWithHide = IsCoveredWithHide;
             s.woundHoursLeft = Model.WoundHoursLeft;
             s.infectionHoursLeft = Model.InfectionHoursLeft;
@@ -410,6 +456,7 @@ namespace LastEmber.Player
             Model.PoisonDelayHoursLeft = s.poisonDelayHoursLeft; Model.PendingPoisonStrength = s.pendingPoisonStrength;
             pendingPoisonItem = s.pendingPoisonItem;
             brokenLegHoursLeft = s.brokenLegHoursLeft;
+            splinted = s.brokenLegSplinted;
             IsCoveredWithHide = s.isCoveredWithHide && ctx.Bag.Inventory.Count("hide") > 0;
             Model.Rest = Level(s.rest);
             Model.WoundHoursLeft = s.woundHoursLeft;
@@ -428,7 +475,7 @@ namespace LastEmber.Player
             AirRemaining = settings.breathSeconds;
             drowningDamageTimer = 0f;
             IsHeadUnderwater = false;
-            brokenLegHoursLeft = 0f;
+            HealLeg();
             IsCoveredWithHide = false;
             IsDead = false;
             PickBed();

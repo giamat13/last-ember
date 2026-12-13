@@ -112,12 +112,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7a1ca6f4752e668428f1d68532fd5c67, type: 2}
   - {fileID: 11400000, guid: d857704eada2a804cb89ed2250edcc7d, type: 2}
   - {fileID: 11400000, guid: b199bc1cc60312546aebfae039fe42b9, type: 2}
+  - {fileID: 11400000, guid: f8effb5ba35f3bd4286533ca663f48b1, type: 2}
   - {fileID: 11400000, guid: 814cac8c3d085844da20d7166b7ffaa9, type: 2}
   recipes:
   - {fileID: 11400000, guid: b6a874c1acd455647bd6ef47eff0fb42, type: 2}
   - {fileID: 11400000, guid: b948cbc63a9d51c4c809e7c19188f4db, type: 2}
   - {fileID: 11400000, guid: eeb9980d69fad01419913c1c5e11fae6, type: 2}
   - {fileID: 11400000, guid: 2fff9fea46fa6a047aea41c0c38d4177, type: 2}
+  - {fileID: 11400000, guid: ef75a20c387a3b14eae210e5dfe160ff, type: 2}
   - {fileID: 11400000, guid: c3298a262b66b884683c58ba8db430e6, type: 2}
   - {fileID: 11400000, guid: 37328d30bd69b8b4ca8334b764e8c6d2, type: 2}
   - {fileID: 11400000, guid: d0c50835899bfc94ea08c7de427b2d99, type: 2}

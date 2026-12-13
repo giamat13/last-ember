@@ -93,6 +93,12 @@ namespace LastEmber.Player
 
         private void Use(ItemDefinition item)
         {
+            if (item != null && item.splint)
+            {
+                ctx.Bag.UseFromSlot(selected);
+                cooldown = 1f;
+                return;
+            }
             if (item != null && item.IsFood)
             {
                 ctx.Bag.EatFromSlot(selected);

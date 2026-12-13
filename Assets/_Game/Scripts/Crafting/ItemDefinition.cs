@@ -35,6 +35,8 @@ namespace LastEmber.Crafting
         public float healthChange;
         [Tooltip("Healing plants (#113): eating one cleans an open wound / ends an infection.")]
         public bool treatsWounds, curesInfection;
+        [Tooltip("Tied round a broken leg so it heals properly.")]
+        public bool splint;
         [Range(0, 1)] public float poisonChance;
         [Tooltip("Eating it starts a vision (fly agaric): the world shifts, you may faint, you may wake with an idea.")]
         public bool vision;

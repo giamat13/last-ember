@@ -134,6 +134,7 @@ namespace LastEmber.Crafting
             {
                 if (!r.certain) continue;
                 if (cold) Model.Cue(r, CueType.ColdNight, Has(r), GameClock.TotalHours, Perception, 1f, () => 0f);
+                if (ctx.Vitals.BrokenLeg) Model.Cue(r, CueType.BrokenLeg, Has(r), GameClock.TotalHours, Perception, 1f, () => 0f);
                 if (Hungry) Model.Cue(r, CueType.Hunger, Has(r), GameClock.TotalHours, Perception, 1f, () => 0f);
             }
         }

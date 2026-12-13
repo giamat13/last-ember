@@ -370,6 +370,14 @@ namespace LastEmber.EditorTools
             // certain: grass in the bag always brings it soon, since rope and the rod need string
             Basic(stringRecipe, 5f, 2f, (CueType.Combine, true), (CueType.HoldMaterials, true));
 
+            var splint = Item("splint", "Splint", ItemCategory.Tool, 0.9f, 3, new Color(0.58f, 0.44f, 0.27f));
+            splint.splint = true; splint.damage = 5f;
+            splint.grip = stick.grip; splint.heldEuler = stick.heldEuler; splint.heldPosition = stick.heldPosition;
+            var splintRecipe = Recipe("splint", "Splint", 8f, splint, (stick, 2), (rope, 1));
+            splintRecipe.tier = 2;
+            splintRecipe.idea = "Two straight sticks bound tight along a broken leg would hold the bone still.";
+            Basic(splintRecipe, 1f, 6f, (CueType.BrokenLeg, false), (CueType.HoldMaterials, true), (CueType.Combine, true));
+
             var ropeRecipe = Recipe("rope", "Rope", 5f, rope, (str, 4));
             ropeRecipe.tier = 1;
             Bonus(ropeRecipe, 0.35f, 20f, 36f,
@@ -736,6 +744,7 @@ namespace LastEmber.EditorTools
             Make("nettle_raw", "SM_Item_Nettle_Raw", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Raw", new Color(0.3f, 0.5f, 0.2f)));
             Make("nettle_cooked", "SM_Item_Nettle_Cooked", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Cooked", new Color(0.38f, 0.52f, 0.18f)));
             BuildDryNettleItem(b);
+            BuildSplintItem(b);
             // Paler than the baked river cobble, so a stone stands out from the grass.
             BlenderMaterial("Item_Stone").SetColor("_BaseColor", new Color(1.35f, 1.32f, 1.25f));
             BuildFishItemPrefabs(b);
