@@ -17,6 +17,10 @@ namespace LastEmber.Player
         [SerializeField] private FirstPersonHands hands;
         [SerializeField] private float bareHandDamage = 4f;
         [SerializeField] private float attackCooldown = 0.7f;
+        [Tooltip("Seconds the arm stops where a heavy blow lands (scaled by how hard it bit).")]
+        [SerializeField] private float impactPause = 0.07f;
+        [Tooltip("How far (m) the view drops when an axe bites into a trunk.")]
+        [SerializeField] private float chopJolt = 0.025f;
         [SerializeField] private LayerMask hitMask = ~0;
 
         private PlayerContext ctx;
@@ -27,6 +31,10 @@ namespace LastEmber.Player
         private ItemDefinition visualItem;
         private float cooldown;
         private WorkDust chips;
+        /// <summary>Seconds until the swing in progress lands (-1 = none), and with what.</summary>
+        private float strikeIn = -1f;
+        private ItemDefinition strikeItem;
+        private bool strikeHeavy;
 
         public int SelectedSlot => selected;
         public ItemStack HeldStack => ctx.Bag.Inventory[selected];
@@ -42,6 +50,13 @@ namespace LastEmber.Player
         private void Update()
         {
             cooldown -= Time.deltaTime;
+            if (strikeIn >= 0f)
+            {
+                strikeIn -= Time.deltaTime;
+                // dead, or the tool put away mid-swing: the blow never lands
+                if (ctx.Vitals.IsDead || HeldItem != strikeItem) strikeIn = -1f;
+                else if (strikeIn < 0f) Strike(strikeItem, strikeHeavy);
+            }
             var c = ctx.Controls;
             if (ctx.InputBlocked || ctx.Vitals.IsDead) { IsAiming = false; hands.SetAiming(false); return; }
 
@@ -102,15 +117,24 @@ namespace LastEmber.Player
             cooldown = heavy ? item.swingSeconds / ctx.Skills.Model.SwingSpeed : attackCooldown;
             bool spear = item != null && item.toolType == ToolType.Spear;
             float slow = heavy ? cooldown / attackCooldown : 1f;
-            GameEvents.ArmSwung(spear, hands.PlaySwing(spear, slow));
+            float seconds = hands.PlaySwing(spear, slow);
+            GameEvents.ArmSwung(spear, seconds);
             PlayerAudio.Play(PlayerAudio.Sfx.Swing);
+            GameEvents.SkillPractice(Skill.Strength, "swing", 0.5f);
+            // the blow lands when the arm gets there, not when it starts (#112)
+            strikeItem = item;
+            strikeHeavy = heavy;
+            strikeIn = seconds * FirstPersonHands.HitMoment(spear);
+        }
+
+        private void Strike(ItemDefinition item, bool heavy)
+        {
             float reach = item != null ? item.reach : 1.6f;
             float dmg = item != null && item.damage > 0f ? item.damage : bareHandDamage;
             // a basket hits as hard as it is heavy, with what is in it
             if (item != null && item.damagePerKg > 0f)
                 dmg = item.damagePerKg * (item.weightKg + ctx.Bag.Inventory.ContentsWeight(selected));
             var cam = ctx.Camera.transform;
-            GameEvents.SkillPractice(Skill.Strength, "swing", 0.5f);
             bool touched = Physics.SphereCast(cam.position, 0.15f, cam.forward, out var hit, reach, hitMask, QueryTriggerInteraction.Ignore);
             if (!touched || hit.collider.GetComponentInParent<IDamageable>() == null) Struck?.Invoke(item, hit);
             if (touched)
@@ -124,22 +148,32 @@ namespace LastEmber.Player
                         Fire = HeldStack != null && HeldStack.lit && !HeldStack.item.smoulders });
                     PlayerAudio.PlayAt(target is LastEmber.World.IceSheet ? PlayerAudio.Sfx.HitHard : PlayerAudio.Sfx.HitFlesh, hit.point);
                     ctx.Look.Shake(heavy ? 0.16f : 0.08f);
+                    if (heavy) hands.HitStop(impactPause);
                     if (item != null && ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Format("msg.toolbroke", item.displayName.ToLowerInvariant()));
                 }
                 else
                 {
-                    PlayerAudio.PlayAt(PlayerAudio.Sfx.HitHard, hit.point);
                     var trees = item != null && item.toolType == ToolType.Axe ? hit.collider.GetComponent<TreeBranches>() : null;
                     // body type (how much one can carry) and Strength: how deep each blow bites
-                    if (trees != null && trees.Chop(ctx, hit.point, GameSession.Human.carryMultiplier * ctx.Skills.Model.ChopPower))
+                    float power = GameSession.Human.carryMultiplier * ctx.Skills.Model.ChopPower;
+                    if (trees != null && trees.Chop(ctx, hit.point, power))
                     {
+                        // #112: a heavy bite - the wood knocks, chips fly back at you, the arm stops and the view jolts
+                        float blow = Mathf.Clamp(power, 0.6f, 1.6f);
+                        PlayerAudio.PlayAt(PlayerAudio.Sfx.Chop, hit.point);
                         chips ??= gameObject.AddComponent<WorkDust>().AsWoodChips();
-                        chips.Puff(hit.point);
-                        ctx.Look.Shake(0.14f);
+                        chips.Puff(hit.point, (hit.normal - cam.forward).normalized, blow);
+                        ctx.Look.Shake(0.12f + 0.05f * blow);
+                        ctx.Look.Jolt(chopJolt * blow);
+                        hands.HitStop(impactPause * blow);
                         GameEvents.SkillPractice(Skill.Strength, "chop");
                         if (ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Format("msg.toolbroke", item.displayName.ToLowerInvariant()));
                     }
-                    else ctx.Look.Shake(0.05f);
+                    else
+                    {
+                        PlayerAudio.PlayAt(PlayerAudio.Sfx.HitHard, hit.point);
+                        ctx.Look.Shake(0.05f);
+                    }
                 }
             }
         }

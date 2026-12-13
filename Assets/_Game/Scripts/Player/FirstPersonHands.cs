@@ -57,6 +57,14 @@ namespace LastEmber.Player
             leftRest = leftArm.localPosition; leftRestRot = leftArm.localRotation;
         }
 
+        /// <summary>Share of a swing (0..1) when the blow lands: the end of the fast strike in <see cref="Blow"/>.</summary>
+        public static float HitMoment(bool isThrust) => isThrust ? ThrustHitEnd : SwingHitEnd;
+        private const float ThrustHitEnd = 0.45f, SwingHitEnd = 0.48f;
+        private float hitStop;
+
+        /// <summary>Holds the arm still for a moment where the blow landed: the weight of the hit.</summary>
+        public void HitStop(float seconds) => hitStop = Mathf.Max(hitStop, seconds);
+
         public float PlaySwing(bool isThrust, float slow = 1f) { swing = 0f; thrust = isThrust; return swingDuration = (isThrust ? 0.42f : 0.55f) * slow; }
         public void PlayEat() => eat = 0f;
         public void PlayThrow() => throwT = 0f;
@@ -123,16 +131,17 @@ namespace LastEmber.Player
 
             if (swing >= 0f)
             {
-                swing += dt / swingDuration;
+                if (hitStop > 0f) hitStop -= dt;
+                else swing += dt / swingDuration;
                 if (thrust)
                 {
-                    float s = Blow(swing, 0.3f, 0.45f, 0.35f);
+                    float s = Blow(swing, 0.3f, ThrustHitEnd, 0.35f);
                     rOff += new Vector3(-0.04f, 0.03f, 0.32f) * s;
                     rTurn *= Quaternion.Euler(6f * s, 0f, 0f);
                 }
                 else
                 {
-                    float s = Blow(swing, 0.3f, 0.48f, 0.45f);
+                    float s = Blow(swing, 0.3f, SwingHitEnd, 0.45f);
                     rOff += new Vector3(-0.22f, -0.06f, 0.16f) * s;
                     rTurn *= Quaternion.Euler(35f * s, -45f * s, -15f * s);
                 }

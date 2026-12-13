@@ -45,6 +45,7 @@ namespace LastEmber.Core
                 case "swing": return Variants("swing", 3, (i, r) => Whoosh(r, 0.28f));
                 case "throw": return Variants("throw", 2, (i, r) => Whoosh(r, 0.45f));
                 case "hit_flesh": return Variants("hit_flesh", 3, (i, r) => Thud(r, 0.16f, 180f, 0.9f));
+                case "chop": return Variants("chop", 4, (i, r) => Chop(r));
                 case "hit_hard": return Variants("hit_hard", 3, (i, r) => Thud(r, 0.09f, 1800f, 0.6f));
                 case "pickup": return Variants("pickup", 4, (i, r) => Step(r, 0.08f, 1500f, 0.35f));
                 case "eat": return Variants("eat", 3, (i, r) => Crunch(r, 0.6f));
@@ -250,6 +251,25 @@ namespace LastEmber.Core
                 d[i] = lp * env * env;
             }
             Normalize(d, 0.5f);
+            return d;
+        }
+
+        /// <summary>An axe biting into a trunk: a sharp crack, then the hollow knock of the wood.</summary>
+        private static float[] Chop(System.Random r)
+        {
+            int n = (int)(0.26f * Rate);
+            var d = new float[n];
+            float f1 = 140f + (float)r.NextDouble() * 50f, f2 = f1 * 2.9f, lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                lp += (Noise(r) - lp) * 0.5f;
+                float crack = lp * Mathf.Exp(-t * 90f);
+                float body = Mathf.Sin(t * 2f * Mathf.PI * f1) * Mathf.Exp(-t * 20f)
+                             + 0.5f * Mathf.Sin(t * 2f * Mathf.PI * f2) * Mathf.Exp(-t * 34f);
+                d[i] = crack * 1.2f + body * 0.8f;
+            }
+            Normalize(d, 0.95f);
             return d;
         }
 

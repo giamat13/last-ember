@@ -48,6 +48,9 @@ namespace LastEmber.Player
         /// <summary>Camera shake (e.g. a heavy hit). Amount ~0.05-0.3.</summary>
         public void Shake(float amount) => shake = Mathf.Max(shake, amount);
 
+        /// <summary>A short drop of the view that springs back: the weight of a blow landing (metres).</summary>
+        public void Jolt(float metres) => landDip -= metres;
+
         public void SetShiver(float amount01) => shiverAmount = amount01;
 
         /// <summary>How far (m) the eyes are lowered, e.g. lying down to sleep.</summary>

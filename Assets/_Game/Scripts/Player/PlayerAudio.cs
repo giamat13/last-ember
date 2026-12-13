@@ -10,7 +10,7 @@ namespace LastEmber.Player
     /// </summary>
     public class PlayerAudio : MonoBehaviour
     {
-        public enum Sfx { Swing, Throw, HitFlesh, HitHard, Pickup, Eat, Drink, Hurt, Craft, Drill, Ignite, Sting, Triumph }
+        public enum Sfx { Swing, Throw, HitFlesh, HitHard, Pickup, Eat, Drink, Hurt, Craft, Drill, Ignite, Sting, Triumph, Chop }
 
         private static PlayerAudio instance;
         [SerializeField] private AudioSource oneShot;
@@ -140,6 +140,7 @@ namespace LastEmber.Player
                 case Sfx.Drill: return "drill";
                 case Sfx.Ignite: return "ignite";
                 case Sfx.Triumph: return "triumph";
+                case Sfx.Chop: return "chop";
                 default: return "sting";
             }
         }

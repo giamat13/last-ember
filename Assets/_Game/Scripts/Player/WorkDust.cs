@@ -35,9 +35,27 @@ namespace LastEmber.Player
             puffCount = 18; puffSpeed = 1.6f;
             var main = system.main;
             main.startSize = 0.035f;
-            main.startLifetime = 0.8f;
             main.startColor = new Color(0.72f, 0.55f, 0.33f, 1f);
+            main.startLifetime = 1.4f;
+            main.gravityModifier = 1f; // real chips fall, they do not float
             return this;
+        }
+
+        /// <summary>A spray thrown off a surface: more and faster with a harder blow.</summary>
+        public void Puff(Vector3 position, Vector3 away, float strength)
+        {
+            int count = Mathf.RoundToInt(puffCount * strength);
+            var main = system.main;
+            for (int i = 0; i < count; i++)
+            {
+                var velocity = (away * 0.8f + Random.insideUnitSphere * 0.7f + Vector3.up * 0.4f) * puffSpeed * strength;
+                system.Emit(new ParticleSystem.EmitParams
+                {
+                    position = position, velocity = velocity,
+                    startSize = main.startSize.constant * Random.Range(0.6f, 1.6f),
+                    rotation = Random.Range(0f, 360f),
+                }, 1);
+            }
         }
 
         public void Puff(Vector3 position)
