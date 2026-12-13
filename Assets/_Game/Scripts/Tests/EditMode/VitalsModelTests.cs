@@ -33,6 +33,30 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void SunDriesFasterAndWetHideInsulatesHalf()
+        {
+            var v = new VitalsModel(settings) { Wetness = VitalsModel.Max };
+            var t = Hours(1f, settings.comfortTemperatureC);
+            t.InSun = true;
+            v.Tick(t);
+            Assert.AreEqual(VitalsModel.Max - settings.wetnessDryInSunPerHour, v.Wetness, 0.01f);
+
+            // standing in water keeps a soaked player soaked, so only the hide differs
+            float Lost(float wetness, bool hide)
+            {
+                var m = new VitalsModel(settings) { Wetness = wetness, Warmth = VitalsModel.Max };
+                var i = Hours(0.1f, settings.comfortTemperatureC - 10f);
+                i.InWater = true; i.CoveredWithHide = hide;
+                if (wetness <= 0f) i.InWater = false;
+                m.Tick(i);
+                return VitalsModel.Max - m.Warmth;
+            }
+            float hideShare = 1f - settings.hideCoverWarmthRateMultiplier;
+            Assert.AreEqual(1f - hideShare, Lost(0f, true) / Lost(0f, false), 0.01f);
+            Assert.AreEqual(1f - hideShare * settings.wetInsulationShare, Lost(VitalsModel.Max, true) / Lost(VitalsModel.Max, false), 0.01f);
+        }
+
+        [Test]
         public void UntreatedWoundGetsInfectedAndPasses()
         {
             var v = new VitalsModel(settings);

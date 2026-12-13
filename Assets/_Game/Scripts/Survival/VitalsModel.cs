@@ -85,6 +85,7 @@ namespace LastEmber.Survival
             public bool CoveredWithHide;
             public float Rain;                  // 0..1 falling on you (0 under a roof)
             public float RealSeconds;           // for wetness in water
+            public bool InSun;                  // daytime under open sky
             public bool Sleeping;
             public bool Seated;                 // sitting rests you a little: rest drains slower
             public float SleepQuality;          // 0-1, how well rest comes back while asleep
@@ -125,7 +126,7 @@ namespace LastEmber.Survival
             {
                 // rain soaks you unless a hide covers you; only a fire dries you while it falls (#123)
                 float rain = input.CoveredWithHide ? 0f : input.Rain;
-                float dry = input.NearFire ? s.wetnessDryNearFirePerHour : rain > 0f ? 0f : s.wetnessDryPerHour;
+                float dry = input.NearFire ? s.wetnessDryNearFirePerHour : rain > 0f ? 0f : input.InSun ? s.wetnessDryInSunPerHour : s.wetnessDryPerHour;
                 Wetness = Mathf.Clamp(Wetness + (rain * s.wetnessGainInRainPerHour - dry) * h, 0f, Max);
             }
 
@@ -136,7 +137,11 @@ namespace LastEmber.Survival
                 : delta * s.warmthLossPerDegreeHour * ColdLossScale * Mathf.Lerp(1f, s.wetColdMultiplier, Wetness / Max);
             change = Mathf.Clamp(change, -s.maxWarmthChangePerHour, s.maxWarmthChangePerHour);
             if (input.CoveredWithHide)
-                change *= Mathf.Clamp01(s.hideCoverWarmthRateMultiplier);
+            {
+                // a soaked hide keeps only part of its insulation (#111)
+                float keep = Mathf.Lerp(1f, s.wetInsulationShare, Wetness / Max);
+                change *= 1f - (1f - Mathf.Clamp01(s.hideCoverWarmthRateMultiplier)) * keep;
+            }
             Warmth = Cap(Warmth + change * h, Warmth);
             TickWound(h, ref r);
 

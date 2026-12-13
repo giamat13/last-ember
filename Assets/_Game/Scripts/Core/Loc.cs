@@ -336,7 +336,7 @@ namespace LastEmber.Core
             {"tutorial.tip.tired.title", "You are tired"},
             {"tutorial.tip.tired.text", "You sleep in a bed: when the idea for one comes, make it near your fire, look at it and press E. Stay up until you cannot and you fall asleep wherever you are, out in the open."},
             {"tutorial.tip.water.title", "In the water"},
-            {"tutorial.tip.water.text", "Water makes you wet and cold, and it puts out a torch and a carried ember. Dry off by a fire."},
+            {"tutorial.tip.water.text", "Water makes you wet and cold, and it puts out a torch and a carried ember. Dry off by a fire, or in the sun."},
             {"tutorial.tip.carcass.title", "A dead animal"},
             {"tutorial.tip.carcass.text", "Butcher it: with a sharp edge in your bag, look at it and hold E. You get meat and more. Leave it too long and it rots."},
             {"tutorial.tip.raw.title", "{0}: cook it"},

@@ -185,6 +185,7 @@ namespace LastEmber.Player
                 NearFire = NearFire,
                 CoveredWithHide = IsCoveredWithHide,
                 Rain = Sheltered ? 0f : Weather.Rain,
+                InSun = !Sheltered && !GameClock.IsNight, // shortcut: tree shade and clouds don't slow drying
                 RealSeconds = dt,
                 Sleeping = Sleeping,
                 Seated = Seated,

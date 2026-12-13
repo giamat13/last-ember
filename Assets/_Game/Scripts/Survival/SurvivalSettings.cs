@@ -32,11 +32,14 @@ namespace LastEmber.Survival
         public float hypothermiaDamagePerHour = 5f;
         [Tooltip("Extra cold when wet (multiplier on loss).")]
         public float wetColdMultiplier = 1.6f;
+        [Tooltip("Share of the hide's insulation left when soaked through.")]
+        [Range(0f, 1f)] public float wetInsulationShare = 0.5f;
 
         [Header("Wetness (0-100)")]
         public float wetnessGainInWaterPerSecond = 40f;
         public float wetnessGainInRainPerHour = 60f;
         public float wetnessDryPerHour = 20f;
+        public float wetnessDryInSunPerHour = 45f;
         public float wetnessDryNearFirePerHour = 120f;
 
         [Header("Health")]
