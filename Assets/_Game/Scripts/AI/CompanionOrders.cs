@@ -1,0 +1,89 @@
+using UnityEngine;
+using LastEmber.Core;
+using LastEmber.Net;
+using LastEmber.Player;
+
+namespace LastEmber.AI
+{
+    /// <summary>Orders to the tamed wolf: the G key and the "wolf" console command (not a cheat).</summary>
+    public static class CompanionOrders
+    {
+        private const float SicRange = 60f;
+
+        public static readonly string[] Words = { "follow", "sit", "guard", "calm", "defend", "attack", "off", "status", "health", "hunger" };
+
+        public static CompanionBrain Mine
+        {
+            get
+            {
+                foreach (var a in AnimalBrain.All)
+                    if (a is CompanionBrain c && c.isActiveAndEnabled && !c.IsDead && !c.IsProxy && c.Tamed) return c;
+                return null;
+            }
+        }
+
+        /// <summary>Attack the animal or player under the crosshair; at nothing, call it off.</summary>
+        public static void SicLooked(PlayerContext p)
+        {
+            var wolf = Mine;
+            if (wolf == null || p.Camera == null) return;
+            var cam = p.Camera.transform;
+            var hits = Physics.RaycastAll(cam.position, cam.forward, SicRange, ~LayerMask.GetMask("Water"), QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
+            foreach (var hit in hits)
+            {
+                if (hit.transform.IsChildOf(p.transform)) continue;
+                var animal = hit.collider.GetComponentInParent<AnimalBrain>();
+                if (animal == wolf) continue;
+                var other = hit.collider.GetComponentInParent<CoopAvatar>();
+                if (other != null && !other.IsOwner) { SicPlayer(wolf, other); return; }
+                wolf.Sic(animal, null);
+                return;
+            }
+            wolf.Sic(null, null);
+        }
+
+        private static void SicPlayer(CompanionBrain wolf, CoopAvatar other)
+        {
+            if (!CoopPermissions.Pvp) GameEvents.Message(Loc.Get("msg.pup.nopvp"), MessageKind.Denied);
+            else wolf.Sic(null, other.transform);
+        }
+
+        /// <summary>wolf follow | sit | guard | calm | defend | attack &lt;player&gt; | off</summary>
+        public static void Run(string[] parts)
+        {
+            var wolf = Mine;
+            if (wolf == null) { GameEvents.Message(Loc.Get("wolf.none"), MessageKind.Denied); return; }
+            string word = parts.Length > 1 ? parts[1].ToLowerInvariant() : "";
+            switch (word)
+            {
+                case "follow": wolf.Obey(CompanionBrain.Order.Follow); return;
+                case "sit": wolf.Obey(CompanionBrain.Order.Sit); return;
+                case "guard": wolf.Obey(CompanionBrain.Order.Guard); return;
+                case "calm": wolf.SetCalm(true); return;
+                case "defend": wolf.SetCalm(false); return;
+                case "off": wolf.Sic(null, null); return;
+                case "status":
+                    GameEvents.Message(Loc.Format("wolf.status", Mathf.RoundToInt(wolf.Health01 * 100f), Mathf.RoundToInt(wolf.Fed),
+                        Mathf.RoundToInt(wolf.Stamina * 100f), wolf.Running, wolf.Hunting, wolf.Scent));
+                    return;
+                case "health" when parts.Length == 4:
+                case "hunger" when parts.Length == 4:
+                    if (!float.TryParse(parts[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float n) ||
+                        (parts[2] != "set" && parts[2] != "add")) break;
+                    if (!GameSession.CheatsAllowed()) { GameEvents.Message(Loc.Get("cheat.denied"), MessageKind.Denied); return; }
+                    GameManager.Instance?.RecordCheat(string.Join(" ", parts));
+                    bool add = parts[2] == "add";
+                    // like the player's: hunger here is how full it is
+                    if (word == "health") wolf.SetHealth(add ? wolf.Health + n : n);
+                    else wolf.SetFed(add ? wolf.Fed + n : n);
+                    return;
+                case "attack" when parts.Length > 2:
+                    var other = CoopAvatar.Named(string.Join(" ", parts, 2, parts.Length - 2));
+                    if (other != null && !other.IsOwner) { SicPlayer(wolf, other); return; }
+                    break;
+            }
+            GameEvents.Message(Loc.Get("wolf.usage"), MessageKind.Denied);
+        }
+    }
+}

@@ -1,4 +1,5 @@
 using UnityEngine;
+using LastEmber.AI;
 using LastEmber.World;
 
 namespace LastEmber.Player
@@ -27,6 +28,7 @@ namespace LastEmber.Player
 
         private void Update()
         {
+            if (ctx.Controls.Command.WasPressedThisFrame()) CompanionOrders.SicLooked(ctx);
             Current = null; CurrentName = null; CurrentAction = null;
             // While a line is out, E belongs to the rod (strike or pull in).
             if (ctx.InputBlocked || ctx.Vitals.IsDead || ctx.Fishing.Active) { ResetHold(); return; }

@@ -9,7 +9,7 @@ namespace LastEmber.Player
     {
         public readonly InputActionMap Map;
         public readonly InputAction Move, Look, Sprint, Crouch, Jump, Interact, Use, Aim,
-            Dismantle, Inventory, Crafting, TechnologyTree, Skills, Build, Menu, View, Scroll, Slot1, Slot2, Slot3, Slot4, Slot5, Slot6;
+            Dismantle, Inventory, Crafting, TechnologyTree, Skills, Build, Menu, View, Command, Scroll, Slot1, Slot2, Slot3, Slot4, Slot5, Slot6;
 
         public PlayerControls()
         {
@@ -39,6 +39,7 @@ namespace LastEmber.Player
             Build = Button("Build", "<Keyboard>/b", "<Gamepad>/dpad/down");
             Menu = Button("Menu", "<Keyboard>/escape", "<Gamepad>/start");
             View = Button("View", "<Keyboard>/v", "<Gamepad>/rightStickPress");
+            Command = Button("Command", "<Keyboard>/g", null); // the tamed wolf: attack what you look at, or come off it
             Scroll = Map.AddAction("Scroll", InputActionType.Value);
             Scroll.AddBinding("<Mouse>/scroll/y");
             // Bumpers cycle the hotbar and rotate a building.

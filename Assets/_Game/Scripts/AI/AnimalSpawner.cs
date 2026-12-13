@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using LastEmber.Core;
+using LastEmber.Crafting;
 using LastEmber.Player;
 using LastEmber.World;
 
@@ -63,6 +64,14 @@ namespace LastEmber.AI
         private readonly List<AnimalBrain> reindeer = new List<AnimalBrain>();
         private readonly Dictionary<AnimalBrain, Stack<AnimalBrain>> pools = new Dictionary<AnimalBrain, Stack<AnimalBrain>>();
         private readonly Dictionary<AnimalBrain, AnimalBrain> prefabOf = new Dictionary<AnimalBrain, AnimalBrain>();
+        [Tooltip("The bag item the wolf becomes when picked up.")]
+        [SerializeField] private ItemDefinition pupItem;
+        [Tooltip("Game hours it puts up with being carried; gentle hands (the Hands skill) make it longer.")]
+        [SerializeField] private float carryHours = 2f;
+        [SerializeField] private float carryHandsBonus = 0.5f;
+        private AnimalSave carried;
+        private bool carryWarned;
+        private double noCarryUntil;
         private readonly List<AnimalBrain> pups = new List<AnimalBrain>(); // at most one, plus debug ones
         // Debug-spawned animals are deliberately exempt from the normal out-of-sight cleanup.
         private readonly HashSet<AnimalBrain> debugSpawned = new HashSet<AnimalBrain>();
@@ -102,6 +111,7 @@ namespace LastEmber.AI
             foreach (var m in mammoths) if (m != null && m.gameObject.activeSelf) data.animals.Add(m.Capture(MammothKind));
             foreach (var r in reindeer) if (r != null && r.gameObject.activeSelf) data.animals.Add(r.Capture(ReindeerKind));
             foreach (var p in pups) if (p != null && p.gameObject.activeSelf) data.animals.Add(p.Capture(PupKind));
+            if (carried != null) data.animals.Add(carried);
             data.animals.AddRange(waiting);
             data.emptyDens.AddRange(emptyDens);
         }
@@ -109,7 +119,9 @@ namespace LastEmber.AI
         public void Restore(SaveData data)
         {
             Clear();
-            waiting.AddRange(data.animals);
+            foreach (var s in data.animals)
+                if (s.carried) carried = s;
+                else waiting.Add(s);
             packSentTonight = data.packSentTonight;
             emptyDens.Clear();
             if (data.emptyDens != null) emptyDens.UnionWith(data.emptyDens);
@@ -124,6 +136,9 @@ namespace LastEmber.AI
                     : s.kind == MammothKind ? mammothPrefab : s.kind == ReindeerKind ? reindeerPrefab
                     : s.kind == PupKind ? pupPrefab : null;
                 if (prefab == null) { waiting.RemoveAt(i); continue; }
+                // a following wolf may have been saved mid-swim: it comes back at your side
+                if (s.kind == PupKind && !s.dead && !s.stay && s.fedDays > 0 && PlayerContext.Local != null)
+                    s.position = PlayerContext.Local.transform.position;
                 if (!NavMesh.SamplePosition(s.position, out var hit, 4f, NavMesh.AllAreas)) continue;
                 var a = Spawn(prefab, hit.position);
                 a.Restore(s);
@@ -157,12 +172,62 @@ namespace LastEmber.AI
             if (id != WolfKind || pupPrefab == null || ctx == null || ShowingHostAnimals) return;
             foreach (var p in pups) if (p != null && p.gameObject.activeSelf) return;
             foreach (var s in waiting) if (s.kind == PupKind && !s.dead) return;
+            if (carried != null) return;
             if (Random.value >= orphanChance + orphanPerceptionBonus * ctx.Skills.Model.Perception01) return;
             Vector2 o = Random.insideUnitCircle.normalized * 8f;
             if (!NavMesh.SamplePosition(ctx.transform.position + new Vector3(o.x, 0f, o.y), out var hit, 5f, NavMesh.AllAreas)) return;
             pups.Add(Spawn(pupPrefab, hit.position));
             PlayerAudio.PlayNamedAt("squeak", hit.position, 1f, 40f);
             GameEvents.Message(Loc.Get("msg.pup.orphan"));
+        }
+
+        public void PickUp(CompanionBrain pup, PlayerContext p)
+        {
+            if (pupItem == null || carried != null) return;
+            if (GameClock.TotalHours < noCarryUntil) { GameEvents.Message(Loc.Get("msg.pup.wontcome"), MessageKind.Denied); return; }
+            if (p.Bag.Give(pupItem, 1) < 1) return; // the bag said why
+            carried = pup.Capture(PupKind);
+            carried.carried = true;
+            carried.carriedAt = GameClock.TotalHours;
+            carried.sit = carried.stay = false;
+            carryWarned = false;
+            pup.Despawn();
+            pups.Remove(pup);
+        }
+
+        /// <summary>Back on its feet once the item leaves the bag (dropped, stored, lost) or it has had enough.</summary>
+        private void TickCarried(PlayerContext ctx)
+        {
+            if (pupItem == null) return;
+            var bag = ctx.Bag.Inventory;
+            int held = bag.Count(pupItem);
+            if (carried == null)
+            {
+                if (held > 0) bag.Remove(pupItem, held); // a left-over item with no wolf behind it
+                return;
+            }
+            if (held > 0)
+            {
+                float hands = ctx.Skills.Model.Level01(Skill.Hands);
+                double limit = carryHours * (1f + carryHandsBonus * hands);
+                double has = GameClock.TotalHours - carried.carriedAt;
+                if (!carryWarned && has > limit * 0.75) { carryWarned = true; GameEvents.Message(Loc.Get("msg.pup.restless"), MessageKind.Denied); }
+                if (has <= limit) return;
+                bag.Remove(pupItem, held);
+                noCarryUntil = GameClock.TotalHours + 1.0;
+                PlayerAudio.PlayNamedAt("growl", ctx.transform.position, 1f, 20f);
+                GameEvents.Message(Loc.Get("msg.pup.jumps"), MessageKind.Denied);
+            }
+            foreach (var w in new List<WorldItem>(WorldItem.Dropped))
+                if (w != null && w.item == pupItem) { GameEvents.ItemTaken(w.netId, 0); Destroy(w.gameObject); }
+            if (!NavMesh.SamplePosition(ctx.transform.position + ctx.transform.forward, out var hit, 6f, NavMesh.AllAreas)) return; // in deep water: next frame
+            var s = carried;
+            carried = null;
+            s.carried = false;
+            s.position = hit.position;
+            var a = Spawn(pupPrefab, hit.position);
+            a.Restore(s);
+            pups.Add(a);
         }
 
         private void ClearWolves()
@@ -234,6 +299,7 @@ namespace LastEmber.AI
             }
 
             if (waiting.Count > 0) SpawnWaiting();
+            TickCarried(ctx);
 
             if (packAt > 0f && !packSentTonight && Time.time >= packAt && wolfPrefab != null)
             {
@@ -509,6 +575,7 @@ namespace LastEmber.AI
             foreach (var p in pups) if (p != null && p.gameObject.activeSelf) Recycle(p);
             pups.Clear();
             hares.Clear(); wolves.Clear(); bears.Clear(); mammoths.Clear(); reindeer.Clear(); waiting.Clear();
+            carried = null;
             denBear = null;
         }
 

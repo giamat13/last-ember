@@ -232,6 +232,7 @@ namespace LastEmber.EditorTools
             berries.hungerRestore = 6f; berries.thirstRestore = 2f; berries.spoilDays = 3f; berries.heldPosition = new Vector3(0f, -0.012f, 0.1f); berries.heldScale = 1.4f;
             var hazelnuts = Item("hazelnuts", "Hazelnuts", ItemCategory.Food, 0.05f, 30, new Color(0.56f, 0.34f, 0.16f));
             hazelnuts.damage = 1f; hazelnuts.hungerRestore = 9f; hazelnuts.spoilDays = 0f; hazelnuts.heldPosition = new Vector3(0f, -0.012f, 0.1f); hazelnuts.heldScale = 1.4f; // small: pinched in front of the fingers, not hidden in the fist
+            var carried = Item("wolf_pup", "Your wolf", ItemCategory.Material, 8f, 1, new Color(0.45f, 0.43f, 0.4f)); carried.heldPosition = Vector3.zero;
             var cooked = Item("cooked_meat", "Cooked meat", ItemCategory.Food, 0.4f, 5, new Color(0.45f, 0.25f, 0.12f)); cooked.damage = 10f;
             cooked.hungerRestore = 30f; cooked.spoilDays = 3f; cooked.heldPosition = Vector3.zero;
             var raw = Item("raw_meat", "Raw meat", ItemCategory.Food, 0.5f, 5, new Color(0.7f, 0.15f, 0.15f)); raw.damage = 7f;
@@ -501,6 +502,8 @@ namespace LastEmber.EditorTools
             pu.walkSpeed = 1.5f; pu.runSpeed = 8.5f; pu.turnSpeed = 360f; pu.fearsFire = false;
             pu.attackDamage = 7f; pu.attackRange = 1.7f; pu.attackCooldown = 1.6f;
             pu.foodIds = new[] { "raw_meat", "cooked_meat" };
+            pu.sprintSeconds = 12f; pu.recoverySeconds = 20f; pu.tiredRunSpeed = 4.5f;
+            pu.preyIds = new[] { "hare" }; pu.huntRange = 40f; pu.huntChaseSeconds = 30f; pu.huntRestHours = 8f;
             EditorUtility.SetDirty(pu);
 
             // --- Quality profiles (Low must hold 30 FPS at 1080p on an integrated GPU)
@@ -1260,7 +1263,7 @@ namespace LastEmber.EditorTools
             BuildUtil.Set(brain, "definition", pup ? b.pup : b.wolf);
             BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 0.55f));
             if (!pup) BuildUtil.Set(brain, "eyes", eyes.Cast<Object>().ToArray());
-            else { BuildUtil.Set(brain, "sleepDistance", 100000f); root.transform.localScale = Vector3.one * CompanionBrain.PupScale; }
+            else { BuildUtil.Set(brain, "meat", b.items["raw_meat"]); BuildUtil.Set(brain, "sleepDistance", 100000f); root.transform.localScale = Vector3.one * CompanionBrain.PupScale; }
             var gait = root.AddComponent<AnimalGait>();
             BuildUtil.Set(gait, "body", body);
             BuildUtil.Set(gait, "head", head);

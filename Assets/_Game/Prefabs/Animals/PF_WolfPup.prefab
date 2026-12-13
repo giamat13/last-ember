@@ -926,6 +926,7 @@ MonoBehaviour:
   scentRange: 40
   perceptionRangeBonus: 0.5
   woundedMemory: 30
+  meat: {fileID: 11400000, guid: e0ce716de01623d4ca1996fcdec340be, type: 2}
   warnEvery: 30
   scentEvery: 90
   catchUpDistance: 50

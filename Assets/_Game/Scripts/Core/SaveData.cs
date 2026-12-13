@@ -272,6 +272,11 @@ namespace LastEmber.Core
         public double diedAtHour;
         // the wolf pup (#78): days it was fed, the last of them, the day it was tamed, told to stay where it is
         public int fedDays, lastFedDay, tamedDay;
-        public bool stay;
+        public bool stay, sit, calm;
+        public bool carried; // in the bag
+        public double carriedAt;
+        public float appetite; // 0 = full (old saves), 100 = starving
+        public float runXp, huntXp, scentXp;
+        public double nextHunt; // game hours
     }
 }

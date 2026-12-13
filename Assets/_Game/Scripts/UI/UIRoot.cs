@@ -414,11 +414,13 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
-                if (command == "time")
+                if (command == "wolf")
+                    options.AddRange(LastEmber.AI.CompanionOrders.Words);
+                else if (command == "time")
                     options.AddRange(new[] { "morning", "day", "evening", "night" });
                 else if (command == "speed")
                     options.AddRange(new[] { "0.25", "0.5", "1", "2", "5", "10", "50", "100" });
@@ -570,7 +572,7 @@ namespace LastEmber.UI
 
         // Commands about the whole world, or that already take a name of their own.
         private static readonly HashSet<string> NoTargetCommands = new HashSet<string>
-            { "cheats", "cheat", "afk", "pvp", "op", "deop", "kick", "ban", "unban" };
+            { "wolf", "cheats", "cheat", "afk", "pvp", "op", "deop", "kick", "ban", "unban" };
 
         private void RunCommandFrom(string who, string line)
         {
@@ -629,6 +631,12 @@ namespace LastEmber.UI
                 else if (arg == "next") tutorial.SkipStep();
                 else if (arg == "end") tutorial.End();
                 else GameEvents.Message(Loc.Get("tutorial.usage"), MessageKind.Denied);
+                return;
+            }
+
+            if (commandName == "wolf")
+            {
+                LastEmber.AI.CompanionOrders.Run(parts); // an order to your wolf, not a cheat
                 return;
             }
 

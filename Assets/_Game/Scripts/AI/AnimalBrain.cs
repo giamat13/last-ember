@@ -35,7 +35,7 @@ namespace LastEmber.AI
         public AnimalDefinition Definition => definition;
         public bool IsDead { get; private set; }
         public float Health01 => definition != null ? health / definition.health : 0f;
-        public float CurrentSpeed => agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
+        public virtual float CurrentSpeed => agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
         public bool IsAsleep { get; private set; }
         public bool IsTired => endurance != null && endurance.IsTired;
         /// <summary>Head down (grazing) or up, when the species decides it; null = the gait's own idle grazing.</summary>
@@ -305,11 +305,11 @@ namespace LastEmber.AI
         /// <summary>A predator is after it (called every think while it is close).</summary>
         protected virtual void OnChased(Vector3 from) { }
 
-        private void BittenBy(AnimalBrain hunter)
+        private void BittenBy(AnimalBrain hunter, float strength = 1f)
         {
             PlayerAudio.PlayNamedAt(HurtSound, transform.position, 0.8f, 40f);
             killedByAnimal = true;
-            LoseHealth(hunter.definition.attackDamage);
+            LoseHealth(hunter.definition.attackDamage * strength);
             killedByAnimal = false;
             if (!IsDead) OnChased(hunter.transform.position);
         }
@@ -317,7 +317,7 @@ namespace LastEmber.AI
         /// <summary>When this player last struck it (Time.time): the tamed wolf joins in.</summary>
         public float PlayerHitAt { get; private set; }
 
-        protected void Strike(AnimalBrain target) => target.BittenBy(this);
+        protected void Strike(AnimalBrain target, float strength = 1f) => target.BittenBy(this, strength);
 
         protected void DropHunt() => prey = null;
         protected bool IsEating => prey != null && prey.IsDead && prey.gameObject.activeSelf;

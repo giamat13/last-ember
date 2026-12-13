@@ -19,10 +19,10 @@ MonoBehaviour:
   walkSpeed: 1.5
   runSpeed: 8.5
   turnSpeed: 360
-  sprintSeconds: 0
+  sprintSeconds: 12
   recoverySeconds: 20
   recoveredFraction: 0.5
-  tiredRunSpeed: 4
+  tiredRunSpeed: 4.5
   sightRange: 25
   sightAngle: 220
   nightSightMultiplier: 0.45
@@ -43,12 +43,13 @@ MonoBehaviour:
   burnSeconds: 8
   burnDamagePerSecond: 3
   waterSearchRadius: 40
-  preyIds: []
+  preyIds:
+  - hare
   huntRange: 40
   huntChaseSeconds: 30
   huntSpookDistance: 12
   eatSeconds: 30
-  huntRestHours: 6
+  huntRestHours: 8
   foodIds:
   - raw_meat
   - cooked_meat
