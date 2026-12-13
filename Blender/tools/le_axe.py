@@ -100,7 +100,26 @@ def item_sinew(seed=32):
     return ob
 
 
-ITEMS.update({"stone_axe": item_stone_axe, "sinew": item_sinew})
+def item_fat(seed=34):
+    """A lump of raw suet, about 11 cm: knobbly, pale cream, faintly pink, waxy."""
+    bm = bmesh.new()
+    bm.loops.layers.uv.new("UVMap")
+    bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1.0)
+    for v in bm.verts:
+        d = v.co.normalized()
+        r = 1.0 + 0.35 * noise.noise(d * 1.7 + Vector((seed, 0.0, 0.0))) + 0.14 * noise.noise(d * 5.0)
+        v.co = Vector((d.x * 0.055 * r, d.y * 0.042 * r, d.z * 0.03 * r))
+    m, nt, bsdf = node_mat("SRC_Fat")
+    p = ocoords(nt)
+    n = noise3(nt, p, 45.0, 4.0)
+    col = ramp(nt, n.outputs['Fac'], [(0.3, (0.55, 0.3, 0.22)), (0.45, (0.72, 0.6, 0.4)), (0.75, (0.85, 0.77, 0.58))])
+    finish(nt, bsdf, col, 0.42, noise3(nt, p, 130.0, 3.0).outputs['Fac'], 0.6, 0.002)
+    ob = _new("SM_Item_Fat", bm, [m])
+    _bake_item("Item_Fat", ob, 512, max_smooth=0.6)
+    return ob
+
+
+ITEMS.update({"stone_axe": item_stone_axe, "sinew": item_sinew, "fat": item_fat})
 print("le_axe loaded")
 
 

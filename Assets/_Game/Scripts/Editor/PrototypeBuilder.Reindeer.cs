@@ -53,6 +53,7 @@ namespace LastEmber.EditorTools
                 new ItemAmount { item = b.items["hide"], count = 2 },
                 new ItemAmount { item = b.items["bone"], count = 2 },
                 new ItemAmount { item = b.items["sinew"], count = 2 },
+                new ItemAmount { item = b.items["fat"], count = 2 },
             };
             d.coldSeasonDrops = new[] { new ItemAmount { item = b.items["antler"], count = 2 } };
             d.butcherSeconds = 12f;

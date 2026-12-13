@@ -276,3 +276,4 @@ Tuning only, in the data assets (old saves get it too):
 
 - 2026-12-13 (#111) A soaked hide keeps half its insulation (scales with wetness). By day, outside shelter and rain, you dry at 45/h (night or sheltered 20/h, by a fire 120/h). Tree shade and clouds ignored. No body trait or skill moves these: drying is physics, and warmth loss already varies by person.
 | 2026-12-13 | סד לרגל שבורה (#45) | מכינים משני מקלות וחבל, קושרים מהתיק. עם סד 3 ימים (ידיים מיומנות מקצרות), בלי סד פי 3. סוג האדם משנה את קצב ההחלמה. פקודה: leg break\|splint\|heal |
+| 2026-12-13 | שומן (#109) | נופל מפשיטה: זאב 1, אייל 2, דוב 6, ממותה 12, ארנבת 0. דלק למדורה (15 דקות משחק). בלי אכילה, קלקול או לפיד משומן. הכמויות תלויות בגודל החיה; אף תכונה או מיומנות לא משנות אותן, כמו שאר הנפילות. |

@@ -305,6 +305,9 @@ namespace LastEmber.EditorTools
             // Sinew, the stone axe and the logs it cuts (#37, #40, #105)
             var sinew = Item("sinew", "Sinew", ItemCategory.Material, 0.05f, 20, new Color(0.7f, 0.56f, 0.36f));
             sinew.damage = 1f; sinew.heldPosition = Vector3.zero;
+            // Fat from butchering, burns well on the fire (#109)
+            var fat = Item("fat", "Fat", ItemCategory.Material, 0.15f, 20, new Color(0.88f, 0.82f, 0.64f));
+            fat.fuelMinutes = 15f; fat.heldPosition = Vector3.zero;
             var stoneAxe = Item("stone_axe", "Stone axe", ItemCategory.Tool, 1.8f, 1, new Color(0.42f, 0.36f, 0.3f));
             // short, heavy and slow: only a master thrower can throw it
             stoneAxe.throwableWhenMastered = true; stoneAxe.throwSpeed = 16f;
@@ -501,7 +504,7 @@ namespace LastEmber.EditorTools
             w.sightRange = 30f; w.sightAngle = 200f; w.nightSightMultiplier = 0.9f; w.fogSightFactor = 0.3f; w.hearing = 1.2f; w.smellRange = 30f; w.suspicionSeconds = 0.8f;
             w.wanderRadius = 25f; w.fleeDistance = 60f; w.fleeHealthFraction = 0.4f; w.predator = true;
             w.attackDamage = 7f; w.attackRange = 1.7f; w.attackCooldown = 1.6f; w.circleRadius = 9f; w.fearsFire = true;
-            w.drops = new[] { new ItemAmount { item = raw, count = 4 }, new ItemAmount { item = hide, count = 1 }, new ItemAmount { item = bone, count = 2 }, new ItemAmount { item = b.items["sinew"], count = 2 } };
+            w.drops = new[] { new ItemAmount { item = raw, count = 4 }, new ItemAmount { item = hide, count = 1 }, new ItemAmount { item = bone, count = 2 }, new ItemAmount { item = b.items["sinew"], count = 2 }, new ItemAmount { item = b.items["fat"], count = 1 } };
             w.butcherSeconds = 6f;
             EditorUtility.SetDirty(w);
 
@@ -726,6 +729,7 @@ namespace LastEmber.EditorTools
             Make("stone_spear", "SM_Item_StoneSpear", "Item_StoneSpear", true);
             Make("basket", "SM_Item_Basket", "Item_Basket", false);
             Make("sinew", "SM_Item_Sinew", "Item_Sinew", false);
+            Make("fat", "SM_Item_Fat", "Item_Fat", false);
             Make("stone_axe", "SM_Item_StoneAxe", "Item_StoneAxe", true);
             Make("log", "SM_Item_Log", "Item_Log", true);
             Make("antler", "SM_Item_Antler", "Item_Antler", true);

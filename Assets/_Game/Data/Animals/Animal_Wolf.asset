@@ -64,5 +64,7 @@ MonoBehaviour:
     count: 2
   - item: {fileID: 11400000, guid: 7a1ca6f4752e668428f1d68532fd5c67, type: 2}
     count: 2
+  - item: {fileID: 11400000, guid: 595a9104d7f55944aa5e781cf41ff1d1, type: 2}
+    count: 1
   coldSeasonDrops: []
   butcherSeconds: 6
