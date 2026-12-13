@@ -255,3 +255,5 @@ Tuning only, in the data assets (old saves get it too):
 - Guide numbers are the same for everyone (not tied to body type or skills): they teach, they are not gameplay.
 - Saved: step index, start hour, tips on/off, tips already seen.
 
+
+- 2026-12-13: Pause menu cut to Resume / Statistics / Settings / Save & leave (user approved docs/plans/pause-menu.html). Export and Quit live in the main menu; Change look on the K screen; guide: F1, or Settings on a gamepad. Statistics are per character (PlayerSave.stats); a co-op guest's kills are not counted.
