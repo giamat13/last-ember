@@ -18,6 +18,7 @@ _None yet._
 ## Audio
 Most sounds are generated in code (procedural). Recordings, in `Assets/_Game/Audio/Resources/Audio/`:
 - `fire/A_Fire_Loop_PagDev.wav` - "Fireplace Sound Loop" by PagDev, CC0, https://opengameart.org/content/fireplace-sound-loop
+- `birds/A_Birds_Day_Loop_isaiah658.ogg` - "Ambient Bird Sounds" by isaiah658, CC0, https://opengameart.org/content/ambient-bird-sounds
 - `howl/A_Wolf_Howls_USFWS.ogg` - "Wolf howls", U.S. Fish and Wildlife Service, public domain (US government work), https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg
 
 ## Models & animations

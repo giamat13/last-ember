@@ -6,13 +6,18 @@ namespace LastEmber.World
 {
     /// <summary>
     /// The soundscape: wind that follows the wind strength, the river heard from its nearest bank,
-    /// and a colder, quieter night bed. No music except rare cues.
+    /// and birds by day, a colder, quieter night bed. No music except rare cues.
     /// </summary>
     public class AmbientAudio : MonoBehaviour
     {
         [SerializeField] private float windVolume = 0.35f;
         [SerializeField] private float riverVolume = 0.35f;
         [SerializeField] private float nightVolume = 0.25f;
+        [SerializeField] private float birdsVolume = 0.3f;
+        [Tooltip("Most birds have left or fall silent in winter.")]
+        [SerializeField] private float winterBirdsScale = 0.35f;
+        [Tooltip("Sharper senses (Perception) hear them louder, up to this much.")]
+        [SerializeField] private float birdsPerceptionBonus = 0.4f;
         [SerializeField] private float riverMaxDistance = 60f;
         [SerializeField] private float fadeSpeed = 0.5f;
         [SerializeField] private float riverSearchInterval = 0.5f;
@@ -25,7 +30,7 @@ namespace LastEmber.World
         [Tooltip("Sharper senses (Perception) hear them louder, up to this much.")]
         [SerializeField] private float howlPerceptionBonus = 0.6f;
 
-        private AudioSource wind, river, night;
+        private AudioSource wind, river, night, birds;
         private float nightMix;
         private float riverTimer;
         private bool riverNear;
@@ -36,6 +41,7 @@ namespace LastEmber.World
         {
             wind = MakeLoop("Wind", "wind", false);
             night = MakeLoop("Night", "night", false);
+            birds = MakeLoop("Birds", "birds", false);
             river = MakeLoop("River", "river", true);
             river.maxDistance = riverMaxDistance;
             river.minDistance = 4f;
@@ -72,6 +78,10 @@ namespace LastEmber.World
             wind.volume = Mathf.MoveTowards(wind.volume, windTarget, dt * fadeSpeed);
             wind.pitch = Mathf.Lerp(0.85f, 1.15f, WindSystem.Strength);
             night.volume = Mathf.MoveTowards(night.volume, nightVolume * nightMix * SoundSettings.Ambience, dt * fadeSpeed);
+
+            float birdsTarget = birdsVolume * (1f - nightMix) * (GameClock.Season == Season.Winter ? winterBirdsScale : 1f)
+                * (1f + ctx.Skills.Model.Perception01 * birdsPerceptionBonus) * SoundSettings.Ambience;
+            birds.volume = Mathf.MoveTowards(birds.volume, birdsTarget, dt * fadeSpeed);
 
             // The river is heard from its nearest point; lakes are silent.
             riverTimer -= dt;
