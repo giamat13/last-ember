@@ -165,6 +165,66 @@ namespace LastEmber.EditorTools
             c.a = 1f; return c;
         });
 
+        /// <summary>Wind-packed snow: bright, faintly blue in the hollows, with low ripples and a few glints.</summary>
+        public static Texture2D GroundSnow() => Make("T_Ground_Snow", 512, (u, v) =>
+        {
+            float n = Fbm(u, v, 4, 61);
+            float ripples = Mathf.Sin((u * 9f + Fbm(u, v, 3, 62) * 2.5f) * Mathf.PI * 2f) * 0.5f + 0.5f;
+            var c = Mix(new Color(0.74f, 0.79f, 0.87f), new Color(0.93f, 0.94f, 0.96f), n * 0.8f + ripples * 0.25f);
+            c *= 0.95f + Fbm(u, v, 64, 63, 2) * 0.08f;
+            if (Value(u, v, 160, 64) > 0.97f) c = Mix(c, Color.white, 0.6f); // glints
+            c.a = 1f; return c;
+        });
+
+        /// <summary>
+        /// Footprints pressed into snow, one per cell of a 3 x 2 atlas (TrackKind order): wrapped human foot, reindeer
+        /// hoof with dewclaws, wolf paw, hare group, bear, mammoth. Toes point up the cell (+v). Shaded hollow on alpha.
+        /// </summary>
+        public static Texture2D SnowPrints() => Make("T_SnowPrints", 512, (u, v) =>
+        {
+            int col = Mathf.Min(2, (int)(u * 3f)), row = Mathf.Min(1, (int)(v * 2f));
+            float x = (u * 3f - col) * 2f - 1f, y = (v * 2f - row) * 2f - 1f;
+            float E(float cx, float cy, float rx, float ry)
+            {
+                float dx = (x - cx) / rx, dy = (y - cy) / ry;
+                return Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((1f - dx * dx - dy * dy) / 0.35f));
+            }
+            float d = 0f;
+            switch (row * 3 + col)
+            {
+                case 0: // human, feet wrapped in hide: heel and ball, no toes
+                    d = Mathf.Max(E(0f, -0.5f, 0.55f, 0.45f), Mathf.Max(E(0.05f, 0f, 0.5f, 0.5f), E(0.08f, 0.45f, 0.72f, 0.45f)));
+                    break;
+                case 1: // reindeer: two broad crescents and the dewclaws behind
+                    d = Mathf.Max(Mathf.Max(E(-0.33f, 0.15f, 0.3f, 0.7f), E(0.33f, 0.15f, 0.3f, 0.7f)),
+                                  Mathf.Max(E(-0.5f, -0.8f, 0.14f, 0.13f), E(0.5f, -0.8f, 0.14f, 0.13f)));
+                    break;
+                case 2: // wolf: pad, four toes, claw tips
+                    d = Mathf.Max(E(0f, -0.4f, 0.45f, 0.32f), Mathf.Max(Mathf.Max(E(-0.2f, 0.42f, 0.2f, 0.26f), E(0.2f, 0.42f, 0.2f, 0.26f)),
+                                  Mathf.Max(E(-0.55f, 0.02f, 0.18f, 0.24f), E(0.55f, 0.02f, 0.18f, 0.24f))));
+                    d = Mathf.Max(d, Mathf.Max(E(-0.22f, 0.85f, 0.07f, 0.09f), E(0.22f, 0.85f, 0.07f, 0.09f)) * 0.8f);
+                    break;
+                case 3: // hare: the long hind feet land ahead of the small front ones
+                    d = Mathf.Max(Mathf.Max(E(-0.33f, 0.4f, 0.2f, 0.5f), E(0.33f, 0.4f, 0.2f, 0.5f)),
+                                  Mathf.Max(E(-0.06f, -0.4f, 0.17f, 0.18f), E(0.06f, -0.82f, 0.17f, 0.15f)));
+                    break;
+                case 4: // bear: wide pad and heel, five toes in an arc
+                    d = Mathf.Max(E(0f, -0.15f, 0.8f, 0.42f), E(0f, -0.6f, 0.55f, 0.35f));
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float tx = -0.6f + i * 0.3f;
+                        d = Mathf.Max(d, E(tx, 0.62f - Mathf.Abs(tx) * 0.3f, 0.15f, 0.17f));
+                    }
+                    break;
+                default: // mammoth: a great round dent with cracked edges
+                    d = E(0f, 0f, 0.9f, 0.9f) * (0.85f + 0.15f * Fbm(u, v, 24, 65, 3));
+                    break;
+            }
+            var c = Mix(new Color(0.9f, 0.92f, 0.96f), new Color(0.5f, 0.58f, 0.72f), d);
+            c.a = Mathf.Pow(d, 0.8f) * 0.9f;
+            return c;
+        }, alpha: true, maxSize: 512, clamp: true);
+
         public static Texture2D Rock() => Make("T_Rock", 512, (u, v) =>
         {
             float n = Fbm(u, v, 3, 51);

@@ -414,7 +414,7 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -468,6 +468,10 @@ namespace LastEmber.UI
                     options.AddRange(Enum.GetNames(typeof(HumanSpecies)));
                 else if (command == "fog")
                     options.AddRange(new[] { "set", "reset" });
+                else if (command == "weather")
+                    options.AddRange(new[] { "auto", "clear", "snow", "blizzard", "storm" });
+                else if (command == "snow")
+                    options.AddRange(new[] { "set", "add", "reset" });
                 else if (command == "afk" || command == "pvp" || command == "aim")
                     options.AddRange(new[] { "on", "off" });
                 else if (command == "wound")
@@ -684,6 +688,8 @@ namespace LastEmber.UI
                 case "skill": run = RunSkillCommand; break;
                 case "time": run = RunTimeCommand; break;
                 case "fog": run = RunFogCommand; break;
+                case "weather": run = RunWeatherCommand; break;
+                case "snow": run = RunSnowCommand; break;
                 case "biome": run = RunBiomeCommand; break;
                 case "tp": run = RunTeleportCommand; break;
                 case "season": run = RunSeasonCommand; break;
@@ -942,6 +948,59 @@ namespace LastEmber.UI
             if (clock == null || (!reset && !set)) { GameEvents.Message(Loc.Get("debug.command.fog.usage"), MessageKind.Denied); return; }
             clock.DebugFogDensity = reset ? -1f : density;
             GameEvents.Message(reset ? Loc.Get("debug.command.fog.reset") : Loc.Format("debug.command.fog.done", density), MessageKind.Ambient);
+        }
+
+        /// <summary>weather: what the sky does and when the next long storm comes. weather auto|clear|snow|blizzard|storm forces it (here only).</summary>
+        private void RunWeatherCommand(string[] parts)
+        {
+            if (parts.Length == 1)
+            {
+                var model = FindAnyObjectByType<LastEmber.World.WeatherSystem>()?.Model;
+                string storm = Loc.Get("debug.command.weather.nostorm");
+                if (model != null)
+                {
+                    double now = GameClock.TotalHours;
+                    for (int y = model.YearOf(now); y <= model.YearOf(now) + 2; y++)
+                        if (model.StormIn(y, out double start, out double end) && end > now)
+                        {
+                            storm = start <= now ? Loc.Get("debug.command.weather.stormnow")
+                                : Loc.Format("debug.command.weather.storm", (int)(start / 24.0) + 1, (start - now) / 24.0);
+                            break;
+                        }
+                }
+                GameEvents.Message(Loc.Format("debug.command.weather.state", Weather.Snowfall * 100f, Weather.Blizzard * 100f,
+                    Weather.SnowDepth * 100f, Weather.Override.ToString().ToLowerInvariant(), storm), MessageKind.Ambient);
+                return;
+            }
+            if (parts.Length != 2 || !Enum.TryParse(parts[1], true, out WeatherOverride o))
+            {
+                GameEvents.Message(Loc.Get("debug.command.weather.usage"), MessageKind.Denied);
+                return;
+            }
+            Weather.Override = o;
+            GameEvents.Message(Loc.Format("debug.command.weather.done", o.ToString().ToLowerInvariant()), MessageKind.Ambient);
+        }
+
+        /// <summary>snow set|add &lt;cm&gt; forces the snow on the ground; snow reset gives it back to the weather.</summary>
+        private void RunSnowCommand(string[] parts)
+        {
+            if (parts.Length == 2 && parts[1].Equals("reset", StringComparison.OrdinalIgnoreCase))
+            {
+                Weather.ForcedDepth = null;
+                GameEvents.Message(Loc.Get("debug.command.snow.reset"), MessageKind.Ambient);
+                return;
+            }
+            float cm = 0f;
+            string op = parts.Length == 3 ? parts[1].ToLowerInvariant() : "";
+            if ((op != "set" && op != "add") || !float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out cm))
+            {
+                GameEvents.Message(Loc.Get("debug.command.snow.usage"), MessageKind.Denied);
+                return;
+            }
+            float max = Weather.Settings != null ? Weather.Settings.maxDepth : 1f;
+            float depth = Mathf.Clamp((op == "add" ? Weather.SnowDepth : 0f) + cm / 100f, 0f, max);
+            Weather.ForcedDepth = depth;
+            GameEvents.Message(Loc.Format("debug.command.snow.done", depth * 100f), MessageKind.Ambient);
         }
 
         private void RunSkillCommand(string[] parts)

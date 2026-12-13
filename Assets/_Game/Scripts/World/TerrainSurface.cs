@@ -20,9 +20,23 @@ namespace LastEmber.World
             int layers = a.GetLength(2);
             float rock = 0f;
             if (layers > RockLayer) rock += a[0, 0, RockLayer];
-            if (layers > GravelLayer) rock += a[0, 0, GravelLayer];
+            // the gravel slot shows snow while snow lies (WorldStreamer)
+            if (layers > GravelLayer && !IsSnowLayer(data.terrainLayers[GravelLayer])) rock += a[0, 0, GravelLayer];
             return rock > 0.5f;
         }
+
+        /// <summary>Whether the ground just under <paramref name="feet"/> is snow: snowy terrain or an object tagged snowy.</summary>
+        public static bool SnowUnder(Vector3 feet, int mask) => SnowUnder(feet, mask, out _);
+
+        public static bool SnowUnder(Vector3 feet, int mask, out RaycastHit hit)
+        {
+            if (!Physics.Raycast(feet + Vector3.up * 0.3f, Vector3.down, out hit, 1f, mask, QueryTriggerInteraction.Ignore)) return false;
+            if (hit.collider.GetComponentInParent<SurfaceTag>() is SurfaceTag tag) return tag.snow;
+            return hit.collider is TerrainCollider tc && IsSnowy(tc.GetComponent<Terrain>(), hit.point);
+        }
+
+        public static bool IsSnowLayer(TerrainLayer l) =>
+            l != null && l.name.IndexOf("snow", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
         /// <summary>Checks terrain layers whose asset name contains "snow".</summary>
         public static bool IsSnowy(Terrain t, Vector3 worldPos)

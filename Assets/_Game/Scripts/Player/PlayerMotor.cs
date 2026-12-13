@@ -39,6 +39,8 @@ namespace LastEmber.Player
         /// <summary>Fired with the landing speed (m/s).</summary>
         public event System.Action<float> Landed;
         public event System.Action Stepped;
+        /// <summary>Walking on snow (checked at each step).</summary>
+        public bool OnSnow { get; private set; }
         public event System.Action Jumped;
 
         private void Awake()
@@ -108,6 +110,8 @@ namespace LastEmber.Player
             if (ctx.Vitals.IsLimping) speed *= settings.limpSpeedMultiplier;
             speed *= ctx.Vitals.MovementMultiplier;
             speed *= LastEmber.Core.GameSession.Human.speedMultiplier;
+            // deep snow: a strong build pushes through it more easily
+            if (OnSnow && !InWater) speed *= LastEmber.Core.Weather.WadeMultiplier(1f / Mathf.Max(0.5f, LastEmber.Core.GameSession.Human.carryMultiplier));
 
             // Slopes: walking uphill, or fast down a steep slope, is slower (smoothed so it does not jump).
             Vector3 wish = (transform.right * move.x + transform.forward * move.y);
@@ -180,6 +184,7 @@ namespace LastEmber.Player
                 if (stepIdx != lastStepPhase)
                 {
                     lastStepPhase = stepIdx;
+                    OnSnow = LastEmber.Core.Weather.SnowDepth > 0f && LastEmber.World.TerrainSurface.SnowUnder(transform.position, groundMask);
                     Stepped?.Invoke();
                     float noise = IsCrouching ? settings.noiseCrouch : IsSprinting ? settings.noiseSprint : settings.noiseWalk;
                     if (InWater) noise *= 1.4f;

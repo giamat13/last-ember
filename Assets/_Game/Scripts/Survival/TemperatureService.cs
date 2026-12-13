@@ -4,7 +4,7 @@ using LastEmber.Core;
 namespace LastEmber.Survival
 {
     /// <summary>
-    /// Ambient temperature = season base + time of day + wind (+ zone and weather later).
+    /// Ambient temperature = season base + time of day + wind + blizzard.
     /// </summary>
     public static class TemperatureService
     {
@@ -15,16 +15,25 @@ namespace LastEmber.Survival
         {
             var t = Settings;
             if (t == null) return 10f;
-            float temp = t.SeasonBase(GameClock.Season);
+            float temp = StillAirAt(GameClock.TotalHours);
+            if (!sheltered) temp += t.strongWindOffset * WindSystem.Strength + t.blizzardOffset * Weather.Blizzard;
+            return temp;
+        }
+
+        /// <summary>Air temperature at any game hour with no wind, shelter or weather: what the snow and its melting follow.</summary>
+        public static float StillAirAt(double totalHours)
+        {
+            var t = Settings;
+            if (t == null) return 10f;
+            float temp = t.SeasonBase(GameClock.SeasonAt(totalHours));
 
             // Coldest just before dawn, warmest early afternoon.
-            float hour = GameClock.Hour;
+            float hour = (float)(((totalHours % 24.0) + 24.0) % 24.0);
             float daily = Mathf.Cos((hour - 14f) / 24f * Mathf.PI * 2f); // 1 at 14:00, -1 at 02:00
             float nightK = Mathf.InverseLerp(1f, -1f, daily);            // 0 at 14:00, 1 at 02:00
             temp += t.nightOffset * nightK;
-            if (!GameClock.IsNight) temp += t.sunOffset * Mathf.Clamp01(daily);
-
-            if (!sheltered) temp += t.strongWindOffset * WindSystem.Strength;
+            bool day = hour >= GameClock.SunriseHour && hour < GameClock.SunsetHour;
+            if (day) temp += t.sunOffset * Mathf.Clamp01(daily);
             return temp;
         }
     }

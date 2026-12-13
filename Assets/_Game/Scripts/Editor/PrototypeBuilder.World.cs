@@ -30,6 +30,7 @@ namespace LastEmber.EditorTools
 
             SetupLighting(b, out var sun, out var moon, night: false);
             var gen = BuildWorldGenSettings(b);
+            var weather = BuildWeatherAssets(gen);
 
             var world = new GameObject("World");
             var streamer = world.AddComponent<WorldStreamer>();
@@ -44,6 +45,7 @@ namespace LastEmber.EditorTools
             var gm = systems.AddComponent<GameManager>();
             BuildUtil.Set(gm, "timeOfDay", tod);
             systems.AddComponent<WindSystem>();
+            AddWeather(systems, weather);
             var spawner = systems.AddComponent<AnimalSpawner>();
             BuildUtil.Set(spawner, "harePrefab", b.harePrefab.GetComponent<AnimalBrain>());
             BuildUtil.Set(spawner, "wolfPrefab", b.wolfPrefab.GetComponent<AnimalBrain>());

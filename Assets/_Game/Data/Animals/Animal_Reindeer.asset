@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Reindeer
   health: 90
   hurtSound: snort
+  trackKind: 2
   walkSpeed: 1.4
   runSpeed: 12
   turnSpeed: 280

@@ -83,6 +83,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-08.
 - Scraps smell (#191) is not saved: after loading only the bone item is left.
 - Worn paths only grow grass back when the land chunk is rebuilt.
 - Seated hands do not reach to the fire yet (#187).
+- Snow lies only on the ground, not on trees, rocks or roofs. All humans leave the same footprint.
 - Nettle gathering counts are not saved: a reload resets them (the growth stage itself is derived from the clock).
 
 ## FPS (Editor Game view ~1470×720, user's PC: Core Ultra 5, integrated GPU, adaptive scale off)
@@ -120,3 +121,4 @@ Done: 22-step guide for beginners (never asks the impossible: what is missing sh
 
 - **Wolf pup taming (2026-12-13, #78):** orphan pup after killing a wolf, fed on different days, follows/guards/warns/hunts (see DECISIONS). Also: brings meat, swims, sit/calm/attack orders, carried in the bag for a short while, walk/run/sprint with breath, hunger, health and skills. Debug `spawn wolf_pup`. Placeholder: the pup is the adult wolf model scaled down. Known limit: co-op guests see it pup-sized and cannot feed it. Verified in editor Play Mode by script (feed, follow, stay, fight, save/load); not yet played by hand.
 - **Healing plants (2026-12-13, #113):** wounds, infection, yarrow and new plantain; debug `wound [infect|clear]`. Not yet tried in game; EditMode tests pass (227).
+- **Snow, the long storm, tracks, heavy axe (2026-12-13, #126 #145 #61 #112):** snowfall and blizzards from the world seed and clock (same for everyone online, nothing saved, old saves get it at once); a 3-day storm in most winters, warned of hours ahead; snow piles up and melts, whitens flat ground first (not steep rock or hot springs), buries the grass, slows walking (less for strong builds); blizzard fog (~12 m), grey sky, wind and cold; flakes by particle quality. Footprints of players and animals, filled by new snow, kept longer by sharp eyes. Axe blows land when the axe arrives, with a wood knock, chip spray, short arm stop and view jolt. Debug `weather [auto|clear|snow|blizzard|storm]`, `snow set|add <cm>|reset`. Not yet tried in game; tests not run.

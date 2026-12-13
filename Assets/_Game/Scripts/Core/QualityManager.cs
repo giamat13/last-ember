@@ -181,6 +181,7 @@ namespace LastEmber.Core
             float grassDistance = density <= 0.001f ? 0f : p.grassDistance;
             float treeDistance = Mathf.Min(p.treeDistance, ViewDistance);
             var shadows = p.vegetationShadows && ShadowsOn ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            density *= 1f - Weather.GrassBuried; // deep snow hides the grass
             foreach (var t in Terrain.activeTerrains)
             {
                 if (t.detailObjectDensity != density) t.detailObjectDensity = density;
@@ -218,11 +219,15 @@ namespace LastEmber.Core
             if (Instance == this) { RestoreOriginalAssets(); Instance = null; }
         }
 
+        private float appliedBuried;
+
         private void Update()
         {
             sampleTime += Time.unscaledDeltaTime;
             sampleFrames++;
             if (sampleTime < sampleSeconds) return;
+            // the grass sinks into the snow as it piles up
+            if (Mathf.Abs(Weather.GrassBuried - appliedBuried) > 0.03f) { appliedBuried = Weather.GrassBuried; ApplyToTerrains(); }
             AverageFps = sampleFrames / sampleTime;
             float elapsed = sampleTime;
             sampleTime = 0f;

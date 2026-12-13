@@ -145,6 +145,8 @@ namespace LastEmber.World
         {
             int ar = s.alphamapResolution;
             d.alpha = new float[ar, ar, 4];
+            d.snowCatch = new float[ar, ar];
+            float springR = s.hotSpringRadius + 4f;
             float size = s.chunkSize, half = s.riverHalfWidth, water = s.waterLevel;
             for (int y = 0; y < ar; y++)
                 for (int x = 0; x < ar; x++)
@@ -182,6 +184,40 @@ namespace LastEmber.World
                     d.alpha[y, x, Dirt] = di / sum;
                     d.alpha[y, x, Rock] = ro / sum;
                     d.alpha[y, x, Gravel] = gr / sum;
+
+                    // snow slides off steep ground and lies in drifts; the warm spring melts it around its pool
+                    float flat = 1f - WorldNoise.SmoothStep(s.rockSlopeDegrees - 10f, s.rockSlopeDegrees + 8f, slope);
+                    float drift = WorldNoise.SmoothStep(-0.4f, 0.4f, noise.Dirt(wx + 311f, wz - 173f));
+                    float warm = 1f;
+                    if (d.hotSpring.HasValue)
+                    {
+                        var c = d.hotSpring.Value;
+                        float dist = Mathf.Sqrt((wx - c.x) * (wx - c.x) + (wz - c.z) * (wz - c.z));
+                        warm = WorldNoise.SmoothStep(springR * 0.6f, springR * 1.4f, dist);
+                    }
+                    d.snowCatch[y, x] = flat * (0.7f + 0.3f * drift) * warm;
+                }
+        }
+
+        /// <summary>
+        /// The ground layers with snow laid over them, written to <paramref name="into"/>. The gravel goes under the
+        /// snow and its layer slot shows snow (a fifth layer would draw the whole terrain twice).
+        /// </summary>
+        /// <param name="cover">0..1 how white flat open ground is (see Weather.GroundCover).</param>
+        public static void Snowed(float[,,] alpha, float[,] snowCatch, float cover, float[,,] into)
+        {
+            int h = alpha.GetLength(0), w = alpha.GetLength(1);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float c = snowCatch[y, x];
+                    float from = (1f - c) * 0.8f; // ground that holds less turns white later, and never fully
+                    float snow = WorldNoise.SmoothStep(from, from + 0.2f, cover) * Mathf.Lerp(0.35f, 1f, c);
+                    float keep = 1f - snow;
+                    into[y, x, Grass] = alpha[y, x, Grass] * keep;
+                    into[y, x, Dirt] = (alpha[y, x, Dirt] + alpha[y, x, Gravel]) * keep;
+                    into[y, x, Rock] = alpha[y, x, Rock] * keep;
+                    into[y, x, Gravel] = snow;
                 }
         }
 

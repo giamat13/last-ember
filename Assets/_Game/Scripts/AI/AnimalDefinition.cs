@@ -13,6 +13,8 @@ namespace LastEmber.AI
         public float health = 20f;
         [Tooltip("Sound it makes when hurt (ProceduralAudio name). Empty: growl for predators, squeak for prey.")]
         public string hurtSound;
+        [Tooltip("The footprint it leaves in the snow (sizes and stride in WeatherSettings).")]
+        public LastEmber.Core.TrackKind trackKind;
 
         [Header("Speeds (m/s)")]
         public float walkSpeed = 1.2f;

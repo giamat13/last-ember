@@ -53,6 +53,8 @@ namespace LastEmber.World
             public GameObject root;
             public TerrainData terrainData;
             public TerrainLayer[] terrainLayers;
+            /// <summary>Snow cover last laid on this ground (-1 = never).</summary>
+            public float snowApplied = -1f;
             public Mesh waterMesh;
             public MeshRenderer water;
             public Collider ice;
@@ -248,6 +250,8 @@ namespace LastEmber.World
 
             StartJobs(pos);
             ApplyWithinBudget(pos);
+            snowTimer -= Time.unscaledDeltaTime;
+            if (snowTimer <= 0f) { snowTimer = snowRefreshInterval; RefreshSnow(pos); }
             if (RiverWater.Frozen != iceShown) SetIce(RiverWater.Frozen);
             IceHoles.Prune(GameClock.TotalHours);
 
@@ -501,11 +505,73 @@ namespace LastEmber.World
             Terrain.SetConnectivityDirty();
         }
 
+        // ---------- Snow on the ground ----------
+
+        [Tooltip("Seconds between two snow updates; each lays the new snow on one chunk, the nearest first.")]
+        [SerializeField] private float snowRefreshInterval = 0.2f;
+        private float snowTimer;
+        private float[,,] snowBuffer;
+
+        /// <summary>Brings the nearest chunk whose snow is out of date up to date.</summary>
+        private void RefreshSnow(Vector3 pos)
+        {
+            Chunk best = null;
+            float bestDistance = float.MaxValue;
+            float cover = SnowCoverNow;
+            foreach (var chunk in chunks.Values)
+            {
+                if (chunk.stage < Stage.Layers || chunk.snowApplied == cover || chunk.root == null || !chunk.root.activeSelf) continue;
+                float dist = DistanceTo(pos, chunk.coord);
+                if (dist < bestDistance) { bestDistance = dist; best = chunk; }
+            }
+            if (best != null) ApplySnow(best, force: false);
+        }
+
+        /// <summary>The cover in steps, so the ground is only re-laid when the change shows.</summary>
+        private float SnowCoverNow => settings.snowLayer != null ? Mathf.Round(Weather.GroundCover * 40f) / 40f : 0f;
+
+        /// <summary>Lays the current snow on a chunk's ground, or takes it away.</summary>
+        private void ApplySnow(Chunk chunk, bool force)
+        {
+            var d = chunk.data;
+            if (d == null || chunk.terrainData == null) return;
+            float cover = d.snowCatch != null ? SnowCoverNow : 0f;
+            if (!force && cover == chunk.snowApplied) return;
+            bool wasSnowy = chunk.snowApplied > 0f;
+            chunk.snowApplied = cover;
+            if (cover > 0f != wasSnowy) ShowSnowLayer(chunk, cover > 0f);
+            if (cover <= 0f) { chunk.terrainData.SetAlphamaps(0, 0, d.alpha); return; }
+            int ar = d.alpha.GetLength(0);
+            if (snowBuffer == null || snowBuffer.GetLength(0) != ar) snowBuffer = new float[ar, ar, 4];
+            WorldChunkGenerator.Snowed(d.alpha, d.snowCatch, cover, snowBuffer);
+            chunk.terrainData.SetAlphamaps(0, 0, snowBuffer);
+        }
+
+        /// <summary>The chunk's own copy of the gravel layer turns into snow (or back), keeping the world-space tiling.</summary>
+        private void ShowSnowLayer(Chunk chunk, bool snow)
+        {
+            int i = TerrainSurface.GravelLayer;
+            var layers = chunk.terrainLayers;
+            if (layers == null || i >= layers.Length || layers[i] == null || settings.snowLayer == null) return;
+            var src = snow ? settings.snowLayer : settings.terrainLayers[i];
+            var l = layers[i];
+            l.diffuseTexture = src.diffuseTexture;
+            l.normalMapTexture = src.normalMapTexture;
+            l.maskMapTexture = src.maskMapTexture;
+            l.normalScale = src.normalScale;
+            l.smoothness = src.smoothness;
+            l.metallic = src.metallic;
+            l.tileSize = src.tileSize;
+            l.tileOffset = TerrainLayerTiling.GetAlignedOffset(new Vector2(chunk.data.origin.x, chunk.data.origin.z), src.tileSize, src.tileOffset);
+            l.name = src.name + "_Chunk"; // TerrainSurface.IsSnowy goes by the name
+            chunk.terrainData.terrainLayers = layers;
+        }
+
         private void BuildLayers(Chunk chunk)
         {
             var d = chunk.data;
             var td = chunk.terrainData;
-            td.SetAlphamaps(0, 0, d.alpha);
+            ApplySnow(chunk, force: true);
 
             td.SetDetailResolution(settings.detailResolution, settings.detailPatch);
             td.detailPrototypes = detailPrototypes;

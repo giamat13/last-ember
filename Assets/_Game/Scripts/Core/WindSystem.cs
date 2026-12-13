@@ -3,7 +3,7 @@ using UnityEngine;
 namespace LastEmber.Core
 {
     /// <summary>
-    /// Global wind. Direction slowly drifts; strength gusts. Used by smell (animals), temperature and audio.
+    /// Global wind. Direction slowly drifts; strength gusts and rises with snowfall and blizzards. Used by smell (animals), temperature and audio.
     /// </summary>
     public class WindSystem : MonoBehaviour
     {
@@ -32,7 +32,8 @@ namespace LastEmber.Core
             heading += (Mathf.PerlinNoise(seed, t * 0.01f) - 0.5f) * 2f * directionDriftDegPerMinute * Time.deltaTime / 60f * 10f;
             Direction = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
             float gust = Mathf.PerlinNoise(seed + 7f, t * 0.15f);
-            Strength = Mathf.Clamp01(baseStrength + (gust - 0.4f) * gustStrength + (GameClock.IsNight ? nightStrengthBonus : 0f));
+            Strength = Mathf.Clamp01(baseStrength + (gust - 0.4f) * gustStrength + (GameClock.IsNight ? nightStrengthBonus : 0f)
+                                     + Weather.ExtraWind);
             Shader.SetGlobalVector("_LE_Wind", new Vector4(Direction.x, Direction.z, Strength, 0f));
         }
     }

@@ -32,13 +32,13 @@ namespace LastEmber.Core
         /// <summary>Share of daylight that reaches the eye (1 outside, near 0 deep in a cave). Set by the caves.</summary>
         public static float EnclosedLight { get; set; } = 1f;
 
-        public static Season Season
+        public static Season Season => SeasonAt(TotalHours);
+
+        /// <summary>The season at any game hour.</summary>
+        public static Season SeasonAt(double totalHours)
         {
-            get
-            {
-                int d = (Day + StartSeasonDayOffset) / System.Math.Max(1, DaysPerSeason);
-                return (Season)(d % 4);
-            }
+            int d = ((int)System.Math.Floor(totalHours / 24.0) + StartSeasonDayOffset) / System.Math.Max(1, DaysPerSeason);
+            return (Season)(((d % 4) + 4) % 4);
         }
 
         /// <summary>Moon's angle ahead of the sun (radians, 0..2pi): 0 = new moon, pi = full moon. A lunar cycle of ~29.5 days.</summary>

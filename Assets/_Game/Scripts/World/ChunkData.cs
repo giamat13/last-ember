@@ -42,6 +42,8 @@ namespace LastEmber.World
         public float[,] riverExt;
         public float[,] heights01;
         public float[,,] alpha;
+        /// <summary>0..1 how much snow each ground cell holds (flat open ground 1, steep rock and warm springs little), [z, x] like alpha.</summary>
+        public float[,] snowCatch;
         /// <summary>Grass tufts per biome (one detail layer each, so each biome has its own grass colour), [biome][z, x].</summary>
         public int[][,] details;
         public TreeInstance[] trees;

@@ -85,6 +85,8 @@ namespace LastEmber.World
         [Header("Ground look")]
         [Tooltip("Grass, dirt, rock, gravel - in that order.")]
         public TerrainLayer[] terrainLayers = new TerrainLayer[4];
+        [Tooltip("Shown in the gravel slot while snow lies (the gravel is under it). Its name must contain \"snow\" (footstep sounds).")]
+        public TerrainLayer snowLayer;
         public Material terrainMaterial;
         public Material waterMaterial;
         [Tooltip("Rivers, lakes and bogs in winter: ice you can walk on.")]

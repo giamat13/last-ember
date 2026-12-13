@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Wolf
   health: 60
   hurtSound: 
+  trackKind: 3
   walkSpeed: 1.5
   runSpeed: 8.5
   turnSpeed: 300

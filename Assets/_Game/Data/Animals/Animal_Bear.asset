@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Brown bear
   health: 160
   hurtSound: 
+  trackKind: 5
   walkSpeed: 1.3
   runSpeed: 8.5
   turnSpeed: 200

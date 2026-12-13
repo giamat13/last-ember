@@ -134,6 +134,8 @@ GameObject:
   - component: {fileID: 195850282}
   - component: {fileID: 195850281}
   - component: {fileID: 195850280}
+  - component: {fileID: 195850288}
+  - component: {fileID: 195850287}
   m_Layer: 0
   m_Name: Systems
   m_TagString: Untagged
@@ -156,6 +158,9 @@ MonoBehaviour:
   windVolume: 0.35
   riverVolume: 0.35
   nightVolume: 0.25
+  birdsVolume: 0.3
+  winterBirdsScale: 0.35
+  birdsPerceptionBonus: 0.4
   riverMaxDistance: 60
   fadeSpeed: 0.5
   riverSearchInterval: 0.5
@@ -206,8 +211,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.AI.AnimalSpawner
   harePrefab: {fileID: 7502519047142293717, guid: ad104f3d49b3fd94f838193d827ee6bd, type: 3}
   wolfPrefab: {fileID: 4680546349247662196, guid: a7c2f7f199400e1499af1099d26380d7, type: 3}
-  pupItem: {fileID: 11400000, guid: 48d4c225d8f809d4a95d3b9e756feb98, type: 2}
-  pupPrefab: {fileID: 6074542000750140377, guid: ff9808e1301ba31418aacdd339c8ab60, type: 3}
   bearPrefab: {fileID: 69769702556770461, guid: 707e78ffc5b0eb048a0dec38123c11dd, type: 3}
   bearChance: 0.015
   autumnBearChance: 0.04
@@ -220,6 +223,9 @@ MonoBehaviour:
   reindeerPrefab: {fileID: 1596162573000628664, guid: dc799dbf8244b7742a40b7674695e53a, type: 3}
   reindeerChance: 0.04
   autumnReindeerChance: 0.08
+  pupPrefab: {fileID: 6074542000750140377, guid: ff9808e1301ba31418aacdd339c8ab60, type: 3}
+  orphanChance: 0.35
+  orphanPerceptionBonus: 0.3
   hareCount: 6
   wolfPackMin: 2
   wolfPackMax: 3
@@ -229,6 +235,9 @@ MonoBehaviour:
   morningPackEndHour: 10
   despawnDistance: 110
   checkInterval: 2
+  pupItem: {fileID: 11400000, guid: 48d4c225d8f809d4a95d3b9e756feb98, type: 2}
+  carryHours: 2
+  carryHandsBonus: 0.5
 --- !u!114 &195850283
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -294,6 +303,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &195850287
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 195850279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f6554944220bd74e9c0969f141712a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.SnowTracks
+  tickSeconds: 0.1
+  ageAlpha:
+  - 1
+  - 0.6
+  - 0.3
+  ageSteps: {x: 0.45, y: 0.75}
+--- !u!114 &195850288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 195850279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 923b50006395aa04fbc51681b9e1cd0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.WeatherSystem
+  settings: {fileID: 11400000, guid: 9004fcb139ccfa740bf8e67f2a9775ff, type: 2}
+  debugBlendPerSecond: 0.25
 --- !u!1001 &396988981
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -705,6 +746,7 @@ MonoBehaviour:
   applyBudgetMs: 2.5
   fallbackViewDistance: 250
   spawnClearRadius: 14
+  snowRefreshInterval: 0.2
 --- !u!4 &1452482538
 Transform:
   m_ObjectHideFlags: 0

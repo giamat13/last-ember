@@ -81,6 +81,10 @@ namespace LastEmber.Core
             }
         }
 
+        /// <summary>Share of the direct sunlight that gets through the snow clouds.</summary>
+        private static float SunThroughClouds =>
+            1f - Weather.Overcast * (Weather.Settings != null ? Weather.Settings.overcastSunBlock : 0f);
+
         private bool ComputeIsNight(float hour) => hour < settings.sunriseHour || hour >= settings.sunsetHour;
 
         /// <summary>0 at sunrise, 0.5 at solar noon, 1 at sunset; negative / above 1 at night.</summary>
@@ -106,7 +110,7 @@ namespace LastEmber.Core
             {
                 sun.transform.rotation = Quaternion.Euler(elevation, azimuth, 0f);
                 float k = Mathf.Clamp01(elevation / 12f + 0.15f);
-                sun.intensity = settings.sunIntensity.Evaluate(t01) * k * GameClock.EnclosedLight;
+                sun.intensity = settings.sunIntensity.Evaluate(t01) * k * GameClock.EnclosedLight * SunThroughClouds;
                 sun.color = settings.sunColor.Evaluate(t01);
                 sun.enabled = sun.intensity > 0.001f;
             }
@@ -133,17 +137,27 @@ namespace LastEmber.Core
             RenderSettings.ambientSkyColor = settings.ambientSky.Evaluate(t01) * ambientScale;
             RenderSettings.ambientEquatorColor = settings.ambientEquator.Evaluate(t01) * ambientScale;
             RenderSettings.ambientGroundColor = settings.ambientGround.Evaluate(t01) * ambientScale;
-            RenderSettings.fogColor = settings.fogColor.Evaluate(t01) * ambientScale;
+            // a snowy sky: grey-white air, a little less light from above
+            float overcast = Weather.Overcast;
+            float skyDim = 1f - overcast * (Weather.Settings != null ? Weather.Settings.overcastSkyDim : 0f) * 0.4f;
+            RenderSettings.ambientSkyColor *= skyDim;
+            Color fog = settings.fogColor.Evaluate(t01);
+            if (Weather.Settings != null)
+            {
+                float bright = Mathf.Max(fog.r, Mathf.Max(fog.g, fog.b));
+                fog = Color.Lerp(fog, Weather.Settings.snowFogColor * bright, overcast);
+            }
+            RenderSettings.fogColor = fog * ambientScale;
             // Never thinner than what hides the end of the view distance (the world beyond it is not drawn).
             float view = QualityManager.Instance != null ? QualityManager.Instance.ViewDistance : 0f;
-            GameClock.FogDensity = DebugFogDensity >= 0f ? DebugFogDensity : settings.fogDensity.Evaluate(t01);
+            GameClock.FogDensity = DebugFogDensity >= 0f ? DebugFogDensity : settings.fogDensity.Evaluate(t01) + Weather.ExtraFog;
             RenderSettings.fogDensity = Mathf.Max(GameClock.FogDensity, view > 1f ? settings.fogEdgeFade / view : 0f);
 
             if (skyMaterial != null)
             {
                 // Skybox colours follow the clock; exposure and atmospheric depth follow the sun's height.
                 if (skyMaterial.HasProperty("_SkyTint") && settings.skyboxTint != null)
-                    skyMaterial.SetColor("_SkyTint", settings.skyboxTint.Evaluate(t01));
+                    skyMaterial.SetColor("_SkyTint", Color.Lerp(settings.skyboxTint.Evaluate(t01), new Color(0.5f, 0.5f, 0.5f), Weather.Overcast));
                 if (skyMaterial.HasProperty("_GroundColor") && settings.skyboxGroundColor != null)
                     skyMaterial.SetColor("_GroundColor", settings.skyboxGroundColor.Evaluate(t01));
                 if (skyMaterial.HasProperty("_Exposure"))
@@ -151,7 +165,7 @@ namespace LastEmber.Core
                     float exposure = settings.skyboxExposureByElevation != null
                         ? settings.skyboxExposureByElevation.Evaluate(elevation)
                         : Mathf.Lerp(0.02f, 1.1f, Mathf.Clamp01(elevation / 15f + 0.25f));
-                    skyMaterial.SetFloat("_Exposure", exposure);
+                    skyMaterial.SetFloat("_Exposure", exposure * (1f - Weather.Overcast * (Weather.Settings != null ? Weather.Settings.overcastSkyDim : 0f)));
                 }
                 if (skyMaterial.HasProperty("_AtmosphereThickness"))
                 {

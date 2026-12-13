@@ -1,0 +1,158 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a5dadc3ebf76bd4abda077315554472, type: 3}
+  m_Name: WeatherSettings
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Core.WeatherSettings
+  snowChance:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.3
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.15
+      value: 0.1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.25
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.55
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.65
+      value: 0.15
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.75
+      value: 0.4
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.88
+      value: 0.5
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0.4
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spellHours: 9
+  heavySnowExcess: 0.22
+  blizzardExcess: 0.27
+  snowMaxTemperature: 1
+  stormChancePerWinter: 0.6
+  stormDays: 3
+  stormRampHours: 5
+  stormWarningHours: 8
+  snowfallPerHour: 0.03
+  meltPerDegreeHour: 0.004
+  maxDepth: 0.6
+  fullCoverDepth: 0.08
+  grassBuriedDepth: {x: 0.06, y: 0.3}
+  deepSnowDepth: 0.5
+  deepSnowSlowdown: 0.35
+  snowFog: 0.02
+  blizzardFog: 0.25
+  snowFogColor: {r: 0.78, g: 0.8, b: 0.84, a: 1}
+  overcastSunBlock: 0.8
+  overcastSkyDim: 0.55
+  snowWind: 0.15
+  blizzardWind: 0.6
+  flakeMaterial: {fileID: 2100000, guid: 92332ecb1b7338745965baeeb847ad93, type: 2}
+  flakesPerSecond: 500
+  blizzardFlakesPerSecond: 1300
+  maxFlakes: 6000
+  flakeSize: {x: 0.015, y: 0.035}
+  fallSpeed: 1.1
+  blizzardDrift: 11
+  tracks:
+  - length: 0
+    width: 0
+    stride: 0
+    side: 0
+  - length: 0.27
+    width: 0.12
+    stride: 0.72
+    side: 0.11
+  - length: 0.11
+    width: 0.11
+    stride: 0.75
+    side: 0.12
+  - length: 0.11
+    width: 0.09
+    stride: 0.7
+    side: 0.06
+  - length: 0.25
+    width: 0.16
+    stride: 1.1
+    side: 0
+  - length: 0.3
+    width: 0.18
+    stride: 0.9
+    side: 0.2
+  - length: 0.48
+    width: 0.48
+    stride: 1.6
+    side: 0.45
+  trackMaterial: {fileID: 2100000, guid: cc0c1f05fe6d5e049b5539a693de11e5, type: 2}
+  maxTracks: 500
+  trackRadius: 60
+  minTrackDepth: 0.01
+  trackFadePerHour: 0.03
+  trackFillPerSnowHour: 0.8
+  trackFillPerBlizzardHour: 2.5
+  trackPerceptionBonus: 0.75

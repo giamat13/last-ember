@@ -19,6 +19,8 @@ namespace LastEmber.Survival
         public float sunOffset = 3f;
         [Tooltip("Wind chill at full wind strength.")]
         public float strongWindOffset = -5f;
+        [Tooltip("Extra cold in a blizzard, out in the open (the wind it brings counts on its own).")]
+        public float blizzardOffset = -6f;
         public float inWaterOffset = -8f;
 
         [Header("Shelter")]

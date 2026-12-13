@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Woolly mammoth
   health: 1500
   hurtSound: trumpet
+  trackKind: 6
   walkSpeed: 1.1
   runSpeed: 7
   turnSpeed: 70

@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Wolf pup
   health: 60
   hurtSound: squeak
+  trackKind: 3
   walkSpeed: 1.5
   runSpeed: 8.5
   turnSpeed: 360

@@ -66,6 +66,7 @@ MonoBehaviour:
   - {fileID: 8574412962073106934, guid: 3662c3da8cba97147a7d0715ffbd49db, type: 2}
   - {fileID: 8574412962073106934, guid: 93fcb011a1f448e47af5a12c3ea72a85, type: 2}
   - {fileID: 8574412962073106934, guid: 282c3feaf2f9b6044abe428281a94617, type: 2}
+  snowLayer: {fileID: 8574412962073106934, guid: 911892168bb29564d8ca305ba347e504, type: 2}
   terrainMaterial: {fileID: 2100000, guid: 8346b8ea66ae9a840b87313aa11a1dc5, type: 2}
   waterMaterial: {fileID: 2100000, guid: 98f95fa98c487c0438c2956236353a2f, type: 2}
   iceMaterial: {fileID: 2100000, guid: a7c9f3b0a7e1c6544b006c92ba2d0eea, type: 2}
