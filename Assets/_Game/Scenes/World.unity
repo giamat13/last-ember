@@ -206,6 +206,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.AI.AnimalSpawner
   harePrefab: {fileID: 7502519047142293717, guid: ad104f3d49b3fd94f838193d827ee6bd, type: 3}
   wolfPrefab: {fileID: 4680546349247662196, guid: a7c2f7f199400e1499af1099d26380d7, type: 3}
+  pupPrefab: {fileID: 6074542000750140377, guid: ff9808e1301ba31418aacdd339c8ab60, type: 3}
   bearPrefab: {fileID: 69769702556770461, guid: 707e78ffc5b0eb048a0dec38123c11dd, type: 3}
   bearChance: 0.015
   autumnBearChance: 0.04

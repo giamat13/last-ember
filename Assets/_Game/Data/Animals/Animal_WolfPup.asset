@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25317d0fe326cf648b271476fff88445, type: 3}
+  m_Name: Animal_WolfPup
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.AI.AnimalDefinition
+  id: wolf_pup
+  displayName: Wolf pup
+  health: 60
+  hurtSound: squeak
+  walkSpeed: 1.5
+  runSpeed: 8.5
+  turnSpeed: 360
+  sprintSeconds: 0
+  recoverySeconds: 20
+  recoveredFraction: 0.5
+  tiredRunSpeed: 4
+  sightRange: 25
+  sightAngle: 220
+  nightSightMultiplier: 0.45
+  fogSightFactor: 1
+  hearing: 1
+  smellRange: 18
+  suspicionSeconds: 0.6
+  wanderRadius: 15
+  fleeDistance: 35
+  fleeHealthFraction: 0.35
+  predator: 0
+  attackDamage: 7
+  hungryWinterStalkMultiplier: 0.6
+  attackRange: 1.7
+  attackCooldown: 1.6
+  circleRadius: 7
+  fearsFire: 0
+  burnSeconds: 8
+  burnDamagePerSecond: 3
+  waterSearchRadius: 40
+  preyIds: []
+  huntRange: 40
+  huntChaseSeconds: 30
+  huntSpookDistance: 12
+  eatSeconds: 30
+  huntRestHours: 6
+  foodIds:
+  - raw_meat
+  - cooked_meat
+  foodSmellRange: 50
+  foodEatSeconds: 15
+  drops: []
+  coldSeasonDrops: []
+  butcherSeconds: 3

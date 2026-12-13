@@ -96,6 +96,7 @@ namespace LastEmber.AI
             if (carcass != null) carcass.enabled = false;
             living.Add(this);
             prey = null;
+            PlayerHitAt = float.NegativeInfinity;
             huntRestUntil = 0.0;
             food = null;
             OnSpawned();
@@ -198,7 +199,7 @@ namespace LastEmber.AI
             if (IsDead) return;
             var local = PlayerContext.Local;
             bool mine = local != null && hit.Source != null && hit.Source.transform.IsChildOf(local.transform);
-            if (mine) GameEvents.DamageDealt(Mathf.Min(hit.Damage, health));
+            if (mine) { PlayerHitAt = Time.time; GameEvents.DamageDealt(Mathf.Min(hit.Damage, health)); }
             // shortcut: a co-op guest's kills are decided by the host and not counted; send them back if guests ask
             if (IsProxy) { HitRemote?.Invoke(this, hit); return; }
             if (mine && health <= hit.Damage) GameEvents.AnimalKilled(definition.id);
@@ -295,7 +296,7 @@ namespace LastEmber.AI
 
         // ---------- Hunting other animals ----------
 
-        private static readonly System.Collections.Generic.List<AnimalBrain> living = new System.Collections.Generic.List<AnimalBrain>();
+        protected static readonly System.Collections.Generic.List<AnimalBrain> living = new System.Collections.Generic.List<AnimalBrain>();
         private AnimalBrain prey;
         private float chaseLeft, eatLeft, lastPreyBite;
         private double huntRestUntil;
@@ -312,6 +313,11 @@ namespace LastEmber.AI
             killedByAnimal = false;
             if (!IsDead) OnChased(hunter.transform.position);
         }
+
+        /// <summary>When this player last struck it (Time.time): the tamed wolf joins in.</summary>
+        public float PlayerHitAt { get; private set; }
+
+        protected void Strike(AnimalBrain target) => target.BittenBy(this);
 
         protected void DropHunt() => prey = null;
         protected bool IsEating => prey != null && prey.IsDead && prey.gameObject.activeSelf;
@@ -420,14 +426,14 @@ namespace LastEmber.AI
 
         // ---------- Saving ----------
 
-        public AnimalSave Capture(string kind) => new AnimalSave
+        public virtual AnimalSave Capture(string kind) => new AnimalSave
         {
             kind = kind, position = transform.position, yaw = transform.eulerAngles.y, health = health, dead = IsDead,
             diedAtHour = IsDead && TryGetComponent<Carcass>(out var c) ? c.DiedAtHour : 0.0,
         };
 
         /// <summary>Puts a freshly spawned animal back the way it was saved.</summary>
-        public void Restore(AnimalSave s)
+        public virtual void Restore(AnimalSave s)
         {
             if (!s.dead)
             {

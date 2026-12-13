@@ -34,6 +34,11 @@ namespace LastEmber.AI
         [Tooltip("Chance per check that a reindeer herd wanders in; higher in autumn, when they migrate.")]
         [SerializeField] private float reindeerChance = 0.04f;
         [SerializeField] private float autumnReindeerChance = 0.08f;
+        [Tooltip("An orphaned wolf pup that can be tamed (#78).")]
+        [SerializeField] private AnimalBrain pupPrefab;
+        [Tooltip("Chance that killing a wolf leaves an orphan pup; sharp senses (Perception) add to it.")]
+        [SerializeField] private float orphanChance = 0.35f;
+        [SerializeField] private float orphanPerceptionBonus = 0.3f;
         [SerializeField] private int hareCount = 6;
         [SerializeField] private int wolfPackMin = 2;
         [SerializeField] private int wolfPackMax = 3;
@@ -58,6 +63,7 @@ namespace LastEmber.AI
         private readonly List<AnimalBrain> reindeer = new List<AnimalBrain>();
         private readonly Dictionary<AnimalBrain, Stack<AnimalBrain>> pools = new Dictionary<AnimalBrain, Stack<AnimalBrain>>();
         private readonly Dictionary<AnimalBrain, AnimalBrain> prefabOf = new Dictionary<AnimalBrain, AnimalBrain>();
+        private readonly List<AnimalBrain> pups = new List<AnimalBrain>(); // at most one, plus debug ones
         // Debug-spawned animals are deliberately exempt from the normal out-of-sight cleanup.
         private readonly HashSet<AnimalBrain> debugSpawned = new HashSet<AnimalBrain>();
 
@@ -69,7 +75,7 @@ namespace LastEmber.AI
         private static bool firstHowlDone;
         /// <summary>Saved animals waiting for the walkable ground around them to be built.</summary>
         private readonly List<AnimalSave> waiting = new List<AnimalSave>();
-        private const string HareKind = "hare", WolfKind = "wolf", BearKind = "bear", MammothKind = "mammoth", ReindeerKind = "reindeer";
+        private const string HareKind = "hare", WolfKind = "wolf", BearKind = "bear", MammothKind = "mammoth", ReindeerKind = "reindeer", PupKind = "wolf_pup";
 
         /// <summary>Online guest near the host: the host's animals are shown, none of our own.</summary>
         public static bool ShowingHostAnimals { get; set; }
@@ -95,6 +101,7 @@ namespace LastEmber.AI
             foreach (var w in bears) if (w != null && w.gameObject.activeSelf) data.animals.Add(w.Capture(BearKind));
             foreach (var m in mammoths) if (m != null && m.gameObject.activeSelf) data.animals.Add(m.Capture(MammothKind));
             foreach (var r in reindeer) if (r != null && r.gameObject.activeSelf) data.animals.Add(r.Capture(ReindeerKind));
+            foreach (var p in pups) if (p != null && p.gameObject.activeSelf) data.animals.Add(p.Capture(PupKind));
             data.animals.AddRange(waiting);
             data.emptyDens.AddRange(emptyDens);
         }
@@ -114,7 +121,8 @@ namespace LastEmber.AI
             {
                 var s = waiting[i];
                 var prefab = s.kind == HareKind ? harePrefab : s.kind == WolfKind ? wolfPrefab : s.kind == BearKind ? bearPrefab
-                    : s.kind == MammothKind ? mammothPrefab : s.kind == ReindeerKind ? reindeerPrefab : null;
+                    : s.kind == MammothKind ? mammothPrefab : s.kind == ReindeerKind ? reindeerPrefab
+                    : s.kind == PupKind ? pupPrefab : null;
                 if (prefab == null) { waiting.RemoveAt(i); continue; }
                 if (!NavMesh.SamplePosition(s.position, out var hit, 4f, NavMesh.AllAreas)) continue;
                 var a = Spawn(prefab, hit.position);
@@ -129,6 +137,7 @@ namespace LastEmber.AI
             SaveService.Register(this);
             GameEvents.OnNightStarted += OnNight;
             GameEvents.OnDayStarted += OnDay;
+            GameEvents.OnAnimalKilled += OnKill;
             GameManager.BeforeRespawn += ClearWolves;
         }
 
@@ -137,7 +146,23 @@ namespace LastEmber.AI
             SaveService.Unregister(this);
             GameEvents.OnNightStarted -= OnNight;
             GameEvents.OnDayStarted -= OnDay;
+            GameEvents.OnAnimalKilled -= OnKill;
             GameManager.BeforeRespawn -= ClearWolves;
+        }
+
+        /// <summary>A slain wolf may leave a pup behind (#78), while you have none.</summary>
+        private void OnKill(string id)
+        {
+            var ctx = PlayerContext.Local;
+            if (id != WolfKind || pupPrefab == null || ctx == null || ShowingHostAnimals) return;
+            foreach (var p in pups) if (p != null && p.gameObject.activeSelf) return;
+            foreach (var s in waiting) if (s.kind == PupKind && !s.dead) return;
+            if (Random.value >= orphanChance + orphanPerceptionBonus * ctx.Skills.Model.Perception01) return;
+            Vector2 o = Random.insideUnitCircle.normalized * 8f;
+            if (!NavMesh.SamplePosition(ctx.transform.position + new Vector3(o.x, 0f, o.y), out var hit, 5f, NavMesh.AllAreas)) return;
+            pups.Add(Spawn(pupPrefab, hit.position));
+            PlayerAudio.PlayNamedAt("squeak", hit.position, 1f, 40f);
+            GameEvents.Message(Loc.Get("msg.pup.orphan"));
         }
 
         private void ClearWolves()
@@ -204,7 +229,7 @@ namespace LastEmber.AI
             if (ctx == null) return;
             if (ShowingHostAnimals)
             {
-                if (hares.Count + wolves.Count + bears.Count + mammoths.Count + reindeer.Count + waiting.Count > 0) Clear();
+                if (hares.Count + wolves.Count + bears.Count + mammoths.Count + reindeer.Count + pups.Count + waiting.Count > 0) Clear();
                 return;
             }
 
@@ -232,6 +257,7 @@ namespace LastEmber.AI
             bears.RemoveAll(w => w == null || !w.gameObject.activeSelf);
             mammoths.RemoveAll(m => m == null || !m.gameObject.activeSelf);
             reindeer.RemoveAll(m => m == null || !m.gameObject.activeSelf);
+            pups.RemoveAll(m => m == null || !m.gameObject.activeSelf);
             TrySpawnBear(ctx);
             TrySpawnHerd(ctx, mammothPrefab, mammoths, MammothKind, herdChance, autumnHerdChance, b => b.mammoths);
             TrySpawnHerd(ctx, reindeerPrefab, reindeer, ReindeerKind, reindeerChance, autumnReindeerChance, b => b.reindeer);
@@ -252,10 +278,19 @@ namespace LastEmber.AI
                     if (!debugSpawned.Contains(a) && (a.transform.position - me).sqrMagnitude > far && !Visible(ctx, a.transform.position)) a.Despawn();
                 }
 
+            // An unfed pup is lost like any animal. One told to stay waits, saved, until its ground is built again;
+            // one that follows catches up by itself.
+            for (int i = pups.Count - 1; i >= 0; i--)
+            {
+                var pup = pups[i] as CompanionBrain;
+                if (pup == null || (pup.transform.position - me).sqrMagnitude <= far || Visible(ctx, pup.transform.position)) continue;
+                if (pup.Stays) waiting.Add(pup.Capture(PupKind));
+                if (pup.Stays || (!pup.Follows && !debugSpawned.Contains(pup))) pup.Despawn();
+            }
         }
 
         private List<AnimalBrain> ListFor(AnimalBrain prefab) =>
-            prefab == harePrefab ? hares : prefab == bearPrefab ? bears : prefab == mammothPrefab ? mammoths : prefab == reindeerPrefab ? reindeer : wolves;
+            prefab == harePrefab ? hares : prefab == bearPrefab ? bears : prefab == mammothPrefab ? mammoths : prefab == reindeerPrefab ? reindeer : prefab == pupPrefab ? pups : wolves;
 
         /// <summary>At most one herd of a kind around: 3-6 animals close together, where the biome lets them be.</summary>
         private void TrySpawnHerd(PlayerContext ctx, AnimalBrain prefab, List<AnimalBrain> herd, string kind, float chance, float autumnChance,
@@ -405,7 +440,7 @@ namespace LastEmber.AI
         /// </summary>
         private IEnumerable<AnimalBrain> Prefabs
         {
-            get { foreach (var p in new[] { harePrefab, wolfPrefab, bearPrefab, mammothPrefab, reindeerPrefab }) if (p != null) yield return p; }
+            get { foreach (var p in new[] { harePrefab, wolfPrefab, bearPrefab, mammothPrefab, reindeerPrefab, pupPrefab }) if (p != null) yield return p; }
         }
 
         /// <summary>Ids the debug spawn command accepts: every animal this spawner has a prefab for.</summary>
@@ -471,6 +506,8 @@ namespace LastEmber.AI
             foreach (var w in bears) if (w != null && w.gameObject.activeSelf) Recycle(w);
             foreach (var m in mammoths) if (m != null && m.gameObject.activeSelf) Recycle(m);
             foreach (var r in reindeer) if (r != null && r.gameObject.activeSelf) Recycle(r);
+            foreach (var p in pups) if (p != null && p.gameObject.activeSelf) Recycle(p);
+            pups.Clear();
             hares.Clear(); wolves.Clear(); bears.Clear(); mammoths.Clear(); reindeer.Clear(); waiting.Clear();
             denBear = null;
         }

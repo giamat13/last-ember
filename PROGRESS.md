@@ -117,3 +117,5 @@ Done: sinew from butchering, stone axe (tier 4), felling terrain trees with logs
 ## 2026-12-12: in-game guide (#223)
 Done: 22-step guide for beginners (never asks the impossible: what is missing shows first), 21 one-time tips for the other mechanics, animals spare the player for the guide's first 24 game hours, F1 twice / Esc menu to end, skip or restart, saved in the save file. Checked in Play Mode: all 22 steps in order, the "missing first" texts, the tips (torch, throwing, danger, new idea, building, bed, skill, cold), F1 ending, save round-trip; 6 tests pass. Not checked: gamepad texts on a real controller, Space closing a tip with a real key (same check as the steps, which worked).
 
+
+- **Wolf pup taming (2026-12-13, #78):** orphan pup after killing a wolf, fed on different days, follows/guards/warns/hunts (see DECISIONS). Debug `spawn wolf_pup`. Placeholder: the pup is the adult wolf model scaled down. Known limit: co-op guests see it pup-sized and cannot feed it. Compiled and built; not tested in play.

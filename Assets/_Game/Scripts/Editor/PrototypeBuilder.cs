@@ -45,13 +45,13 @@ namespace LastEmber.EditorTools
             public ProgressSettings progress;
             public readonly Dictionary<string, ItemDefinition> items = new Dictionary<string, ItemDefinition>();
             public readonly Dictionary<string, RecipeDefinition> recipes = new Dictionary<string, RecipeDefinition>();
-            public AnimalDefinition hare, wolf, bear;
+            public AnimalDefinition hare, wolf, bear, pup;
             public FishDefinition[] fish;
             public ParticleSystem fishRipples, fishSplash;
             public QualityProfile[] quality;
             public readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
             public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
-            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, bearPrefab, mammothPrefab, reindeerPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
+            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, pupPrefab, bearPrefab, mammothPrefab, reindeerPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
             public GameObject[] treePrefabs, rockPrefabs;
             public Material sky;
         }
@@ -496,6 +496,13 @@ namespace LastEmber.EditorTools
             w.butcherSeconds = 6f;
             EditorUtility.SetDirty(w);
 
+            var pu = b.pup = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_WolfPup.asset");
+            pu.id = "wolf_pup"; pu.displayName = "Wolf pup"; pu.health = 60f; pu.hurtSound = "squeak";
+            pu.walkSpeed = 1.5f; pu.runSpeed = 8.5f; pu.turnSpeed = 360f; pu.fearsFire = false;
+            pu.attackDamage = 7f; pu.attackRange = 1.7f; pu.attackCooldown = 1.6f;
+            pu.foodIds = new[] { "raw_meat", "cooked_meat" };
+            EditorUtility.SetDirty(pu);
+
             // --- Quality profiles (Low must hold 30 FPS at 1080p on an integrated GPU)
             QualityProfile Q(int i, float scale, float shadows, bool post, int aa, int lights, float view, float grass, float grassDist,
                 float trees, float billboard, float pixelErr, float basemap, bool vegShadows, float lod, float particles)
@@ -635,6 +642,7 @@ namespace LastEmber.EditorTools
             b.deadwoodPrefab = BuildDeadwood(b);
             b.harePrefab = BuildHare(b);
             b.wolfPrefab = BuildWolf(b);
+            b.pupPrefab = BuildWolf(b, true);
             b.fish = BuildFish(b);
             b.bearPrefab = BuildBear(b);
             b.mammothPrefab = BuildMammoth(b);
@@ -1216,10 +1224,11 @@ namespace LastEmber.EditorTools
             return BuildUtil.SavePrefab(root, PrefabDir + "/Animals/PF_Hare.prefab");
         }
 
-        private static GameObject BuildWolf(Build b)
+        // pup: the same model, smaller and without the night eyes
+        private static GameObject BuildWolf(Build b, bool pup = false)
         {
             var fur = b.mats["Fur_Wolf"];
-            var root = new GameObject("PF_Wolf");
+            var root = new GameObject(pup ? "PF_WolfPup" : "PF_Wolf");
             AnimalRoot(root, 0.4f, 0.9f, 20f, 360f, 1.2f);
             var col = root.AddComponent<CapsuleCollider>();
             col.direction = 2; col.radius = 0.27f; col.height = 1.1f; col.center = new Vector3(0, 0.62f, -0.06f);
@@ -1234,7 +1243,7 @@ namespace LastEmber.EditorTools
 
             // Eyes that catch the firelight at night (WolfBrain lights them), set into the sockets of the model.
             var eyes = new List<Renderer>();
-            foreach (float x in new[] { -0.042f, 0.042f })
+            foreach (float x in pup ? new float[0] : new[] { -0.042f, 0.042f })
             {
                 var em = new MeshBuilder(1);
                 em.Blob(0, Vector3.zero, Vector3.one * 0.012f, 1, 0f, 0f, 0);
@@ -1246,11 +1255,12 @@ namespace LastEmber.EditorTools
             var bl = new[] { P("Leg_BL", root.transform, new Vector3(-0.1f, 0.55f, -0.36f)), P("Leg_BR", root.transform, new Vector3(0.1f, 0.55f, -0.36f)) };
             P("SK_Wolf_Tail", body, new Vector3(0, 0.08f, -0.5f));
 
-            AddClue(root, CueType.SeeHunter, 0.6f);
-            var brain = root.AddComponent<WolfBrain>();
-            BuildUtil.Set(brain, "definition", b.wolf);
+            if (!pup) AddClue(root, CueType.SeeHunter, 0.6f);
+            var brain = pup ? (AnimalBrain)root.AddComponent<CompanionBrain>() : root.AddComponent<WolfBrain>();
+            BuildUtil.Set(brain, "definition", pup ? b.pup : b.wolf);
             BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 0.55f));
-            BuildUtil.Set(brain, "eyes", eyes.Cast<Object>().ToArray());
+            if (!pup) BuildUtil.Set(brain, "eyes", eyes.Cast<Object>().ToArray());
+            else { BuildUtil.Set(brain, "sleepDistance", 100000f); root.transform.localScale = Vector3.one * CompanionBrain.PupScale; }
             var gait = root.AddComponent<AnimalGait>();
             BuildUtil.Set(gait, "body", body);
             BuildUtil.Set(gait, "head", head);
@@ -1259,7 +1269,7 @@ namespace LastEmber.EditorTools
             BuildUtil.Set(gait, "hop", false);
             BuildUtil.Set(gait, "strideMeters", 1.4f);
             BuildUtil.SetLayerRecursive(root, LayerAnimal);
-            return BuildUtil.SavePrefab(root, PrefabDir + "/Animals/PF_Wolf.prefab");
+            return BuildUtil.SavePrefab(root, PrefabDir + "/Animals/" + root.name + ".prefab");
         }
 
         // ---------- Player ----------

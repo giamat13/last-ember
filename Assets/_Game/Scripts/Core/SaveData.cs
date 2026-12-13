@@ -270,5 +270,8 @@ namespace LastEmber.Core
         public float health;
         public bool dead;
         public double diedAtHour;
+        // the wolf pup (#78): days it was fed, the last of them, the day it was tamed, told to stay where it is
+        public int fedDays, lastFedDay, tamedDay;
+        public bool stay;
     }
 }
