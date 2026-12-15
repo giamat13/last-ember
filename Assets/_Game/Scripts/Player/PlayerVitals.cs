@@ -32,6 +32,8 @@ namespace LastEmber.Player
         public bool CanUseHideCover => IsCoveredWithHide ||
             HasHideCoverTechnology(GetComponent<CraftingSystem>()?.Book);
         public bool IsDead { get; private set; }
+        /// <summary>Debug command: health never drops below 1, so nothing can kill you.</summary>
+        public bool Immortal { get; set; }
 
         public const string HideCoverTechnologyId = "hide_cover";
 
@@ -229,6 +231,7 @@ namespace LastEmber.Player
             WarnVomit();
             ctx.Look.SetShiver(Model.Warmth < settings.lowThreshold ? Mathf.InverseLerp(settings.lowThreshold, 0f, Model.Warmth) : 0f);
 
+            if (Immortal && Model.Health < 1f) Model.Health = 1f;
             if (Model.IsDead) Die();
         }
 
@@ -318,6 +321,7 @@ namespace LastEmber.Player
         {
             if (IsDead || amount <= 0f || GameSession.LocalAway) return;
             Model.Damage(amount);
+            if (Immortal && Model.Health < 1f) Model.Health = 1f;
             LastDamageType = type;
             LastAttacker = attacker;
             GameEvents.PlayerDamaged(amount, type);

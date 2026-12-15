@@ -432,7 +432,7 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea", "immortal" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -499,6 +499,8 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "break", "splint", "heal" });
                 else if (command == "tea")
                     options.AddRange(new[] { "heat", "ice" });
+                else if (command == "immortal")
+                    options.AddRange(new[] { "on", "off" });
                 else if (command == "wound")
                     options.AddRange(new[] { "infect", "clear" });
                 else if (command == "tutorial")
@@ -732,6 +734,7 @@ namespace LastEmber.UI
                 case "health": case "warmth": case "hunger": case "thirst": case "rest": run = RunNeedCommand; break;
                 case "speed": run = RunSpeedCommand; break;
                 case "wound": run = RunWoundCommand; break;
+                case "immortal": run = RunImmortalCommand; break;
                 case "leg": run = RunLegCommand; break;
                 case "tea": run = RunTeaCommand; break;
                 case "human": run = RunHumanCommand; break;
@@ -1352,6 +1355,20 @@ namespace LastEmber.UI
         }
 
         /// <summary>wound: an open wound; wound infect: an infected one; wound clear: healed.</summary>
+        /// <summary>immortal [on|off]: health never drops below 1 (no argument toggles).</summary>
+        private void RunImmortalCommand(string[] parts)
+        {
+            if (ctx == null || ctx.Vitals == null) return;
+            string a = parts.Length == 2 ? parts[1].ToLowerInvariant() : "";
+            if (parts.Length > 2 || (a != "" && a != "on" && a != "off"))
+            {
+                GameEvents.Message(Loc.Get("debug.command.immortal.usage"), MessageKind.Denied);
+                return;
+            }
+            ctx.Vitals.Immortal = a == "" ? !ctx.Vitals.Immortal : a == "on";
+            GameEvents.Message(Loc.Get(ctx.Vitals.Immortal ? "debug.command.immortal.on" : "debug.command.immortal.off"), MessageKind.Ambient);
+        }
+
         private void RunWoundCommand(string[] parts)
         {
             if (ctx == null || ctx.Vitals == null) return;

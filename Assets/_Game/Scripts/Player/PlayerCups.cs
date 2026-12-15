@@ -27,12 +27,17 @@ namespace LastEmber.Player
 
         private TeaSettings Settings => settings != null ? settings : settings = ctx.Bag.Database != null ? ctx.Bag.Database.Tea : null;
 
+        private double lastHour = double.NaN;
+
         private void Update()
         {
             SteamFog = Mathf.MoveTowards(SteamFog, 0f, Time.deltaTime * 0.5f);
             var s = Settings;
             if (s == null || ctx.Vitals.IsDead) return;
-            float minutes = GameClock.ToGameHours(Time.deltaTime) * 60f;
+            // from the clock itself, so a time skip (sleep, the time command) also cools and dries the cups
+            double nowHour = GameClock.TotalHours;
+            float minutes = double.IsNaN(lastHour) ? 0f : (float)Mathf.Max(0f, (float)(nowHour - lastHour)) * 60f;
+            lastHour = nowHour;
             var held = ctx.Equipment.HeldStack;
             bool canBlow = held != null && held.item.isCup && held.cup.filled && held.cup.ice01 < 1f && held.cup.heatC > s.warmAboveC;
             blowing = canBlow && !ctx.InputBlocked && ctx.Controls.Aim.IsPressed();
