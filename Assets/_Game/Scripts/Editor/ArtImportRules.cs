@@ -12,6 +12,7 @@ namespace LastEmber.EditorTools
     {
         public const string ModelRoot = "Assets/_Game/Art/Models/";
         public const string TextureRoot = "Assets/_Game/Art/Textures/Models/";
+        public const string CharacterRoot = "Assets/_Game/Art/Characters/";
 
         private void OnPreprocessModel()
         {
@@ -36,6 +37,14 @@ namespace LastEmber.EditorTools
                 m.animationType = ModelImporterAnimationType.None;
                 m.importAnimation = false;
             }
+        }
+
+        // Blender writes the shape key values into every human clip, which would reset the look sliders to 0 each frame.
+        private void OnPostprocessAnimation(GameObject root, AnimationClip clip)
+        {
+            if (!assetPath.StartsWith(CharacterRoot)) return;
+            foreach (var b in AnimationUtility.GetCurveBindings(clip))
+                if (b.propertyName.StartsWith("blendShape.")) AnimationUtility.SetEditorCurve(clip, b, null);
         }
 
         private void OnPreprocessTexture()

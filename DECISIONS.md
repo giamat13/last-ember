@@ -289,3 +289,9 @@ Tuning only, in the data assets (old saves get it too):
 
 ## 2026-12-15 - #130 fixed hare population per area
 Hares are now fixed per 128 m area by the world seed (biome and perception move the count). Killed hares regrow after 4 days; kills are saved (`areaKills`). Wolves, bears, herds and legends keep their own rules.
+
+## 2026-12-15 - Character creator rebuilt (user: "half the things don't work", inspired by Hogwarts Legacy)
+- Sections on the left (Body, Face, Nose, Mouth and ears, Hair, Skin and eyes, Clothes); the character stands on the right. Face sections zoom the camera to the face; drag or A/D turns the character, the wheel zooms, Q/E switch sections, R = random. Hair, skin, eye and hide colours are picked from colour circles, a slider under them fine-tunes. HUD hidden while it is open.
+- Why things did nothing: (1) the idle/walk clips carried Blender shape-key curves that reset Build, Strength, Age and the African/Asian features to 0 every frame; ArtImportRules now strips blend-shape curves from human clips. (2) Face shape keys only move 2-12 mm; `CharacterArt.shapeStrength` scales each key so every slider shows. (3) Hair textures were almost black, so the hair colour tint could not lighten them; they are now bright greyscale and the tint is the colour. (4) No eye colour textures were assigned.
+- Eyes, brows, lashes, hair and cloak now carry the body's shape keys (Blender/Characters/Humans.blend, AgentScripts/blender/human_proxy_shapes.py), so they follow every face/body slider. Base mesh unchanged (0 mm).
+- New: head size (head bone scale). Eye whites brightened. Hide colour adds an ochre-dyed hide (ochre is real for the time). Saves: new field `headSize` defaults to 0.5, old looks load unchanged except that sliders which never worked before now show.

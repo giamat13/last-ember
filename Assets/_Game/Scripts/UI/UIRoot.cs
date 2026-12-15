@@ -227,6 +227,7 @@ namespace LastEmber.UI
             bool free = AnyPanel || death.Showing;
             ctx.InputBlocked = free;
             hud.ForceShowVitals(inventory.gameObject.activeSelf);
+            if (hud.gameObject.activeSelf == creator.Showing) hud.gameObject.SetActive(!creator.Showing); // a clear view of yourself
             Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = free;
         }

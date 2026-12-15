@@ -56,20 +56,20 @@ MonoBehaviour:
     m_NumAlphaKeys: 2
   hairTint:
     serializedVersion: 2
-    key0: {r: 0.12, g: 0.1, b: 0.09, a: 1}
-    key1: {r: 0.45, g: 0.3, b: 0.18, a: 1}
-    key2: {r: 0.6, g: 0.34, b: 0.18, a: 0}
-    key3: {r: 1.1, g: 0.95, b: 0.7, a: 0}
-    key4: {r: 1.2, g: 1.2, b: 1.2, a: 0}
-    key5: {r: 0, g: 0, b: 0, a: 0}
+    key0: {r: 0.07, g: 0.06, b: 0.055, a: 1}
+    key1: {r: 0.26, g: 0.16, b: 0.1, a: 1}
+    key2: {r: 0.5, g: 0.32, b: 0.18, a: 0}
+    key3: {r: 0.72, g: 0.33, b: 0.14, a: 0}
+    key4: {r: 1.1, g: 0.9, b: 0.58, a: 0}
+    key5: {r: 1.05, g: 1.04, b: 1.02, a: 0}
     key6: {r: 0, g: 0, b: 0, a: 0}
     key7: {r: 0, g: 0, b: 0, a: 0}
     ctime0: 0
-    ctime1: 22937
-    ctime2: 36044
-    ctime3: 52428
-    ctime4: 65535
-    ctime5: 0
+    ctime1: 16384
+    ctime2: 29491
+    ctime3: 40632
+    ctime4: 53739
+    ctime5: 65535
     ctime6: 0
     ctime7: 0
     atime0: 0
@@ -82,24 +82,24 @@ MonoBehaviour:
     atime7: 0
     m_Mode: 0
     m_ColorSpace: -1
-    m_NumColorKeys: 5
+    m_NumColorKeys: 6
     m_NumAlphaKeys: 2
   clothesTint:
     serializedVersion: 2
-    key0: {r: 1.3, g: 1.2, b: 1.05, a: 1}
-    key1: {r: 1, g: 1, b: 1, a: 1}
-    key2: {r: 0.45, g: 0.38, b: 0.32, a: 0}
-    key3: {r: 0, g: 0, b: 0, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
-    key5: {r: 0, g: 0, b: 0, a: 0}
+    key0: {r: 1.75, g: 1.6, b: 1.4, a: 1}
+    key1: {r: 1.3, g: 1.2, b: 1.1, a: 1}
+    key2: {r: 0.95, g: 0.9, b: 0.85, a: 0}
+    key3: {r: 1.3, g: 0.8, b: 0.6, a: 0}
+    key4: {r: 0.55, g: 0.45, b: 0.38, a: 0}
+    key5: {r: 0.25, g: 0.22, b: 0.2, a: 0}
     key6: {r: 0, g: 0, b: 0, a: 0}
     key7: {r: 0, g: 0, b: 0, a: 0}
     ctime0: 0
-    ctime1: 32768
-    ctime2: 65535
-    ctime3: 0
-    ctime4: 0
-    ctime5: 0
+    ctime1: 18350
+    ctime2: 32768
+    ctime3: 45875
+    ctime4: 56360
+    ctime5: 65535
     ctime6: 0
     ctime7: 0
     atime0: 0
@@ -112,16 +112,87 @@ MonoBehaviour:
     atime7: 0
     m_Mode: 0
     m_ColorSpace: -1
-    m_NumColorKeys: 3
+    m_NumColorKeys: 6
     m_NumAlphaKeys: 2
   eyeColours:
   - {fileID: 2800000, guid: 0a5554931de1fad49b8a20efdd9f9a3d, type: 3}
   - {fileID: 2800000, guid: ac5f95f855a5d104ab148693e12607b0, type: 3}
   - {fileID: 2800000, guid: 83c5ca28e0def1e4b8c54cd42daeb302, type: 3}
   - {fileID: 2800000, guid: 20fa2d7e4143af44680d1f1267d1841b, type: 3}
+  - {fileID: 2800000, guid: ada80a01f5b39ce4fb8cbf864b4df7f3, type: 3}
   - {fileID: 2800000, guid: 2e7f9ab8285ccce44acaca25485083f2, type: 3}
   - {fileID: 2800000, guid: 19ec2f6d8d8d3ef40913a31127f19775, type: 3}
-  - {fileID: 2800000, guid: ada80a01f5b39ce4fb8cbf864b4df7f3, type: 3}
+  eyeSwatches:
+  - {r: 0.19, g: 0.03, b: 0.01, a: 1}
+  - {r: 0.31, g: 0.19, b: 0.08, a: 1}
+  - {r: 0.12, g: 0.31, b: 0.16, a: 1}
+  - {r: 0.32, g: 0.5, b: 0.47, a: 1}
+  - {r: 0.43, g: 0.49, b: 0.44, a: 1}
+  - {r: 0.09, g: 0.21, b: 0.33, a: 1}
+  - {r: 0.22, g: 0.4, b: 0.57, a: 1}
+  skinBase: {r: 0.85, g: 0.64, b: 0.52, a: 1}
+  hairBase: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+  clothesBase: {r: 0.4, g: 0.3, b: 0.21, a: 1}
   heightScale: {x: 0.92, y: 1.07}
+  headScale: {x: 0.92, y: 1.08}
+  shapeStrength:
+  - shape: Heavy
+    strength: 2.5
+  - shape: Thin
+    strength: 2
+  - shape: Muscular
+    strength: 2
+  - shape: Old
+    strength: 1.3
+  - shape: African
+    strength: 0.8
+  - shape: Asian
+    strength: 0.7
+  - shape: NoseSizeLess
+    strength: 1.7
+  - shape: NoseSizeMore
+    strength: 2
+  - shape: NoseWidthLess
+    strength: 2
+  - shape: NoseWidthMore
+    strength: 2.3
+  - shape: NoseHumpLess
+    strength: 2.3
+  - shape: NoseHumpMore
+    strength: 2
+  - shape: NoseTipLess
+    strength: 1.3
+  - shape: NoseTipMore
+    strength: 2.2
+  - shape: JawLess
+    strength: 2.2
+  - shape: JawMore
+    strength: 1.4
+  - shape: ChinLess
+    strength: 1.6
+  - shape: ChinMore
+    strength: 1.4
+  - shape: MouthWidthLess
+    strength: 2
+  - shape: MouthWidthMore
+    strength: 2
+  - shape: LipsLess
+    strength: 2.2
+  - shape: LipsMore
+    strength: 1.8
+  - shape: CheeksLess
+    strength: 3
+  - shape: CheeksMore
+    strength: 1.6
+  - shape: EarsLess
+    strength: 1.8
+  - shape: EarsMore
+    strength: 1.8
+  - shape: EarShapeLess
+    strength: 2
+  - shape: NeckLess
+    strength: 2.5
+  - shape: NeckMore
+    strength: 2.5
   walkClipSpeed: 1.4
   speedSmoothing: 8

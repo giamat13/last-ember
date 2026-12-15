@@ -17,6 +17,10 @@ namespace LastEmber.Player
         private bool modelFemale;
         private Animator animator;
         private SkinnedMeshRenderer body;
+        private SkinnedMeshRenderer[] parts; // body, eyes, brows, hair, cloak: all carry the look's shape keys
+        private SkinnedMeshRenderer eyes;
+        private Mesh baked;
+        private Vector3 faceInHead; // the eyes' centre in head-bone space, so shapes that move the face are followed
         private MaterialPropertyBlock block;
         private Vector3 lastPosition;
         private float speed;
@@ -38,6 +42,12 @@ namespace LastEmber.Player
 
         private PlayerVitals vitals;
         private GameObject cloak;
+
+        /// <summary>The head bone (the creator's camera looks at it), null before a look is applied.</summary>
+        public Transform Head => animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
+
+        /// <summary>Between the eyes, where the creator's close-up looks.</summary>
+        public Vector3 FacePoint => Head != null ? Head.TransformPoint(faceInHead) : transform.position;
 
         public void Apply(CharacterLook look)
         {
@@ -65,6 +75,15 @@ namespace LastEmber.Player
             SetPair("Ears", look.ears);
             SetPair("EarShape", look.earShape);
             model.transform.localScale = Vector3.one * Mathf.Lerp(art.heightScale.x, art.heightScale.y, look.height);
+            var head = Head; // humanoid clips don't animate scale, so this stays
+            if (head != null) head.localScale = Vector3.one * Mathf.Lerp(art.headScale.x, art.headScale.y, look.headSize);
+            if (head != null && eyes != null)
+            {
+                baked ??= new Mesh();
+                eyes.BakeMesh(baked);
+                var t = eyes.transform;
+                faceInHead = head.InverseTransformPoint(Matrix4x4.TRS(t.position, t.rotation, Vector3.one).MultiplyPoint3x4(baked.bounds.center));
+            }
 
             block ??= new MaterialPropertyBlock();
             block.SetColor(BaseColorId, art.skinTint.Evaluate(look.skin));
@@ -105,8 +124,12 @@ namespace LastEmber.Player
             animator.runtimeAnimatorController = art.controller;
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
-            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            parts = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            foreach (var r in parts)
+            {
                 if (r.name.StartsWith("SK_Human_")) body = r;
+                if (r.name.StartsWith("SK_Eyes_")) eyes = r;
+            }
             lastPosition = transform.position;
             motor = GetComponentInParent<PlayerMotor>();
             vitals = GetComponentInParent<PlayerVitals>();
@@ -124,8 +147,17 @@ namespace LastEmber.Player
 
         private void SetShape(string shape, float value)
         {
-            int i = body.sharedMesh.GetBlendShapeIndex(shape);
-            if (i >= 0) body.SetBlendShapeWeight(i, value * 100f);
+            float weight = value * 100f * CharacterArt.Instance.StrengthOf(shape);
+            foreach (var r in parts)
+            {
+                int i = r.sharedMesh.GetBlendShapeIndex(shape);
+                if (i >= 0) r.SetBlendShapeWeight(i, weight);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (baked != null) Destroy(baked);
         }
 
         private void Update()

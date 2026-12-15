@@ -94,6 +94,8 @@ namespace LastEmber.Core
         public static event Action<CharacterLook, Action<CharacterLook>, Action<CharacterLook>> OnCharacterCreatorRequested;
         public static void CharacterCreatorRequested(CharacterLook look, Action<CharacterLook> preview, Action<CharacterLook> done) =>
             OnCharacterCreatorRequested?.Invoke(look, preview, done);
+        public static event Action<float, float> OnCreatorView; // turn of the character (degrees), how close to the face 0..1
+        public static void CreatorView(float turn, float close) => OnCreatorView?.Invoke(turn, close);
         public static void StoneShapeRequested(int size, int have, Action<bool[]> done) => OnStoneShapeRequested?.Invoke(size, have, done);
         public static void Cue(CueType cue) => OnCue?.Invoke(cue);
         public static void SkillPractice(Skill skill, string action, float amount = 1f, bool failed = false) =>

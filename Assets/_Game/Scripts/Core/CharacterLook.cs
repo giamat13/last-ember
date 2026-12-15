@@ -26,6 +26,7 @@ namespace LastEmber.Core
         public float ears = 0.5f, earShape = 0.5f;
         public int eyes;              // eye colour, index into CharacterArt.eyeColours
         public float clothes = 0.5f;  // hide colour, light .. dark
+        public float headSize = 0.5f;
 
         public CharacterLook Clone() => (CharacterLook)MemberwiseClone();
     }

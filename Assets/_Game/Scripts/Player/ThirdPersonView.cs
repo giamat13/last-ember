@@ -1,3 +1,4 @@
+using LastEmber.Core;
 using UnityEngine;
 
 namespace LastEmber.Player
@@ -11,7 +12,13 @@ namespace LastEmber.Player
     {
         private CharacterModel model;
         [SerializeField] private Vector3 behind = new Vector3(0.35f, 0.15f, -2.4f);
-        [SerializeField] private Vector3 portrait = new Vector3(0f, -0.2f, 1.5f);
+        [Header("Character creator: whole body .. face")]
+        [SerializeField] private float bodyAimHeight = 0.95f;
+        [SerializeField] private Vector2 bodyDistance = new Vector2(2.15f, 0.48f);
+        [Tooltip("Sideways shift of the camera, so the character stands right of the menus.")]
+        [SerializeField] private Vector2 sideShift = new Vector2(0.62f, 0.14f);
+        [SerializeField] private float faceAimUp = -0.04f;
+        [SerializeField, Min(0.1f)] private float zoomSpeed = 6f;
         [SerializeField, Min(0f)] private float wallMargin = 0.2f;
         [SerializeField, Min(0.01f)] private float cameraRadius = 0.15f;
 
@@ -23,11 +30,21 @@ namespace LastEmber.Player
         private Renderer[] hands;
         private readonly RaycastHit[] hits = new RaycastHit[8];
         private bool wasAway;
+        private float creatorTurn, creatorClose, closeNow;
 
         private void Awake()
         {
             ctx = GetComponent<PlayerContext>();
             model = GetComponentInChildren<CharacterModel>(true);
+            GameEvents.OnCreatorView += SetCreatorView;
+        }
+
+        private void OnDestroy() => GameEvents.OnCreatorView -= SetCreatorView;
+
+        private void SetCreatorView(float turn, float close)
+        {
+            creatorTurn = turn;
+            creatorClose = close;
         }
 
         private void LateUpdate()
@@ -41,11 +58,12 @@ namespace LastEmber.Player
             if (away)
             {
                 var eye = cam.parent;
-                Vector3 offset = Portrait ? portrait : behind;
-                Quaternion turn = Portrait ? Quaternion.Euler(0f, transform.eulerAngles.y, 0f) : eye.rotation;
-                Vector3 want = eye.position + turn * offset;
-                cam.position = Clear(eye.position, want);
-                cam.rotation = Portrait ? Quaternion.LookRotation(eye.position + Vector3.down * 0.12f - cam.position) : eye.rotation;
+                if (Portrait) PlacePortrait(cam);
+                else
+                {
+                    cam.position = Clear(eye.position, eye.position + eye.rotation * behind);
+                    cam.rotation = eye.rotation;
+                }
             }
             else if (wasAway)
             {
@@ -54,6 +72,26 @@ namespace LastEmber.Player
             }
             if (away || wasAway) HideHands(away);
             wasAway = away;
+            if (!Portrait && closeNow != 0f) // the creator closed: face forward again
+            {
+                closeNow = creatorTurn = creatorClose = 0f;
+                if (model != null) model.transform.localRotation = Quaternion.identity;
+            }
+        }
+
+        // In front of the character, from the whole body to a close-up of the face, the character turned by the creator.
+        private void PlacePortrait(Transform cam)
+        {
+            closeNow = Mathf.Lerp(closeNow, creatorClose, 1f - Mathf.Exp(-zoomSpeed * Time.deltaTime));
+            if (closeNow == 0f) closeNow = 1e-5f; // marks the portrait as used
+            Quaternion facing = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            Vector3 aim = transform.position + Vector3.up * bodyAimHeight;
+            if (model != null && model.Head != null) aim = Vector3.Lerp(aim, model.FacePoint + Vector3.up * faceAimUp, closeNow);
+            if (model != null) model.transform.localRotation = Quaternion.Euler(0f, creatorTurn, 0f);
+            Vector3 side = facing * Vector3.right * Mathf.Lerp(sideShift.x, sideShift.y, closeNow);
+            Vector3 want = aim + side + facing * Vector3.forward * Mathf.Lerp(bodyDistance.x, bodyDistance.y, closeNow);
+            cam.position = Clear(aim + side, want);
+            cam.rotation = Quaternion.LookRotation(facing * Vector3.back);
         }
 
         // Stops the camera before walls and ground instead of looking through them.
