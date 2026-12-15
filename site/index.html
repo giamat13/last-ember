@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Last Ember, a free Ice Age survival game</title>
-<meta name="description" content="How to play Last Ember, a free first-person survival game set 15,000 years ago: fire, food, animals, controls and co-op, plus the Windows download.">
+<meta name="description" content="How to play Last Ember, a free first-person survival game set 15,000 years ago: fire, food, animals, controls and co-op, plus the Windows and Mac downloads.">
 <meta name="theme-color" content="#17120f">
 <meta property="og:title" content="Last Ember">
 <meta property="og:description" content="Survive the end of the Ice Age. Keep your fire alive.">
@@ -103,6 +103,7 @@ footer{border-top:1px solid var(--seam);padding-block:28px;color:var(--ash);font
     <p class="lede">15,000 years ago, at the end of the Ice Age. You have nothing, night is coming, and the fire is all you get to keep.</p>
     <div class="dls">
       <a class="go download" href="https://github.com/giamat13/last-ember/releases/latest">Download for Windows</a>
+      <a class="go download-mac" href="https://github.com/giamat13/last-ember/releases/latest">Download for Mac</a>
       <a href="https://giamat13.itch.io/last-ember">Get it on itch.io</a>
     </div>
     <p class="facts">A free first-person survival game, alone or with friends. <span class="version"></span></p>
@@ -184,8 +185,8 @@ footer{border-top:1px solid var(--seam);padding-block:28px;color:var(--ash);font
 <section id="faq" class="wrap">
   <h2>Questions</h2>
   <details><summary>Does it cost money?</summary><p>No. The game is free and its code is open, under the MIT license.</p></details>
-  <details><summary>Which computers can run it?</summary><p>Windows. In Settings the quality can be Low, Medium, High or Ultra.</p></details>
-  <details><summary>Does it update by itself?</summary><p>From version 0.3.0 the game checks for a new version in the main menu and can update itself. This is still in beta.</p></details>
+  <details><summary>Which computers can run it?</summary><p>Windows and Mac (new in 0.3.1.1; the Mac app is not signed, so on first launch right-click it and choose Open). In Settings the quality can be Low, Medium, High or Ultra.</p></details>
+  <details><summary>Does it update by itself?</summary><p>Not for now. Download the newest version from this page when a new one comes out.</p></details>
   <details><summary>Will an update delete my world?</summary><p>No. Old saves keep working in new versions.</p></details>
   <details><summary>Can I play without internet?</summary><p>Yes, on your own. Playing with friends and always-open worlds need a connection.</p></details>
   <details><summary>What is Learn Ember?</summary><p>Optional study questions that grow out of what you do in the game. It is in beta and off until you turn it on in Settings.</p></details>
@@ -197,6 +198,7 @@ footer{border-top:1px solid var(--seam);padding-block:28px;color:var(--ash);font
   <p style="margin-bottom:1.6rem">Download the zip, unzip it and run <b>Last Ember.exe</b>.</p>
   <div class="dls">
     <a class="go download" href="https://github.com/giamat13/last-ember/releases/latest">Download for Windows</a>
+    <a class="go download-mac" href="https://github.com/giamat13/last-ember/releases/latest">Download for Mac</a>
     <a href="https://giamat13.itch.io/last-ember">Get it on itch.io</a>
     <a class="notes" href="https://github.com/giamat13/last-ember/releases">See what's new</a>
   </div>
@@ -215,6 +217,8 @@ fetch("https://api.github.com/repos/giamat13/last-ember/releases/latest")
     document.querySelectorAll(".download").forEach(a => a.href = zip.browser_download_url);
     document.querySelector(".version").textContent = `Version ${rel.tag_name}, ${Math.round(zip.size / 1048576)} MB.`;
     document.querySelector(".notes").href = rel.html_url;
+    const mac = rel.assets.find(a => a.name.endsWith("-mac.zip"));
+    document.querySelectorAll(".download-mac").forEach(a => { if (mac) a.href = mac.browser_download_url; });
   })
   .catch(() => {});
 

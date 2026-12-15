@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace LastEmber.UI
 {
-    /// <summary>The Windows "Open" and "Save as" windows. Return null when the player cancels.</summary>
+    /// <summary>The Windows / Mac "Open" and "Save as" windows. Return null when the player cancels.</summary>
     public static class FileDialog
     {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
@@ -83,6 +83,27 @@ namespace LastEmber.UI
             {
                 Marshal.FreeHGlobal(buffer);
             }
+        }
+#elif UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX
+        // The Mac windows come from osascript; title and name go in as arguments so quotes can't break the script.
+        public static string Open(string title, string extension) =>
+            Run("on run argv\nPOSIX path of (choose file with prompt item 1 of argv)\nend run", title);
+
+        public static string Save(string title, string extension, string suggestedName) =>
+            Run("on run argv\nPOSIX path of (choose file name with prompt item 1 of argv default name item 2 of argv)\nend run",
+                title, suggestedName);
+
+        private static string Run(string script, params string[] args)
+        {
+            var start = new System.Diagnostics.ProcessStartInfo("/usr/bin/osascript")
+            { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+            start.ArgumentList.Add("-e");
+            start.ArgumentList.Add(script);
+            foreach (string a in args) start.ArgumentList.Add(a);
+            using var process = System.Diagnostics.Process.Start(start);
+            string path = process.StandardOutput.ReadToEnd().Trim();
+            process.WaitForExit();
+            return process.ExitCode == 0 && path.Length > 0 ? path : null;   // cancel = exit code 1
         }
 #else
         public static string Open(string title, string extension) => null;

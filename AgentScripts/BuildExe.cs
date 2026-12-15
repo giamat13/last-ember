@@ -3,13 +3,15 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 public static class BuildExe
 {
-    public static string Run(string outDir)
+    public static string RunMac(string outDir) => Build(outDir + "/Last Ember.app", BuildTarget.StandaloneOSX);
+    public static string Run(string outDir) => Build(outDir + "/Last Ember.exe", BuildTarget.StandaloneWindows64);
+    private static string Build(string path, BuildTarget target)
     {
         var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
             scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
-            locationPathName = outDir + "/Last Ember.exe",
-            target = BuildTarget.StandaloneWindows64,
+            locationPathName = path,
+            target = target,
             options = BuildOptions.None,
         });
         var s = r.summary;

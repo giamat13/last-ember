@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag, e.g. v0.3.0
+        description: Release tag, e.g. v0.3.1.1
         required: true
 
 permissions:
@@ -23,6 +23,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*-windows.zip' --output game.zip
+      - name: Download the Mac zip (older releases have none)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*-mac.zip' --output mac.zip || true
       - name: Get butler
         run: |
           curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
@@ -32,3 +36,8 @@ jobs:
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: butler/butler push game.zip giamat13/last-ember:windows --userversion "${TAG#v}"
+      - name: Push the Mac build to itch.io
+        if: hashFiles('mac.zip') != ''
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: butler/butler push mac.zip giamat13/last-ember:osx --userversion "${TAG#v}"
