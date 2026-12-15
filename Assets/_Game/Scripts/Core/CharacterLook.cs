@@ -27,6 +27,7 @@ namespace LastEmber.Core
         public int eyes;              // eye colour, index into CharacterArt.eyeColours
         public float clothes = 0.5f;  // hide colour, light .. dark
         public float headSize = 0.5f;
+        public string human;          // HumanSpecies name; empty (older saves) = the world's kind of person
 
         public CharacterLook Clone() => (CharacterLook)MemberwiseClone();
     }

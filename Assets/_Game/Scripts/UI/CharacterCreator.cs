@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LastEmber.Core;
 using LastEmber.Player;
 using TMPro;
@@ -16,7 +17,7 @@ namespace LastEmber.UI
     /// </summary>
     public class CharacterCreator : MonoBehaviour
     {
-        private const float TabWidth = 250f, PanelWidth = 520f, PanelHeight = 560f, RowWidth = 460f, Top = -130f;
+        private const float TabWidth = 250f, PanelWidth = 520f, PanelHeight = 700f, RowWidth = 460f, Top = -130f;
         private const int SwatchCount = 8;
         private const float DragTurn = 0.35f, KeyTurn = 140f, ZoomStep = 0.12f, RandomLow = 0.12f, RandomHigh = 0.88f;
 
@@ -62,6 +63,12 @@ namespace LastEmber.UI
             var art = CharacterArt.Instance;
             c.AddSection(tabs, "body", 0f, page =>
             {
+                c.Label(page, "menu.human");
+                c.Choices(page, HumanTypes.All.Length, HumanTypes.All.Length, i => Loc.Get(HumanTypes.All[i].LocKey + ".name"), null,
+                    l => HumanTypes.All.ToList().FindIndex(h => h.species == HumanTypes.Parse(l.human)), (l, i) => l.human = HumanTypes.All[i].species.ToString(), false);
+                var info = UIFactory.Text("HumanInfo", page, "", 18f, UIFactory.InkDim, TextAlignmentOptions.TopLeft);
+                info.rectTransform.sizeDelta = new Vector2(RowWidth, 96f);
+                c.refresh.Add(() => info.text = Loc.Get(HumanTypes.Get(HumanTypes.Parse(c.look.human)).LocKey + ".desc"));
                 c.Choices(page, 2, 2, i => Loc.Get(i == 0 ? "look.male" : "look.female"), null, l => l.female ? 1 : 0, (l, i) => { if (l.female != (i == 1)) { l.female = i == 1; l.hair = 1; } }, false);
                 c.Slider(page, "look.height", l => l.height, (l, v) => l.height = v);
                 c.Slider(page, "look.weight", l => l.weight, (l, v) => l.weight = v);
@@ -228,6 +235,7 @@ namespace LastEmber.UI
         private void Open(CharacterLook start, Action<CharacterLook> onPreview, Action<CharacterLook> onDone)
         {
             look = start;
+            if (string.IsNullOrEmpty(look.human)) look.human = GameSession.Species.ToString();
             preview = onPreview;
             done = onDone;
             turn = zoom = 0f;

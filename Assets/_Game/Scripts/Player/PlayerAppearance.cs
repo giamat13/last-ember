@@ -62,6 +62,7 @@ namespace LastEmber.Player
         private void Set(CharacterLook look)
         {
             Current = look.Clone();
+            if (!string.IsNullOrEmpty(Current.human)) GameSession.Species = HumanTypes.Parse(Current.human); // each player is their own kind of person
             Show(Current);
             if (SaveService.SavingDisabled) PlayerPrefs.SetString(GuestKey + GameSession.Seed, JsonUtility.ToJson(Current));
             Changed?.Invoke(Current);

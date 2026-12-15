@@ -295,3 +295,6 @@ Hares are now fixed per 128 m area by the world seed (biome and perception move 
 - Why things did nothing: (1) the idle/walk clips carried Blender shape-key curves that reset Build, Strength, Age and the African/Asian features to 0 every frame; ArtImportRules now strips blend-shape curves from human clips. (2) Face shape keys only move 2-12 mm; `CharacterArt.shapeStrength` scales each key so every slider shows. (3) Hair textures were almost black, so the hair colour tint could not lighten them; they are now bright greyscale and the tint is the colour. (4) No eye colour textures were assigned.
 - Eyes, brows, lashes, hair and cloak now carry the body's shape keys (Blender/Characters/Humans.blend, AgentScripts/blender/human_proxy_shapes.py), so they follow every face/body slider. Base mesh unchanged (0 mm).
 - New: head size (head bone scale). Eye whites brightened. Hide colour adds an ochre-dyed hide (ochre is real for the time). Saves: new field `headSize` defaults to 0.5, old looks load unchanged except that sliders which never worked before now show.
+
+## 2026-12-15 - Human type chosen in the character creator
+The kind of person (sapiens/Neanderthal/Denisovan) moved from world creation to the character creator, saved in CharacterLook.human, so each player (guests too) picks their own. Old saves: empty = the world species.
