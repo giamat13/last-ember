@@ -144,3 +144,5 @@ Calls: H shouts, Shift+H whistles (carries further: 250 / 380 m, +30% hearing at
 
 ## 2026-12-15: tea (#28)
 Bark cup, mud cup (dries, then fires into a clay cup), filled at any water. At a burning fire, E with a cup in hand opens "Make tea": pick up to 3 ingredients, then a brewing animation in the hands (hot stones with tongs or the clay cup on the fire, each ingredient falls in its own way and colours the water, stir, steam). 51 ingredients, 2 blends, cools/freezes, RMB blows. New models: SM_Item_BarkCup, SM_Item_ClayCupWet/Dry, SM_Item_ClayCup (Blender). Tests: TeaTests (10/10). Checked in Play Mode: both brew films, drinking, the brew panel. Not checked in game: drying/firing a mud cup over time, freezing. Known: the bark cup looks a little grey in game light.
+
+- #130: hares fixed per area (AnimalSpawner); debug command `area`. Check in game: walk away and back, hare count per area stays; kill one, it returns after 4 days.

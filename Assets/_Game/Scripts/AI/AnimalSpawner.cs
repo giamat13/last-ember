@@ -234,6 +234,19 @@ namespace LastEmber.AI
             areaKills.Add(new Vector3Int(a.x, GameClock.Day, a.y));
         }
 
+        /// <summary>Debug "area": hares here now, hares the world gave this area, kills still regrowing.</summary>
+        public string DescribeArea()
+        {
+            var ctx = PlayerContext.Local;
+            var noise = WorldStreamer.Instance != null ? WorldStreamer.Instance.Noise : null;
+            if (ctx == null || noise == null) return "no world";
+            var a = AreaOf(ctx.transform.position, areaSize);
+            var mid = new Vector3((a.x + 0.5f) * areaSize, 0f, (a.y + 0.5f) * areaSize);
+            float expected = haresPerArea * noise.Biomes.Get(noise.BiomeAt(mid.x, mid.z)).hares * (1f + perceptionAreaBonus * ctx.Skills.Model.Perception01);
+            return "area " + a.x + "," + a.y + ": hares " + HaresInArea(a) + ", world gave " + AreaHareCount(noise.Seed, a, expected)
+                + ", regrowing " + RecentKills(areaKills, a, GameClock.Day, hareRegrowDays);
+        }
+
         private int HaresInArea(Vector2Int area)
         {
             int n = 0;

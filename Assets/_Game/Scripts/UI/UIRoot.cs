@@ -432,7 +432,7 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea", "immortal" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea", "immortal", "area" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -718,6 +718,7 @@ namespace LastEmber.UI
                 case "give": run = RunGiveCommand; break;
                 case "unlock": run = RunUnlockCommand; break;
                 case "spawn": run = RunSpawnCommand; break;
+                case "area": run = _ => GameEvents.Message(FindObjectOfType<AnimalSpawner>()?.DescribeArea() ?? "no spawner"); break;
                 case "place": run = RunPlaceCommand; break;
                 case "skill": run = RunSkillCommand; break;
                 case "time": run = RunTimeCommand; break;
