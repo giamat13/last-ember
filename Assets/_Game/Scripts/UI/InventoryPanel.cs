@@ -310,7 +310,10 @@ namespace LastEmber.UI
         private void ToggleHideCover()
         {
             if (ctx == null) return;
-            ctx.Vitals.ToggleHideCover();
+            var inv = ctx.Bag.Inventory;
+            var sel = picked >= 0 && picked < inv.SlotCount ? inv[picked] : null;
+            if (sel != null && sel.item != null && sel.item.clothingSlot != ClothingSlot.None) ctx.Vitals.ToggleWear(sel.item); // the same button: wear / take off
+            else ctx.Vitals.ToggleHideCover();
             Refresh();
         }
 
@@ -335,6 +338,7 @@ namespace LastEmber.UI
                 case ItemCategory.Food: return "FOOD";
                 case ItemCategory.Tool: return "TOOL";
                 case ItemCategory.Weapon: return "WEAPON";
+                case ItemCategory.Clothing: return "CLOTHING";
                 default: return "MATERIAL";
             }
         }
@@ -523,6 +527,8 @@ namespace LastEmber.UI
                             ps.durabilityLeft + " / " + it.durability);
                     if (it.fuelMinutes > 0f)
                         statCount = AddStat(statCount, "FUEL TIME", it.fuelMinutes.ToString("0.#") + " min");
+                    if (it.insulationC > 0f)
+                        statCount = AddStat(statCount, "WARMTH", "+" + it.insulationC.ToString("0.#") + " °C");
                     if (it.protectsHands)
                         statCount = AddStat(statCount, "HAND PROTECTION", "Yes");
                     if (it.cookedResult != null)
@@ -550,9 +556,11 @@ namespace LastEmber.UI
 
                 eatButton.gameObject.SetActive(it.IsFood || it.splint);
                 SetButtonLabel(eatButton, it.splint ? "TIE ON" : "EAT");
-                coverButton.gameObject.SetActive(selectedHide); // covered means a hide is in the bag, so it can be taken off there
-                coverButton.interactable = covered || coverUnlocked;
-                SetButtonLabel(coverButton, covered ? "REMOVE COVER" : coverUnlocked ? "COVER" : "LOCKED");
+                bool clothing = it.clothingSlot != ClothingSlot.None;
+                coverButton.gameObject.SetActive(selectedHide || clothing); // covered means a hide is in the bag, so it can be taken off there
+                coverButton.interactable = clothing || covered || coverUnlocked;
+                SetButtonLabel(coverButton, clothing ? (ctx.Vitals.IsWearing(it) ? "TAKE OFF" : "WEAR")
+                    : covered ? "REMOVE COVER" : coverUnlocked ? "COVER" : "LOCKED");
                 dropButton.gameObject.SetActive(true);
             }
 
@@ -562,6 +570,7 @@ namespace LastEmber.UI
             if (ctx.Vitals.Model.IsInfected) state += "\n" + Loc.Get("state.infected");
             if (ctx.Vitals.Model.Wetness > 30f) state += "\nYou are wet.";
             if (ctx.Vitals.IsCoveredWithHide) state += "\n" + Loc.Get("state.covered");
+            if (ctx.Vitals.ClothingInsulationC > 0f) state += "\n" + Loc.Format("state.clothes", ctx.Vitals.ClothingInsulationC.ToString("0.#"));
             body.text = "The air feels " + Feel(ctx.Vitals.AmbientTemperature) + "." +
                 (ctx.Vitals.NearFire ? "\nThe fire warms you." : "") + state;
             hint.text = Loc.Get("inv.swaphint") + "\nTab — close";

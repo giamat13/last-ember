@@ -105,6 +105,8 @@ namespace LastEmber.AI
         [Tooltip("Added to the drops in autumn and winter only (reindeer antlers: shed in spring, growing in summer).")]
         public ItemAmount[] coldSeasonDrops;
         public float butcherSeconds = 3f;
+        [Tooltip("Skinning (#53) takes this share of butcherSeconds; the butchering after it takes the rest.")]
+        [Range(0.1f, 0.9f)] public float skinShare = 0.35f;
 
         /// <summary>What butchering it gives in this season.</summary>
         public IEnumerable<ItemAmount> DropsFor(Season season)

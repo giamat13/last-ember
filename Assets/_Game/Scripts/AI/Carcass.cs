@@ -11,8 +11,17 @@ namespace LastEmber.AI
     {
         [SerializeField] private float rotGameHours = 36f;
 
+        /// <summary>Which of the drops: all at once (a trap), the skin first, or the rest once it is skinned (#53).</summary>
+        public enum Part { All, SkinOnly, WithoutSkin }
+
         private AnimalBrain animal;
         private double diedAt;
+
+        /// <summary>Skinned already: the next cut butchers the rest.</summary>
+        public bool Skinned { get; set; }
+
+        private bool HasSkin => animal != null && System.Linq.Enumerable.Any(animal.Definition.DropsFor(GameClock.Season), d => d.item != null && d.item.isSkin && d.count > 0);
+        private bool SkinNext => !Skinned && HasSkin;
 
         public double DiedAtHour
         {
@@ -41,10 +50,10 @@ namespace LastEmber.AI
         }
 
         /// <summary>What butchering this kind gives; what does not fit the bag is left on the ground.</summary>
-        public static void GiveDrops(PlayerContext p, AnimalDefinition kind, Vector3 at)
+        public static void GiveDrops(PlayerContext p, AnimalDefinition kind, Vector3 at, Part part = Part.All)
         {
             foreach (var d in kind.DropsFor(GameClock.Season))
-                if (d.item != null && d.count > 0)
+                if (d.item != null && d.count > 0 && (part == Part.All || (part == Part.SkinOnly) == d.item.isSkin))
                 {
                     int given = p.Bag.Give(d.item, d.count);
                     if (given < d.count)
@@ -55,16 +64,25 @@ namespace LastEmber.AI
 
         public string GetDisplayName(PlayerContext p) => animal != null ? Loc.Format("name.dead", animal.Definition.displayName) : "Carcass";
 
-        public string GetActionLabel(PlayerContext p) => Loc.Get("hud.butcher");
+        public string GetActionLabel(PlayerContext p) => Loc.Get(SkinNext ? "hud.skin" : "hud.butcher");
 
         public float GetHoldSeconds(PlayerContext p) =>
-            animal != null && HasCuttingTool(p) ? animal.Definition.butcherSeconds / p.Skills.Model.GatherSpeed : 0f; // practised hands butcher faster
+            animal != null && HasCuttingTool(p)
+                ? animal.Definition.butcherSeconds * (SkinNext ? animal.Definition.skinShare : HasSkin ? 1f - animal.Definition.skinShare : 1f) / p.Skills.Model.GatherSpeed // practised hands cut faster
+                : 0f;
 
         public void Interact(PlayerContext p)
         {
             if (animal == null) return;
             if (!HasCuttingTool(p)) { GameEvents.Message(Loc.Get("msg.neededge"), MessageKind.Denied); return; }
-            GiveDrops(p, animal.Definition, transform.position);
+            if (SkinNext)
+            {
+                GiveDrops(p, animal.Definition, transform.position, Part.SkinOnly);
+                Skinned = true;
+                GameEvents.Message(Loc.Format("msg.skinned", animal.Definition.displayName));
+                return;
+            }
+            GiveDrops(p, animal.Definition, transform.position, HasSkin ? Part.WithoutSkin : Part.All);
             GameEvents.Message(Loc.Format("msg.butchered", animal.Definition.displayName));
             animal.Despawn();
         }

@@ -468,6 +468,7 @@ namespace LastEmber.AI
         {
             kind = kind, position = transform.position, yaw = transform.eulerAngles.y, health = health, dead = IsDead,
             diedAtHour = IsDead && TryGetComponent<Carcass>(out var c) ? c.DiedAtHour : 0.0,
+            skinned = IsDead && TryGetComponent<Carcass>(out var sk) && sk.Skinned,
         };
 
         /// <summary>Puts a freshly spawned animal back the way it was saved.</summary>
@@ -483,7 +484,9 @@ namespace LastEmber.AI
             Die();
             restoring = false;
             transform.SetPositionAndRotation(s.position, Quaternion.Euler(0f, s.yaw, 90f));
-            GetComponent<Carcass>().DiedAtHour = s.diedAtHour;
+            var carcass = GetComponent<Carcass>();
+            carcass.DiedAtHour = s.diedAtHour;
+            carcass.Skinned = s.skinned;
         }
 
         // ---------- Movement helpers ----------

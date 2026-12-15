@@ -20,7 +20,7 @@ namespace LastEmber.EditorTools
                 var it = BuildUtil.LoadOrCreate<ItemDefinition>($"{DataDir}/Items/Item_{id}.asset");
                 it.id = id; it.displayName = name; it.category = ItemCategory.Material;
                 it.weightKg = kg; it.maxStack = 1; it.iconColor = color; it.damage = 1f; it.heldPosition = Vector3.zero;
-                it.description = "There is only one in the world.";
+                it.description = "There is only one in the world."; it.isSkin = id == "white_hide";
                 b.items[id] = it;
                 return it;
             }

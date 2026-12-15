@@ -136,8 +136,49 @@ namespace LastEmber.Player
             RespawnPoint = wildSpot = transform.position;
         }
 
-        private void OnEnable() => GameEvents.OnInventoryChanged += ValidateHideCover;
-        private void OnDisable() => GameEvents.OnInventoryChanged -= ValidateHideCover;
+        private void OnEnable() { GameEvents.OnInventoryChanged += ValidateHideCover; GameEvents.OnInventoryChanged += ValidateClothes; }
+        private void OnDisable() { GameEvents.OnInventoryChanged -= ValidateHideCover; GameEvents.OnInventoryChanged -= ValidateClothes; }
+
+        // ---------- Clothes (#43, #110) ----------
+        // The worn pieces stay in the bag; one per body place. Lose the piece and it comes off.
+        private string wornBody, wornHead;
+
+        public bool IsWearing(ItemDefinition item) => item != null && item.clothingSlot != ClothingSlot.None && WornId(item.clothingSlot) == item.id;
+        private string WornId(ClothingSlot slot) => slot == ClothingSlot.Body ? wornBody : slot == ClothingSlot.Head ? wornHead : null;
+        private void SetWorn(ClothingSlot slot, string id) { if (slot == ClothingSlot.Body) wornBody = id; else if (slot == ClothingSlot.Head) wornHead = id; }
+
+        /// <summary>Cold the worn clothes keep off, in degrees C (before wetness).</summary>
+        public float ClothingInsulationC
+        {
+            get
+            {
+                if (ctx == null || ctx.Bag == null || ctx.Bag.Database == null) return 0f;
+                float sum = 0f;
+                foreach (var id in new[] { wornBody, wornHead })
+                {
+                    var item = string.IsNullOrEmpty(id) ? null : ctx.Bag.Database.Get(id);
+                    if (item != null) sum += item.insulationC;
+                }
+                return sum;
+            }
+        }
+
+        /// <summary>Puts a piece of clothing on (replacing the one in its place) or takes it off.</summary>
+        public bool ToggleWear(ItemDefinition item)
+        {
+            if (IsDead || item == null || item.clothingSlot == ClothingSlot.None) return false;
+            bool off = IsWearing(item);
+            SetWorn(item.clothingSlot, off ? null : item.id);
+            GameEvents.Message(Loc.Format(off ? "msg.takeoff" : "msg.wear", item.displayName.ToLowerInvariant()));
+            return true;
+        }
+
+        private void ValidateClothes()
+        {
+            if (ctx == null || ctx.Bag == null) return;
+            if (!string.IsNullOrEmpty(wornBody) && ctx.Bag.Inventory.Count(wornBody) <= 0) wornBody = null;
+            if (!string.IsNullOrEmpty(wornHead) && ctx.Bag.Inventory.Count(wornHead) <= 0) wornHead = null;
+        }
 
         /// <summary>Toggles the existing hide item as a reusable body cover.</summary>
         public bool ToggleHideCover()
@@ -183,7 +224,7 @@ namespace LastEmber.Player
             float heat = HeatSource.TotalHeatAt(pos + Vector3.up * 0.5f);
             NearFire = HeatSource.IsNearFire(pos);
             float water = ctx.Motor.InWater ? temperature.inWaterOffset * Mathf.Clamp01(ctx.Motor.WaterDepth / 0.6f) : 0f;
-            EffectiveTemperature = AmbientTemperature + heat + water;
+            EffectiveTemperature = Model.WithClothing(AmbientTemperature + heat + water, ClothingInsulationC);
             // sitting close and facing the fire, hands out to it; skilled hands keep the fire just right
             if (Seated && NearFire) EffectiveTemperature += temperature.seatedFireWarmthC * (1f + ctx.Skills.Model.Level01(Skill.Hands) * temperature.seatedHandsBonus); // Hide covering slows the rate of warmth change.
 
@@ -442,6 +483,7 @@ namespace LastEmber.Player
             s.brokenLegHoursLeft = brokenLegHoursLeft;
             s.brokenLegSplinted = splinted;
             s.isCoveredWithHide = IsCoveredWithHide;
+            s.wornBody = wornBody; s.wornHead = wornHead;
             s.woundHoursLeft = Model.WoundHoursLeft;
             s.infectionHoursLeft = Model.InfectionHoursLeft;
             s.rest = Model.Rest;
@@ -462,6 +504,8 @@ namespace LastEmber.Player
             brokenLegHoursLeft = s.brokenLegHoursLeft;
             splinted = s.brokenLegSplinted;
             IsCoveredWithHide = s.isCoveredWithHide && ctx.Bag.Inventory.Count("hide") > 0;
+            wornBody = s.wornBody; wornHead = s.wornHead;
+            ValidateClothes();
             Model.Rest = Level(s.rest);
             Model.WoundHoursLeft = s.woundHoursLeft;
             Model.InfectionHoursLeft = s.infectionHoursLeft;

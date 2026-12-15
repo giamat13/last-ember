@@ -106,6 +106,7 @@ namespace LastEmber.Core
         public float hunger, thirst, warmth, health, stamina, wetness, poisonHoursLeft, brokenLegHoursLeft;
         public bool brokenLegSplinted;
         public bool isCoveredWithHide;
+        public string wornBody, wornHead; // clothes (#43); old saves: none
         public float woundHoursLeft, infectionHoursLeft; // (#113) old saves: not wounded
         // sleep (added with beds; old saves: rested, no sleep spot = wake at the world's start after death)
         public float rest = 100f;
@@ -280,6 +281,7 @@ namespace LastEmber.Core
         public float health;
         public bool dead;
         public double diedAtHour;
+        public bool skinned; // (#53) old saves: not skinned yet
         // the wolf pup (#78): days it was fed, the last of them, the day it was tamed, told to stay where it is
         public int fedDays, lastFedDay, tamedDay;
         public bool stay, sit, calm;

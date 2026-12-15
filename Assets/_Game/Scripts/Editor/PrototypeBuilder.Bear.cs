@@ -16,7 +16,7 @@ namespace LastEmber.EditorTools
         {
             var fur = BuildUtil.LoadOrCreate<ItemDefinition>($"{DataDir}/Items/Item_bear_fur.asset");
             fur.id = "bear_fur"; fur.displayName = "Thick bear fur"; fur.category = ItemCategory.Material;
-            fur.weightKg = 7f; fur.maxStack = 1; fur.iconColor = new Color(0.32f, 0.22f, 0.14f); fur.damage = 2f;
+            fur.weightKg = 7f; fur.maxStack = 1; fur.iconColor = new Color(0.32f, 0.22f, 0.14f); fur.damage = 2f; fur.isSkin = true;
             fur.heldPosition = Vector3.zero;
             b.items[fur.id] = fur;
         }
@@ -53,6 +53,7 @@ namespace LastEmber.EditorTools
                 new ItemAmount { item = b.items["raw_meat"], count = 12 },
                 new ItemAmount { item = b.items["bear_fur"], count = 1 },
                 new ItemAmount { item = b.items["sinew"], count = 3 },
+
                 new ItemAmount { item = b.items["fat"], count = 6 },
                 new ItemAmount { item = b.items["bone"], count = 3 },
             };

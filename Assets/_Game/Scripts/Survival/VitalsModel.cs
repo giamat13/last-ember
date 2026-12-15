@@ -99,6 +99,14 @@ namespace LastEmber.Survival
             public float Total => StarvationDamage + DehydrationDamage + ColdDamage + PoisonDamage;
         }
 
+        /// <summary>Clothes keep the cold off (#110): they lift a below-comfort temperature by their insulation, never past comfort. A soaked piece keeps only part.</summary>
+        public float WithClothing(float effectiveC, float insulationC)
+        {
+            if (insulationC <= 0f || effectiveC >= s.comfortTemperatureC) return effectiveC;
+            float kept = insulationC * Mathf.Lerp(1f, s.wetInsulationShare, Wetness / Max);
+            return Mathf.Min(effectiveC + kept, s.comfortTemperatureC);
+        }
+
         public TickResult Tick(TickInput input)
         {
             var r = new TickResult();

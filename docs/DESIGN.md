@@ -20,7 +20,8 @@ LMB hit/use · RMB aim/draw bow/ready spear throw · Tab inventory · C crafting
 ## Temperature
 Ambient = season base + zone + time of day + weather. e.g. winter -15°C, night -6, mountains -8, strong wind -5, snow -4.
 Fire: up to +25°C within 4 m, falling off with distance. Shelter +5 and blocks wind. Cave +8.
-Clothing insulation: none 0, hide +6, fur +12, double fur + hat +20. Wet clothes insulate half.
+Clothing insulation (#43, #110), worn from the bag with WEAR, one piece for the body and one for the head, lifts a cold temperature (never past comfort): none 0, hide tunic +6, fur coat +12, double fur coat +16, hide hat +4 (best set +20). Wet clothes insulate half. Sewn with a bone needle from hide, bear fur and sinew (tier 4).
+Skinning (#53): a carcass is skinned first (hold E with a sharp edge, 35% of the butcher time), which gives the hide or fur; the second hold butchers the rest.
 An active hide cover reduces the rate of warmth change to 0.6× in both directions (configurable); it does not change the effective air temperature.
 Wetness rises in water / rain, dries near fire or in sun.
 

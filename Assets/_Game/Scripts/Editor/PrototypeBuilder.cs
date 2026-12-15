@@ -240,7 +240,7 @@ namespace LastEmber.EditorTools
             cooked.hungerRestore = 30f; cooked.spoilDays = 3f; cooked.heldPosition = Vector3.zero;
             var raw = Item("raw_meat", "Raw meat", ItemCategory.Food, 0.5f, 5, new Color(0.7f, 0.15f, 0.15f)); raw.damage = 7f;
             raw.hungerRestore = 12f; raw.poisonChance = 0.35f; raw.spoilDays = 1.5f; raw.cookedResult = cooked; raw.heldPosition = Vector3.zero;
-            var hide = Item("hide", "Hide", ItemCategory.Material, 1.0f, 5, new Color(0.5f, 0.42f, 0.32f)); hide.damage = 11f;
+            var hide = Item("hide", "Hide", ItemCategory.Material, 1.0f, 5, new Color(0.5f, 0.42f, 0.32f)); hide.damage = 11f; hide.isSkin = true;
             hide.heldPosition = Vector3.zero;
             var grass = Item("grass", "Grass", ItemCategory.Material, 0.05f, 40, new Color(0.72f, 0.62f, 0.32f)); grass.damage = 2f; grass.fuelMinutes = 3f;
             grass.heldPosition = Vector3.zero; grass.heldEuler = new Vector3(-35f, 0f, 0f);
@@ -266,6 +266,7 @@ namespace LastEmber.EditorTools
             foreach (var it in b.items.Values)
                 if (it.heldPosition == new Vector3(0.25f, -0.25f, 0.5f)) it.heldPosition = Vector3.zero;
             BuildBearItems(b);
+            BuildClothesItems(b);
             BuildMammothItems(b);
             BuildLegendItems(b);
             BuildReindeerItems(b);
@@ -449,6 +450,14 @@ namespace LastEmber.EditorTools
             needleRecipe.tier = 3;
             needleRecipe.idea = "A thin sliver of bone with a hole bored at one end would pull a string through hide behind it.";
             Bonus(needleRecipe, 0.35f, 20f, 48f, (CueType.HoldMaterials, true), (CueType.Combine, true));
+
+            // Clothes (#43, #110): sewn with the needle; the idea comes from holding the hides.
+            foreach (var cs in Clothes)
+            {
+                var clothesRecipe = Recipe(cs.id, cs.name, cs.seconds, b.items[cs.id],
+                    cs.ingredients.Select(x => (b.items[x.item], x.count)).ToArray());
+                ConfigureClothesRecipe(clothesRecipe, cs, b.items);
+            }
 
             var pickRecipe = Recipe("antler_pick", "Antler pick", 12f, b.items["antler_pick"], (b.items["antler"], 1), (stick, 1), (rope, 1));
             pickRecipe.tier = 3;
@@ -758,6 +767,7 @@ namespace LastEmber.EditorTools
             BlenderMaterial("Item_Stone").SetColor("_BaseColor", new Color(1.35f, 1.32f, 1.25f));
             BuildFishItemPrefabs(b);
             BuildBearItemPrefab(b);
+            BuildClothesItemPrefabs(b);
             BuildMammothItemPrefab(b);
             BuildLegendItemPrefabs(b);
             BuildBogItemPrefabs(b);

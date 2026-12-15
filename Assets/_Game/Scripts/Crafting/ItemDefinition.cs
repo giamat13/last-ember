@@ -2,7 +2,9 @@ using UnityEngine;
 
 namespace LastEmber.Crafting
 {
-    public enum ItemCategory { Material, Food, Tool, Weapon }
+    public enum ItemCategory { Material, Food, Tool, Weapon, Clothing }
+    /// <summary>Where on the body a piece of clothing is worn; one piece per place.</summary>
+    public enum ClothingSlot { None, Body, Head }
     /// <summary>How the first-person hand holds the item (the arm pose; the item sits in the fist either way).</summary>
     public enum HandGrip { Fist, Torch }
     public enum ToolType { None, SharpStone, Spear, Axe, Knife, FishingRod }
@@ -105,6 +107,13 @@ namespace LastEmber.Crafting
         public ItemDefinition refuelItem;
         [Tooltip("Share of burnMinutes after which it says it is getting weak (0 = never).")]
         [Range(0f, 1f)] public float weakAt;
+        [Header("Clothing (#43, #110)")]
+        [Tooltip("Where it is worn. None = not clothing.")]
+        public ClothingSlot clothingSlot;
+        [Tooltip("Degrees C of cold it keeps off while worn (hide 6, fur 12, double fur 16, hat 4: top 20). A soaked piece keeps only part.")]
+        public float insulationC;
+        [Tooltip("Skinned off a carcass first (#53): hide and fur. The rest of the drops come with the butchering.")]
+        public bool isSkin;
         [Header("Hands")]
         [Tooltip("Damage dealt when gathering a nettle patch bare-handed.")]
         public float handDamageOnGather;
