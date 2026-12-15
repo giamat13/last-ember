@@ -17,6 +17,7 @@ namespace LastEmber.Player
         private CharacterController cc;
         private PlayerContext ctx;
         private Vector3 velocity;
+        private Vector3 windPush; // smoothed so a gust eases in and out
         private float currentHeight;
         private bool wasGrounded = true;
         private float fallStartY;
@@ -125,7 +126,9 @@ namespace LastEmber.Player
             bool inWind = !ctx.Vitals.Sheltered && !ctx.Vitals.IsDead && !ctx.Vitals.Seated && !ctx.Sleep.Asleep && !(InWater && WaterDepth > settings.swimDepth);
             float windBody = 1f / Mathf.Max(0.5f, LastEmber.Core.GameSession.Human.carryMultiplier);
             if (inWind) speed *= settings.WindSpeedMultiplier(Vector3.Dot(wish.normalized, WindSystem.Direction), WindSystem.Strength, windBody);
-            Vector3 push = inWind ? WindSystem.Direction * settings.WindPush(WindSystem.Strength, windBody) : Vector3.zero;
+            Vector3 windTarget = inWind ? WindSystem.Direction * settings.WindPush(WindSystem.Strength, windBody) : Vector3.zero;
+            windPush = Vector3.Lerp(windPush, windTarget, 1f - Mathf.Exp(-settings.windPushSmoothing * dt));
+            Vector3 push = windPush;
 
             // the river current carries anyone in it; swimming upstream costs breath, and with none left it is slow (#154)
             Vector3 flow = InWater ? RiverWater.FlowAt(transform.position) : Vector3.zero;

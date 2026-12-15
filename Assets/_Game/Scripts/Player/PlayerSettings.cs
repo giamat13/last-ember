@@ -41,9 +41,11 @@ namespace LastEmber.Player
         public float windAgainstSlowdown = 0.35f;
         public float windWithBoost = 0.15f;
         [Tooltip("Wind strength above which it pushes you even while you stand.")]
-        public float windPushStrength = 0.6f;
+        public float windPushStrength = 0.9f;
         [Tooltip("Push in the strongest wind (m/s).")]
         public float windPushSpeed = 0.8f;
+        [Tooltip("How fast the push rises and falls (per second; 1 = about a second).")]
+        public float windPushSmoothing = 1.2f;
 
         /// <param name="along">Dot of the walking direction and the wind: 1 = wind at your back, -1 = in your face.</param>
         /// <param name="bodyFactor">Below 1 for a strong, heavy build, above 1 for a light one.</param>
