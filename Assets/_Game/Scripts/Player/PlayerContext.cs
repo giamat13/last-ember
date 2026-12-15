@@ -28,7 +28,9 @@ namespace LastEmber.Player
         private IdeaSystem ideas;
 
         /// <summary>True while a menu/panel owns the mouse, or while asleep.</summary>
-        public bool InputBlocked { get => menuBlocked || Asleep; set => menuBlocked = value; }
+        public bool InputBlocked { get => menuBlocked || Asleep || Brewing; set => menuBlocked = value; }
+        /// <summary>Making tea (#28): the hands are busy, the view holds still (E skips).</summary>
+        public bool Brewing { get; set; }
         private bool menuBlocked;
         /// <summary>Lying asleep: no moving, looking or using things (set by <see cref="PlayerSleep"/>).</summary>
         public bool Asleep { get; set; }
@@ -56,6 +58,8 @@ namespace LastEmber.Player
             gameObject.AddComponent<PlayerBurning>();
             gameObject.AddComponent<PlayerVision>();
             gameObject.AddComponent<PlayerCall>();
+            gameObject.AddComponent<PlayerCups>();
+            gameObject.AddComponent<TeaBrewing>();
             // Your own body, for V and the look window. Built here because rebuilding the prefab dropped it.
             var body = new GameObject("Character");
             body.transform.SetParent(transform, false);

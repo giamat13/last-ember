@@ -104,6 +104,28 @@ namespace LastEmber.Player
 
         public float PlaySwing(bool isThrust, float slow = 1f) { swing = 0f; thrust = isThrust; return swingDuration = (isThrust ? 0.42f : 0.55f) * slow; }
         public void PlayEat() => eat = 0f;
+
+        /// <summary>A cup to the mouth and tipped (#28); burnt: a quick sip, the hand jerks away and shakes.</summary>
+        public void PlayDrink(bool burnt) { drink = 0f; drinkBurnt = burnt; }
+        public bool Drinking => drink >= 0f;
+        private float drink = -1f;
+        private bool drinkBurnt;
+
+        // Brewing tea (#28): both hands over the cup in the work pose, the right reaching to a point. Set each frame.
+        private bool brewCalled;
+        // brewing happens lower and further out than crafting, so the cup and both hands stay in view
+        private static readonly Vector3 BrewBase = new Vector3(0f, -0.1f, 0.1f);
+        private float brewW, brewReachW;
+        private Vector3 brewLeftExtra, brewLeftEuler, brewRightEuler, brewReach;
+        private Transform brewRightAnchor;
+
+        /// <summary>Called every frame while brewing; the pose eases out when the calls stop.</summary>
+        public void Brew(Vector3 leftExtra, Vector3 leftEuler, Vector3 rightEuler, Transform rightAnchor, Vector3 rightTarget, float reach)
+        {
+            brewCalled = true;
+            brewLeftExtra = leftExtra; brewLeftEuler = leftEuler; brewRightEuler = rightEuler;
+            brewRightAnchor = rightAnchor; brewReach = rightTarget; brewReachW = Mathf.Clamp01(reach);
+        }
         public void PlayThrow() => throwT = 0f;
         public void SetAiming(bool a) => aiming = a;
         public void SetHolding(bool h) => holding = h;
@@ -165,6 +187,12 @@ namespace LastEmber.Player
                 rightHandMesh.SetActive(tg <= 0.5f);
             }
             ApplyWork(dt, ref rOff, ref rTurn);
+            brewW = Mathf.MoveTowards(brewW, brewCalled ? 1f : 0f, dt * 3f);
+            if (!brewCalled) brewReachW = Mathf.MoveTowards(brewReachW, 0f, dt * 3f);
+            brewCalled = false;
+            float bw = Mathf.SmoothStep(0f, 1f, brewW);
+            rOff += (WorkRight + BrewBase) * bw;
+            rTurn *= Quaternion.Euler((WorkRightEuler + brewRightEuler) * bw);
 
             if (swing >= 0f)
             {
@@ -202,13 +230,40 @@ namespace LastEmber.Player
                 rTurn *= Quaternion.Euler(-30f * up + 4f * chew, -30f * up, 0f);
                 if (eat >= 1f) eat = -1f;
             }
+            if (drink >= 0f)
+            {
+                drink += dt / (drinkBurnt ? 0.9f : 1.6f);
+                if (drinkBurnt)
+                {
+                    // up, a sip, a jerk away from the mouth and a shake of the hand
+                    float up = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.3f, drink)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.55f, drink)));
+                    float jerk = Mathf.Sin(Mathf.InverseLerp(0.35f, 1f, drink) * Mathf.PI) * (1f - Mathf.InverseLerp(0.5f, 1f, drink));
+                    float shake = Mathf.Sin(drink * 70f) * jerk;
+                    rOff += new Vector3(-0.17f, 0.2f, -0.1f) * up + new Vector3(0.06f, -0.04f, 0.05f) * jerk + Vector3.right * 0.01f * shake;
+                    rTurn *= Quaternion.Euler(-25f * up - 20f * jerk, -25f * up, -40f * up + 8f * shake);
+                }
+                else
+                {
+                    // up to the lips, tipped further as it empties, back down
+                    float up = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.25f, drink)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.8f, 1f, drink)));
+                    float tip = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.75f, drink)) * up;
+                    rOff += new Vector3(-0.17f, 0.2f, -0.1f) * up + new Vector3(0f, 0.02f, 0f) * tip;
+                    rTurn *= Quaternion.Euler(-25f * up - 25f * tip, -25f * up, -40f * up - 35f * tip);
+                }
+                if (drink >= 1f) drink = -1f;
+            }
             Pose(rightArm, rightRest, rightRestRot, rOff, rTurn);
+            // brewing: the right hand's anchor (tongs, herbs, twig) is pulled onto its target over the cup
+            if (brewRightAnchor != null && brewReachW > 0f && bw > 0f)
+                rightArm.position += (brewReach - brewRightAnchor.position) * brewReachW * bw;
 
             // Left arm: lowered when the right hand holds something, otherwise relaxed; mirrors the bob.
             Vector3 lOff = new Vector3(leftSway.x, leftSway.y, 0f) * 0.8f + new Vector3(-bob.x, bob.y, 0f) * 0.9f + shiver + Vector3.up * breathe * 0.004f;
             lOff += (new Vector3(0f, -0.03f, 0f) * (1f - holdBlend) + new Vector3(0f, -0.1f, 0f) * aim) * (1f - workBlend) + leftWorkOffset;
             Quaternion lTurn = Quaternion.Euler(-leftSway.y * swayDegrees * 16f + breathe * 0.6f, leftSway.x * swayDegrees * 16f, -bobRoll - leftSway.x * swayDegrees * 8f);
             lTurn *= leftWorkTurn;
+            lOff += (WorkLeft + BrewBase + brewLeftExtra) * bw;
+            lTurn *= Quaternion.Euler((WorkLeftEuler + brewLeftEuler) * bw);
             Pose(leftArm, leftRest, leftRestRot, lOff, lTurn);
         }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using LastEmber.Core;
 
 namespace LastEmber.Crafting
 {
@@ -15,6 +16,8 @@ namespace LastEmber.Crafting
         [Tooltip("Torch: game minutes it has burnt, and whether it is burning now.")]
         public float burnedMinutes;
         public bool lit;
+        [Tooltip("Cup (#28): the water or tea in it, its heat and ice; a wet clay cup's drying.")]
+        public CupState cup = new CupState();
 
         public ItemStack(ItemDefinition item, int count, double now)
         {
@@ -168,7 +171,7 @@ namespace LastEmber.Crafting
             var s = slots[index];
             if (s == null) return null;
             int n = Mathf.Clamp(count, 1, s.count);
-            var taken = new ItemStack(s.item, n, s.collectedAtHour) { durabilityLeft = s.durabilityLeft, burnedMinutes = s.burnedMinutes, lit = s.lit };
+            var taken = new ItemStack(s.item, n, s.collectedAtHour) { durabilityLeft = s.durabilityLeft, burnedMinutes = s.burnedMinutes, lit = s.lit, cup = s.cup.Clone() };
             s.count -= n;
             if (s.count <= 0) slots[index] = null;
             Touch();

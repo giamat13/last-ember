@@ -111,6 +111,31 @@ namespace LastEmber.Crafting
         [Tooltip("Protects bare hands when this item is held while gathering.")]
         public bool protectsHands;
 
+        [Header("Cup (#28)")]
+        [Tooltip("Holds water and tea.")]
+        public bool isCup;
+        [Tooltip("Game minutes for a hot drink in it to lose about two thirds of its heat to the air (bigger keeps heat longer).")]
+        public float cupCoolMinutes = 300f;
+        [Tooltip("Fired clay: heated straight on the fire. Otherwise hot stones go in.")]
+        public bool cupOnFire;
+        [Tooltip("Unfired clay: game minutes it holds water before it softens and falls apart (0 = never).")]
+        public float cupSoftensMinutes;
+        [Tooltip("Inside of the cup model: liquid radius, bottom and brim height from the pivot (m).")]
+        public float cupInnerRadius = 0.035f;
+        public float cupInnerBottom = 0.01f, cupInnerTop = 0.07f;
+        [Header("Wet clay (#28)")]
+        [Tooltip("What it becomes once dry (a wet clay cup dries into a dry one).")]
+        public ItemDefinition driesInto;
+        [Tooltip("Game minutes to dry in the bag (faster by a fire, slower in rain).")]
+        public float dryMinutes;
+        [Tooltip("Still wet: put in a fire, it bursts.")]
+        public bool burstsInFire;
+        [Tooltip("What it becomes after firing in a fire (a dry clay cup becomes fired clay).")]
+        public ItemDefinition firesInto;
+        [Tooltip("Game minutes in a burning fire to fire it.")]
+        public float fireMinutes;
+        [Range(0, 1)] public float fireCrackChance;
+
         public bool IsFood => category == ItemCategory.Food &&
                               (hungerRestore != 0f || thirstRestore != 0f || healthChange != 0f);
 

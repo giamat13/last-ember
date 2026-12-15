@@ -35,6 +35,24 @@ Wetness rises in water / rain, dries near fire or in sun.
 | Cooked fish | +20 | — | 2 days |
 Food poisoning: vomiting, thirst drops fast, health -15 over 2 h. Spoiled food looks different and poisons.
 
+## Tea
+Cup (bark cup tier 2, dried mud cup tier 3, fired clay cup) + water (river 4°C, ice 0.5°C, hot spring 52°C) + up to 3 ingredients from the bag, in order. Brewed at a burning fire: hot stones go into a bark/mud cup, a clay cup goes on the fire; ingredients fall in, stir, raise. The same ingredient twice makes it stronger; each extra kind counts less (x1, x0.75, x0.6). Hot (>60°C) burns, 45–60 perfect, 30–45 warm, below that cold (half the warmth). Steeping 5 min to full strength; some turn bitter if left too long. Cools by air temperature and wind (bark fastest, clay slowest), RMB blows on it; freezes in frost, thaws by warmth. A dropped cup spills. Wet mud cup dries in a day (faster near fire), fired 60 min in a fire becomes a clay cup (may crack; Hands skill lowers it); a wet one in fire bursts.
+| Ingredient | Effect | Bitter after |
+| --- | --- | --- |
+| Yarrow | treats wounds, cures infection, health +4 | 10 min |
+| Plantain | health +6 | — |
+| Nettle (raw, cooked, dried) | hunger +4, health +3 | — |
+| Mountain avens | calms the stomach 6 h | — |
+| Marsh marigold | keeps its poison | — |
+| Birch bark | health +2, warmth +4 | 15 min |
+| Cattail root | hunger +5 | — |
+| Berries, blackberries, raspberries, wild strawberries, wild cherries | thirst +8, stamina +15 | — |
+| Rowan berries (raw, cooked), sloes | thirst +8, stamina +15 | 12 min |
+| Wild apple, wild pear | thirst +8, hunger +3 | — |
+| Edible mushrooms (all) | broth: hunger = half its food value | — |
+| Poisonous / vision mushrooms (all) | keep their poison or visions | — |
+Blends: yarrow + plantain = wound tea (health +10, treats wounds, cures infection). Any nettle + berries/blackberries/raspberries/wild strawberries = evening tea (rest +15, warmth +6). Plain hot water: thirst +30, warmth +18.
+
 ## Injuries
 | Injury | Cause | Effect | Treatment |
 | --- | --- | --- | --- |

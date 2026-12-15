@@ -16,6 +16,7 @@ namespace LastEmber.World
         public double collectedAtHour = -1;
         [Tooltip("Torch: game minutes burnt, and whether it burns where it lies.")]
         public float burnedMinutes;
+        public CupState cup = new CupState(); // a cup on the ground: empty (it spilt), but a wet clay cup keeps its drying
         public bool lit;
         [HideInInspector] public bool stuckInGround;
         [HideInInspector] public float secondsInFire;
@@ -72,6 +73,9 @@ namespace LastEmber.World
                     if (inv[i] != null && inv[i].item == item && inv[i].burnedMinutes <= 0f && !inv[i].lit)
                     { inv[i].burnedMinutes = burnedMinutes; inv[i].lit = lit; break; }
             }
+            if (item.driesInto != null && cup.dryMinutes > 0f)
+                for (int i = inv.SlotCount - 1; i >= 0; i--)
+                    if (inv[i] != null && inv[i].item == item && inv[i].cup.dryMinutes <= 0f) { inv[i].cup = cup.Clone(); break; }
             if (durabilityLeft > 0 && item.durability > 0)
             {
                 // Restore the durability on the stack we just added to.
@@ -98,6 +102,7 @@ namespace LastEmber.World
             wi.collectedAtHour = stack.collectedAtHour;
             wi.burnedMinutes = stack.burnedMinutes;
             wi.lit = stack.lit;
+            wi.cup = new CupState { dryMinutes = stack.cup.dryMinutes }; // dropped: whatever was in it spills
             if (go.GetComponent<Rigidbody>() == null)
             {
                 var rb = go.AddComponent<Rigidbody>();

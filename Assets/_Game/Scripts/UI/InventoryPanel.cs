@@ -478,11 +478,13 @@ namespace LastEmber.UI
 
                 itemCategory.text = CategoryName(it.category);
                 bool known = ItemKnowledge.IsKnown(it);
-                itemName.text = ItemKnowledge.Name(it);
+                itemName.text = TeaModel.Name(ps);
                 itemSubtitle.text = "SLOT " + (picked + 1);
                 details.text = string.IsNullOrWhiteSpace(it.description)
                     ? "No description recorded."
                     : it.description;
+                string cupState = TeaModel.State(ps);
+                if (cupState != null) details.text += "\n\n" + cupState;
 
                 bigIcon.sprite = it.icon;
                 bigIcon.color = spoiled

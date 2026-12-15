@@ -13,6 +13,8 @@ namespace LastEmber.World
     {
         [Tooltip("Message when drinking here (empty = river water, or ice in winter).")]
         [SerializeField] private string drinkMessageKey = "";
+        [Tooltip("A warm spring: a cup filled here comes up warm (#28).")]
+        [SerializeField] private bool warmSpring;
 
         /// <summary>Height of every river and lake (m). Negative infinity when the scene has no water.</summary>
         public static float Level { get; set; } = float.NegativeInfinity;
@@ -55,14 +57,27 @@ namespace LastEmber.World
         public string GetActionLabel(PlayerContext p)
         {
             if (FishingSystem.IsRod(p.HeldItem)) return p.Fishing.CanCast ? Loc.Get("hud.cast") : null;
+            if (EmptyCup(p)) return Loc.Get("hud.cup.fill");
             return p.Vitals.Model.Thirst < VitalsModel.Max - 1f ? Loc.Get("hud.drink") : null;
         }
 
-        public float GetHoldSeconds(PlayerContext p) => FishingSystem.IsRod(p.HeldItem) ? 0f : p.Vitals.Settings.drinkHoldSeconds;
+        public float GetHoldSeconds(PlayerContext p) => FishingSystem.IsRod(p.HeldItem) || EmptyCup(p) ? 0f : p.Vitals.Settings.drinkHoldSeconds;
+
+        private static bool EmptyCup(PlayerContext p)
+        {
+            var held = p.Equipment.HeldStack;
+            return held != null && held.item != null && held.item.isCup && !held.cup.filled;
+        }
 
         public void Interact(PlayerContext p)
         {
             if (FishingSystem.IsRod(p.HeldItem)) { p.Fishing.TryCast(p.Interactor.CurrentPoint); return; }
+            if (EmptyCup(p))
+            {
+                var tea = p.Bag.Database.Tea;
+                p.GetComponent<PlayerCups>().Fill(warmSpring ? tea.springWaterC : FrozenAt(p.transform.position) ? tea.iceWaterC : tea.riverWaterC);
+                return;
+            }
             p.Vitals.DrinkRiverWater();
             PlayerAudio.Play(PlayerAudio.Sfx.Drink);
             string key = drinkMessageKey != "" ? drinkMessageKey : FrozenAt(p.transform.position) ? "msg.drink.ice" : "msg.drink";

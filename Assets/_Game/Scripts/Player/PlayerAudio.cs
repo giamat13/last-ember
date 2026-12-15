@@ -163,6 +163,13 @@ namespace LastEmber.Player
             instance.PlayClip(ClipName(s), volume * SoundSettings.Music / Mathf.Max(0.01f, SoundSettings.Effects), 1f);
         }
 
+        /// <summary>2D one-shot of a clip by name (tea: hiss, bubble, plop, stir, sip, pour, crack).</summary>
+        public static void PlayNamed(string clipName, float volume = 0.6f)
+        {
+            if (instance == null) return;
+            instance.PlayClip(clipName, volume, Random.Range(0.94f, 1.06f));
+        }
+
         /// <summary>3D one-shot at a world position.</summary>
         public static void PlayAt(Sfx s, Vector3 pos, float volume = 0.8f) => PlayNamedAt(ClipName(s), pos, volume);
 

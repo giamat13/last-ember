@@ -30,6 +30,8 @@ namespace LastEmber.Player
 
         /// <summary>The left hand, where the work piece is and the chips fly from.</summary>
         public Transform WorkPoint => leftAnchor;
+        /// <summary>The right hand's grip point (tongs, herbs and twig when brewing tea).</summary>
+        public Transform RightPoint => rightAnchor;
 
         private void Awake() => crafting = GetComponentInParent<PlayerContext>().GetComponent<CraftingSystem>();
 
@@ -119,7 +121,7 @@ namespace LastEmber.Player
         }
 
         /// <summary>Only the look of a world model: no colliders, physics, pickup, light or flames.</summary>
-        private static void Strip(GameObject go)
+        public static void Strip(GameObject go)
         {
             foreach (var c in go.GetComponentsInChildren<Collider>(true)) Destroy(c);
             foreach (var rb in go.GetComponentsInChildren<Rigidbody>(true)) Destroy(rb);
@@ -130,7 +132,7 @@ namespace LastEmber.Player
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
-        private static void SetLayer(GameObject go, int layer)
+        public static void SetLayer(GameObject go, int layer)
         {
             go.layer = layer;
             foreach (Transform t in go.transform) SetLayer(t.gameObject, layer);

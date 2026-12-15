@@ -56,6 +56,10 @@ namespace LastEmber.Building
 
         private float fuelMinutes;
         private float emberMinutesLeft;
+        // a clay cup being fired in the embers (#28): its item id and the burning minutes it has had
+        private string firingItem;
+        private float firingMinutes;
+        private GameObject firingVisual;
         private bool lit;
         private static bool firstFireEver = true;
         private float flickerSeed;
@@ -129,6 +133,7 @@ namespace LastEmber.Building
         {
             float gameMinutes = GameClock.ToGameHours(Time.deltaTime) * 60f;
             RainOn(gameMinutes);
+            if (!lit && firingItem != null && firingVisual == null) ShowFiring(FiringDone);
             if (lit)
             {
                 if (!eternal) fuelMinutes -= gameMinutes;
@@ -148,6 +153,7 @@ namespace LastEmber.Building
                 LeanWithWind(smoke, windOnSmoke);
                 LeanWithWind(embers, windOnSparks);
                 BurnThrownItems(Time.deltaTime);
+                FireCup(gameMinutes);
                 if (smokeMinutes > 0f) smokeMinutes = Mathf.Max(0f, smokeMinutes - gameMinutes);
                 ShowSmoke();
             }
@@ -292,8 +298,110 @@ namespace LastEmber.Building
             }
         }
 
+        // ---------- cups (#28) ----------
+
+        private static ItemDefinition ItemById(string id)
+        {
+            var me = PlayerContext.Local;
+            return me != null && me.Bag.Database != null && !string.IsNullOrEmpty(id) ? me.Bag.Database.Get(id) : null;
+        }
+
+        private ItemDefinition Firing => ItemById(firingItem);
+        private bool FiringDone => Firing != null && firingMinutes >= Firing.fireMinutes;
+
+        /// <summary>The cup in the fire hardens only while it burns; it glows, then shows fired.</summary>
+        private void FireCup(float gameMinutes)
+        {
+            var item = Firing;
+            if (item == null) return;
+            bool wasDone = FiringDone;
+            firingMinutes += gameMinutes;
+            if (!wasDone && FiringDone) ShowFiring(true);
+            else if (firingVisual == null) ShowFiring(FiringDone);
+        }
+
+        private void ShowFiring(bool done)
+        {
+            if (firingVisual != null) Destroy(firingVisual);
+            var item = Firing;
+            if (item == null) return;
+            var look = done && item.firesInto != null ? item.firesInto : item;
+            if (look.worldPrefab == null) return;
+            // on its side in the embers, near the edge of the fire
+            firingVisual = Instantiate(look.worldPrefab, transform.position + transform.right * flameRadius * 0.45f + Vector3.up * 0.05f,
+                transform.rotation * Quaternion.Euler(80f, 30f, 0f), transform);
+            CraftVisual.Strip(firingVisual);
+            firingVisual.name = "FiringCup";
+        }
+
+        private string CupLabel(PlayerContext p)
+        {
+            if (FiringDone) return Loc.Get("hud.cup.takeout");
+            var held = p.Equipment.HeldStack;
+            if (!lit || held == null || held.item == null) return null;
+            if ((held.item.firesInto != null || held.item.burstsInFire) && firingItem == null) return Loc.Get("hud.cup.fire");
+            if (TeaBrewing.CanBrew(held)) return TeaBrewing.Label(held);
+            return null;
+        }
+
+        /// <summary>Cup actions at the fire. True if one was done.</summary>
+        private bool CupAct(PlayerContext p)
+        {
+            var inv = p.Bag.Inventory;
+            if (FiringDone)
+            {
+                var item = Firing;
+                firingItem = null; firingMinutes = 0f;
+                if (firingVisual != null) Destroy(firingVisual);
+                var tea = p.Bag.Database.Tea;
+                if (Random.value < TeaModel.CrackChance(item.fireCrackChance, p.Skills.Model.Level01(Skill.Hands), tea))
+                {
+                    PlayerAudio.PlayNamed("crack", 0.7f);
+                    GameEvents.Message(Loc.Get("msg.cup.cracked"), MessageKind.Denied);
+                }
+                else
+                {
+                    p.Bag.Give(item.firesInto, 1);
+                    PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
+                    GameEvents.Message(Loc.Get("msg.cup.fired"), MessageKind.Event);
+                    GameEvents.SkillPractice(Skill.Hands, "fire_cup");
+                }
+                return true;
+            }
+            var held = p.Equipment.HeldStack;
+            if (!lit || held == null || held.item == null) return false;
+            if ((held.item.firesInto != null || held.item.burstsInFire) && firingItem == null)
+            {
+                var cup = held.item;
+                inv.TakeSlot(p.Equipment.SelectedSlot, 1);
+                var tea = p.Bag.Database.Tea;
+                if (cup.burstsInFire && Random.value < tea.wetBurstChance)
+                {
+                    // the water in wet clay boils and blows it apart
+                    PlayerAudio.PlayNamed("crack", 0.9f);
+                    p.Look.Shake(0.05f);
+                    GameEvents.Message(Loc.Get("msg.cup.burst"), MessageKind.Denied);
+                    return true;
+                }
+                firingItem = (cup.burstsInFire && cup.driesInto != null ? cup.driesInto : cup).id;
+                firingMinutes = 0f;
+                ShowFiring(false);
+                PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
+                GameEvents.Message(Loc.Get("msg.cup.firing"));
+                return true;
+            }
+            if (TeaBrewing.CanBrew(held))
+            {
+                p.GetComponent<TeaBrewing>().Begin(this);
+                return true;
+            }
+            return false;
+        }
+
         public void Capture(StructureSave s)
         {
+            s.firingItem = firingItem;
+            s.firingMinutes = firingMinutes;
             s.lit = lit;
             s.fuelMinutes = fuelMinutes;
             s.emberMinutesLeft = emberMinutesLeft;
@@ -308,6 +416,9 @@ namespace LastEmber.Building
             SetLit(s.lit, true);
             smokeMinutes = s.lit ? Mathf.Clamp(s.smokeMinutes, 0f, maxSmokeMinutes) : 0f;
             ShowSmoke();
+            if (s.firingItem != firingItem && firingVisual != null) Destroy(firingVisual);
+            firingItem = string.IsNullOrEmpty(s.firingItem) ? null : s.firingItem;
+            firingMinutes = Mathf.Max(0f, s.firingMinutes);
         }
 
         private bool EmbersHot => !lit && emberMinutesLeft > 0f;
@@ -382,6 +493,8 @@ namespace LastEmber.Building
             var torch = Torch(p);
             var take = lit ? TakeFireLabel(p) : null;
             if (take != null) return take;
+            var cupLabel = CupLabel(p);
+            if (cupLabel != null) return cupLabel;
             if (!lit && !EmbersHot)
             {
                 var flame = Flame(p);
@@ -398,6 +511,7 @@ namespace LastEmber.Building
 
         public float GetHoldSeconds(PlayerContext p)
         {
+            if (FiringDone) return 0f;
             if (lit)
             {
                 var held = p.HeldItem;
@@ -418,6 +532,7 @@ namespace LastEmber.Building
             var inv = p.Bag.Inventory;
             var torch = Torch(p);
             if (lit && TakeFire(p, transform.position)) return;
+            if (CupAct(p)) return;
             var flameIn = lit ? null : Flame(p);
             if (flameIn != null)
             {

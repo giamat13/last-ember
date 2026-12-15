@@ -33,7 +33,9 @@ namespace LastEmber.EditorTools
             drink.layer = 4;
             var box = drink.AddComponent<BoxCollider>();
             box.isTrigger = true; box.center = new Vector3(0f, -0.1f, 0f); box.size = new Vector3(pool * 1.6f, 0.2f, pool * 1.6f);
-            BuildUtil.Set(drink.AddComponent<RiverWater>(), "drinkMessageKey", "msg.drink.spring");
+            var springWater = drink.AddComponent<RiverWater>();
+            BuildUtil.Set(springWater, "drinkMessageKey", "msg.drink.spring");
+            BuildUtil.Set(springWater, "warmSpring", true); // a cup filled here is warm (#28)
 
             // warm but not a fire: no burning, no fear, no drying
             var heat = root.AddComponent<HeatSource>();

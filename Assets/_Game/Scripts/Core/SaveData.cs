@@ -137,6 +137,8 @@ namespace LastEmber.Core
         // torch (added with the torch; 0/false in old saves = a fresh torch, not burning)
         public float burnedMinutes;
         public bool lit;
+        // cup (#28): water/tea, heat, ice, drying (old saves: an empty, dry cup)
+        public CupState cup = new CupState();
     }
 
     [Serializable]
@@ -243,6 +245,9 @@ namespace LastEmber.Core
         public string trapDetail;
         public double trapSince, trapChecked;
         public float trapQuality, trapHealth;
+        // fire: a clay cup being fired in it (#28; empty in old saves)
+        public string firingItem;
+        public float firingMinutes;
     }
 
     [Serializable]

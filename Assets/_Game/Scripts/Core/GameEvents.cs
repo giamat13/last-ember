@@ -59,6 +59,10 @@ namespace LastEmber.Core
         public static event Action<Skill, string, float, bool> OnSkillPractice;   // skill, action, XP, failed
 
         public static void CarvingRequested(int size, Action<bool[]> done) => OnCarvingRequested?.Invoke(size, done);
+        /// <summary>Tea (#28): pick up to max ingredients from these item ids; called with the chosen ids in order (not on cancel).</summary>
+        public static event Action<System.Collections.Generic.List<string>, int, Action<System.Collections.Generic.List<string>>> OnTeaRequested;
+        public static void TeaRequested(System.Collections.Generic.List<string> available, int max, Action<System.Collections.Generic.List<string>> done) =>
+            OnTeaRequested?.Invoke(available, max, done);
         public static event Action<int, int, Action<bool[]>> OnStoneShapeRequested; // grid size, stones in the bag, called with the drawing (not on cancel)
         public static event Action<StructureSave> OnStructureBuilt;          // this player placed something
         public static void StructureBuilt(StructureSave s) => OnStructureBuilt?.Invoke(s);
@@ -135,7 +139,7 @@ namespace LastEmber.Core
             OnFireLit = null; // the online events (OnStructureChanged, OnItemDropped...) are not cleared: the network part listens to them for good
             OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
             OnItemGained = null; OnDamageDealt = null; OnAnimalKilled = null;
-            OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnStoneShapeRequested = null;
+            OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnTeaRequested = null; OnStoneShapeRequested = null;
         }
     }
 }

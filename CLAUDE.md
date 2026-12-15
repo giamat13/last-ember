@@ -58,6 +58,7 @@ Realism: no magic, no metal, no animals that did not exist then. No idea may hur
 - On-screen text must match the game: when a change adds or alters a cause, source, animal, item or key, update every message that mentions it in `Loc.cs` (never name one species, item or place in a message shared by several).
 - Every vital/need gets a debug command like the others (`health|warmth|hunger|thirst|rest set|add <n>`).
 - Every new in-game debug command (or new argument, e.g. a `find` target) also goes into the console autocomplete list in `UIRoot.cs`.
+- Tea ingredients (#28): keep the list of what can go into tea always up to date. Every item that could realistically go into a tea (herb, flower, berry, fruit, mushroom, root, bark, needles...) is in the tea ingredient list (`TeaSettings` asset) with its effect, and in the "Tea" table in `docs/DESIGN.md`. When you add, change or remove such an item, update both, plus its `Loc.cs` text and its look in the brewing animation (colour, how it falls into the cup).
 
 ## Saves (rule for every update)
 - Saves are forever: every update must keep loading old save files. Never remove or rename a saved field without a migration; new fields get defaults.

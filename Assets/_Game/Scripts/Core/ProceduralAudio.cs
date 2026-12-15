@@ -68,6 +68,14 @@ namespace LastEmber.Core
                 case "ignite": return new[] { Make("ignite", 1.6f, Ignite(new System.Random(5))) };
                 case "sting": return new[] { Make("sting", 6f, Sting()) };
                 case "triumph": return new[] { Make("triumph", 9f, Triumph()) };
+                // tea (#28)
+                case "hiss": return Variants("hiss", 2, (i, r) => Hiss(r, 1.6f));
+                case "bubble": return Variants("bubble", 2, (i, r) => Bubbles(r, 2.2f));
+                case "plop": return Variants("plop", 4, (i, r) => Plop(r));
+                case "stir": return Variants("stir", 3, (i, r) => Thud(r, 0.05f, 2200f + 400f * i, 0.4f));
+                case "sip": return Variants("sip", 2, (i, r) => Sip(r));
+                case "pour": return Variants("pour", 2, (i, r) => Splash(r, 0.9f));
+                case "crack": return Variants("crack", 2, (i, r) => Crack(r));
                 default: return new AudioClip[0];
             }
         }
@@ -246,6 +254,100 @@ namespace LastEmber.Core
             }
 
             Normalize(d, 0.42f);
+            return d;
+        }
+
+        /// <summary>A red-hot stone into water: a sharp hiss that boils down into seething.</summary>
+        private static float[] Hiss(System.Random r, float len)
+        {
+            int n = (int)(len * Rate);
+            var d = new float[n];
+            float hp = 0f, prev = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Clamp01(t * 60f) * (Mathf.Exp(-t * 3.5f) * 0.85f + 0.15f * (1f - t));
+                float x = Noise(r);
+                hp = 0.92f * (hp + x - prev); prev = x; // high-pass: steam is all hiss
+                float seethe = Mathf.PerlinNoise(t * 90f, 0.3f) > 0.62f ? Noise(r) * 0.5f : 0f;
+                d[i] = (hp * 0.8f + seethe * (1f - env)) * env;
+            }
+            Normalize(d, 0.55f);
+            return d;
+        }
+
+        /// <summary>Water coming to the boil: many small bubbles bursting, more as it goes.</summary>
+        private static float[] Bubbles(System.Random r, float len)
+        {
+            int n = (int)(len * Rate);
+            var d = new float[n];
+            int next = 0;
+            while (next < n)
+            {
+                float t = next / (float)n;
+                float f = 600f + (float)r.NextDouble() * 1400f;
+                int blen = (int)(Rate * (0.015f + (float)r.NextDouble() * 0.03f));
+                for (int j = 0; j < blen && next + j < n; j++)
+                {
+                    float k = j / (float)blen;
+                    d[next + j] += Mathf.Sin(j / (float)Rate * 2f * Mathf.PI * f * (1f + k * 0.8f)) * Mathf.Sin(k * Mathf.PI) * 0.5f;
+                }
+                next += (int)(Rate * Mathf.Lerp(0.09f, 0.015f, t) * (0.5f + (float)r.NextDouble()));
+            }
+            float lp = 0f;
+            for (int i = 0; i < n; i++) { lp += (Noise(r) - lp) * 0.05f; d[i] += lp * 0.4f * (i / (float)n); }
+            Normalize(d, 0.45f);
+            return d;
+        }
+
+        /// <summary>A berry into a cup: one rising bloop.</summary>
+        private static float[] Plop(System.Random r)
+        {
+            int n = (int)(0.16f * Rate);
+            var d = new float[n];
+            float f0 = 300f + (float)r.NextDouble() * 150f, phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                phase += 2f * Mathf.PI * f0 * (1f + 2.2f * t) / Rate;
+                d[i] = Mathf.Sin(phase) * Mathf.Exp(-t * 7f) * Mathf.Clamp01(t * 80f) + Noise(r) * 0.05f * Mathf.Exp(-t * 30f);
+            }
+            Normalize(d, 0.5f);
+            return d;
+        }
+
+        /// <summary>A careful slurp: air and liquid drawn in.</summary>
+        private static float[] Sip(System.Random r)
+        {
+            int n = (int)(0.5f * Rate);
+            var d = new float[n];
+            float bp = 0f, lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Sin(Mathf.Clamp01(t * 1.2f) * Mathf.PI);
+                lp += (Noise(r) - lp) * 0.25f;
+                bp += (lp - bp) * 0.5f;
+                float gurgle = Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * (380f + 120f * Mathf.Sin(t * 40f))) * 0.15f;
+                d[i] = (lp - bp * 0.6f) * env * 0.8f + gurgle * env * Mathf.Clamp01(t * 2f - 0.4f);
+            }
+            Normalize(d, 0.35f);
+            return d;
+        }
+
+        /// <summary>Clay giving way in the heat: a sharp crack and falling bits.</summary>
+        private static float[] Crack(System.Random r)
+        {
+            int n = (int)(0.7f * Rate);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float snap = Mathf.Exp(-t * 60f);
+                float bits = Mathf.PerlinNoise(t * 120f, 1.7f) > 0.7f ? Mathf.Exp(-t * 4f) * 0.4f : 0f;
+                d[i] = Noise(r) * (snap + bits) + Mathf.Sin(i * 2f * Mathf.PI * 160f / Rate) * snap * 0.5f;
+            }
+            Normalize(d, 0.7f);
             return d;
         }
 

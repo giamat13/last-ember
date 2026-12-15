@@ -77,6 +77,7 @@ namespace LastEmber.EditorTools
                     new EditorBuildSettingsScene(SceneDir + "/World.unity", true)
                 };
                 BuildTrapsOnly();
+                BuildTeaOnly();
                 BuildCraftVisualsOnly();
                 ItemIconBaker.BakeRecipes();
                 AssetDatabase.SaveAssets();

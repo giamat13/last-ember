@@ -20,6 +20,15 @@ namespace LastEmber.Crafting
             set => fishing = value;
         }
 
+        [SerializeField] private TeaSettings tea;
+
+        /// <summary>Tea and cups (#28). Falls back to the defaults (no ingredients) when none is assigned.</summary>
+        public TeaSettings Tea
+        {
+            get => TeaSettings.Current = tea != null ? tea : tea = CreateInstance<TeaSettings>();
+            set => tea = value;
+        }
+
         private Dictionary<string, ItemDefinition> byId;
 
         /// <summary>Skills, ideas and hint tuning. Falls back to the defaults when none is assigned.</summary>

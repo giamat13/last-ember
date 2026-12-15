@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_mud_cup_wet
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: mud_cup_wet
+  displayName: Wet mud cup
+  description: Freshly pinched mud. It must dry for about a day before it holds water,
+    faster by a fire.
+  category: 2
+  weightKg: 0.45
+  maxStack: 1
+  icon: {fileID: 3154445908692399704, guid: c3e6633ea56f9304cb5ffc7af5ec541a, type: 3}
+  iconColor: {r: 0.12, g: 0.09, b: 0.06, a: 1}
+  worldPrefab: {fileID: 7813592524026082192, guid: bef31df8e736f954d9773f38dfa551ac, type: 3}
+  heldPosition: {x: 0, y: 0.01, z: 0.02}
+  heldEuler: {x: 45, y: 0, z: 0}
+  heldScale: 1
+  hungerRestore: 0
+  thirstRestore: 0
+  healthChange: 0
+  treatsWounds: 0
+  curesInfection: 0
+  splint: 0
+  poisonChance: 0
+  vision: 0
+  unknownName: 
+  poisonDelayHours: 0
+  poisonStrength: 1
+  spoilDays: 0
+  cookedResult: {fileID: 0}
+  smokedResult: {fileID: 0}
+  leftover: {fileID: 0}
+  leftoverChance: 0
+  toolType: 0
+  damage: 1
+  reach: 2
+  swingSeconds: 0
+  staminaFactor: 1
+  throwable: 0
+  throwSpeed: 22
+  throwableWhenMastered: 0
+  durability: 0
+  iceDamageFactor: 1
+  fuelMinutes: 0
+  smokeMinutes: 0
+  flameproof: 0
+  extraSlots: 0
+  placedPrefab: {fileID: 0}
+  carryFactor: 1
+  damagePerKg: 0
+  grip: 0
+  burnMinutes: 0
+  burntResult: {fileID: 0}
+  smoulders: 0
+  refuelItem: {fileID: 0}
+  weakAt: 0
+  handDamageOnGather: 0
+  protectsHands: 0
+  isCup: 0
+  cupCoolMinutes: 300
+  cupOnFire: 0
+  cupSoftensMinutes: 0
+  cupInnerRadius: 0.033
+  cupInnerBottom: 0.011
+  cupInnerTop: 0.068
+  driesInto: {fileID: 11400000, guid: a3d7616b6a151ec43b7522a3ac510988, type: 2}
+  dryMinutes: 1440
+  burstsInFire: 1
+  firesInto: {fileID: 0}
+  fireMinutes: 0
+  fireCrackChance: 0

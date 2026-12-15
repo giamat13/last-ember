@@ -31,6 +31,8 @@ namespace LastEmber.UI
         private LearnEmberPanel learn;
         private CharacterCreator creator;
         private CarvingPanel carving;
+        private BrewPanel brew;
+        private Image steamFog;
         private TutorialPanel tutorial;
         private PlayerContext ctx;
         private RectTransform debugCommandPanel;
@@ -58,6 +60,12 @@ namespace LastEmber.UI
             learn = LearnEmberPanel.Create(canvas.transform, CloseLearnEmber);
             carving = CarvingPanel.Create(canvas.transform);
             GameEvents.OnCarvingRequested += OpenCarving;
+            brew = BrewPanel.Create(canvas.transform);
+            GameEvents.OnTeaRequested += OpenBrew;
+            // steam over the eyes after a hot drink (#28)
+            steamFog = UIFactory.Image("SteamFog", canvas.transform, new Color(1f, 1f, 1f, 0f));
+            steamFog.rectTransform.Stretch();
+            steamFog.transform.SetAsFirstSibling();
             GameEvents.OnCommandFromPlayer += RunCommandFrom;
             GameEvents.OnStoneShapeRequested += OpenStoneShape;
             tutorial = TutorialPanel.Create(canvas.transform); // over the bag and crafting, under the menus
@@ -86,6 +94,7 @@ namespace LastEmber.UI
         private void OnDestroy()
         {
             GameEvents.OnCarvingRequested -= OpenCarving;
+            GameEvents.OnTeaRequested -= OpenBrew;
             GameEvents.OnCommandFromPlayer -= RunCommandFrom;
             GameEvents.OnStoneShapeRequested -= OpenStoneShape;
         }
@@ -95,6 +104,12 @@ namespace LastEmber.UI
             if (death.Showing) return;
             CloseAll(); // the stone pile is started from the craft panel
             carving.Open(size, done, have);
+        }
+
+        private void OpenBrew(List<string> available, int max, Action<List<string>> done)
+        {
+            if (AnyPanel || death.Showing) return;
+            brew.Open(available, max, done);
         }
 
         private void OpenCarving(int size, Action<bool[]> done)
@@ -112,7 +127,7 @@ namespace LastEmber.UI
 
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
                                  technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || learn.Showing || pause.gameObject.activeSelf ||
-                                 carving.Showing || creator.Showing ||
+                                 carving.Showing || brew.Showing || creator.Showing ||
                                  (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf) ||
                                  (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf);
 
@@ -188,6 +203,7 @@ namespace LastEmber.UI
                     else SetPause(false);
                 }
                 else if (carving.Showing) carving.Close(false);
+                else if (brew.Showing) brew.Close(false);
                 else if (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf) CloseAll();
                 else if (build != null && build.Active) build.Cancel();
                 else SetPause(true);
@@ -200,6 +216,8 @@ namespace LastEmber.UI
                 else if (c.Skills.WasPressedThisFrame()) Toggle(skills.gameObject);
             }
             if (dead && carving.Showing) carving.Close(false);
+            if (dead && brew.Showing) brew.Close(false);
+            steamFog.color = new Color(0.92f, 0.93f, 0.94f, PlayerCups.SteamFog * 0.45f);
 
             if (dead && (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf)) CloseAll();
 
@@ -414,7 +432,7 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -427,6 +445,7 @@ namespace LastEmber.UI
                 else if (command == "give" && ctx != null && ctx.Bag.Database != null)
                 {
                     options.Add("ingredients");
+                    options.Add("tea");
                     foreach (var item in ctx.Bag.Database.items)
                         if (item != null && !string.IsNullOrWhiteSpace(item.id))
                         {
@@ -478,6 +497,8 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "on", "off" });
                 else if (command == "leg")
                     options.AddRange(new[] { "break", "splint", "heal" });
+                else if (command == "tea")
+                    options.AddRange(new[] { "heat", "ice" });
                 else if (command == "wound")
                     options.AddRange(new[] { "infect", "clear" });
                 else if (command == "tutorial")
@@ -489,6 +510,13 @@ namespace LastEmber.UI
                         if (command != "unban" || p.banned) options.Add(p.name);
                 }
             }
+            else if (tokens.Length >= 2 && tokens.Length <= 4 && tokens[0].Equals("give", StringComparison.OrdinalIgnoreCase)
+                     && tokens[1].Equals("tea", StringComparison.OrdinalIgnoreCase) && TeaSettings.Current != null)
+            {
+                foreach (var ing in TeaSettings.Current.ingredients) if (ing.item != null) options.Add(ing.item.id);
+            }
+            else if (tokens.Length == 2 && tokens[0].Equals("tea", StringComparison.OrdinalIgnoreCase))
+                options.AddRange(new[] { "set", "add" });
             else if (tokens.Length == 2)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -705,6 +733,7 @@ namespace LastEmber.UI
                 case "speed": run = RunSpeedCommand; break;
                 case "wound": run = RunWoundCommand; break;
                 case "leg": run = RunLegCommand; break;
+                case "tea": run = RunTeaCommand; break;
                 case "human": run = RunHumanCommand; break;
                 case "burn": run = RunBurnCommand; break;
                 case "aim": run = RunAimCommand; break;
@@ -743,6 +772,7 @@ namespace LastEmber.UI
         {
             // before the count check: the third word is a recipe here, not a number
             if (parts.Length >= 2 && parts[1].ToLowerInvariant() == "ingredients") { GiveIngredients(parts); return; }
+            if (parts.Length >= 2 && parts[1].ToLowerInvariant() == "tea") { GiveTea(parts); return; }
             if (parts.Length < 2 || parts.Length > 3)
             {
                 GameEvents.Message(Loc.Get("debug.command.give.usage"), MessageKind.Denied);
@@ -771,6 +801,54 @@ namespace LastEmber.UI
             int given = ctx.Bag.Give(item, count);
             if (given > 0) GameEvents.Message(Loc.Format("debug.command.given", given, item.displayName));
             else GameEvents.Message(Loc.Get("debug.command.give.failed"), MessageKind.Denied);
+        }
+
+        /// <summary>give tea [herb] [herb] [herb]: a fired clay cup of fresh, steeped tea (no herbs: hot water).</summary>
+        private void GiveTea(string[] parts)
+        {
+            var db = ctx.Bag.Database;
+            var tea = db != null ? db.Tea : null;
+            var cup = db != null ? db.Get("clay_cup") : null;
+            var herbs = new List<string>();
+            for (int i = 2; i < parts.Length; i++)
+            {
+                string id = parts[i].ToLowerInvariant();
+                if (tea == null || tea.Find(id) == null) { GameEvents.Message(Loc.Format("debug.command.unknown.item", id), MessageKind.Denied); return; }
+                herbs.Add(id);
+            }
+            if (cup == null || herbs.Count > tea.maxIngredients || ctx.Bag.Give(cup, 1) <= 0)
+            {
+                GameEvents.Message(Loc.Get("debug.command.tea.usage"), MessageKind.Denied);
+                return;
+            }
+            var inv = ctx.Bag.Inventory;
+            for (int i = inv.SlotCount - 1; i >= 0; i--)
+            {
+                var st = inv[i];
+                if (st == null || st.item != cup || st.cup.filled) continue;
+                st.cup = new CupState { filled = true, heatC = tea.brewHeatC, boiled = true, contents = TeaModel.Join(herbs),
+                    brewedAtHour = GameClock.TotalHours - tea.steepMinutes / 60.0 };
+                break;
+            }
+            GameEvents.InventoryChanged();
+            GameEvents.Message(Loc.Format("debug.command.given", 1, TeaModel.Name(new ItemStack(cup, 1, 0) { cup = new CupState { filled = true, contents = TeaModel.Join(herbs) } })));
+        }
+
+        /// <summary>tea heat|ice set|add &lt;n&gt;: the held cup's heat (°C) or ice (0-1).</summary>
+        private void RunTeaCommand(string[] parts)
+        {
+            var held = ctx.Equipment.HeldStack;
+            if (parts.Length != 4 || !float.TryParse(parts[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float n)
+                || (parts[1] != "heat" && parts[1] != "ice") || (parts[2] != "set" && parts[2] != "add"))
+            {
+                GameEvents.Message(Loc.Get("debug.command.tea.usage"), MessageKind.Denied);
+                return;
+            }
+            if (held == null || !held.item.isCup || !held.cup.filled) { GameEvents.Message(Loc.Get("msg.cup.empty"), MessageKind.Denied); return; }
+            var c = held.cup;
+            if (parts[1] == "heat") c.heatC = parts[2] == "set" ? n : c.heatC + n;
+            else c.ice01 = Mathf.Clamp01(parts[2] == "set" ? n : c.ice01 + n);
+            GameEvents.Message($"{TeaModel.Name(held)}: {c.heatC:0.#}°C, ice {c.ice01:0.##}");
         }
 
         /// <summary>give ingredients &lt;recipe&gt; [times]: everything a recipe uses, tools included.</summary>

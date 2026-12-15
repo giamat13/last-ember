@@ -117,6 +117,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b199bc1cc60312546aebfae039fe42b9, type: 2}
   - {fileID: 11400000, guid: f8effb5ba35f3bd4286533ca663f48b1, type: 2}
   - {fileID: 11400000, guid: 814cac8c3d085844da20d7166b7ffaa9, type: 2}
+  - {fileID: 11400000, guid: aeb69c59d7919d7449297ef6cd2c7649, type: 2}
+  - {fileID: 11400000, guid: 5be82323dc592b245929cf259284ae45, type: 2}
+  - {fileID: 11400000, guid: a3d7616b6a151ec43b7522a3ac510988, type: 2}
+  - {fileID: 11400000, guid: 08004020238cb1943b4a468b3da67137, type: 2}
   recipes:
   - {fileID: 11400000, guid: b6a874c1acd455647bd6ef47eff0fb42, type: 2}
   - {fileID: 11400000, guid: b948cbc63a9d51c4c809e7c19188f4db, type: 2}
@@ -144,5 +148,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a56ac63085c31ac4daa47bfdf52c7e79, type: 2}
   - {fileID: 11400000, guid: 1f75a27943e658d499e006887e804cd1, type: 2}
   - {fileID: 11400000, guid: dcea55c0d8d354e49b2977f88b54d5dd, type: 2}
+  - {fileID: 11400000, guid: 9b3c3758fba68b54ca53f4d93e2b08d2, type: 2}
+  - {fileID: 11400000, guid: 93d8a1120aa4078449ef0f0c2e004804, type: 2}
   progress: {fileID: 11400000, guid: 680db5de3f8366c4fa9774381c636d04, type: 2}
   fishing: {fileID: 11400000, guid: 6a4956aca7e0a074aa1fe2fadd7ef6d0, type: 2}
+  tea: {fileID: 11400000, guid: 540700344a6e0564ab5b9f2bb546a261, type: 2}

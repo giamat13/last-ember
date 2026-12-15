@@ -1,0 +1,927 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52e5d8db5e0f5bc46a25e3df95060aab, type: 3}
+  m_Name: TeaSettings
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.TeaSettings
+  ingredients:
+  - item: {fileID: 11400000, guid: a0b1c3ceb0b91ea4ca3ddef210ada70b, type: 2}
+    tint: {r: 0.62, g: 0.55, b: 0.24, a: 1}
+    bits: {r: 0.9, g: 0.88, b: 0.8, a: 1}
+    fall: 1
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 4
+    rest: 0
+    stamina: 0
+    treatsWounds: 1
+    curesInfection: 1
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 10
+  - item: {fileID: 11400000, guid: 31e76fa8e1bf56e44bd3328cab00aadc, type: 2}
+    tint: {r: 0.5, g: 0.52, b: 0.22, a: 1}
+    bits: {r: 0.24, g: 0.4, b: 0.14, a: 1}
+    fall: 0
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 6
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: d0c793ca8eb86ff4387524a7731b48cb, type: 2}
+    tint: {r: 0.36, g: 0.48, b: 0.16, a: 1}
+    bits: {r: 0.16, g: 0.36, b: 0.1, a: 1}
+    fall: 0
+    warmth: 0
+    thirst: 0
+    hunger: 4
+    health: 3
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 43120221d43144d46bb435339aa87d34, type: 2}
+    tint: {r: 0.36, g: 0.48, b: 0.16, a: 1}
+    bits: {r: 0.16, g: 0.36, b: 0.1, a: 1}
+    fall: 0
+    warmth: 0
+    thirst: 0
+    hunger: 4
+    health: 3
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 558e38c0225a8ee4e806b02a46c1933c, type: 2}
+    tint: {r: 0.36, g: 0.48, b: 0.16, a: 1}
+    bits: {r: 0.34, g: 0.36, b: 0.18, a: 1}
+    fall: 0
+    warmth: 0
+    thirst: 0
+    hunger: 4
+    health: 3
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 244ea9738faebf84f909922c3d8c5ccd, type: 2}
+    tint: {r: 0.68, g: 0.58, b: 0.24, a: 1}
+    bits: {r: 0.95, g: 0.94, b: 0.86, a: 1}
+    fall: 1
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 6
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 09637309f27336d4e97be6cfed175077, type: 2}
+    tint: {r: 0.72, g: 0.62, b: 0.1, a: 1}
+    bits: {r: 0.95, g: 0.78, b: 0.1, a: 1}
+    fall: 1
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 587cec73f44e7a5498c358a2bc2b41f5, type: 2}
+    tint: {r: 0.66, g: 0.42, b: 0.22, a: 1}
+    bits: {r: 0.85, g: 0.83, b: 0.78, a: 1}
+    fall: 4
+    warmth: 4
+    thirst: 0
+    hunger: 0
+    health: 2
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 15
+  - item: {fileID: 11400000, guid: 5631aa444ff569b4abfaa0e3662de37d, type: 2}
+    tint: {r: 0.6, g: 0.52, b: 0.36, a: 1}
+    bits: {r: 0.85, g: 0.8, b: 0.68, a: 1}
+    fall: 6
+    warmth: 0
+    thirst: 0
+    hunger: 5
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 42d26c795fc34514f832528f1a22825e, type: 2}
+    tint: {r: 0.5, g: 0.12, b: 0.22, a: 1}
+    bits: {r: 0.3, g: 0.05, b: 0.2, a: 1}
+    fall: 2
+    warmth: 0
+    thirst: 8
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 15
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 45b1e50b5273ea741a8ad88e1c24a5db, type: 2}
+    tint: {r: 0.38, g: 0.08, b: 0.2, a: 1}
+    bits: {r: 0.12, g: 0.04, b: 0.1, a: 1}
+    fall: 2
+    warmth: 0
+    thirst: 8
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 15
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: ed0f57aec725a784b9eaa393f20ee112, type: 2}
+    tint: {r: 0.7, g: 0.18, b: 0.24, a: 1}
+    bits: {r: 0.75, g: 0.12, b: 0.2, a: 1}
+    fall: 2
+    warmth: 0
+    thirst: 8
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 15
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: f932761017b393642b7e407cc77001d7, type: 2}
+    tint: {r: 0.74, g: 0.24, b: 0.2, a: 1}
+    bits: {r: 0.85, g: 0.12, b: 0.1, a: 1}
+    fall: 2
+    warmth: 0
+    thirst: 8
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 15
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: ccb846b828cf04f4dbd306a643508587, type: 2}
+    tint: {r: 0.78, g: 0.36, b: 0.12, a: 1}
+    bits: {r: 0.9, g: 0.3, b: 0.06, a: 1}
+    fall: 2
+    warmth: 0
+    thirst: 8
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 15
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 12
+  - item: {fileID: 11400000, guid: 5d3507575e749664c939eff828c44bd0, type: 2}
+    tint: {r: 0.7, g: 0.34, b: 0.14, a: 1}
+    bits: {r: 0.7, g: 0.25, b: 0.08, a: 1}
+    fall: 2
+    warmth: 0
+    thirst: 8
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 15
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 12
+  - item: {fileID: 11400000, guid: 2473d36bc87c1e841bab7d76993075b2, type: 2}
+    tint: {r: 0.36, g: 0.14, b: 0.3, a: 1}
+    bits: {r: 0.2, g: 0.16, b: 0.32, a: 1}
+    fall: 2
+    warmth: 0
+    thirst: 8
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 15
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 12
+  - item: {fileID: 11400000, guid: dfbf4379903f4514abd5081e7c6d6157, type: 2}
+    tint: {r: 0.56, g: 0.08, b: 0.12, a: 1}
+    bits: {r: 0.45, g: 0.03, b: 0.06, a: 1}
+    fall: 2
+    warmth: 0
+    thirst: 8
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 15
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 443a0fe7fa188c84086b60a3fde31ed2, type: 2}
+    tint: {r: 0.72, g: 0.6, b: 0.32, a: 1}
+    bits: {r: 0.9, g: 0.85, b: 0.6, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 8
+    hunger: 3
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 4a876bf5c85d3c94883d05ac2a14668a, type: 2}
+    tint: {r: 0.72, g: 0.6, b: 0.32, a: 1}
+    bits: {r: 0.9, g: 0.85, b: 0.6, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 8
+    hunger: 3
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: fb16d34241d8ab042a2d7c2dfcf79593, type: 2}
+    tint: {r: 0.58199996, g: 0.224, b: 0.112, a: 1}
+    bits: {r: 0.78, g: 0.08, b: 0.04, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 421d465f18b9ab5409d5ca45b0daab8a, type: 2}
+    tint: {r: 0.45, g: 0.312, b: 0.156, a: 1}
+    bits: {r: 0.45, g: 0.3, b: 0.15, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 6
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 2ea51915ea14d8241a59dcb9c90c53bc, type: 2}
+    tint: {r: 0.438, g: 0.324, b: 0.184, a: 1}
+    bits: {r: 0.42, g: 0.33, b: 0.22, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 4.5
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 470aab1492f9aa2489aa8cfe386ff05e, type: 2}
+    tint: {r: 0.63, g: 0.44, b: 0.144, a: 1}
+    bits: {r: 0.9, g: 0.62, b: 0.12, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 3.5
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: fb2e33c96c36f834b909d4c5dfdf0f1a, type: 2}
+    tint: {r: 0.598, g: 0.44, b: 0.264, a: 1}
+    bits: {r: 0.82, g: 0.62, b: 0.42, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 4
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 3cb538e61f28a954dbccbcc26f8df4dc, type: 2}
+    tint: {r: 0.60599995, g: 0.376, b: 0.156, a: 1}
+    bits: {r: 0.84, g: 0.46, b: 0.15, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 4
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 874f3f26a236969409a77d4ba5a20a4d, type: 2}
+    tint: {r: 0.60599995, g: 0.50399995, b: 0.368, a: 1}
+    bits: {r: 0.84, g: 0.78, b: 0.68, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 7
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: e2bedf6d30cb741488abbff00609a57a, type: 2}
+    tint: {r: 0.63, g: 0.54399997, b: 0.42399997, a: 1}
+    bits: {r: 0.9, g: 0.88, b: 0.82, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 6
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 0855a931537e7dd419e9f41fce5cd297, type: 2}
+    tint: {r: 0.58199996, g: 0.216, b: 0.12, a: 1}
+    bits: {r: 0.78, g: 0.06, b: 0.06, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: b9417638628f75b439d0f2779cda973a, type: 2}
+    tint: {r: 0.622, g: 0.44799998, b: 0.32, a: 1}
+    bits: {r: 0.88, g: 0.64, b: 0.56, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 6d9950812615eef439c8a5243b2de1c7, type: 2}
+    tint: {r: 0.494, g: 0.424, b: 0.24, a: 1}
+    bits: {r: 0.56, g: 0.58, b: 0.36, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 9cf780dd32522db4c8258e868e0f0175, type: 2}
+    tint: {r: 0.64199996, g: 0.564, b: 0.45599997, a: 1}
+    bits: {r: 0.93, g: 0.93, b: 0.9, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: f1f470b90a91e014e874e3737099506f, type: 2}
+    tint: {r: 0.51, g: 0.32, b: 0.13599999, a: 1}
+    bits: {r: 0.6, g: 0.32, b: 0.1, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 2b8e8cb588c86954eb5c0cc69b126ce2, type: 2}
+    tint: {r: 0.51, g: 0.392, b: 0.22399999, a: 1}
+    bits: {r: 0.6, g: 0.5, b: 0.32, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: d6076a0218ec7bb4e982ada342a68ebb, type: 2}
+    tint: {r: 0.63, g: 0.54399997, b: 0.43199998, a: 1}
+    bits: {r: 0.9, g: 0.88, b: 0.84, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 4
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: ec8497ca4bd94cd4d833b28073e455cb, type: 2}
+    tint: {r: 0.63, g: 0.54399997, b: 0.40799996, a: 1}
+    bits: {r: 0.9, g: 0.88, b: 0.78, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: f6ea077808e52fd44a74dafaea99ef30, type: 2}
+    tint: {r: 0.63, g: 0.548, b: 0.44, a: 1}
+    bits: {r: 0.9, g: 0.89, b: 0.86, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 3
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: eb33022e42fe613459cdb79d4c58db87, type: 2}
+    tint: {r: 0.47, g: 0.352, b: 0.204, a: 1}
+    bits: {r: 0.5, g: 0.4, b: 0.27, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 4
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: b381750b01deafd4d8ca311181203f8e, type: 2}
+    tint: {r: 0.59, g: 0.352, b: 0.144, a: 1}
+    bits: {r: 0.8, g: 0.4, b: 0.12, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 5
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 1677e5321d0d400468c69352e0c178a5, type: 2}
+    tint: {r: 0.422, g: 0.296, b: 0.148, a: 1}
+    bits: {r: 0.38, g: 0.26, b: 0.13, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 3.5
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 744e01d70d68f4e498e49338b946bca9, type: 2}
+    tint: {r: 0.478, g: 0.35999998, b: 0.32, a: 1}
+    bits: {r: 0.52, g: 0.42, b: 0.56, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 4
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 029a2e334626f8842b694cdd5c56eb70, type: 2}
+    tint: {r: 0.47, g: 0.34, b: 0.188, a: 1}
+    bits: {r: 0.5, g: 0.37, b: 0.23, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 53cf71386f6033244b377cf6ece6b743, type: 2}
+    tint: {r: 0.58199996, g: 0.50399995, b: 0.384, a: 1}
+    bits: {r: 0.78, g: 0.78, b: 0.72, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 812a2550d35a6a5429e762ba6e032aaf, type: 2}
+    tint: {r: 0.422, g: 0.296, b: 0.16, a: 1}
+    bits: {r: 0.38, g: 0.26, b: 0.16, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 2dc3891f10e923c4a84378da3dd84a48, type: 2}
+    tint: {r: 0.51, g: 0.35999998, b: 0.232, a: 1}
+    bits: {r: 0.6, g: 0.42, b: 0.34, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: dc7b7a1db168bff4f8d01a144e460203, type: 2}
+    tint: {r: 0.54999995, g: 0.39999998, b: 0.184, a: 1}
+    bits: {r: 0.7, g: 0.52, b: 0.22, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 0aa51bbe0214eee4481544f49b00acc9, type: 2}
+    tint: {r: 0.61399996, g: 0.50399995, b: 0.176, a: 1}
+    bits: {r: 0.86, g: 0.78, b: 0.2, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: eb8e03d7bc63cda4ebb8002b42db90b2, type: 2}
+    tint: {r: 0.49, g: 0.332, b: 0.152, a: 1}
+    bits: {r: 0.55, g: 0.35, b: 0.14, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 2135d39abefb43d438bdebd30c653703, type: 2}
+    tint: {r: 0.45, g: 0.28, b: 0.32799998, a: 1}
+    bits: {r: 0.45, g: 0.22, b: 0.58, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 1.5
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: adc41f9488cee6f4d87bb5096d1658fa, type: 2}
+    tint: {r: 0.618, g: 0.532, b: 0.42399997, a: 1}
+    bits: {r: 0.87, g: 0.85, b: 0.82, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: c0435c80c2f54144dbf52cbbd819383a, type: 2}
+    tint: {r: 0.46199998, g: 0.332, b: 0.176, a: 1}
+    bits: {r: 0.48, g: 0.35, b: 0.2, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 1
+    bitterAfterMinutes: 0
+  - item: {fileID: 11400000, guid: 0cbc9fa4a5f17074bb2330ed884f60e6, type: 2}
+    tint: {r: 0.438, g: 0.352, b: 0.27199998, a: 1}
+    bits: {r: 0.42, g: 0.4, b: 0.44, a: 1}
+    fall: 3
+    warmth: 0
+    thirst: 0
+    hunger: 3.5
+    health: 0
+    rest: 0
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 0
+  blends:
+  - nameKey: tea.blend.wound
+    a: {fileID: 11400000, guid: a0b1c3ceb0b91ea4ca3ddef210ada70b, type: 2}
+    b: {fileID: 11400000, guid: 31e76fa8e1bf56e44bd3328cab00aadc, type: 2}
+    health: 10
+    rest: 0
+    warmth: 0
+    treatsWounds: 1
+    curesInfection: 1
+  - nameKey: tea.blend.evening
+    a: {fileID: 11400000, guid: d0c793ca8eb86ff4387524a7731b48cb, type: 2}
+    b: {fileID: 11400000, guid: 42d26c795fc34514f832528f1a22825e, type: 2}
+    health: 0
+    rest: 15
+    warmth: 6
+    treatsWounds: 0
+    curesInfection: 0
+  - nameKey: tea.blend.evening
+    a: {fileID: 11400000, guid: d0c793ca8eb86ff4387524a7731b48cb, type: 2}
+    b: {fileID: 11400000, guid: 45b1e50b5273ea741a8ad88e1c24a5db, type: 2}
+    health: 0
+    rest: 15
+    warmth: 6
+    treatsWounds: 0
+    curesInfection: 0
+  - nameKey: tea.blend.evening
+    a: {fileID: 11400000, guid: d0c793ca8eb86ff4387524a7731b48cb, type: 2}
+    b: {fileID: 11400000, guid: ed0f57aec725a784b9eaa393f20ee112, type: 2}
+    health: 0
+    rest: 15
+    warmth: 6
+    treatsWounds: 0
+    curesInfection: 0
+  - nameKey: tea.blend.evening
+    a: {fileID: 11400000, guid: d0c793ca8eb86ff4387524a7731b48cb, type: 2}
+    b: {fileID: 11400000, guid: f932761017b393642b7e407cc77001d7, type: 2}
+    health: 0
+    rest: 15
+    warmth: 6
+    treatsWounds: 0
+    curesInfection: 0
+  - nameKey: tea.blend.evening
+    a: {fileID: 11400000, guid: 43120221d43144d46bb435339aa87d34, type: 2}
+    b: {fileID: 11400000, guid: 42d26c795fc34514f832528f1a22825e, type: 2}
+    health: 0
+    rest: 15
+    warmth: 6
+    treatsWounds: 0
+    curesInfection: 0
+  - nameKey: tea.blend.evening
+    a: {fileID: 11400000, guid: 43120221d43144d46bb435339aa87d34, type: 2}
+    b: {fileID: 11400000, guid: 45b1e50b5273ea741a8ad88e1c24a5db, type: 2}
+    health: 0
+    rest: 15
+    warmth: 6
+    treatsWounds: 0
+    curesInfection: 0
+  - nameKey: tea.blend.evening
+    a: {fileID: 11400000, guid: 43120221d43144d46bb435339aa87d34, type: 2}
+    b: {fileID: 11400000, guid: ed0f57aec725a784b9eaa393f20ee112, type: 2}
+    health: 0
+    rest: 15
+    warmth: 6
+    treatsWounds: 0
+    curesInfection: 0
+  - nameKey: tea.blend.evening
+    a: {fileID: 11400000, guid: 43120221d43144d46bb435339aa87d34, type: 2}
+    b: {fileID: 11400000, guid: f932761017b393642b7e407cc77001d7, type: 2}
+    health: 0
+    rest: 15
+    warmth: 6
+    treatsWounds: 0
+    curesInfection: 0
+  - nameKey: tea.blend.evening
+    a: {fileID: 11400000, guid: 558e38c0225a8ee4e806b02a46c1933c, type: 2}
+    b: {fileID: 11400000, guid: 42d26c795fc34514f832528f1a22825e, type: 2}
+    health: 0
+    rest: 15
+    warmth: 6
+    treatsWounds: 0
+    curesInfection: 0
+  - nameKey: tea.blend.evening
+    a: {fileID: 11400000, guid: 558e38c0225a8ee4e806b02a46c1933c, type: 2}
+    b: {fileID: 11400000, guid: 45b1e50b5273ea741a8ad88e1c24a5db, type: 2}
+    health: 0
+    rest: 15
+    warmth: 6
+    treatsWounds: 0
+    curesInfection: 0
+  - nameKey: tea.blend.evening
+    a: {fileID: 11400000, guid: 558e38c0225a8ee4e806b02a46c1933c, type: 2}
+    b: {fileID: 11400000, guid: ed0f57aec725a784b9eaa393f20ee112, type: 2}
+    health: 0
+    rest: 15
+    warmth: 6
+    treatsWounds: 0
+    curesInfection: 0
+  - nameKey: tea.blend.evening
+    a: {fileID: 11400000, guid: 558e38c0225a8ee4e806b02a46c1933c, type: 2}
+    b: {fileID: 11400000, guid: f932761017b393642b7e407cc77001d7, type: 2}
+    health: 0
+    rest: 15
+    warmth: 6
+    treatsWounds: 0
+    curesInfection: 0
+  maxIngredients: 3
+  doseByKinds:
+  - 1
+  - 0.75
+  - 0.6
+  brewHeatC: 80
+  riverWaterC: 4
+  iceWaterC: 0.5
+  springWaterC: 52
+  boilingAboveC: 60
+  perfectAboveC: 45
+  warmAboveC: 30
+  windCoolFactor: 0.6
+  blowCoolFactor: 0.2
+  freezeMinutesAtMinus15: 400
+  thawMinutesAt15: 160
+  waterThirst: 30
+  hotWarmth: 18
+  warmFraction: 0.5
+  steepMinutes: 5
+  steepFloor: 0.4
+  bitterThirstFactor: 0.5
+  burnDamage: 3
+  holdWarmthPerHour: 8
+  holdWarmAboveC: 40
+  dryFireFactor: 2
+  dryRainFactor: 0.4
+  wetBurstChance: 0.95
+  thermalShockChance: 0.5
+  handsCrackReduction: 0.6
+  stoneSeconds: 2.2
+  ingredientSeconds: 1.3
+  stirSeconds: 1.4
+  raiseSeconds: 1.2
+  fireHeatSeconds: 2.6
+  liquidMaterial: {fileID: 2100000, guid: 0bd4bb6b3f94bd540af2f9f426b1c559, type: 2}
+  iceMaterial: {fileID: 2100000, guid: 142d5303a25194049af2a92594db3c5f, type: 2}
+  bitsMaterial: {fileID: 2100000, guid: f5fb742875f7bf04e9d391f9444774ca, type: 2}
+  hotStoneMaterial: {fileID: 2100000, guid: ab1ce71899acc7949b55fa152b391ab7, type: 2}
+  steamMaterial: {fileID: 2100000, guid: 13d71afec49c4a449bf5081520b89a70, type: 2}
+  twigMaterial: {fileID: 2100000, guid: 79bf3d2c45c035c46b63231a81f40e43, type: 2}
+  waterColor: {r: 0.42, g: 0.5, b: 0.52, a: 0.55}

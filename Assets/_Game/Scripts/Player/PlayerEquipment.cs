@@ -93,6 +93,13 @@ namespace LastEmber.Player
 
         private void Use(ItemDefinition item)
         {
+            if (item != null && item.isCup)
+            {
+                // a cup is drunk from, never swung (#28)
+                GetComponent<PlayerCups>().Drink(selected);
+                cooldown = 0.5f;
+                return;
+            }
             if (item != null && item.splint)
             {
                 ctx.Bag.UseFromSlot(selected);
@@ -217,7 +224,9 @@ namespace LastEmber.Player
             foreach (var rb in heldVisual.GetComponentsInChildren<Rigidbody>()) Destroy(rb);
             // a torch keeps its flame (light, heat, fear) in the hand
             foreach (var mb in heldVisual.GetComponentsInChildren<MonoBehaviour>())
-                if (!(mb is TorchFlame) && !(mb is HeatSource)) Destroy(mb);
+                if (!(mb is TorchFlame) && !(mb is HeatSource) && !(mb is CupVisual)) Destroy(mb);
+            // a cup shows what is in it, from the slot it is in (#28)
+            if (item.isCup) CupVisual.Attach(heldVisual, item, () => HeldStack != null && HeldStack.item == item ? HeldStack.cup : null);
             SetLayerRecursive(heldVisual, LayerMask.NameToLayer("FirstPerson"));
             hands.SetHolding(true);
         }

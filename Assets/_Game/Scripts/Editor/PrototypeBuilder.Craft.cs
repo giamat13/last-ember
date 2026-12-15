@@ -412,6 +412,20 @@ namespace LastEmber.EditorTools
             Grow(carrier, "Stitches", onFist, Vector3.zero, up, 0.6f, 0.9f);
             Add(carrier, CraftHand.Left, onFist, Vector3.zero, 0.85f, 1f, "Rim").comeFrom = new Vector3(0f, 0.06f, 0f);
             Set("ember_carrier", WorkMotion.Wrap);
+
+            // Bark cup (#28): a strip of bark is folded into a cone in the left fist, then sewn up the seam.
+            var barkCup = I("bark_cup").worldPrefab;
+            UsedUp(bark, right, 0f, 0.6f);
+            Grow(barkCup, null, onFist, Vector3.zero, up, 0.1f, 0.65f);
+            UsedUp(stringItem, right, 0.6f, 1f);
+            Set("bark_cup", WorkMotion.Wrap);
+
+            // Mud cup: a clod of mud is pinched up into a cup, then grass is pressed into the wall to bind it.
+            var mudCup = I("mud_cup_wet").worldPrefab;
+            UsedUp(I("mud"), right, 0f, 0.7f);
+            Grow(mudCup, null, onFist, Vector3.zero, up, 0.05f, 0.75f);
+            UsedUp(grass, right, 0.7f, 1f);
+            Set("mud_cup_wet", WorkMotion.Twist);
         }
     }
 }

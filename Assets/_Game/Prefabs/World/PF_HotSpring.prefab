@@ -67,6 +67,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.World.RiverWater
   drinkMessageKey: msg.drink.spring
+  warmSpring: 1
 --- !u!1 &3147884668072890939
 GameObject:
   m_ObjectHideFlags: 0

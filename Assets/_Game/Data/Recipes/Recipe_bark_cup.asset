@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b3dc0b167f716d44b2a445f4cc593d7, type: 3}
+  m_Name: Recipe_bark_cup
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.RecipeDefinition
+  id: bark_cup
+  displayName: Bark cup
+  idea: Bark folded into a cone and sewn tight would hold water - and water warmed
+    with hot stones would warm me from inside.
+  tier: 2
+  prerequisites: []
+  ingredients:
+  - item: {fileID: 11400000, guid: 587cec73f44e7a5498c358a2bc2b41f5, type: 2}
+    count: 2
+  - item: {fileID: 11400000, guid: 4a649c9fd3616f24ea31c7d9851ffd6f, type: 2}
+    count: 1
+  tools: []
+  output: {fileID: 11400000, guid: aeb69c59d7919d7449297ef6cd2c7649, type: 2}
+  outputCount: 1
+  buildPrefab: {fileID: 0}
+  craftSeconds: 10
+  motion: 3
+  pieces:
+  - model: {fileID: 5106584139394918312, guid: 85d6989dbfb152e4a82c1745f7e48833, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0, y: 0.6}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 1, y: 0, z: 0}
+    revealRange: {x: 1, y: 0.05}
+    carve: 0
+  - model: {fileID: 2912837433226516521, guid: ba6189d55b03c34489cf8649b4ece64e, type: 3}
+    part: 
+    hand: 0
+    position: {x: 0.03, y: 0.07, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0.1, y: 0.65}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 0, y: 1, z: 0}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 2912837433226516521, guid: ba6189d55b03c34489cf8649b4ece64e, type: 3}
+    part: 
+    hand: 0
+    position: {x: 0.03, y: 0.07, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0.65, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 5996768969158028753, guid: a784affdedea49e4fa10db8c91daf94e, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0.6, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 1, y: 0, z: 0}
+    revealRange: {x: 1, y: 0.05}
+    carve: 0
+  certain: 0
+  chance: 0.45
+  delayMinutes: 15
+  deadlineHours: 48
+  sleepFactor: 1
+  cues:
+  - type: 0
+    needsMaterials: 1
+  - type: 11
+    needsMaterials: 1
+  drawShape: 0
+  canTakeApart: 0
+  icon: {fileID: 0}
