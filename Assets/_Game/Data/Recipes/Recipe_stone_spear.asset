@@ -30,6 +30,60 @@ MonoBehaviour:
   outputCount: 1
   buildPrefab: {fileID: 0}
   craftSeconds: 12
+  motion: 3
+  pieces:
+  - model: {fileID: 7190467722022306936, guid: 0419bffb24cc5064f8b73b7f61400c05, type: 3}
+    part: Shaft
+    hand: 0
+    position: {x: -0.86, y: 0.01, z: 0}
+    euler: {x: 0, y: 90, z: 0}
+    scale: 1
+    shown: {x: 0, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 5019637269912471474, guid: 5c7a89eb93dfcdc4d932c10fa06b9a39, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0, y: 0.15}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 7190467722022306936, guid: 0419bffb24cc5064f8b73b7f61400c05, type: 3}
+    part: Head
+    hand: 0
+    position: {x: -0.86, y: 0.01, z: 0}
+    euler: {x: 0, y: 90, z: 0}
+    scale: 1
+    shown: {x: 0.15, y: 1}
+    comeFrom: {x: 0.12, y: 0.03, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 8163969182276898515, guid: 1f3028953af4b344eafe58826053fd67, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0.3, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 1, y: 0, z: 0}
+    revealRange: {x: 1, y: 0.05}
+    carve: 0
   certain: 0
   chance: 0.35
   delayMinutes: 20

@@ -26,11 +26,14 @@ namespace LastEmber.Player
             bounds = default;
             bool any = false;
             var toSpace = space != null ? space.worldToLocalMatrix : Matrix4x4.identity;
-            foreach (var mf in root.GetComponentsInChildren<MeshFilter>())
+            var meshes = new System.Collections.Generic.List<(Mesh mesh, Transform t)>();
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>()) meshes.Add((mf.sharedMesh, mf.transform));
+            foreach (var sk in root.GetComponentsInChildren<SkinnedMeshRenderer>()) meshes.Add((sk.sharedMesh, sk.transform));
+            foreach (var (mesh, t) in meshes)
             {
-                if (mf.sharedMesh == null) continue;
-                var mb = mf.sharedMesh.bounds;
-                var m = toSpace * mf.transform.localToWorldMatrix;
+                if (mesh == null) continue;
+                var mb = mesh.bounds;
+                var m = toSpace * t.localToWorldMatrix;
                 for (int i = 0; i < 8; i++)
                 {
                     var p = m.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents,

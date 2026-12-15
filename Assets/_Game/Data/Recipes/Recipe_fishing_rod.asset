@@ -29,6 +29,47 @@ MonoBehaviour:
   outputCount: 1
   buildPrefab: {fileID: 0}
   craftSeconds: 6
+  motion: 3
+  pieces:
+  - model: {fileID: 3423331671006752556, guid: f54690e114d632c4f9064556c833dcfe, type: 3}
+    part: Rod
+    hand: 0
+    position: {x: 0.8, y: 0.01, z: 0}
+    euler: {x: 0, y: -90, z: 0}
+    scale: 1
+    shown: {x: 0, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 5996768969158028753, guid: a784affdedea49e4fa10db8c91daf94e, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0, y: 0.6}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 1, y: 0.05}
+    carve: 0
+  - model: {fileID: 3423331671006752556, guid: f54690e114d632c4f9064556c833dcfe, type: 3}
+    part: Hook
+    hand: 0
+    position: {x: 0.8, y: 0.01, z: 0}
+    euler: {x: 0, y: -90, z: 0}
+    scale: 1
+    shown: {x: 0.6, y: 1}
+    comeFrom: {x: 0.1, y: 0.05, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
   certain: 1
   chance: 0.3
   delayMinutes: 5

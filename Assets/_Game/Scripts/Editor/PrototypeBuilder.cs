@@ -77,6 +77,7 @@ namespace LastEmber.EditorTools
                     new EditorBuildSettingsScene(SceneDir + "/World.unity", true)
                 };
                 BuildTrapsOnly();
+                BuildCraftVisualsOnly();
                 ItemIconBaker.BakeRecipes();
                 AssetDatabase.SaveAssets();
                 Debug.Log("[LastEmber] Prototype built.");
@@ -1334,6 +1335,8 @@ namespace LastEmber.EditorTools
             BuildUtil.Set(hands, "rightArm", right.transform);
             BuildUtil.Set(hands, "rightHandMesh", rightMesh); BuildUtil.Set(hands, "rightTorchHandMesh", torchMesh);
             BuildUtil.Set(hands, "leftArm", left.transform);
+            var leftAnchor = BuildUtil.Child("LeftHandAnchor", left.transform, LeftHandAnchorPos);
+            WireCraftVisual(handsGo, anchor.transform, leftAnchor.transform);
             BuildUtil.SetLayerRecursive(handsGo, LayerFP);
 
             var oneShot = BuildUtil.Child("Audio_OneShot", root.transform, new Vector3(0, 1.5f, 0)).AddComponent<AudioSource>();

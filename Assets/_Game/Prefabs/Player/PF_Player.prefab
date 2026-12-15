@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3180537450974146157}
   - component: {fileID: 9114142183208104260}
+  - component: {fileID: 4776299208416501361}
   m_Layer: 9
   m_Name: Hands
   m_TagString: Untagged
@@ -56,8 +57,82 @@ MonoBehaviour:
   torchGripEuler: {x: 0, y: 0, z: -62}
   rightHandMesh: {fileID: 3449747879977730717}
   rightTorchHandMesh: {fileID: 5369630705544182438}
-  workTapOffset: {x: 0, y: -0.03, z: 0.05}
-  workTiltDegrees: 20
+  workShapes:
+  - motion: 0
+    rightPose: {x: -0.03, y: 0.045, z: -0.115}
+    rightPoseEuler: {x: -28, y: -13, z: 0}
+    leftPose: {x: 0.05, y: 0.06, z: -0.085}
+    leftPoseEuler: {x: -28, y: 13, z: 0}
+    blow: 1
+    rightStroke: {x: -0.01, y: -0.045, z: 0.01}
+    rightStrokeEuler: {x: 28, y: 0, z: 0}
+    rightCircle: {x: 0, y: 0, z: 0}
+    leftStroke: {x: 0, y: -0.004, z: 0}
+    leftStrokeEuler: {x: 0, y: 0, z: 0}
+    debris: 1
+  - motion: 1
+    rightPose: {x: -0.03, y: 0.045, z: -0.115}
+    rightPoseEuler: {x: -28, y: -13, z: 0}
+    leftPose: {x: 0.05, y: 0.06, z: -0.085}
+    leftPoseEuler: {x: -28, y: 13, z: 0}
+    blow: 1
+    rightStroke: {x: 0.035, y: -0.01, z: 0.04}
+    rightStrokeEuler: {x: 8, y: -12, z: 0}
+    rightCircle: {x: 0, y: 0, z: 0}
+    leftStroke: {x: 0, y: 0, z: -0.003}
+    leftStrokeEuler: {x: 0, y: 0, z: 0}
+    debris: 2
+  - motion: 2
+    rightPose: {x: -0.03, y: 0.045, z: -0.115}
+    rightPoseEuler: {x: -28, y: -13, z: 0}
+    leftPose: {x: 0.05, y: 0.06, z: -0.085}
+    leftPoseEuler: {x: -28, y: 13, z: 0}
+    blow: 0
+    rightStroke: {x: 0, y: 0.008, z: 0}
+    rightStrokeEuler: {x: 0, y: 0, z: 30}
+    rightCircle: {x: 0, y: 0, z: 0}
+    leftStroke: {x: 0, y: -0.006, z: 0}
+    leftStrokeEuler: {x: 0, y: 0, z: -24}
+    debris: 0
+  - motion: 3
+    rightPose: {x: -0.03, y: 0.045, z: -0.115}
+    rightPoseEuler: {x: -28, y: -13, z: 0}
+    leftPose: {x: 0.05, y: 0.06, z: -0.085}
+    leftPoseEuler: {x: -28, y: 13, z: 0}
+    blow: 0
+    rightStroke: {x: 0, y: 0.03, z: 0}
+    rightStrokeEuler: {x: 18, y: 0, z: 0}
+    rightCircle: {x: 0, y: 0, z: -0.028}
+    leftStroke: {x: 0, y: 0, z: 0}
+    leftStrokeEuler: {x: 0, y: 0, z: 6}
+    debris: 0
+  - motion: 4
+    rightPose: {x: -0.03, y: 0.045, z: -0.115}
+    rightPoseEuler: {x: -28, y: -13, z: 0}
+    leftPose: {x: 0.05, y: 0.06, z: -0.085}
+    leftPoseEuler: {x: -28, y: 13, z: 0}
+    blow: 0
+    rightStroke: {x: -0.02, y: 0, z: 0.025}
+    rightStrokeEuler: {x: 0, y: -10, z: 0}
+    rightCircle: {x: 0, y: 0.018, z: 0}
+    leftStroke: {x: 0, y: 0, z: 0}
+    leftStrokeEuler: {x: 0, y: 6, z: 0}
+    debris: 0
+  workHitMoment: 0.5
+--- !u!114 &4776299208416501361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 154139072520714397}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10f8d2b58e2b89d439ac96bc37e74842, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Player.CraftVisual
+  rightAnchor: {fileID: 6474267507750144050}
+  leftAnchor: {fileID: 5407856692916934788}
 --- !u!1 &593855670551620621
 GameObject:
   m_ObjectHideFlags: 0
@@ -339,6 +414,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 320676325872761366}
+  - {fileID: 5407856692916934788}
   m_Father: {fileID: 3180537450974146157}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2200445845350180749
@@ -468,6 +544,8 @@ MonoBehaviour:
   temperature: {fileID: 11400000, guid: 2d81e5960f18228498e6be30f646b6ef, type: 2}
   brokenLegHealDays: 3
   brokenLegFallHeight: 4
+  unsplintedHealRate: 0.33333334
+  splintHandsBonus: 0.25
 --- !u!114 &8699370276367202276
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -514,6 +592,8 @@ MonoBehaviour:
   hands: {fileID: 9114142183208104260}
   bareHandDamage: 4
   attackCooldown: 0.7
+  impactPause: 0.07
+  chopJolt: 0.025
   hitMask:
     serializedVersion: 2
     m_Bits: 4294966507
@@ -795,6 +875,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &3876674853219468392
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5407856692916934788}
+  m_Layer: 9
+  m_Name: LeftHandAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5407856692916934788
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3876674853219468392}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.034, z: 0.084}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 888581438976587068}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4772644362808791292
 GameObject:
   m_ObjectHideFlags: 0

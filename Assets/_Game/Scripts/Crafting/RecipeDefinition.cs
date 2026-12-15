@@ -42,6 +42,10 @@ namespace LastEmber.Crafting
         public GameObject buildPrefab;
         [Tooltip("Real seconds of work.")]
         public float craftSeconds = 1.5f;
+        [Tooltip("How the hands move while making it.")]
+        public WorkMotion motion = WorkMotion.Knap;
+        [Tooltip("What is in the hands while it is made, so it can be seen taking shape. Empty: bare hands.")]
+        public List<CraftPiece> pieces = new List<CraftPiece>();
 
         [Header("Idea")]
         [Tooltip("A survival basic: a matching cue always brings it, without luck.")]

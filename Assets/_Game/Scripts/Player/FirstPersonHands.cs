@@ -40,19 +40,56 @@ namespace LastEmber.Player
         [Tooltip("The same right arm with the fingers closed round a stick and the wrist cocked (le_arms torch pose); shown instead of the normal hand while the grip is Torch.")]
         [SerializeField] private GameObject rightHandMesh;
         [SerializeField] private GameObject rightTorchHandMesh;
-        [Header("Working (preparing an item)")]
-        [Tooltip("How far the right hand moves and tilts at each beat of work.")]
-        [SerializeField] private Vector3 workTapOffset = new Vector3(0f, -0.03f, 0.05f);
-        [SerializeField] private float workTiltDegrees = 20f;
+        // where the hands meet over the work, in front of the chest (camera space, from the rest pose)
+        private static readonly Vector3 WorkRight = new Vector3(-0.03f, 0.045f, -0.115f), WorkRightEuler = new Vector3(-28f, -13f, 0f);
+        private static readonly Vector3 WorkLeft = new Vector3(0.05f, 0.06f, -0.085f), WorkLeftEuler = new Vector3(-28f, 13f, 0f);
+        [Header("Working (preparing an item, #164)")]
+        [Tooltip("Arm movement for each kind of work; the recipe says which one.")]
+        [SerializeField] private WorkShape[] workShapes =
+        {
+            new WorkShape { motion = WorkMotion.Knap, blow = true, debris = WorkDebris.Dust,
+                rightPose = WorkRight, rightPoseEuler = WorkRightEuler,
+                leftPose = WorkLeft, leftPoseEuler = WorkLeftEuler,
+                rightStroke = new Vector3(-0.01f, -0.045f, 0.01f), rightStrokeEuler = new Vector3(28f, 0f, 0f),
+                leftStroke = new Vector3(0f, -0.004f, 0f) },
+            new WorkShape { motion = WorkMotion.Carve, blow = true, debris = WorkDebris.Chips,
+                rightPose = WorkRight, rightPoseEuler = WorkRightEuler,
+                leftPose = WorkLeft, leftPoseEuler = WorkLeftEuler,
+                rightStroke = new Vector3(0.035f, -0.01f, 0.04f), rightStrokeEuler = new Vector3(8f, -12f, 0f),
+                leftStroke = new Vector3(0f, 0f, -0.003f) },
+            new WorkShape { motion = WorkMotion.Twist, blow = false,
+                rightPose = WorkRight, rightPoseEuler = WorkRightEuler,
+                leftPose = WorkLeft, leftPoseEuler = WorkLeftEuler,
+                rightStroke = new Vector3(0f, 0.008f, 0f), rightStrokeEuler = new Vector3(0f, 0f, 30f),
+                leftStroke = new Vector3(0f, -0.006f, 0f), leftStrokeEuler = new Vector3(0f, 0f, -24f) },
+            new WorkShape { motion = WorkMotion.Wrap, blow = false,
+                rightPose = WorkRight, rightPoseEuler = WorkRightEuler,
+                leftPose = WorkLeft, leftPoseEuler = WorkLeftEuler,
+                rightStroke = new Vector3(0f, 0.03f, 0f), rightStrokeEuler = new Vector3(18f, 0f, 0f),
+                rightCircle = new Vector3(0f, 0f, -0.028f), leftStrokeEuler = new Vector3(0f, 0f, 6f) },
+            new WorkShape { motion = WorkMotion.Weave, blow = false,
+                rightPose = WorkRight, rightPoseEuler = WorkRightEuler,
+                leftPose = WorkLeft, leftPoseEuler = WorkLeftEuler,
+                rightStroke = new Vector3(-0.02f, 0f, 0.025f), rightStrokeEuler = new Vector3(0f, -10f, 0f),
+                rightCircle = new Vector3(0f, 0.018f, 0f), leftStrokeEuler = new Vector3(0f, 6f, 0f) },
+        };
+        [Tooltip("Share of a beat at which a blow lands (debris flies).")]
+        [SerializeField] private float workHitMoment = 0.5f;
         private CraftingSystem crafting;
-        private WorkDust dust;
+        private CraftVisual craftVisual;
+        private WorkDust dust, chips;
         private int lastBeat = -1;
+        private float workBlend;
+        private Vector3 leftWorkOffset;
+        private Quaternion leftWorkTurn = Quaternion.identity;
 
         private void Awake()
         {
             ctx = GetComponentInParent<PlayerContext>();
             crafting = ctx.GetComponent<CraftingSystem>();
+            craftVisual = GetComponent<CraftVisual>();
             dust = gameObject.AddComponent<WorkDust>();
+            chips = gameObject.AddComponent<WorkDust>().AsWoodChips();
             rightRest = rightArm.localPosition; rightRestRot = rightArm.localRotation;
             leftRest = leftArm.localPosition; leftRestRot = leftArm.localRotation;
         }
@@ -119,7 +156,7 @@ namespace LastEmber.Player
             rTurn *= Quaternion.Euler(new Vector3(15f, -10f, 10f) * sprintBlend);
             rOff += new Vector3(0.05f, 0.12f, -0.15f) * aim;          // raise spear over shoulder
             rTurn *= Quaternion.Euler(-35f * aim, 0f, 0f);
-            float tg = Mathf.SmoothStep(0f, 1f, torchBlend);
+            float tg = Mathf.SmoothStep(0f, 1f, torchBlend) * (1f - workBlend); // working: the torch is put aside
             rOff += torchGripOffset * tg;
             rTurn *= Quaternion.Euler(torchGripEuler * tg);
             if (rightTorchHandMesh != null && rightTorchHandMesh.activeSelf != (tg > 0.5f))
@@ -127,7 +164,7 @@ namespace LastEmber.Player
                 rightTorchHandMesh.SetActive(tg > 0.5f);
                 rightHandMesh.SetActive(tg <= 0.5f);
             }
-            ApplyWork(ref rOff, ref rTurn);
+            ApplyWork(dt, ref rOff, ref rTurn);
 
             if (swing >= 0f)
             {
@@ -169,8 +206,9 @@ namespace LastEmber.Player
 
             // Left arm: lowered when the right hand holds something, otherwise relaxed; mirrors the bob.
             Vector3 lOff = new Vector3(leftSway.x, leftSway.y, 0f) * 0.8f + new Vector3(-bob.x, bob.y, 0f) * 0.9f + shiver + Vector3.up * breathe * 0.004f;
-            lOff += new Vector3(0f, -0.03f, 0f) * (1f - holdBlend) + new Vector3(0f, -0.1f, 0f) * aim;
+            lOff += (new Vector3(0f, -0.03f, 0f) * (1f - holdBlend) + new Vector3(0f, -0.1f, 0f) * aim) * (1f - workBlend) + leftWorkOffset;
             Quaternion lTurn = Quaternion.Euler(-leftSway.y * swayDegrees * 16f + breathe * 0.6f, leftSway.x * swayDegrees * 16f, -bobRoll - leftSway.x * swayDegrees * 8f);
+            lTurn *= leftWorkTurn;
             Pose(leftArm, leftRest, leftRestRot, lOff, lTurn);
         }
 
@@ -182,16 +220,43 @@ namespace LastEmber.Player
             arm.localPosition = rest + offset + restRot * elbow - rot * elbow;
         }
 
-        /// <summary>While preparing an item the hand taps once per beat; each tap throws a puff of dust.</summary>
-        private void ApplyWork(ref Vector3 rPos, ref Quaternion rRot)
+        /// <summary>
+        /// While preparing an item both hands come together over the work and move the way the recipe's work needs
+        /// (knapping blows, carving strokes, twisting, winding, weaving), one stroke per beat; blows throw debris.
+        /// </summary>
+        private void ApplyWork(float dt, ref Vector3 rPos, ref Quaternion rRot)
         {
-            if (crafting == null || !crafting.IsCrafting || crafting.Beats <= 0f) { lastBeat = -1; return; }
-            float beatPos = crafting.Progress01 * crafting.Beats;
-            float tap = (1f + Mathf.Cos(beatPos * Mathf.PI * 2f)) * 0.5f; // 1 exactly on each beat: the blow lands
-            rPos += workTapOffset * tap;
-            rRot *= Quaternion.Euler(workTiltDegrees * tap, 0f, 0f);
-            int beat = Mathf.FloorToInt(beatPos);
-            if (beat != lastBeat) { lastBeat = beat; dust.Puff(rightArm.position); }
+            bool working = crafting != null && crafting.IsCrafting && crafting.Beats > 0f;
+            workBlend = Mathf.MoveTowards(workBlend, working ? 1f : 0f, dt * 3f);
+            leftWorkOffset = Vector3.zero; leftWorkTurn = Quaternion.identity;
+            if (workBlend <= 0f) { lastBeat = -1; return; }
+            var motion = working ? crafting.Current.motion : lastMotion;
+            lastMotion = motion;
+            var shape = workShapes[0];
+            foreach (var s in workShapes) if (s.motion == motion) { shape = s; break; }
+
+            float w = Mathf.SmoothStep(0f, 1f, workBlend);
+            float beatPos = working ? crafting.Progress01 * crafting.Beats : 0f;
+            float phase = beatPos - Mathf.Floor(beatPos);
+            float stroke = shape.blow ? Blow(phase, 0.3f, workHitMoment, 0.5f) : Mathf.Sin(phase * Mathf.PI * 2f);
+            float loop = shape.blow ? 0f : Mathf.Cos(phase * Mathf.PI * 2f);
+            stroke *= w; loop *= w;
+            rPos += shape.rightPose * w + shape.rightStroke * stroke + shape.rightCircle * loop;
+            rRot *= Quaternion.Euler(shape.rightPoseEuler * w + shape.rightStrokeEuler * stroke);
+            leftWorkOffset = shape.leftPose * w + shape.leftStroke * stroke;
+            leftWorkTurn = Quaternion.Euler(shape.leftPoseEuler * w + shape.leftStrokeEuler * stroke);
+
+            if (!working) return;
+            // debris flies when the blow lands (or at each stroke of smooth work)
+            int beat = Mathf.FloorToInt(beatPos + 1f - (shape.blow ? workHitMoment : 0f));
+            if (beat == lastBeat) return;
+            bool first = lastBeat < 0;
+            lastBeat = beat;
+            if (first || shape.debris == WorkDebris.None) return;
+            var at = craftVisual != null ? craftVisual.WorkPoint.position : rightArm.position;
+            if (shape.debris == WorkDebris.Chips) chips.Puff(at, -transform.forward, 0.3f);
+            else dust.Puff(at);
         }
+        private WorkMotion lastMotion;
     }
 }

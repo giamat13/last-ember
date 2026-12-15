@@ -26,6 +26,86 @@ MonoBehaviour:
   outputCount: 1
   buildPrefab: {fileID: 0}
   craftSeconds: 25
+  motion: 4
+  pieces:
+  - model: {fileID: 8163969182276898515, guid: 1f3028953af4b344eafe58826053fd67, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0, y: 0.28}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 1, y: 0, z: 0}
+    revealRange: {x: 1, y: 0.05}
+    carve: 0
+  - model: {fileID: 8163969182276898515, guid: 1f3028953af4b344eafe58826053fd67, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0.28, y: 0.56}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 1, y: 0, z: 0}
+    revealRange: {x: 1, y: 0.05}
+    carve: 0
+  - model: {fileID: 8163969182276898515, guid: 1f3028953af4b344eafe58826053fd67, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0.56, y: 0.84000003}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 1, y: 0, z: 0}
+    revealRange: {x: 1, y: 0.05}
+    carve: 0
+  - model: {fileID: 7657754273756214667, guid: 6c5b1c3c939a24f479c49e200c3a2cdb, type: 3}
+    part: Body
+    hand: 0
+    position: {x: 0, y: -0.1, z: 0.06}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 0.8
+    shown: {x: 0, y: 0.85}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 0, y: 1, z: 0}
+    revealRange: {x: 0.04, y: 1}
+    carve: 0
+  - model: {fileID: 7657754273756214667, guid: 6c5b1c3c939a24f479c49e200c3a2cdb, type: 3}
+    part: Body
+    hand: 0
+    position: {x: 0, y: -0.1, z: 0.06}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 0.8
+    shown: {x: 0.85, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 7657754273756214667, guid: 6c5b1c3c939a24f479c49e200c3a2cdb, type: 3}
+    part: Handle
+    hand: 0
+    position: {x: 0, y: -0.1, z: 0.06}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 0.8
+    shown: {x: 0.85, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 1, y: 0, z: 0}
+    revealRange: {x: 0, y: 1}
+    carve: 0
   certain: 0
   chance: 0.35
   delayMinutes: 20

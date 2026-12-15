@@ -30,6 +30,99 @@ MonoBehaviour:
   outputCount: 1
   buildPrefab: {fileID: 0}
   craftSeconds: 20
+  motion: 3
+  pieces:
+  - model: {fileID: 4545414667619960015, guid: e5d97f5a30ab9834ba5154659e45783d, type: 3}
+    part: Shaft
+    hand: 0
+    position: {x: -0.17, y: 0.01, z: 0}
+    euler: {x: 0, y: -90, z: 0}
+    scale: 1
+    shown: {x: 0, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 5019637269912471474, guid: 5c7a89eb93dfcdc4d932c10fa06b9a39, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0, y: 0.12}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 4545414667619960015, guid: e5d97f5a30ab9834ba5154659e45783d, type: 3}
+    part: Head
+    hand: 0
+    position: {x: -0.17, y: 0.01, z: 0}
+    euler: {x: 0, y: -90, z: 0}
+    scale: 1
+    shown: {x: 0.12, y: 1}
+    comeFrom: {x: 0.12, y: 0.03, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 810402167265493288, guid: 096eed54382b843429ed41e7473e548a, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0.25, y: 0.8}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 1, y: 0.05}
+    carve: 0
+  - model: {fileID: 4545414667619960015, guid: e5d97f5a30ab9834ba5154659e45783d, type: 3}
+    part: Lash
+    hand: 0
+    position: {x: -0.17, y: 0.01, z: 0}
+    euler: {x: 0, y: -90, z: 0}
+    scale: 1
+    shown: {x: 0.25, y: 0.8}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: -0, y: -0, z: -1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 4545414667619960015, guid: e5d97f5a30ab9834ba5154659e45783d, type: 3}
+    part: Lash
+    hand: 0
+    position: {x: -0.17, y: 0.01, z: 0}
+    euler: {x: 0, y: -90, z: 0}
+    scale: 1
+    shown: {x: 0.8, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 4545414667619960015, guid: e5d97f5a30ab9834ba5154659e45783d, type: 3}
+    part: Grip
+    hand: 0
+    position: {x: -0.17, y: 0.01, z: 0}
+    euler: {x: 0, y: -90, z: 0}
+    scale: 1
+    shown: {x: 0.8, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
   certain: 0
   chance: 0.4
   delayMinutes: 20

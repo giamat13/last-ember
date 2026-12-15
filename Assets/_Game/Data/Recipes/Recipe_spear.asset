@@ -26,6 +26,34 @@ MonoBehaviour:
   outputCount: 1
   buildPrefab: {fileID: 0}
   craftSeconds: 6
+  motion: 1
+  pieces:
+  - model: {fileID: 3606805233905080823, guid: f30435e40c2d950479b337f9438c3273, type: 3}
+    part: 
+    hand: 0
+    position: {x: -0.5598469, y: -0.2947541, z: 0.17116246}
+    euler: {x: 332.5, y: 107, z: 36.8}
+    scale: 1
+    shown: {x: 0, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 1
+  - model: {fileID: 5019637269912471474, guid: 5c7a89eb93dfcdc4d932c10fa06b9a39, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
   certain: 1
   chance: 0.3
   delayMinutes: 8

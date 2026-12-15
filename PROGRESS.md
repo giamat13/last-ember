@@ -130,3 +130,6 @@ Done: 22-step guide for beginners (never asks the impossible: what is missing sh
 
 ## 2026-12-15: blood trails (#52)
 All hunted animals bleed (reindeer, wolf, bear, mammoth), drops show snow/ground colour, dry and fade, synced to co-op guests. Not tried in game yet: check a wounded wolf/bear leaves drops, snow vs grass colour, guest sees the same drops. Tests: BloodTrailTests.
+
+## 2026-12-15: each recipe is seen being made (#164)
+While crafting, both hands come together in front of you and the item takes shape between them: the stone is knapped (a modelled flint core with flake scars, then the flake), sticks and bone are carved from a blunt blank to a point, grass twists into string and rope, a head is lashed onto a handle (axe, stone spear, antler pick), the torch head is bound, the splint is tied, the bark ember carrier is folded and stitched, the basket coils up. Each motion (knap, carve, twist, wrap, weave) has its own hand movement, chips or dust. Data: `RecipeDefinition.motion` + `pieces`, filled by Tools/Last Ember/Build Craft Visuals. Not tried in game yet: craft each of the 16 recipes and watch the hands.

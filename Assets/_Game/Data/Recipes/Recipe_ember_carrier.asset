@@ -29,6 +29,99 @@ MonoBehaviour:
   outputCount: 1
   buildPrefab: {fileID: 0}
   craftSeconds: 15
+  motion: 3
+  pieces:
+  - model: {fileID: 2560922272544507241, guid: 9bf0ce586419c474b8348261055d5244, type: 3}
+    part: 
+    hand: 0
+    position: {x: 0.04, y: 0.015, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 0.6
+    shown: {x: 0, y: 0.2}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 5106584139394918312, guid: 85d6989dbfb152e4a82c1745f7e48833, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0, y: 0.6}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 1, y: 0, z: 0}
+    revealRange: {x: 1, y: 0.05}
+    carve: 0
+  - model: {fileID: 76755867643622600, guid: 8a314ae89d97eb248ba83b02ccd333ec, type: 3}
+    part: Body
+    hand: 0
+    position: {x: 0.03, y: 0.07, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0.15, y: 0.6}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 0, y: 1, z: 0}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 76755867643622600, guid: 8a314ae89d97eb248ba83b02ccd333ec, type: 3}
+    part: Body
+    hand: 0
+    position: {x: 0.03, y: 0.07, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0.6, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 76755867643622600, guid: 8a314ae89d97eb248ba83b02ccd333ec, type: 3}
+    part: Stitches
+    hand: 0
+    position: {x: 0.03, y: 0.07, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0.6, y: 0.9}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 0, y: 1, z: 0}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 76755867643622600, guid: 8a314ae89d97eb248ba83b02ccd333ec, type: 3}
+    part: Stitches
+    hand: 0
+    position: {x: 0.03, y: 0.07, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0.9, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 76755867643622600, guid: 8a314ae89d97eb248ba83b02ccd333ec, type: 3}
+    part: Rim
+    hand: 0
+    position: {x: 0.03, y: 0.07, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0.85, y: 1}
+    comeFrom: {x: 0, y: 0.06, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
   certain: 0
   chance: 0.35
   delayMinutes: 20

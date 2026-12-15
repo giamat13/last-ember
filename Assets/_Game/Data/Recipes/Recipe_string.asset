@@ -25,6 +25,60 @@ MonoBehaviour:
   outputCount: 1
   buildPrefab: {fileID: 0}
   craftSeconds: 2
+  motion: 2
+  pieces:
+  - model: {fileID: 1139969918298496712, guid: 0d34920136a8e0542beba0b2659e6e31, type: 3}
+    part: 
+    hand: 1
+    position: {x: -0.03, y: 0.01, z: 0}
+    euler: {x: -35, y: 0, z: 0}
+    scale: 1
+    shown: {x: 0, y: 0.95}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 1, y: 0.05}
+    carve: 0
+  - model: {fileID: 8036290326174878035, guid: 88b2945537c3b24459ebe26dbaea949c, type: 3}
+    part: Cord
+    hand: 0
+    position: {x: 0.04, y: 0.015, z: 0}
+    euler: {x: 0, y: 90, z: 0}
+    scale: 1
+    shown: {x: 0, y: 0.95}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 1
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0.05, y: 1}
+    carve: 0
+  - model: {fileID: 8036290326174878035, guid: 88b2945537c3b24459ebe26dbaea949c, type: 3}
+    part: Cord
+    hand: 0
+    position: {x: 0.04, y: 0.015, z: 0}
+    euler: {x: 0, y: 90, z: 0}
+    scale: 1
+    shown: {x: 0.95, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
+  - model: {fileID: 8036290326174878035, guid: 88b2945537c3b24459ebe26dbaea949c, type: 3}
+    part: Knot
+    hand: 0
+    position: {x: 0.04, y: 0.015, z: 0}
+    euler: {x: 0, y: 90, z: 0}
+    scale: 1
+    shown: {x: 0.85, y: 1}
+    comeFrom: {x: 0, y: 0, z: 0}
+    comeShare: 0.25
+    reveal: 0
+    revealAxis: {x: 0, y: 0, z: 1}
+    revealRange: {x: 0, y: 1}
+    carve: 0
   certain: 1
   chance: 0.3
   delayMinutes: 5
