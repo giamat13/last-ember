@@ -67,6 +67,7 @@ Realism: no magic, no metal, no animals that did not exist then. No idea may hur
 
 ## Git
 - MIT license, 2026, GIAMAT13. Third-party assets keep their license, listed in `CREDITS.md`. Nothing that can't be redistributed.
+- Never leave work uncommitted: at the end of every task, `git status` must be clean. Anything left is committed and pushed, or added to `.gitignore` (user, 2026-12-15).
 - Small commits after every working piece. Never commit with compile errors.
 - Messages: English, `feat:`, `fix:`, `art:`, `audio:`, `docs:`, `perf:`, `refactor:`.
 - `main` always works. Each phase on its own branch (`phase-2-prototype`, ...), merged when done and tested.
