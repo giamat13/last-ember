@@ -23,6 +23,7 @@ namespace LastEmber.World
         private double warnedStorm = double.NaN;
         private float snow, blizzard, storm, warning;
         private float gale, cloud, rain, mist, thunder;
+        private static readonly int RainId = Shader.PropertyToID("_LE_Rain");
         private bool toldGale, toldRain, toldFog, toldThunder;
         private LightningStrikes lightning;
         private ParticleSystem drops;
@@ -84,6 +85,7 @@ namespace LastEmber.World
             Weather.Overcast = Mathf.Clamp01(Mathf.Max(snow * 1.5f, blizzard, warning,
                 cloud * settings.cloudOvercast, rain, mist * 0.5f));
             Weather.Rain = rain;
+            Shader.SetGlobalFloat(RainId, rain);   // raindrop rings on open water
             Weather.ExtraFog = snow * settings.snowFog + blizzard * settings.blizzardFog + warning * settings.snowFog
                                + rain * settings.rainFog + mist * settings.mistFog;
             Weather.ExtraWind = snow * settings.snowWind + blizzard * settings.blizzardWind + warning * settings.snowWind * 2f

@@ -37,5 +37,7 @@ namespace LastEmber.Core
         public float starMagnitudeLimit = 6.5f;
         [Tooltip("Stars twinkle (shimmer near the horizon).")]
         public bool starTwinkle = true;
+        [Tooltip("Water detail (#18): the camera keeps a depth picture so water shows its true depth and foams around rocks.")]
+        public bool waterDetail = true;
     }
 }

@@ -128,9 +128,15 @@ namespace LastEmber.AI
             if (want.sqrMagnitude > 0.0001f)
                 heading = Vector3.Slerp(heading, want.normalized, (fleeing ? turnSpeed * 3f : turnSpeed) * dt).normalized;
 
+            // the current: a fish that holds lies facing upstream and swims to stay; one that does not drifts with it (#154)
+            Vector3 flow = RiverWater.FlowAt(pos);
+            float hold = fleeing ? 1f : definition.currentHold;
+            if (!fleeing && hold > 0.5f && flow.sqrMagnitude > 0.0025f)
+                heading = Vector3.Slerp(heading, -flow.normalized, (hold - 0.5f) * turnSpeed * dt).normalized;
+
             float wantSpeed = fleeing ? definition.dartSpeed : definition.swimSpeed;
             speed = Mathf.MoveTowards(speed, wantSpeed, definition.dartSpeed * 3f * dt);
-            Vector3 next = pos + heading * (speed * dt);
+            Vector3 next = pos + heading * (speed * dt) + flow * ((1f - hold) * dt);
             var bed = BedAt(next);
             if (!bed.HasValue || RiverWater.Level - bed.Value < definition.minDepth)
             {
@@ -143,7 +149,7 @@ namespace LastEmber.AI
             next.y = Mathf.Clamp(Mathf.Lerp(pos.y, wantY, dt), bed.Value + waterMargin, RiverWater.Level - waterMargin);
             transform.position = next;
 
-            float effort = Mathf.Lerp(0.3f, 1f, Mathf.Clamp01(speed / Mathf.Max(0.01f, definition.swimSpeed)));
+            float effort = Mathf.Lerp(0.3f, 1f, Mathf.Clamp01((speed + flow.magnitude * hold) / Mathf.Max(0.01f, definition.swimSpeed)));
             Swim(dt, effort * (fleeing ? 1.4f : 1f), Quaternion.LookRotation(heading));
         }
 

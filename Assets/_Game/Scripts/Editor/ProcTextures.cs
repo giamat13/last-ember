@@ -469,6 +469,63 @@ namespace LastEmber.EditorTools
             return new Color(1f, 1f, 1f, Mathf.Clamp01(ring) * (0.8f + Fbm(u, v, 3, 77, 4) * 0.4f));
         }, alpha: true, maxSize: 128, clamp: true);
 
+        /// <summary>
+        /// Ripples on open water as a normal map: many small wind waves in all directions (whole wave counts per tile,
+        /// so it repeats seamlessly) over a little noise. Imported as a normal map.
+        /// </summary>
+        public static Texture2D WaterNormal()
+        {
+            const int size = 512;
+            var h = new float[size, size];
+            var rng = new System.Random(4242);
+            var waves = new List<(int kx, int ky, float amp, float phase)>();
+            for (int i = 0; i < 28; i++)
+            {
+                float len = Mathf.Lerp(2f, 11f, (float)rng.NextDouble());
+                float ang = (float)(rng.NextDouble() * Math.PI * 2.0);
+                int kx = Mathf.RoundToInt(Mathf.Cos(ang) * len), ky = Mathf.RoundToInt(Mathf.Sin(ang) * len);
+                if (kx == 0 && ky == 0) continue;
+                waves.Add((kx, ky, 1f / Mathf.Sqrt(kx * kx + ky * ky), (float)(rng.NextDouble() * Math.PI * 2.0)));
+            }
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float u = (float)x / size, v = (float)y / size, sum = 0f;
+                    foreach (var w in waves)
+                    {
+                        // sharper crests, flatter troughs, as on real small waves
+                        float sn = Mathf.Sin(2f * Mathf.PI * (w.kx * u + w.ky * v) + w.phase) * 0.5f + 0.5f;
+                        sum += w.amp * Mathf.Pow(sn, 1.6f);
+                    }
+                    h[y, x] = sum * 0.02f + (Fbm(u, v, 16, 909, 3) - 0.5f) * 0.012f;
+                }
+            var tex = Make("T_WaterNormal", size, (u, v) =>
+            {
+                int x = Mathf.Min(size - 1, (int)(u * size)), y = Mathf.Min(size - 1, (int)(v * size));
+                float dx = (h[y, (x + 1) % size] - h[y, (x + size - 1) % size]) * size * 0.5f;
+                float dy = (h[(y + 1) % size, x] - h[(y + size - 1) % size, x]) * size * 0.5f;
+                var n = new Vector3(-dx, -dy, 1f).normalized;
+                return new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f);
+            }, maxSize: 512);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(tex));
+            if (imp != null && imp.textureType != TextureImporterType.NormalMap)
+            {
+                imp.textureType = TextureImporterType.NormalMap;
+                imp.sRGBTexture = false;
+                imp.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GetAssetPath(tex));
+        }
+
+        /// <summary>Foam on water: clustered bubbles and streaks, bright where foam lies thick.</summary>
+        public static Texture2D WaterFoam() => Make("T_WaterFoam", 256, (u, v) =>
+        {
+            float clouds = Fbm(u, v, 4, 515, 4);
+            float bubbles = Value(u, v, 48, 516) * 0.6f + Value(u, v, 96, 517) * 0.4f;
+            float f = Mathf.Clamp01(clouds * 0.75f + bubbles * 0.45f - 0.12f);
+            return new Color(f, f, f, 1f);
+        }, maxSize: 256);
+
         public const int FlameTiles = 4;
 
         /// <summary>

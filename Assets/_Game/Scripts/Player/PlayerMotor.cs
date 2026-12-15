@@ -127,6 +127,17 @@ namespace LastEmber.Player
             if (inWind) speed *= settings.WindSpeedMultiplier(Vector3.Dot(wish.normalized, WindSystem.Direction), WindSystem.Strength, windBody);
             Vector3 push = inWind ? WindSystem.Direction * settings.WindPush(WindSystem.Strength, windBody) : Vector3.zero;
 
+            // the river current carries anyone in it; swimming upstream costs breath, and with none left it is slow (#154)
+            Vector3 flow = InWater ? RiverWater.FlowAt(transform.position) : Vector3.zero;
+            if (flow.sqrMagnitude > 0.0001f)
+            {
+                bool swimming = WaterDepth > settings.swimDepth;
+                push += settings.CurrentPush(flow, WaterDepth, swimming, windBody, ctx.Skills.Model.Level01(Skill.Swimming));
+                float against = swimming ? Mathf.Max(0f, -Vector3.Dot(wish, flow)) : 0f;
+                if (against > 0.01f && !ctx.Vitals.Model.TrySpendStamina(settings.currentStaminaPerSecond * against * dt))
+                    speed *= settings.currentTiredSpeed;
+            }
+
             Vector3 targetVel = wish * speed;
             Vector3 horiz = new Vector3(velocity.x, 0f, velocity.z);
             float accel = cc.isGrounded ? settings.acceleration : settings.acceleration * settings.airControl;

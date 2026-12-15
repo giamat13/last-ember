@@ -12,6 +12,12 @@ namespace LastEmber.World
     {
         [SerializeField] private float windVolume = 0.35f;
         [SerializeField] private float riverVolume = 0.35f;
+        [Tooltip("River loudness where the current is slow (x this); fast water is heard at the full volume (#154).")]
+        [SerializeField] private float riverSlowVolume = 0.35f;
+        [Tooltip("Current speeds (m/s) from slow and quiet to fast and loud.")]
+        [SerializeField] private Vector2 riverSpeedRange = new Vector2(0.3f, 1.9f);
+        [Tooltip("Pitch of slow and of fast water.")]
+        [SerializeField] private Vector2 riverPitchRange = new Vector2(0.9f, 1.12f);
         [SerializeField] private float nightVolume = 0.25f;
         [SerializeField] private float birdsVolume = 0.3f;
         [Tooltip("Most birds have left or fall silent in winter.")]
@@ -95,7 +101,11 @@ namespace LastEmber.World
                 riverNear = world != null && world.TryFindNearestRiver(ctx.transform.position, riverMaxDistance, out riverPoint);
             }
             if (riverNear) river.transform.position = Vector3.Lerp(river.transform.position, riverPoint, dt * 2f);
-            river.volume = Mathf.MoveTowards(river.volume, riverNear ? riverVolume * SoundSettings.Ambience : 0f, dt * fadeSpeed);
+            // fast water rushes loud and bright, a slow stretch murmurs, a frozen one is silent
+            float rush = riverNear ? Mathf.InverseLerp(riverSpeedRange.x, riverSpeedRange.y, RiverWater.FlowAt(riverPoint).magnitude) : 0f;
+            float riverTarget = riverNear && !RiverWater.Frozen ? riverVolume * Mathf.Lerp(riverSlowVolume, 1f, rush) * SoundSettings.Ambience : 0f;
+            river.volume = Mathf.MoveTowards(river.volume, riverTarget, dt * fadeSpeed);
+            river.pitch = Mathf.MoveTowards(river.pitch, Mathf.Lerp(riverPitchRange.x, riverPitchRange.y, rush), dt * 0.2f);
         }
 
         /// <summary>Far-off wolves: heard from a random side, not real animals (those howl when a pack comes near).</summary>

@@ -25,11 +25,13 @@ namespace LastEmber.Core
         private const string KeyLevel = "le.quality";
         private const string KeyRenderScale = "le.renderScale";
         private const string KeyShadows = "le.shadows";
+        private const string KeyWater = "le.waterDetail";
         private const string KeyViewDistance = "le.viewDistance";
         private const string KeyGrass = "le.grass";
         private const string KeyAdaptive = "le.adaptive";
         private const string KeyShowFps = "le.showFps";
 
+        private const string WaterDepthKeyword = "LE_WATER_DEPTH";
         private UniversalRenderPipelineAsset[] runtimeAssets;
         private RenderPipelineAsset[] originalAssets;
         private float adaptiveScale = 1f;
@@ -45,6 +47,7 @@ namespace LastEmber.Core
 
         // Manual overrides (negative = use the level's value).
         public float RenderScaleOverride { get => PlayerPrefs.GetFloat(KeyRenderScale, -1f); set { PlayerPrefs.SetFloat(KeyRenderScale, value); Apply(); } }
+        public int WaterDetailOverride { get => PlayerPrefs.GetInt(KeyWater, -1); set { PlayerPrefs.SetInt(KeyWater, value); Apply(); } }
         public int ShadowsOverride { get => PlayerPrefs.GetInt(KeyShadows, -1); set { PlayerPrefs.SetInt(KeyShadows, value); Apply(); } }
         public float ViewDistanceOverride { get => PlayerPrefs.GetFloat(KeyViewDistance, -1f); set { PlayerPrefs.SetFloat(KeyViewDistance, value); Apply(); } }
         public float GrassOverride { get => PlayerPrefs.GetFloat(KeyGrass, -1f); set { PlayerPrefs.SetFloat(KeyGrass, value); Apply(); } }
@@ -96,6 +99,7 @@ namespace LastEmber.Core
             // A new preset clears the manual overrides.
             PlayerPrefs.DeleteKey(KeyRenderScale);
             PlayerPrefs.DeleteKey(KeyShadows);
+            PlayerPrefs.DeleteKey(KeyWater);
             PlayerPrefs.DeleteKey(KeyViewDistance);
             PlayerPrefs.DeleteKey(KeyGrass);
             adaptiveScale = 1f;
@@ -111,6 +115,7 @@ namespace LastEmber.Core
             }
         }
 
+        public bool WaterDetailOn => WaterDetailOverride >= 0 ? WaterDetailOverride == 1 : HasProfiles && Profile.waterDetail;
         public bool ShadowsOn => ShadowsOverride >= 0 ? ShadowsOverride == 1 : HasProfiles && Profile.shadowDistance > 0f;
         public bool HasProfiles => profiles != null && profiles.Length >= 4 && profiles[0] != null;
         public float ViewDistance => ViewDistanceOverride > 0f ? ViewDistanceOverride : HasProfiles ? Profile.viewDistance : fallbackViewDistance;
@@ -140,9 +145,11 @@ namespace LastEmber.Core
                 rp.shadowDistance = ShadowsOn ? Mathf.Max(15f, p.shadowDistance) : 0f;
                 rp.msaaSampleCount = Mathf.Max(1, p.antiAliasing);
                 rp.maxAdditionalLightsCount = p.additionalLights;
+                rp.supportsCameraDepthTexture = WaterDetailOn;
                 QualitySettings.renderPipeline = rp;
             }
 
+            if (WaterDetailOn) Shader.EnableKeyword(WaterDepthKeyword); else Shader.DisableKeyword(WaterDepthKeyword);
             QualitySettings.lodBias = p.lodBias;
             QualitySettings.shadowDistance = ShadowsOn ? p.shadowDistance : 0f;
             ApplyToScene();

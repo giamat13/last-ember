@@ -70,6 +70,27 @@ namespace LastEmber.Player
         [Tooltip("How fast the vertical speed changes in water (m/s every second).")]
         public float swimAcceleration = 6f;
 
+        [Header("River current (#154)")]
+        [Tooltip("Share of the current that carries a swimmer (1 = drifts at the current's full speed).")]
+        public float currentCarrySwimming = 0.85f;
+        [Tooltip("Share of the current that pushes someone wading waist deep (less in shallower water).")]
+        public float currentCarryWading = 0.3f;
+        [Tooltip("Water this deep (m) pushes a wader with the full wading share.")]
+        public float currentWadeDepth = 0.9f;
+        [Tooltip("Share of the drift a fully trained swimmer holds against.")]
+        public float currentSkillResist = 0.35f;
+        [Tooltip("Stamina per second while swimming straight into a 1 m/s current.")]
+        public float currentStaminaPerSecond = 7f;
+        [Tooltip("Swimming speed into the current when out of breath (x this).")]
+        public float currentTiredSpeed = 0.55f;
+
+        /// <summary>How fast the current carries a body in the water (m/s). A strong build and swimming skill hold better.</summary>
+        public Vector3 CurrentPush(Vector3 flow, float depth, bool swimming, float bodyFactor, float swimSkill01)
+        {
+            float share = swimming ? currentCarrySwimming : currentCarryWading * Mathf.Clamp01(depth / Mathf.Max(0.1f, currentWadeDepth));
+            return flow * (share * bodyFactor * (1f - currentSkillResist * swimSkill01));
+        }
+
         [Header("Underwater view")]
         [Tooltip("Colour laid over the whole screen while the head is under water. Alpha is the strength.")]
         public Color underwaterTint = new Color(0.03f, 0.18f, 0.22f, 0.6f);

@@ -48,6 +48,18 @@ namespace LastEmber.World
         public float valleyWidth = 70f;
         public float bankHeight = 0.8f;
 
+        [Header("River current (#154)")]
+        [Tooltip("Speed of the current (m/s) in the middle of a deep, gently sloping stretch.")]
+        public float riverFlowSpeed = 0.9f;
+        [Tooltip("Extra speed where the valley falls steeply along the river (x this, at the steep slope below).")]
+        public float riverFlowSlopeBoost = 1.2f;
+        [Tooltip("Valley fall along the river (m per m) that counts as steep.")]
+        public float riverFlowSteepSlope = 0.08f;
+        [Tooltip("How far up and down the river (m) the valley fall is measured.")]
+        public float riverFlowSlopeSpan = 30f;
+        [Tooltip("Metres past the river's edge over which the current dies away into still water (a lake).")]
+        public float riverFlowFade = 6f;
+
         [Header("Biomes")]
         [Tooltip("One of each biome.")]
         public BiomeDefinition[] biomes = new BiomeDefinition[0];

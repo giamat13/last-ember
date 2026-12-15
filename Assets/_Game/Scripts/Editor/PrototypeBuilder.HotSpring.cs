@@ -12,7 +12,7 @@ namespace LastEmber.EditorTools
         public static void BuildHotSpring(WorldGenSettings s)
         {
             s.iceMaterial = BuildUtil.TransparentMaterial(MatDir + "/M_Ice.mat", BuildUtil.Lit, new Color(0.74f, 0.84f, 0.9f, 0.9f), false, null, 0.82f);
-            var waterMat = BuildUtil.TransparentMaterial(MatDir + "/M_HotSpring.mat", BuildUtil.Lit, new Color(0.2f, 0.4f, 0.38f, 0.78f), false, null, 0.95f);
+            var waterMat = HotSpringWaterMaterial();
             var steamMat = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "/M_Smoke.mat");
 
             var root = new GameObject("PF_HotSpring");

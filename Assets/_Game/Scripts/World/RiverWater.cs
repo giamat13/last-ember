@@ -28,6 +28,13 @@ namespace LastEmber.World
         public static System.Func<Vector3, bool> BogTest;
         public static bool IsBogAt(Vector3 p) => BogTest != null && BogTest(p);
 
+        /// <summary>The river current at a point (m/s, flat), set by the world. Unset = no current anywhere.</summary>
+        public static System.Func<Vector3, Vector3> FlowTest { get; set; }
+
+        /// <summary>The current carrying anything in the water here; nothing under the ice or on dry land.</summary>
+        public static Vector3 FlowAt(Vector3 p) =>
+            FlowTest == null || FrozenAt(p) || p.y > Level ? Vector3.zero : FlowTest(p);
+
         /// <summary>Debug: forces the ice on (true) or off (false); null = by season.</summary>
         public static bool? FreezeOverride { get; set; }
 

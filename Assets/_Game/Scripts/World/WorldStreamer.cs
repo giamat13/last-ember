@@ -102,6 +102,7 @@ namespace LastEmber.World
             RiverWater.Level = settings.waterLevel;
             RiverWater.LakeTest = p => Noise.RiverDistance(p.x, p.z) > settings.riverHalfWidth + 2f;
             RiverWater.BogTest = p => RiverWater.IsLakeAt(p) && Noise.Biomes.LandBiomeAt(p.x, p.z) == Biome.Bog;
+            RiverWater.FlowTest = p => { var d = DataAt(p.x, p.z); return d != null ? d.FlowAt(p.x, p.z) : Vector3.zero; };
             IceHoles.Radius = settings.iceHoleRadius;
             IceHoles.MakeLook = HoleLook;
 
@@ -193,6 +194,7 @@ namespace LastEmber.World
             RiverWater.Level = float.NegativeInfinity;
             RiverWater.LakeTest = null;
             RiverWater.BogTest = null;
+            RiverWater.FlowTest = null;
             RiverWater.FreezeOverride = null;
             IceHoles.Clear();
             IceHoles.MakeLook = null;
@@ -747,7 +749,11 @@ namespace LastEmber.World
             return null;
         }
 
-        /// <summary>One flat water surface per chunk at the world water level; the terrain hides the parts over land.</summary>
+        /// <summary>
+        /// The water surface of a chunk at the world water level: a grid on the height samples, only where the ground
+        /// lies near or under the water (the terrain hides the rest). Each corner carries the river current and the
+        /// depth for the water shader.
+        /// </summary>
         private void BuildWater(Chunk chunk)
         {
             var go = new GameObject("Water") { layer = WaterLayer };
@@ -755,14 +761,8 @@ namespace LastEmber.World
             go.transform.localPosition = new Vector3(0f, settings.waterLevel, 0f);
 
             float s = Size;
-            // Texture coordinates continue across chunks (one repeat every 10 m).
-            float u0 = Mathf.Repeat(chunk.data.origin.x, 10f) / 10f, v0 = Mathf.Repeat(chunk.data.origin.z, 10f) / 10f;
             var mesh = new Mesh { name = "SM_Water_Chunk" };
-            mesh.SetVertices(new[] { new Vector3(0, 0, 0), new Vector3(s, 0, 0), new Vector3(0, 0, s), new Vector3(s, 0, s) });
-            mesh.SetUVs(0, new[] { new Vector2(u0, v0), new Vector2(u0 + s / 10f, v0), new Vector2(u0, v0 + s / 10f), new Vector2(u0 + s / 10f, v0 + s / 10f) });
-            mesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
+            BuildWaterGrid(chunk.data, settings.waterLevel, mesh);
             chunk.waterMesh = mesh;
 
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -788,6 +788,46 @@ namespace LastEmber.World
             chunk.water = r;
             chunk.ice = solid;
             ShowIce(chunk);
+        }
+
+        /// <summary>Grid of the water surface: UV0 tiles every 10 m (ice), UV1 = current x, z (m/s) and 1 - depth / 4.</summary>
+        public static void BuildWaterGrid(ChunkData d, float level, Mesh mesh)
+        {
+            int n = d.res;                       // samples per side; sample i sits at (i - 1) in the ext arrays
+            float sp = d.spacing;
+            var verts = new Vector3[n * n];
+            var uv0 = new Vector2[n * n];
+            var info = new Vector3[n * n];
+            for (int z = 0; z < n; z++)
+                for (int x = 0; x < n; x++)
+                {
+                    int i = z * n + x;
+                    float wx = d.origin.x + x * sp, wz = d.origin.z + z * sp;
+                    verts[i] = new Vector3(x * sp, 0f, z * sp);
+                    uv0[i] = new Vector2(wx / 10f, wz / 10f);
+                    float depth = level - d.heightsExt[z + 1, x + 1];
+                    var f = d.FlowAt(wx, wz);
+                    info[i] = new Vector3(f.x, f.z, 1f - depth / 4f);
+                }
+            var tris = new List<int>();
+            // a quad is kept when any corner is less than this far above the water (its edge meets the bank)
+            const float above = 0.4f;
+            for (int z = 0; z < n - 1; z++)
+                for (int x = 0; x < n - 1; x++)
+                {
+                    float h = Mathf.Min(Mathf.Min(d.heightsExt[z + 1, x + 1], d.heightsExt[z + 1, x + 2]),
+                                        Mathf.Min(d.heightsExt[z + 2, x + 1], d.heightsExt[z + 2, x + 2]));
+                    if (h > level + above) continue;
+                    int a = z * n + x;
+                    tris.Add(a); tris.Add(a + n); tris.Add(a + 1);
+                    tris.Add(a + 1); tris.Add(a + n); tris.Add(a + n + 1);
+                }
+            mesh.vertices = verts;
+            mesh.SetUVs(0, uv0);
+            mesh.SetUVs(1, info);
+            mesh.SetTriangles(tris, 0);
+            mesh.normals = Enumerable.Repeat(Vector3.up, verts.Length).ToArray();
+            mesh.RecalculateBounds();
         }
 
         // =====================================================================

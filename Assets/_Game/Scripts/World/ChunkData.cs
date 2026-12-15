@@ -40,6 +40,8 @@ namespace LastEmber.World
         public float[,] heightsExt;
         /// <summary>Distance to the nearest river centre at each height sample, [z, x], same layout.</summary>
         public float[,] riverExt;
+        /// <summary>River current (m/s) at each height sample, [z, x], same layout; null when no river runs through.</summary>
+        public float[,] flowXExt, flowZExt;
         public float[,] heights01;
         public float[,,] alpha;
         /// <summary>0..1 how much snow each ground cell holds (flat open ground 1, steep rock and warm springs little), [z, x] like alpha.</summary>
@@ -65,6 +67,10 @@ namespace LastEmber.World
         public float HeightAt(float wx, float wz) => Bilinear(heightsExt, wx, wz);
 
         public float RiverDistanceAt(float wx, float wz) => Bilinear(riverExt, wx, wz);
+
+        /// <summary>The river current at a world point inside the chunk (m/s, y = 0).</summary>
+        public Vector3 FlowAt(float wx, float wz) =>
+            flowXExt == null ? Vector3.zero : new Vector3(Bilinear(flowXExt, wx, wz), 0f, Bilinear(flowZExt, wx, wz));
 
         public float SlopeAt(float wx, float wz)
         {

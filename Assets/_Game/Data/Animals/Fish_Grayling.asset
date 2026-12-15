@@ -30,3 +30,4 @@ MonoBehaviour:
   fleeRange: 3.5
   homeRadius: 6
   jumpChance: 0.15
+  currentHold: 0.9

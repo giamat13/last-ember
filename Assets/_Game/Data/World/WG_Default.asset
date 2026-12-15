@@ -36,6 +36,11 @@ MonoBehaviour:
   riverDepth: 1.8
   valleyWidth: 70
   bankHeight: 0.8
+  riverFlowSpeed: 0.9
+  riverFlowSlopeBoost: 1.2
+  riverFlowSteepSlope: 0.08
+  riverFlowSlopeSpan: 30
+  riverFlowFade: 6
   biomes:
   - {fileID: 11400000, guid: 64bb52e7a4665dd7bfac8ce411cdf4fe, type: 2}
   - {fileID: 11400000, guid: 59f9721799e255a4be49a116445dfdf1, type: 2}

@@ -108,6 +108,15 @@ namespace LastEmber.World
                     if (d.cave.HasValue) h = Caves.Shape(s, d.cave.Value, d.caveYaw, wx, wz, h);
                     d.heightsExt[z, x] = h;
                     d.riverExt[z, x] = rd;
+                    if (rd < s.riverHalfWidth + s.riverFlowFade && h < s.waterLevel)
+                    {
+                        var f = noise.RiverFlow(wx, wz, h);
+                        if (f.sqrMagnitude > 0f)
+                        {
+                            if (d.flowXExt == null) { d.flowXExt = new float[ext, ext]; d.flowZExt = new float[ext, ext]; }
+                            d.flowXExt[z, x] = f.x; d.flowZExt[z, x] = f.y;
+                        }
+                    }
                     if (x >= 1 && x <= res && z >= 1 && z <= res)
                     {
                         d.heights01[z - 1, x - 1] = h / s.terrainHeight;

@@ -49,6 +49,9 @@ namespace LastEmber.AI
         [Tooltip("Chance that a sign of this fish in the water is a leap out of it, not just a ring.")]
         public float jumpChance = 0.15f;
 
+        [Tooltip("How well it holds its place in a river current, facing upstream (1, trout and salmon) or lets it carry it (0).")]
+        [Range(0f, 1f)] public float currentHold = 0.5f;
+
         public bool InSeason(Season s) => allYear || s == season;
 
         /// <summary>Lives in this water? null = either kind.</summary>

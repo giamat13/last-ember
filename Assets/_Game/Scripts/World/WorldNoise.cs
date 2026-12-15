@@ -164,13 +164,41 @@ namespace LastEmber.World
         }
 
         /// <summary>Approximate distance in metres to the nearest river centre.</summary>
-        public float RiverDistance(float x, float z)
+        public float RiverDistance(float x, float z) => Math.Abs(RiverSide(x, z));
+
+        /// <summary>Distance to the river centre with a sign: one bank is negative, the other positive.</summary>
+        public float RiverSide(float x, float z)
         {
             float wf = s.riverWarpFrequency;
             float wx = x + warpX.Noise(x * wf, z * wf) * s.riverWarpAmplitude;
             float wz = z + warpZ.Noise(x * wf + 31.7f, z * wf - 12.3f) * s.riverWarpAmplitude;
             float r = river.Noise(wx * s.riverFrequency, wz * s.riverFrequency);
-            return Math.Abs(r) / (s.riverFrequency * 1.6f);
+            return r / (s.riverFrequency * 1.6f);
+        }
+
+        /// <summary>
+        /// The river current at a point (m/s on x and z; zero in lakes and on land). The river runs along its own centre
+        /// line, always the same way along the whole river (the signed distance never flips along it), fastest in the
+        /// middle of deep water and where the valley falls steeply, slow near the banks and in the shallows.
+        /// </summary>
+        public Vector2 RiverFlow(float x, float z, float groundHeight)
+        {
+            float side = RiverSide(x, z), d = Math.Abs(side);
+            float reach = s.riverHalfWidth + s.riverFlowFade;
+            float depth = s.waterLevel - groundHeight;
+            if (d >= reach || depth <= 0f) return Vector2.zero;
+            const float e = 1f;
+            float gx = RiverSide(x + e, z) - RiverSide(x - e, z);
+            float gz = RiverSide(x, z + e) - RiverSide(x, z - e);
+            float g = (float)Math.Sqrt(gx * gx + gz * gz);
+            if (g < 1e-5f) return Vector2.zero;
+            var along = new Vector2(-gz / g, gx / g);
+            float span = s.riverFlowSlopeSpan;
+            float fall = Math.Abs(LandHeight(x + along.x * span, z + along.y * span) - LandHeight(x - along.x * span, z - along.y * span)) / (2f * span);
+            float steep = Math.Min(1f, fall / Math.Max(0.001f, s.riverFlowSteepSlope));
+            float deep = (float)Math.Pow(Math.Min(1f, depth / Math.Max(0.1f, s.riverDepth)), 0.6);
+            float speed = s.riverFlowSpeed * deep * (1f + s.riverFlowSlopeBoost * steep) * (1f - SmoothStep(s.riverHalfWidth, reach, d));
+            return along * speed;
         }
 
         /// <summary>Final ground height in metres.</summary>
