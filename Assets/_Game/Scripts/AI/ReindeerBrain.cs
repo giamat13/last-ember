@@ -40,15 +40,8 @@ namespace LastEmber.AI
         [SerializeField] private float baitCheckSeconds = 3f;
 
         [Header("Wounds")]
-        [Tooltip("Health lost per real second while it bleeds.")]
-        [SerializeField] private float bleedPerSecond = 0.8f;
-        [Tooltip("Seconds of bleeding a hit adds, per point of damage.")]
-        [SerializeField] private float bleedSecondsPerDamage = 3f;
         [Tooltip("At no health left it runs this share of its full speed.")]
         [SerializeField, Range(0f, 1f)] private float weakSpeedFactor = 0.45f;
-        [Tooltip("A drop of blood every this many metres while it bleeds.")]
-        [SerializeField] private float bloodSpacing = 1.6f;
-        [SerializeField] private BloodDrop bloodPrefab;
 
         [Header("Antlers")]
         [Tooltip("Chance that a reindeer met in spring sheds an antler while you are near.")]
@@ -61,8 +54,8 @@ namespace LastEmber.AI
         public static IReadOnlyList<ReindeerBrain> All => all;
 
         private State state;
-        private float stateTime, watchFor, nextMove, bleedLeft, nextBaitCheck, shedAt = -1f;
-        private Vector3 fleeFrom, lastBlood;
+        private float stateTime, watchFor, nextMove, nextBaitCheck, shedAt = -1f;
+        private Vector3 fleeFrom;
         private float chasedUntil;
         private WorldItem bait;
 
@@ -84,7 +77,6 @@ namespace LastEmber.AI
 
         protected override void OnSpawned()
         {
-            bleedLeft = 0f;
             chasedUntil = 0f;
             bait = null;
             shedAt = GameClock.Season == Season.Spring && antler != null && Random.value < springShedChance
@@ -102,8 +94,7 @@ namespace LastEmber.AI
         protected override void Think(float dt, float distToPlayer)
         {
             stateTime += dt;
-            TickBleeding(dt);
-            if (IsDead) return;
+            if (IsBleeding && state == State.Flee && agent.enabled) agent.speed = FleeSpeed();
             // only a predator's chase wears it down
             bool chased = Time.time < chasedUntil;
             endurance.Tick(dt, chased);
@@ -218,25 +209,7 @@ namespace LastEmber.AI
 
         protected override void OnHurt(HitInfo hit)
         {
-            bleedLeft += hit.Damage * bleedSecondsPerDamage;
             AlarmHerd(player != null ? player.position : hit.Point - hit.Direction * 5f);
-        }
-
-        private void TickBleeding(float dt)
-        {
-            if (bleedLeft <= 0f) return;
-            bleedLeft -= dt;
-            if ((transform.position - lastBlood).sqrMagnitude > bloodSpacing * bloodSpacing)
-            {
-                lastBlood = transform.position;
-                if (bloodPrefab != null)
-                {
-                    var ctx = PlayerContext.Local;
-                    BloodDrop.Place(bloodPrefab, transform.position, ctx != null ? ctx.Skills.Model.Perception01 : 0f);
-                }
-            }
-            LoseHealth(bleedPerSecond * dt);
-            if (!IsDead && state == State.Flee && agent.enabled) agent.speed = FleeSpeed();
         }
 
         // ---------- Bait and antlers ----------

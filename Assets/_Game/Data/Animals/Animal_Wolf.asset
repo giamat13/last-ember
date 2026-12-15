@@ -17,6 +17,10 @@ MonoBehaviour:
   health: 60
   hurtSound: 
   trackKind: 3
+  bleedSecondsPerDamage: 2
+  bleedHealthPerSecond: 0.009
+  bloodSpacing: 1.6
+  bloodScale: 1
   walkSpeed: 1.5
   runSpeed: 8.5
   turnSpeed: 300

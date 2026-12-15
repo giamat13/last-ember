@@ -42,6 +42,7 @@ namespace LastEmber.EditorTools
         {
             var d = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_Bear.asset");
             d.id = "bear"; d.displayName = "Brown bear"; d.health = 160f;
+            d.bleedSecondsPerDamage = 1.5f; d.bloodScale = 1.4f;
             d.walkSpeed = 1.3f; d.runSpeed = 8.5f; d.turnSpeed = 200f;
             d.sprintSeconds = 0f;
             d.sightRange = 20f; d.sightAngle = 200f; d.nightSightMultiplier = 0.5f; d.fogSightFactor = 0.6f; d.hearing = 1f; d.smellRange = 40f; d.suspicionSeconds = 1f;
@@ -80,6 +81,7 @@ namespace LastEmber.EditorTools
             P("SK_Bear_Tail", body, new Vector3(0, 0.01f, -0.78f));
 
             var brain = root.AddComponent<BearBrain>();
+            BuildUtil.Set(brain, "bloodPrefab", BloodPrefab());
             BuildUtil.Set(brain, "definition", b.bear);
             BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 0.9f));
             BuildUtil.Set(brain, "fishLeftover", b.items["fish_salmon"]);

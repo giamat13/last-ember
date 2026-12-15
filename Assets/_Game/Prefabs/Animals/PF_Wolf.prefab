@@ -145,6 +145,7 @@ MonoBehaviour:
   sleepDistance: 110
   thinkInterval: 0.1
   onFire: {fileID: 8872248888957781496}
+  bloodPrefab: {fileID: 5735466242250535136, guid: ec02e80feee4e47489dc233a14698318, type: 3}
   eyes:
   - {fileID: 1688624982685205534}
   - {fileID: 8269024131247334330}

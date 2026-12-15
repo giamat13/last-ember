@@ -580,6 +580,7 @@ MonoBehaviour:
   sleepDistance: 110
   thinkInterval: 0.1
   onFire: {fileID: 7553552162946122885}
+  bloodPrefab: {fileID: 5735466242250535136, guid: ec02e80feee4e47489dc233a14698318, type: 3}
   personalSpace: 16
   chargeDistance: 8
   warnSeconds: 4

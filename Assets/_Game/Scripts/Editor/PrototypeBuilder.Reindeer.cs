@@ -40,6 +40,7 @@ namespace LastEmber.EditorTools
         {
             var d = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_Reindeer.asset");
             d.id = "reindeer"; d.displayName = "Reindeer"; d.health = 90f; d.hurtSound = "snort";
+            d.bleedSecondsPerDamage = 3f;
             d.walkSpeed = 1.4f; d.runSpeed = 12f; d.turnSpeed = 280f;
             d.sprintSeconds = 6f; d.recoverySeconds = 40f; d.recoveredFraction = 0.5f; d.tiredRunSpeed = 6f;
             d.foodIds = new[] { "wild_apple", "wild_pear", "wild_cherries", "rowan_berries" };
@@ -62,6 +63,9 @@ namespace LastEmber.EditorTools
         }
 
         /// <summary>A drop of blood: a flat, dark red blob (pooled by BloodDrop).</summary>
+        private static BloodDrop bloodDrop;
+        private static BloodDrop BloodPrefab() => bloodDrop != null ? bloodDrop : bloodDrop = BuildBloodDrop();
+
         private static BloodDrop BuildBloodDrop()
         {
             var mat = BuildUtil.LitMaterial(MatDir + "/M_Blood.mat", new Color(0.22f, 0.02f, 0.02f), null, 0.75f);
@@ -98,7 +102,7 @@ namespace LastEmber.EditorTools
             var brain = root.AddComponent<ReindeerBrain>();
             BuildUtil.Set(brain, "definition", def);
             BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 1.2f));
-            BuildUtil.Set(brain, "bloodPrefab", BuildBloodDrop());
+            BuildUtil.Set(brain, "bloodPrefab", BloodPrefab());
             BuildUtil.Set(brain, "antler", b.items["antler"]);
             var gait = root.AddComponent<AnimalGait>();
             BuildUtil.Set(gait, "body", body);

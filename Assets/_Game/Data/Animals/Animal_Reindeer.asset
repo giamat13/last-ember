@@ -17,6 +17,10 @@ MonoBehaviour:
   health: 90
   hurtSound: snort
   trackKind: 2
+  bleedSecondsPerDamage: 3
+  bleedHealthPerSecond: 0.009
+  bloodSpacing: 1.6
+  bloodScale: 1
   walkSpeed: 1.4
   runSpeed: 12
   turnSpeed: 280

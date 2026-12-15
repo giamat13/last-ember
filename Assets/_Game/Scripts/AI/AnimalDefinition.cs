@@ -16,6 +16,16 @@ namespace LastEmber.AI
         [Tooltip("The footprint it leaves in the snow (sizes and stride in WeatherSettings).")]
         public LastEmber.Core.TrackKind trackKind;
 
+        [Header("Wounds")]
+        [Tooltip("Seconds of bleeding a hit adds, per point of damage. 0 = it does not bleed.")]
+        public float bleedSecondsPerDamage;
+        [Tooltip("Share of its full health lost per real second while it bleeds.")]
+        public float bleedHealthPerSecond = 0.009f;
+        [Tooltip("A drop of blood every this many metres while it bleeds (a heavy wound: closer, a light one: further).")]
+        public float bloodSpacing = 1.6f;
+        [Tooltip("Size of its drops (a big animal leaves bigger ones).")]
+        public float bloodScale = 1f;
+
         [Header("Speeds (m/s)")]
         public float walkSpeed = 1.2f;
         public float runSpeed = 9f;

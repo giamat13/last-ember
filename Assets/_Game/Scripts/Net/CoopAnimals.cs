@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using LastEmber.AI;
 using LastEmber.Player;
+using LastEmber.World;
 using UnityEngine;
 
 namespace LastEmber.Net
@@ -13,7 +14,7 @@ namespace LastEmber.Net
     /// </summary>
     public class CoopAnimals : MonoBehaviour
     {
-        private const string SnapChannel = "animals", HitChannel = "ahit", ButcherChannel = "abutcher";
+        private const string SnapChannel = "animals", HitChannel = "ahit", ButcherChannel = "abutcher", BloodChannel = "ablood";
 
         [Tooltip("A guest closer than this (m) to the host sees the host's animals.")]
         [SerializeField] private float shareDistance = 150f;
@@ -25,6 +26,8 @@ namespace LastEmber.Net
         [Serializable] private class Animal { public int id; public string kind; public Vector3 p; public float y, s, h; public bool dead; }
         [Serializable] private class Snapshot { public Vector3 host; public List<Animal> a = new List<Animal>(); }
         [Serializable] private class Hit { public int id; public float damage; public bool fire; public Vector3 point, dir; }
+
+        [Serializable] private class Blood { public Vector3 p; public float s; }
 
         private sealed class Shown { public AnimalBrain brain; public Vector3 pos; public float yaw; public bool dead; }
 
@@ -46,6 +49,11 @@ namespace LastEmber.Net
             CoopNet.Listen(SnapChannel, OnSnapshot);
             CoopNet.Listen(HitChannel, OnHit);
             CoopNet.Listen(ButcherChannel, OnButcher);
+            CoopNet.Listen(BloodChannel, OnBlood);
+            AnimalBrain.BloodLaid = (at, size) =>
+            {
+                if (CoopNet.IsHost) CoopNet.SendToGuests(BloodChannel, JsonUtility.ToJson(new Blood { p = at, s = size }));
+            };
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -182,6 +190,17 @@ namespace LastEmber.Net
             if (h == null || !float.IsFinite(h.damage) || !float.IsFinite(h.point.x) || !float.IsFinite(h.dir.x)) return;
             if (!instance.hostAnimals.TryGetValue(h.id, out var b) || b == null || b.IsDead) return;
             b.TakeHit(new HitInfo { Damage = Mathf.Clamp(h.damage, 0f, 500f), Fire = h.fire, Point = h.point, Direction = h.dir });
+        }
+
+        /// <summary>The host laid a drop of blood: lay the same one here, while the host's animals are shown.</summary>
+        private static void OnBlood(ulong from, string text)
+        {
+            if (instance == null || CoopNet.IsHost || from != CoopNet.HostId || !AnimalSpawner.ShowingHostAnimals || BloodDrop.Default == null) return;
+            Blood b;
+            try { b = JsonUtility.FromJson<Blood>(text); } catch (ArgumentException) { return; }
+            if (b == null || !float.IsFinite(b.p.x) || !float.IsFinite(b.p.y) || !float.IsFinite(b.p.z) || !float.IsFinite(b.s)) return;
+            var ctx = PlayerContext.Local;
+            BloodDrop.Place(BloodDrop.Default, b.p, ctx != null ? ctx.Skills.Model.Perception01 : 0f, Mathf.Clamp(b.s, 0.2f, 4f));
         }
 
         private static void OnButcher(ulong from, string text)

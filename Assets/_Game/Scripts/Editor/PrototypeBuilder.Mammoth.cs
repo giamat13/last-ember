@@ -42,6 +42,7 @@ namespace LastEmber.EditorTools
         {
             var d = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_Mammoth.asset");
             d.id = "mammoth"; d.displayName = "Woolly mammoth"; d.health = 1500f; d.hurtSound = "trumpet";
+            d.bleedSecondsPerDamage = 0.3f; d.bloodScale = 2f;
             d.walkSpeed = 1.1f; d.runSpeed = 7f; d.turnSpeed = 70f;
             d.sprintSeconds = 25f; d.recoverySeconds = 60f; d.recoveredFraction = 0.5f; d.tiredRunSpeed = 3.5f;
             d.sightRange = 18f; d.sightAngle = 240f; d.nightSightMultiplier = 0.5f; d.fogSightFactor = 0.4f;
@@ -82,6 +83,7 @@ namespace LastEmber.EditorTools
             P("SK_Mammoth_Tail", body, new Vector3(0, -0.05f, -1.85f));
 
             var brain = root.AddComponent<MammothBrain>();
+            BuildUtil.Set(brain, "bloodPrefab", BloodPrefab());
             BuildUtil.Set(brain, "definition", def);
             BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 2.5f));
             var gait = root.AddComponent<AnimalGait>();

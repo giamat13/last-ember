@@ -17,6 +17,10 @@ MonoBehaviour:
   health: 1500
   hurtSound: trumpet
   trackKind: 6
+  bleedSecondsPerDamage: 0.3
+  bleedHealthPerSecond: 0.009
+  bloodSpacing: 1.6
+  bloodScale: 2
   walkSpeed: 1.1
   runSpeed: 7
   turnSpeed: 70

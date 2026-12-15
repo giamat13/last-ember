@@ -127,3 +127,6 @@ Done: 22-step guide for beginners (never asks the impossible: what is missing sh
 - **Clouds, rain, morning fog, lightning (2026-12-13, #60 #124 #123 #193):** from the seed and clock. Rain soaks you without a roof or hide and puts out fires with no roof (25 game minutes); fog cuts sight for you and the animals; lightning sets trees alight - light a torch or fill an ember carrier there. Debug `weather cloudy|rain|fog|thunder`. Not yet tried in game.
 
 - **Wetness (#111):** a soaked hide insulates half; by day in the open you dry faster. To check in play: get wet, watch "You are wet" in the bag go away sooner by day than by night.
+
+## 2026-12-15: blood trails (#52)
+All hunted animals bleed (reindeer, wolf, bear, mammoth), drops show snow/ground colour, dry and fade, synced to co-op guests. Not tried in game yet: check a wounded wolf/bear leaves drops, snow vs grass colour, guest sees the same drops. Tests: BloodTrailTests.

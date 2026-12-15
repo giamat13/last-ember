@@ -17,6 +17,10 @@ MonoBehaviour:
   health: 280
   hurtSound: roar
   trackKind: 5
+  bleedSecondsPerDamage: 1.5
+  bleedHealthPerSecond: 0.009
+  bloodSpacing: 1.6
+  bloodScale: 1.4
   walkSpeed: 1.3
   runSpeed: 8.5
   turnSpeed: 200

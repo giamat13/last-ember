@@ -501,6 +501,7 @@ namespace LastEmber.EditorTools
 
             var w = b.wolf = BuildUtil.LoadOrCreate<AnimalDefinition>(DataDir + "/Animals/Animal_Wolf.asset");
             w.id = "wolf"; w.displayName = "Wolf"; w.health = 60f; // 3 plain spear hits (22 each)
+            w.bleedSecondsPerDamage = 2f;
             w.walkSpeed = 1.5f; w.runSpeed = 8.5f; w.turnSpeed = 300f;
             w.preyIds = new[] { "hare", "reindeer" };
             w.sightRange = 30f; w.sightAngle = 200f; w.nightSightMultiplier = 0.9f; w.fogSightFactor = 0.3f; w.hearing = 1.2f; w.smellRange = 30f; w.suspicionSeconds = 0.8f;
@@ -1277,6 +1278,7 @@ namespace LastEmber.EditorTools
 
             if (!pup) AddClue(root, CueType.SeeHunter, 0.6f);
             var brain = pup ? (AnimalBrain)root.AddComponent<CompanionBrain>() : root.AddComponent<WolfBrain>();
+            if (!pup) BuildUtil.Set(brain, "bloodPrefab", BloodPrefab());
             BuildUtil.Set(brain, "definition", pup ? b.pup : b.wolf);
             BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 0.55f));
             if (!pup) BuildUtil.Set(brain, "eyes", eyes.Cast<Object>().ToArray());

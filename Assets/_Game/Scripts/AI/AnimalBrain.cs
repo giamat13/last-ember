@@ -31,6 +31,13 @@ namespace LastEmber.AI
         private bool hasWaterSpot;
         public bool IsBurning => burnLeft > 0f;
         protected bool restoring;
+        [Tooltip("The drop of blood it leaves while it bleeds (set by PrototypeBuilder).")]
+        [SerializeField] private BloodDrop bloodPrefab;
+        private float bleedLeft, bleedSeverity;
+        private Vector3 lastBlood;
+        protected bool IsBleeding => bleedLeft > 0f;
+        /// <summary>Host: a drop of blood was laid here (position, size). The network part sends it to guests.</summary>
+        public static System.Action<Vector3, float> BloodLaid;
 
         public AnimalDefinition Definition => definition;
         public bool IsDead { get; private set; }
@@ -84,6 +91,8 @@ namespace LastEmber.AI
             IsDead = false;
             IsTrapped = false;
             Douse();
+            bleedLeft = 0f;
+            if (bloodPrefab != null) BloodDrop.Default = bloodPrefab;
             endurance = new Endurance(definition.sprintSeconds, definition.recoverySeconds, definition.recoveredFraction);
             senses?.Dispose();
             senses = new AnimalSenses(definition, transform);
@@ -148,6 +157,8 @@ namespace LastEmber.AI
             float dt = thinkInterval - thinkTimer;
             thinkTimer = thinkInterval;
             senses.Tick(dt);
+            TickBleeding(dt);
+            if (IsDead) return;
             Think(dt, dist);
         }
 
@@ -208,7 +219,34 @@ namespace LastEmber.AI
             if (health <= 0f) { Die(); return; }
             if (hit.Fire && definition.burnSeconds > 0f) { Ignite(); return; }
             senses.Alert(hit.Source != null ? hit.Source.transform.position : hit.Point - hit.Direction * 5f);
-            if (!IsTrapped) OnHurt(hit);
+            if (!IsTrapped) { StartBleeding(hit); OnHurt(hit); }
+        }
+
+        // ---------- Wounds: a hurt animal bleeds, and the drops show where it ran ----------
+
+        private void StartBleeding(HitInfo hit)
+        {
+            if (definition.bleedSecondsPerDamage <= 0f) return;
+            bleedLeft += hit.Damage * definition.bleedSecondsPerDamage;
+            bleedSeverity = Mathf.Max(bleedSeverity, Mathf.Clamp01(hit.Damage / (definition.health * 0.5f)));
+        }
+
+        private void TickBleeding(float dt)
+        {
+            if (bleedLeft <= 0f || IsDead) return;
+            bleedLeft -= dt;
+            if (bleedLeft <= 0f) bleedSeverity = 0f;
+            // a light wound drips seldom and small, a heavy one leaves a clear trail
+            float spacing = definition.bloodSpacing / Mathf.Lerp(0.5f, 1.5f, bleedSeverity);
+            if (bloodPrefab != null && (transform.position - lastBlood).sqrMagnitude > spacing * spacing)
+            {
+                lastBlood = transform.position;
+                float size = Mathf.Lerp(0.6f, 1.2f, bleedSeverity) * definition.bloodScale;
+                var ctx = PlayerContext.Local;
+                BloodDrop.Place(bloodPrefab, transform.position, ctx != null ? ctx.Skills.Model.Perception01 : 0f, size);
+                BloodLaid?.Invoke(transform.position, size);
+            }
+            LoseHealth(definition.bleedHealthPerSecond * definition.health * dt);
         }
 
         /// <summary>Set alight: it runs to the nearest shallow water, the fire goes out there, then it carries on.</summary>
