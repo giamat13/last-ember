@@ -196,6 +196,7 @@ namespace LastEmber.Core
             {"coop.shared.busy", "This world could not be opened now. Try again in a minute."},
             {"coop.shared.closed", "This world is not open any more."},
             {"coop.shared.offline", "No internet. Always-open worlds are played online only, so everyone keeps the same world."},
+            {"coop.shared.update", "This world was saved by version {0} or later. Update the game to play it."},
             {"coop.public.always", "{0}   (always open)"},
             {"menu.start", "Start"},
             {"menu.human", "You are"},

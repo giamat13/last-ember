@@ -104,6 +104,7 @@ namespace LastEmber.Net
                     await Cloud.Set($"{Collection}/{code}/parts/{i}", new Dictionary<string, object> { { "data", parts[i] } });
                 meta["parts"] = parts.Count;
                 meta["saved"] = world.savedAtUtc ?? "";
+                meta["minVersion"] = NewerOf(Cloud.Str(doc, "minVersion"), Application.version); // only ever goes up
                 await Cloud.Set($"{Collection}/{code}", meta);
             }
             finally { uploading = false; }
@@ -164,6 +165,25 @@ namespace LastEmber.Net
         private static bool running;       // this computer runs SharedCode
         private static string runningId;   // its local copy
         private static int beatRun;        // stops an old heartbeat loop
+
+        /// <summary>How strong this computer is: cores x GHz + GB of memory + GB of graphics memory.</summary>
+        public static float PerformanceScore =>
+            SystemInfo.processorCount * SystemInfo.processorFrequency / 1000f + SystemInfo.systemMemorySize / 1024f + SystemInfo.graphicsMemorySize / 1024f;
+
+        /// <summary>How long a friend waits before taking over a world nobody runs: the stronger the computer, the shorter.</summary>
+        public static int TakeoverDelayMs(float score)
+        {
+            var s = CloudSettings.Instance;
+            return Mathf.Min(s.takeoverMaxMs, s.takeoverBaseMs + Mathf.RoundToInt(s.takeoverSpreadMs / Mathf.Max(1f, score)));
+        }
+
+        /// <summary>The later of two game versions (an unreadable one loses).</summary>
+        public static string NewerOf(string a, string b) =>
+            !Version.TryParse(a, out var va) ? b : !Version.TryParse(b, out var vb) ? a : va >= vb ? a : b;
+
+        /// <summary>The world was saved by a later game than this one (older worlds have no minVersion: fine).</summary>
+        public static bool NeedsUpdate(JObject doc) =>
+            Version.TryParse(Cloud.Str(doc, "minVersion"), out var need) && Version.TryParse(Application.version, out var mine) && need > mine;
 
         public static bool IsShared(JObject doc) => doc != null && PrivacyOf(doc) != WorldPrivacy.Solo && Cloud.Bool(doc, "alwaysOpen");
 

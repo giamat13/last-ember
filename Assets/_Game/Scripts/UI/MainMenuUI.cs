@@ -520,8 +520,8 @@ namespace LastEmber.UI
         private async void RejoinShared(string code)
         {
             CloudWorlds.Rejoin = null;
-            // Friends dropped together should not all try to run the world at the same moment.
-            await Task.Delay(UnityEngine.Random.Range(500, 4000));
+            // Friends dropped together should not all try to run the world at the same moment: the strongest computer goes first.
+            await Task.Delay(CloudWorlds.TakeoverDelayMs(CloudWorlds.PerformanceScore) + UnityEngine.Random.Range(0, 300));
             if (this != null) OpenShared(code);
         }
 
@@ -551,6 +551,7 @@ namespace LastEmber.UI
             {
                 var doc = await Cloud.Get("worlds/" + code);
                 if (!CloudWorlds.IsShared(doc)) throw new Exception(Loc.Get("coop.shared.closed"));
+                if (CloudWorlds.NeedsUpdate(doc)) throw new Exception(Loc.Format("coop.shared.update", Cloud.Str(doc, "minVersion")));
                 string session = Cloud.Str(doc, "hostSession");
                 if (!CloudWorlds.RunByOther(doc))
                 {

@@ -30,8 +30,12 @@ namespace LastEmber.UI
         private TextMeshProUGUI status;
         private UnityWebRequest request;
 
+        // shortcut: off for this release (user, 2026-12-15); set to true to bring the automatic update back
+        private const bool Enabled = false;
+
         public static void Run(GameObject host, RectTransform root)
         {
+            if (!Enabled) return;
             if (checkedThisRun || Application.isEditor || Application.platform != RuntimePlatform.WindowsPlayer) return;
             checkedThisRun = true;
             var update = host.AddComponent<AutoUpdate>();

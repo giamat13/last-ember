@@ -298,3 +298,4 @@ Hares are now fixed per 128 m area by the world seed (biome and perception move 
 
 ## 2026-12-15 - Human type chosen in the character creator
 The kind of person (sapiens/Neanderthal/Denisovan) moved from world creation to the character creator, saved in CharacterLook.human, so each player (guests too) picks their own. Old saves: empty = the world species.
+- 2026-12-15 (user): Always-open worlds remember the newest game version that saved them (`minVersion` in the cloud copy, only goes up). An older game gets "update the game" instead of a failed load. After the runner leaves, the friend with the strongest computer (cores x GHz + RAM + VRAM) takes over first. Auto update is OFF in v0.3.1 (`AutoUpdate.Enabled`). Not done yet: handing the run to a friend while the runner is in the pause screen (needs a real host migration).

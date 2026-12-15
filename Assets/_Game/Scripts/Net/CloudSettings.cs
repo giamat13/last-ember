@@ -26,6 +26,11 @@ namespace LastEmber.Net
         [Tooltip("...and give up after this many tries (should outlast missedBeats x heartbeatSeconds).")]
         [Min(1)] public int joinRetries = 24;
 
+        [Tooltip("The runner left: friends wait this long (ms) plus the spread divided by their computer's strength score, so the strongest computer takes over first.")]
+        [Min(0)] public int takeoverBaseMs = 500;
+        [Min(1)] public int takeoverSpreadMs = 40000;
+        [Min(0)] public int takeoverMaxMs = 4000;
+
         private static CloudSettings instance;
         public static CloudSettings Instance => instance != null ? instance : instance = Resources.Load<CloudSettings>("CloudSettings");
     }
