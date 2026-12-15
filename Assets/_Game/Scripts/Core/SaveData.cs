@@ -28,6 +28,7 @@ namespace LastEmber.Core
         public bool packSentTonight;
         public List<string> legendsSlain = new List<string>(); // legendary animals killed in this world, by id (#79; old saves: empty)
         public List<string> emptyDens = new List<string>(); // cave dens whose bear was killed, "cx,cz:year" (old saves: empty)
+        public List<string> areaKills = new List<string>(); // hares killed per area, "cx,cz,day" (old saves: empty)
         public bool cheatsUsed;
         public List<CheatHistoryEntrySave> cheatHistory = new List<CheatHistoryEntrySave>();
 

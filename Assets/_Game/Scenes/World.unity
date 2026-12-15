@@ -229,7 +229,10 @@ MonoBehaviour:
   pupPrefab: {fileID: 6074542000750140377, guid: ff9808e1301ba31418aacdd339c8ab60, type: 3}
   orphanChance: 0.35
   orphanPerceptionBonus: 0.3
-  hareCount: 6
+  haresPerArea: 3
+  areaSize: 128
+  hareRegrowDays: 4
+  perceptionAreaBonus: 0.5
   wolfPackMin: 2
   wolfPackMax: 3
   minSpawnDistance: 55

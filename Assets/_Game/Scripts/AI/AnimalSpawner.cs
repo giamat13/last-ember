@@ -53,7 +53,10 @@ namespace LastEmber.AI
         [SerializeField] private float legendCallChance = 0.03f;
         [Tooltip("A call is heard from no farther than this (m), in the direction of its home.")]
         [SerializeField] private float legendCallDistance = 140f;
-        [SerializeField] private int hareCount = 6;
+        [SerializeField] private float haresPerArea = 3f; // expected hares in one area (before biome and perception)
+        [SerializeField] private float areaSize = 128f;
+        [SerializeField] private int hareRegrowDays = 4; // a killed hare of an area is replaced after this many days
+        [SerializeField] private float perceptionAreaBonus = 0.5f;
         [SerializeField] private int wolfPackMin = 2;
         [SerializeField] private int wolfPackMax = 3;
         [SerializeField] private float minSpawnDistance = 55f;
@@ -87,6 +90,7 @@ namespace LastEmber.AI
         private double noCarryUntil;
         private readonly List<AnimalBrain> pups = new List<AnimalBrain>(); // at most one, plus debug ones
         private readonly List<AnimalBrain> legends = new List<AnimalBrain>();
+        private readonly List<Vector3Int> areaKills = new List<Vector3Int>(); // x, z = area, y = day of the kill (saved)
         private readonly HashSet<string> legendsSlain = new HashSet<string>(); // saved
         private readonly HashSet<string> legendsHeard = new HashSet<string>(); // first call told this session
         // Debug-spawned animals are deliberately exempt from the normal out-of-sight cleanup.
@@ -133,6 +137,7 @@ namespace LastEmber.AI
             data.animals.AddRange(waiting);
             data.emptyDens.AddRange(emptyDens);
             data.legendsSlain.AddRange(legendsSlain);
+            foreach (var k in areaKills) data.areaKills.Add(k.x + "," + k.z + "," + k.y);
         }
 
         public void Restore(SaveData data)
@@ -146,6 +151,13 @@ namespace LastEmber.AI
             if (data.emptyDens != null) emptyDens.UnionWith(data.emptyDens);
             legendsSlain.Clear();
             if (data.legendsSlain != null) legendsSlain.UnionWith(data.legendsSlain);
+            areaKills.Clear();
+            if (data.areaKills != null)
+                foreach (var t in data.areaKills)
+                {
+                    var f = t.Split(',');
+                    if (f.Length == 3 && int.TryParse(f[0], out var x) && int.TryParse(f[1], out var z) && int.TryParse(f[2], out var d)) areaKills.Add(new Vector3Int(x, d, z));
+                }
         }
 
         private void SpawnWaiting()
@@ -187,9 +199,75 @@ namespace LastEmber.AI
         }
 
         /// <summary>A slain wolf may leave a pup behind (#78), while you have none.</summary>
+        /// <summary>Area (cell) of a world position.</summary>
+        public static Vector2Int AreaOf(Vector3 p, float size) => new Vector2Int(Mathf.FloorToInt(p.x / size), Mathf.FloorToInt(p.z / size));
+
+        /// <summary>How many hares an area holds: fixed by the world seed and the area, never by where you stand.</summary>
+        public static int AreaHareCount(int seed, Vector2Int area, float expected)
+        {
+            var rng = new System.Random(unchecked(seed * 7919 + area.x * 104729 + area.y * 15485863 + 131));
+            return Mathf.Max(0, Mathf.FloorToInt(expected + (float)rng.NextDouble()));
+        }
+
+        /// <summary>Kills of this area still waiting to regrow.</summary>
+        public static int RecentKills(IReadOnlyList<Vector3Int> kills, Vector2Int area, int day, int regrowDays)
+        {
+            int n = 0;
+            foreach (var k in kills) if (k.x == area.x && k.z == area.y && day - k.y < regrowDays) n++;
+            return n;
+        }
+
+        // The hare you hit is the nearest one to you; its area loses one for a few days.
+        private void RecordHareKill(Vector3 me)
+        {
+            AnimalBrain best = null;
+            float bd = float.MaxValue;
+            foreach (var h in hares)
+            {
+                if (h == null) continue;
+                float d = (h.transform.position - me).sqrMagnitude;
+                if (d < bd) { bd = d; best = h; }
+            }
+            if (best == null) return;
+            var a = AreaOf(best.transform.position, areaSize);
+            areaKills.RemoveAll(k => GameClock.Day - k.y >= hareRegrowDays);
+            areaKills.Add(new Vector3Int(a.x, GameClock.Day, a.y));
+        }
+
+        private int HaresInArea(Vector2Int area)
+        {
+            int n = 0;
+            foreach (var h in hares) if (!h.IsDead && AreaOf(h.transform.position, areaSize) == area) n++;
+            foreach (var s in waiting) if (!s.dead && s.kind == HareKind && AreaOf(s.position, areaSize) == area) n++;
+            return n;
+        }
+
+        /// <summary>Tops up one area of the ring around you that has fewer hares than the world gave it.</summary>
+        private void FillAreas(PlayerContext ctx)
+        {
+            var noise = WorldStreamer.Instance != null ? WorldStreamer.Instance.Noise : null;
+            if (noise == null || harePrefab == null) return;
+            Vector3 me = ctx.transform.position;
+            var c = AreaOf(me, areaSize);
+            int r = Mathf.CeilToInt(maxSpawnDistance / areaSize);
+            float bonus = 1f + perceptionAreaBonus * ctx.Skills.Model.Perception01;
+            for (int dx = -r; dx <= r; dx++)
+                for (int dz = -r; dz <= r; dz++)
+                {
+                    var area = new Vector2Int(c.x + dx, c.y + dz);
+                    var mid = new Vector3((area.x + 0.5f) * areaSize, 0f, (area.y + 0.5f) * areaSize);
+                    float chance = noise.Biomes.Get(noise.BiomeAt(mid.x, mid.z)).hares;
+                    int want = AreaHareCount(noise.Seed, area, haresPerArea * chance * bonus) - RecentKills(areaKills, area, GameClock.Day, hareRegrowDays);
+                    if (HaresInArea(area) >= want || !TryFindSpawnPoint(ctx, out var p, b => 1f, area)) continue;
+                    hares.Add(Spawn(harePrefab, p));
+                    return; // one per check, like before
+                }
+        }
+
         private void OnKill(string id)
         {
             var ctx = PlayerContext.Local;
+            if (id == HareKind && ctx != null && !ShowingHostAnimals) RecordHareKill(ctx.transform.position);
             if (id != WolfKind || pupPrefab == null || ctx == null || ShowingHostAnimals) return;
             foreach (var p in pups) if (p != null && p.gameObject.activeSelf) return;
             foreach (var s in waiting) if (s.kind == PupKind && !s.dead) return;
@@ -351,11 +429,7 @@ namespace LastEmber.AI
             TrySpawnHerd(ctx, mammothPrefab, mammoths, MammothKind, herdChance, autumnHerdChance, b => b.mammoths);
             TrySpawnHerd(ctx, reindeerPrefab, reindeer, ReindeerKind, reindeerChance, autumnReindeerChance, b => b.reindeer);
 
-            int aliveHares = 0;
-            foreach (var h in hares) if (!h.IsDead) aliveHares++;
-            foreach (var s in waiting) if (!s.dead && s.kind == HareKind) aliveHares++;
-            if (aliveHares < hareCount && harePrefab != null && TryFindSpawnPoint(ctx, out var p, b => b.hares))
-                hares.Add(Spawn(harePrefab, p));
+            FillAreas(ctx);
 
             // The world goes on forever: animals left far behind are put away (far animals don't think).
             Vector3 me = ctx.transform.position;
@@ -541,7 +615,7 @@ namespace LastEmber.AI
         }
 
         /// <summary>A hidden spot on the ground near the player; each biome lets the animal appear by its own chance.</summary>
-        private bool TryFindSpawnPoint(PlayerContext ctx, out Vector3 point, System.Func<BiomeDefinition, float> biomeChance)
+        private bool TryFindSpawnPoint(PlayerContext ctx, out Vector3 point, System.Func<BiomeDefinition, float> biomeChance, Vector2Int? area = null)
         {
             var noise = WorldStreamer.Instance != null ? WorldStreamer.Instance.Noise : null;
             Vector3 origin = ctx.transform.position;
@@ -550,6 +624,7 @@ namespace LastEmber.AI
                 float a = Random.value * Mathf.PI * 2f;
                 float d = Random.Range(minSpawnDistance, maxSpawnDistance);
                 Vector3 p = origin + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * d;
+                if (area.HasValue && AreaOf(p, areaSize) != area.Value) continue; // a hare belongs to the area it is born in
                 p.y = origin.y + 200f;
                 if (Physics.Raycast(p, Vector3.down, out var rh, 400f, ~LayerMask.GetMask("Water"), QueryTriggerInteraction.Ignore)) p.y = rh.point.y;
                 else continue; // no ground built there yet
@@ -682,7 +757,7 @@ namespace LastEmber.AI
             foreach (var p in pups) if (p != null && p.gameObject.activeSelf) Recycle(p);
             foreach (var l in legends) if (l != null && l.gameObject.activeSelf) Recycle(l);
             pups.Clear(); legends.Clear();
-            hares.Clear(); wolves.Clear(); bears.Clear(); mammoths.Clear(); reindeer.Clear(); waiting.Clear();
+            hares.Clear(); areaKills.Clear(); wolves.Clear(); bears.Clear(); mammoths.Clear(); reindeer.Clear(); waiting.Clear();
             carried = null;
             denBear = null;
         }
