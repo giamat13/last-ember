@@ -74,7 +74,7 @@ Realism: no magic, no metal, no animals that did not exist then. No idea may hur
 - Every release: set `bundleVersion` to the tag number before building, and name the asset `LastEmber-<tag>-windows.zip` (auto update needs both).
 - Every release also goes to itch.io: `.github/workflows/itch.yml` does it when a GitHub release is published (secret `BUTLER_API_KEY`); check the run passed. Ask before publishing or saving a public itch page (user, 2026-12-12). Public page: https://giamat13.itch.io/last-ember ; its images are in `docs/press/`.
 - Website: https://giamat13.github.io/last-ember/ (`site/index.html`, images from `docs/press/`), deployed by `.github/workflows/pages.yml` on push to `main`.
-- Tag at phase end: `v0.1-setup`, `v0.2-prototype`, `v0.3-first-version`, ...
+- Version format `0.<phase>.<n>`: the middle number is the phase (v0.2 prototype, v0.3 first version, v0.4 expansion, ...); the last number is for updates inside a phase and small fixes (v0.3.1, v0.3.2). A phase ends with `v0.<phase>.0` (user, 2026-12-15). Releases made before a phase ends use the last number.
 - GitHub (`GIAMAT13/last-ember`): ask the user once whether to push and public/private. If yes, push at the end of each work day.
 
 ## Phases
