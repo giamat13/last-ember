@@ -414,7 +414,7 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -472,6 +472,8 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "auto", "clear", "snow", "blizzard", "storm", "wind", "cloudy", "rain", "fog", "thunder" });
                 else if (command == "snow")
                     options.AddRange(new[] { "set", "add", "reset" });
+                else if (command == "call")
+                    options.AddRange(new[] { "shout", "whistle", "hear" });
                 else if (command == "afk" || command == "pvp" || command == "aim")
                     options.AddRange(new[] { "on", "off" });
                 else if (command == "leg")
@@ -692,6 +694,8 @@ namespace LastEmber.UI
                 case "fog": run = RunFogCommand; break;
                 case "weather": run = RunWeatherCommand; break;
                 case "snow": run = RunSnowCommand; break;
+                case "call": run = RunCallCommand; break;
+                case "smoke": run = RunSmokeCommand; break;
                 case "biome": run = RunBiomeCommand; break;
                 case "tp": run = RunTeleportCommand; break;
                 case "season": run = RunSeasonCommand; break;
@@ -1008,6 +1012,53 @@ namespace LastEmber.UI
             float depth = Mathf.Clamp((op == "add" ? Weather.SnowDepth : 0f) + cm / 100f, 0f, max);
             Weather.ForcedDepth = depth;
             GameEvents.Message(Loc.Format("debug.command.snow.done", depth * 100f), MessageKind.Ambient);
+        }
+
+        // #97: call out, or hear a call from a random side (to see the arrow alone)
+        private void RunCallCommand(string[] parts)
+        {
+            var ctx = PlayerContext.Local;
+            var call = ctx != null ? ctx.GetComponent<PlayerCall>() : null;
+            string op = parts.Length >= 2 ? parts[1].ToLowerInvariant() : "";
+            if (call == null || (op != "shout" && op != "whistle" && op != "hear"))
+            {
+                GameEvents.Message(Loc.Get("debug.command.call.usage"), MessageKind.Denied);
+                return;
+            }
+            if (op == "hear")
+            {
+                Vector2 side = UnityEngine.Random.insideUnitCircle.normalized * (call.Range(PlayerCall.Shout) * 0.3f);
+                GameEvents.CallHeard(ctx.transform.position + new Vector3(side.x, 1.6f, side.y), PlayerCall.Shout);
+            }
+            else call.Make(op == "whistle" ? PlayerCall.Whistle : PlayerCall.Shout);
+            GameEvents.Message(Loc.Get("debug.command.call.done"), MessageKind.Ambient);
+        }
+
+        // #97: thick signal smoke on the nearest burning fire
+        private void RunSmokeCommand(string[] parts)
+        {
+            float minutes = 15f;
+            if (parts.Length > 2 || (parts.Length == 2 && !float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out minutes)))
+            {
+                GameEvents.Message(Loc.Get("debug.command.smoke.usage"), MessageKind.Denied);
+                return;
+            }
+            var ctx = PlayerContext.Local;
+            Campfire best = null;
+            float bestSq = float.MaxValue;
+            if (ctx != null)
+                foreach (var f in UnityEngine.Object.FindObjectsByType<Campfire>(FindObjectsSortMode.None))
+                {
+                    float sq = (f.transform.position - ctx.transform.position).sqrMagnitude;
+                    if (f.IsLit && sq < bestSq) { best = f; bestSq = sq; }
+                }
+            if (best == null)
+            {
+                GameEvents.Message(Loc.Get("debug.command.smoke.nofire"), MessageKind.Denied);
+                return;
+            }
+            best.SetSmokeMinutes(minutes);
+            GameEvents.Message(Loc.Format("debug.command.smoke.done", Mathf.Max(0f, minutes)), MessageKind.Ambient);
         }
 
         private void RunSkillCommand(string[] parts)

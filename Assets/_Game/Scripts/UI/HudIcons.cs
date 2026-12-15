@@ -22,9 +22,13 @@ namespace LastEmber.UI
         public static Sprite Drop(bool empty) => Get("drop", empty, InDrop, (x, y) => new Color(0.3f, 0.62f, 0.95f));
         public static Sprite Flame(bool empty) => Get("flame", empty, InFlame, FlameColor);
         public static Sprite Moon(bool empty) => Get("moon", empty, InMoon, (x, y) => new Color(0.82f, 0.8f, 0.95f));
+        public static Sprite Arrow() => Get("arrow", false, InArrow, (x, y) => new Color(0.96f, 0.92f, 0.82f));
         public static Sprite Foot(bool empty) => Get("foot", empty, InFoot, (x, y) => new Color(0.9f, 0.86f, 0.76f));
 
         // ---------- Shapes, in -1..1 with y up ----------
+
+        // An arrow head pointing up (a heard call's direction, #97).
+        private static bool InArrow(float x, float y) => y > -0.7f && y < 0.8f && Mathf.Abs(x) < (0.8f - y) * 0.55f && !(y < -0.2f && Mathf.Abs(x) < (-0.2f - y) * 0.9f);
 
         // Crescent: a round moon with a second circle bitten out of its right side.
         private static bool InMoon(float x, float y) => Sq(x) + Sq(y) < Sq(0.85f) && Sq(x - 0.42f) + Sq(y - 0.22f) > Sq(0.68f);

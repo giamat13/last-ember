@@ -24,6 +24,8 @@ namespace LastEmber.World
         public GameObject fruitVisual;
         [Tooltip("Optional alternate plant appearance shown when no harvest is available.")]
         public GameObject emptyVisual;
+        [Tooltip("A soft plant you walk through: a passing body flattens it for a while, bent the way it went (#97).")]
+        public bool trodden;
         public float holdSeconds = 0.6f;
         [Tooltip("Trees: what is left drops to the ground at the end of its last fruit season.")]
         public bool fruitFalls;

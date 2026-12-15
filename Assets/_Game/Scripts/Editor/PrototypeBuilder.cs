@@ -1094,6 +1094,7 @@ namespace LastEmber.EditorTools
             var hv = root.AddComponent<Harvestable>();
             hv.displayName = "Tall grass"; hv.gives = b.items["grass"]; hv.minAmount = 2; hv.maxAmount = 3;
             hv.harvestsBeforeEmpty = 1; hv.regrowDays = 3f; hv.onlySummerAutumn = false; hv.fruitVisual = blades; hv.holdSeconds = 1f;
+            hv.trodden = true; // walking through flattens it for a while (#97)
             return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_TallGrass.prefab");
         }
 

@@ -55,6 +55,8 @@ namespace LastEmber.Core
                 case "breath": return Variants("breath", 3, (i, r) => Breath(r));
                 case "chatter": return Variants("chatter", 2, (i, r) => Chatter(r));
                 case "hurt": return Variants("hurt", 3, (i, r) => Grunt(r));
+                case "shout": return Variants("shout", 3, (i, r) => Shout(r));
+                case "whistle": return Variants("whistle", 2, (i, r) => Whistle(r));
                 case "howl": return Variants("howl", 3, (i, r) => Howl(r));
                 case "growl": return Variants("growl", 2, (i, r) => Growl(r));
                 case "roar": return Variants("roar", 2, (i, r) => Roar(r));
@@ -405,6 +407,55 @@ namespace LastEmber.Core
                 d[i] = lp * env;
             }
             Normalize(d, 0.6f);
+            return d;
+        }
+
+        // A call to find the others (#97): "hoo-AH", a voiced vowel, the second syllable louder and brighter.
+        private static float[] Shout(System.Random r)
+        {
+            int n = (int)(1.2f * Rate);
+            var d = new float[n];
+            float baseF = 200f + (float)r.NextDouble() * 60f, phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                bool first = t < 0.38f;
+                if (!first && t < 0.46f) continue; // breath between the syllables
+                float k = first ? t / 0.38f : (t - 0.46f) / 0.74f;
+                float env = Mathf.Clamp01(k * 8f) * Mathf.Clamp01((1f - k) * (first ? 5f : 2.5f));
+                float f = baseF * (first ? 0.9f + 0.1f * k : 1.15f - 0.25f * k * k) * (1f + 0.01f * Mathf.Sin(t * 2f * Mathf.PI * 6f));
+                phase += 2f * Mathf.PI * f / Rate;
+                float bright = first ? 0.25f : 0.6f;
+                float v = Mathf.Sin(phase) + bright * (0.7f * Mathf.Sin(phase * 2f) + 0.5f * Mathf.Sin(phase * 3f)
+                    + 0.3f * Mathf.Sin(phase * 4f) + 0.15f * Mathf.Sin(phase * 5f));
+                d[i] = (v + ((float)r.NextDouble() * 2f - 1f) * 0.05f) * env * (first ? 0.7f : 1f);
+            }
+            float lp = 0f;
+            for (int i = 0; i < n; i++) { lp += (d[i] - lp) * 0.5f; d[i] = lp; }
+            int delay = (int)(0.28f * Rate);
+            for (int i = n - 1; i >= delay; i--) d[i] += d[i - delay] * 0.25f;
+            Normalize(d, 0.8f);
+            return d;
+        }
+
+        // A two-note whistle through the fingers (#97): up, then down. Carries further than a shout.
+        private static float[] Whistle(System.Random r)
+        {
+            int n = (int)(0.95f * Rate);
+            var d = new float[n];
+            float f0 = 1700f + (float)r.NextDouble() * 300f, phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                bool first = t < 0.36f;
+                if (!first && t < 0.46f) continue;
+                float k = first ? t / 0.36f : (t - 0.46f) / 0.49f;
+                float env = Mathf.Clamp01(k * 10f) * Mathf.Clamp01((1f - k) * 6f);
+                float f = first ? Mathf.Lerp(f0, f0 * 1.35f, k) : Mathf.Lerp(f0 * 1.35f, f0 * 1.05f, k);
+                phase += 2f * Mathf.PI * f / Rate;
+                d[i] = (Mathf.Sin(phase) + 0.05f * Mathf.Sin(phase * 2f) + ((float)r.NextDouble() * 2f - 1f) * 0.04f) * env;
+            }
+            Normalize(d, 0.7f);
             return d;
         }
 

@@ -136,6 +136,34 @@ namespace LastEmber.Core
         [Tooltip("Longer-lasting prints for a hunter at full Perception (0.75 = +75%).")]
         public float trackPerceptionBonus = 0.75f;
 
+        [Header("Track depth and mud (#97)")]
+        [Tooltip("How much deeper a print is when you press down on purpose (crouch key), and when running.")]
+        public float pressedDepth = 1.8f;
+        public float runDepth = 1.3f;
+        [Tooltip("Faster than this (m/s) a walker runs: longer strides between prints.")]
+        public float runSpeed = 4.2f;
+        public float runStride = 1.7f;
+        [Tooltip("Depth where a print turns from shallow to normal, and from normal to deep.")]
+        public Vector2 depthSteps = new Vector2(0.8f, 1.5f);
+        [Tooltip("How dark a shallow, normal and deep print shows.")]
+        public float[] depthAlpha = { 0.5f, 0.8f, 1f };
+        [Tooltip("Colour of a print in mud (the snow print texture tinted).")]
+        public Color mudTrackColor = new Color(0.28f, 0.19f, 0.11f, 1f);
+        [Tooltip("Ground up to this high (m) above the water is wet mud that takes prints.")]
+        public float mudAboveWater = 1.3f;
+        [Tooltip("Rain this strong (0-1) softens any earth into mud that takes prints.")]
+        public float mudRain = 0.35f;
+        [Tooltip("Share of a mud print that settles per game hour, and that an hour of hard rain washes away.")]
+        public float mudFadePerHour = 0.02f;
+        public float mudWashPerRainHour = 0.25f;
+
+        /// <summary>How deep a print sinks: a heavier body, pressing down and running all go deeper.</summary>
+        public float PrintDepth(float scale, float body, bool pressed, bool running) =>
+            scale * body * (pressed ? pressedDepth : 1f) * (running ? runDepth : 1f);
+
+        /// <summary>0 shallow, 1 normal, 2 deep.</summary>
+        public int DepthTier(float depth) => depth < depthSteps.x ? 0 : depth < depthSteps.y ? 1 : 2;
+
         [System.Serializable]
         public struct TrackStyle
         {

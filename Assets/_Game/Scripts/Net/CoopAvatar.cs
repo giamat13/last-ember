@@ -87,6 +87,7 @@ namespace LastEmber.Net
         private string provenUid, provenName; // host side: who this player really is
 
         public string PlayerName => playerName.Value.ToString();
+        public bool Crouching => crouching.Value;
         private GUIStyle nameStyle;
 
         private float sendTimer;
@@ -109,6 +110,7 @@ namespace LastEmber.Net
                 if (!IsServer && Cloud.SignedIn) Prove();
                 if (IsServer) GameEvents.OnAfkRequested += SetAway;
                 GameEvents.OnArmSwung += SendSwing;
+                GameEvents.OnCallMade += SendCall;
             }
             else
             {
@@ -124,6 +126,7 @@ namespace LastEmber.Net
             mayCheat.OnValueChanged -= OnMayCheat;
             GameEvents.OnAfkRequested -= SetAway;
             GameEvents.OnArmSwung -= SendSwing;
+            GameEvents.OnCallMade -= SendCall;
             all.Remove(this);
             if (IsOwner) { LocalMayCheat = false; GameSession.LocalAway = false; }
         }
@@ -136,6 +139,28 @@ namespace LastEmber.Net
             if (hands == null || !body.activeInHierarchy) return;
             hands.Swing(thrust, seconds);
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Swing, transform.position);
+        }
+
+        // A shout or whistle (#97): the host lets it through (not too often) and the others hear it from this body.
+        private const float MinSecondsBetweenCalls = 1.5f; // host guard against a flood, below the caller's own cooldown
+        private float lastCallTime = -10f;
+
+        private void SendCall(int kind) => CallRpc(kind);
+
+        [Rpc(SendTo.Server)]
+        private void CallRpc(int kind)
+        {
+            if (kind != PlayerCall.Shout && kind != PlayerCall.Whistle) return; // a guest's number is not trusted
+            if (Time.time - lastCallTime < MinSecondsBetweenCalls) return;
+            lastCallTime = Time.time;
+            HeardRpc(kind);
+        }
+
+        [Rpc(SendTo.NotOwner)]
+        private void HeardRpc(int kind)
+        {
+            if (away.Value || down.Value) return;
+            GameEvents.CallHeard(transform.position + Vector3.up * 1.6f, kind);
         }
 
         private void SetAway(bool on)

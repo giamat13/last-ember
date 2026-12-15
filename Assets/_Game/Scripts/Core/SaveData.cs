@@ -229,6 +229,7 @@ namespace LastEmber.Core
         public bool lit;
         public float fuelMinutes;
         public float emberMinutesLeft;
+        public float smokeMinutes; // fire: thick signal smoke left, game minutes (#97; 0 in old saves)
         // smoking rack: item ids hung on it and game hours each has smoked (added with the rack; empty in old saves)
         public List<string> hung = new List<string>();
         public List<float> hungHours = new List<float>();

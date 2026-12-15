@@ -8,9 +8,11 @@ using LastEmber.Player;
 namespace LastEmber.World
 {
     /// <summary>
-    /// Footprints in the snow (#61): you, the other players and the animals near the camera leave a print every stride.
-    /// Falling snow and wind fill them in; a sharp-eyed hunter still sees them longer. Each machine draws what it
-    /// sees walk, so nothing is sent or saved. Prints are pooled flat quads cut from one atlas (3 x 2 cells).
+    /// Footprints in snow (#61) and in mud (#97): you, the other players and the animals near the camera leave a print
+    /// every stride. Each print has a depth: a heavier body, pressing down on purpose (crouch key) and running sink it
+    /// deeper, so it shows darker and lasts longer. Running lengthens the stride. Falling snow, wind and rain fill them in;
+    /// a sharp-eyed hunter still sees them longer. Each machine draws what it sees walk, so nothing is sent or saved.
+    /// Prints are pooled flat quads cut from one atlas (3 x 2 cells).
     /// </summary>
     public class SnowTracks : MonoBehaviour
     {
@@ -20,9 +22,13 @@ namespace LastEmber.World
         [SerializeField] private float[] ageAlpha = { 1f, 0.6f, 0.3f };
         [Tooltip("Fill (0..1) where a print turns older, and nearly gone.")]
         [SerializeField] private Vector2 ageSteps = new Vector2(0.45f, 0.75f);
+        [Tooltip("Game hours a snow print takes to melt once the snow is gone.")]
+        [SerializeField] private float meltPerHour = 2f;
 
-        private struct Print { public Transform t; public MeshRenderer r; public float fill; public int age; }
-        private struct Walker { public Vector3 last; public bool left; }
+        private const int Tiers = 3; // shallow, normal, deep
+
+        private struct Print { public Transform t; public MeshRenderer r; public float fill, depth; public int age, tier; public bool mud; }
+        private struct Walker { public Vector3 last, tickPos; public float tickTime; public bool left, running; }
 
         private readonly List<Print> live = new List<Print>();
         private readonly Stack<Print> pool = new Stack<Print>();
@@ -30,21 +36,24 @@ namespace LastEmber.World
         private readonly List<Transform> gone = new List<Transform>();
         private readonly HashSet<Transform> seen = new HashSet<Transform>();
         private Mesh[] meshes;
-        private Material[] ages;
+        private Material[] mats; // [surface (snow, mud)][depth tier][age]
         private Material madeFrom;
         private float timer;
         private double lastHours = double.NaN;
         private int groundMask;
 
+        private TroddenGrass trodden;
+
         private void Awake()
         {
+            trodden = gameObject.AddComponent<TroddenGrass>(); // bent grass is the other trace a passing body leaves
             groundMask = ~LayerMask.GetMask("Animal", "Player", "FirstPerson", "Water");
         }
 
         private void OnDestroy()
         {
             if (meshes != null) foreach (var m in meshes) Destroy(m);
-            if (ages != null) foreach (var m in ages) Destroy(m);
+            if (mats != null) foreach (var m in mats) Destroy(m);
         }
 
         private void Update()
@@ -54,7 +63,7 @@ namespace LastEmber.World
             timer = tickSeconds;
             var s = Weather.Settings;
             if (s == null || s.trackMaterial == null) return;
-            if (ages == null || madeFrom != s.trackMaterial) Build(s);
+            if (mats == null || madeFrom != s.trackMaterial) Build(s);
 
             double now = GameClock.TotalHours;
             float hours = double.IsNaN(lastHours) ? 0f : Mathf.Max(0f, (float)(now - lastHours));
@@ -65,16 +74,19 @@ namespace LastEmber.World
             if (cam == null) return;
             Vector3 eye = cam.transform.position;
             seen.Clear();
-            if (Weather.TakesPrints)
+            var local = PlayerContext.Local;
+            if (local != null && !local.Vitals.IsDead)
+                Walk(s, local.transform, TrackKind.Human, 1f, GameSession.Human.carryMultiplier, local.Motor.IsCrouching, eye);
+            foreach (var other in CoopAvatar.OthersAlive())
             {
-                var local = PlayerContext.Local;
-                if (local != null && !local.Vitals.IsDead) Walk(s, local.transform, TrackKind.Human, 1f, eye);
-                foreach (var other in CoopAvatar.OthersAlive()) Walk(s, other, TrackKind.Human, 1f, eye);
-                foreach (var a in AnimalBrain.All)
-                {
-                    if (a == null || a.IsDead || a.Definition == null || a.Definition.trackKind == TrackKind.None) continue;
-                    Walk(s, a.transform, a.Definition.trackKind, a.transform.lossyScale.x, eye);
-                }
+                var av = other.GetComponent<CoopAvatar>();
+                Walk(s, other, TrackKind.Human, 1f, 1f, av != null && av.Crouching, eye);
+            }
+            foreach (var a in AnimalBrain.All)
+            {
+                if (a == null || a.IsDead || a.Definition == null || a.Definition.trackKind == TrackKind.None) continue;
+                float sc = a.transform.lossyScale.x;
+                Walk(s, a.transform, a.Definition.trackKind, sc, sc, false, eye);
             }
             // forget walkers that left, died or went far away
             gone.Clear();
@@ -82,29 +94,39 @@ namespace LastEmber.World
             foreach (var w in gone) walkers.Remove(w);
         }
 
-        private void Walk(WeatherSettings s, Transform who, TrackKind kind, float scale, Vector3 eye)
+        private void Walk(WeatherSettings s, Transform who, TrackKind kind, float scale, float body, bool pressed, Vector3 eye)
         {
             Vector3 p = who.position;
             if ((p - eye).sqrMagnitude > s.trackRadius * s.trackRadius) return;
             seen.Add(who);
+            float t = Time.time;
+            if (!walkers.TryGetValue(who, out var w)) { walkers[who] = new Walker { last = p, tickPos = p, tickTime = t }; return; }
+            if (t - w.tickTime > 0.01f)
+            {
+                Vector3 moved = p - w.tickPos; moved.y = 0f;
+                w.running = moved.magnitude / (t - w.tickTime) > s.runSpeed * Mathf.Max(1f, scale);
+                w.tickPos = p; w.tickTime = t;
+            }
             var style = s.Track(kind);
-            float stride = Mathf.Max(0.1f, style.stride * scale);
-            if (!walkers.TryGetValue(who, out var w)) { walkers[who] = new Walker { last = p }; return; }
+            float stride = Mathf.Max(0.1f, style.stride * scale * (w.running ? s.runStride : 1f));
             Vector3 step = p - w.last;
             step.y = 0f;
             float dist = step.magnitude;
-            if (dist < stride) return;
+            if (dist < stride) { walkers[who] = w; return; }
             if (dist > stride * 4f) { w.last = p; walkers[who] = w; return; } // jumped (teleport, respawn): no trail
             Vector3 heading = step / dist;
             w.last = p;
             w.left = !w.left;
             walkers[who] = w;
-            Vector3 side = Vector3.Cross(Vector3.up, heading) * (style.side * scale * (w.left ? -1f : 1f));
-            if (!TerrainSurface.SnowUnder(p + side, groundMask, out var hit)) return;
-            Place(s, kind, hit, heading, scale);
+            Vector3 foot = p + Vector3.Cross(Vector3.up, heading) * (style.side * scale * (w.left ? -1f : 1f));
+            trodden.Step(p, heading, scale);
+            RaycastHit hit = default;
+            bool snow = Weather.TakesPrints && TerrainSurface.SnowUnder(foot, groundMask, out hit);
+            if (!snow && !TerrainSurface.MudUnder(foot, groundMask, s.mudAboveWater, Weather.Rain >= s.mudRain, out hit)) return;
+            Place(s, kind, hit, heading, scale, !snow, s.PrintDepth(scale, body, pressed, w.running));
         }
 
-        private void Place(WeatherSettings s, TrackKind kind, RaycastHit hit, Vector3 heading, float scale)
+        private void Place(WeatherSettings s, TrackKind kind, RaycastHit hit, Vector3 heading, float scale, bool mud, float depth)
         {
             var q = QualityManager.Instance;
             float amount = q != null && q.HasProfiles ? q.Profile.particleAmount : 1f;
@@ -121,24 +143,27 @@ namespace LastEmber.World
             pr.t.GetComponent<MeshFilter>().sharedMesh = meshes[Mathf.Clamp((int)kind - 1, 0, meshes.Length - 1)];
             pr.fill = 0f;
             pr.age = 0;
-            pr.r.sharedMaterial = ages[0];
+            pr.mud = mud;
+            pr.depth = Mathf.Max(0.1f, depth);
+            pr.tier = s.DepthTier(depth);
+            pr.r.sharedMaterial = Mat(pr);
             pr.t.gameObject.SetActive(true);
             live.Add(pr);
         }
 
-        /// <summary>Snow and wind fill the prints; with no snow left they are gone.</summary>
+        /// <summary>Snow, wind and rain fill the prints; deeper ones take longer. With no snow left, snow prints melt.</summary>
         private void Fade(WeatherSettings s, float hours)
         {
             if (hours <= 0f || live.Count == 0) return;
             var local = PlayerContext.Local;
             float eyes = 1f + (local != null ? local.Skills.Model.Perception01 : 0f) * s.trackPerceptionBonus;
-            float rate = (s.trackFadePerHour + Weather.Snowfall * s.trackFillPerSnowHour + Weather.Blizzard * s.trackFillPerBlizzardHour) / eyes;
-            if (!Weather.TakesPrints) rate += 2f; // melted
-            float add = rate * hours;
+            float snowfall = Weather.Snowfall * s.trackFillPerSnowHour + Weather.Blizzard * s.trackFillPerBlizzardHour;
+            float snowRate = s.trackFadePerHour + snowfall + (Weather.TakesPrints ? 0f : meltPerHour);
+            float mudRate = s.mudFadePerHour + Weather.Rain * s.mudWashPerRainHour + snowfall;
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 var pr = live[i];
-                pr.fill += add;
+                pr.fill += (pr.mud ? mudRate : snowRate) * hours / (eyes * pr.depth);
                 if (pr.fill >= 1f)
                 {
                     pr.t.gameObject.SetActive(false);
@@ -147,10 +172,12 @@ namespace LastEmber.World
                     continue;
                 }
                 int age = pr.fill < ageSteps.x ? 0 : pr.fill < ageSteps.y ? 1 : 2;
-                if (age != pr.age) { pr.age = age; pr.r.sharedMaterial = ages[age]; }
+                if (age != pr.age) { pr.age = age; pr.r.sharedMaterial = Mat(pr); }
                 live[i] = pr;
             }
         }
+
+        private Material Mat(Print pr) => mats[((pr.mud ? 1 : 0) * Tiers + pr.tier) * ageAlpha.Length + pr.age];
 
         private Print NewPrint()
         {
@@ -162,22 +189,27 @@ namespace LastEmber.World
             return new Print { t = go.transform, r = r };
         }
 
-        /// <summary>One quad per kind, each showing its cell of the atlas; one material per age.</summary>
+        /// <summary>One quad per kind, each showing its cell of the atlas; one shared material per surface, depth and age.</summary>
         private void Build(WeatherSettings s)
         {
-            if (ages != null) foreach (var m in ages) Destroy(m);
+            if (mats != null) foreach (var m in mats) Destroy(m);
             madeFrom = s.trackMaterial;
-            ages = new Material[ageAlpha.Length];
-            for (int i = 0; i < ages.Length; i++)
-            {
-                ages[i] = new Material(s.trackMaterial) { name = "M_SnowPrint_Age" + i };
-                if (ages[i].HasProperty("_BaseColor"))
-                {
-                    var c = ages[i].GetColor("_BaseColor");
-                    c.a *= ageAlpha[i];
-                    ages[i].SetColor("_BaseColor", c);
-                }
-            }
+            mats = new Material[2 * Tiers * ageAlpha.Length];
+            for (int surface = 0; surface < 2; surface++)
+                for (int tier = 0; tier < Tiers; tier++)
+                    for (int age = 0; age < ageAlpha.Length; age++)
+                    {
+                        var m = new Material(s.trackMaterial) { name = $"M_Print_{(surface == 0 ? "Snow" : "Mud")}_Depth{tier}_Age{age}" };
+                        if (m.HasProperty("_BaseColor"))
+                        {
+                            var c = m.GetColor("_BaseColor");
+                            if (surface == 1) c = new Color(s.mudTrackColor.r, s.mudTrackColor.g, s.mudTrackColor.b, c.a * s.mudTrackColor.a);
+                            float depthAlpha = s.depthAlpha != null && tier < s.depthAlpha.Length ? s.depthAlpha[tier] : 1f;
+                            c.a *= ageAlpha[age] * depthAlpha;
+                            m.SetColor("_BaseColor", c);
+                        }
+                        mats[(surface * Tiers + tier) * ageAlpha.Length + age] = m;
+                    }
             if (meshes != null) return;
             meshes = new Mesh[6];
             for (int i = 0; i < meshes.Length; i++)

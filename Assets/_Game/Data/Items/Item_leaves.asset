@@ -45,6 +45,7 @@ MonoBehaviour:
   durability: 0
   iceDamageFactor: 1
   fuelMinutes: 4
+  smokeMinutes: 3
   extraSlots: 0
   placedPrefab: {fileID: 0}
   carryFactor: 1

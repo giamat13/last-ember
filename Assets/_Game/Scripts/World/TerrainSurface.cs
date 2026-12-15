@@ -35,6 +35,20 @@ namespace LastEmber.World
             return hit.collider is TerrainCollider tc && IsSnowy(tc.GetComponent<Terrain>(), hit.point);
         }
 
+        /// <summary>Whether the ground under <paramref name="feet"/> is soft earth that takes a print (#97): low on the bank
+        /// just above the water, or any earth when <paramref name="rainSoaked"/>. Never rock, snow, water or a built floor.</summary>
+        public static bool MudUnder(Vector3 feet, int mask, float aboveWater, bool rainSoaked, out RaycastHit hit)
+        {
+            if (!Physics.Raycast(feet + Vector3.up * 0.3f, Vector3.down, out hit, 1f, mask, QueryTriggerInteraction.Ignore)) return false;
+            if (!(hit.collider is TerrainCollider tc)) return false;
+            var world = WorldStreamer.Instance != null ? WorldStreamer.Instance.Settings : null;
+            if (world != null && hit.point.y < world.waterLevel) return false; // under the water
+            bool bank = world != null && hit.point.y <= world.waterLevel + aboveWater;
+            if (!bank && !rainSoaked) return false;
+            var t = tc.GetComponent<Terrain>();
+            return !IsRocky(t, hit.point) && !IsSnowy(t, hit.point);
+        }
+
         public static bool IsSnowLayer(TerrainLayer l) =>
             l != null && l.name.IndexOf("snow", System.StringComparison.OrdinalIgnoreCase) >= 0;
 

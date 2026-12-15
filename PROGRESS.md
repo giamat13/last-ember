@@ -86,6 +86,8 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-08.
 - Seated hands do not reach to the fire yet (#187).
 - Snow lies only on the ground, not on trees, rocks or roofs. All humans leave the same footprint.
 - Nettle gathering counts are not saved: a reload resets them (the growth stage itself is derived from the clock).
+- Shout and whistle (#97) are generated in code (ProceduralAudio), not recorded voices.
+- Trodden grass (#97) is only the tall grass clumps: meadow grass, bushes and twigs do not show a passer yet.
 
 ## FPS (Editor Game view ~1470×720, user's PC: Core Ultra 5, integrated GPU, adaptive scale off)
 | Quality | FPS |
@@ -136,3 +138,6 @@ While crafting, both hands come together in front of you and the item takes shap
 
 ## 2026-12-15: realistic water and river current (#18, #154)
 New water shader for rivers, lakes and the hot spring: clear in the shallows and dark in deep water, ripples that move with the current (or with the wind on still water), sky and sun reflected, foam at the banks and in fast water (and around rocks on Medium and up), rain rings. Every river flows one way along its whole length, faster where the ground falls steeply and in deep water, slow near the banks and in lakes. In the water the current carries you (swimming more than wading); swimming upstream costs stamina, and when stamina runs out you slow down. Trout, grayling and salmon face upstream and hold their place; pike drift. The river sound is louder and a little higher where the water runs fast. Settings: new "Water detail" option (off on Low). Not tried in game yet: swim and wade in a river, swim upstream until tired, watch fish, listen near fast water, compare Low vs Medium, rain on water, hot spring. Tests: RiverFlowTests.
+
+## 2026-12-15: finding the others (#97)
+Calls: H shouts, Shift+H whistles (carries further: 250 / 380 m, +30% hearing at full Perception). Heard in 3D from where it was made, quieter with distance and muffled behind a hill; a small arrow at the screen edge shows the direction for 2.5 s (bottom = behind), never distance or a name. Online it goes through the host, no network object. Signal smoke: green leaves on a burning fire (thrown in or fed with E) make thick, dark, taller smoke, 3 game minutes per leaf, up to 30, bent by the wind; saved with the fire and shared online. Footprints now also show in mud (river banks, or any earth in hard rain), not on rock; each print has a depth: Ctrl (pressing down), running and a heavier body make it deeper, so it shows darker and lasts longer; running also lengthens the stride. Rain washes mud prints, snowfall fills both. Tall grass someone walks through lies flattened the way they went and stands up again over 6 game hours. Prints and trodden grass are drawn by each machine from what it sees walk (also other players and animals), not saved. Debug: `call shout|whistle|hear`, `smoke [minutes]`. Not tried in game yet. Tests: FindFriendsTests.

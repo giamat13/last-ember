@@ -70,6 +70,12 @@ namespace LastEmber.Core
         public static void AfkRequested(bool on) => OnAfkRequested?.Invoke(on);
         public static event Action<bool> OnPvpRequested; // owner turns fighting between players on/off
         public static void PvpRequested(bool on) => OnPvpRequested?.Invoke(on);
+        public static event Action<int> OnCallMade; // the own player shouted (0) or whistled (1) to find the others (#97)
+        public static void CallMade(int kind) => OnCallMade?.Invoke(kind);
+        public static event Action<Vector3, int> OnCallHeard; // another player's call reached this computer: from where, kind
+        public static void CallHeard(Vector3 at, int kind) => OnCallHeard?.Invoke(at, kind);
+        public static event Action<Vector3> OnCallDirection; // a call was heard here: where from, for the brief arrow
+        public static void CallDirection(Vector3 from) => OnCallDirection?.Invoke(from);
         public static event Action<string, string> OnCommandFromPlayer; // a player with cheats ran a command on this one: who, line
         public static void CommandFromPlayer(string who, string line) => OnCommandFromPlayer?.Invoke(who, line);
 

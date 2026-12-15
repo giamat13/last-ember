@@ -41,6 +41,16 @@ namespace LastEmber.Building
         [SerializeField] private float flameRadius = 0.6f;
         [Tooltip("Real seconds in the flames before it is gone (pick it up before then to save it).")]
         [SerializeField] private float burnItemSeconds = 3f;
+        [Header("Signal smoke (#97)")]
+        [Tooltip("Most game minutes of thick smoke a fire holds at once.")]
+        [SerializeField] private float maxSmokeMinutes = 30f;
+        [Tooltip("Game minutes over which thick smoke thins back to normal at its end.")]
+        [SerializeField] private float smokeThinMinutes = 5f;
+        [Tooltip("Thick smoke: times more puffs, bigger puffs, longer-lived (a taller column).")]
+        [SerializeField] private float thickRate = 3f;
+        [SerializeField] private float thickSize = 2.2f;
+        [SerializeField] private float thickLife = 2.5f;
+        [SerializeField] private Color thickColor = new Color(0.32f, 0.31f, 0.3f, 0.85f);
         [Tooltip("Burns forever from the start (main menu decoration).")]
         [SerializeField] private bool eternal;
 
@@ -53,6 +63,11 @@ namespace LastEmber.Building
         [Tooltip("Game minutes of hard rain that put out a fire with no roof.")]
         [SerializeField] private float rainDouseMinutes = 25f;
         private float soaked;
+        private float smokeMinutes;
+        private float smokeShown = -1f;
+        private bool smokeBaseRead;
+        private float baseSmokeRate, baseSmokeSize, baseSmokeLife;
+        private ParticleSystem.MinMaxGradient baseSmokeColor;
 
         public ParticleSystem Flames => flames;
         public ParticleSystem Smoke => smoke;
@@ -62,6 +77,7 @@ namespace LastEmber.Building
         public bool IsHot => lit || EmbersHot;
         public float FuelMinutes => fuelMinutes;
         public float Fuel01 => fuelMinutes / maxFuelMinutes;
+        public bool ThickSmoke => lit && smokeMinutes > 0f;
 
         private void Awake()
         {
@@ -95,6 +111,7 @@ namespace LastEmber.Building
                 var main = ps.main;
                 main.maxParticles = Mathf.Max(8, Mathf.RoundToInt(baseMax(ps) * k));
             }
+            smokeShown = -1f; // the cap was reset: thick smoke sets its own again
             if (fireLight != null)
                 fireLight.shadows = q != null && q.Level >= 2 && q.ShadowsOn ? LightShadows.Soft : LightShadows.None;
         }
@@ -131,6 +148,8 @@ namespace LastEmber.Building
                 LeanWithWind(smoke, windOnSmoke);
                 LeanWithWind(embers, windOnSparks);
                 BurnThrownItems(Time.deltaTime);
+                if (smokeMinutes > 0f) smokeMinutes = Mathf.Max(0f, smokeMinutes - gameMinutes);
+                ShowSmoke();
             }
             else if (emberMinutesLeft > 0f)
             {
@@ -181,6 +200,7 @@ namespace LastEmber.Building
                 if (Mathf.Abs(d.y) > 1f || d.x * d.x + d.z * d.z > flameRadius * flameRadius) continue;
                 if ((w.secondsInFire += dt) < burnItemSeconds) continue;
                 PlayerAudio.PlayAt(PlayerAudio.Sfx.Ignite, transform.position, 0.4f);
+                AddSmoke(w.item, w.count);
                 float add = (w.item == stickItem ? Mathf.Max(20f, w.item.fuelMinutes) : w.item.fuelMinutes) * w.count;
                 w.count = 0; // gone at once, also for a second fire this frame
                 GameEvents.ItemTaken(w.netId, 0);
@@ -189,6 +209,48 @@ namespace LastEmber.Building
                 fuelMinutes = Mathf.Min(maxFuelMinutes, fuelMinutes + add);
                 Share();
             }
+        }
+
+        /// <summary>Green leaves on a burning fire make thick dark smoke for a while: a signal seen from afar (#97).
+        /// It marks the fire only, never the one who lit it.</summary>
+        public void AddSmoke(ItemDefinition item, int count)
+        {
+            if (!lit || item == null || item.smokeMinutes <= 0f || count <= 0) return;
+            SetSmokeMinutes(smokeMinutes + item.smokeMinutes * count);
+        }
+
+        public void SetSmokeMinutes(float minutes)
+        {
+            smokeMinutes = lit ? Mathf.Clamp(minutes, 0f, maxSmokeMinutes) : 0f;
+            ShowSmoke();
+            Share();
+        }
+
+        // Thick smoke: more, bigger, longer-lived and darker puffs, thinning back over its last minutes.
+        private void ShowSmoke()
+        {
+            if (smoke == null) return;
+            float k = lit ? Mathf.Clamp01(smokeMinutes / Mathf.Max(0.01f, smokeThinMinutes)) : 0f;
+            if (Mathf.Abs(k - smokeShown) < 0.02f && (k > 0f || smokeShown == 0f)) return;
+            smokeShown = k;
+            var main = smoke.main;
+            var emission = smoke.emission;
+            if (!smokeBaseRead)
+            {
+                smokeBaseRead = true;
+                baseSmokeRate = emission.rateOverTimeMultiplier;
+                baseSmokeSize = main.startSizeMultiplier;
+                baseSmokeLife = main.startLifetimeMultiplier;
+                baseSmokeColor = main.startColor;
+            }
+            var q = QualityManager.Instance;
+            float amount = q != null && q.HasProfiles ? q.Profile.particleAmount : 1f;
+            emission.rateOverTimeMultiplier = baseSmokeRate * Mathf.Lerp(1f, thickRate, k);
+            main.startSizeMultiplier = baseSmokeSize * Mathf.Lerp(1f, thickSize, k);
+            main.startLifetimeMultiplier = baseSmokeLife * Mathf.Lerp(1f, thickLife, k);
+            main.maxParticles = Mathf.Max(8, Mathf.RoundToInt(baseMax(smoke) * amount * Mathf.Lerp(1f, thickRate, k)));
+            Color from = baseSmokeColor.mode == ParticleSystemGradientMode.Color ? baseSmokeColor.color : baseSmokeColor.colorMax;
+            main.startColor = k <= 0f ? baseSmokeColor : new ParticleSystem.MinMaxGradient(Color.Lerp(from, thickColor, k));
         }
 
         // Smoke and sparks drift downwind (#188).
@@ -212,6 +274,8 @@ namespace LastEmber.Building
         private void SetLit(bool value, bool silent)
         {
             lit = value;
+            if (!value) smokeMinutes = 0f;
+            ShowSmoke();
             fireLight.enabled = value;
             heat.enabled = value;
             if (value)
@@ -233,6 +297,7 @@ namespace LastEmber.Building
             s.lit = lit;
             s.fuelMinutes = fuelMinutes;
             s.emberMinutesLeft = emberMinutesLeft;
+            s.smokeMinutes = smokeMinutes;
         }
 
         public void Restore(StructureSave s)
@@ -241,6 +306,8 @@ namespace LastEmber.Building
             emberMinutesLeft = Mathf.Clamp(s.emberMinutesLeft, 0f, emberMinutes);
             if (s.lit) firstFireEver = false;
             SetLit(s.lit, true);
+            smokeMinutes = s.lit ? Mathf.Clamp(s.smokeMinutes, 0f, maxSmokeMinutes) : 0f;
+            ShowSmoke();
         }
 
         private bool EmbersHot => !lit && emberMinutesLeft > 0f;
@@ -376,6 +443,7 @@ namespace LastEmber.Building
                     float add = fuel == stickItem ? Mathf.Max(20f, fuel.fuelMinutes) : fuel.fuelMinutes;
                     fuelMinutes = Mathf.Min(maxFuelMinutes, fuelMinutes + add);
                     PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
+                    AddSmoke(fuel, 1);
                 }
                 return;
             }

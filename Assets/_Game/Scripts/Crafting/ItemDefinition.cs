@@ -79,6 +79,8 @@ namespace LastEmber.Crafting
         [Header("Fire")]
         [Tooltip("Game minutes of burning added when used as fuel. 0 = not fuel.")]
         public float fuelMinutes;
+        [Tooltip("Game minutes of thick, dark smoke it makes on a burning fire, a signal seen from afar (#97). 0 = none.")]
+        public float smokeMinutes;
         [Tooltip("Stone, bone and the like: lies in a fire without burning up.")]
         public bool flameproof;
         [Header("Container")]
