@@ -66,7 +66,7 @@ namespace LastEmber.EditorTools
             pitTrap.catches = new[] { "reindeer", "wolf", "bear", "mammoth" }; pitTrap.holdsAlive = true;
             pitTrap.triggerRadius = 1.7f; pitTrap.catchChance = 0.9f; pitTrap.breakChance = 0f;
             pitTrap.awayAnimal = "reindeer"; pitTrap.awayPerHour = 0.015f; pitTrap.baitIds = new[] { "fly_agaric" };
-            pitTrap.spoilHours = 48f; pitTrap.digSeconds = 45f; pitTrap.digTool = digger; pitTrap.digStamina = 60f;
+            pitTrap.spoilHours = 48f; pitTrap.digSeconds = 15f; pitTrap.digTool = digger; pitTrap.digStamina = 60f;
             pitTrap.sinkDepth = 2.1f; pitTrap.animalHurt = 0.35f; pitTrap.playerHurt = 30f;
             pitTrap.resetCost = new List<ItemAmount> { new ItemAmount(stick, 3), new ItemAmount(leaves, 6) };
             pitTrap.repairCost = new List<ItemAmount>();

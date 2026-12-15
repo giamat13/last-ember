@@ -30,7 +30,7 @@ MonoBehaviour:
   spoilHours: 48
   scavengeAfterHours: 6
   scavengePerHour: 0.06
-  digSeconds: 45
+  digSeconds: 15
   digTool: {fileID: 11400000, guid: 814cac8c3d085844da20d7166b7ffaa9, type: 2}
   digStamina: 60
   sinkDepth: 2.1
