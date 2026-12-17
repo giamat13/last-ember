@@ -29,15 +29,22 @@ namespace LastEmber.Core
         /// <summary>The effects of the chosen kind of person.</summary>
         public static HumanType Human => HumanTypes.Get(Species);
 
+        /// <summary>How hard this world is (set when it is created or loaded).</summary>
+        public static Difficulty Difficulty { get; set; } = Difficulty.Normal;
+        public static DifficultyLevel Level => Difficulties.Get(Difficulty);
+
         /// <summary>Starts a new game in a random world.</summary>
         public static void NewGame() => NewGame(0);
 
         /// <summary>Starts a new game in the world for this seed. 0 means a random world.</summary>
         public static void NewGame(int seed) => NewGame(seed, HumanSpecies.HomoSapiens);
 
-        public static void NewGame(int seed, HumanSpecies species)
+        public static void NewGame(int seed, HumanSpecies species) => NewGame(seed, species, Difficulty.Normal);
+
+        public static void NewGame(int seed, HumanSpecies species, Difficulty difficulty)
         {
             Species = species;
+            Difficulty = difficulty;
             Seed = seed != 0 ? seed : UnityEngine.Random.Range(1, int.MaxValue);
             SaveService.ForgetPending();
             GameClock.TotalHours = 0.0;

@@ -433,7 +433,7 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea", "immortal", "area" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea", "immortal", "area", "difficulty" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -487,6 +487,8 @@ namespace LastEmber.UI
                     options.AddRange(new[] { "hist", "history" });
                 else if (command == "human")
                     options.AddRange(Enum.GetNames(typeof(HumanSpecies)));
+                else if (command == "difficulty")
+                    options.AddRange(Enum.GetNames(typeof(Difficulty)));
                 else if (command == "fog")
                     options.AddRange(new[] { "set", "reset" });
                 else if (command == "weather")
@@ -741,6 +743,7 @@ namespace LastEmber.UI
                 case "leg": run = RunLegCommand; break;
                 case "tea": run = RunTeaCommand; break;
                 case "human": run = RunHumanCommand; break;
+                case "difficulty": run = RunDifficultyCommand; break;
                 case "burn": run = RunBurnCommand; break;
                 case "aim": run = RunAimCommand; break;
                 case "vision": run = _ => { if (ctx != null && ctx.TryGetComponent<PlayerVision>(out var v)) v.Begin(); }; break;
@@ -1462,6 +1465,25 @@ namespace LastEmber.UI
             ctx.Vitals.ApplyHumanType();
             ctx.Skills.ApplyHumanType();
             GameEvents.Message(Loc.Format("debug.command.human.done", Name(found.Value)), MessageKind.Ambient);
+        }
+
+        /// <summary>difficulty: the level now; difficulty &lt;level&gt;: change it (the body takes it at once).</summary>
+        private void RunDifficultyCommand(string[] parts)
+        {
+            string Name(Difficulty d) => Loc.Get(Difficulties.Get(d).LocKey);
+            if (parts.Length == 1)
+            {
+                GameEvents.Message(Loc.Format("debug.command.difficulty.now", Name(GameSession.Difficulty)), MessageKind.Ambient);
+                return;
+            }
+            if (parts.Length != 2 || !Enum.TryParse(parts[1], true, out Difficulty found) || !Enum.IsDefined(typeof(Difficulty), found) || ctx == null)
+            {
+                GameEvents.Message(Loc.Format("debug.command.difficulty.usage", string.Join(", ", Enum.GetNames(typeof(Difficulty)))), MessageKind.Denied);
+                return;
+            }
+            GameSession.Difficulty = found;
+            ctx.Vitals.ApplyHumanType();
+            GameEvents.Message(Loc.Format("debug.command.difficulty.done", Name(found)), MessageKind.Ambient);
         }
 
         /// <summary>tp &lt;metres&gt; [direction]: direction is degrees from where you look (90 = right) or n/ne/e/se/s/sw/w/nw.</summary>

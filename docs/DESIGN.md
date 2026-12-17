@@ -121,7 +121,7 @@ Legendary animals (white mammoth, scarred old cave bear, black sabre-tooth) with
 make requests generated from village state; new buildings unlock. Bone/antler tools, needles, fishing; jewellery;
 ochre & charcoal paints, figurines. Points of interest: deep caves, mammoth skeleton, abandoned camp, hot spring.
 World events: summer forest fire, spring flood, 3-day blizzard, hungry wolf pack near the village, passing tribe (trade).
-Expeditions to new valleys. Random seed. Difficulty: normal, hard, true survival (one death).
+Expeditions to new valleys. Random seed. Difficulty (chosen per world, #148): easy, normal, hard, true survival (one death, the world is deleted).
 
 ## World
 ~2×2 km. River valley centre, forest one side, open steppe other side, mountain ridge with caves at the edge.

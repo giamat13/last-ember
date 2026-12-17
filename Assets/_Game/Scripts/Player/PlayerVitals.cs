@@ -117,13 +117,14 @@ namespace LastEmber.Player
         public void ApplyHumanType()
         {
             var h = GameSession.Human;
-            Model.ColdLossScale = h.coldLossMultiplier;
-            Model.HungerScale = h.hungerMultiplier;
-            Model.StaminaDrainScale = h.staminaDrainMultiplier;
+            var d = GameSession.Level;
+            Model.ColdLossScale = h.coldLossMultiplier * d.coldLoss;
+            Model.HungerScale = h.hungerMultiplier * d.hunger;
+            Model.StaminaDrainScale = h.staminaDrainMultiplier * d.staminaDrain;
             Model.StaminaRegenScale = h.staminaRegenMultiplier;
-            Model.DamageTakenScale = h.damageTakenMultiplier;
-            Model.HealScale = h.healMultiplier;
-            Model.RestDrainScale = h.restDrainMultiplier;
+            Model.DamageTakenScale = h.damageTakenMultiplier * d.damageTaken;
+            Model.HealScale = h.healMultiplier * d.heal;
+            Model.RestDrainScale = h.restDrainMultiplier * d.restDrain;
         }
 
         private void Awake()

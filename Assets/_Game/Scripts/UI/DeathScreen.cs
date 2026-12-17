@@ -12,8 +12,8 @@ namespace LastEmber.UI
         [SerializeField] private float fadeSeconds = 2.5f;
 
         private CanvasGroup group;
-        private TextMeshProUGUI cause, days;
-        private Button wake;
+        private TextMeshProUGUI cause, days, sub;
+        private Button wake, menu;
         private float diedAt = -1f;
 
         public bool Showing => diedAt >= 0f;
@@ -38,9 +38,10 @@ namespace LastEmber.UI
             d.cause.rectTransform.sizeDelta = new Vector2(900f, 40f);
             d.days = UIFactory.Text("Days", col, "", 22f, UIFactory.InkDim);
             d.days.rectTransform.sizeDelta = new Vector2(900f, 34f);
-            var sub = UIFactory.Text("Sub", col, Loc.Get("hud.dead.sub"), 22f, UIFactory.InkDim);
-            sub.rectTransform.sizeDelta = new Vector2(900f, 34f);
+            d.sub = UIFactory.Text("Sub", col, Loc.Get("hud.dead.sub"), 22f, UIFactory.InkDim);
+            d.sub.rectTransform.sizeDelta = new Vector2(900f, 34f);
             d.wake = UIFactory.Button("Wake", col, Loc.Get("hud.respawn"), () => GameManager.Instance?.Respawn());
+            d.menu = UIFactory.Button("Menu", col, Loc.Get("menu.mainmenu"), () => GameManager.Instance?.QuitToMenu());
             root.gameObject.SetActive(true);
             return d;
         }
@@ -68,6 +69,8 @@ namespace LastEmber.UI
             int survived = GameManager.Instance != null ? GameManager.Instance.DaysSurvived : 0;
             days.text = Loc.Format("hud.days", survived);
             wake.gameObject.SetActive(false);
+            menu.gameObject.SetActive(false);
+            if (GameSession.Level.oneLife) sub.text = Loc.Get("hud.dead.sub.oneLife");
         }
 
         private void OnRespawned()
@@ -86,7 +89,11 @@ namespace LastEmber.UI
             float t = (Time.unscaledTime - diedAt) / fadeSeconds;
             group.alpha = Mathf.Clamp01(t);
             group.blocksRaycasts = true;
-            if (t > 1.2f && !wake.gameObject.activeSelf) wake.gameObject.SetActive(true);
+            if (t > 1.2f)
+            {
+                var button = GameSession.Level.oneLife ? menu : wake;
+                if (!button.gameObject.activeSelf) button.gameObject.SetActive(true);
+            }
         }
     }
 }

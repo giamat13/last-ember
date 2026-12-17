@@ -22,6 +22,7 @@ namespace LastEmber.Core
 
         public int seed;
         public string species; // HumanSpecies name; empty in older saves = Homo sapiens
+        public string difficulty; // Difficulty name; empty in older saves = Normal
         public double totalHours;
         public int startDay;
         public bool firstNightWarned;

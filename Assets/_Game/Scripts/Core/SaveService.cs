@@ -30,7 +30,7 @@ namespace LastEmber.Core
 
         public static SaveData Capture()
         {
-            var data = new SaveData { seed = GameSession.Seed, species = GameSession.Species.ToString(), totalHours = GameClock.TotalHours };
+            var data = new SaveData { seed = GameSession.Seed, species = GameSession.Species.ToString(), difficulty = GameSession.Difficulty.ToString(), totalHours = GameClock.TotalHours };
             foreach (var p in participants) p.Capture(data);
             return data;
         }
@@ -67,6 +67,7 @@ namespace LastEmber.Core
             Pending = data;
             GameSession.Seed = data.seed;
             GameSession.Species = HumanTypes.Parse(data.species);
+            GameSession.Difficulty = Difficulties.Parse(data.difficulty);
             GameClock.TotalHours = data.totalHours;
         }
 

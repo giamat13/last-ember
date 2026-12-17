@@ -29,6 +29,8 @@ namespace LastEmber.UI
         private TextMeshProUGUI worldMessage;
         private TextMeshProUGUI createMessage;
         private TMP_InputField worldNameField;
+        private Difficulty newDifficulty = Difficulty.Normal;
+        private TextMeshProUGUI difficultyLabel, difficultyHint;
         private TMP_InputField seedField;
         private TMP_InputField modalInput;
         private string modalWorldId;
@@ -159,7 +161,7 @@ namespace LastEmber.UI
 
             var form = UIFactory.Rect("CreateWorldForm", panel);
             form.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -12f), new Vector2(900f, 555f));
+                new Vector2(0f, -12f), new Vector2(900f, 640f));
             UIFactory.VerticalList(form, 20f, TextAnchor.MiddleCenter);
 
             var nameRow = UIFactory.Row(form, Loc.Get("world.name"), 860f, 58f);
@@ -168,6 +170,14 @@ namespace LastEmber.UI
 
             var seedRow = UIFactory.Row(form, Loc.Get("menu.seed"), 860f, 58f);
             seedField = UIFactory.InputField("WorldSeed", seedRow, Loc.Get("menu.seed.placeholder"), 475f, 54f, 26f);
+
+            var difficultyRow = UIFactory.Row(form, Loc.Get("difficulty.title"), 860f, 58f);
+            var difficultyButton = UIFactory.Button("Difficulty", difficultyRow, "", CycleDifficulty, 475f, 54f, 26f);
+            difficultyLabel = difficultyButton.GetComponentInChildren<TextMeshProUGUI>();
+            difficultyHint = UIFactory.Text("DifficultyHint", form, "", 20f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            difficultyHint.rectTransform.sizeDelta = new Vector2(860f, 60f);
+            difficultyHint.gameObject.AddComponent<LayoutElement>().preferredHeight = 60f;
+            ShowDifficulty();
 
             var actions = UIFactory.Rect("CreateActions", form);
             actions.sizeDelta = new Vector2(680f, 62f);
@@ -340,13 +350,26 @@ namespace LastEmber.UI
             // A world created in the menu has metadata but no save until its first in-game save.
             if (result == SaveResult.Missing && !SaveService.Store.HasSave)
             {
-                GameSession.NewGame(world.seed, HumanTypes.Parse(world.species));
+                GameSession.NewGame(world.seed, HumanTypes.Parse(world.species), Difficulties.Parse(world.difficulty));
                 SaveService.ForgetPending();
                 LoadWorld();
                 return;
             }
 
             worldMessage.text = Loc.Get("save.error." + result);
+        }
+
+        private void CycleDifficulty()
+        {
+            newDifficulty = (Difficulty)(((int)newDifficulty + 1) % Difficulties.All.Length);
+            ShowDifficulty();
+        }
+
+        private void ShowDifficulty()
+        {
+            var level = Difficulties.Get(newDifficulty);
+            difficultyLabel.text = Loc.Get(level.LocKey);
+            difficultyHint.text = Loc.Get(level.LocKey + ".hint");
         }
 
         private void CreateWorld()
@@ -359,8 +382,8 @@ namespace LastEmber.UI
             }
 
             var species = HumanSpecies.HomoSapiens; // the kind of person is chosen in the character creator, per player
-            GameSession.NewGame(GameSession.SeedFromText(seedField.text), species);
-            WorldLibrary.CreateWorld(name, GameSession.Seed, species);
+            GameSession.NewGame(GameSession.SeedFromText(seedField.text), species, newDifficulty);
+            WorldLibrary.CreateWorld(name, GameSession.Seed, species, newDifficulty);
             SaveService.ForgetPending();
             LoadWorld();
         }

@@ -177,7 +177,13 @@ namespace LastEmber.Core
         }
 
         // The bag drops itself (PlayerInventory listens to OnPlayerDied).
-        private void OnDied() => DeathTime = Time.unscaledTime;
+        private void OnDied()
+        {
+            DeathTime = Time.unscaledTime;
+            // One life: the world ends with you. Autosave skips a dead player, so nothing writes it back.
+            var world = GameSession.Level.oneLife ? WorldLibrary.ActiveRecord : null;
+            if (world != null) WorldLibrary.DeleteWorld(world.id);
+        }
 
         private void OnNightfall() => GameEvents.Message(Loc.Get("msg.night"), MessageKind.Ambient);
 

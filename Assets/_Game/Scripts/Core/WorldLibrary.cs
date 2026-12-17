@@ -16,6 +16,7 @@ namespace LastEmber.Core
         public string savedAtUtc;
         public int seed;
         public string species;
+        public string difficulty;  // Difficulty name; empty in older catalogs = Normal
         public double totalHours;
         public string cloudId;     // code of its cloud copy; empty = not uploaded yet
         public string privacy;     // WorldPrivacy name; empty in older catalogs = Solo
@@ -82,7 +83,7 @@ namespace LastEmber.Core
             return result;
         }
 
-        public static WorldRecord CreateWorld(string name, int seed, HumanSpecies species)
+        public static WorldRecord CreateWorld(string name, int seed, HumanSpecies species, Difficulty difficulty = Difficulty.Normal)
         {
             EnsureLoaded();
             var entry = new WorldRecord
@@ -93,6 +94,7 @@ namespace LastEmber.Core
                 lastPlayedUtc = DateTime.UtcNow.ToString("o"),
                 seed = seed == 0 ? UnityEngine.Random.Range(1, int.MaxValue) : seed,
                 species = species.ToString(),
+                difficulty = difficulty.ToString(),
                 totalHours = 0
             };
             catalog.worlds.Add(entry);
@@ -169,6 +171,7 @@ namespace LastEmber.Core
                 savedAtUtc = data.savedAtUtc ?? string.Empty,
                 seed = data.seed,
                 species = HumanTypes.Parse(data.species).ToString(),
+                difficulty = Difficulties.Parse(data.difficulty).ToString(),
                 totalHours = data.totalHours
             };
             catalog.worlds.Add(entry);
@@ -192,6 +195,7 @@ namespace LastEmber.Core
             if (entry == null || data == null) return;
             entry.seed = data.seed;
             entry.species = HumanTypes.Parse(data.species).ToString();
+            entry.difficulty = Difficulties.Parse(data.difficulty).ToString();
             entry.totalHours = data.totalHours;
             entry.savedAtUtc = data.savedAtUtc ?? DateTime.UtcNow.ToString("o");
             Persist();
@@ -261,6 +265,7 @@ namespace LastEmber.Core
             entry.name = CleanName(name);
             entry.seed = data.seed;
             entry.species = HumanTypes.Parse(data.species).ToString();
+            entry.difficulty = Difficulties.Parse(data.difficulty).ToString();
             entry.totalHours = data.totalHours;
             entry.savedAtUtc = data.savedAtUtc ?? string.Empty;
             entry.privacy = privacy.ToString();
@@ -347,6 +352,7 @@ namespace LastEmber.Core
                 savedAtUtc = data.savedAtUtc ?? string.Empty,
                 seed = data.seed,
                 species = HumanTypes.Parse(data.species).ToString(),
+                difficulty = Difficulties.Parse(data.difficulty).ToString(),
                 totalHours = data.totalHours
             });
         }
@@ -412,6 +418,7 @@ namespace LastEmber.Core
             savedAtUtc = source.savedAtUtc,
             seed = source.seed,
             species = source.species,
+            difficulty = source.difficulty,
             totalHours = source.totalHours,
             cloudId = source.cloudId,
             privacy = source.privacy,

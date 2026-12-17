@@ -302,3 +302,6 @@ The kind of person (sapiens/Neanderthal/Denisovan) moved from world creation to 
 - 2026-12-15 (user): Always-open worlds remember the newest game version that saved them (`minVersion` in the cloud copy, only goes up). An older game gets "update the game" instead of a failed load. After the runner leaves, the friend with the strongest computer (cores x GHz + RAM + VRAM) takes over first. Auto update is OFF in v0.3.1 (`AutoUpdate.Enabled`). Not done yet: handing the run to a friend while the runner is in the pause screen (needs a real host migration).
 
 | 2026-12-17 | Birds (#93): alarm 14 m (crouch x0.5, sprint x1.6), no birds at night, 25% flocks in winter, max 4 flocks, not saved. Health bar over any animal only once it is hurt. | Lifelike but cheap on Low quality. |
+
+## 2026-12-17 – Difficulty levels (#148)
+Four levels per world: Easy, Normal (= the game as before), Hard, True survival (Hard numbers + one life; dying deletes the world). Only body multipliers change (hunger, cold, damage, healing, rest, stamina); no zones, no animal count change. Old saves load as Normal. In co-op the host copy is deleted when the host dies.
