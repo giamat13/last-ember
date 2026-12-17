@@ -93,6 +93,8 @@ namespace LastEmber.Player
 
         private void Use(ItemDefinition item)
         {
+            // a keepsake is set down where you look, not swung
+            if (item != null && item.standsUpright && TryGetComponent<UprightPlacer>(out var placer)) { placer.TryPlace(); cooldown = 0.3f; return; }
             if (item != null && item.isCup)
             {
                 // a cup is drunk from, never swung (#28)

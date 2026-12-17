@@ -85,6 +85,7 @@ namespace LastEmber.EditorTools
                 case bool b: p.boolValue = b; break;
                 case string s: p.stringValue = s; break;
                 case Vector2 v2: p.vector2Value = v2; break;
+                case Vector2Int v2i: p.vector2IntValue = v2i; break;
                 case Vector3 v3: p.vector3Value = v3; break;
                 case Color c: p.colorValue = c; break;
                 case UnityEngine.Object[] arr:

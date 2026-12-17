@@ -795,6 +795,14 @@ namespace LastEmber.EditorTools
             Make("ember_carrier", "SM_Item_EmberCarrier", "Item_EmberCarrier", false);
             Make(Core.Christmas.FigurineId, "SM_Item_ChristmasFigurine", "Item_ChristmasFigurine", false);
             AddYearPlaque(b.items[Core.Christmas.FigurineId].worldPrefab);
+            {
+                // 3.5x the carved size so the words read from standing height by the fire (model, year and collider scale together)
+                var path = AssetDatabase.GetAssetPath(b.items[Core.Christmas.FigurineId].worldPrefab);
+                var root = PrefabUtility.LoadPrefabContents(path);
+                root.transform.localScale = Vector3.one * 3.5f;
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                PrefabUtility.UnloadPrefabContents(root);
+            }
             AddEmberGlow(b, b.items["ember_carrier"].worldPrefab);
             // no Blender textures for nettle yet: plain colours until they are baked (see PROGRESS.md placeholders)
             Make("nettle_raw", "SM_Item_Nettle_Raw", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Raw", new Color(0.3f, 0.5f, 0.2f)));
@@ -1386,6 +1394,9 @@ namespace LastEmber.EditorTools
             var build = root.AddComponent<BuildMode>();
             BuildUtil.Set(build, "ghostValid", b.mats["Ghost_Valid"]); BuildUtil.Set(build, "ghostInvalid", b.mats["Ghost_Invalid"]);
             BuildUtil.Set(build, "groundMask", ~((1 << LayerWater) | (1 << LayerAnimal) | (1 << LayerIgnoreRaycast)));
+            var upright = root.AddComponent<UprightPlacer>();
+            BuildUtil.Set(upright, "ghostValid", b.mats["Ghost_Valid"]); BuildUtil.Set(upright, "ghostInvalid", b.mats["Ghost_Invalid"]);
+            BuildUtil.Set(upright, "groundMask", ~((1 << LayerWater) | (1 << LayerAnimal) | (1 << LayerIgnoreRaycast)));
 
             root.layer = LayerPlayer;
             camRoot.layer = bob.layer = camGo.layer = LayerPlayer;
