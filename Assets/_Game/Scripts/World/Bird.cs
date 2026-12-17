@@ -1,5 +1,8 @@
 using System;
 using UnityEngine;
+using LastEmber.AI;
+using LastEmber.Core;
+using LastEmber.Crafting;
 using LastEmber.Player;
 
 namespace LastEmber.World
@@ -9,9 +12,9 @@ namespace LastEmber.World
     /// you come near it freezes and stares at you (alert); when you come closer it flaps away, climbing, and reports
     /// back once it is out of sight. The model has two wings, each a child hinged at the body.
     /// </summary>
-    public class Bird : MonoBehaviour
+    public class Bird : MonoBehaviour, IDamageable, IInteractable
     {
-        private enum Mode { Idle, Peck, Hop, Look, Flick, Alert, Flying }
+        private enum Mode { Idle, Peck, Hop, Look, Flick, Alert, Flying, Dead }
 
         [SerializeField] private Transform wingLeft;
         [SerializeField] private Transform wingRight;
@@ -33,6 +36,23 @@ namespace LastEmber.World
         [SerializeField] private Vector2 flapBurstSeconds = new Vector2(0.5f, 0.9f);
         [SerializeField] private Vector2 glideSeconds = new Vector2(0.15f, 0.35f);
 
+        [Header("Species")]
+        [Tooltip("Key of the name text: name.bird.<id>.")]
+        [SerializeField] private string speciesId = "sparrow";
+        [Tooltip("Relative chance that a new flock is this species.")]
+        [SerializeField] private float weight = 1f;
+        [Tooltip("Only seen in autumn and winter (birds of the cold north).")]
+        [SerializeField] private bool coldOnly;
+        [SerializeField] private Vector2Int flockSize = new Vector2Int(3, 6);
+
+        [Header("Hunting")]
+        [Tooltip("What a dead bird gives when you take it.")]
+        [SerializeField] private ItemDefinition meat;
+        [SerializeField] private int meatCount = 1;
+        [SerializeField] private float takeSeconds = 1.5f;
+        [Tooltip("Game hours a dead bird lies there before it rots away.")]
+        [SerializeField] private float rotGameHours = 12f;
+
         [Header("On the ground")]
         [SerializeField] private Vector2 idleSeconds = new Vector2(0.6f, 2.8f);
         [SerializeField] private float peckPitchDegrees = 30f;
@@ -49,6 +69,19 @@ namespace LastEmber.World
         /// <summary>Ground height (m) under a point, so hops follow the terrain.</summary>
         public Func<Vector3, float> Ground;
 
+        /// <summary>Called once when the bird is shot or struck dead (the flock forgets it).</summary>
+        public Action<Bird, bool> Died;
+        /// <summary>Called when a dead bird is taken or has rotted away (it goes back to the pool).</summary>
+        public Action<Bird> Gone;
+
+        public float Weight => weight;
+        public bool ColdOnly => coldOnly;
+        public Vector2Int FlockSize => flockSize;
+        /// <summary>Index of the species in the flock spawner (set by it).</summary>
+        public int Kind { get; set; }
+        private string Name => Loc.Get("name.bird." + speciesId);
+
+        public bool IsDead => mode == Mode.Dead;
         public bool IsFlying => mode == Mode.Flying;
 
         private Mode mode = Mode.Idle;
@@ -57,11 +90,13 @@ namespace LastEmber.World
         private float flapLeft, glideLeft, pitch, yawStart, yawTarget, wingOpen;
         private Vector3 hopFrom, hopTo;
         private bool airborne;
+        private double diedAt;
 
         public void Perch(Vector3 position, float yaw)
         {
             mode = Mode.Idle;
             airborne = false;
+            diedAt = 0.0;
             restPosition = position;
             pitch = 0f;
             wingOpen = foldDegrees;
@@ -113,6 +148,7 @@ namespace LastEmber.World
         private void Update()
         {
             float dt = Time.deltaTime;
+            if (mode == Mode.Dead) { if (GameClock.TotalHours - diedAt > rotGameHours) Gone?.Invoke(this); return; }
             if (mode == Mode.Flying) { Fly(dt); return; }
             if (mode == Mode.Alert) { LookAtThreat(dt); return; }
             modeTime += dt;
@@ -225,6 +261,38 @@ namespace LastEmber.World
             Finished?.Invoke(this);
         }
 
+        /// <summary>Any hit kills a bird this small: it drops where it is and lies on its side.</summary>
+        public void TakeHit(HitInfo hit)
+        {
+            if (mode == Mode.Dead) return;
+            bool wasFlying = mode == Mode.Flying;
+            mode = Mode.Dead;
+            diedAt = GameClock.TotalHours;
+            var p = transform.position;
+            if (Ground != null) p.y = Ground(p);
+            transform.SetPositionAndRotation(p + Vector3.up * 0.03f, Quaternion.Euler(0f, transform.eulerAngles.y, 90f));
+            SetWings(foldDegrees);
+            PlayerAudio.PlayNamedAt("chirp", p, 0.5f, 35f);
+            Died?.Invoke(this, wasFlying);
+        }
+
+        public string GetDisplayName(PlayerContext p) => mode == Mode.Dead ? Loc.Format("name.dead", Name) : null;
+        public string GetActionLabel(PlayerContext p) => mode == Mode.Dead ? Loc.Get("hud.pickup") : null;
+        public float GetHoldSeconds(PlayerContext p) => takeSeconds / p.Skills.Model.GatherSpeed;
+
+        public void Interact(PlayerContext p)
+        {
+            if (mode != Mode.Dead) return;
+            if (meat != null)
+            {
+                int given = p.Bag.Give(meat, meatCount);
+                if (given < meatCount) WorldItem.Spawn(new ItemStack(meat, meatCount - given, GameClock.TotalHours), transform.position + Vector3.up * 0.3f, Quaternion.identity);
+            }
+            PlayerAudio.Play(PlayerAudio.Sfx.HitFlesh, 0.4f);
+            GameEvents.Message(Loc.Format("msg.butchered", Name));
+            Gone?.Invoke(this);
+        }
+
         /// <summary>Called when the flock is dropped without a scare (the player walked far away).</summary>
         public void Recycle()
         {
@@ -232,11 +300,13 @@ namespace LastEmber.World
             gameObject.SetActive(false);
         }
 
-        // Positive degrees lower the wing tips (left is rolled the other way round).
+        // 0 = wings open flat, foldDegrees = folded back along the body. Between: swept back by the same share.
         private void SetWings(float degrees)
         {
-            if (wingLeft != null) wingLeft.localRotation = Quaternion.Euler(0f, 0f, degrees);
-            if (wingRight != null) wingRight.localRotation = Quaternion.Euler(0f, 0f, -degrees);
+            float t = Mathf.Clamp01(degrees / foldDegrees);
+            float yaw = 80f * t, roll = degrees * (1f - 0.7f * t);
+            if (wingLeft != null) wingLeft.localRotation = Quaternion.Euler(0f, -yaw, 0f) * Quaternion.Euler(0f, 0f, roll);
+            if (wingRight != null) wingRight.localRotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, -roll);
         }
     }
 }

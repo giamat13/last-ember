@@ -60,7 +60,7 @@ namespace LastEmber.EditorTools
             BuildUtil.Set(fishSpawner, "ripplePrefab", b.fishRipples);
             BuildUtil.Set(fishSpawner, "splashPrefab", b.fishSplash);
             systems.AddComponent<AmbientAudio>();
-            BuildUtil.Set(systems.AddComponent<BirdFlocks>(), "birdPrefab", b.birdPrefab.GetComponent<Bird>());
+            BuildUtil.Set(systems.AddComponent<BirdFlocks>(), "kinds", b.birdPrefabs.Select(x => (Object)x.GetComponent<Bird>()).ToArray());
             AddQualityManager(b);
             AddVolume(b);
             new GameObject("UI").AddComponent<UIRoot>();

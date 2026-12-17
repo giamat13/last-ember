@@ -52,7 +52,8 @@ namespace LastEmber.EditorTools
             public readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
             public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
             public AnimalBrain[] legends;
-            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, pupPrefab, birdPrefab, bearPrefab, mammothPrefab, reindeerPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
+            public GameObject[] birdPrefabs;
+            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, pupPrefab, bearPrefab, mammothPrefab, reindeerPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
             public GameObject[] treePrefabs, rockPrefabs;
             public Material sky;
         }
@@ -668,7 +669,7 @@ namespace LastEmber.EditorTools
             b.nettlePrefab = BuildNettle(b);
             b.deadwoodPrefab = BuildDeadwood(b);
             b.harePrefab = BuildHare(b);
-            b.birdPrefab = BuildBird();
+            b.birdPrefabs = BuildBirds(b);
             b.wolfPrefab = BuildWolf(b);
             b.pupPrefab = BuildWolf(b, true);
             b.fish = BuildFish(b);

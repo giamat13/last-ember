@@ -467,6 +467,7 @@ namespace LastEmber.UI
                     if (animals != null) options.AddRange(animals.DebugIds);
                     var fish = FindObjectOfType<FishSpawner>();
                     if (fish != null) options.AddRange(fish.DebugIds);
+                    options.Add("bird");
                 }
                 else if (command == "skill")
                     options.AddRange(new[] { "xp", "level" });
@@ -1564,6 +1565,15 @@ namespace LastEmber.UI
             }
 
             string kind = parts[1].ToLowerInvariant();
+            if (kind == "bird")
+            {
+                var flocks = FindObjectOfType<LastEmber.World.BirdFlocks>();
+                string birdError = null;
+                if (flocks == null || !flocks.TrySpawnDebug(target, out birdError))
+                    GameEvents.Message(Loc.Format("debug.command.spawn.failed", birdError ?? "no bird flocks"), MessageKind.Denied);
+                else GameEvents.Message(Loc.Format("debug.command.spawned", "bird", target.x, target.y, target.z));
+                return;
+            }
             var fishSpawner = FindObjectOfType<FishSpawner>();
             if (fishSpawner != null && System.Linq.Enumerable.Contains(fishSpawner.DebugIds, kind))
             {

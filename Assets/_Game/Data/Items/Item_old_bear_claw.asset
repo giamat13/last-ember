@@ -18,7 +18,7 @@ MonoBehaviour:
   category: 0
   weightKg: 0.1
   maxStack: 1
-  icon: {fileID: 0}
+  icon: {fileID: 2023114627271035470, guid: 82d8c8d25d42cd7418c7aed3e915c94a, type: 3}
   iconColor: {r: 0.25, g: 0.2, b: 0.16, a: 1}
   worldPrefab: {fileID: 4463941309247252627, guid: df2c6fe2e22ce424694f047ccc09a52c, type: 3}
   heldPosition: {x: 0, y: 0, z: 0}

@@ -11,10 +11,10 @@ namespace LastEmber.World
     /// </summary>
     public class BirdFlocks : MonoBehaviour
     {
-        [SerializeField] private Bird birdPrefab;
+        [Tooltip("One prefab per species; each flock is one species.")]
+        [SerializeField] private Bird[] kinds;
         [SerializeField] private int maxFlocks = 4;
-        [SerializeField] private Vector2Int birdsPerFlock = new Vector2Int(3, 6);
-        [Tooltip("A new flock sits this far (m) from the player.")]
+                [Tooltip("A new flock sits this far (m) from the player.")]
         [SerializeField] private Vector2 spawnDistance = new Vector2(25f, 60f);
         [Tooltip("A flock this far (m) away is dropped (and a new one may appear near you).")]
         [SerializeField] private float dropDistance = 110f;
@@ -45,7 +45,7 @@ namespace LastEmber.World
         }
 
         private readonly List<Flock> flocks = new List<Flock>();
-        private readonly Stack<Bird> pool = new Stack<Bird>();
+        private Stack<Bird>[] pools;
         private float nextCheck;
 
         /// <summary>How close (m) the player may come before a flock takes off.</summary>
@@ -59,7 +59,7 @@ namespace LastEmber.World
         private void Update()
         {
             var ctx = PlayerContext.Local;
-            if (ctx == null || birdPrefab == null) return;
+            if (ctx == null || kinds == null || kinds.Length == 0) return;
             var player = ctx.transform.position;
 
             float alarm = AlarmDistance(alarmDistance, ctx.Motor.IsCrouching, ctx.Motor.IsSprinting, crouchFactor, sprintFactor);
@@ -91,13 +91,19 @@ namespace LastEmber.World
             at.y = world.GroundHeight(at);
             if (RiverWater.HasWater && at.y < RiverWater.Level + 0.15f) return; // not in the water or its mud
 
+            Spawn(at, world);
+        }
+
+        private void Spawn(Vector3 at, WorldStreamer world)
+        {
+            int kind = PickKind();
             var flock = new Flock { center = at };
-            int count = Random.Range(birdsPerFlock.x, birdsPerFlock.y + 1);
+            int count = Random.Range(kinds[kind].FlockSize.x, kinds[kind].FlockSize.y + 1);
             for (int i = 0; i < count; i++)
             {
                 var p = at + new Vector3(Random.insideUnitCircle.x, 0f, Random.insideUnitCircle.y) * flockRadius;
                 p.y = world.GroundHeight(p);
-                var bird = pool.Count > 0 ? pool.Pop() : Make();
+                var bird = Pool(kind).Count > 0 ? Pool(kind).Pop() : Make(kind);
                 bird.Perch(p, Random.value * 360f);
                 flock.birds.Add(bird);
             }
@@ -111,10 +117,34 @@ namespace LastEmber.World
             foreach (var bird in flock.birds) { if (alert) bird.Alert(threat); else bird.Relax(); }
         }
 
-        private Bird Make()
+        private Stack<Bird> Pool(int kind)
         {
-            var bird = Instantiate(birdPrefab, transform);
+            if (pools == null || pools.Length != kinds.Length) pools = System.Array.ConvertAll(kinds, _ => new Stack<Bird>());
+            return pools[kind];
+        }
+
+        /// <summary>A random species by weight; cold-north birds only in autumn and winter.</summary>
+        private int PickKind()
+        {
+            bool cold = GameClock.Season == Season.Autumn || GameClock.Season == Season.Winter;
+            float total = 0f;
+            foreach (var k in kinds) if (!k.ColdOnly || cold) total += k.Weight;
+            float r = Random.value * total;
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                if (kinds[i].ColdOnly && !cold) continue;
+                if ((r -= kinds[i].Weight) <= 0f) return i;
+            }
+            return 0;
+        }
+
+        private Bird Make(int kind)
+        {
+            var bird = Instantiate(kinds[kind], transform);
+            bird.Kind = kind;
             bird.Finished = b => OnLanded(b);
+            bird.Died = OnDied;
+            bird.Gone = b => { b.Recycle(); Pool(b.Kind).Push(b); };
             bird.Ground = p => WorldStreamer.Instance != null ? WorldStreamer.Instance.GroundHeight(p) : p.y;
             return bird;
         }
@@ -129,14 +159,44 @@ namespace LastEmber.World
 
         private void OnLanded(Bird bird)
         {
-            pool.Push(bird);
+            Pool(bird.Kind).Push(bird);
             foreach (var flock in flocks)
                 if (flock.birds.Contains(bird)) { flock.flying--; return; }
         }
 
+        private void OnDied(Bird bird, bool wasFlying)
+        {
+            foreach (var flock in flocks)
+                if (flock.birds.Remove(bird))
+                {
+                    if (wasFlying) flock.flying--;
+                    // the rest of a flock still sitting bolt when one of them is hit
+                    if (!flock.scared && ctxPosition(out var at)) Scare(flock, at);
+                    return;
+                }
+        }
+
+        private static bool ctxPosition(out Vector3 at)
+        {
+            var ctx = PlayerContext.Local;
+            at = ctx != null ? ctx.transform.position : default;
+            return ctx != null;
+        }
+
+        /// <summary>Debug (spawn bird): a flock sits at the point.</summary>
+        public bool TrySpawnDebug(Vector3 target, out string error)
+        {
+            error = null;
+            var world = WorldStreamer.Instance;
+            if (world == null || kinds == null || kinds.Length == 0) { error = "no world or bird prefab"; return false; }
+            target.y = world.GroundHeight(target);
+            Spawn(target, world);
+            return true;
+        }
+
         private void Drop(Flock flock)
         {
-            foreach (var bird in flock.birds) { bird.Recycle(); pool.Push(bird); }
+            foreach (var bird in flock.birds) { bird.Recycle(); Pool(bird.Kind).Push(bird); }
         }
     }
 }
