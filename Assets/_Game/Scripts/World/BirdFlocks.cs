@@ -24,6 +24,18 @@ namespace LastEmber.World
         [Range(0f, 1f)] [SerializeField] private float winterScale = 0.25f;
         [Tooltip("Spread (m) of a flock on the ground.")]
         [SerializeField] private float flockRadius = 1.6f;
+        [Header("In the sky")]
+        [Tooltip("Flocks crossing the sky at once (daytime only).")]
+        [SerializeField] private int maxSkyFlocks = 2;
+        [Range(0f, 1f)] [SerializeField] private float skyChance = 0.25f;
+        [SerializeField] private Vector2 skyStartDistance = new Vector2(90f, 140f);
+        [Tooltip("Height (m) above the player.")]
+        [SerializeField] private Vector2 skyHeight = new Vector2(22f, 45f);
+        [SerializeField] private Vector2 skySpeed = new Vector2(7f, 11f);
+        [Tooltip("How far (m) to the side of the player the line passes.")]
+        [SerializeField] private float skyMissDistance = 50f;
+        [Tooltip("Seen from far below, so the birds are drawn this many times bigger.")]
+        [SerializeField] private float skySizeFactor = 2.5f;
         [Header("Scaring")]
         [SerializeField] private float alarmDistance = 14f;
         [Tooltip("From this many times the alarm distance the flock freezes and stares at you.")]
@@ -47,6 +59,7 @@ namespace LastEmber.World
         private readonly List<Flock> flocks = new List<Flock>();
         private Stack<Bird>[] pools;
         private float nextCheck;
+        private int skyBirds;
 
         /// <summary>How close (m) the player may come before a flock takes off.</summary>
         public static float AlarmDistance(float baseDistance, bool crouching, bool sprinting, float crouchFactor, float sprintFactor) =>
@@ -77,6 +90,32 @@ namespace LastEmber.World
             nextCheck = Time.time + checkInterval;
             if (flocks.Count < AllowedFlocks(maxFlocks, GameClock.IsNight, GameClock.Season, winterScale) && Random.value < spawnChance)
                 TrySpawn(player);
+            if (!GameClock.IsNight && skyBirds < maxSkyFlocks * birdsInSky && Random.value < skyChance)
+                SpawnSky(player);
+        }
+
+        private const int birdsInSky = 5;
+
+        /// <summary>A small flock crosses the sky in a line past the player and is gone.</summary>
+        private void SpawnSky(Vector3 player)
+        {
+            int kind = PickKind();
+            float angle = Random.value * Mathf.PI * 2f;
+            var from = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Random.Range(skyStartDistance.x, skyStartDistance.y);
+            var side = Vector3.Cross(Vector3.up, from).normalized * Random.Range(-skyMissDistance, skyMissDistance);
+            var dir = (-from + side).normalized;
+            float speed = Random.Range(skySpeed.x, skySpeed.y);
+            float seconds = from.magnitude * 2.2f / speed;
+            float height = Random.Range(skyHeight.x, skyHeight.y);
+            int count = Mathf.Min(birdsInSky, Random.Range(kinds[kind].FlockSize.x, kinds[kind].FlockSize.y + 1));
+            for (int i = 0; i < count; i++)
+            {
+                var bird = Pool(kind).Count > 0 ? Pool(kind).Pop() : Make(kind);
+                var at = player + from + Random.insideUnitSphere * 5f;
+                at.y = player.y + height + Random.Range(-3f, 3f);
+                bird.Cruise(at, dir, speed * Random.Range(0.92f, 1.08f), seconds, skySizeFactor);
+                skyBirds++;
+            }
         }
 
         private static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
@@ -159,6 +198,7 @@ namespace LastEmber.World
 
         private void OnLanded(Bird bird)
         {
+            if (bird.IsSky) { skyBirds = Mathf.Max(0, skyBirds - 1); Pool(bird.Kind).Push(bird); return; }
             Pool(bird.Kind).Push(bird);
             foreach (var flock in flocks)
                 if (flock.birds.Contains(bird)) { flock.flying--; return; }

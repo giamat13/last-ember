@@ -81,6 +81,9 @@ namespace LastEmber.World
         public int Kind { get; set; }
         private string Name => Loc.Get("name.bird." + speciesId);
 
+        /// <summary>Crossing the sky (not scared from the ground).</summary>
+        public bool IsSky { get; private set; }
+
         public bool IsDead => mode == Mode.Dead;
         public bool IsFlying => mode == Mode.Flying;
 
@@ -92,8 +95,36 @@ namespace LastEmber.World
         private bool airborne;
         private double diedAt;
 
+        private Vector3 baseScale = Vector3.zero;
+
+        private void Awake() => baseScale = transform.localScale;
+
+        /// <summary>Flies across the sky (no scare): a steady line, flapping and gliding. Bigger, so it can be seen up high.</summary>
+        public void Cruise(Vector3 position, Vector3 direction, float speedMetersPerSecond, float seconds, float sizeFactor)
+        {
+            if (baseScale == Vector3.zero) baseScale = transform.localScale;
+            gameObject.SetActive(true);
+            transform.localScale = baseScale * sizeFactor;
+            transform.position = position;
+            IsSky = true;
+            mode = Mode.Flying;
+            delay = 0f;
+            airborne = true; // no take-off call
+            velocity = direction.normalized * speedMetersPerSecond;
+            flightLeft = seconds;
+            flapRate = UnityEngine.Random.Range(flapHz.x, flapHz.y) * 0.7f;
+            flapPhase = UnityEngine.Random.value * Mathf.PI * 2f;
+            swayPhase = UnityEngine.Random.value * Mathf.PI * 2f;
+            flapLeft = UnityEngine.Random.Range(flapBurstSeconds.x, flapBurstSeconds.y) * 1.5f;
+            glideLeft = 0f;
+            pitch = 0f;
+            SetWings(0f);
+        }
+
         public void Perch(Vector3 position, float yaw)
         {
+            IsSky = false;
+            if (baseScale != Vector3.zero) transform.localScale = baseScale;
             mode = Mode.Idle;
             airborne = false;
             diedAt = 0.0;
