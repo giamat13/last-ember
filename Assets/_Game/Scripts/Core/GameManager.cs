@@ -100,6 +100,8 @@ namespace LastEmber.Core
             data.hostId = hostId;
             data.firstNightWarned = firstNightWarned;
             data.christmasGiftYear = christmasGiftYear;
+            data.christmasWinterYear = christmasWinterYear;
+            data.seasonShiftDays = GameClock.SeasonShiftDays;
             data.cheatsUsed = cheatsUsed;
             data.cheatHistory = new List<CheatHistoryEntrySave>(cheatHistory);
         }
@@ -112,6 +114,8 @@ namespace LastEmber.Core
             hostId = data.hostId;
             firstNightWarned = data.firstNightWarned;
             christmasGiftYear = data.christmasGiftYear;
+            christmasWinterYear = data.christmasWinterYear;
+            GameClock.SeasonShiftDays = data.seasonShiftDays;
             cheatHistory.Clear();
             if (data.cheatHistory != null) cheatHistory.AddRange(data.cheatHistory);
             cheatsUsed = data.cheatsUsed || cheatHistory.Count > 0;
@@ -135,6 +139,7 @@ namespace LastEmber.Core
 
         private void OnEnable()
         {
+            GameClock.SeasonShiftDays = 0; // a loaded save sets its own
             SaveService.Register(this);
             GameEvents.OnPlayerDied += OnDied;
             GameEvents.OnDayStarted += OnDawn;
@@ -205,7 +210,11 @@ namespace LastEmber.Core
             new GiftChoice { item = "bone_needle", min = 1, max = 1 },
         };
 
-        private void OnNightfall() => GameEvents.Message(Loc.Get("msg.night"), MessageKind.Ambient);
+        private void OnNightfall()
+        {
+            GameEvents.Message(Loc.Get("msg.night"), MessageKind.Ambient);
+            ChristmasWinterNight();
+        }
 
         private void OnDawn()
         {
@@ -216,7 +225,24 @@ namespace LastEmber.Core
                 GiveChristmasFigurine(ctx, Christmas.Today.Year);
         }
 
-        private int christmasGiftYear;
+        private int christmasGiftYear, christmasWinterYear;
+
+        /// <summary>Christmas Eve night (or Christmas Day, if the Eve was missed), once a year: the world turns to winter
+        /// by the morning, without time passing (the seasons move on). Host only; guests follow the host's clock.</summary>
+        private void ChristmasWinterNight()
+        {
+            if (LastEmber.Net.CoopSession.IsGuest || !Christmas.WinterNightNow) return;
+            int year = Christmas.Today.Year;
+            if (christmasWinterYear == year) return;
+            christmasWinterYear = year;
+            // the first day of winter is tomorrow (dawn brings the gift)
+            int k = GameClock.DaysToMakeWinter(GameClock.Day + 1, GameClock.StartSeasonDayOffset, GameClock.DaysPerSeason);
+            if (k > 0)
+            {
+                GameClock.SeasonShiftDays += k;
+                GameEvents.Message(Loc.Get("msg.christmas.winter"), MessageKind.Ambient);
+            }
+        }
 
         /// <summary>A carved figurine set down beside the player, its base carved with the year (once a year per world).</summary>
         public bool GiveChristmasFigurine(PlayerContext ctx, int year)
@@ -240,6 +266,7 @@ namespace LastEmber.Core
             }
             christmasGiftYear = year;
             GameEvents.Message(Loc.Get("msg.christmas.gift"), MessageKind.Ambient);
+            GameEvents.ChristmasMorning(pos);
             Autosave();
             return true;
         }

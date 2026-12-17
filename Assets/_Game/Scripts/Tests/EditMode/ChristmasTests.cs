@@ -52,5 +52,17 @@ namespace LastEmber.Tests
             inv.PutInSlot(0, new ItemStack(def, 1, 0) { year = 2030 });
             Assert.AreEqual(2030, inv.TakeSlot(0, 1).year);
         }
+    
+
+        [Test]
+        public void WinterShiftLandsOnWinterAndIsIdempotent()
+        {
+            for (int day = 1; day < 60; day++)
+            {
+                int k = LastEmber.Core.GameClock.DaysToMakeWinter(day, 10, 6);
+                Assert.GreaterOrEqual(k, 0);
+                Assert.AreEqual(0, LastEmber.Core.GameClock.DaysToMakeWinter(day, 10 + k, 6), "day " + day);
+            }
+        }
     }
 }

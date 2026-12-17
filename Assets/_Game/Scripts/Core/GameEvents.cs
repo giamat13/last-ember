@@ -23,6 +23,10 @@ namespace LastEmber.Core
         public static event Action<int> OnNewDay;
         public static event Action OnNightStarted;
         public static event Action OnDayStarted;
+        /// <summary>The Christmas gift was set down: where (reindeer and their trail come near).</summary>
+        public static event Action<Vector3> OnChristmasMorning;
+        /// <summary>A fresh trail of prints from a point to another (kind = TrackKind).</summary>
+        public static event Action<Vector3, Vector3, TrackKind> OnTrailLaid;
 
         public static event Action<float, DamageType> OnPlayerDamaged;
         public static event Action OnPlayerDied;
@@ -108,6 +112,8 @@ namespace LastEmber.Core
         public static void NewDay(int day) => OnNewDay?.Invoke(day);
         public static void NightStarted() => OnNightStarted?.Invoke();
         public static void DayStarted() => OnDayStarted?.Invoke();
+        public static void ChristmasMorning(Vector3 at) => OnChristmasMorning?.Invoke(at);
+        public static void TrailLaid(Vector3 from, Vector3 to, TrackKind kind) => OnTrailLaid?.Invoke(from, to, kind);
         public static void PlayerDamaged(float amount, DamageType type) => OnPlayerDamaged?.Invoke(amount, type);
         public static void PlayerDied() => OnPlayerDied?.Invoke();
         public static void PlayerRespawned() => OnPlayerRespawned?.Invoke();
@@ -135,7 +141,7 @@ namespace LastEmber.Core
         /// <summary>Clears all listeners (called when a scene unloads so stale objects don't receive events).</summary>
         public static void ClearAll()
         {
-            OnTimeOfDayChanged = null; OnNewDay = null; OnNightStarted = null; OnDayStarted = null;
+            OnTimeOfDayChanged = null; OnNewDay = null; OnNightStarted = null; OnDayStarted = null; OnChristmasMorning = null; OnTrailLaid = null;
             OnPlayerDamaged = null; OnPlayerDied = null; OnPlayerRespawned = null;
             OnInventoryChanged = null; OnItemCollected = null; OnRecipeLearned = null; OnItemCrafted = null;
             OnFireLit = null; // the online events (OnStructureChanged, OnItemDropped...) are not cleared: the network part listens to them for good

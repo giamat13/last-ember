@@ -27,6 +27,7 @@ namespace LastEmber.Net
 
         // Written by the host only (server-write is the default).
         private readonly NetworkVariable<double> hostHours = new NetworkVariable<double>();
+        private readonly NetworkVariable<int> hostSeasonShift = new NetworkVariable<int>(); // Christmas winter
 
         // Written by its own player: the user name others see.
         private readonly NetworkVariable<FixedString64Bytes> playerName = new NetworkVariable<FixedString64Bytes>(
@@ -324,6 +325,7 @@ namespace LastEmber.Net
             if (sendTimer < clockSendSeconds) return;
             sendTimer = 0f;
             hostHours.Value = GameClock.TotalHours;
+            hostSeasonShift.Value = GameClock.SeasonShiftDays;
         }
 
         // This is the host's avatar, seen by a guest.
@@ -335,6 +337,7 @@ namespace LastEmber.Net
                 local.Motor.Teleport(transform.position + guestStartOffset);
             }
 
+            GameClock.SeasonShiftDays = hostSeasonShift.Value;
             double hours = hostHours.Value;
             if (hours <= 0.0 || Math.Abs(GameClock.TotalHours - hours) <= clockToleranceHours) return;
             if (clock == null) clock = FindFirstObjectByType<TimeOfDay>();

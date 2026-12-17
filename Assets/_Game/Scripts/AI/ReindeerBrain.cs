@@ -18,6 +18,10 @@ namespace LastEmber.AI
     {
         private enum State { Graze, Watch, Flee, Bait }
 
+        [Header("Christmas")]
+        [Tooltip("Christmas Eve: how much calmer the herd is (0 = as always, 1 = never notices). They let you come closer.")]
+        [Range(0f, 1f)] [SerializeField] private float christmasEveCalm = 0.45f;
+
         [Header("Herd")]
         [Tooltip("Herd mates within this distance (m) count as one herd: they share the watch and run together.")]
         [SerializeField] private float herdRadius = 60f;
@@ -101,6 +105,7 @@ namespace LastEmber.AI
             if (chased && agent.enabled) agent.speed = FleeSpeed();
 
             float notice = state == State.Watch ? watcherNotice : state == State.Bait ? eatingNotice : grazerNotice;
+            if (Christmas.EveCached) notice = Mathf.Lerp(notice, 1f, christmasEveCalm);
             if (state != State.Flee && !PlayerDead && senses.Awareness >= notice)
             {
                 Snort();

@@ -35,6 +35,11 @@ namespace LastEmber.AI
         [Tooltip("Chance per check that a reindeer herd wanders in; higher in autumn, when they migrate.")]
         [SerializeField] private float reindeerChance = 0.04f;
         [SerializeField] private float autumnReindeerChance = 0.08f;
+        [Tooltip("Christmas (Dec 20-31): reindeer herds come this many times as often, with this many more animals.")]
+        [SerializeField] private float christmasReindeerChanceFactor = 2f;
+        [SerializeField] private int christmasReindeerExtra = 4;
+        [Tooltip("Christmas morning: metres from the gift to the herd whose fresh trail passes the camp.")]
+        [SerializeField] private Vector2 christmasHerdDistance = new Vector2(55f, 80f);
         [Tooltip("An orphaned wolf pup that can be tamed (#78).")]
         [SerializeField] private AnimalBrain pupPrefab;
         [Tooltip("Chance that killing a wolf leaves an orphan pup; sharp senses (Perception) add to it.")]
@@ -186,6 +191,7 @@ namespace LastEmber.AI
             GameEvents.OnNightStarted += OnNight;
             GameEvents.OnDayStarted += OnDay;
             GameEvents.OnAnimalKilled += OnKill;
+            GameEvents.OnChristmasMorning += ChristmasHerd;
             GameManager.BeforeRespawn += ClearWolves;
         }
 
@@ -195,6 +201,7 @@ namespace LastEmber.AI
             GameEvents.OnNightStarted -= OnNight;
             GameEvents.OnDayStarted -= OnDay;
             GameEvents.OnAnimalKilled -= OnKill;
+            GameEvents.OnChristmasMorning -= ChristmasHerd;
             GameManager.BeforeRespawn -= ClearWolves;
         }
 
@@ -440,7 +447,9 @@ namespace LastEmber.AI
             TickLegends(ctx);
             TrySpawnBear(ctx);
             TrySpawnHerd(ctx, mammothPrefab, mammoths, MammothKind, herdChance, autumnHerdChance, b => b.mammoths);
-            TrySpawnHerd(ctx, reindeerPrefab, reindeer, ReindeerKind, reindeerChance, autumnReindeerChance, b => b.reindeer);
+            bool christmas = Christmas.SeasonCached; // bigger herds, seen more often
+            TrySpawnHerd(ctx, reindeerPrefab, reindeer, ReindeerKind, reindeerChance * (christmas ? christmasReindeerChanceFactor : 1f),
+                autumnReindeerChance * (christmas ? christmasReindeerChanceFactor : 1f), b => b.reindeer, christmas ? christmasReindeerExtra : 0);
 
             FillAreas(ctx);
 
@@ -553,20 +562,52 @@ namespace LastEmber.AI
 
         /// <summary>At most one herd of a kind around: 3-6 animals close together, where the biome lets them be.</summary>
         private void TrySpawnHerd(PlayerContext ctx, AnimalBrain prefab, List<AnimalBrain> herd, string kind, float chance, float autumnChance,
-            System.Func<BiomeDefinition, float> biomeShare)
+            System.Func<BiomeDefinition, float> biomeShare, int extra = 0)
         {
             if (prefab == null) return;
             foreach (var m in herd) if (!m.IsDead) return;
             foreach (var s in waiting) if (s.kind == kind && !s.dead) return;
             if (GameClock.Season == Season.Autumn) chance = autumnChance;
             if (Random.value >= chance || !TryFindSpawnPoint(ctx, out var centre, biomeShare)) return;
-            int n = Random.Range(herdMin, herdMax + 1);
+            int n = Random.Range(herdMin, herdMax + 1) + extra;
             for (int i = 0; i < n; i++)
             {
-                Vector2 o = Random.insideUnitCircle * 12f;
+                Vector2 o = Random.insideUnitCircle * (12f + extra * 1.5f);
                 if (NavMesh.SamplePosition(centre + new Vector3(o.x, 0f, o.y), out var hit, 6f, NavMesh.AllAreas))
                     herd.Add(Spawn(prefab, hit.position));
             }
+        }
+
+        /// <summary>Christmas morning: a big reindeer herd grazes a little way off, its fresh trail passing close to the gift.
+        /// Any season (the world has just turned to winter, so it is usually snow; otherwise mud and trodden grass).</summary>
+        private void ChristmasHerd(Vector3 gift)
+        {
+            if (reindeerPrefab == null || LastEmber.Net.CoopSession.IsGuest) return;
+            reindeer.RemoveAll(m => m == null || !m.gameObject.activeSelf || m.IsDead);
+            Vector3 centre = default;
+            bool found = false;
+            foreach (var r in reindeer) { centre = r.transform.position; found = true; break; }
+            if (!found)
+            {
+                for (int tries = 0; tries < 8 && !found; tries++)
+                {
+                    float a = Random.value * Mathf.PI * 2f, d = Random.Range(christmasHerdDistance.x, christmasHerdDistance.y);
+                    if (NavMesh.SamplePosition(gift + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * d, out var hit, 10f, NavMesh.AllAreas))
+                    { centre = hit.position; found = true; }
+                }
+                if (!found) return;
+                int n = Random.Range(herdMin, herdMax + 1) + christmasReindeerExtra;
+                for (int i = 0; i < n; i++)
+                {
+                    Vector2 o = Random.insideUnitCircle * 16f;
+                    if (NavMesh.SamplePosition(centre + new Vector3(o.x, 0f, o.y), out var hit, 6f, NavMesh.AllAreas))
+                        reindeer.Add(Spawn(reindeerPrefab, hit.position));
+                }
+            }
+            // the herd walked past in the night: the trail starts on the far side of the gift and runs to them
+            Vector3 toHerd = centre - gift; toHerd.y = 0f;
+            Vector3 start = gift - toHerd.normalized * 25f + Vector3.Cross(Vector3.up, toHerd.normalized) * 3f;
+            GameEvents.TrailLaid(start, centre, TrackKind.Hoof);
         }
 
         /// <summary>At most one bear around. In winter bears sleep: a living one out of sight goes to its den.</summary>

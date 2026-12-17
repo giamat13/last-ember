@@ -20,7 +20,21 @@ namespace LastEmber.Core
         /// <summary>Night, but not the last hours before sunrise, which already feel like morning.</summary>
         public static bool HowlTime => IsNight && (Hour >= SunsetHour || Hour < SunriseHour - HowlsEndBeforeSunrise);
         /// <summary>The game starts at the end of summer.</summary>
-        public static int StartSeasonDayOffset { get; internal set; } = 6 + 4;
+        public const int BaseSeasonDayOffset = 6 + 4;
+        /// <summary>Days the seasons were moved on (Christmas Eve brings winter, see Christmas.cs). Saved per world.</summary>
+        public static int SeasonShiftDays { get; set; }
+        public static int StartSeasonDayOffset => BaseSeasonDayOffset + SeasonShiftDays;
+
+        /// <summary>Days to add to the season offset so that game day <paramref name="day"/> is the first day of winter;
+        /// 0 if it is winter already.</summary>
+        public static int DaysToMakeWinter(int day, int offset, int daysPerSeason)
+        {
+            int per = System.Math.Max(1, daysPerSeason);
+            if ((day + offset) / per % 4 == (int)Season.Winter) return 0;
+            for (int k = 1; k <= 4 * per; k++)
+                if ((day + offset + k) % per == 0 && (day + offset + k) / per % 4 == (int)Season.Winter) return k;
+            return 0;
+        }
 
         /// <summary>Years since the start (each starts on the first day of spring, so a winter lies in one year).</summary>
         public static int Year => (Day + StartSeasonDayOffset) / (4 * System.Math.Max(1, DaysPerSeason));

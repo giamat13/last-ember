@@ -43,6 +43,24 @@ namespace LastEmber.Core
         /// <summary>Today's date: the real one, or the debug pretend date with today's time of day.</summary>
         public static DateTime Today => FakeDate is DateTime f ? (f.TimeOfDay == TimeSpan.Zero ? f.Date + DateTime.Now.TimeOfDay : f) : DateTime.Now;
 
+        /// <summary>Christmas Eve evening or Christmas Day: the night the world turns to winter (once a year).</summary>
+        public static bool WinterNightNow => Override == Mode.On || (Override == Mode.Auto && IsEve(Today));
+
+        private static float cacheUntil = -1f;
+        private static bool seasonCached, eveCached;
+        /// <summary>Now and EveNow read once every half minute (for code that asks every frame).</summary>
+        public static bool SeasonCached { get { Refresh(); return seasonCached; } }
+        public static bool EveCached { get { Refresh(); return eveCached; } }
+        private static void Refresh()
+        {
+            if (Time.unscaledTime < cacheUntil && cacheUntil >= 0f) return;
+            cacheUntil = Time.unscaledTime + 30f;
+            seasonCached = Now;
+            eveCached = EveNow;
+        }
+        /// <summary>After the debug command: read the date again at once.</summary>
+        public static void ForgetCache() => cacheUntil = -1f;
+
         public static bool Now => Override == Mode.On || (Override == Mode.Auto && IsSeason(Today));
 
         /// <summary>Christmas Eve (from late afternoon) and Christmas Day: the menus at their most festive.</summary>
@@ -77,6 +95,7 @@ namespace LastEmber.Core
                 case "status": break;
                 default: ok = false; return Loc.Get("debug.command.christmas.usage");
             }
+            ForgetCache();
             return Loc.Format("debug.command.christmas.status", Today.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture),
                 FakeDate.HasValue ? Loc.Get("debug.command.christmas.fake") : "", Override,
                 Loc.Get(EveNow ? "debug.command.christmas.eve" : Now ? "debug.command.christmas.yes" : "debug.command.christmas.no"));

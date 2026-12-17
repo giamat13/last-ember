@@ -44,6 +44,40 @@ namespace LastEmber.World
 
         private TroddenGrass trodden;
 
+        private void OnEnable() => GameEvents.OnTrailLaid += Trail;
+        private void OnDisable() => GameEvents.OnTrailLaid -= Trail;
+
+        /// <summary>A fresh trail of a herd: pairs of prints every stride from one point to another, a little wandering.</summary>
+        private void Trail(Vector3 from, Vector3 to, TrackKind kind)
+        {
+            var s = Weather.Settings;
+            if (s == null || s.trackMaterial == null) return;
+            if (mats == null || madeFrom != s.trackMaterial) Build(s);
+            var style = s.Track(kind);
+            Vector3 flat = to - from; flat.y = 0f;
+            float length = flat.magnitude, stride = Mathf.Max(0.3f, style.stride);
+            if (length < stride) return;
+            Vector3 heading = flat / length, side = Vector3.Cross(Vector3.up, heading);
+            float seed = Random.value * 100f;
+            bool left = false;
+            for (float d = 0f; d < length; d += stride)
+            {
+                // a few animals walking side by side, weaving a little
+                float weave = (Mathf.PerlinNoise(seed, d * 0.05f) - 0.5f) * 4f;
+                for (int lane = -1; lane <= 1; lane++)
+                {
+                    left = !left;
+                    Vector3 foot = from + heading * (d + lane * 0.4f) + side * (weave + lane * 1.1f + style.side * (left ? -1f : 1f)) + Vector3.up * 50f;
+                    trodden.Step(foot - Vector3.up * 50f, heading, 1f);
+                    if (!Physics.Raycast(foot, Vector3.down, out var down, 120f, groundMask, QueryTriggerInteraction.Ignore)) continue;
+                    RaycastHit hit = default;
+                    bool snow = Weather.TakesPrints && TerrainSurface.SnowUnder(down.point + Vector3.up, groundMask, out hit);
+                    if (!snow && !TerrainSurface.MudUnder(down.point + Vector3.up, groundMask, s.mudAboveWater, true, out hit)) continue;
+                    Place(s, kind, hit, heading, 1f, !snow, s.PrintDepth(1f, 1f, false, false));
+                }
+            }
+        }
+
         private void Awake()
         {
             trodden = gameObject.AddComponent<TroddenGrass>(); // bent grass is the other trace a passing body leaves

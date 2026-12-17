@@ -17,6 +17,7 @@ namespace LastEmber.World
 
         private WeatherModel model;
         private int modelSeed;
+        private int modelOffset;
         private TemperatureSettings modelTemperature;
         private ParticleSystem flakes;
         private ParticleSystemRenderer flakeRenderer;
@@ -52,9 +53,10 @@ namespace LastEmber.World
         private void Update()
         {
             // the temperature settings come with the player; rebuild when they or the world change
-            if (model == null || modelSeed != GameSession.Seed || modelTemperature != TemperatureService.Settings)
+            if (model == null || modelSeed != GameSession.Seed || modelTemperature != TemperatureService.Settings || modelOffset != GameClock.StartSeasonDayOffset)
             {
                 modelSeed = GameSession.Seed;
+                modelOffset = GameClock.StartSeasonDayOffset; // Christmas Eve can move the seasons on
                 modelTemperature = TemperatureService.Settings;
                 model = new WeatherModel(settings, modelSeed, GameClock.DaysPerSeason, GameClock.StartSeasonDayOffset, TemperatureService.StillAirAt);
                 lightning.Model = model;

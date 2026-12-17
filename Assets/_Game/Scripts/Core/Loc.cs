@@ -698,6 +698,7 @@ namespace LastEmber.Core
             {"msg.dawn", "The sky grows pale. You lived through the night."},
             {"msg.christmas.gift", "Beside you in the morning light stands a small carved figurine. Someone left you gifts."},
             {"christmas.wish", "Merry Christmas"},
+            {"msg.christmas.winter", "The air turns bitter and still. Tonight winter comes early."},
             {"christmas.wish.eve", "Merry Christmas! Tonight is Christmas Eve"},
             {"debug.command.christmas.usage", "christmas status | on | off | auto | gift | date yyyy-mm-dd [hh:mm] | date real | reset"},
             {"debug.command.christmas.noworld", "The gift needs a world: open one and try again."},

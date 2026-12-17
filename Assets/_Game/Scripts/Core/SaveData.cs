@@ -26,6 +26,8 @@ namespace LastEmber.Core
         public double totalHours;
         public int startDay;
         public int christmasGiftYear; // real year this world last got its Christmas figurine (0 in old saves)
+        public int christmasWinterYear; // real year Christmas Eve last brought winter here (0 in old saves)
+        public int seasonShiftDays; // days the seasons were moved on by Christmas (0 in old saves)
         public bool firstNightWarned;
         public bool packSentTonight;
         public List<string> legendsSlain = new List<string>(); // legendary animals killed in this world, by id (#79; old saves: empty)

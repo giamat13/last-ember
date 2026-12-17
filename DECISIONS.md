@@ -308,3 +308,8 @@ Four levels per world: Easy, Normal (= the game as before), Hard, True survival 
 
 ## 2026-12-17 – Christmas (real-world date)
 Menus festive Dec 20–31 (pine-green panels, gold rims, red buttons, twinkling lights on every panel, snow on the main menu); strongest on Christmas Eve from 16:00 through Dec 25 (heavy snow, brighter lights, snow on the pause screen). Gift: the first game dawn on Dec 24–25 (host only, once a year per world) sets down a carved ivory reindeer + fir figurine on a wooden base with CHRISTMAS cut in red ochre and the year in a sunken panel (year saved on the item, so every year shows its own), plus one random useful gift (smoked fish, hazelnuts, fat, tinder fungus, rope, sinew or a bone needle). Debug: `christmas status|on|off|auto|gift|date yyyy-mm-dd [hh:mm]|date real|reset`, also in the main menu (/ key), pretend date kept in PlayerPrefs. The word "Christmas" on the figurine is the user's request (a keepsake, outside realism). Figurine is 17k tris (above the held-tool budget): a keepsake held rarely.
+
+## 2026-12-17 Christmas: winter night and reindeer
+- On real Christmas Eve (from 16:00) or Dec 25, at the first game nightfall the world jumps forward to the first day of winter, once per real year per world (saved: christmasWinterYear, seasonShiftDays; co-op guests follow the host).
+- Reindeer: 45% calmer on the Eve; Dec 20-31 herds come twice as often with 4 more animals; on gift morning a big herd waits 55-80 m away and a fresh hoof trail passes by the gift toward it.
+- Not done: white reindeer (not approved).
