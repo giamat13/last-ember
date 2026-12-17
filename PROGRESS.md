@@ -3,6 +3,7 @@
 Phase 2 – Prototype ("is it fun?"). Updated 2026-12-08.
 
 ## Done
+- **Animal rigs and clips (#35, 2026-12-17):** hare, wolf (and pup), reindeer, bear and mammoth (and the legendary ones) are skinned meshes on a Blender rig with Idle, Walk, Run, Eat, Attack (wolf, bear, mammoth) and Death clips (`Blender/tools/le_anim.py`, `le_anim_run.py`; `Animals/SK_*.fbx`). `AnimalAnimator` picks the clip from the brain (speed, grazing, bites/strikes, death) and matches clip speed to ground speed; replaces the old code-driven `AnimalGait`. A rigged animal no longer flips the whole object on death: the Death clip lays it down and the collider drops; old saves load dead animals already lying down. Not played in game yet.
 - **Legendary animals (#79, 2026-12-13):** a white mammoth and an old scarred bear, one of each per world, at a seed-fixed home far from the start. You hear them from far away and find their giant snow prints near home. Once killed they never return, and each drops a prize that exists only once (white mammoth hide, old bear's claw). Debug: `find legend [tp]`, `spawn white_mammoth|old_bear`. Not played in game yet. Placeholders: the white fur and the scars are recoloured or added in Unity, not new Blender models. The prizes are trophies only, with no use yet.
 - **Traps (#69, 2026-12-12):** hare snare (stick + rope) and covered pit (8 sticks + 10 leaves, dug with a new digging stick). Catches for real while you are near, by hours away otherwise; a late catch rots or is eaten; big animals stay stuck and hurt in the pit. Fly agaric baits the pit, berries and hazelnuts the snare. Not played in game yet.
 - **Craft amount (2026-12-12):** a − N + selector beside Craft (ideas screen and technology tree).
@@ -75,7 +76,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-08.
 - Online players are a capsule + head (PF_CoopPlayer, M_CoopPlaceholder) until the human body model is made.
 - All sounds are generated in code (no recorded audio yet).
 - Ground textures are generated in code.
-- Arms and animals move with code (no skeletal animation yet).
+- Arms move with code (no skeletal animation yet). Animal legs are rigid (no knee bend), as before.
 - Item icons are baked from the 3D models in the editor.
 - The cooking idea is a knowledge card with no new action.
 - Rope and mud have no use yet.
@@ -151,3 +152,5 @@ Bark cup, mud cup (dries, then fires into a clay cup), filled at any water. At a
 
 ## 2026-12-15: character creator rebuilt
 Sections left, character right, camera zooms to the face for face sections; turn (drag / A D), zoom (wheel), Q/E, Random. Every slider now visibly changes the character (animation no longer resets body shapes, shape keys strengthened, eyes/hair/brows follow face shapes, hair colour and eye colour work). New: head size. Known: small grey-blue edge under the lower eyelid in close-up; hair edges look ragged (alpha cutout).
+
+- **Birds that fly off when you come close (2026-12-17, #93):** 1-4 small flocks of 3-6 birds near you by day (fewer in winter, none at night). They peck, hop and look around, go alert at about 14 m (closer if you crouch, farther if you sprint) and take off together with wing sound. Not saved, not huntable yet. Built with the rigged animals (#35); the prototype build and 282 edit tests pass. Not yet tried in game.

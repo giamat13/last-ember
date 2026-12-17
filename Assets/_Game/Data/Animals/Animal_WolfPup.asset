@@ -17,6 +17,10 @@ MonoBehaviour:
   health: 60
   hurtSound: squeak
   trackKind: 3
+  bleedSecondsPerDamage: 0
+  bleedHealthPerSecond: 0.009
+  bloodSpacing: 1.6
+  bloodScale: 1
   walkSpeed: 1.5
   runSpeed: 8.5
   turnSpeed: 360
@@ -59,3 +63,4 @@ MonoBehaviour:
   drops: []
   coldSeasonDrops: []
   butcherSeconds: 3
+  skinShare: 0.35

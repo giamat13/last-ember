@@ -143,10 +143,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.093617424
-  m_Height: 0.65712726
+  m_Radius: 0.10080251
+  m_Height: 0.65455043
   m_Direction: 2
-  m_Center: {x: -0.000084068626, y: 0.029482573, z: 0.01808381}
+  m_Center: {x: 0.0007667355, y: 0.020440862, z: 0.020839572}
 --- !u!114 &7704374661306385067
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -164,6 +164,15 @@ MonoBehaviour:
   durabilityLeft: 0
   collectedAtHour: -1
   burnedMinutes: 0
+  cup:
+    filled: 0
+    contents: 
+    heatC: 0
+    ice01: 0
+    brewedAtHour: 0
+    boiled: 0
+    softMinutes: 0
+    dryMinutes: 0
   lit: 0
   stuckInGround: 0
   secondsInFire: 0

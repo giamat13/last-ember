@@ -51,6 +51,8 @@ MonoBehaviour:
     saveIngredientChance: 0.25
     extraYieldChance: 0.35
     gatherSpeedBonus: 0.3
+    swingSpeedBonus: 0.2
+    chopPowerBonus: 0.5
     emberLifeBonus: 0.3
   ideas:
     perceptionChanceBonus: 1
@@ -72,6 +74,20 @@ MonoBehaviour:
     sleepByFireFactor: 1.5
     sleepColdFactor: 0.5
     sleepCreativityBonus: 0.8
+  tutorial:
+    lookDegrees: 200
+    walkMetres: 8
+    extraSticks: 2
+    fireSearchMetres: 25
+    minReadSeconds: 1.2
+    stuckSeconds: 120
+    doneSeconds: 1.6
+    searchEverySeconds: 0.5
+    safeHours: 24
+    confirmEndSeconds: 3
+    tipSeconds: 40
+    lowNeed: 35
+    carcassMetres: 8
   runMetresPerPractice: 20
   carryMetresPerPractice: 30
   heavyLoad: 0.5

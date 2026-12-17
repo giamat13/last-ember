@@ -201,10 +201,17 @@ MonoBehaviour:
   seasons: 
   fruitVisual: {fileID: 3214599221468471333}
   emptyVisual: {fileID: 0}
+  trodden: 0
   holdSeconds: 0.5
+  fruitFalls: 0
+  fallDays: 2
+  fallRadius: {x: 0.6, y: 2}
   bonus: {fileID: 0}
   bonusChance: 0
   bonusMax: 2
+  digTool: {fileID: 0}
+  digSpeed: 1.8
+  digExtra: 1
 --- !u!1 &3214599221468471333
 GameObject:
   m_ObjectHideFlags: 0

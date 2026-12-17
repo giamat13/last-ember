@@ -52,7 +52,7 @@ namespace LastEmber.EditorTools
             public readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
             public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
             public AnimalBrain[] legends;
-            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, pupPrefab, bearPrefab, mammothPrefab, reindeerPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
+            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, pupPrefab, birdPrefab, bearPrefab, mammothPrefab, reindeerPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
             public GameObject[] treePrefabs, rockPrefabs;
             public Material sky;
         }
@@ -668,6 +668,7 @@ namespace LastEmber.EditorTools
             b.nettlePrefab = BuildNettle(b);
             b.deadwoodPrefab = BuildDeadwood(b);
             b.harePrefab = BuildHare(b);
+            b.birdPrefab = BuildBird();
             b.wolfPrefab = BuildWolf(b);
             b.pupPrefab = BuildWolf(b, true);
             b.fish = BuildFish(b);
@@ -1231,28 +1232,13 @@ namespace LastEmber.EditorTools
             var col = root.AddComponent<CapsuleCollider>();
             col.direction = 2; col.radius = 0.13f; col.height = 0.48f; col.center = new Vector3(0, 0.22f, -0.02f);
 
-            // Blender model (le_creatures.py): rigid parts, each mesh's origin at its pivot.
-            const string fbx = "Animals/SM_Hare.fbx";
-            var mats = new[] { BlenderMaterial("Hare") };
-            Transform P(string n, Transform parent, Vector3 pos, bool shadows = true) => AnimalPart(fbx, n, parent, pos, mats, shadows);
-            var body = P("SK_Hare_Body", root.transform, new Vector3(0, 0.22f, 0));
-            var head = P("SK_Hare_Head", body, new Vector3(0, 0.08f, 0.15f));
-            VitalSpot(head, new Vector3(0, 0, 0.03f), 0.07f);
-            var fl = new[] { P("Leg_FL", root.transform, new Vector3(-0.05f, 0.14f, 0.12f), false), P("Leg_FR", root.transform, new Vector3(0.05f, 0.14f, 0.12f), false) };
-            var bl = new[] { P("Leg_BL", root.transform, new Vector3(-0.07f, 0.15f, -0.1f), false), P("Leg_BR", root.transform, new Vector3(0.07f, 0.15f, -0.1f), false) };
-            P("SK_Hare_Tail", body, new Vector3(0, 0.03f, -0.21f), false);
+            // Blender model and clips (le_creatures.py + le_anim.py, #35).
+            var bone = AnimalRig(root, "Hare", new[] { BlenderMaterial("Hare") }, 0.9f, 2.2f, 0.1f);
+            VitalSpot(bone("SK_Hare_Head"), new Vector3(0, 0, 0.03f), 0.07f);
 
             var brain = root.AddComponent<HareBrain>();
             BuildUtil.Set(brain, "definition", b.hare);
             BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 0.25f));
-            var gait = root.AddComponent<AnimalGait>();
-            BuildUtil.Set(gait, "body", body);
-            BuildUtil.Set(gait, "head", head);
-            BuildUtil.Set(gait, "frontLegs", fl);
-            BuildUtil.Set(gait, "backLegs", bl);
-            BuildUtil.Set(gait, "hop", true);
-            BuildUtil.Set(gait, "strideMeters", 0.9f);
-            BuildUtil.Set(gait, "bobMeters", 0.06f);
             BuildUtil.SetLayerRecursive(root, LayerAnimal);
             return BuildUtil.SavePrefab(root, PrefabDir + "/Animals/PF_Hare.prefab");
         }
@@ -1266,12 +1252,9 @@ namespace LastEmber.EditorTools
             var col = root.AddComponent<CapsuleCollider>();
             col.direction = 2; col.radius = 0.27f; col.height = 1.1f; col.center = new Vector3(0, 0.62f, -0.06f);
 
-            // Blender model (le_creatures.py): rigid parts, each mesh's origin at its pivot.
-            const string fbx = "Animals/SM_Wolf.fbx";
-            var mats = new[] { BlenderMaterial("Wolf") };
-            Transform P(string n, Transform parent, Vector3 pos) => AnimalPart(fbx, n, parent, pos, mats, true);
-            var body = P("SK_Wolf_Body", root.transform, new Vector3(0, 0.62f, 0));
-            var head = P("SK_Wolf_Head", body, new Vector3(0, 0.2f, 0.56f));
+            // Blender model and clips (le_creatures.py + le_anim.py, #35).
+            var bone = AnimalRig(root, "Wolf", new[] { BlenderMaterial("Wolf") }, 1.4f, 3.2f, 0.25f);
+            var head = bone("SK_Wolf_Head");
             VitalSpot(head, new Vector3(0, 0, 0.05f), 0.13f);
 
             // Eyes that catch the firelight at night (WolfBrain lights them), set into the sockets of the model.
@@ -1284,9 +1267,6 @@ namespace LastEmber.EditorTools
                 eyes.Add(e.GetComponent<Renderer>());
             }
 
-            var fl = new[] { P("Leg_FL", root.transform, new Vector3(-0.1f, 0.52f, 0.3f)), P("Leg_FR", root.transform, new Vector3(0.1f, 0.52f, 0.3f)) };
-            var bl = new[] { P("Leg_BL", root.transform, new Vector3(-0.1f, 0.55f, -0.36f)), P("Leg_BR", root.transform, new Vector3(0.1f, 0.55f, -0.36f)) };
-            P("SK_Wolf_Tail", body, new Vector3(0, 0.08f, -0.5f));
 
             if (!pup) AddClue(root, CueType.SeeHunter, 0.6f);
             var brain = pup ? (AnimalBrain)root.AddComponent<CompanionBrain>() : root.AddComponent<WolfBrain>();
@@ -1295,13 +1275,6 @@ namespace LastEmber.EditorTools
             BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 0.55f));
             if (!pup) BuildUtil.Set(brain, "eyes", eyes.Cast<Object>().ToArray());
             else { BuildUtil.Set(brain, "meat", b.items["raw_meat"]); BuildUtil.Set(brain, "sleepDistance", 100000f); root.transform.localScale = Vector3.one * CompanionBrain.PupScale; }
-            var gait = root.AddComponent<AnimalGait>();
-            BuildUtil.Set(gait, "body", body);
-            BuildUtil.Set(gait, "head", head);
-            BuildUtil.Set(gait, "frontLegs", fl);
-            BuildUtil.Set(gait, "backLegs", bl);
-            BuildUtil.Set(gait, "hop", false);
-            BuildUtil.Set(gait, "strideMeters", 1.4f);
             BuildUtil.SetLayerRecursive(root, LayerAnimal);
             return BuildUtil.SavePrefab(root, PrefabDir + "/Animals/" + root.name + ".prefab");
         }

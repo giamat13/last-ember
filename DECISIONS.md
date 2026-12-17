@@ -4,6 +4,7 @@
 
 | תאריך | נושא | מה החלטתי | למה |
 | --- | --- | --- | --- |
+| 2026-12-17 | אנימציות לחיות (#35) | שלד ב-Blender לכל חיה, כל חלק קשיח צמוד לעצם אחת (בלי ברכיים), ואנימציות Legacy ב-Unity (רכיב Animation) שמופעלות מ-`AnimalAnimator` | אותו מראה של המודלים הקיימים, בלי Animator Controller: פחות קוד ונכסים, וזול למחשב חלש |
 | 2026-12-06 | רציפות טקסטורות קרקע בין Chunks (#199) | לכל Terrain chunk נוצרים עותקים זמניים של TerrainLayer עם UV offset לפי מיקום העולם; העותקים מושמדים עם ה-chunk והשכבות המקוריות נשארות ללא שינוי | למנוע התחלה מחדש של הטקסטורה בכל גבול Chunk. |
 | 2026-12-06 | זאבים בבוקר ויללות (#206) | להקות פעילות גם ביום; להקת הלילה נשארת עם הזריחה, ולהקת בוקר נוספת תופיע רק אם אין זאבים בסביבה. עם רדת הלילה להקת היום תעזוב ותגיע להקת לילה. יללות רקע: 0.35 לשעת משחק, לפחות שעה במשחק בין יללות, וסיכוי כפול בחורף. | זאבים פעילים גם ביום, בלי יללות רקע צפופות או רצופות. |
 | 2026-12-06 | שמיים ושקיעה (#26, #30) | משאירים את ה־Skybox/Procedural הקיים; צבעי Sky Tint ו־Ground Color משתנים לפי השעה, וחשיפה ועובי האטמוספירה לפי גובה השמש. | משפרים את מראה כל כיפת השמיים תוך שימוש בתאורה וב־TimeSettings הקיימים, בלי Shader חדש או מערכת כוכבים/ירח כפולה. |
@@ -299,3 +300,5 @@ Hares are now fixed per 128 m area by the world seed (biome and perception move 
 ## 2026-12-15 - Human type chosen in the character creator
 The kind of person (sapiens/Neanderthal/Denisovan) moved from world creation to the character creator, saved in CharacterLook.human, so each player (guests too) picks their own. Old saves: empty = the world species.
 - 2026-12-15 (user): Always-open worlds remember the newest game version that saved them (`minVersion` in the cloud copy, only goes up). An older game gets "update the game" instead of a failed load. After the runner leaves, the friend with the strongest computer (cores x GHz + RAM + VRAM) takes over first. Auto update is OFF in v0.3.1 (`AutoUpdate.Enabled`). Not done yet: handing the run to a friend while the runner is in the pause screen (needs a real host migration).
+
+| 2026-12-17 | Birds (#93): alarm 14 m (crouch x0.5, sprint x1.6), no birds at night, 25% flocks in winter, max 4 flocks, not saved. Health bar over any animal only once it is hurt. | Lifelike but cheap on Low quality. |

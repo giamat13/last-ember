@@ -98,20 +98,6 @@ MonoBehaviour:
   stormDays: 3
   stormRampHours: 5
   stormWarningHours: 8
-  snowfallPerHour: 0.03
-  meltPerDegreeHour: 0.004
-  maxDepth: 0.6
-  fullCoverDepth: 0.08
-  grassBuriedDepth: {x: 0.06, y: 0.3}
-  deepSnowDepth: 0.5
-  deepSnowSlowdown: 0.35
-  snowFog: 0.02
-  blizzardFog: 0.25
-  snowFogColor: {r: 0.78, g: 0.8, b: 0.84, a: 1}
-  overcastSunBlock: 0.8
-  overcastSkyDim: 0.55
-  snowWind: 0.15
-  blizzardWind: 0.6
   galeChancePerHalfDay: 0.3
   galeHours: 5
   galeRampHours: 1
@@ -137,6 +123,20 @@ MonoBehaviour:
   strikeTreeReach: 25
   treeBurnHours: 1.5
   fireLook: {fileID: 2073517317067300436, guid: f72ac94a48b6aed40b38620b64d34cc1, type: 3}
+  snowfallPerHour: 0.03
+  meltPerDegreeHour: 0.004
+  maxDepth: 0.6
+  fullCoverDepth: 0.08
+  grassBuriedDepth: {x: 0.06, y: 0.3}
+  deepSnowDepth: 0.5
+  deepSnowSlowdown: 0.35
+  snowFog: 0.02
+  blizzardFog: 0.25
+  snowFogColor: {r: 0.78, g: 0.8, b: 0.84, a: 1}
+  overcastSunBlock: 0.8
+  overcastSkyDim: 0.55
+  snowWind: 0.15
+  blizzardWind: 0.6
   flakeMaterial: {fileID: 2100000, guid: 92332ecb1b7338745965baeeb847ad93, type: 2}
   flakesPerSecond: 500
   blizzardFlakesPerSecond: 1300
@@ -181,3 +181,17 @@ MonoBehaviour:
   trackFillPerSnowHour: 0.8
   trackFillPerBlizzardHour: 2.5
   trackPerceptionBonus: 0.75
+  pressedDepth: 1.8
+  runDepth: 1.3
+  runSpeed: 4.2
+  runStride: 1.7
+  depthSteps: {x: 0.8, y: 1.5}
+  depthAlpha:
+  - 0.5
+  - 0.8
+  - 1
+  mudTrackColor: {r: 0.28, g: 0.19, b: 0.11, a: 1}
+  mudAboveWater: 1.3
+  mudRain: 0.35
+  mudFadePerHour: 0.02
+  mudWashPerRainHour: 0.25

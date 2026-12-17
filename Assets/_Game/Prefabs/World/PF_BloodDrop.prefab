@@ -107,3 +107,8 @@ MonoBehaviour:
   perceptionBonus: 0.75
   maxDrops: 80
   sizeRange: {x: 0.6, y: 1.3}
+  snowColor: {r: 0.55, g: 0.03, b: 0.03, a: 1}
+  groundColor: {r: 0.25, g: 0.02, b: 0.02, a: 1}
+  driedColor: {r: 0.14, g: 0.06, b: 0.04, a: 1}
+  shrinkFrom: 0.75
+  refreshSeconds: 1

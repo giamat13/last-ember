@@ -19,6 +19,7 @@ MonoBehaviour:
   nightOffset: -10.8
   sunOffset: 3
   strongWindOffset: -5
+  blizzardOffset: -6
   inWaterOffset: -8
   shelterWarmthC: 5.75
   caveWarmthC: 8

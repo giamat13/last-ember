@@ -27,11 +27,17 @@ MonoBehaviour:
   maxWarmthChangePerHour: 45
   hypothermiaDamagePerHour: 16
   wetColdMultiplier: 1.6
+  wetInsulationShare: 0.5
   wetnessGainInWaterPerSecond: 40
+  wetnessGainInRainPerHour: 60
   wetnessDryPerHour: 25
+  wetnessDryInSunPerHour: 45
   wetnessDryNearFirePerHour: 120
   restHealPerHour: 8
   restHealThreshold: 35
+  fireHealMultiplier: 1.5
+  seatedHealMultiplier: 1.5
+  foodHealPerHunger: 0.2
   lowThreshold: 25
   dehydrationBlurStartDistance: 0.5
   dehydrationBlurEndDistance: 12
@@ -82,6 +88,7 @@ MonoBehaviour:
   sleepHealMultiplier: 2.5
   daySleepHours: 8
   minSleepHours: 1
+  passOutGraceHours: 0.5
   sleepTimeScale: 40
   sleepPhysicsStepScale: 10
   randomWakeChancePerHour: 0.03
@@ -101,3 +108,8 @@ MonoBehaviour:
   lyingPitch: -50
   seatedEyeDrop: 0.85
   seatedRestDrainFactor: 0.4
+  woundMinDamage: 5
+  woundInfectionDelayHours: 24
+  infectionHours: 72
+  feverWarmthPerHour: 40
+  feverCycleHours: 2

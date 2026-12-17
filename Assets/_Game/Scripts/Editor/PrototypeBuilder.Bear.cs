@@ -70,31 +70,15 @@ namespace LastEmber.EditorTools
             var col = root.AddComponent<CapsuleCollider>();
             col.direction = 2; col.radius = 0.45f; col.height = 2.1f; col.center = new Vector3(0, 0.8f, 0.05f);
 
-            // Blender model (le_creatures.py): rigid parts, each mesh's origin at its pivot.
-            const string fbx = "Animals/SM_Bear.fbx";
-            var mats = new[] { BlenderMaterial("Bear") };
-            Transform P(string n, Transform parent, Vector3 pos) => AnimalPart(fbx, n, parent, pos, mats, true);
-            var body = P("SK_Bear_Body", root.transform, new Vector3(0, 0.85f, 0));
-            var head = P("SK_Bear_Head", body, new Vector3(0, 0.01f, 0.93f));
-            VitalSpot(head, new Vector3(0, 0.02f, 0.08f), 0.2f);
-            var fl = new[] { P("Leg_FL", root.transform, new Vector3(-0.21f, 0.6f, 0.45f)), P("Leg_FR", root.transform, new Vector3(0.21f, 0.6f, 0.45f)) };
-            var bl = new[] { P("Leg_BL", root.transform, new Vector3(-0.2f, 0.62f, -0.55f)), P("Leg_BR", root.transform, new Vector3(0.2f, 0.62f, -0.55f)) };
-            P("SK_Bear_Tail", body, new Vector3(0, 0.01f, -0.78f));
+            // Blender model and clips (le_creatures.py + le_anim.py, #35).
+            var bone = AnimalRig(root, "Bear", new[] { BlenderMaterial("Bear") }, 1.9f, 4.0f, 0.4f);
+            VitalSpot(bone("SK_Bear_Head"), new Vector3(0, 0.02f, 0.08f), 0.2f);
 
             var brain = root.AddComponent<BearBrain>();
             BuildUtil.Set(brain, "bloodPrefab", BloodPrefab());
             BuildUtil.Set(brain, "definition", b.bear);
             BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 0.9f));
             BuildUtil.Set(brain, "fishLeftover", b.items["fish_salmon"]);
-            var gait = root.AddComponent<AnimalGait>();
-            BuildUtil.Set(gait, "body", body);
-            BuildUtil.Set(gait, "head", head);
-            BuildUtil.Set(gait, "frontLegs", fl);
-            BuildUtil.Set(gait, "backLegs", bl);
-            BuildUtil.Set(gait, "hop", false);
-            BuildUtil.Set(gait, "strideMeters", 1.9f);
-            BuildUtil.Set(gait, "legSwingDegrees", 28f);
-            BuildUtil.Set(gait, "bobMeters", 0.04f);
             BuildUtil.SetLayerRecursive(root, LayerAnimal);
             return BuildUtil.SavePrefab(root, PrefabDir + "/Animals/PF_Bear.prefab");
         }

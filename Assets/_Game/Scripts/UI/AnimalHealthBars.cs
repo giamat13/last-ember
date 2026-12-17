@@ -6,13 +6,15 @@ using UnityEngine.UI;
 
 namespace LastEmber.UI
 {
-    /// <summary>A small health bar above every living animal you can see nearby.</summary>
+    /// <summary>A small health bar above every hurt animal you can see nearby (none while it is unhurt, user 2026-12-17).</summary>
     public class AnimalHealthBars : MonoBehaviour
     {
         [SerializeField] private float range = 30f;
         [Tooltip("Extra range (part of the base) at full Perception.")]
         [SerializeField] private float perceptionBonus = 0.5f;
         [SerializeField] private float above = 0.25f;
+        [Tooltip("At or above this share of its health an animal counts as unhurt and shows no bar.")]
+        [Range(0.9f, 1f)] [SerializeField] private float unhurtShare = 0.999f;
 
         private readonly List<(RectTransform back, RectTransform fill)> bars = new List<(RectTransform, RectTransform)>();
 
@@ -28,6 +30,7 @@ namespace LastEmber.UI
                 foreach (var animal in AnimalBrain.All)
                 {
                     if (animal.IsDead || !animal.gameObject.activeInHierarchy) continue;
+                    if (animal.Health01 >= unhurtShare) continue;
                     if ((animal.transform.position - eye).sqrMagnitude > reach * reach) continue;
                     var body = animal.GetComponentInChildren<Collider>();
                     if (body == null) continue;

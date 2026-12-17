@@ -64,6 +64,9 @@ MonoBehaviour:
   smoulders: 0
   refuelItem: {fileID: 0}
   weakAt: 0
+  clothingSlot: 0
+  insulationC: 0
+  isSkin: 0
   handDamageOnGather: 0
   protectsHands: 0
   isCup: 0

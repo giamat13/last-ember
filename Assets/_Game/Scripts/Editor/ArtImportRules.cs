@@ -32,6 +32,12 @@ namespace LastEmber.EditorTools
             // fish meshes are re-skinned by the builder (SkinFish), which needs their vertices
             m.isReadable = System.IO.Path.GetFileName(assetPath).StartsWith("SM_Fish_");
             m.addCollider = false;
+            if (skinned && assetPath.Contains("/Animals/"))
+            {
+                // rigged animals (#35): legacy clips, played by AnimalAnimator through an Animation component
+                m.animationType = ModelImporterAnimationType.Legacy;
+                m.importAnimation = true;
+            }
             if (!skinned)
             {
                 m.animationType = ModelImporterAnimationType.None;

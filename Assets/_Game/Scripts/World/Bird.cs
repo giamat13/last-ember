@@ -1,0 +1,242 @@
+using System;
+using UnityEngine;
+using LastEmber.Player;
+
+namespace LastEmber.World
+{
+    /// <summary>
+    /// One bird of a flock (#93). On the ground it lives: pecks, hops, looks around, flicks its wings and chirps. When
+    /// you come near it freezes and stares at you (alert); when you come closer it flaps away, climbing, and reports
+    /// back once it is out of sight. The model has two wings, each a child hinged at the body.
+    /// </summary>
+    public class Bird : MonoBehaviour
+    {
+        private enum Mode { Idle, Peck, Hop, Look, Flick, Alert, Flying }
+
+        [SerializeField] private Transform wingLeft;
+        [SerializeField] private Transform wingRight;
+        [Tooltip("Wing roll (degrees) of a bird sitting with its wings folded.")]
+        [SerializeField] private float foldDegrees = 75f;
+        [SerializeField] private float flapDegrees = 50f;
+        [SerializeField] private Vector2 flapHz = new Vector2(8f, 11f);
+        [SerializeField] private Vector2 speed = new Vector2(6f, 9f);
+        [Tooltip("Climb angle (degrees above the horizon).")]
+        [SerializeField] private Vector2 climbDegrees = new Vector2(22f, 38f);
+        [Tooltip("Seconds in the air before the bird is out of sight and goes back to the pool.")]
+        [SerializeField] private Vector2 flightSeconds = new Vector2(4f, 6f);
+        [Tooltip("Sideways turn (degrees) of the escape line, so a flock fans out.")]
+        [SerializeField] private float fanDegrees = 35f;
+        [Tooltip("Sideways sway (m/s) and its rate (Hz) while flying: birds never fly dead straight.")]
+        [SerializeField] private float swayMetersPerSecond = 1.2f;
+        [SerializeField] private float swayHz = 1.6f;
+        [Tooltip("In the air: seconds of flapping, then seconds of gliding with open wings.")]
+        [SerializeField] private Vector2 flapBurstSeconds = new Vector2(0.5f, 0.9f);
+        [SerializeField] private Vector2 glideSeconds = new Vector2(0.15f, 0.35f);
+
+        [Header("On the ground")]
+        [SerializeField] private Vector2 idleSeconds = new Vector2(0.6f, 2.8f);
+        [SerializeField] private float peckPitchDegrees = 30f;
+        [SerializeField] private float hopMeters = 0.14f;
+        [SerializeField] private float hopHeight = 0.05f;
+        [SerializeField] private float lookDegrees = 55f;
+        [Tooltip("Share of idle moments that end in a chirp (needs a player within earshot).")]
+        [Range(0f, 1f)] [SerializeField] private float chirpChance = 0.18f;
+        [SerializeField] private float alertPitchDegrees = -12f;
+        [SerializeField] private float alertTurnDegreesPerSecond = 360f;
+
+        /// <summary>Called once when the bird has flown out of sight.</summary>
+        public Action<Bird> Finished;
+        /// <summary>Ground height (m) under a point, so hops follow the terrain.</summary>
+        public Func<Vector3, float> Ground;
+
+        public bool IsFlying => mode == Mode.Flying;
+
+        private Mode mode = Mode.Idle;
+        private Vector3 velocity, restPosition;
+        private float delay, flightLeft, flapRate, flapPhase, swayPhase, modeTime, modeLength, nextAction;
+        private float flapLeft, glideLeft, pitch, yawStart, yawTarget, wingOpen;
+        private Vector3 hopFrom, hopTo;
+        private bool airborne;
+
+        public void Perch(Vector3 position, float yaw)
+        {
+            mode = Mode.Idle;
+            airborne = false;
+            restPosition = position;
+            pitch = 0f;
+            wingOpen = foldDegrees;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            nextAction = UnityEngine.Random.Range(0f, idleSeconds.y);
+            gameObject.SetActive(true);
+            SetWings(foldDegrees);
+        }
+
+        /// <summary>Freezes and stares at the threat: the moment before it flies.</summary>
+        public void Alert(Vector3 threat)
+        {
+            if (mode == Mode.Flying || mode == Mode.Alert) return;
+            mode = Mode.Alert;
+            var to = threat - transform.position; to.y = 0f;
+            yawTarget = to.sqrMagnitude > 0.01f ? Quaternion.LookRotation(to).eulerAngles.y : transform.eulerAngles.y;
+        }
+
+        /// <summary>The threat went away: back to normal life.</summary>
+        public void Relax()
+        {
+            if (mode != Mode.Alert) return;
+            Begin(Mode.Idle, 0f);
+            pitch = 0f;
+            nextAction = UnityEngine.Random.Range(idleSeconds.x, idleSeconds.y);
+        }
+
+        /// <summary>Takes off after <paramref name="delaySeconds"/>, away from <paramref name="threat"/>.</summary>
+        public void TakeOff(Vector3 threat, float delaySeconds)
+        {
+            if (mode == Mode.Flying) return;
+            mode = Mode.Flying;
+            delay = delaySeconds;
+            var away = transform.position - threat;
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = transform.forward;
+            away = Quaternion.Euler(0f, UnityEngine.Random.Range(-fanDegrees, fanDegrees), 0f) * away.normalized;
+            float climb = UnityEngine.Random.Range(climbDegrees.x, climbDegrees.y) * Mathf.Deg2Rad;
+            velocity = (away * Mathf.Cos(climb) + Vector3.up * Mathf.Sin(climb)) * UnityEngine.Random.Range(speed.x, speed.y);
+            flightLeft = UnityEngine.Random.Range(flightSeconds.x, flightSeconds.y);
+            flapRate = UnityEngine.Random.Range(flapHz.x, flapHz.y);
+            flapPhase = UnityEngine.Random.value * Mathf.PI * 2f;
+            swayPhase = UnityEngine.Random.value * Mathf.PI * 2f;
+            flapLeft = UnityEngine.Random.Range(flapBurstSeconds.x, flapBurstSeconds.y);
+            glideLeft = 0f;
+            pitch = 0f;
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            if (mode == Mode.Flying) { Fly(dt); return; }
+            if (mode == Mode.Alert) { LookAtThreat(dt); return; }
+            modeTime += dt;
+            switch (mode)
+            {
+                case Mode.Idle:
+                    if ((nextAction -= dt) <= 0f) ChooseAction();
+                    break;
+                case Mode.Peck: // two quick dips of the beak
+                    pitch = peckPitchDegrees * Mathf.Max(0f, Mathf.Sin(modeTime / modeLength * Mathf.PI * 4f));
+                    if (modeTime >= modeLength) End();
+                    break;
+                case Mode.Hop:
+                {
+                    float t = Mathf.Clamp01(modeTime / modeLength);
+                    var p = Vector3.Lerp(hopFrom, hopTo, t);
+                    p.y += Mathf.Sin(t * Mathf.PI) * hopHeight;
+                    transform.position = p;
+                    pitch = -10f * Mathf.Sin(t * Mathf.PI);
+                    if (t >= 1f) { restPosition = hopTo; End(); }
+                    break;
+                }
+                case Mode.Look: // quick turn of the whole body, a short stare
+                {
+                    float t = Mathf.Clamp01(modeTime / 0.25f);
+                    transform.rotation = Quaternion.Euler(0f, Mathf.LerpAngle(yawStart, yawTarget, Mathf.SmoothStep(0f, 1f, t)), 0f);
+                    if (modeTime >= modeLength) End();
+                    break;
+                }
+                case Mode.Flick: // wings slip open and shut again
+                    SetWings(foldDegrees - 35f * Mathf.Sin(Mathf.Clamp01(modeTime / modeLength) * Mathf.PI));
+                    if (modeTime >= modeLength) { SetWings(foldDegrees); End(); }
+                    break;
+            }
+            transform.rotation = Quaternion.Euler(pitch, transform.eulerAngles.y, 0f);
+        }
+
+        private void ChooseAction()
+        {
+            float r = UnityEngine.Random.value;
+            if (r < chirpChance) { Chirp(); nextAction = UnityEngine.Random.Range(idleSeconds.x, idleSeconds.y); return; }
+            r = UnityEngine.Random.value;
+            if (r < 0.40f) Begin(Mode.Peck, UnityEngine.Random.Range(0.7f, 1.1f));
+            else if (r < 0.65f) StartHop();
+            else if (r < 0.90f) { yawStart = transform.eulerAngles.y; yawTarget = yawStart + UnityEngine.Random.Range(-lookDegrees, lookDegrees); Begin(Mode.Look, UnityEngine.Random.Range(0.5f, 1.2f)); }
+            else Begin(Mode.Flick, 0.35f);
+        }
+
+        private void StartHop()
+        {
+            var dir = Quaternion.Euler(0f, transform.eulerAngles.y + UnityEngine.Random.Range(-70f, 70f), 0f) * Vector3.forward;
+            hopFrom = restPosition;
+            hopTo = restPosition + dir * UnityEngine.Random.Range(0.5f, 1f) * hopMeters;
+            if (Ground != null) hopTo.y = Ground(hopTo);
+            Begin(Mode.Hop, 0.22f);
+        }
+
+        private void Begin(Mode m, float length) { mode = m; modeTime = 0f; modeLength = length; }
+
+        private void End()
+        {
+            mode = Mode.Idle;
+            pitch = 0f;
+            transform.position = restPosition;
+            nextAction = UnityEngine.Random.Range(idleSeconds.x, idleSeconds.y);
+        }
+
+        private void Chirp() => PlayerAudio.PlayNamedAt("chirp", transform.position, 0.35f, 30f);
+
+        private void LookAtThreat(float dt)
+        {
+            float yaw = Mathf.MoveTowardsAngle(transform.eulerAngles.y, yawTarget, alertTurnDegreesPerSecond * dt);
+            pitch = Mathf.MoveTowards(pitch, alertPitchDegrees, 60f * dt); // stands tall
+            transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+        }
+
+        private void Fly(float dt)
+        {
+            if (delay > 0f) { delay -= dt; return; }
+            if (!airborne)
+            {
+                airborne = true;
+                SetWings(0f);
+                PlayerAudio.PlayNamedAt("chirp", transform.position, 0.45f, 35f); // alarm call
+            }
+            swayPhase += swayHz * Mathf.PI * 2f * dt;
+            var side = Vector3.Cross(Vector3.up, velocity).normalized;
+            transform.position += (velocity + side * (Mathf.Sin(swayPhase) * swayMetersPerSecond)) * dt;
+            transform.rotation = Quaternion.LookRotation(velocity) * Quaternion.Euler(0f, 0f, Mathf.Cos(swayPhase) * 12f);
+
+            if (flapLeft > 0f)
+            {
+                flapLeft -= dt;
+                flapPhase += flapRate * Mathf.PI * 2f * dt;
+                SetWings(Mathf.Sin(flapPhase) * flapDegrees);
+                if (flapLeft <= 0f) glideLeft = UnityEngine.Random.Range(glideSeconds.x, glideSeconds.y);
+            }
+            else
+            {
+                SetWings(-8f); // gliding, wings spread and a little raised
+                if ((glideLeft -= dt) <= 0f) flapLeft = UnityEngine.Random.Range(flapBurstSeconds.x, flapBurstSeconds.y);
+            }
+            if ((flightLeft -= dt) <= 0f) Finish();
+        }
+
+        private void Finish()
+        {
+            mode = Mode.Idle;
+            gameObject.SetActive(false);
+            Finished?.Invoke(this);
+        }
+
+        /// <summary>Called when the flock is dropped without a scare (the player walked far away).</summary>
+        public void Recycle()
+        {
+            mode = Mode.Idle;
+            gameObject.SetActive(false);
+        }
+
+        // Positive degrees lower the wing tips (left is rolled the other way round).
+        private void SetWings(float degrees)
+        {
+            if (wingLeft != null) wingLeft.localRotation = Quaternion.Euler(0f, 0f, degrees);
+            if (wingRight != null) wingRight.localRotation = Quaternion.Euler(0f, 0f, -degrees);
+        }
+    }
+}

@@ -71,30 +71,13 @@ namespace LastEmber.EditorTools
             var col = root.AddComponent<CapsuleCollider>();
             col.direction = 2; col.radius = 1.0f; col.height = 4.2f; col.center = new Vector3(0, 2.1f, 0f);
 
-            // Blender model (le_creatures.py): rigid parts, each mesh's origin at its pivot (positions = mammoth_parts pivots).
-            const string fbx = "Animals/SM_Mammoth.fbx";
-            var mats = new[] { BlenderMaterial("Mammoth") };
-            Transform P(string n, Transform parent, Vector3 pos) => AnimalPart(fbx, n, parent, pos, mats, true);
-            var body = P("SK_Mammoth_Body", root.transform, new Vector3(0, 2.2f, 0));
-            var head = P("SK_Mammoth_Head", body, new Vector3(0, 0.45f, 1.55f));
-            P("SK_Mammoth_Trunk", head, new Vector3(0, -0.5f, 0.6f));
-            var fl = new[] { P("Leg_FL", root.transform, new Vector3(-0.55f, 1.65f, 0.95f)), P("Leg_FR", root.transform, new Vector3(0.55f, 1.65f, 0.95f)) };
-            var bl = new[] { P("Leg_BL", root.transform, new Vector3(-0.5f, 1.6f, -0.95f)), P("Leg_BR", root.transform, new Vector3(0.5f, 1.6f, -0.95f)) };
-            P("SK_Mammoth_Tail", body, new Vector3(0, -0.05f, -1.85f));
+            // Blender model and clips (le_creatures.py + le_anim.py, #35).
+            AnimalRig(root, "Mammoth", new[] { BlenderMaterial("Mammoth") }, 2.6f, 5.0f, 0.9f);
 
             var brain = root.AddComponent<MammothBrain>();
             BuildUtil.Set(brain, "bloodPrefab", BloodPrefab());
             BuildUtil.Set(brain, "definition", def);
             BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 2.5f));
-            var gait = root.AddComponent<AnimalGait>();
-            BuildUtil.Set(gait, "body", body);
-            BuildUtil.Set(gait, "head", head);
-            BuildUtil.Set(gait, "frontLegs", fl);
-            BuildUtil.Set(gait, "backLegs", bl);
-            BuildUtil.Set(gait, "hop", false);
-            BuildUtil.Set(gait, "strideMeters", 2.6f);
-            BuildUtil.Set(gait, "legSwingDegrees", 18f);
-            BuildUtil.Set(gait, "bobMeters", 0.05f);
             BuildUtil.SetLayerRecursive(root, LayerAnimal);
             return BuildUtil.SavePrefab(root, PrefabDir + "/Animals/PF_Mammoth.prefab");
         }

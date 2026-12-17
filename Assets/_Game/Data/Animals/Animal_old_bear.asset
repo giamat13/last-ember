@@ -77,3 +77,4 @@ MonoBehaviour:
     count: 1
   coldSeasonDrops: []
   butcherSeconds: 12
+  skinShare: 0.35

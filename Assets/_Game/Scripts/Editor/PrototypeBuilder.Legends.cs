@@ -94,13 +94,16 @@ namespace LastEmber.EditorTools
         private static void AddScars(GameObject bear)
         {
             Transform head = null;
-            foreach (var t in bear.GetComponentsInChildren<Transform>(true)) if (t.name == "SK_Bear_Head") head = t;
-            var face = head != null ? head.GetComponentInChildren<MeshFilter>() : null;
-            if (face == null) { Debug.LogWarning("[LastEmber] Old bear: no head mesh for the scars"); return; }
-            var probe = face.gameObject.AddComponent<MeshCollider>();
-            probe.sharedMesh = face.sharedMesh;
+            foreach (var t in bear.GetComponentsInChildren<Transform>(true)) if (t.name == "SK_Bear_Head_Socket") head = t;
+            var skin = bear.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (head == null || skin == null) { Debug.LogWarning("[LastEmber] Old bear: no head for the scars"); return; }
+            // the rigged bear is one skinned mesh: cast at a still copy of it, around the head
+            var posed = new Mesh();
+            skin.BakeMesh(posed, true);
+            var probe = skin.gameObject.AddComponent<MeshCollider>();
+            probe.sharedMesh = posed;
             var mat = Recoloured(BlenderMaterial("Bear"), "BearScar", new Color(0.55f, 0.42f, 0.38f));
-            var bounds = face.GetComponent<Renderer>().bounds;
+            var bounds = new Bounds(head.position + bear.transform.forward * 0.15f, new Vector3(0.45f, 0.4f, 0.4f));
             for (int i = 0; i < 3; i++)
             {
                 // aim from the left at the cheek, a little apart each, like one swipe of a paw
@@ -117,6 +120,7 @@ namespace LastEmber.EditorTools
                 scar.transform.SetParent(head, true);
             }
             Object.DestroyImmediate(probe);
+            Object.DestroyImmediate(posed);
         }
 
         /// <summary>Animal step, after the bear and mammoth: the two legends for the spawner.</summary>

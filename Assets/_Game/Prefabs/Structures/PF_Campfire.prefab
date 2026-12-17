@@ -10131,7 +10131,16 @@ MonoBehaviour:
   lightIntensity: 3.2
   lightRange: 14
   cookSeconds: 2.5
+  flameRadius: 0.6
+  burnItemSeconds: 3
+  maxSmokeMinutes: 30
+  smokeThinMinutes: 5
+  thickRate: 3
+  thickSize: 2.2
+  thickLife: 2.5
+  thickColor: {r: 0.32, g: 0.31, b: 0.3, a: 0.85}
   eternal: 0
+  rainDouseMinutes: 25
 --- !u!1 &8670603004304515376
 GameObject:
   m_ObjectHideFlags: 0

@@ -13,10 +13,17 @@ FPS = 30
 # Per kind: stride feel. swing = leg swing degrees, bob = body bob metres, walk/run = loop frames.
 ANIM_TUNING = {
     "wolf": dict(swing=26, run_swing=46, bob=0.02, run_bob=0.05, walk=30, run=15, drop=0.45, eat_dip=55, attack=True),
+    "hare": dict(swing=30, run_swing=55, bob=0.02, run_bob=0.05, walk=18, run=10, drop=0.45, eat_dip=35, attack=False, hop=True),
+    "reindeer": dict(swing=24, run_swing=44, bob=0.02, run_bob=0.05, walk=32, run=16, drop=0.5, eat_dip=60, attack=False),
+    "bear": dict(swing=22, run_swing=36, bob=0.02, run_bob=0.045, walk=40, run=18, drop=0.4, eat_dip=45, attack=True),
+    "mammoth": dict(swing=16, run_swing=26, bob=0.015, run_bob=0.035, walk=48, run=26, drop=0.4, eat_dip=22, attack=True),
 }
+_SCALE = 1.0  # offsets in the clips are written for a wolf (body pivot 0.62 m); scaled to each animal
 
 
 def _bone_dirs(name):
+    if name.endswith("_Trunk"):
+        return Vector((0, -0.1, -0.5))
     if name.endswith("_Body"):
         return Vector((0, -0.3, 0))
     if name.endswith("_Head"):
@@ -39,11 +46,12 @@ def build_rig(kind, parts_fn):
     for pn, p in pivots.items():
         b = arm_data.edit_bones.new(pn)
         b.head = p
-        b.tail = p + _bone_dirs(pn)
+        b.tail = p + _bone_dirs(pn) * max(0.3, pivots[body_name].z / 0.62)
         b.roll = 0.0
     for pn in pivots:
-        if pn != body_name:
-            arm_data.edit_bones[pn].parent = arm_data.edit_bones[body_name]
+        if pn != body_name:  # the trunk hangs from the head, everything else from the body
+            parent = pn.replace("_Trunk", "_Head") if pn.endswith("_Trunk") else body_name
+            arm_data.edit_bones[pn].parent = arm_data.edit_bones[parent]
     bpy.ops.object.mode_set(mode='OBJECT')
 
     for ob in parts:  # meshes were moved so the pivot is at 0; put them back in place
@@ -75,7 +83,7 @@ def _pose(arm, frame, pose):
     """pose: {bone: (pitch, yaw, roll, (dx, dy, dz))} in degrees / metres, world axes (+pitch = head down / foot back)."""
     for bone, v in pose.items():
         pitch, yaw, roll = v[0], v[1], v[2]
-        off = Vector(v[3]) if len(v) > 3 else Vector()
+        off = (Vector(v[3]) if len(v) > 3 else Vector()) * _SCALE
         m = _world_to_bone(arm, bone)
         q = (Matrix.Rotation(math.radians(yaw), 3, 'Z') @ Matrix.Rotation(math.radians(roll), 3, 'Y')
              @ Matrix.Rotation(math.radians(pitch), 3, 'X'))
@@ -105,7 +113,9 @@ def _action(arm, name, keys, cyclic):
 
 
 def make_clips(kind, arm):
+    global _SCALE
     t = ANIM_TUNING[kind]
+    _SCALE = arm.data.bones["SK_%s_Body" % kind.capitalize()].head_local.z / 0.62
     K = kind.capitalize()
     B, H, T = "SK_%s_Body" % K, "SK_%s_Head" % K, "SK_%s_Tail" % K
     FL, FR, BL, BR = "Leg_FL", "Leg_FR", "Leg_BL", "Leg_BR"
@@ -127,7 +137,14 @@ def make_clips(kind, arm):
                     B: (0, 0, 1.5 * s, (0, 0, 0)), H: (2 * s, 0, 0), T: (0, 6 * s, 0)})
     def walk_mid(f):
         return (f, {B: (0, 0, 0, (0, 0, bob))})
-    acts["Walk"] = _action(arm, "Walk", [walk(0, 1), walk_mid(n // 4), walk(n // 2, -1), walk_mid(3 * n // 4), walk(n, 1)], True)
+    if t.get("hop"):  # hares hop: both front legs, then both back legs
+        acts["Walk"] = _action(arm, "Walk", [
+            (0, {FL: (-a, 0, 0), FR: (-a, 0, 0), BL: (a, 0, 0), BR: (a, 0, 0), B: (-4, 0, 0, (0, 0, 0))}),
+            (n // 2, {FL: (a, 0, 0), FR: (a, 0, 0), BL: (-a, 0, 0), BR: (-a, 0, 0), B: (4, 0, 0, (0, 0, bob * 2)), H: (-4, 0, 0)}),
+            (n, {FL: (-a, 0, 0), FR: (-a, 0, 0), BL: (a, 0, 0), BR: (a, 0, 0), B: (-4, 0, 0, (0, 0, 0))}),
+        ], True)
+    else:
+        acts["Walk"] = _action(arm, "Walk", [walk(0, 1), walk_mid(n // 4), walk(n // 2, -1), walk_mid(3 * n // 4), walk(n, 1)], True)
 
     # Run: a gallop; front pair then back pair, the back arches and stretches.
     n, a, bob = t["run"], t["run_swing"], t["run_bob"]
@@ -148,6 +165,12 @@ def make_clips(kind, arm):
         (48, dict(down, **{H: (d - 4, 0, 0)})),
         (60, dict(down, **{H: (d, 0, 0), T: (0, 4, 0)})),
     ], True)
+    R = "SK_%s_Trunk" % K
+    if R in arm.data.bones:  # the mammoth pulls grass with its trunk instead of dipping its head
+        trunk = [(0, 10, 0), (25, -15, 0), (40, 10, 0), (15, 20, 0), (5, 0, 0), (0, 10, 0)]
+        arm.animation_data.action = acts["Eat"]
+        for f, tp in zip((0, 12, 24, 36, 48, 60), trunk):
+            _pose(arm, f, {R: tp})
 
     if t["attack"]:
         # Attack: crouch back, lunge forward with the head up, bite down, recover.
@@ -172,7 +195,31 @@ def make_clips(kind, arm):
     return acts
 
 
+def export_rig(kind, arm, mesh):
+    """SK_<Kind>.fbx: armature, skinned mesh and every clip (Unity imports them as legacy clips)."""
+    arm.animation_data.action = None
+    for t in list(arm.animation_data.nla_tracks):
+        arm.animation_data.nla_tracks.remove(t)
+    path = os.path.join(MODEL_DIR, "Animals", "SK_%s.fbx" % kind.capitalize())
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    arm.select_set(True)
+    mesh.select_set(True)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.export_scene.fbx(
+        filepath=path, use_selection=True, apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',
+        bake_space_transform=False, axis_forward='-Z', axis_up='Y', object_types={'MESH', 'ARMATURE'},
+        use_mesh_modifiers=False, mesh_smooth_type='FACE', use_tspace=True, add_leaf_bones=False,
+        primary_bone_axis='Y', secondary_bone_axis='X', use_armature_deform_only=True,
+        bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False,
+        bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0.0, path_mode='STRIP', embed_textures=False)
+    return path
+
+
 def showreel(kind, arm, acts, out_dir, res=(960, 540)):
+    # camera and label are laid out for a wolf (~1.3 m long); bigger animals get everything scaled up so they stay in frame
+    mesh = next(c for c in arm.children if c.type == 'MESH')
+    k = max(1.0, max(mesh.dimensions.x, mesh.dimensions.y) / 1.3)
     """Plays each clip a few times in a row with its name on screen; renders PNG frames to out_dir."""
     sc = bpy.context.scene
     order = [("Idle", 1), ("Walk", 3), ("Run", 5), ("Eat", 2), ("Attack", 3), ("Death", 1)]
@@ -199,8 +246,9 @@ def showreel(kind, arm, acts, out_dir, res=(960, 540)):
         cu.size = 0.16
         tx = bpy.data.objects.new("Label_" + name, cu)
         sc.collection.objects.link(tx)
-        tx.location = (1.2, 0.3, 1.05)
+        tx.location = (1.2 * k, 0.3 * k, 1.05 * k)
         tx.rotation_euler = (math.radians(90), 0, math.radians(90))
+        tx.scale = (k, k, k)
         mat = bpy.data.materials.new("Label_" + name)
         mat.diffuse_color = (1, 1, 1, 1)
         tx.data.materials.append(mat)
@@ -210,7 +258,7 @@ def showreel(kind, arm, acts, out_dir, res=(960, 540)):
     cam = bpy.data.objects.new("ReelCam", bpy.data.cameras.new("ReelCam"))
     sc.collection.objects.link(cam)
     cam.data.lens = 40
-    cam.location = (3.6, -1.2, 1.0)
+    cam.location = (3.6 * k, -1.2 * k, 1.0 * k)
     cam.rotation_euler = (math.radians(82), 0, math.radians(72))
     sc.camera = cam
     sc.render.resolution_x, sc.render.resolution_y = res

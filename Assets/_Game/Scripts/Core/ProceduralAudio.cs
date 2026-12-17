@@ -62,6 +62,8 @@ namespace LastEmber.Core
                 case "roar": return Variants("roar", 2, (i, r) => Roar(r));
                 case "trumpet": return Variants("trumpet", 3, (i, r) => Trumpet(r));
                 case "squeak": return Variants("squeak", 2, (i, r) => Squeak(r));
+                case "chirp": return Variants("chirp", 4, (i, r) => Chirp(r, i)); // small ground birds (#93)
+                case "wings": return Variants("wings", 3, (i, r) => Wings(r, 0.8f + 0.15f * i)); // a flock taking off (#93)
                 case "snort": return Variants("snort", 3, (i, r) => Snort(r));
                 case "craft": return Variants("craft", 3, (i, r) => Knap(r));
                 case "drill": return Variants("drill", 2, (i, r) => Drill(r));
@@ -363,6 +365,48 @@ namespace LastEmber.Core
                 lp += (Noise(r) - lp) * 0.35f;
                 float bubble = Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * (500f + 900f * t)) * 0.2f * env;
                 d[i] = (Noise(r) - lp) * env * 0.7f + bubble;
+            }
+            Normalize(d, 0.5f);
+            return d;
+        }
+
+        /// <summary>A short bird call: two to four quick notes, each a rising or falling whistle around 3-5 kHz.</summary>
+        private static float[] Chirp(System.Random r, int variant)
+        {
+            int notes = 2 + variant % 3;
+            float noteLen = 0.07f, gap = 0.04f;
+            int n = (int)((notes * (noteLen + gap)) * Rate);
+            var d = new float[n];
+            float baseHz = 3200f + 500f * variant;
+            for (int k = 0; k < notes; k++)
+            {
+                int start = (int)(k * (noteLen + gap) * Rate), len = (int)(noteLen * Rate);
+                float from = baseHz * (0.9f + 0.3f * (float)r.NextDouble()), to = from * (k % 2 == 0 ? 1.35f : 0.75f);
+                float phase = 0f;
+                for (int i = 0; i < len && start + i < n; i++)
+                {
+                    float t = i / (float)len;
+                    phase += Mathf.Lerp(from, to, t) * Mathf.PI * 2f / Rate;
+                    d[start + i] = Mathf.Sin(phase) * Mathf.Sin(t * Mathf.PI);
+                }
+            }
+            Normalize(d, 0.45f);
+            return d;
+        }
+
+        /// <summary>Many small wings at once: soft noise chopped at a flutter rate that fades out as the flock leaves.</summary>
+        private static float[] Wings(System.Random r, float len)
+        {
+            int n = (int)(len * Rate);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Min(1f, t * 12f) * (1f - t) * (1f - t);
+                float flutter = 0.5f + 0.5f * Mathf.Sin(i / (float)Rate * Mathf.PI * 2f * (13f + 3f * t) + 4f * Mathf.Sin(t * 9f));
+                lp += (Noise(r) - lp) * 0.18f;
+                d[i] = lp * flutter * env;
             }
             Normalize(d, 0.5f);
             return d;

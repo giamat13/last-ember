@@ -30,6 +30,12 @@ MonoBehaviour:
   downhillSlowPerGrade: 0.35
   minSlopeSpeedMultiplier: 0.35
   slopeSmoothing: 4
+  windCalmStrength: 0.3
+  windAgainstSlowdown: 0.35
+  windWithBoost: 0.15
+  windPushStrength: 0.9
+  windPushSpeed: 0.8
+  windPushSmoothing: 1.2
   swimDepth: 1.1
   swimRiseSpeed: 1.8
   swimSinkSpeed: 1.4
@@ -37,6 +43,12 @@ MonoBehaviour:
   swimSurfacePull: 1.5
   swimHeadClearance: 0.1
   swimAcceleration: 6
+  currentCarrySwimming: 0.85
+  currentCarryWading: 0.3
+  currentWadeDepth: 0.9
+  currentSkillResist: 0.35
+  currentStaminaPerSecond: 7
+  currentTiredSpeed: 0.55
   underwaterTint: {r: 0.03, g: 0.18, b: 0.22, a: 0.6}
   underwaterFogColor: {r: 0.04, g: 0.2, b: 0.24, a: 1}
   underwaterFogDensity: 0.2

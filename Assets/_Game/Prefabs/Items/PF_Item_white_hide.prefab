@@ -162,6 +162,15 @@ MonoBehaviour:
   durabilityLeft: 0
   collectedAtHour: -1
   burnedMinutes: 0
+  cup:
+    filled: 0
+    contents: 
+    heatC: 0
+    ice01: 0
+    brewedAtHour: 0
+    boiled: 0
+    softMinutes: 0
+    dryMinutes: 0
   lit: 0
   stuckInGround: 0
   secondsInFire: 0

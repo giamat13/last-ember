@@ -415,6 +415,7 @@ MonoBehaviour:
   seasons: 
   fruitVisual: {fileID: 1574837653249304334}
   emptyVisual: {fileID: 0}
+  trodden: 0
   holdSeconds: 0.5
   fruitFalls: 0
   fallDays: 2

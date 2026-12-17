@@ -25,6 +25,8 @@ MonoBehaviour:
   outputCount: 1
   buildPrefab: {fileID: 244368041523259976, guid: 6143d32a648dcfc4d991ea0b4835c8df, type: 3}
   craftSeconds: 0
+  motion: 0
+  pieces: []
   certain: 1
   chance: 0.3
   delayMinutes: 3

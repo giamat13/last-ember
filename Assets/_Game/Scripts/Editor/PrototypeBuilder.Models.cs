@@ -1,3 +1,4 @@
+using LastEmber.AI;
 using LastEmber.World;
 using System;
 using System.Collections.Generic;
@@ -141,12 +142,42 @@ namespace LastEmber.EditorTools
             EditorUtility.SetDirty(item);
         }
 
-        /// <summary>An animal part: an empty pivot at pos (moved by AnimalGait), the FBX mesh named name under it.</summary>
-        private static Transform AnimalPart(string relFbx, string name, Transform parent, Vector3 pos, Material[] mats, bool shadows)
+        /// <summary>
+        /// A rigged Blender animal (#35, Animals/SK_&lt;kind&gt;.fbx): the skinned model under root, its clips on a legacy
+        /// Animation and an AnimalAnimator that plays them. Returns a lookup giving a socket on a bone: an empty at the
+        /// bone with the root's axes, so offsets written for the old rigid parts still fit.
+        /// </summary>
+        private static Func<string, Transform> AnimalRig(GameObject root, string kind, Material[] mats, float walkStride, float runStride, float deadHeight)
         {
-            var pivot = BuildUtil.Child(name, parent, pos);
-            BlenderPart(relFbx, name, "Mesh", pivot.transform, mats, shadows);
-            return pivot.transform;
+            string fbxPath = $"{ModelDir}/Animals/SK_{kind}.fbx";
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+            if (src == null) throw new Exception("[LastEmber] Missing Blender model " + fbxPath);
+            var model = UnityEngine.Object.Instantiate(src, root.transform, false);
+            model.name = "Model";
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.sharedMaterials = mats;
+            var old = model.GetComponent<Animation>();
+            if (old != null) UnityEngine.Object.DestroyImmediate(old);
+            var anim = model.AddComponent<Animation>();
+            anim.playAutomatically = false;
+            anim.cullingType = AnimationCullingType.BasedOnRenderers;
+            foreach (var clip in AssetDatabase.LoadAllAssetsAtPath(fbxPath).OfType<AnimationClip>())
+                if (!clip.name.StartsWith("__preview__")) anim.AddClip(clip, clip.name.Substring(clip.name.LastIndexOf('|') + 1));
+            var animator = root.AddComponent<AnimalAnimator>();
+            BuildUtil.Set(animator, "anim", anim);
+            BuildUtil.Set(animator, "walkStrideMeters", walkStride);
+            BuildUtil.Set(animator, "runStrideMeters", runStride);
+            BuildUtil.Set(animator, "deadColliderHeight", deadHeight);
+            var bones = model.GetComponentsInChildren<Transform>(true);
+            return name =>
+            {
+                var bone = bones.FirstOrDefault(t => t.name == name) ?? throw new Exception($"[LastEmber] No bone {name} in {fbxPath}");
+                var socket = bone.Find(name + "_Socket");
+                if (socket != null) return socket;
+                socket = new GameObject(name + "_Socket").transform;
+                socket.SetParent(bone, false);
+                socket.rotation = root.transform.rotation;
+                return socket;
+            };
         }
 
         /// <summary>

@@ -88,32 +88,15 @@ namespace LastEmber.EditorTools
             var col = root.AddComponent<CapsuleCollider>();
             col.direction = 2; col.radius = 0.32f; col.height = 1.7f; col.center = new Vector3(0, 1.0f, 0f);
 
-            // Blender model (le_creatures.py reindeer_parts): rigid parts, each mesh's origin at its pivot.
-            const string fbx = "Animals/SM_Reindeer.fbx";
-            var mats = new[] { BlenderMaterial("Reindeer") };
-            Transform P(string n, Transform parent, Vector3 pos) => AnimalPart(fbx, n, parent, pos, mats, true);
-            var body = P("SK_Reindeer_Body", root.transform, new Vector3(0, 1.0f, 0));
-            VitalSpot(body, new Vector3(0, -0.02f, 0.3f), 0.17f); // heart and lungs behind the shoulder
-            var head = P("SK_Reindeer_Head", body, new Vector3(0, 0.45f, 0.82f));
-            var fl = new[] { P("Leg_FL", root.transform, new Vector3(-0.14f, 0.82f, 0.42f)), P("Leg_FR", root.transform, new Vector3(0.14f, 0.82f, 0.42f)) };
-            var bl = new[] { P("Leg_BL", root.transform, new Vector3(-0.14f, 0.82f, -0.55f)), P("Leg_BR", root.transform, new Vector3(0.14f, 0.82f, -0.55f)) };
-            P("SK_Reindeer_Tail", body, new Vector3(0, -0.02f, -0.74f));
+            // Blender model and clips (le_creatures.py reindeer_parts + le_anim.py, #35).
+            var bone = AnimalRig(root, "Reindeer", new[] { BlenderMaterial("Reindeer") }, 1.5f, 3.6f, 0.35f);
+            VitalSpot(bone("SK_Reindeer_Body"), new Vector3(0, -0.02f, 0.3f), 0.17f); // heart and lungs behind the shoulder
 
             var brain = root.AddComponent<ReindeerBrain>();
             BuildUtil.Set(brain, "definition", def);
             BuildUtil.Set(brain, "onFire", OnFireFx(b, root.transform, 1.2f));
             BuildUtil.Set(brain, "bloodPrefab", BloodPrefab());
             BuildUtil.Set(brain, "antler", b.items["antler"]);
-            var gait = root.AddComponent<AnimalGait>();
-            BuildUtil.Set(gait, "body", body);
-            BuildUtil.Set(gait, "head", head);
-            BuildUtil.Set(gait, "frontLegs", fl);
-            BuildUtil.Set(gait, "backLegs", bl);
-            BuildUtil.Set(gait, "hop", false);
-            BuildUtil.Set(gait, "strideMeters", 1.5f);
-            BuildUtil.Set(gait, "legSwingDegrees", 26f);
-            BuildUtil.Set(gait, "bobMeters", 0.04f);
-            BuildUtil.Set(gait, "grazeDipDegrees", 60f);
             BuildUtil.SetLayerRecursive(root, LayerAnimal);
             return BuildUtil.SavePrefab(root, PrefabDir + "/Animals/PF_Reindeer.prefab");
         }

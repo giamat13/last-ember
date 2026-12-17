@@ -51,6 +51,7 @@ MonoBehaviour:
   durability: 0
   iceDamageFactor: 1
   fuelMinutes: 15
+  smokeMinutes: 0
   flameproof: 0
   extraSlots: 0
   placedPrefab: {fileID: 0}
@@ -62,5 +63,21 @@ MonoBehaviour:
   smoulders: 0
   refuelItem: {fileID: 0}
   weakAt: 0
+  clothingSlot: 0
+  insulationC: 0
+  isSkin: 0
   handDamageOnGather: 0
   protectsHands: 0
+  isCup: 0
+  cupCoolMinutes: 300
+  cupOnFire: 0
+  cupSoftensMinutes: 0
+  cupInnerRadius: 0.035
+  cupInnerBottom: 0.01
+  cupInnerTop: 0.07
+  driesInto: {fileID: 0}
+  dryMinutes: 0
+  burstsInFire: 0
+  firesInto: {fileID: 0}
+  fireMinutes: 0
+  fireCrackChance: 0

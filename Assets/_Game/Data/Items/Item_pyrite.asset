@@ -27,6 +27,9 @@ MonoBehaviour:
   hungerRestore: 0
   thirstRestore: 0
   healthChange: 0
+  treatsWounds: 0
+  curesInfection: 0
+  splint: 0
   poisonChance: 0
   vision: 0
   unknownName: 
@@ -40,11 +43,16 @@ MonoBehaviour:
   toolType: 0
   damage: 3
   reach: 2
+  swingSeconds: 0
+  staminaFactor: 1
   throwable: 0
   throwSpeed: 22
+  throwableWhenMastered: 0
   durability: 0
   iceDamageFactor: 1
   fuelMinutes: 0
+  smokeMinutes: 0
+  flameproof: 1
   extraSlots: 0
   placedPrefab: {fileID: 0}
   carryFactor: 1
@@ -55,6 +63,21 @@ MonoBehaviour:
   smoulders: 0
   refuelItem: {fileID: 0}
   weakAt: 0
+  clothingSlot: 0
+  insulationC: 0
+  isSkin: 0
   handDamageOnGather: 0
   protectsHands: 0
-  flameproof: 1
+  isCup: 0
+  cupCoolMinutes: 300
+  cupOnFire: 0
+  cupSoftensMinutes: 0
+  cupInnerRadius: 0.035
+  cupInnerBottom: 0.01
+  cupInnerTop: 0.07
+  driesInto: {fileID: 0}
+  dryMinutes: 0
+  burstsInFire: 0
+  firesInto: {fileID: 0}
+  fireMinutes: 0
+  fireCrackChance: 0

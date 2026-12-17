@@ -17,6 +17,10 @@ MonoBehaviour:
   health: 8
   hurtSound: 
   trackKind: 4
+  bleedSecondsPerDamage: 0
+  bleedHealthPerSecond: 0.009
+  bloodSpacing: 1.6
+  bloodScale: 1
   walkSpeed: 1.2
   runSpeed: 9.5
   turnSpeed: 540
@@ -68,3 +72,4 @@ MonoBehaviour:
     count: 1
   coldSeasonDrops: []
   butcherSeconds: 3
+  skinShare: 0.35

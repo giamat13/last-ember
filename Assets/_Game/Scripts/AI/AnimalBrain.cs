@@ -41,6 +41,7 @@ namespace LastEmber.AI
 
         public AnimalDefinition Definition => definition;
         public bool IsDead { get; private set; }
+        private bool HasDeathClip => TryGetComponent<AnimalAnimator>(out _);
         public float Health01 => definition != null ? health / definition.health : 0f;
         public virtual float CurrentSpeed => agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
         public bool IsAsleep { get; private set; }
@@ -167,6 +168,7 @@ namespace LastEmber.AI
         /// <summary>The attack lands on the player it is going for, on this computer or another player's.</summary>
         protected bool HurtTarget(float damage, float shake)
         {
+            LastAttackAt = Time.time;
             var local = PlayerContext.Local;
             if (local != null && player == local.transform)
             {
@@ -314,8 +316,8 @@ namespace LastEmber.AI
             if (agent.enabled) { agent.ResetPath(); agent.enabled = false; }
             // dead in a pit: hauled up to the edge, where it can be butchered
             if (IsTrapped) { IsTrapped = false; transform.position = pitEdge; }
-            // Fall on the side and become something to butcher.
-            transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 90f);
+            // Fall on the side and become something to butcher (a rigged animal plays its Death clip instead).
+            if (!HasDeathClip) transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 90f);
             transform.position += Vector3.up * 0.05f;
             var carcass = GetComponent<Carcass>();
             if (carcass == null) carcass = gameObject.AddComponent<Carcass>();
@@ -355,7 +357,14 @@ namespace LastEmber.AI
         /// <summary>When this player last struck it (Time.time): the tamed wolf joins in.</summary>
         public float PlayerHitAt { get; private set; }
 
-        protected void Strike(AnimalBrain target, float strength = 1f) => target.BittenBy(this, strength);
+        protected void Strike(AnimalBrain target, float strength = 1f)
+        {
+            LastAttackAt = Time.time;
+            target.BittenBy(this, strength);
+        }
+
+        /// <summary>When it last bit, struck or shoved (AnimalAnimator plays the Attack clip).</summary>
+        public float LastAttackAt { get; private set; } = -10f;
 
         protected void DropHunt() => prey = null;
         protected bool IsEating => prey != null && prey.IsDead && prey.gameObject.activeSelf;
@@ -483,7 +492,7 @@ namespace LastEmber.AI
             restoring = true;
             Die();
             restoring = false;
-            transform.SetPositionAndRotation(s.position, Quaternion.Euler(0f, s.yaw, 90f));
+            transform.SetPositionAndRotation(s.position, Quaternion.Euler(0f, s.yaw, HasDeathClip ? 0f : 90f));
             var carcass = GetComponent<Carcass>();
             carcass.DiedAtHour = s.diedAtHour;
             carcass.Skinned = s.skinned;
