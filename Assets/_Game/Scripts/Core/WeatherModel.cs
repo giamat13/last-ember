@@ -29,6 +29,8 @@ namespace LastEmber.Core
             public float fog;
             /// <summary>0..1 a thunderstorm (#193).</summary>
             public float thunder;
+            /// <summary>0..1 the spring flood: rivers and lakes swell (#144).</summary>
+            public float flood;
         }
 
         private readonly WeatherSettings s;
@@ -80,9 +82,26 @@ namespace LastEmber.Core
             return (h & 0xFF) / 256f < s.stormChancePerWinter;
         }
 
+        /// <summary>Whether that spring has a flood, and when it peaks (game hours).</summary>
+        public bool FloodIn(int year, out double start, out double end)
+        {
+            uint h = Hash(seed, year, 144);
+            double spring = daysPerSeason * 24.0;
+            double length = Math.Min(Math.Max(1f, s.floodDays) * 24.0, spring);
+            start = (year * 4 * (double)daysPerSeason - startOffsetDays) * 24.0 + ((h >> 8) % 1000) / 1000.0 * (spring - length);
+            end = start + length;
+            return (h & 0xFF) / 256f < s.floodChancePerSpring;
+        }
+
         public Sky SkyAt(double hours)
         {
             var sky = new Sky();
+            if (FloodIn(YearOf(hours), out double fa, out double fb))
+            {
+                // swells for the first third, stays high, then drains over the last third
+                float t = (float)((hours - fa) / (fb - fa));
+                sky.flood = Mathf.Clamp01(Mathf.Min(t, 1f - t) * 3f);
+            }
             float chance = s.snowChance.Evaluate(YearFraction(hours));
             if (chance > 0f)
             {

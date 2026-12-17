@@ -21,6 +21,8 @@ namespace LastEmber.World
         private ParticleSystem flakes;
         private ParticleSystemRenderer flakeRenderer;
         private double warnedStorm = double.NaN;
+        private float flood;
+        private bool toldFlood;
         private float snow, blizzard, storm, warning;
         private float gale, cloud, rain, mist, thunder;
         private static readonly int RainId = Shader.PropertyToID("_LE_Rain");
@@ -43,7 +45,7 @@ namespace LastEmber.World
         private void OnDestroy()
         {
             if (Weather.Settings == settings) Weather.Settings = null;
-            Weather.Snowfall = Weather.Blizzard = Weather.Storm = Weather.Overcast = Weather.SnowDepth = 0f;
+            Weather.Snowfall = Weather.Blizzard = Weather.Storm = Weather.Flood = Weather.Overcast = Weather.SnowDepth = 0f;
             Weather.ExtraFog = Weather.ExtraWind = Weather.Rain = 0f;
         }
 
@@ -62,7 +64,7 @@ namespace LastEmber.World
             if (Weather.Override == WeatherOverride.Auto)
             {
                 snow = sky.snow; blizzard = sky.blizzard; storm = sky.storm; warning = sky.warning; gale = sky.gale;
-                cloud = sky.cloud; rain = sky.rain; mist = sky.fog; thunder = sky.thunder;
+                cloud = sky.cloud; rain = sky.rain; mist = sky.fog; thunder = sky.thunder; flood = sky.flood;
             }
             else
             {
@@ -76,12 +78,16 @@ namespace LastEmber.World
                 rain = Mathf.MoveTowards(rain, o == WeatherOverride.Rain || o == WeatherOverride.Thunder ? 1f : 0f, step);
                 mist = Mathf.MoveTowards(mist, o == WeatherOverride.Fog ? 1f : 0f, step);
                 thunder = Mathf.MoveTowards(thunder, o == WeatherOverride.Thunder ? 1f : 0f, step);
+                flood = Mathf.MoveTowards(flood, o == WeatherOverride.Flood ? 1f : 0f, step);
                 warning = 0f;
             }
 
             Weather.Snowfall = snow;
             Weather.Blizzard = blizzard;
             Weather.Storm = storm;
+            Weather.Flood = flood;
+            if (flood > 0.05f && !toldFlood) GameEvents.Message(Loc.Get("msg.flood"), MessageKind.Ambient);
+            toldFlood = flood > 0.05f;
             Weather.Overcast = Mathf.Clamp01(Mathf.Max(snow * 1.5f, blizzard, warning,
                 cloud * settings.cloudOvercast, rain, mist * 0.5f));
             Weather.Rain = rain;

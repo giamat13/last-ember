@@ -669,6 +669,7 @@ namespace LastEmber.Core
             {"msg.fireinrain", "The rain is beating down your fire. A roof would save it."},
             {"msg.firedoused", "The rain has put out a fire."},
             {"world.burningtree", "Burning tree"},
+            {"msg.flood", "The river is swelling with meltwater. The banks are going under - keep to high ground."},
             {"msg.stormcoming", "The sky turns heavy and grey, and the wind is rising. A great storm is coming - find shelter and wood."},
             {"msg.rodbroke", "Your fishing rod broke."},
             {"msg.fishbite", "The float goes under - pull now!"},

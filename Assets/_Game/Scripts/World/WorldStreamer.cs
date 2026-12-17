@@ -56,6 +56,7 @@ namespace LastEmber.World
             /// <summary>Snow cover last laid on this ground (-1 = never).</summary>
             public float snowApplied = -1f;
             public Mesh waterMesh;
+            public Transform waterRoot;
             public MeshRenderer water;
             public Collider ice;
             public Transform plants, pickups;
@@ -236,9 +237,20 @@ namespace LastEmber.World
         // Every frame
         // =====================================================================
 
+        /// <summary>Spring flood (#144): every water surface and the drinking/wading level rise together.</summary>
+        private void RaiseWater()
+        {
+            float level = settings.waterLevel + Weather.FloodRise;
+            if (Mathf.Approximately(level, RiverWater.Level)) return;
+            RiverWater.Level = level;
+            foreach (var c in chunks.Values)
+                if (c.waterRoot != null) c.waterRoot.localPosition = new Vector3(0f, level, 0f);
+        }
+
         private void Update()
         {
             Vector3 pos = PlayerPosition();
+            RaiseWater();
             CollectFinishedJobs();
             EnsureAround(pos, mustHaveDistance);
 
@@ -758,12 +770,13 @@ namespace LastEmber.World
         {
             var go = new GameObject("Water") { layer = WaterLayer };
             go.transform.SetParent(chunk.root.transform, false);
-            go.transform.localPosition = new Vector3(0f, settings.waterLevel, 0f);
+            go.transform.localPosition = new Vector3(0f, settings.waterLevel + Weather.FloodRise, 0f);
 
             float s = Size;
             var mesh = new Mesh { name = "SM_Water_Chunk" };
             BuildWaterGrid(chunk.data, settings.waterLevel, mesh);
             chunk.waterMesh = mesh;
+            chunk.waterRoot = go.transform;
 
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
@@ -811,7 +824,7 @@ namespace LastEmber.World
                 }
             var tris = new List<int>();
             // a quad is kept when any corner is less than this far above the water (its edge meets the bank)
-            const float above = 0.4f;
+            float above = 0.4f + (Weather.Settings != null ? Weather.Settings.floodRise : 0f); // flood margin
             for (int z = 0; z < n - 1; z++)
                 for (int x = 0; x < n - 1; x++)
                 {

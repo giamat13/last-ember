@@ -492,7 +492,7 @@ namespace LastEmber.UI
                 else if (command == "fog")
                     options.AddRange(new[] { "set", "reset" });
                 else if (command == "weather")
-                    options.AddRange(new[] { "auto", "clear", "snow", "blizzard", "storm", "wind", "cloudy", "rain", "fog", "thunder" });
+                    options.AddRange(new[] { "auto", "clear", "snow", "blizzard", "storm", "wind", "cloudy", "rain", "fog", "thunder", "flood" });
                 else if (command == "snow")
                     options.AddRange(new[] { "set", "add", "reset" });
                 else if (command == "call")

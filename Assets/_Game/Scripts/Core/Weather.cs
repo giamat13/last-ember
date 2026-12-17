@@ -3,7 +3,7 @@ using UnityEngine;
 namespace LastEmber.Core
 {
     /// <summary>Debug: forces the sky (local only, not saved).</summary>
-    public enum WeatherOverride { Auto, Clear, Snow, Blizzard, Storm, Wind, Cloudy, Rain, Fog, Thunder }
+    public enum WeatherOverride { Auto, Clear, Snow, Blizzard, Storm, Wind, Cloudy, Rain, Fog, Thunder, Flood }
 
     /// <summary>
     /// Read-only view of the weather now, for every system. Written only by the weather system (see <see cref="WeatherModel"/>).
@@ -18,6 +18,10 @@ namespace LastEmber.Core
         public static float Blizzard { get; internal set; }
         /// <summary>0..1 inside the winter's long storm.</summary>
         public static float Storm { get; internal set; }
+        /// <summary>0..1 the spring flood (#144).</summary>
+        public static float Flood { get; internal set; }
+        /// <summary>Metres the water stands above its normal level.</summary>
+        public static float FloodRise => Settings != null ? Flood * Settings.floodRise : 0f;
         /// <summary>0..1 grey, heavy sky: dims the sun.</summary>
         public static float Overcast { get; internal set; }
         /// <summary>Metres of snow on open flat ground.</summary>

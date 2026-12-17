@@ -32,6 +32,13 @@ namespace LastEmber.Core
         [Tooltip("Game hours before the storm when the sky turns heavy and the wind rises.")]
         public float stormWarningHours = 8f;
 
+        [Header("Spring flood (#144)")]
+        [Tooltip("Chance that a spring has a flood.")]
+        [Range(0f, 1f)] public float floodChancePerSpring = 0.5f;
+        public float floodDays = 6f;
+        [Tooltip("Metres the water rises above its normal level at the peak.")]
+        public float floodRise = 1.6f;
+
         [Header("Strong wind (#125)")]
         [Tooltip("Chance that a half day has a spell of strong wind.")]
         [Range(0f, 1f)] public float galeChancePerHalfDay = 0.3f;

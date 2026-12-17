@@ -56,6 +56,24 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void SpringFlood_LiesInSpring_PeaksInMiddle_AndDrains()
+        {
+            int found = 0;
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var m = Model(seed);
+                if (!m.FloodIn(1, out double start, out double end)) continue;
+                found++;
+                Assert.GreaterOrEqual(start, SeasonStart(1, 0));
+                Assert.LessOrEqual(end, SeasonStart(1, 1) + 0.001);
+                Assert.AreEqual(1f, m.SkyAt((start + end) / 2.0).flood, 0.001f);
+                Assert.AreEqual(0f, m.SkyAt(end).flood, 0.001f);
+            }
+            Assert.Greater(found, 5);
+            Assert.Less(found, 40);
+        }
+
+        [Test]
         public void LongStorm_LiesInWinter_BlowsHard_AndIsWarnedOf()
         {
             int found = 0;
