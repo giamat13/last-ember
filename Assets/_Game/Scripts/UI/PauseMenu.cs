@@ -24,6 +24,7 @@ namespace LastEmber.UI
             dim.rectTransform.Stretch();
             dim.raycastTarget = true;
             var p = root.gameObject.AddComponent<PauseMenu>();
+            if (UIFactory.FestiveEve) UISnow.Add(root); // Christmas Eve: snow over the pause screen too
 
             p.main = UIFactory.Rect("Main", root);
             p.main.Anchor(Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(900f, 0f));

@@ -84,6 +84,7 @@ MonoBehaviour:
     softMinutes: 0
     dryMinutes: 0
   lit: 0
+  year: 0
   stuckInGround: 0
   secondsInFire: 0
   netId: 

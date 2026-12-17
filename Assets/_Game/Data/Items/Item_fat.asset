@@ -53,6 +53,7 @@ MonoBehaviour:
   fuelMinutes: 15
   smokeMinutes: 0
   flameproof: 0
+  standsUpright: 0
   extraSlots: 0
   placedPrefab: {fileID: 0}
   carryFactor: 1

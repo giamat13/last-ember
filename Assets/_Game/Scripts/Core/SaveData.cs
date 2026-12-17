@@ -25,6 +25,7 @@ namespace LastEmber.Core
         public string difficulty; // Difficulty name; empty in older saves = Normal
         public double totalHours;
         public int startDay;
+        public int christmasGiftYear; // real year this world last got its Christmas figurine (0 in old saves)
         public bool firstNightWarned;
         public bool packSentTonight;
         public List<string> legendsSlain = new List<string>(); // legendary animals killed in this world, by id (#79; old saves: empty)
@@ -142,6 +143,7 @@ namespace LastEmber.Core
         public bool lit;
         // cup (#28): water/tea, heat, ice, drying (old saves: an empty, dry cup)
         public CupState cup = new CupState();
+        public int year; // Christmas figurine: real year it was given (0 in old saves)
     }
 
     [Serializable]

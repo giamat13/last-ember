@@ -99,6 +99,7 @@ namespace LastEmber.Core
             data.guests = new List<GuestSave>(Guests);
             data.hostId = hostId;
             data.firstNightWarned = firstNightWarned;
+            data.christmasGiftYear = christmasGiftYear;
             data.cheatsUsed = cheatsUsed;
             data.cheatHistory = new List<CheatHistoryEntrySave>(cheatHistory);
         }
@@ -110,6 +111,7 @@ namespace LastEmber.Core
             if (data.guests != null) Guests.AddRange(data.guests);
             hostId = data.hostId;
             firstNightWarned = data.firstNightWarned;
+            christmasGiftYear = data.christmasGiftYear;
             cheatHistory.Clear();
             if (data.cheatHistory != null) cheatHistory.AddRange(data.cheatHistory);
             cheatsUsed = data.cheatsUsed || cheatHistory.Count > 0;
@@ -185,12 +187,61 @@ namespace LastEmber.Core
             if (world != null) WorldLibrary.DeleteWorld(world.id);
         }
 
+        [Tooltip("Metres in front of the player the Christmas figurine is set down.")]
+        [SerializeField] private float christmasGiftDistance = 1.3f;
+
+        [Serializable] public struct GiftChoice { public string item; public int min, max; }
+        [Tooltip("One of these is left beside the Christmas figurine, picked at random.")]
+        [SerializeField] private GiftChoice[] christmasExtraGifts =
+        {
+            new GiftChoice { item = "fish_salmon_smoked", min = 2, max = 3 },   // keeps a month
+            new GiftChoice { item = "fish_trout_smoked", min = 2, max = 3 },
+            new GiftChoice { item = "fish_grayling_smoked", min = 2, max = 3 },
+            new GiftChoice { item = "hazelnuts", min = 10, max = 16 },          // never spoil
+            new GiftChoice { item = "fat", min = 2, max = 3 },
+            new GiftChoice { item = "tinder_fungus", min = 2, max = 3 },
+            new GiftChoice { item = "rope", min = 2, max = 3 },
+            new GiftChoice { item = "sinew", min = 3, max = 4 },
+            new GiftChoice { item = "bone_needle", min = 1, max = 1 },
+        };
+
         private void OnNightfall() => GameEvents.Message(Loc.Get("msg.night"), MessageKind.Ambient);
 
         private void OnDawn()
         {
             var ctx = PlayerContext.Local;
             if (ctx != null && !ctx.Vitals.IsDead && GameClock.Day > StartDay) GameEvents.Message(Loc.Get("msg.dawn"), MessageKind.Ambient);
+            if (ctx != null && !ctx.Vitals.IsDead && !LastEmber.Net.CoopSession.IsGuest &&
+                Christmas.ShouldGive(Christmas.Today, christmasGiftYear, Christmas.Override))
+                GiveChristmasFigurine(ctx, Christmas.Today.Year);
+        }
+
+        private int christmasGiftYear;
+
+        /// <summary>A carved figurine set down beside the player, its base carved with the year (once a year per world).</summary>
+        public bool GiveChristmasFigurine(PlayerContext ctx, int year)
+        {
+            var item = ctx.Bag.Database != null ? ctx.Bag.Database.Get(Christmas.FigurineId) : null;
+            if (item == null) return false;
+            var t = ctx.transform;
+            Vector3 pos = t.position + t.forward * christmasGiftDistance + t.right * 0.35f + Vector3.up;
+            if (Physics.Raycast(pos, Vector3.down, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore)) pos = hit.point + Vector3.up * 0.01f;
+            var wi = LastEmber.World.WorldItem.Spawn(new LastEmber.Crafting.ItemStack(item, 1, GameClock.TotalHours) { year = year },
+                pos, Quaternion.Euler(0f, t.eulerAngles.y + 180f, 0f)); // its front (local +Z) faces the player
+            if (wi == null) return false;
+            // and one useful thing beside it: good, never too good (#christmas)
+            if (christmasExtraGifts.Length > 0)
+            {
+                var g = christmasExtraGifts[UnityEngine.Random.Range(0, christmasExtraGifts.Length)];
+                var extra = ctx.Bag.Database.Get(g.item);
+                if (extra != null)
+                    LastEmber.World.WorldItem.Spawn(new LastEmber.Crafting.ItemStack(extra, UnityEngine.Random.Range(g.min, g.max + 1), GameClock.TotalHours),
+                        pos + t.right * -0.4f + Vector3.up * 0.15f, Quaternion.Euler(0f, UnityEngine.Random.value * 360f, 0f));
+            }
+            christmasGiftYear = year;
+            GameEvents.Message(Loc.Get("msg.christmas.gift"), MessageKind.Ambient);
+            Autosave();
+            return true;
         }
 
         /// <summary>The first time at or after <paramref name="totalHours"/> whose hour of day is <paramref name="wakeHour"/>.</summary>

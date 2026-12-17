@@ -38,6 +38,7 @@ namespace LastEmber.UI
 
         private void Awake()
         {
+            UIFactory.ResetTheme(); // the date may have changed (or been faked) since the last menu
             var canvas = UIFactory.CreateCanvas("MenuUI", 10);
             canvas.transform.SetParent(transform, false);
             root = (RectTransform)canvas.transform;
@@ -50,6 +51,7 @@ namespace LastEmber.UI
             loading.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(72f, 34f), new Vector2(900f, 36f));
 
             settings = SettingsPanel.Create(root, HideSettings);
+            MenuConsole.Add(root); // debug: the christmas command works here too
             ShowMain();
 
             // Back in the menu means out of any online game.
@@ -87,6 +89,14 @@ namespace LastEmber.UI
 
             var tagline = UIFactory.Text("Tagline", main, Loc.Get("game.tagline"), 23f, UIFactory.InkDim, TextAlignmentOptions.Left);
             tagline.rectTransform.sizeDelta = new Vector2(730f, 72f);
+            if (UIFactory.Festive)
+            {
+                var wish = UIFactory.Text("ChristmasWish", main, Loc.Get(UIFactory.FestiveEve ? "christmas.wish.eve" : "christmas.wish"),
+                    UIFactory.FestiveEve ? 36f : 30f, UIFactory.Ember, TextAlignmentOptions.Left);
+                wish.fontStyle = FontStyles.Italic;
+                wish.rectTransform.sizeDelta = new Vector2(730f, 42f);
+                UISnow.Add(root);
+            }
 
             UIFactory.Button("Play", main, Loc.Get("world.menu.play"), ShowWorlds, 390f, 66f, 30f);
             UIFactory.Button("Online", main, Loc.Get("coop.join"), ShowOnline, 390f, 58f, 26f);

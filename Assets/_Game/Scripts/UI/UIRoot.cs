@@ -433,7 +433,7 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea", "immortal", "area", "difficulty" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea", "immortal", "area", "difficulty", "christmas" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -489,6 +489,8 @@ namespace LastEmber.UI
                     options.AddRange(Enum.GetNames(typeof(HumanSpecies)));
                 else if (command == "difficulty")
                     options.AddRange(Enum.GetNames(typeof(Difficulty)));
+                else if (command == "christmas")
+                    options.AddRange(new[] { "status", "on", "off", "auto", "gift", "date", "reset" });
                 else if (command == "fog")
                     options.AddRange(new[] { "set", "reset" });
                 else if (command == "weather")
@@ -528,6 +530,8 @@ namespace LastEmber.UI
                 string command = tokens[0].ToLowerInvariant();
                 if (command == "spawn")
                     options.AddRange(new[] { "distance", "at" });
+                else if (command == "christmas" && tokens[1].Equals("date", StringComparison.OrdinalIgnoreCase))
+                    options.AddRange(new[] { "real", DateTime.Now.Year + "-12-20", DateTime.Now.Year + "-12-24 18:00", DateTime.Now.Year + "-12-25" });
                 else if (command == "skill")
                     options.AddRange(new[] { "add", "set" });
                 else if (command == "biome" && tokens[1].Equals("visual", StringComparison.OrdinalIgnoreCase))
@@ -744,6 +748,7 @@ namespace LastEmber.UI
                 case "tea": run = RunTeaCommand; break;
                 case "human": run = RunHumanCommand; break;
                 case "difficulty": run = RunDifficultyCommand; break;
+                case "christmas": run = RunChristmasCommand; break;
                 case "burn": run = RunBurnCommand; break;
                 case "aim": run = RunAimCommand; break;
                 case "vision": run = _ => { if (ctx != null && ctx.TryGetComponent<PlayerVision>(out var v)) v.Begin(); }; break;
@@ -1468,6 +1473,13 @@ namespace LastEmber.UI
         }
 
         /// <summary>difficulty: the level now; difficulty &lt;level&gt;: change it (the body takes it at once).</summary>
+        /// <summary>christmas [status|on|off|auto|gift|date yyyy-mm-dd [hh:mm]|date real|reset]: test Christmas without changing the computer's date.</summary>
+        private void RunChristmasCommand(string[] parts)
+        {
+            string msg = Christmas.RunCommand(parts, () => ctx != null && GameManager.Instance != null && GameManager.Instance.GiveChristmasFigurine(ctx, Christmas.Today.Year), out bool ok);
+            GameEvents.Message(msg, ok ? MessageKind.Ambient : MessageKind.Denied);
+        }
+
         private void RunDifficultyCommand(string[] parts)
         {
             string Name(Difficulty d) => Loc.Get(Difficulties.Get(d).LocKey);

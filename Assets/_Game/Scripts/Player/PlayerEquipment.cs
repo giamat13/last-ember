@@ -220,11 +220,12 @@ namespace LastEmber.Player
             heldVisual = Instantiate(item.worldPrefab, handAnchor);
             heldVisual.name = "Held_" + item.id;
             HeldItemPose.Apply(heldVisual.transform, item);
+            if (heldVisual.TryGetComponent<YearPlaque>(out var plaque)) plaque.Show(HeldStack != null ? HeldStack.year : 0);
             foreach (var col in heldVisual.GetComponentsInChildren<Collider>()) Destroy(col);
             foreach (var rb in heldVisual.GetComponentsInChildren<Rigidbody>()) Destroy(rb);
             // a torch keeps its flame (light, heat, fear) in the hand
             foreach (var mb in heldVisual.GetComponentsInChildren<MonoBehaviour>())
-                if (!(mb is TorchFlame) && !(mb is HeatSource) && !(mb is CupVisual)) Destroy(mb);
+                if (!(mb is TorchFlame) && !(mb is HeatSource) && !(mb is CupVisual) && !(mb is TMPro.TMP_Text)) Destroy(mb);
             // a cup shows what is in it, from the slot it is in (#28)
             if (item.isCup) CupVisual.Attach(heldVisual, item, () => HeldStack != null && HeldStack.item == item ? HeldStack.cup : null);
             SetLayerRecursive(heldVisual, LayerMask.NameToLayer("FirstPerson"));

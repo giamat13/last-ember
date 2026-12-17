@@ -85,6 +85,9 @@ namespace LastEmber.Crafting
         public float smokeMinutes;
         [Tooltip("Stone, bone and the like: lies in a fire without burning up.")]
         public bool flameproof;
+        [Header("Keepsake")]
+        [Tooltip("Dropped, it is set down standing on its base (a figurine), not thrown.")]
+        public bool standsUpright;
         [Header("Container")]
         [Tooltip("Bag slots added while this is in the bag (a basket). 0 = none.")]
         public int extraSlots;

@@ -147,7 +147,7 @@ namespace LastEmber.World
                 var scraps = w.GetComponent<FoodScraps>();
                 data.droppedItems.Add(new DroppedItemSave
                 {
-                    stack = new StackSave { item = w.item.id, count = w.count, durabilityLeft = w.durabilityLeft, collectedAtHour = w.collectedAtHour, burnedMinutes = w.burnedMinutes, lit = w.lit, cup = w.cup.Clone() },
+                    stack = new StackSave { item = w.item.id, count = w.count, durabilityLeft = w.durabilityLeft, collectedAtHour = w.collectedAtHour, burnedMinutes = w.burnedMinutes, lit = w.lit, cup = w.cup.Clone(), year = w.year },
                     position = w.transform.position, rotation = w.transform.rotation, stuckInGround = w.stuckInGround, id = w.netId,
                     hasFoodScraps = scraps != null,
                     foodScrapsRotAtHour = scraps != null ? scraps.RotAtHour : 0d,

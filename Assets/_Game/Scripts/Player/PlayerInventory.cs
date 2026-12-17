@@ -105,6 +105,13 @@ namespace LastEmber.Player
             if (s.item.placedPrefab != null) { PlaceContainer(index); return; }
             var taken = Inventory.TakeSlot(index, s.count);
             Vector3 pos = transform.position + transform.forward * 0.8f + Vector3.up * 1.0f;
+            if (taken.item.standsUpright)
+            {
+                // set down on its base, facing the player
+                if (Physics.Raycast(pos, Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore)) pos = hit.point + Vector3.up * 0.01f;
+                WorldItem.Spawn(taken, pos, Quaternion.Euler(0f, transform.eulerAngles.y + 180f, 0f)); // its front (local +Z) faces the player
+                return;
+            }
             WorldItem.Spawn(taken, pos, Random.rotation);
         }
 

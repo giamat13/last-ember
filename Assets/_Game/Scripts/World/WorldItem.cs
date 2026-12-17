@@ -18,6 +18,7 @@ namespace LastEmber.World
         public float burnedMinutes;
         public CupState cup = new CupState(); // a cup on the ground: empty (it spilt), but a wet clay cup keeps its drying
         public bool lit;
+        public int year; // Christmas figurine: real year it was given
         [HideInInspector] public bool stuckInGround;
         [HideInInspector] public float secondsInFire;
         [HideInInspector] public string netId;
@@ -57,7 +58,7 @@ namespace LastEmber.World
         }
 
         public string GetDisplayName(PlayerContext p) =>
-            count > 1 ? $"{ItemKnowledge.Name(item)} x{count}" : ItemKnowledge.Name(item);
+            year > 0 ? $"{ItemKnowledge.Name(item)} {year}" : count > 1 ? $"{ItemKnowledge.Name(item)} x{count}" : ItemKnowledge.Name(item);
         public string GetActionLabel(PlayerContext p) => Loc.Get("hud.pickup");
         public float GetHoldSeconds(PlayerContext p) => 0f;
 
@@ -76,6 +77,9 @@ namespace LastEmber.World
             if (item.driesInto != null && cup.dryMinutes > 0f)
                 for (int i = inv.SlotCount - 1; i >= 0; i--)
                     if (inv[i] != null && inv[i].item == item && inv[i].cup.dryMinutes <= 0f) { inv[i].cup = cup.Clone(); break; }
+            if (year > 0)
+                for (int i = inv.SlotCount - 1; i >= 0; i--)
+                    if (inv[i] != null && inv[i].item == item && inv[i].year == 0) { inv[i].year = year; break; }
             if (durabilityLeft > 0 && item.durability > 0)
             {
                 // Restore the durability on the stack we just added to.
@@ -102,6 +106,8 @@ namespace LastEmber.World
             wi.collectedAtHour = stack.collectedAtHour;
             wi.burnedMinutes = stack.burnedMinutes;
             wi.lit = stack.lit;
+            wi.year = stack.year;
+            if (go.TryGetComponent<YearPlaque>(out var plaque)) plaque.Show(stack.year);
             wi.cup = new CupState { dryMinutes = stack.cup.dryMinutes }; // dropped: whatever was in it spills
             if (go.GetComponent<Rigidbody>() == null)
             {

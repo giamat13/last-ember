@@ -18,6 +18,8 @@ namespace LastEmber.Crafting
         public bool lit;
         [Tooltip("Cup (#28): the water or tea in it, its heat and ice; a wet clay cup's drying.")]
         public CupState cup = new CupState();
+        [Tooltip("Christmas figurine: the real year it was given (0 = none).")]
+        public int year;
 
         public ItemStack(ItemDefinition item, int count, double now)
         {
@@ -171,7 +173,7 @@ namespace LastEmber.Crafting
             var s = slots[index];
             if (s == null) return null;
             int n = Mathf.Clamp(count, 1, s.count);
-            var taken = new ItemStack(s.item, n, s.collectedAtHour) { durabilityLeft = s.durabilityLeft, burnedMinutes = s.burnedMinutes, lit = s.lit, cup = s.cup.Clone() };
+            var taken = new ItemStack(s.item, n, s.collectedAtHour) { durabilityLeft = s.durabilityLeft, burnedMinutes = s.burnedMinutes, lit = s.lit, cup = s.cup.Clone(), year = s.year };
             s.count -= n;
             if (s.count <= 0) slots[index] = null;
             Touch();

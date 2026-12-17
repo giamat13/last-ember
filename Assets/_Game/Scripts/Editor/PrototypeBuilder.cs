@@ -314,6 +314,10 @@ namespace LastEmber.EditorTools
             // Fat from butchering, burns well on the fire (#109)
             var fat = Item("fat", "Fat", ItemCategory.Material, 0.15f, 20, new Color(0.88f, 0.82f, 0.64f));
             fat.fuelMinutes = 15f; fat.heldPosition = Vector3.zero;
+            // Christmas gift (one a year per world, see Christmas.cs): a carved reindeer on a base with the year
+            var figurine = Item(Core.Christmas.FigurineId, "Christmas figurine", ItemCategory.Material, 0.35f, 1, new Color(0.85f, 0.78f, 0.62f));
+            figurine.description = "A reindeer and a little fir carved from ivory on a dark wooden base. CHRISTMAS is cut into the front, and under it the year it was given.";
+            figurine.standsUpright = true; figurine.flameproof = true; figurine.damage = 1f; figurine.heldPosition = Vector3.zero;
             var stoneAxe = Item("stone_axe", "Stone axe", ItemCategory.Tool, 1.8f, 1, new Color(0.42f, 0.36f, 0.3f));
             // short, heavy and slow: only a master thrower can throw it
             stoneAxe.throwableWhenMastered = true; stoneAxe.throwSpeed = 16f;
@@ -693,6 +697,42 @@ namespace LastEmber.EditorTools
             BuildProgressPrefabs(b);
         }
 
+        /// <summary>The year on the Christmas figurine: carved-looking text in the sunken panel on the base's front.
+        /// The panel is 11.2 x 2.1 cm, 9.5 mm up, on the face at the model's front (local -Z, from Blender -Y).</summary>
+        private static void AddYearPlaque(GameObject prefab)
+        {
+            var root = PrefabUtility.LoadPrefabContents(AssetDatabase.GetAssetPath(prefab));
+            // which side is the front: the one with the sunken panel (floor 1.5 mm in from the face of a 7.5 cm deep base)
+            var part = root.GetComponentInChildren<MeshFilter>();
+            int front = 0;
+            foreach (var v in part.sharedMesh.vertices)
+            {
+                var p = part.transform.localRotation * Vector3.Scale(v, part.transform.localScale) + part.transform.localPosition;
+                if (Mathf.Abs(p.x) < 0.05f && p.y > 0.004f && p.y < 0.015f && Mathf.Abs(p.z) > 0.0355f && Mathf.Abs(p.z) < 0.0367f)
+                    front += p.z < 0f ? -1 : 1;
+            }
+            if (front == 0) Debug.LogError("Christmas figurine: year panel not found on the model");
+            float side = front > 0 ? 1f : -1f;
+            var go = new GameObject("Year");
+            go.transform.SetParent(root.transform, false);
+            // just off the recess floor (z 0.036), the text facing out of it
+            go.transform.localPosition = new Vector3(0f, 0.0095f, side * 0.0357f);
+            go.transform.localRotation = side > 0f ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
+            Debug.Log($"Christmas figurine: year panel on the {(side > 0f ? "+Z" : "-Z")} side ({front})");
+            var text = go.AddComponent<TMPro.TextMeshPro>();
+            text.text = "";
+            text.fontSize = 0.16f;
+            text.alignment = TMPro.TextAlignmentOptions.Center;
+            text.fontStyle = TMPro.FontStyles.Bold;
+            text.characterSpacing = 8f;
+            text.color = new Color(0.5f, 0.1f, 0.05f);          // red ochre like the carved word above
+            text.rectTransform.sizeDelta = new Vector2(0.1f, 0.02f);
+            text.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            root.AddComponent<World.YearPlaque>().text = text;
+            PrefabUtility.SaveAsPrefabAsset(root, AssetDatabase.GetAssetPath(prefab));
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
         private static void BuildItemPrefabs(Build b)
         {
             // Meshes and baked textures come from Blender (Blender/tools/le_items.py, Items/SM_Item_*.fbx).
@@ -759,6 +799,8 @@ namespace LastEmber.EditorTools
             Make("birch_bark", "SM_Item_BirchBark", "Item_BirchBark", false);
             Make("tinder_fungus", "SM_Item_TinderFungus", "Item_TinderFungus", false);
             Make("ember_carrier", "SM_Item_EmberCarrier", "Item_EmberCarrier", false);
+            Make(Core.Christmas.FigurineId, "SM_Item_ChristmasFigurine", "Item_ChristmasFigurine", false);
+            AddYearPlaque(b.items[Core.Christmas.FigurineId].worldPrefab);
             AddEmberGlow(b, b.items["ember_carrier"].worldPrefab);
             // no Blender textures for nettle yet: plain colours until they are baked (see PROGRESS.md placeholders)
             Make("nettle_raw", "SM_Item_Nettle_Raw", null, false, mat: PlaceholderMaterial("M_Nettle_Placeholder_Raw", new Color(0.3f, 0.5f, 0.2f)));

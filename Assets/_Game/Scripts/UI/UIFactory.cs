@@ -12,7 +12,20 @@ namespace LastEmber.UI
     {
         public static readonly Color Ink = new Color(0.93f, 0.89f, 0.82f, 1f);
         public static readonly Color InkDim = new Color(0.93f, 0.89f, 0.82f, 0.55f);
-        public static readonly Color Ember = new Color(1f, 0.55f, 0.2f, 1f);
+        /// <summary>Christmas in the real world (Christmas.Now, read once at start): festive menus.</summary>
+        public static bool Festive => festive ??= LastEmber.Core.Christmas.Now; // lazy: PlayerPrefs is not allowed in a static initializer
+        private static bool? festive, festiveEve;
+        /// <summary>Christmas Eve and Day: the strongest look (heavy snow, brighter lights).</summary>
+        public static bool FestiveEve => festiveEve ??= LastEmber.Core.Christmas.EveNow;
+
+        /// <summary>Read the date again and redraw the frames (after the christmas debug command; menus built later use it).</summary>
+        public static void ResetTheme()
+        {
+            festive = festiveEve = null;
+            panelSprite = buttonSprite = null;
+        }
+        // Christmas: ember gives way to warm gold, panels turn pine green with a red glow
+        public static Color Ember => Festive ? new Color(1f, 0.78f, 0.32f, 1f) : new Color(1f, 0.55f, 0.2f, 1f);
         public static readonly Color PanelBg = new Color(0.05f, 0.045f, 0.04f, 0.86f);
         public static readonly Color SlotBg = new Color(1f, 1f, 1f, 0.07f);
         public static readonly Color Bad = new Color(0.85f, 0.3f, 0.25f, 1f);
@@ -53,12 +66,18 @@ namespace LastEmber.UI
         private static Sprite panelSprite, buttonSprite, dividerSprite;
 
         /// <summary>Big rounded panel: warm charcoal, lighter at the top, a thin light rim and a faint ember glow inside it. 9-sliced.</summary>
-        public static Sprite PanelFrame => panelSprite != null ? panelSprite : panelSprite = RoundedFrame(96, 18f, 2f,
+        public static Sprite PanelFrame => panelSprite != null ? panelSprite : panelSprite = Festive
+            ? RoundedFrame(96, 18f, 2.4f, new Color(0.03f, 0.08f, 0.05f, 0.95f), new Color(0.07f, 0.16f, 0.1f, 0.95f),
+                new Color(0.95f, 0.78f, 0.38f, 0.85f), new Color(0.9f, 0.12f, 0.1f, 0.2f), 34)
+            : RoundedFrame(96, 18f, 2f,
             new Color(0.06f, 0.05f, 0.04f, 0.95f), new Color(0.12f, 0.1f, 0.08f, 0.95f),
             new Color(0.86f, 0.74f, 0.58f, 0.6f), new Color(1f, 0.5f, 0.18f, 0.12f), 34);
 
         /// <summary>Button face: a rounded, slightly raised stone-grey plate. Tinted by the button states. 9-sliced.</summary>
-        public static Sprite ButtonFrame => buttonSprite != null ? buttonSprite : buttonSprite = RoundedFrame(48, 10f, 1.6f,
+        public static Sprite ButtonFrame => buttonSprite != null ? buttonSprite : buttonSprite = Festive
+            ? RoundedFrame(48, 10f, 1.8f, new Color(0.3f, 0.05f, 0.05f, 0.95f), new Color(0.5f, 0.1f, 0.09f, 0.95f),
+                new Color(1f, 0.82f, 0.45f, 0.8f), new Color(1f, 0.9f, 0.6f, 0.06f), 16)
+            : RoundedFrame(48, 10f, 1.6f,
             new Color(0.2f, 0.17f, 0.14f, 0.95f), new Color(0.34f, 0.3f, 0.25f, 0.95f),
             new Color(0.95f, 0.85f, 0.7f, 0.65f), new Color(1f, 1f, 1f, 0.05f), 16);
 
@@ -113,6 +132,7 @@ namespace LastEmber.UI
             var pr = Image(name, parent, Color.white, PanelFrame).rectTransform;
             pr.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
             if (title != null) Title(pr, title, size.x * 0.6f);
+            if (Festive) ChristmasLights.Add(pr);
             return pr;
         }
 
@@ -123,7 +143,7 @@ namespace LastEmber.UI
             t.fontStyle = FontStyles.SmallCaps;
             t.characterSpacing = 6f;
             t.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(0f, 48f));
-            var line = Image("Divider", panel, new Color(1f, 0.6f, 0.28f, 0.8f), Divider);
+            var line = Image("Divider", panel, Festive ? new Color(0.95f, 0.25f, 0.2f, 0.85f) : new Color(1f, 0.6f, 0.28f, 0.8f), Divider);
             line.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(lineWidth, 3f));
             return t;
         }
@@ -166,6 +186,14 @@ namespace LastEmber.UI
         }
 
         private static Sprite ringSprite, discSprite, sideShadeSprite;
+        private static Sprite glowSprite;
+
+        /// <summary>Soft round glow: opaque centre fading to nothing (Christmas lights).</summary>
+        public static Sprite Glow => glowSprite != null ? glowSprite : glowSprite = RadialSprite(64, (r, n) =>
+        {
+            float a = Mathf.Clamp01(1f - r / (n * 0.5f)); // r is in pixels from the centre
+            return new Color(1f, 1f, 1f, a * a);
+        });
 
         /// <summary>A thin smooth ring (for radial gauges: Image.Type.Filled, Radial360).</summary>
         public static Sprite Ring => ringSprite != null ? ringSprite : ringSprite = RadialSprite(128, (r, n) =>
@@ -322,8 +350,8 @@ namespace LastEmber.UI
             var btn = rt.gameObject.AddComponent<Button>();
             var colors = btn.colors;
             colors.normalColor = new Color(0.78f, 0.75f, 0.72f, 1f);
-            colors.highlightedColor = new Color(1f, 0.72f, 0.45f, 1f);   // warms toward ember on hover
-            colors.pressedColor = new Color(1f, 0.55f, 0.25f, 1f);
+            colors.highlightedColor = Festive ? new Color(1f, 0.9f, 0.6f, 1f) : new Color(1f, 0.72f, 0.45f, 1f);   // warms toward ember (gold at Christmas) on hover
+            colors.pressedColor = Festive ? new Color(1f, 0.8f, 0.4f, 1f) : new Color(1f, 0.55f, 0.25f, 1f);
             colors.selectedColor = colors.highlightedColor;
             colors.disabledColor = new Color(0.5f, 0.48f, 0.46f, 0.45f);
             colors.colorMultiplier = 1f;

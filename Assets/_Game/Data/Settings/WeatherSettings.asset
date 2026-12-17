@@ -98,6 +98,9 @@ MonoBehaviour:
   stormDays: 3
   stormRampHours: 5
   stormWarningHours: 8
+  floodChancePerSpring: 0.5
+  floodDays: 6
+  floodRise: 1.6
   galeChancePerHalfDay: 0.3
   galeHours: 5
   galeRampHours: 1
