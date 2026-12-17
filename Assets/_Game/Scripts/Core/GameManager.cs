@@ -236,7 +236,7 @@ namespace LastEmber.Core
             if (christmasWinterYear == year) return;
             christmasWinterYear = year;
             // the first day of winter is tomorrow (dawn brings the gift)
-            int k = GameClock.DaysToMakeWinter(GameClock.Day + 1, GameClock.StartSeasonDayOffset, GameClock.DaysPerSeason);
+            int k = GameClock.DaysToMakeWinter(GameClock.Day, GameClock.StartSeasonDayOffset, GameClock.DaysPerSeason);
             if (k > 0)
             {
                 GameClock.SeasonShiftDays += k;
