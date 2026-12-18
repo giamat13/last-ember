@@ -786,6 +786,7 @@ namespace LastEmber.Core
             {"death.Animal.wolf", "Wolves brought you down."},
             {"death.Animal.wolf_pup", "A tamed wolf brought you down."},
             {"death.Animal.bear", "A bear killed you."},
+            {"death.Animal.smilodon", "A sabre-tooth cat killed you."},
             {"death.Animal.mammoth", "A mammoth crushed you."},
             {"death.Drowning", "You drowned."},
             {"death.Sting", "The stings were too much."},

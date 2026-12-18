@@ -53,7 +53,7 @@ namespace LastEmber.EditorTools
             public readonly Dictionary<string, Texture2D> tex = new Dictionary<string, Texture2D>();
             public AnimalBrain[] legends;
             public GameObject[] birdPrefabs;
-            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, pupPrefab, bearPrefab, mammothPrefab, reindeerPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
+            public GameObject campfire, playerPrefab, harePrefab, wolfPrefab, pupPrefab, bearPrefab, smilodonPrefab, mammothPrefab, reindeerPrefab, bushPrefab, hazelnutPrefab, deadwoodPrefab, tallGrassPrefab, mudPrefab, nettlePrefab;
             public GameObject[] treePrefabs, rockPrefabs;
             public Material sky;
         }
@@ -261,6 +261,7 @@ namespace LastEmber.EditorTools
             foreach (var it in b.items.Values)
                 if (it.heldPosition == new Vector3(0.25f, -0.25f, 0.5f)) it.heldPosition = Vector3.zero;
             BuildBearItems(b);
+            BuildSmilodonItems(b);
             BuildClothesItems(b);
             BuildMammothItems(b);
             BuildLegendItems(b);
@@ -673,6 +674,7 @@ namespace LastEmber.EditorTools
             b.pupPrefab = BuildWolf(b, true);
             b.fish = BuildFish(b);
             b.bearPrefab = BuildBear(b);
+            b.smilodonPrefab = BuildSmilodon(b);
             b.mammothPrefab = BuildMammoth(b);
             b.legends = BuildLegends(b);
             b.reindeerPrefab = BuildReindeer(b);
@@ -814,6 +816,7 @@ namespace LastEmber.EditorTools
             BlenderMaterial("Item_Stone").SetColor("_BaseColor", new Color(1.35f, 1.32f, 1.25f));
             BuildFishItemPrefabs(b);
             BuildBearItemPrefab(b);
+            BuildSmilodonItemPrefabs(b);
             BuildClothesItemPrefabs(b);
             BuildMammothItemPrefab(b);
             BuildLegendItemPrefabs(b);

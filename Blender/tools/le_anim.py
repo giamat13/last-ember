@@ -16,6 +16,7 @@ ANIM_TUNING = {
     "hare": dict(swing=30, run_swing=55, bob=0.02, run_bob=0.05, walk=18, run=10, drop=0.45, eat_dip=35, attack=False, hop=True),
     "reindeer": dict(swing=24, run_swing=44, bob=0.02, run_bob=0.05, walk=32, run=16, drop=0.5, eat_dip=60, attack=False),
     "bear": dict(swing=22, run_swing=36, bob=0.02, run_bob=0.045, walk=40, run=18, drop=0.4, eat_dip=45, attack=True),
+    "smilodon": dict(swing=24, run_swing=40, bob=0.025, run_bob=0.05, walk=34, run=15, drop=0.45, eat_dip=50, attack=True),
     "mammoth": dict(swing=16, run_swing=26, bob=0.015, run_bob=0.035, walk=48, run=26, drop=0.4, eat_dip=22, attack=True),
 }
 _SCALE = 1.0  # offsets in the clips are written for a wolf (body pivot 0.62 m); scaled to each animal

@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25317d0fe326cf648b271476fff88445, type: 3}
+  m_Name: Animal_Smilodon
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.AI.AnimalDefinition
+  id: smilodon
+  displayName: Sabre-tooth cat
+  health: 200
+  hurtSound: 
+  trackKind: 3
+  bleedSecondsPerDamage: 1.4
+  bleedHealthPerSecond: 0.009
+  bloodSpacing: 1.6
+  bloodScale: 1.3
+  walkSpeed: 1.5
+  runSpeed: 11
+  turnSpeed: 280
+  sprintSeconds: 8
+  recoverySeconds: 30
+  recoveredFraction: 0.5
+  tiredRunSpeed: 4
+  sightRange: 45
+  sightAngle: 130
+  nightSightMultiplier: 0.85
+  fogSightFactor: 0.5
+  hearing: 1.1
+  smellRange: 25
+  suspicionSeconds: 0.8
+  wanderRadius: 40
+  fleeDistance: 55
+  fleeHealthFraction: 0.3
+  predator: 1
+  attackDamage: 40
+  hungryWinterStalkMultiplier: 0.6
+  attackRange: 2.2
+  attackCooldown: 1.6
+  circleRadius: 8
+  fearsFire: 1
+  burnSeconds: 8
+  burnDamagePerSecond: 3
+  waterSearchRadius: 40
+  preyIds:
+  - reindeer
+  - hare
+  huntRange: 40
+  huntChaseSeconds: 30
+  huntSpookDistance: 12
+  eatSeconds: 30
+  huntRestHours: 6
+  foodIds: []
+  foodSmellRange: 50
+  foodEatSeconds: 15
+  drops:
+  - item: {fileID: 11400000, guid: e0ce716de01623d4ca1996fcdec340be, type: 2}
+    count: 10
+  - item: {fileID: 11400000, guid: 6f74aff922096b4438fe793a324127e0, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: 1a8fec4e7aa2a434e977a7645427e166, type: 2}
+    count: 2
+  - item: {fileID: 11400000, guid: 7a1ca6f4752e668428f1d68532fd5c67, type: 2}
+    count: 3
+  - item: {fileID: 11400000, guid: 595a9104d7f55944aa5e781cf41ff1d1, type: 2}
+    count: 4
+  - item: {fileID: 11400000, guid: 47e783f87e3efbc4ab4c18f351cc6bbc, type: 2}
+    count: 3
+  coldSeasonDrops: []
+  butcherSeconds: 11
+  skinShare: 0.35

@@ -528,6 +528,9 @@ MonoBehaviour:
   bearPrefab: {fileID: 69769702556770461, guid: 707e78ffc5b0eb048a0dec38123c11dd, type: 3}
   bearChance: 0.015
   autumnBearChance: 0.04
+  smilodonPrefab: {fileID: 5988742539420683943, guid: 5850b58c6b903ca4b8d085f97ebfab48, type: 3}
+  smilodonChance: 0.01
+  nightSmilodonFactor: 2
   denSpawnDistance: 70
   mammothPrefab: {fileID: 4549656336463099974, guid: b0f9d031885efb941959ad8c87e592bd, type: 3}
   herdChance: 0.02
@@ -651,6 +654,8 @@ MonoBehaviour:
   flashIntensity: 60
   flashRange: 120
   streakColor: {r: 1, g: 0.92, b: 0.75, a: 1}
+  starWidth: 0.6
+  starTail: 0.45
   starFadeSeconds: 20
   gameFullMoon: 0.97
   howlSeconds: 40
@@ -658,9 +663,10 @@ MonoBehaviour:
   howlDistance: 120
   courierDistance: 30
   haloFadeSeconds: 12
-  reddenSeconds: 180
-  holdSeconds: 120
-  fadeSeconds: 150
+  reddenHours: 1.5
+  holdHours: 2
+  fadeHours: 1.5
+  handRetrySeconds: 5
   rockSearch: 40
   checkSeconds: 2
 --- !u!114 &1285755225

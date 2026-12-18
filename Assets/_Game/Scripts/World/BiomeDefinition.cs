@@ -112,6 +112,8 @@ namespace LastEmber.World
         [Range(0f, 1f)] public float hares = 1f;
         [Range(0f, 1f)] public float wolves = 1f;
         [Range(0f, 1f)] public float bears = 1f;
+        [Tooltip("Sabre-tooth cat: a lone stalker; old assets get this default.")]
+        [Range(0f, 1f)] public float sabretooth = 1f;
         [Tooltip("Woolly mammoth herds: open steppe and tundra.")]
         [Range(0f, 1f)] public float mammoths;
         [Tooltip("Reindeer herds: forest edge, steppe and tundra.")]

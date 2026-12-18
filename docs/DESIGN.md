@@ -91,7 +91,7 @@ Senses: sight cone (shorter at night/fog), hearing (sprint loud, sneak quiet), s
 | Wolf | forest, packs 3–5 | hunts at night, circles, fears fire & torches | smell | fur |
 | Cave bear | caves, forest | territorial, hibernates in winter | smell | lots of meat, thick fur, free cave |
 | Mammoth | steppe herds | calm, attacks when hurt; needs tribe or trap | hearing | huge meat, ivory, fur |
-| Sabre-tooth | mountains, steppe edge, solitary | ambush, rare | sight | rare fur |
+| Sabre-tooth cat (Smilodon, #65) | anywhere, one at a time, a bit more at night | stalks you: creeps closer, freezes when you look at it, pounces from ~7 m with one heavy strike (40), backs off; hunts reindeer and hares; fears fire; pit trap catches it | sight | meat, pelt, 2 sabre fangs, sinew, fat, bone |
 NavMesh movement. Fixed population per zone; respawn only far away and out of sight. Predators hunt other animals.
 
 ## Hunting & combat

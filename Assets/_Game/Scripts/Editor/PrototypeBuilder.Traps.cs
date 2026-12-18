@@ -63,7 +63,7 @@ namespace LastEmber.EditorTools
                 "A deep hole under thin branches and grass would swallow a beast too big to fight.", (stick, 8), (leaves, 10));
             pit.tools.Add(digger); pit.prerequisites.Add("digging_stick"); pit.canTakeApart = true;
             var pitTrap = TrapAsset("pit_trap");
-            pitTrap.catches = new[] { "reindeer", "wolf", "bear", "mammoth" }; pitTrap.holdsAlive = true;
+            pitTrap.catches = new[] { "reindeer", "wolf", "bear", "smilodon", "mammoth" }; pitTrap.holdsAlive = true;
             pitTrap.triggerRadius = 1.7f; pitTrap.catchChance = 0.9f; pitTrap.breakChance = 0f;
             pitTrap.awayAnimal = "reindeer"; pitTrap.awayPerHour = 0.015f; pitTrap.baitIds = new[] { "fly_agaric" };
             pitTrap.spoilHours = 48f; pitTrap.digSeconds = 15f; pitTrap.digTool = digger; pitTrap.digStamina = 60f;

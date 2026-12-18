@@ -61,6 +61,9 @@ WOLF_COAT = dict(scale=8.0, side=((0.13, 0.115, 0.095), (0.3, 0.26, 0.2)), back=
 BEAR_COAT = dict(scale=5.0, side=((0.035, 0.022, 0.014), (0.11, 0.068, 0.038)), back=(0.2, 0.135, 0.075),
                  back_z=(1.02, 1.22), back_amt=0.6, belly=(0.035, 0.024, 0.017), belly_z=(0.66, 0.38),
                  belly_amt=0.85, strand=420.0, bump=0.006)
+SMILODON_COAT = dict(scale=7.0, side=((0.1, 0.055, 0.022), (0.24, 0.14, 0.06)), back=(0.055, 0.03, 0.013),
+                     back_z=(0.95, 1.12), back_amt=0.5, belly=(0.4, 0.3, 0.18), belly_z=(0.62, 0.44),
+                     belly_amt=0.55, strand=650.0, bump=0.004)
 HARE_COAT = dict(scale=20.0, side=((0.24, 0.18, 0.12), (0.4, 0.31, 0.21)), back=(0.16, 0.12, 0.085),
                  back_z=(0.22, 0.3), back_amt=0.5, belly=(0.6, 0.55, 0.47), belly_z=(0.1, 0.06),
                  belly_amt=0.7, strand=1800.0, bump=0.0015, tip_z=0.415)
@@ -166,6 +169,55 @@ def bear_parts():
                                    for o in (-0.05, -0.025, 0.0, 0.025, 0.05)])
     P['SK_Bear_Tail'] = ((0.0, 0.86, -0.78), [
         ((0, 0.86, -0.78), (0, 0.8, -0.86), (0.055, 0.05), (0.04, 0.035)),
+    ], [])
+    return P
+
+
+def smilodon_parts():
+    """Sabre-tooth cat (Smilodon fatalis), a big male: ~1.1 m at the shoulder, ~1.7 m long, heavy front legs, a
+    back that slopes down to short hind legs, a stub of a tail, and 18 cm upper canines (the ivory part)."""
+    P = {}
+    P['SK_Smilodon_Body'] = ((0.0, 0.78, 0.0), [
+        ((0, 0.8, 0.42), (0, 0.82, -0.05), (0.23, 0.3), (0.23, 0.3)),        # deep chest and ribs
+        ((0, 0.82, -0.05), (0, 0.82, -0.5), (0.22, 0.28), (0.19, 0.24)),     # belly and loins
+        ((0, 0.98, 0.4), (0, 0.96, 0.15), (0.17, 0.14), (0.16, 0.13)),       # shoulder muscle, the high point
+        ((0, 0.8, -0.5), (0, 0.74, -0.68), (0.2, 0.22), (0.14, 0.15)),       # rump, lower than the shoulders
+        ((0, 0.92, 0.5), (0, 0.9, 0.78), (0.2, 0.22), (0.17, 0.19)),         # thick neck
+        ((0.17, 0.76, 0.42), (0.17, 0.55, 0.44), (0.12, 0.14), (0.1, 0.1)),  # shoulders
+        ((-0.17, 0.76, 0.42), (-0.17, 0.55, 0.44), (0.12, 0.14), (0.1, 0.1)),
+        ((0.15, 0.78, -0.5), (0.15, 0.54, -0.46), (0.14, 0.18), (0.09, 0.1)),  # thighs
+        ((-0.15, 0.78, -0.5), (-0.15, 0.54, -0.46), (0.14, 0.18), (0.09, 0.1)),
+    ], [])
+    hx, hy, hz = 0.0, 0.88, 0.86
+    H = lambda x, y, z: (hx + x, hy + y, hz + z)
+    P['SK_Smilodon_Head'] = ((hx, hy, hz), [
+        (H(0, 0.02, -0.08), H(0, 0.03, 0.06), (0.15, 0.14), (0.14, 0.13)),          # broad skull
+        (H(0.09, -0.03, -0.02), H(0.08, -0.05, 0.07), (0.07, 0.07), (0.055, 0.055)),  # cheeks
+        (H(-0.09, -0.03, -0.02), H(-0.08, -0.05, 0.07), (0.07, 0.07), (0.055, 0.055)),
+        (H(0, -0.02, 0.08), H(0, -0.04, 0.22), (0.095, 0.09), (0.07, 0.065)),       # short, deep muzzle
+        (H(0, -0.1, 0.06), H(0, -0.1, 0.18), (0.05, 0.03), (0.04, 0.025)),          # lower jaw
+        (H(0.1, 0.12, -0.06), H(0.11, 0.18, -0.07), (0.05, 0.025), (0.04, 0.02)),   # small round ears
+        (H(-0.1, 0.12, -0.06), H(-0.11, 0.18, -0.07), (0.05, 0.025), (0.04, 0.02)),
+    ], [
+        (H(0, -0.035, 0.235), H(0, -0.04, 0.26), (0.04, 0.03), (0.034, 0.026)),     # nose
+        (H(0.078, 0.05, 0.115), H(0.076, 0.05, 0.12), (0.014, 0.013), (0.014, 0.013)),  # eyes
+        (H(-0.078, 0.05, 0.115), H(-0.076, 0.05, 0.12), (0.014, 0.013), (0.014, 0.013)),
+    ], [
+        (H(0.05, -0.06, 0.15), H(0.055, -0.26, 0.19), (0.017, 0.013), (0.003, 0.003)),   # the sabres
+        (H(-0.05, -0.06, 0.15), H(-0.055, -0.26, 0.19), (0.017, 0.013), (0.003, 0.003)),
+    ])
+    for s in (1, -1):
+        n = 'L' if s < 0 else 'R'
+        fx = 0.19 * s
+        P['Leg_F' + n] = ((fx, 0.62, 0.42), _leg(fx, 0.62, [(fx, 0.62, 0.42), (fx, 0.3, 0.44), (fx, 0.07, 0.45)],
+                                                  [0.088, 0.066, 0.056],
+                                                  ((fx, 0.045, 0.43), (fx, 0.04, 0.52), (0.065, 0.042), (0.056, 0.032))), [])
+        bx = 0.17 * s
+        P['Leg_B' + n] = ((bx, 0.62, -0.5), _leg(bx, 0.62, [(bx, 0.62, -0.5), (bx, 0.36, -0.42), (bx, 0.2, -0.56), (bx, 0.05, -0.52)],
+                                                  [0.1, 0.07, 0.054, 0.05],
+                                                  ((bx, 0.04, -0.56), (bx, 0.035, -0.44), (0.065, 0.04), (0.06, 0.032))), [])
+    P['SK_Smilodon_Tail'] = ((0.0, 0.78, -0.7), [
+        ((0, 0.78, -0.7), (0, 0.62, -0.82), (0.05, 0.05), (0.04, 0.04)),
     ], [])
     return P
 
@@ -390,10 +442,10 @@ def _part_id(ob, pid):
 
 def build_animal(kind, voxel, fur_disp, budget, bake_size):
     reset_scene()
-    parts = {"wolf": wolf_parts, "hare": hare_parts, "bear": bear_parts, "mammoth": mammoth_parts,
+    parts = {"wolf": wolf_parts, "hare": hare_parts, "bear": bear_parts, "smilodon": smilodon_parts, "mammoth": mammoth_parts,
              "reindeer": reindeer_parts}[kind]()
     fur = animal_fur_material("M_tmp_Fur_" + kind,
-                              {"wolf": WOLF_COAT, "hare": HARE_COAT, "bear": BEAR_COAT, "mammoth": MAMMOTH_COAT,
+                              {"wolf": WOLF_COAT, "hare": HARE_COAT, "bear": BEAR_COAT, "smilodon": SMILODON_COAT, "mammoth": MAMMOTH_COAT,
                                "reindeer": REINDEER_COAT}[kind])
     dark = dark_material("M_tmp_Dark_" + kind)
     ivory = dark_material("M_tmp_Ivory_" + kind, col=(0.36, 0.28, 0.19) if kind == "reindeer" else (0.46, 0.37, 0.24), rough=0.4)
@@ -474,6 +526,8 @@ def make_animal(kind):
         low, names = build_animal("reindeer", 0.007, (0.012, 0.04), 24000, 2048)
     elif kind == "bear":
         low, names = build_animal("bear", 0.0065, (0.03, 0.07), 28000, 2048)
+    elif kind == "smilodon":
+        low, names = build_animal("smilodon", 0.0055, (0.01, 0.035), 26000, 2048)
     else:
         low, names = build_animal("hare", 0.0028, (0.004, 0.015), 5000, 1024)
     parts = split_parts(low, names)

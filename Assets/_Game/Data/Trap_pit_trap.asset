@@ -17,6 +17,7 @@ MonoBehaviour:
   - wolf
   - bear
   - mammoth
+  - smilodon
   holdsAlive: 1
   triggerRadius: 1.7
   catchChance: 0.9
