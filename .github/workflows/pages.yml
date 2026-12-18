@@ -1,9 +1,11 @@
-name: Website
+name: Website redirect
 
+# The site now lives on Cloudflare (lastember.giamat13.com, deployed from site/ by wrangler.jsonc).
+# This only keeps the old github.io address forwarding there.
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/press/**", ".github/workflows/pages.yml"]
+    paths: ["redirect/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -22,20 +24,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            site
-            docs/press
-      - name: Build
-        run: |
-          # Only the pictures the site uses: `lfs: true` would download every game asset.
-          git lfs pull --include="site/**,docs/press/**"
-          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null
-          mkdir -p _site/img
-          cp -r site/. _site/
-          mogrify -format jpg -quality 82 -path _site/img docs/press/*.png
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: redirect
       - id: deploy
         uses: actions/deploy-pages@v4
