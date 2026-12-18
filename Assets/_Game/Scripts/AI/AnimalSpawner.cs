@@ -175,7 +175,7 @@ namespace LastEmber.AI
                     : s.kind == PupKind ? pupPrefab : LegendPrefab(s.kind);
                 if (prefab == null) { waiting.RemoveAt(i); continue; }
                 // a following wolf may have been saved mid-swim: it comes back at your side
-                if (s.kind == PupKind && !s.dead && !s.stay && s.fedDays > 0 && PlayerContext.Local != null)
+                if (s.kind == PupKind && !s.dead && !s.stay && !s.sit && s.fedDays > 0 && PlayerContext.Local != null)
                     s.position = PlayerContext.Local.transform.position;
                 if (!NavMesh.SamplePosition(s.position, out var hit, 4f, NavMesh.AllAreas)) continue;
                 var a = Spawn(prefab, hit.position);
@@ -305,10 +305,10 @@ namespace LastEmber.AI
             if (pupItem == null || carried != null) return;
             if (GameClock.TotalHours < noCarryUntil) { GameEvents.Message(Loc.Get("msg.pup.wontcome"), MessageKind.Denied); return; }
             if (p.Bag.Give(pupItem, 1) < 1) return; // the bag said why
+            pup.SetMode(pup.Calm ? CompanionBrain.Mode.FollowCalm : CompanionBrain.Mode.FollowDefend, false); // it comes out following you
             carried = pup.Capture(PupKind);
             carried.carried = true;
             carried.carriedAt = GameClock.TotalHours;
-            carried.sit = carried.stay = false;
             carryWarned = false;
             pup.Despawn();
             pups.Remove(pup);
@@ -477,8 +477,8 @@ namespace LastEmber.AI
             {
                 var pup = pups[i] as CompanionBrain;
                 if (pup == null || (pup.transform.position - me).sqrMagnitude <= far || Visible(ctx, pup.transform.position)) continue;
-                if (pup.Stays) waiting.Add(pup.Capture(PupKind));
-                if (pup.Stays || (!pup.Follows && !debugSpawned.Contains(pup))) pup.Despawn();
+                if (pup.Sits) waiting.Add(pup.Capture(PupKind));
+                if (pup.Sits || (!pup.Follows && !debugSpawned.Contains(pup))) pup.Despawn();
             }
         }
 

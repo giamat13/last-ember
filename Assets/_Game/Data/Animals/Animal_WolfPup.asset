@@ -50,6 +50,7 @@ MonoBehaviour:
   waterSearchRadius: 40
   preyIds:
   - hare
+  - reindeer
   huntRange: 40
   huntChaseSeconds: 30
   huntSpookDistance: 12

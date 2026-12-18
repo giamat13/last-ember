@@ -9,14 +9,23 @@ using LastEmber.Net;
 namespace LastEmber.AI
 {
     /// <summary>
-    /// The orphaned wolf pup (#78). Fed meat from the hand on a few different days, it grows into a wolf that follows you
-    /// (or stays to guard a place), hunts hares and brings you the meat, catches the scent of game, finishes what you wound and warns of predators.
+    /// The orphaned wolf pup (#78). Fed meat from the hand on a few different days, it becomes yours and grows with its age into a wolf.
+    /// A pup only follows or sits, calm, and is fed by hand. A grown wolf feeds itself from its own hunts: it follows or sits (calm or defending),
+    /// or goes hunting and brings the meat back, less what it ate. Either can fetch a thrown stick.
     /// </summary>
     public class CompanionBrain : AnimalBrain, IInteractable
     {
+        /// <summary>Where it stays and what it does. A pup only has the two calm ones.</summary>
+        public enum Mode { FollowCalm, FollowDefend, SitCalm, SitDefend, Hunt }
+
         public const float PupScale = 0.5f;
+        /// <summary>Old saves grew a tamed pup over this many days after taming; it is how their age is worked out.</summary>
+        private const float LegacyGrowDays = 6f;
+        private static readonly Mode[] AdultCycle = { Mode.FollowCalm, Mode.FollowDefend, Mode.SitCalm, Mode.SitDefend, Mode.Hunt };
+        private static readonly Mode[] PupCycle = { Mode.FollowCalm, Mode.SitCalm };
+
         [SerializeField] private float grownScale = 0.95f;
-        [SerializeField] private float growDays = 6f;
+        [SerializeField] private float adultDays = 8f;
         [SerializeField] private float warnRange = 30f;
         [SerializeField] private float guardRange = 10f;
         [SerializeField] private float helpRange = 40f;
@@ -26,22 +35,50 @@ namespace LastEmber.AI
         [SerializeField] private float warnEvery = 30f;
         [SerializeField] private float scentEvery = 90f;
         [SerializeField] private float catchUpDistance = 50f;
+        [Tooltip("Below this share of its health it drops everything and walks quietly at your heel.")]
+        [SerializeField] private float hurtHealth01 = 0.25f;
 
         [SerializeField] private ItemDefinition meat;
 
+        [Header("Hunting (a grown wolf)")]
+        [Tooltip("Biggest animal (share of its own health) a wolf of hunting level 0 takes on, and the share each level adds.")]
+        [SerializeField] private float preyHealthRatio = 0.5f;
+        [SerializeField] private float preyHealthPerLevel = 0.15f;
+        [SerializeField] private float scoutRadius = 35f;
+        [SerializeField] private float scoutEvery = 8f;
+
+        [Header("Fetching a stick")]
+        [SerializeField] private string stickId = "stick";
+        [SerializeField] private float throwSpeed = 13f;
+        [SerializeField] private float throwLift = 3f;
+        [SerializeField] private float fetchPickRange = 1.3f;
+        [SerializeField] private float fetchHandOverRange = 2f;
+        [Tooltip("It also takes sticks lying this close to the one it picked up, up to the maximum.")]
+        [SerializeField] private float fetchExtraRange = 8f;
+        [SerializeField] private int fetchMaxSticks = 3;
+        [SerializeField] private float fetchGiveUpSeconds = 40f;
+
         private int fedDays, lastFedDay, tamedDay;
         private double nextHunt; // game hours
+        private double birthHour;
+        private Mode mode;
         private AnimalBrain quarry;
-        private float chaseUntil;
+        private float chaseUntil, nextScout;
+        private int carriedMeat;
         private bool carrying;
         private float nextWarn, nextScent, lastStrike;
         private Vector3 post;
+        private WorldItem fetchStick;
+        private ItemDefinition fetchItem;
+        private int carriedSticks;
+        private float fetchUntil;
 
         [SerializeField] private float swimSpeed = 3f;
         [SerializeField] private float swimDepth = 0.55f; // how deep its feet hang while paddling (grown wolf)
 
         [Header("Needs and skills")]
-        [SerializeField] private float appetitePerHour = 2f; // full to starving in about two days
+        [SerializeField] private float appetitePerHour = 2f; // grown: full to starving in about two days
+        [SerializeField] private float pupAppetitePerHour = 3f; // a pup is hungry sooner
         [SerializeField] private float hungryAt = 70f;
         [SerializeField] private float meatFills = 40f;
         [SerializeField] private float mendPerHour = 4f;
@@ -73,23 +110,35 @@ namespace LastEmber.AI
         public float Health => health;
         public void SetFed(float value) => appetite = 100f - Mathf.Clamp(value, 0f, 100f);
 
+        // ---------- Age ----------
+
+        public float AgeDays => (float)((GameClock.TotalHours - birthHour) / 24.0);
+        public bool IsAdult => AgeDays >= adultDays;
+        public void SetAge(float days) { birthHour = GameClock.TotalHours - days * 24.0; Grow(); }
+
+        private void Grow() => transform.localScale = Vector3.one * Mathf.Lerp(PupScale, grownScale, Mathf.Clamp01(AgeDays / adultDays));
+
+        // ---------- Needs ----------
+
         private void TickNeeds()
         {
             double now = GameClock.TotalHours;
             float hours = (float)System.Math.Max(0.0, now - needsHour);
             needsHour = now;
             if (fedDays == 0) return;
-            appetite = Mathf.Min(100f, appetite + appetitePerHour * hours);
+            appetite = Mathf.Min(100f, appetite + (IsAdult ? appetitePerHour : pupAppetitePerHour) * hours);
             // well fed it mends; starving it wastes away, though hunger alone never kills it
             if (!Hungry) health = Mathf.Min(definition.health, health + mendPerHour * hours);
             else if (appetite >= 100f) health = Mathf.Max(Mathf.Min(health, definition.health * 0.1f), health - starvePerHour * hours);
-            if (Hungry && !hungerTold) GameEvents.Message(Loc.Get("msg.pup.hungry"), MessageKind.Denied);
+            if (Hungry && !hungerTold) GameEvents.Message(Loc.Get(IsAdult ? "msg.wolf.hungry" : "msg.pup.hungry"), MessageKind.Denied);
             hungerTold = Hungry;
         }
 
-        private void Eat()
+        /// <summary>It eats this many pieces of meat: each fills it, and a meal mends it a little.</summary>
+        private void EatPieces(int pieces)
         {
-            appetite = Mathf.Max(0f, appetite - meatFills);
+            if (pieces <= 0) return;
+            appetite = Mathf.Max(0f, appetite - meatFills * pieces);
             health = Mathf.Min(definition.health, health + definition.health * 0.15f);
             PlayerAudio.PlayNamedAt("eat", transform.position, 0.6f, 15f);
         }
@@ -100,40 +149,87 @@ namespace LastEmber.AI
         private Transform sicPlayer;
 
         public bool Tamed => tamedDay > 0;
-        public bool Stays { get; private set; }
-        public bool Sits { get; private set; }
-        /// <summary>Told not to attack: it only warns.</summary>
-        public bool Calm { get; private set; }
-        public bool Follows => fedDays > 0 && !Stays && !Sits;
+        public bool Follows => fedDays > 0 && !Sits;
         public bool IsSwimming => swimming;
         public override float CurrentSpeed => swimming ? paddle : base.CurrentSpeed;
 
-        public enum Order { Follow, Sit, Guard }
+        // ---------- Modes ----------
 
-        public void Obey(Order order)
+        private static bool SitMode(Mode m) => m == Mode.SitCalm || m == Mode.SitDefend;
+        private static bool CalmMode(Mode m) => m == Mode.FollowCalm || m == Mode.SitCalm;
+        /// <summary>A pup keeps where it is (follow or sit) but is always calm.</summary>
+        public static Mode ForPup(Mode m) => SitMode(m) ? Mode.SitCalm : Mode.FollowCalm;
+        /// <summary>Old saves had no modes: sitting or told to stay, and calm or not, make one.</summary>
+        public static Mode LegacyMode(bool sit, bool stay, bool calm) =>
+            sit || stay ? (calm ? Mode.SitCalm : Mode.SitDefend) : (calm ? Mode.FollowCalm : Mode.FollowDefend);
+
+        /// <summary>What it really does now: a pup is always calm, and while you lie dead a grown wolf stands guard over you.</summary>
+        private Mode Effective
         {
-            Stays = order == Order.Guard;
-            Sits = order == Order.Sit;
+            get
+            {
+                var ctx = PlayerContext.Local;
+                Mode m = ctx != null && ctx.Vitals.IsDead && IsAdult ? Mode.SitDefend : mode;
+                return IsAdult ? m : ForPup(m);
+            }
+        }
+
+        public Mode CurrentMode => Effective;
+        public bool Sits => SitMode(Effective);
+        /// <summary>Told not to attack: it only warns.</summary>
+        public bool Calm => CalmMode(Effective);
+        public bool IsHunting => Effective == Mode.Hunt;
+
+        private Mode NextMode
+        {
+            get
+            {
+                var cycle = IsAdult ? AdultCycle : PupCycle;
+                return cycle[(System.Array.IndexOf(cycle, Effective) + 1) % cycle.Length];
+            }
+        }
+
+        public void SetMode(Mode wanted, bool announce = true)
+        {
+            // a pup cannot hunt or defend: it keeps where it should be, calm
+            if (!IsAdult) wanted = ForPup(wanted);
+            mode = wanted;
             sicAnimal = null; sicPlayer = null; quarry = null;
             post = transform.position;
             Stop();
-            GameEvents.Message(Loc.Get(Sits ? "msg.pup.sits" : Stays ? "msg.pup.stays" : "msg.pup.comes"));
+            if (announce) GameEvents.Message(Loc.Get("msg.wolf.mode." + (int)wanted));
         }
 
-        public void SetCalm(bool calm)
+        /// <summary>Follow or sit, keeping whether it defends.</summary>
+        public void SetPosition(bool sit) =>
+            SetMode(sit ? (Calm ? Mode.SitCalm : Mode.SitDefend) : (Calm ? Mode.FollowCalm : Mode.FollowDefend));
+
+        /// <summary>Calm or defending, keeping where it is.</summary>
+        public void SetCalm(bool calm) =>
+            SetMode(Sits ? (calm ? Mode.SitCalm : Mode.SitDefend) : (calm ? Mode.FollowCalm : Mode.FollowDefend));
+
+        public void SetHunt()
         {
-            Calm = calm;
-            if (calm) { sicAnimal = null; sicPlayer = null; quarry = null; }
-            GameEvents.Message(Loc.Get(calm ? "msg.pup.calm" : "msg.pup.defend"));
+            if (!IsAdult) { GameEvents.Message(Loc.Get("msg.wolf.toosmall"), MessageKind.Denied); return; }
+            SetMode(Mode.Hunt);
+        }
+
+        /// <summary>Walks quietly at your heel when it is badly hurt.</summary>
+        private void TickHurt()
+        {
+            if (!Tamed || Health01 >= hurtHealth01 || mode == Mode.FollowCalm) return;
+            SetMode(Mode.FollowCalm, false);
+            GameEvents.Message(Loc.Get("msg.wolf.hurt"));
         }
 
         /// <summary>Sent at an animal or another player; both null calls it off.</summary>
         public void Sic(AnimalBrain animal, Transform other)
         {
             if (!Tamed || IsDead) return;
+            if (!IsAdult) { GameEvents.Message(Loc.Get("msg.wolf.toosmall"), MessageKind.Denied); return; }
             if (animal == this) animal = null;
             sicAnimal = animal; sicPlayer = other;
-            if (animal != null || other != null) Sits = false;
+            if (animal != null || other != null && SitMode(mode)) SetMode(Mode.FollowDefend, false);
             GameEvents.Message(Loc.Get(animal != null || other != null ? "msg.pup.attack" : "msg.pup.calloff"));
         }
 
@@ -143,20 +239,20 @@ namespace LastEmber.AI
         protected override void OnSpawned()
         {
             fedDays = lastFedDay = tamedDay = 0;
-            Stays = Sits = Calm = swimming = false;
+            mode = Mode.FollowCalm;
+            swimming = false;
             sicAnimal = null; sicPlayer = null;
             appetite = runXp = huntXp = scentXp = 0f;
             hungerTold = false;
             needsHour = GameClock.TotalHours;
+            birthHour = GameClock.TotalHours;
             nextHunt = 0.0;
             quarry = null;
-            carrying = false;
-            nextWarn = nextScent = 0f;
+            carrying = false; carriedMeat = 0;
+            fetchStick = null; carriedSticks = 0;
+            nextWarn = nextScent = nextScout = 0f;
             Grow();
         }
-
-        private void Grow() => transform.localScale = Vector3.one *
-            (Tamed ? Mathf.Lerp(PupScale, grownScale, (GameClock.Day - tamedDay) / growDays) : PupScale);
 
         protected override void Think(float dt, float distToPlayer)
         {
@@ -164,56 +260,68 @@ namespace LastEmber.AI
             if (fedDays == 0 || ctx == null) { Stop(); return; }
             Grow();
             if (swimming) return;
-            Vector3 home = Stays ? post : ctx.transform.position;
+            TickHurt();
+            // you lie dead: it stays by you
+            if (ctx.Vitals.IsDead && IsAdult) post = ctx.transform.position;
+            bool sits = Sits;
+            Vector3 home = sits ? post : ctx.transform.position;
             float senseBonus = 1f + perceptionRangeBonus * ctx.Skills.Model.Perception01;
 
             if (Tamed)
             {
                 Warn(home, senseBonus);
-                if (SicThem()) return;
-                if (Sits) { Stop(); return; }
+                if (TickFetch(ctx)) return;
+                if (IsAdult && SicThem()) return;
                 if (!Calm)
                 {
                     var target = FindTarget(home);
                     if (target != null) { Attack(target); return; }
-                    if (Fetch(ctx, home)) return;
                 }
+                if (IsHunting && Fetch(ctx, home)) return;
             }
 
-            if (Sits) Stop();
-            else if (Stays)
+            if (sits)
             {
                 if ((transform.position - post).sqrMagnitude > 4f) MoveTo(post, definition.walkSpeed * 2f);
+                else Stop();
             }
             else Follow(ctx);
 
-            if (Tamed && !Sits && Arrived()) Sniff(dt, senseBonus);
+            if (Tamed && !sits && Arrived()) Sniff(dt, senseBonus);
         }
 
-        /// <summary>Now and then it runs down small game and brings the meat back. True while it is busy with that.</summary>
+        // ---------- Hunting ----------
+
+        /// <summary>Now and then it runs down game, eats its fill and brings the rest back. True while it is busy with that.</summary>
         private bool Fetch(PlayerContext ctx, Vector3 home)
         {
             if (carrying)
             {
-                if ((transform.position - home).sqrMagnitude > 3f * 3f)
-                {
-                    if (Stays) MoveTo(home, RunSpeed * 0.65f);
-                    else Follow(ctx);
-                    return true;
-                }
+                if ((transform.position - home).sqrMagnitude > 3f * 3f) { Follow(ctx); return true; }
                 carrying = false;
-                if (Hungry) { Eat(); return false; } // it needs this one itself
-                int count = Random.value < ctx.Skills.Model.ExtraYieldChance ? 2 : 1; // a practised gatherer wastes less of it
+                int count = carriedMeat;
+                carriedMeat = 0;
+                if (count <= 0) return false;
+                if (Random.value < ctx.Skills.Model.ExtraYieldChance) count++; // a practised gatherer wastes less of it
                 WorldItem.Spawn(new ItemStack(meat, count, GameClock.TotalHours), transform.position + transform.forward * 0.6f + Vector3.up * 0.4f, Quaternion.identity);
                 GameEvents.Message(Loc.Get("msg.pup.brings"));
                 return false;
             }
 
-            if (meat == null || (GameClock.TotalHours < nextHunt && !Hungry)) return false;
+            if (meat == null || endurance.IsTired || (GameClock.TotalHours < nextHunt && !Hungry)) return false;
             if (quarry == null)
             {
                 quarry = FindQuarry();
-                if (quarry == null) return false;
+                if (quarry == null)
+                {
+                    // nothing in reach: it ranges out around you to find game
+                    if (Time.time >= nextScout && Arrived())
+                    {
+                        nextScout = Time.time + scoutEvery;
+                        MoveTo(RandomPointAround(ctx.transform.position, scoutRadius), RunSpeed * 0.5f);
+                    }
+                    return !Arrived();
+                }
                 chaseUntil = Time.time + definition.huntChaseSeconds;
             }
             if (!quarry.gameObject.activeSelf || quarry.IsDead) { quarry = null; return false; }
@@ -226,18 +334,36 @@ namespace LastEmber.AI
             Attack(quarry);
             if (quarry.IsDead)
             {
+                int yield = MeatOf(quarry);
                 quarry.Despawn();
                 quarry = null;
-                carrying = true;
+                // it eats first, as much as its hunger asks for
+                int eaten = Mathf.Min(yield, Mathf.RoundToInt(appetite / meatFills));
+                EatPieces(eaten);
+                carriedMeat = yield - eaten;
+                carrying = carriedMeat > 0;
+                if (!carrying) GameEvents.Message(Loc.Get("msg.wolf.ate"), MessageKind.Ambient);
                 nextHunt = GameClock.TotalHours + definition.huntRestHours;
             }
             return true;
         }
 
+        private int MeatOf(AnimalBrain prey)
+        {
+            int n = 0;
+            if (prey.Definition.drops != null)
+                foreach (var d in prey.Definition.drops) if (d.item == meat) n += d.count;
+            return Mathf.Max(1, n);
+        }
+
+        /// <summary>A wolf only takes on what it can bring down: the biggest prey grows with its hunting level.</summary>
+        private bool CanTake(AnimalBrain a) =>
+            a.Definition.health <= definition.health * (preyHealthRatio + preyHealthPerLevel * Hunting);
+
         private AnimalBrain FindQuarry()
         {
             foreach (var a in living)
-                if (!a.IsDead && System.Array.IndexOf(definition.preyIds, a.Definition.id) >= 0 && Near(a, transform.position, definition.huntRange * Nose)) return a;
+                if (!a.IsDead && System.Array.IndexOf(definition.preyIds, a.Definition.id) >= 0 && CanTake(a) && Near(a, transform.position, definition.huntRange * Nose)) return a;
             return null;
         }
 
@@ -256,6 +382,76 @@ namespace LastEmber.AI
                 HurtOther?.Invoke(sicPlayer, definition.attackDamage, 0.6f, definition.id);
             }
             return true;
+        }
+
+        // ---------- Fetching a stick ----------
+
+        /// <summary>You throw the stick in your hand and it runs after it. False when it cannot.</summary>
+        public bool ThrowStick(PlayerContext p)
+        {
+            var held = p.Equipment.HeldItem;
+            if (!Tamed || IsDead || IsProxy || swimming || held == null || held.id != stickId || carrying || carriedSticks > 0 || p.Camera == null) return false;
+            if (!p.Bag.Inventory.Remove(held, 1)) return false;
+            var cam = p.Camera.transform;
+            var stick = WorldItem.Spawn(new ItemStack(held, 1, GameClock.TotalHours), cam.position + cam.forward * 0.8f, cam.rotation);
+            if (stick == null) return false;
+            if (stick.TryGetComponent<Rigidbody>(out var body)) body.linearVelocity = cam.forward * throwSpeed + Vector3.up * throwLift;
+            fetchStick = stick;
+            fetchItem = held;
+            fetchUntil = Time.time + fetchGiveUpSeconds;
+            quarry = null; sicAnimal = null; sicPlayer = null;
+            return true;
+        }
+
+        private bool TickFetch(PlayerContext ctx)
+        {
+            if (fetchStick == null && carriedSticks == 0) return false;
+            if (Time.time > fetchUntil) { DropSticks(transform.position); fetchStick = null; return false; }
+            if (carriedSticks == 0)
+            {
+                MoveTo(fetchStick.transform.position, SprintSpeed);
+                if (Vector3.Distance(transform.position, fetchStick.transform.position) > fetchPickRange) return true;
+                carriedSticks = Take(fetchStick);
+                fetchStick = null;
+                CollectNearbySticks();
+                return true;
+            }
+            MoveTo(ctx.transform.position, RunSpeed);
+            if (Vector3.Distance(transform.position, ctx.transform.position) > fetchHandOverRange) return true;
+            int count = carriedSticks;
+            DropSticks(transform.position + transform.forward * 0.6f + Vector3.up * 0.3f);
+            GameEvents.Message(Loc.Get(count > 1 ? "msg.wolf.fetchedMany" : "msg.wolf.fetched"), MessageKind.Ambient);
+            return false;
+        }
+
+        private void CollectNearbySticks()
+        {
+            foreach (var col in Physics.OverlapSphere(transform.position, fetchExtraRange, ~0, QueryTriggerInteraction.Collide))
+            {
+                if (carriedSticks >= fetchMaxSticks) break;
+                var other = col.GetComponentInParent<WorldItem>();
+                if (other == null || other.count <= 0 || other.item != fetchItem) continue;
+                carriedSticks += Take(other);
+            }
+        }
+
+        /// <summary>Takes the item off the ground as the player's pick-up would: gone for everyone, and for good in the saved world.</summary>
+        private static int Take(WorldItem w)
+        {
+            int n = w.count;
+            w.count = 0;
+            GameEvents.ItemTaken(w.netId, 0);
+            if (w.worldId >= 0)
+                GameEvents.WorldChanged(new WorldChange { kind = "take", chunkX = w.worldChunk.x, chunkY = w.worldChunk.y, id = w.worldId });
+            Destroy(w.gameObject);
+            return n;
+        }
+
+        private void DropSticks(Vector3 at)
+        {
+            if (carriedSticks > 0 && fetchItem != null)
+                WorldItem.Spawn(new ItemStack(fetchItem, carriedSticks, GameClock.TotalHours), at, Quaternion.identity);
+            carriedSticks = 0;
         }
 
         // ---------- Swimming ----------
@@ -320,7 +516,8 @@ namespace LastEmber.AI
                 foreach (Transform leg in transform)
                     if (leg.name.StartsWith("Leg_B")) hind.Add((leg, leg.localPosition));
             }
-            bool sit = Sits && !IsDead;
+            // it sits only once it is at its place, not while it walks back to it
+            bool sit = Sits && !IsDead && (transform.position - post).sqrMagnitude <= 4f;
             if (!sit && !satDown) return;
             satDown = sit;
             // chest up, haunches on the ground, hind legs folded forward
@@ -411,22 +608,24 @@ namespace LastEmber.AI
 
         public string GetDisplayName(PlayerContext p) =>
             IsDead ? Loc.Format("name.dead", definition.displayName) :
-            !Tamed ? Loc.Get("name.pup") : Loc.Format("name.tamewolf.status", Mathf.RoundToInt(Health01 * 100f), Mathf.RoundToInt(Fed), Mathf.RoundToInt(Stamina * 100f));
+            !Tamed ? Loc.Get("name.pup") : Loc.Format("name.tamewolf.status", Mathf.RoundToInt(Health01 * 100f), Mathf.RoundToInt(Fed), Mathf.RoundToInt(Stamina * 100f),
+                Loc.Get("wolf.modename." + (int)Effective));
 
         private bool HoldsMeat(PlayerContext p) => p.Equipment.HeldItem != null && definition.Eats(p.Equipment.HeldItem.id);
 
         private static bool Crouching(PlayerContext p) => p.Motor.IsCrouching;
 
+        private bool CanBePickedUp(PlayerContext p) => !IsAdult && fedDays > 0 && Crouching(p);
+
         public string GetActionLabel(PlayerContext p) =>
-            !Usable ? null : Loc.Get(fedDays > 0 && Crouching(p) ? "hud.pup.pickup" : !Tamed || HoldsMeat(p) ? "hud.pup.feed" :
-                Sits ? "hud.pup.guard" : Stays ? "hud.pup.follow" : "hud.pup.sit");
+            !Usable ? null : Loc.Get(CanBePickedUp(p) ? "hud.pup.pickup" : !Tamed || HoldsMeat(p) ? "hud.pup.feed" : "hud.wolf.next." + (int)NextMode);
 
         public float GetHoldSeconds(PlayerContext p) => 0f;
 
         public void Interact(PlayerContext p)
         {
             if (!Usable) return;
-            if (fedDays > 0 && Crouching(p))
+            if (CanBePickedUp(p))
             {
                 var spawner = FindAnyObjectByType<AnimalSpawner>();
                 if (spawner != null) spawner.PickUp(this, p);
@@ -435,17 +634,17 @@ namespace LastEmber.AI
             if (Tamed && HoldsMeat(p))
             {
                 if (appetite < 10f) GameEvents.Message(Loc.Get("msg.pup.full"), MessageKind.Denied);
-                else if (p.Bag.Inventory.Remove(p.Equipment.HeldItem, 1)) Eat();
+                else if (p.Bag.Inventory.Remove(p.Equipment.HeldItem, 1)) EatPieces(1);
                 return;
             }
             if (Tamed)
             {
-                Obey(Sits ? Order.Guard : Stays ? Order.Follow : Order.Sit);
+                SetMode(NextMode);
                 return;
             }
             if (fedDays > 0 && lastFedDay == GameClock.Day) { GameEvents.Message(Loc.Get("msg.pup.full"), MessageKind.Denied); return; }
-            var meat = FindMeat(p.Bag.Inventory);
-            if (meat == null || !p.Bag.Inventory.Remove(meat, 1)) { GameEvents.Message(Loc.Get("msg.pup.nomeat"), MessageKind.Denied); return; }
+            var food = FindMeat(p.Bag.Inventory);
+            if (food == null || !p.Bag.Inventory.Remove(food, 1)) { GameEvents.Message(Loc.Get("msg.pup.nomeat"), MessageKind.Denied); return; }
             PlayerAudio.PlayNamedAt("eat", transform.position, 0.6f, 15f);
             appetite = 0f;
             lastFedDay = GameClock.Day;
@@ -470,15 +669,27 @@ namespace LastEmber.AI
         {
             var s = base.Capture(kind);
             s.fedDays = fedDays; s.lastFedDay = lastFedDay; s.tamedDay = tamedDay; s.appetite = appetite; s.runXp = runXp; s.huntXp = huntXp; s.scentXp = scentXp;
-            s.stay = Stays; s.sit = Sits; s.calm = Calm;
+            s.stay = false; s.sit = SitMode(mode); s.calm = CalmMode(mode);
+            s.mode1 = (int)mode + 1; s.birthHour = birthHour;
             s.nextHunt = nextHunt;
-            if (Stays) s.position = post;
+            if (SitMode(mode)) s.position = post;
             return s;
         }
 
         public override void Restore(AnimalSave s)
         {
-            fedDays = s.fedDays; lastFedDay = s.lastFedDay; tamedDay = s.tamedDay; Stays = s.stay; Sits = s.sit; Calm = s.calm;
+            fedDays = s.fedDays; lastFedDay = s.lastFedDay; tamedDay = s.tamedDay;
+            if (s.mode1 > 0)
+            {
+                mode = (Mode)(s.mode1 - 1);
+                birthHour = s.birthHour;
+            }
+            else
+            {
+                // an old save: where it stayed (told to stay or to sit) and whether it was calm decide its mode, and its age follows from when it was tamed
+                mode = LegacyMode(s.sit, s.stay, s.calm);
+                birthHour = s.tamedDay > 0 ? s.tamedDay * 24.0 - (adultDays - LegacyGrowDays) * 24.0 : GameClock.TotalHours;
+            }
             nextHunt = s.nextHunt;
             appetite = s.appetite; runXp = s.runXp; huntXp = s.huntXp; scentXp = s.scentXp;
             needsHour = GameClock.TotalHours;

@@ -1324,7 +1324,9 @@ namespace LastEmber.EditorTools
             if (!pup) BuildUtil.Set(brain, "eyes", eyes.Cast<Object>().ToArray());
             else { BuildUtil.Set(brain, "meat", b.items["raw_meat"]); BuildUtil.Set(brain, "sleepDistance", 100000f); root.transform.localScale = Vector3.one * CompanionBrain.PupScale; }
             BuildUtil.SetLayerRecursive(root, LayerAnimal);
-            return BuildUtil.SavePrefab(root, PrefabDir + "/Animals/" + root.name + ".prefab");
+            var saved = BuildUtil.SavePrefab(root, PrefabDir + "/Animals/" + root.name + ".prefab");
+            if (pup) ItemIconBaker.BakeFrom(b.items["wolf_pup"], saved); // the carried wolf has no world model: its bag icon is a picture of the pup
+            return saved;
         }
 
         // ---------- Player ----------

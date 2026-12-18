@@ -24,6 +24,22 @@ namespace LastEmber.EditorTools
             if (sprite != null) { item.icon = sprite; EditorUtility.SetDirty(item); }
         }
 
+        /// <summary>An item with no world model of its own (the carried wolf) gets a picture of this prefab instead.</summary>
+        public static void BakeFrom(ItemDefinition item, GameObject prefab)
+        {
+            if (item == null || prefab == null) return;
+            var sprite = Bake(prefab, item.id);
+            if (sprite != null) { item.icon = sprite; EditorUtility.SetDirty(item); }
+        }
+
+        [MenuItem("Last Ember/Bake Wolf Icon")]
+        public static void BakeWolfIcon()
+        {
+            BakeFrom(AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/_Game/Data/Items/Item_wolf_pup.asset"),
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Animals/PF_WolfPup.prefab"));
+            AssetDatabase.SaveAssets();
+        }
+
         /// <summary>A picture of what each structure recipe builds (fire pit, shelter, bed...) for the recipe lists.</summary>
         public static void BakeRecipes()
         {

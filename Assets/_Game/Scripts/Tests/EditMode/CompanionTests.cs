@@ -19,5 +19,23 @@ namespace LastEmber.Tests
             Assert.AreEqual(3, CompanionBrain.DaysToTame(0f));
             Assert.AreEqual(2, CompanionBrain.DaysToTame(1f));
         }
+
+        [Test]
+        public void APupIsAlwaysCalmButKeepsWhereItIs()
+        {
+            Assert.AreEqual(CompanionBrain.Mode.FollowCalm, CompanionBrain.ForPup(CompanionBrain.Mode.FollowDefend));
+            Assert.AreEqual(CompanionBrain.Mode.FollowCalm, CompanionBrain.ForPup(CompanionBrain.Mode.Hunt));
+            Assert.AreEqual(CompanionBrain.Mode.SitCalm, CompanionBrain.ForPup(CompanionBrain.Mode.SitDefend));
+            Assert.AreEqual(CompanionBrain.Mode.SitCalm, CompanionBrain.ForPup(CompanionBrain.Mode.SitCalm));
+        }
+
+        [Test]
+        public void OldSavesBecomeModes_AGuardingWolfSitsAndDefends()
+        {
+            Assert.AreEqual(CompanionBrain.Mode.FollowDefend, CompanionBrain.LegacyMode(false, false, false));
+            Assert.AreEqual(CompanionBrain.Mode.FollowCalm, CompanionBrain.LegacyMode(false, false, true));
+            Assert.AreEqual(CompanionBrain.Mode.SitCalm, CompanionBrain.LegacyMode(true, false, true));
+            Assert.AreEqual(CompanionBrain.Mode.SitDefend, CompanionBrain.LegacyMode(false, true, false)); // was told to guard here
+        }
     }
 }

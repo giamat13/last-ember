@@ -323,5 +323,7 @@ namespace LastEmber.Core
         public float appetite; // 0 = full (old saves), 100 = starving
         public float runXp, huntXp, scentXp;
         public double nextHunt; // game hours
+        public double birthHour; // the wolf's age is counted from here (valid when mode1 > 0)
+        public int mode1; // the wolf's mode + 1; 0 = an old save: the mode and the age come from stay/sit/calm and tamedDay
     }
 }

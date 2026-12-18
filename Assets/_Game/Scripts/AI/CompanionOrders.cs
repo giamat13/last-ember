@@ -10,7 +10,7 @@ namespace LastEmber.AI
     {
         private const float SicRange = 60f;
 
-        public static readonly string[] Words = { "follow", "sit", "guard", "calm", "defend", "attack", "off", "status", "health", "hunger" };
+        public static readonly string[] Words = { "follow", "sit", "calm", "defend", "hunt", "attack", "off", "status", "health", "hunger", "age" };
 
         public static CompanionBrain Mine
         {
@@ -27,6 +27,7 @@ namespace LastEmber.AI
         {
             var wolf = Mine;
             if (wolf == null || p.Camera == null) return;
+            if (wolf.ThrowStick(p)) return; // a stick in your hand: you throw it and the wolf fetches it
             var cam = p.Camera.transform;
             var hits = Physics.RaycastAll(cam.position, cam.forward, SicRange, ~LayerMask.GetMask("Water"), QueryTriggerInteraction.Ignore);
             System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
@@ -49,7 +50,7 @@ namespace LastEmber.AI
             else wolf.Sic(null, other.transform);
         }
 
-        /// <summary>wolf follow | sit | guard | calm | defend | attack &lt;player&gt; | off</summary>
+        /// <summary>wolf follow | sit | calm | defend | hunt | attack &lt;player&gt; | off | status | health|hunger|age set|add &lt;n&gt;</summary>
         public static void Run(string[] parts)
         {
             var wolf = Mine;
@@ -57,18 +58,20 @@ namespace LastEmber.AI
             string word = parts.Length > 1 ? parts[1].ToLowerInvariant() : "";
             switch (word)
             {
-                case "follow": wolf.Obey(CompanionBrain.Order.Follow); return;
-                case "sit": wolf.Obey(CompanionBrain.Order.Sit); return;
-                case "guard": wolf.Obey(CompanionBrain.Order.Guard); return;
+                case "follow": wolf.SetPosition(false); return;
+                case "sit": wolf.SetPosition(true); return;
                 case "calm": wolf.SetCalm(true); return;
                 case "defend": wolf.SetCalm(false); return;
+                case "hunt": wolf.SetHunt(); return;
                 case "off": wolf.Sic(null, null); return;
                 case "status":
                     GameEvents.Message(Loc.Format("wolf.status", Mathf.RoundToInt(wolf.Health01 * 100f), Mathf.RoundToInt(wolf.Fed),
-                        Mathf.RoundToInt(wolf.Stamina * 100f), wolf.Running, wolf.Hunting, wolf.Scent));
+                        Mathf.RoundToInt(wolf.Stamina * 100f), wolf.Running, wolf.Hunting, wolf.Scent,
+                        Loc.Get("wolf.modename." + (int)wolf.CurrentMode), wolf.AgeDays));
                     return;
                 case "health" when parts.Length == 4:
                 case "hunger" when parts.Length == 4:
+                case "age" when parts.Length == 4:
                     if (!float.TryParse(parts[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float n) ||
                         (parts[2] != "set" && parts[2] != "add")) break;
                     if (!GameSession.CheatsAllowed()) { GameEvents.Message(Loc.Get("cheat.denied"), MessageKind.Denied); return; }
@@ -76,6 +79,7 @@ namespace LastEmber.AI
                     bool add = parts[2] == "add";
                     // like the player's: hunger here is how full it is
                     if (word == "health") wolf.SetHealth(add ? wolf.Health + n : n);
+                    else if (word == "age") wolf.SetAge(add ? wolf.AgeDays + n : n); // in days
                     else wolf.SetFed(add ? wolf.Fed + n : n);
                     return;
                 case "attack" when parts.Length > 2:
