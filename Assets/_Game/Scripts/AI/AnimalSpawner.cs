@@ -400,6 +400,32 @@ namespace LastEmber.AI
                 : Time.time + Random.Range(packDelaySeconds.x, packDelaySeconds.y);
         }
 
+        /// <summary>Wolves in the world that are staying: alive, not walking away, plus saved ones still waiting to appear.</summary>
+        private int LivingWolfCount()
+        {
+            int n = 0;
+            foreach (var w in wolves)
+            {
+                if (w == null || !w.gameObject.activeSelf || w.IsDead) continue;
+                if (w is WolfBrain brain && brain.IsLeaving) continue;
+                n++;
+            }
+            foreach (var saved in waiting) if (saved.kind == WolfKind && !saved.dead) n++;
+            return n;
+        }
+
+        /// <summary>A world that already has too many wolves (from before this limit) sends the extra ones away.</summary>
+        private void TrimWolves()
+        {
+            int extra = LivingWolfCount() - wolfPackMax;
+            for (int i = wolves.Count - 1; i >= 0 && extra > 0; i--)
+            {
+                if (wolves[i] is WolfBrain brain && !brain.IsDead && !brain.IsLeaving && wolves[i].gameObject.activeSelf) { brain.Leave(); extra--; }
+            }
+            for (int i = waiting.Count - 1; i >= 0 && extra > 0; i--)
+                if (waiting[i].kind == WolfKind && !waiting[i].dead) { waiting.RemoveAt(i); extra--; }
+        }
+
         private bool HasLivingWolves()
         {
             foreach (var w in wolves)
@@ -453,6 +479,7 @@ namespace LastEmber.AI
             reindeer.RemoveAll(m => m == null || !m.gameObject.activeSelf);
             pups.RemoveAll(m => m == null || !m.gameObject.activeSelf);
             legends.RemoveAll(m => m == null || !m.gameObject.activeSelf);
+            TrimWolves();
             TickLegends(ctx);
             TrySpawnBear(ctx);
             TrySpawnSmilodon(ctx);
@@ -671,8 +698,10 @@ namespace LastEmber.AI
 
         private void SpawnPack(PlayerContext ctx)
         {
-            if (!TryFindSpawnPoint(ctx, out var center, b => b.wolves)) return;
-            int n = Random.Range(wolfPackMin, wolfPackMax + 1);
+            // Never more wolves in the world than one pack: a pack sent on top of the ones already here (a night
+            // loaded again from a save, a pack that never left) piled up wolves in old worlds.
+            int n = Mathf.Min(Random.Range(wolfPackMin, wolfPackMax + 1), wolfPackMax - LivingWolfCount());
+            if (n <= 0 || !TryFindSpawnPoint(ctx, out var center, b => b.wolves)) return;
             for (int i = 0; i < n; i++)
             {
                 Vector2 o = Random.insideUnitCircle * 4f;
