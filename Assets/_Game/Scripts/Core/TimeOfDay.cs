@@ -125,7 +125,8 @@ namespace LastEmber.Core
                 if (moonDir.y > 0f) moon.transform.rotation = Quaternion.LookRotation(-moonDir);
                 float nightK = Mathf.Clamp01(-elevation / 6f);
                 moon.intensity = settings.moonMaxIntensity * GameClock.MoonLight * nightK * GameClock.EnclosedLight;
-                moon.color = settings.moonColor;
+                moon.color = Color.Lerp(settings.moonColor, settings.eclipseMoonColor, RareEvents.MoonRed);
+                moon.intensity *= Mathf.Lerp(1f, settings.eclipseMoonLight, RareEvents.MoonRed);
                 moon.enabled = moon.intensity > 0.0005f;
             }
 
@@ -141,6 +142,13 @@ namespace LastEmber.Core
             float overcast = Weather.Overcast;
             float skyDim = 1f - overcast * (Weather.Settings != null ? Weather.Settings.overcastSkyDim : 0f) * 0.4f;
             RenderSettings.ambientSkyColor *= skyDim;
+            if (RareEvents.MoonRed > 0f)
+            {
+                // the eclipse reddens the whole night
+                Color red = settings.eclipseMoonColor;
+                RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor.grayscale * red * 1.6f, RareEvents.MoonRed);
+                RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor.grayscale * red * 1.6f, RareEvents.MoonRed);
+            }
             Color fog = settings.fogColor.Evaluate(t01);
             if (Weather.Settings != null)
             {

@@ -433,7 +433,7 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea", "immortal", "area", "difficulty", "christmas" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea", "immortal", "area", "difficulty", "christmas", "rare" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -491,6 +491,8 @@ namespace LastEmber.UI
                     options.AddRange(Enum.GetNames(typeof(Difficulty)));
                 else if (command == "christmas")
                     options.AddRange(new[] { "status", "on", "off", "auto", "gift", "date", "reset" });
+                else if (command == "rare")
+                    options.AddRange(new[] { "status", "midnight", "moon", "eclipse", "eclipse+", "ember" });
                 else if (command == "fog")
                     options.AddRange(new[] { "set", "reset" });
                 else if (command == "weather")
@@ -531,7 +533,9 @@ namespace LastEmber.UI
                 if (command == "spawn")
                     options.AddRange(new[] { "distance", "at" });
                 else if (command == "christmas" && tokens[1].Equals("date", StringComparison.OrdinalIgnoreCase))
-                    options.AddRange(new[] { "real", DateTime.Now.Year + "-12-20", DateTime.Now.Year + "-12-24 18:00", DateTime.Now.Year + "-12-25" });
+                    options.AddRange(new[] { "real", DateTime.Now.Year + "-12-20", DateTime.Now.Year + "-12-24 18:00", DateTime.Now.Year + "-12-25", DateTime.Now.Year + "-12-31 23:55" });
+                else if (command == "rare" && tokens[1].Equals("ember", StringComparison.OrdinalIgnoreCase))
+                    options.AddRange(new[] { "100", "500" });
                 else if (command == "skill")
                     options.AddRange(new[] { "add", "set" });
                 else if (command == "biome" && tokens[1].Equals("visual", StringComparison.OrdinalIgnoreCase))
@@ -749,6 +753,7 @@ namespace LastEmber.UI
                 case "human": run = RunHumanCommand; break;
                 case "difficulty": run = RunDifficultyCommand; break;
                 case "christmas": run = RunChristmasCommand; break;
+                case "rare": run = RunRareCommand; break;
                 case "burn": run = RunBurnCommand; break;
                 case "aim": run = RunAimCommand; break;
                 case "vision": run = _ => { if (ctx != null && ctx.TryGetComponent<PlayerVision>(out var v)) v.Begin(); }; break;
@@ -949,7 +954,7 @@ namespace LastEmber.UI
         }
 
         /// <summary>Special places in the world that "find" can look for (more places and ruins go here).</summary>
-        private static readonly string[] FindPlaces = { "hotspring", "cave", "cavepaint", "reindeer", "antler", "legend" };
+        private static readonly string[] FindPlaces = { "hotspring", "cave", "cavepaint", "reindeer", "antler", "legend", "crater", "handprint" };
 
         private static bool TryFindPlace(string place, Vector3 from, out Vector3 at)
         {
@@ -977,6 +982,11 @@ namespace LastEmber.UI
                     // the home of the nearest legendary animal still alive (#79)
                     var animals = UnityEngine.Object.FindFirstObjectByType<LastEmber.AI.AnimalSpawner>();
                     return animals != null && Nearest(animals.LivingLegendHomes(), l => (Vector3?)l.home, from, out at);
+                case "crater":
+                case "handprint":
+                    // the rare marks: the New Year meteor crater, the eclipse handprints
+                    var rare = RarePrizes.Instance;
+                    return rare != null && Nearest(rare.Marks, m => (place == "crater" ? m.kind == "crater" : m.kind.StartsWith("hand")) ? m.position : (Vector3?)null, from, out at);
                 default: return false;
             }
         }
@@ -1478,6 +1488,14 @@ namespace LastEmber.UI
         {
             string msg = Christmas.RunCommand(parts, () => ctx != null && GameManager.Instance != null && GameManager.Instance.GiveChristmasFigurine(ctx, Christmas.Today.Year), out bool ok);
             GameEvents.Message(msg, ok ? MessageKind.Ambient : MessageKind.Denied);
+        }
+
+        private void RunRareCommand(string[] parts)
+        {
+            var rare = RarePrizes.Instance;
+            string msg = rare == null ? "No rare prizes in this scene." :
+                rare.RunDebug(parts.Length > 1 ? parts[1].ToLowerInvariant() : "", parts.Length > 2 ? parts[2].ToLowerInvariant() : "");
+            GameEvents.Message(msg, rare != null && !msg.StartsWith("Use:") ? MessageKind.Ambient : MessageKind.Denied);
         }
 
         private void RunDifficultyCommand(string[] parts)

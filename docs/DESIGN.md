@@ -123,6 +123,9 @@ ochre & charcoal paints, figurines. Points of interest: deep caves, mammoth skel
 World events: summer forest fire, spring flood, 3-day blizzard, hungry wolf pack near the village, passing tribe (trade).
 Expeditions to new valleys. Random seed. Difficulty (chosen per world, #148): easy, normal, hard, true survival (one death, the world is deleted).
 
+## Rare prizes
+Real-world sky and long play, never crafted (details: DECISIONS 2026-12-17). New Year midnight: a star falls, crater + Star stone (fire ×1.15 heat, ×0.85 fuel). Double full moon (real + game): the moon grows 3× inside a huge ice halo, a wolf brings the Moon amulet (Neck slot, wolves wait 2.5× longer at night). Real lunar eclipse: red moon, red handprint on a rock (two hands + black moon if the game moon is full too). 100 unbroken fire days: a polished hearth stone (up to 5, golden flame). Items show their rarity in the inventory (Common / Rare / Very rare / Legendary).
+
 ## World
 ~2×2 km. River valley centre, forest one side, open steppe other side, mountain ridge with caves at the edge.
 Borders: unclimbable mountains, deep freezing water; no invisible walls.

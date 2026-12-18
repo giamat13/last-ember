@@ -77,6 +77,7 @@ namespace LastEmber.Building
         public ParticleSystem Smoke => smoke;
         public ParticleSystem Embers => embers;
         public bool IsLit => lit;
+        public bool Eternal => eternal;
         /// <summary>Burning or embers still glowing: too hot to take apart.</summary>
         public bool IsHot => lit || EmbersHot;
         public float FuelMinutes => fuelMinutes;
@@ -136,7 +137,8 @@ namespace LastEmber.Building
             if (!lit && firingItem != null && firingVisual == null) ShowFiring(FiringDone);
             if (lit)
             {
-                if (!eternal) fuelMinutes -= gameMinutes;
+                var stone = FireStone.Near(transform.position); // the New Year meteorite
+                if (!eternal) fuelMinutes -= gameMinutes * (stone != null ? stone.FuelUse : 1f);
                 if (fuelMinutes <= 0f)
                 {
                     fuelMinutes = 0f;
@@ -148,7 +150,7 @@ namespace LastEmber.Building
                 float flicker = Mathf.PerlinNoise(Time.time * 6f, flickerSeed) * 0.35f + Mathf.PerlinNoise(Time.time * 17f, flickerSeed + 3f) * 0.15f;
                 fireLight.intensity = lightIntensity * strength * (0.75f + flicker);
                 fireLight.range = lightRange * Mathf.Lerp(0.7f, 1f, strength);
-                heat.output = strength;
+                heat.output = strength * (stone != null ? stone.HeatBoost : 1f);
                 crackle.volume = 0.55f * strength * SoundSettings.Effects;
                 LeanWithWind(smoke, windOnSmoke);
                 LeanWithWind(embers, windOnSparks);
@@ -406,6 +408,7 @@ namespace LastEmber.Building
             s.fuelMinutes = fuelMinutes;
             s.emberMinutesLeft = emberMinutesLeft;
             s.smokeMinutes = smokeMinutes;
+            if (TryGetComponent<HearthStones>(out var hearth)) hearth.Capture(s);
         }
 
         public void Restore(StructureSave s)
@@ -419,11 +422,17 @@ namespace LastEmber.Building
             if (s.firingItem != firingItem && firingVisual != null) Destroy(firingVisual);
             firingItem = string.IsNullOrEmpty(s.firingItem) ? null : s.firingItem;
             firingMinutes = Mathf.Max(0f, s.firingMinutes);
+            if (TryGetComponent<HearthStones>(out var hearth)) hearth.Restore(s);
         }
 
         private bool EmbersHot => !lit && emberMinutesLeft > 0f;
 
-        public string GetDisplayName(PlayerContext p) => lit ? "Campfire" : EmbersHot ? "Glowing embers" : "Fire pit";
+        public string GetDisplayName(PlayerContext p)
+        {
+            string name = lit ? "Campfire" : EmbersHot ? "Glowing embers" : "Fire pit";
+            return TryGetComponent<HearthStones>(out var h) && h.Level > 0
+                ? RarityText.Tagged(Loc.Format("hearth.name", name, h.Level), h.Rarity) : name;
+        }
 
         private static ItemStack Torch(PlayerContext p)
         {

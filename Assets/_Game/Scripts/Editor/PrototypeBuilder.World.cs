@@ -44,6 +44,7 @@ namespace LastEmber.EditorTools
             BuildUtil.Set(tod, "settings", b.time); BuildUtil.Set(tod, "sun", sun); BuildUtil.Set(tod, "moon", moon);
             var gm = systems.AddComponent<GameManager>();
             BuildUtil.Set(gm, "timeOfDay", tod);
+            AddRarePrizes(b, systems);
             systems.AddComponent<WindSystem>();
             AddWeather(systems, weather);
             var spawner = systems.AddComponent<AnimalSpawner>();

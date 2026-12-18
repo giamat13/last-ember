@@ -142,11 +142,14 @@ namespace LastEmber.Player
 
         // ---------- Clothes (#43, #110) ----------
         // The worn pieces stay in the bag; one per body place. Lose the piece and it comes off.
-        private string wornBody, wornHead;
+        private string wornBody, wornHead, wornNeck;
 
         public bool IsWearing(ItemDefinition item) => item != null && item.clothingSlot != ClothingSlot.None && WornId(item.clothingSlot) == item.id;
-        private string WornId(ClothingSlot slot) => slot == ClothingSlot.Body ? wornBody : slot == ClothingSlot.Head ? wornHead : null;
-        private void SetWorn(ClothingSlot slot, string id) { if (slot == ClothingSlot.Body) wornBody = id; else if (slot == ClothingSlot.Head) wornHead = id; }
+        private string WornId(ClothingSlot slot) => slot == ClothingSlot.Body ? wornBody : slot == ClothingSlot.Head ? wornHead : slot == ClothingSlot.Neck ? wornNeck : null;
+        private void SetWorn(ClothingSlot slot, string id) { if (slot == ClothingSlot.Body) wornBody = id; else if (slot == ClothingSlot.Head) wornHead = id; else if (slot == ClothingSlot.Neck) wornNeck = id; }
+        /// <summary>The item id worn round the neck (an amulet), or null.</summary>
+        public string WornNeck => wornNeck;
+        public bool IsWearingId(string id) => !string.IsNullOrEmpty(id) && (wornBody == id || wornHead == id || wornNeck == id);
 
         /// <summary>Cold the worn clothes keep off, in degrees C (before wetness).</summary>
         public float ClothingInsulationC
@@ -178,6 +181,7 @@ namespace LastEmber.Player
         {
             if (ctx == null || ctx.Bag == null) return;
             if (!string.IsNullOrEmpty(wornBody) && ctx.Bag.Inventory.Count(wornBody) <= 0) wornBody = null;
+            if (!string.IsNullOrEmpty(wornNeck) && ctx.Bag.Inventory.Count(wornNeck) <= 0) wornNeck = null;
             if (!string.IsNullOrEmpty(wornHead) && ctx.Bag.Inventory.Count(wornHead) <= 0) wornHead = null;
         }
 
@@ -484,7 +488,7 @@ namespace LastEmber.Player
             s.brokenLegHoursLeft = brokenLegHoursLeft;
             s.brokenLegSplinted = splinted;
             s.isCoveredWithHide = IsCoveredWithHide;
-            s.wornBody = wornBody; s.wornHead = wornHead;
+            s.wornBody = wornBody; s.wornHead = wornHead; s.wornNeck = wornNeck;
             s.woundHoursLeft = Model.WoundHoursLeft;
             s.infectionHoursLeft = Model.InfectionHoursLeft;
             s.rest = Model.Rest;
@@ -505,7 +509,7 @@ namespace LastEmber.Player
             brokenLegHoursLeft = s.brokenLegHoursLeft;
             splinted = s.brokenLegSplinted;
             IsCoveredWithHide = s.isCoveredWithHide && ctx.Bag.Inventory.Count("hide") > 0;
-            wornBody = s.wornBody; wornHead = s.wornHead;
+            wornBody = s.wornBody; wornHead = s.wornHead; wornNeck = s.wornNeck;
             ValidateClothes();
             Model.Rest = Level(s.rest);
             Model.WoundHoursLeft = s.woundHoursLeft;

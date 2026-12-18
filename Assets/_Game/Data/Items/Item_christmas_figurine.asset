@@ -54,6 +54,7 @@ MonoBehaviour:
   fuelMinutes: 0
   smokeMinutes: 0
   flameproof: 1
+  rarity: 1
   standsUpright: 1
   extraSlots: 0
   placedPrefab: {fileID: 0}

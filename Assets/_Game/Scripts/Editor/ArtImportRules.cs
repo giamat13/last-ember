@@ -29,8 +29,9 @@ namespace LastEmber.EditorTools
             m.importNormals = ModelImporterNormals.Import;
             m.importTangents = ModelImporterTangents.CalculateMikk;
             m.meshCompression = ModelImporterMeshCompression.Off;
-            // fish meshes are re-skinned by the builder (SkinFish), which needs their vertices
-            m.isReadable = System.IO.Path.GetFileName(assetPath).StartsWith("SM_Fish_");
+            // fish meshes are re-skinned by the builder (SkinFish), which needs their vertices; a handprint bends onto a rock's real surface (RarePrizes)
+            string file = System.IO.Path.GetFileName(assetPath);
+            m.isReadable = file.StartsWith("SM_Fish_") || file.StartsWith("SM_Rock_");
             m.addCollider = false;
             if (skinned && assetPath.Contains("/Animals/"))
             {

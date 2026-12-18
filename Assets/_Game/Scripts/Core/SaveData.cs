@@ -28,6 +28,7 @@ namespace LastEmber.Core
         public int christmasGiftYear; // real year this world last got its Christmas figurine (0 in old saves)
         public int christmasWinterYear; // real year Christmas Eve last brought winter here (0 in old saves)
         public int seasonShiftDays; // days the seasons were moved on by Christmas (0 in old saves)
+        public RareSave rare = new RareSave(); // rare prizes (old saves: none given)
         public bool firstNightWarned;
         public bool packSentTonight;
         public List<string> legendsSlain = new List<string>(); // legendary animals killed in this world, by id (#79; old saves: empty)
@@ -111,6 +112,7 @@ namespace LastEmber.Core
         public bool brokenLegSplinted;
         public bool isCoveredWithHide;
         public string wornBody, wornHead; // clothes (#43); old saves: none
+        public string wornNeck; // an amulet (rare prizes); old saves: none
         public float woundHoursLeft, infectionHoursLeft; // (#113) old saves: not wounded
         // sleep (added with beds; old saves: rested, no sleep spot = wake at the world's start after death)
         public float rest = 100f;
@@ -255,6 +257,31 @@ namespace LastEmber.Core
         // fire: a clay cup being fired in it (#28; empty in old saves)
         public string firingItem;
         public float firingMinutes;
+        // fire: game hours it has burned without going out, and how many hearth stones it has earned (rare prizes; 0 in old saves)
+        public float hearthStreakHours;
+        public int hearthLevel;
+    }
+
+    /// <summary>Rare prizes given in this world (all empty in old saves).</summary>
+    [Serializable]
+    public class RareSave
+    {
+        public int midnightYear;     // real year whose New Year midnight dropped the meteorite here
+        public string moonNight;     // "yyyy-MM-dd" of the last real full moon night the wolves brought the amulet
+        public string eclipseNight;  // "yyyy-MM-dd" of the last real lunar eclipse night that left a handprint
+        public List<RareMarkSave> marks = new List<RareMarkSave>(); // craters and handprints left in the world
+    }
+
+    /// <summary>A rare thing left at a place: kind ("crater", "hand", "hand2", or a legend id), where, facing, and the year.</summary>
+    [Serializable]
+    public class RareMarkSave
+    {
+        public string kind;
+        public Vector3 position;
+        public Vector3 normal;
+        public int year;
+        public double hours; // game hours when it happened (a legend's death)
+        public float[] surface; // a handprint: the rock's height (m, along normal) under each point of its grid, so the paint follows the stone (null = flat)
     }
 
     [Serializable]
@@ -267,6 +294,7 @@ namespace LastEmber.Core
         public string id; // same on every player's computer (online), empty in old saves
         public bool hasFoodScraps; // bones left after eating; false in saves made before #201
         public double foodScrapsRotAtHour; // absolute game hour; 0 in older saves
+        public bool prize; // a rare prize not yet picked up: it keeps its glint; false in older saves
     }
 
     [Serializable]

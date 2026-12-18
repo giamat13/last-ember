@@ -4,10 +4,12 @@ namespace LastEmber.Crafting
 {
     public enum ItemCategory { Material, Food, Tool, Weapon, Clothing }
     /// <summary>Where on the body a piece of clothing is worn; one piece per place.</summary>
-    public enum ClothingSlot { None, Body, Head }
+    public enum ClothingSlot { None, Body, Head, Neck }
     /// <summary>How the first-person hand holds the item (the arm pose; the item sits in the fist either way).</summary>
     public enum HandGrip { Fist, Torch }
     public enum ToolType { None, SharpStone, Spear, Axe, Knife, FishingRod }
+    /// <summary>How hard a thing is to come by; shown in the item details. Saved by name order: add new ones at the end.</summary>
+    public enum Rarity { Common, Rare, VeryRare, Legendary }
 
     [CreateAssetMenu(menuName = "Last Ember/Item", fileName = "Item_")]
     public class ItemDefinition : ScriptableObject
@@ -86,6 +88,8 @@ namespace LastEmber.Crafting
         [Tooltip("Stone, bone and the like: lies in a fire without burning up.")]
         public bool flameproof;
         [Header("Keepsake")]
+        [Tooltip("How hard it is to come by (shown in the item details).")]
+        public Rarity rarity;
         [Tooltip("Dropped, it is set down standing on its base (a figurine), not thrown.")]
         public bool standsUpright;
         [Header("Container")]

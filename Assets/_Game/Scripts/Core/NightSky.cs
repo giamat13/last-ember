@@ -29,6 +29,8 @@ namespace LastEmber.Core
         private static readonly int MoonSizeId = Shader.PropertyToID("_LE_MoonSize");
         private static readonly int MoonSunId = Shader.PropertyToID("_LE_MoonSun");
         private static readonly int MoonAlphaId = Shader.PropertyToID("_LE_MoonAlpha");
+        private static readonly int MoonRedId = Shader.PropertyToID("_LE_MoonRed");
+        private static readonly int MoonHaloId = Shader.PropertyToID("_LE_MoonHalo");
 
         public void Init(TimeSettings s)
         {
@@ -79,6 +81,7 @@ namespace LastEmber.Core
             // Stars fade in through dusk; thick fog hides them.
             float night = Mathf.Clamp01((-GameClock.SunElevation + 1f) / 9f);
             float fog = Mathf.Exp(-Mathf.Max(0f, GameClock.FogDensity - settings.skyFogStart) * settings.skyFogFade);
+            fog = Mathf.Lerp(fog, 1f, RareEvents.StarFall); // New Year midnight: the sky clears
             bool showStars = night * fog > 0.002f;
             stars.enabled = milkyWay.enabled = showStars;
 
@@ -87,9 +90,10 @@ namespace LastEmber.Core
             Shader.SetGlobalFloat(NightId, night * fog);
             var q = QualityManager.Instance != null && QualityManager.Instance.HasProfiles ? QualityManager.Instance.Profile : null;
             // Moonlight brightens the sky: a full moon high up hides the faint stars and most of the Milky Way.
-            float moonGlow = GameClock.MoonLight;
+            float moonGlow = GameClock.MoonLight * (1f - 0.85f * RareEvents.MoonRed); // the eclipsed moon lights the sky far less
             Shader.SetGlobalFloat(MoonGlowId, moonGlow);
-            Shader.SetGlobalFloat(MagLimitId, Mathf.Min(q != null ? q.starMagnitudeLimit : 6.5f, 6.5f - 2f * moonGlow));
+            Shader.SetGlobalFloat(MagLimitId, Mathf.Min(q != null ? q.starMagnitudeLimit : 6.5f, 6.5f - 2f * moonGlow) + settings.starFallMagnitude * RareEvents.StarFall);
+            Shader.SetGlobalFloat(MoonRedId, RareEvents.MoonRed);
             Shader.SetGlobalFloat(TwinkleId, q == null || q.starTwinkle ? 1f : 0f);
 
             // Moon: same position as the moonlight in TimeOfDay. Its lit side faces the real sun.
@@ -101,7 +105,11 @@ namespace LastEmber.Core
             Shader.SetGlobalVector(MoonDirId, moonDir);
             Shader.SetGlobalVector(MoonUpId, up);
             Shader.SetGlobalVector(MoonRightId, Vector3.Cross(up, moonDir));
-            Shader.SetGlobalFloat(MoonSizeId, Mathf.Tan(settings.moonAngularSize * 0.5f * Mathf.Deg2Rad));
+            float moonRadius = settings.moonAngularSize * 0.5f * Mathf.Lerp(1f, settings.rareMoonScale, RareEvents.MoonHalo);
+            Shader.SetGlobalFloat(MoonSizeId, Mathf.Tan(moonRadius * Mathf.Deg2Rad));
+            // x = halo strength, y = ring radius in moon radii (tangent plane)
+            Shader.SetGlobalVector(MoonHaloId, new Vector4(RareEvents.MoonHalo * settings.moonHaloBrightness,
+                Mathf.Tan(settings.moonHaloDegrees * Mathf.Deg2Rad) / Mathf.Tan(moonRadius * Mathf.Deg2Rad)));
             Shader.SetGlobalVector(MoonSunId, sunDir);
             Shader.SetGlobalVector(MoonAlphaId, new Vector4(Mathf.Lerp(settings.moonDayBrightness, 1f, night) * fog, night * fog));
         }

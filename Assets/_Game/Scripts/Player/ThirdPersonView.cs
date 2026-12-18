@@ -4,7 +4,7 @@ using UnityEngine;
 namespace LastEmber.Player
 {
     /// <summary>
-    /// V switches between first-person and a camera behind the player, where your own character shows.
+    /// V goes from first-person to a camera behind the player, then one in front looking back at you (to see what you wear), then back.
     /// Portrait (the character creator) puts the camera in front, looking at you.
     /// </summary>
     [DefaultExecutionOrder(50)] // after PlayerLook has placed the eye
@@ -12,6 +12,8 @@ namespace LastEmber.Player
     {
         private CharacterModel model;
         [SerializeField] private Vector3 behind = new Vector3(0.35f, 0.15f, -2.4f);
+        [Tooltip("Second press of V: the camera in front of you, looking back at your face and chest.")]
+        [SerializeField] private Vector3 inFront = new Vector3(0f, -0.15f, 1.9f);
         [Header("Character creator: whole body .. face")]
         [SerializeField] private float bodyAimHeight = 0.95f;
         [SerializeField] private Vector2 bodyDistance = new Vector2(2.15f, 0.48f);
@@ -24,10 +26,12 @@ namespace LastEmber.Player
 
         /// <summary>Camera in front of the player (character creator).</summary>
         public bool Portrait { get; set; }
-        public bool Active { get; private set; }
+        public bool Active { get => mode != 0; private set => mode = value ? 1 : 0; }
+        private int mode; // 0 your eyes, 1 behind, 2 in front
 
         private PlayerContext ctx;
         private Renderer[] hands;
+        private NeckCharm charm;
         private readonly RaycastHit[] hits = new RaycastHit[8];
         private bool wasAway;
         private float creatorTurn, creatorClose, closeNow;
@@ -50,15 +54,23 @@ namespace LastEmber.Player
         private void LateUpdate()
         {
             if (ctx == null || ctx.Camera == null) return;
-            if (!ctx.InputBlocked && ctx.Controls.View.WasPressedThisFrame()) Active = !Active;
+            if (!ctx.InputBlocked && ctx.Controls.View.WasPressedThisFrame()) mode = (mode + 1) % 3;
             bool away = Active || Portrait;
             if (model != null) model.gameObject.SetActive(away);
+            if (away && model != null) ShowCharm();
 
             var cam = ctx.Camera.transform;
             if (away)
             {
                 var eye = cam.parent;
                 if (Portrait) PlacePortrait(cam);
+                else if (mode == 2)
+                {
+                    Quaternion yaw = Quaternion.Euler(0f, eye.eulerAngles.y, 0f);
+                    Vector3 chest = eye.position + Vector3.up * inFront.y;
+                    cam.position = Clear(chest, chest + yaw * new Vector3(inFront.x, 0f, inFront.z));
+                    cam.rotation = Quaternion.LookRotation(chest - cam.position);
+                }
                 else
                 {
                     cam.position = Clear(eye.position, eye.position + eye.rotation * behind);
@@ -105,6 +117,13 @@ namespace LastEmber.Player
             for (int i = 0; i < n; i++)
                 if (!hits[i].collider.transform.IsChildOf(transform) && hits[i].distance < best) best = hits[i].distance;
             return from + dir / length * Mathf.Max(0f, best - wallMargin);
+        }
+
+        private void ShowCharm()
+        {
+            if (charm == null) charm = model.gameObject.AddComponent<NeckCharm>();
+            string id = ctx.Vitals != null ? ctx.Vitals.WornNeck : null;
+            charm.Show(string.IsNullOrEmpty(id) || ctx.Bag.Database == null ? null : ctx.Bag.Database.Get(id));
         }
 
         private void HideHands(bool hide)

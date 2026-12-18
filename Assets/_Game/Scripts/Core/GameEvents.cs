@@ -27,6 +27,7 @@ namespace LastEmber.Core
         public static event Action<Vector3> OnChristmasMorning;
         /// <summary>A fresh trail of prints from a point to another (kind = TrackKind).</summary>
         public static event Action<Vector3, Vector3, TrackKind> OnTrailLaid;
+        /// <summary>A legendary animal was killed: its id and where it fell.</summary>
 
         public static event Action<float, DamageType> OnPlayerDamaged;
         public static event Action OnPlayerDied;

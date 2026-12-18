@@ -8,11 +8,13 @@ namespace LastEmber.World
     public class YearPlaque : MonoBehaviour
     {
         public TextMeshPro text;
+        [Tooltip("How the year is carved: {0} = the year, {1} = the year before (the meteorite scratches the old year out).")]
+        public string format = "{0}";
 
         public void Show(int year)
         {
             if (text == null) return;
-            text.text = year > 0 ? year.ToString(CultureInfo.InvariantCulture) : "";
+            text.text = year > 0 ? string.Format(CultureInfo.InvariantCulture, format, year, year - 1) : "";
         }
     }
 }

@@ -41,6 +41,12 @@ namespace LastEmber.Core
         [Tooltip("Moonlight intensity at full moon.")]
         public float moonMaxIntensity = 0.08f;
         public Color moonColor = new Color(0.55f, 0.65f, 0.9f);
+        [Tooltip("Moonlight colour at the height of a lunar eclipse (copper red).")]
+        public Color eclipseMoonColor = new Color(0.75f, 0.28f, 0.12f);
+        [Tooltip("Moonlight left at the height of a lunar eclipse (x normal).")]
+        public float eclipseMoonLight = 0.35f;
+        [Tooltip("Extra star magnitude (fainter stars shown) after New Year midnight's star fall.")]
+        public float starFallMagnitude = 0.8f;
         [Tooltip("Night ambient light with no moon (x the ambient gradients). Never 0: on every screen you must see a little.")]
         public float moonlessAmbient = 5f;
         [Tooltip("Night ambient light under a full moon high in the sky (x the ambient gradients).")]
@@ -56,6 +62,12 @@ namespace LastEmber.Core
         public Material moonMaterial;
         [Tooltip("Moon diameter on the sky (degrees). The real moon is 0.52; drawn larger so it reads on a screen.")]
         public float moonAngularSize = 2f;
+        [Tooltip("Double full moon night: the moon is drawn this many times bigger.")]
+        public float rareMoonScale = 3f;
+        [Tooltip("Radius of the ice-crystal halo around the double full moon (degrees; the real halo is 22).")]
+        public float moonHaloDegrees = 22f;
+        [Tooltip("How bright the halo ring and the glow around the moon are.")]
+        public float moonHaloBrightness = 0.5f;
         [Tooltip("How bright the moon disc is in daylight (it looks pale against the blue sky).")]
         [Range(0f, 1f)] public float moonDayBrightness = 0.35f;
         [Tooltip("Fog density at which stars and moon start to fade.")]

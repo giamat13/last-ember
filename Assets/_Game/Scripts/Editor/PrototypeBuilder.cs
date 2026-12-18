@@ -264,6 +264,7 @@ namespace LastEmber.EditorTools
             BuildClothesItems(b);
             BuildMammothItems(b);
             BuildLegendItems(b);
+            BuildRareItems(b);
             BuildReindeerItems(b);
             BuildBogItems(b);
             BuildFruitItems(b);
@@ -311,7 +312,7 @@ namespace LastEmber.EditorTools
             // Christmas gift (one a year per world, see Christmas.cs): a carved reindeer on a base with the year
             var figurine = Item(Core.Christmas.FigurineId, "Christmas figurine", ItemCategory.Material, 0.35f, 1, new Color(0.85f, 0.78f, 0.62f));
             figurine.description = "A reindeer and a little fir carved from ivory on a dark wooden base. CHRISTMAS is cut into the front, and under it the year it was given.";
-            figurine.standsUpright = true; figurine.flameproof = true; figurine.damage = 1f; figurine.heldPosition = Vector3.zero;
+            figurine.standsUpright = true; figurine.flameproof = true; figurine.rarity = Crafting.Rarity.Rare; figurine.damage = 1f; figurine.heldPosition = Vector3.zero;
             var stoneAxe = Item("stone_axe", "Stone axe", ItemCategory.Tool, 1.8f, 1, new Color(0.42f, 0.36f, 0.3f));
             // short, heavy and slow: only a master thrower can throw it
             stoneAxe.throwableWhenMastered = true; stoneAxe.throwSpeed = 16f;
@@ -816,6 +817,7 @@ namespace LastEmber.EditorTools
             BuildClothesItemPrefabs(b);
             BuildMammothItemPrefab(b);
             BuildLegendItemPrefabs(b);
+            BuildRareItemPrefabs(b);
             BuildBogItemPrefabs(b);
             BuildFruitItemPrefabs(b);
             foreach (var it in b.items.Values) ItemIconBaker.Bake(it);
@@ -844,7 +846,7 @@ namespace LastEmber.EditorTools
             // Stone ring, ash and charred branches from Blender (Blender/tools/le_camp.py). The ember mound is its own
             // mesh: its glow is an emission map whose strength Campfire scales with the fire.
             const string campFbx = "Props/SM_Campfire.fbx";
-            BlenderPart(campFbx, "SM_Campfire", "Pit", root.transform, new[] { BlenderMaterial("Campfire") }, true);
+            var pit = BlenderPart(campFbx, "SM_Campfire", "Pit", root.transform, new[] { BlenderMaterial("Campfire") }, true);
             var emberMat = BlenderMaterial("Campfire_Embers");
             emberMat.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{ModelTexDir}/T_Campfire_Embers_Emission.png"));
             emberMat.EnableKeyword("_EMISSION");
@@ -936,6 +938,7 @@ namespace LastEmber.EditorTools
             BuildUtil.Set(fire, "heat", heat);
             BuildUtil.Set(fire, "startFuelMinutes", 180f);
             BuildUtil.Set(fire, "maxFuelMinutes", 480f);
+            AddHearthStones(root, pit);
             return BuildUtil.SavePrefab(root, PrefabDir + "/Structures/PF_Campfire.prefab");
         }
 

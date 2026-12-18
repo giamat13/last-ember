@@ -121,6 +121,7 @@ namespace LastEmber.World
                 }
                 var body = item.GetComponent<Rigidbody>();
                 item.stuckInGround = s.stuckInGround;
+                if (s.prize) item.gameObject.AddComponent<PrizeGlint>();
                 if (body == null) continue;
                 if (s.stuckInGround) body.isKinematic = true;
                 else item.gameObject.AddComponent<SettleOnGround>().Hold(body);
@@ -151,6 +152,7 @@ namespace LastEmber.World
                     position = w.transform.position, rotation = w.transform.rotation, stuckInGround = w.stuckInGround, id = w.netId,
                     hasFoodScraps = scraps != null,
                     foodScrapsRotAtHour = scraps != null ? scraps.RotAtHour : 0d,
+                    prize = w.GetComponent<PrizeGlint>() != null,
                 });
             }
             // A spear in the air when the game is saved comes back where it was and falls.

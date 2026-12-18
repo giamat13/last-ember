@@ -299,6 +299,8 @@ MonoBehaviour:
   stalkAwareness: 0.4
   circleDegreesPerSecond: 14
   fireMargin: 1.5
+  amuletStalkMultiplier: 2.5
+  amuletId: moon_amulet
 --- !u!1 &391545609719253625
 GameObject:
   m_ObjectHideFlags: 0

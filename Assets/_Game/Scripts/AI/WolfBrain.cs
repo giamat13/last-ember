@@ -21,6 +21,9 @@ namespace LastEmber.AI
         [SerializeField] private float stalkAwareness = 0.4f;
         [SerializeField] private float circleDegreesPerSecond = 14f;
         [SerializeField] private float fireMargin = 1.5f;
+        [Tooltip("The moon amulet (a wolf's gift): worn at night, a wolf circles this many times longer before it attacks.")]
+        [SerializeField] private float amuletStalkMultiplier = 2.5f;
+        [SerializeField] private string amuletId = "moon_amulet";
 
         private static WolfBrain attacker; // one biter at a time
 
@@ -77,6 +80,7 @@ namespace LastEmber.AI
         protected override void Think(float dt, float distToPlayer)
         {
             stateTime += dt;
+            if (courierDrop != null) { TickCourier(); return; }
             // a hunting wolf keeps telling a sleeper where it is, so one that creeps close still wakes them
             // ...but not one kept off by the fire you sleep beside
             if ((state == State.Stalk || state == State.Attack) && (dangerPing -= dt) <= 0f && !FireGuardsPlayer())
@@ -115,7 +119,7 @@ namespace LastEmber.AI
 
                 case State.Stalk:
                     Circle(dt, distToPlayer);
-                    if (stateTime > stalkFor && attacker == null && !PlayerProtectedByFire())
+                    if (stateTime > stalkFor * AmuletDelay() && attacker == null && !RareEvents.WolvesAtPeace && !PlayerProtectedByFire())
                     {
                         attacker = this;
                         SetState(State.Attack);
@@ -152,6 +156,10 @@ namespace LastEmber.AI
                     break;
             }
         }
+
+        private float AmuletDelay() =>
+            GameClock.IsNight && player != null && player.TryGetComponent<PlayerVitals>(out var v) && v.IsWearingId(amuletId)
+                ? amuletStalkMultiplier : 1f;
 
         private bool PlayerProtectedByFire() =>
             definition.fearsFire && player != null && HeatSource.FearSourceAt(player.position) != null;
@@ -194,6 +202,32 @@ namespace LastEmber.AI
         }
 
         /// <summary>Dawn: the pack melts away.</summary>
+        private System.Action<Vector3> courierDrop;
+        private Vector3 courierTo;
+
+        /// <summary>The double full moon: walk calmly up to a spot, lay something down, and go.</summary>
+        public void Deliver(Vector3 to, System.Action<Vector3> drop)
+        {
+            courierTo = to;
+            courierDrop = drop;
+            MoveTo(to, definition.walkSpeed);
+        }
+
+        private void TickCourier()
+        {
+            var fire = HeatSource.FearSourceAt(transform.position);
+            Vector3 d = courierTo - transform.position; d.y = 0f;
+            if (d.magnitude > definition.attackRange + 0.5f && (fire == null || !definition.fearsFire))
+            {
+                if (Arrived()) MoveTo(courierTo, definition.walkSpeed);
+                return;
+            }
+            var drop = courierDrop;
+            courierDrop = null;
+            drop(transform.position + transform.forward * 0.6f);
+            Leave();
+        }
+
         public void Leave()
         {
             if (IsLeaving && state == State.Flee) return;

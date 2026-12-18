@@ -90,7 +90,7 @@ namespace LastEmber.World
             nextCheck = Time.time + checkInterval;
             if (flocks.Count < AllowedFlocks(maxFlocks, GameClock.IsNight, GameClock.Season, winterScale) && Random.value < spawnChance)
                 TrySpawn(player);
-            if (!GameClock.IsNight && skyBirds < maxSkyFlocks * birdsInSky && Random.value < skyChance)
+            if ((!GameClock.IsNight || RareEvents.AnimalsUneasy) && skyBirds < maxSkyFlocks * birdsInSky && Random.value < skyChance)
                 SpawnSky(player);
         }
 

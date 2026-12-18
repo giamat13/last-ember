@@ -255,6 +255,7 @@ namespace LastEmber.Core
             var wi = LastEmber.World.WorldItem.Spawn(new LastEmber.Crafting.ItemStack(item, 1, GameClock.TotalHours) { year = year },
                 pos, Quaternion.Euler(0f, t.eulerAngles.y + 180f, 0f)); // its front (local +Z) faces the player
             if (wi == null) return false;
+            wi.gameObject.AddComponent<LastEmber.World.PrizeGlint>();
             // and one useful thing beside it: good, never too good (#christmas)
             if (christmasExtraGifts.Length > 0)
             {

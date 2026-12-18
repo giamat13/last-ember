@@ -163,6 +163,9 @@ namespace LastEmber.UI
                 TextAlignmentOptions.TopLeft);
             details.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0.5f, 1f), new Vector2(0f, -122f), new Vector2(-36f, 48f));
+            details.enableAutoSizing = true; // a long description shrinks instead of running over the facts below
+            details.fontSizeMin = 11f;
+            details.fontSizeMax = 16f;
 
             MakeFactRow(side, "Weight", -180f, out weightValue);
             MakeFactRow(side, "Type", -204f, out typeValue);
@@ -483,10 +486,10 @@ namespace LastEmber.UI
                 itemCategory.text = CategoryName(it.category);
                 bool known = ItemKnowledge.IsKnown(it);
                 itemName.text = TeaModel.Name(ps);
-                itemSubtitle.text = "SLOT " + (picked + 1);
-                details.text = string.IsNullOrWhiteSpace(it.description)
+                itemSubtitle.text = "SLOT " + (picked + 1) + "    " + RarityText.Line(it.rarity);
+                details.text = (string.IsNullOrWhiteSpace(it.description)
                     ? "No description recorded."
-                    : it.description;
+                    : it.description);
                 string cupState = TeaModel.State(ps);
                 if (cupState != null) details.text += "\n\n" + cupState;
 

@@ -98,6 +98,8 @@ namespace LastEmber.AI
         protected override void Think(float dt, float distToPlayer)
         {
             stateTime += dt;
+            // the red moon: the herd stands frozen, heads up, until it passes
+            if (RareEvents.AnimalsUneasy && state != State.Flee) { if (agent.enabled) agent.ResetPath(); return; }
             if (IsBleeding && state == State.Flee && agent.enabled) agent.speed = FleeSpeed();
             // only a predator's chase wears it down
             bool chased = Time.time < chasedUntil;

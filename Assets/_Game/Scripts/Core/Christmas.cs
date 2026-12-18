@@ -37,11 +37,29 @@ namespace LastEmber.Core
         {
             get => DateTime.TryParse(PlayerPrefs.GetString(DateKey, ""), System.Globalization.CultureInfo.InvariantCulture,
                 System.Globalization.DateTimeStyles.None, out var d) ? d : (DateTime?)null;
-            set { PlayerPrefs.SetString(DateKey, value.HasValue ? value.Value.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) : ""); PlayerPrefs.Save(); }
+            set
+            {
+                PlayerPrefs.SetString(DateKey, value.HasValue ? value.Value.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) : "");
+                PlayerPrefs.SetString(DateSetKey, DateTime.Now.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                PlayerPrefs.Save();
+            }
         }
 
-        /// <summary>Today's date: the real one, or the debug pretend date with today's time of day.</summary>
-        public static DateTime Today => FakeDate is DateTime f ? (f.TimeOfDay == TimeSpan.Zero ? f.Date + DateTime.Now.TimeOfDay : f) : DateTime.Now;
+        private const string DateSetKey = "christmas.date.set";
+
+        /// <summary>Today's date: the real one, or the debug pretend date. A pretend date with a time keeps running
+        /// from when it was set (so "23:59" turns into midnight a minute later); one without takes today's time of day.</summary>
+        public static DateTime Today
+        {
+            get
+            {
+                if (!(FakeDate is DateTime f)) return DateTime.Now;
+                if (f.TimeOfDay == TimeSpan.Zero) return f.Date + DateTime.Now.TimeOfDay;
+                long.TryParse(PlayerPrefs.GetString(DateSetKey, "0"), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out long setAt);
+                var since = setAt > 0 ? DateTime.Now - new DateTime(setAt) : TimeSpan.Zero;
+                return since > TimeSpan.Zero ? f + since : f;
+            }
+        }
 
         /// <summary>Christmas Eve evening or Christmas Day: the night the world turns to winter (once a year).</summary>
         public static bool WinterNightNow => Override == Mode.On || (Override == Mode.Auto && IsEve(Today));

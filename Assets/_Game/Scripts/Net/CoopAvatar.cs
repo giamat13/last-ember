@@ -50,6 +50,10 @@ namespace LastEmber.Net
         // Written by its own player: what is in their right hand (item id) and whether it burns.
         private readonly NetworkVariable<FixedString64Bytes> held = new NetworkVariable<FixedString64Bytes>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        // the worn neck item (moon amulet), hung on the chest of the body the others see
+        private readonly NetworkVariable<FixedString64Bytes> neck = new NetworkVariable<FixedString64Bytes>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        private NeckCharm charm;
         private readonly NetworkVariable<bool> heldLit = new NetworkVariable<bool>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         private CharacterHands hands;
@@ -290,6 +294,8 @@ namespace LastEmber.Net
                 if (!held.Value.Equals(id)) held.Value = id;
                 bool lit = stack != null && stack.lit && !stack.item.smoulders;
                 if (heldLit.Value != lit) heldLit.Value = lit;
+                var neckId = new FixedString64Bytes(local.Vitals.WornNeck ?? "");
+                if (!neck.Value.Equals(neckId)) neck.Value = neckId;
             }
             else
             {
@@ -308,6 +314,8 @@ namespace LastEmber.Net
                 }
                 if (hands == null) hands = body.AddComponent<CharacterHands>();
                 bool empty = sleeping.Value || down.Value || held.Value.IsEmpty;
+                if (charm == null) charm = body.AddComponent<NeckCharm>();
+                charm.Show(neck.Value.IsEmpty || local.Bag.Database == null ? null : local.Bag.Database.Get(neck.Value.ToString()));
                 hands.Hold(empty || local.Bag.Database == null ? null : local.Bag.Database.Get(held.Value.ToString()), heldLit.Value);
                 // asleep: lying on the back instead of standing on the bed
                 body.transform.localRotation = sleeping.Value ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;

@@ -56,10 +56,12 @@ namespace LastEmber.Core
         }
 
         /// <summary>Moon's angle ahead of the sun (radians, 0..2pi): 0 = new moon, pi = full moon. A lunar cycle of ~29.5 days.</summary>
-        public static float MoonPhaseAngle => (float)((((TotalHours / 24.0) + 10.0) / 29.5 % 1.0) * System.Math.PI * 2.0);
+        public static float MoonPhaseAngle => MoonPhaseAngleAt(TotalHours);
+        public static float MoonPhaseAngleAt(double totalHours) => (float)((((totalHours / 24.0) + 10.0) / 29.5 % 1.0) * System.Math.PI * 2.0);
 
         /// <summary>0 = new moon, 1 = full moon.</summary>
-        public static float MoonFullness => 0.5f - 0.5f * (float)System.Math.Cos(MoonPhaseAngle);
+        public static float MoonFullness => MoonFullnessAt(TotalHours);
+        public static float MoonFullnessAt(double totalHours) => 0.5f - 0.5f * (float)System.Math.Cos(MoonPhaseAngleAt(totalHours));
 
         /// <summary>0..1 through the game year, 0 = first day of spring (the spring equinox).</summary>
         public static float YearFraction
