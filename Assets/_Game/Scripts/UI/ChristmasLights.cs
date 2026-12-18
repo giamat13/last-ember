@@ -57,6 +57,7 @@ namespace LastEmber.UI
             float t = Time.unscaledTime * TwinkleSpeed * (eve ? 1.6f : 1f);
             foreach (var (bulb, glow, phase, colour) in bulbs)
             {
+                if (bulb == null || glow == null) continue; // the panel was rebuilt: these were destroyed
                 float k = 0.55f + 0.45f * Mathf.Sin(t + phase) * Mathf.Sin(t * 0.37f + phase * 2f);
                 bulb.color = Color.Lerp(colour * 0.45f, Color.Lerp(colour, Color.white, 0.25f), k).WithAlpha(1f);
                 glow.color = colour.WithAlpha((0.12f + 0.3f * k) * (eve ? 1.6f : 1f));

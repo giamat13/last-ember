@@ -10,7 +10,7 @@ namespace LastEmber.AI
     {
         private const float SicRange = 60f;
 
-        public static readonly string[] Words = { "follow", "sit", "calm", "defend", "hunt", "attack", "off", "status", "health", "hunger", "age" };
+        public static readonly string[] Words = { "follow", "sit", "calm", "defend", "hunt", "home", "attack", "off", "status", "health", "hunger", "age" };
 
         public static CompanionBrain Mine
         {
@@ -63,6 +63,7 @@ namespace LastEmber.AI
                 case "calm": wolf.SetCalm(true); return;
                 case "defend": wolf.SetCalm(false); return;
                 case "hunt": wolf.SetHunt(); return;
+                case "home": wolf.SetHome(); return;
                 case "off": wolf.Sic(null, null); return;
                 case "status":
                     GameEvents.Message(Loc.Format("wolf.status", Mathf.RoundToInt(wolf.Health01 * 100f), Mathf.RoundToInt(wolf.Fed),

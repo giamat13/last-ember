@@ -325,5 +325,8 @@ namespace LastEmber.Core
         public double nextHunt; // game hours
         public double birthHour; // the wolf's age is counted from here (valid when mode1 > 0)
         public int mode1; // the wolf's mode + 1; 0 = an old save: the mode and the age come from stay/sit/calm and tamedDay
+        public bool hasHome; // the wolf knows the way home (old saves: not yet)
+        public Vector3 homePos;
+        public int homeNights, homeNightKey1; // nights slept by a fire next to it, and the last night counted + 1 (0 = none)
     }
 }

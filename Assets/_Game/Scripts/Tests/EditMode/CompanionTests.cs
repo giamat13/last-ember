@@ -37,5 +37,30 @@ namespace LastEmber.Tests
             Assert.AreEqual(CompanionBrain.Mode.SitCalm, CompanionBrain.LegacyMode(true, false, true));
             Assert.AreEqual(CompanionBrain.Mode.SitDefend, CompanionBrain.LegacyMode(false, true, false)); // was told to guard here
         }
+
+        [Test]
+        public void APupCannotLeadYouHome()
+        {
+            Assert.AreEqual(CompanionBrain.Mode.FollowCalm, CompanionBrain.ForPup(CompanionBrain.Mode.Home));
+        }
+
+        [Test]
+        public void ItHowlsOnlyWhenYouTurnAwayFromHome()
+        {
+            var toHome = UnityEngine.Vector3.forward * 100f;
+            Assert.IsFalse(CompanionBrain.OffCourse(UnityEngine.Vector3.forward, toHome, 60f));
+            Assert.IsFalse(CompanionBrain.OffCourse(UnityEngine.Vector3.zero, toHome, 60f)); // standing still is not off course
+            Assert.IsTrue(CompanionBrain.OffCourse(UnityEngine.Vector3.back, toHome, 60f));
+            Assert.IsTrue(CompanionBrain.OffCourse(UnityEngine.Vector3.right + UnityEngine.Vector3.back, toHome, 60f));
+        }
+
+        [Test]
+        public void OldSavesKnowNoHome()
+        {
+            var s = new LastEmber.Core.AnimalSave();
+            Assert.IsFalse(s.hasHome);
+            Assert.AreEqual(0, s.homeNights);
+            Assert.AreEqual(0, s.homeNightKey1);
+        }
     }
 }

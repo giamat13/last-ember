@@ -16,12 +16,12 @@ namespace LastEmber.AI
     public class CompanionBrain : AnimalBrain, IInteractable
     {
         /// <summary>Where it stays and what it does. A pup only has the two calm ones.</summary>
-        public enum Mode { FollowCalm, FollowDefend, SitCalm, SitDefend, Hunt }
+        public enum Mode { FollowCalm, FollowDefend, SitCalm, SitDefend, Hunt, Home }
 
         public const float PupScale = 0.5f;
         /// <summary>Old saves grew a tamed pup over this many days after taming; it is how their age is worked out.</summary>
         private const float LegacyGrowDays = 6f;
-        private static readonly Mode[] AdultCycle = { Mode.FollowCalm, Mode.FollowDefend, Mode.SitCalm, Mode.SitDefend, Mode.Hunt };
+        private static readonly Mode[] AdultCycle = { Mode.FollowCalm, Mode.FollowDefend, Mode.SitCalm, Mode.SitDefend, Mode.Hunt, Mode.Home };
         private static readonly Mode[] PupCycle = { Mode.FollowCalm, Mode.SitCalm };
 
         [SerializeField] private float grownScale = 0.95f;
@@ -57,6 +57,29 @@ namespace LastEmber.AI
         [SerializeField] private float fetchExtraRange = 8f;
         [SerializeField] private int fetchMaxSticks = 3;
         [SerializeField] private float fetchGiveUpSeconds = 40f;
+
+        [Header("Home (a grown wolf)")]
+        [Tooltip("You asleep and it lying this close to a fire counts as a night at home.")]
+        [SerializeField] private float homeFireRange = 15f;
+        [SerializeField] private int homeNightsToLearn = 3;
+        [SerializeField] private int homeNightsToLearnKeen = 2; // someone who reads animals well teaches it faster
+        [SerializeField] private float homeLead = 10f;
+        [SerializeField] private float homeWaitDistance = 18f;
+        [SerializeField] private float homeArriveRange = 12f;
+        [Tooltip("You walk this far off the line to home and it howls.")]
+        [SerializeField] private float homeOffCourseDegrees = 60f;
+        [SerializeField] private float homeHowlEvery = 25f;
+        [Header("Pointing the way home")]
+        [SerializeField] private float pointFarRange = 60f;
+        [SerializeField] private float pointStillSeconds = 4f;
+        [SerializeField] private float pointForSeconds = 8f;
+        [SerializeField] private float pointEvery = 40f;
+
+        private bool hasHome;
+        private Vector3 homePos;
+        private int homeNights, homeNightKey = -1;
+        private float nextHomeHowl, stillFor, pointUntil, nextPoint;
+        private Vector3 lastPlayerPos;
 
         private int fedDays, lastFedDay, tamedDay;
         private double nextHunt; // game hours
@@ -179,13 +202,18 @@ namespace LastEmber.AI
         /// <summary>Told not to attack: it only warns.</summary>
         public bool Calm => CalmMode(Effective);
         public bool IsHunting => Effective == Mode.Hunt;
+        public bool KnowsHome => hasHome;
+        public bool GoesHome => Effective == Mode.Home;
+        public Vector3 HomePosition => homePos;
+        public int HomeNights => homeNights;
 
         private Mode NextMode
         {
             get
             {
                 var cycle = IsAdult ? AdultCycle : PupCycle;
-                return cycle[(System.Array.IndexOf(cycle, Effective) + 1) % cycle.Length];
+                var next = cycle[(System.Array.IndexOf(cycle, Effective) + 1) % cycle.Length];
+                return next == Mode.Home && !hasHome ? cycle[0] : next; // it does not know the way yet
             }
         }
 
@@ -193,6 +221,11 @@ namespace LastEmber.AI
         {
             // a pup cannot hunt or defend: it keeps where it should be, calm
             if (!IsAdult) wanted = ForPup(wanted);
+            if (wanted == Mode.Home && !hasHome)
+            {
+                GameEvents.Message(Loc.Get(IsAdult ? "msg.wolf.nohome" : "msg.wolf.toosmall"), MessageKind.Denied);
+                return;
+            }
             mode = wanted;
             sicAnimal = null; sicPlayer = null; quarry = null;
             post = transform.position;
@@ -212,6 +245,83 @@ namespace LastEmber.AI
         {
             if (!IsAdult) { GameEvents.Message(Loc.Get("msg.wolf.toosmall"), MessageKind.Denied); return; }
             SetMode(Mode.Hunt);
+        }
+
+        public void SetHome() => SetMode(Mode.Home);
+
+        /// <summary>Nights it has to share a fire with you before it knows the way back.</summary>
+        public int NightsToLearn(float perception01) => perception01 >= 0.7f ? homeNightsToLearnKeen : homeNightsToLearn;
+
+        /// <summary>True when the angle between where you go and the way home is wide enough that it should call you back.</summary>
+        public static bool OffCourse(Vector3 playerMove, Vector3 playerToHome, float maxDegrees)
+        {
+            playerMove.y = 0f; playerToHome.y = 0f;
+            return playerMove.sqrMagnitude > 0.0001f && playerToHome.sqrMagnitude > 0.0001f && Vector3.Angle(playerMove, playerToHome) > maxDegrees;
+        }
+
+        /// <summary>Each night you sleep by a fire with it beside you counts; after enough of them it knows that fire as home.</summary>
+        private void TickHomeLearning(PlayerContext ctx)
+        {
+            if (hasHome || !IsAdult || !GameClock.IsNight || ctx.Sleep == null || !ctx.Sleep.Asleep) return;
+            int key = GameClock.Hour < GameClock.SunriseHour ? GameClock.Day - 1 : GameClock.Day;
+            if (key == homeNightKey || (transform.position - ctx.transform.position).sqrMagnitude > homeFireRange * homeFireRange) return;
+            foreach (var h in HeatSource.All)
+            {
+                if (h == null || !h.IsActive || (h.transform.position - ctx.transform.position).sqrMagnitude > homeFireRange * homeFireRange) continue;
+                homeNightKey = key;
+                homeNights++;
+                homePos = h.transform.position; // the last fire it slept by
+                if (homeNights >= NightsToLearn(ctx.Skills.Model.Perception01))
+                {
+                    hasHome = true;
+                    GameEvents.Message(Loc.Get("msg.wolf.knowshome"), MessageKind.Ambient);
+                }
+                return;
+            }
+        }
+
+        /// <summary>Leads you home: walks ahead, waits and looks back when you lag, howls when you turn away.</summary>
+        private void LeadHome(PlayerContext ctx, float dt)
+        {
+            Vector3 me = ctx.transform.position;
+            Vector3 toHome = homePos - me; toHome.y = 0f;
+            if (toHome.magnitude < homeArriveRange)
+            {
+                SetMode(Mode.FollowCalm, false);
+                GameEvents.Message(Loc.Get("msg.wolf.arrived"), MessageKind.Ambient);
+                return;
+            }
+            float gap = Vector3.Distance(transform.position, me);
+            if (gap > homeWaitDistance)
+            {
+                Stop();
+                FaceTowards(me, dt); // looks back for you
+                return;
+            }
+            Vector3 ahead = me + toHome.normalized * homeLead;
+            MoveTo(ahead, gap < homeLead * 0.8f ? RunSpeed * 0.65f : definition.walkSpeed * 2f);
+            Vector3 moved = me - lastPlayerPos;
+            if (Time.time >= nextHomeHowl && moved.magnitude > 0.05f && OffCourse(moved, toHome, homeOffCourseDegrees))
+            {
+                nextHomeHowl = Time.time + homeHowlEvery;
+                PlayerAudio.PlayNamedAt("howl", transform.position, 0.8f, 120f);
+            }
+        }
+
+        /// <summary>Far from home and standing still: it turns its head toward home and sniffs that way. Silent, no message.</summary>
+        private bool PointHome(PlayerContext ctx, float dt)
+        {
+            Vector3 me = ctx.transform.position;
+            stillFor = (me - lastPlayerPos).sqrMagnitude < 0.0004f ? stillFor + dt : 0f;
+            if (!hasHome || (homePos - me).sqrMagnitude < pointFarRange * pointFarRange) return false;
+            if (Time.time >= pointUntil)
+            {
+                if (stillFor < pointStillSeconds || Time.time < nextPoint) return false;
+                pointUntil = Time.time + pointForSeconds;
+                nextPoint = pointUntil + pointEvery;
+            }
+            FaceTowards(homePos, dt);
+            return true;
         }
 
         /// <summary>Walks quietly at your heel when it is badly hurt.</summary>
@@ -251,6 +361,7 @@ namespace LastEmber.AI
             carrying = false; carriedMeat = 0;
             fetchStick = null; carriedSticks = 0;
             nextWarn = nextScent = nextScout = 0f;
+            hasHome = false; homeNights = 0; homeNightKey = -1; stillFor = 0f; pointUntil = nextPoint = 0f;
             Grow();
         }
 
@@ -265,6 +376,7 @@ namespace LastEmber.AI
             if (ctx.Vitals.IsDead && IsAdult) post = ctx.transform.position;
             bool sits = Sits;
             Vector3 home = sits ? post : ctx.transform.position;
+            if (Tamed) TickHomeLearning(ctx);
             float senseBonus = 1f + perceptionRangeBonus * ctx.Skills.Model.Perception01;
 
             if (Tamed)
@@ -285,9 +397,12 @@ namespace LastEmber.AI
                 if ((transform.position - post).sqrMagnitude > 4f) MoveTo(post, definition.walkSpeed * 2f);
                 else Stop();
             }
+            else if (GoesHome && IsAdult) LeadHome(ctx, dt);
             else Follow(ctx);
 
-            if (Tamed && !sits && Arrived()) Sniff(dt, senseBonus);
+            bool pointing = Tamed && !sits && !GoesHome && Arrived() && IsAdult && PointHome(ctx, dt);
+            if (Tamed && !sits && !GoesHome && Arrived() && !pointing) Sniff(dt, senseBonus);
+            lastPlayerPos = ctx.transform.position;
         }
 
         // ---------- Hunting ----------
@@ -672,6 +787,7 @@ namespace LastEmber.AI
             s.stay = false; s.sit = SitMode(mode); s.calm = CalmMode(mode);
             s.mode1 = (int)mode + 1; s.birthHour = birthHour;
             s.nextHunt = nextHunt;
+            s.hasHome = hasHome; s.homePos = homePos; s.homeNights = homeNights; s.homeNightKey1 = homeNightKey + 1;
             if (SitMode(mode)) s.position = post;
             return s;
         }
@@ -691,6 +807,7 @@ namespace LastEmber.AI
                 birthHour = s.tamedDay > 0 ? s.tamedDay * 24.0 - (adultDays - LegacyGrowDays) * 24.0 : GameClock.TotalHours;
             }
             nextHunt = s.nextHunt;
+            hasHome = s.hasHome; homePos = s.homePos; homeNights = s.homeNights; homeNightKey = s.homeNightKey1 - 1;
             appetite = s.appetite; runXp = s.runXp; huntXp = s.huntXp; scentXp = s.scentXp;
             needsHour = GameClock.TotalHours;
             post = s.position;
