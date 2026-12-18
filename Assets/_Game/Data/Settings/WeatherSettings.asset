@@ -95,7 +95,7 @@ MonoBehaviour:
   blizzardExcess: 0.27
   snowMaxTemperature: 1
   stormChancePerWinter: 0.6
-  stormDays: 3
+  stormDays: 1.5
   stormRampHours: 5
   stormWarningHours: 8
   floodChancePerSpring: 0.5
