@@ -1,4 +1,5 @@
 using LastEmber.Core;
+using LastEmber.Crafting;
 using UnityEngine;
 
 namespace LastEmber.Player
@@ -42,6 +43,7 @@ namespace LastEmber.Player
 
         private PlayerVitals vitals;
         private GameObject cloak;
+        private WornClothes worn;
 
         /// <summary>The head bone (the creator's camera looks at it), null before a look is applied.</summary>
         public Transform Head => animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
@@ -178,6 +180,11 @@ namespace LastEmber.Player
             if (animator == null || !animator.isHuman) return;
             bool covered = vitals != null ? vitals.IsCoveredWithHide : Covered;
             if (cloak != null && cloak.activeSelf != covered) cloak.SetActive(covered);
+            if (vitals != null)
+            {
+                if (worn == null && !TryGetComponent(out worn)) worn = gameObject.AddComponent<WornClothes>();
+                worn.Show(vitals.WornItem(ClothingSlot.Head), vitals.WornItem(ClothingSlot.Body));
+            }
             bool want = motor != null ? motor.IsCrouching : Crouching;
             crouch = Mathf.MoveTowards(crouch, want ? 1f : 0f, crouchSpeed * Time.deltaTime);
             if (crouch <= 0f) return;

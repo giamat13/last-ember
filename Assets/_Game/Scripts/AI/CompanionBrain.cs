@@ -616,33 +616,38 @@ namespace LastEmber.AI
 
         // ---------- Sitting ----------
 
+        // The rigged model (#35) plays its clips on bones inside the Model; the sit pose is laid over the clip each frame.
         private Transform body;
-        private Vector3 bodyRest;
-        private readonly System.Collections.Generic.List<(Transform leg, Vector3 rest)> hind = new System.Collections.Generic.List<(Transform, Vector3)>();
-        private bool satDown;
+        private Transform[] front, hind;
 
         private void LateUpdate()
         {
             if (body == null)
             {
-                body = transform.Find("SK_Wolf_Body");
+                Transform Bone(string n) { foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name == n) return t; return null; }
+                body = Bone("SK_Wolf_Body");
                 if (body == null) return;
-                bodyRest = body.localPosition;
-                foreach (Transform leg in transform)
-                    if (leg.name.StartsWith("Leg_B")) hind.Add((leg, leg.localPosition));
+                front = new[] { Bone("Leg_FL"), Bone("Leg_FR") };
+                hind = new[] { Bone("Leg_BL"), Bone("Leg_BR") };
             }
             // it sits only once it is at its place, not while it walks back to it
-            bool sit = Sits && !IsDead && (transform.position - post).sqrMagnitude <= 4f;
-            if (!sit && !satDown) return;
-            satDown = sit;
+            if (!(Sits && !IsDead && (transform.position - post).sqrMagnitude <= 4f)) return;
+            float s = transform.lossyScale.y;
+            var right = transform.right;
+            // the front legs stay planted where the clip put them while the chest lifts
+            var fp = new Vector3[front.Length]; var fr = new Quaternion[front.Length];
+            for (int i = 0; i < front.Length; i++) { fp[i] = front[i].position; fr[i] = front[i].rotation; }
+            var hp = new Vector3[hind.Length]; var hr = new Quaternion[hind.Length];
+            for (int i = 0; i < hind.Length; i++) { hp[i] = hind[i].position; hr[i] = hind[i].rotation; }
             // chest up, haunches on the ground, hind legs folded forward
-            body.localPosition = bodyRest + (sit ? Vector3.down * 0.14f : Vector3.zero);
-            body.localRotation = Quaternion.Euler(sit ? -28f : 0f, 0f, 0f);
-            foreach (var (leg, rest) in hind)
-            {
-                leg.localPosition = rest + (sit ? Vector3.down * 0.27f : Vector3.zero);
-                leg.localRotation = Quaternion.Euler(sit ? -62f : 0f, 0f, 0f);
-            }
+            // at night by a lit fire a sitting wolf is resting: it lies down instead
+            bool lies = GameClock.IsNight && HeatSource.FearSourceAt(transform.position) != null;
+            body.rotation = Quaternion.AngleAxis(lies ? -6f : -28f, right) * body.rotation;
+            body.position += Vector3.down * (lies ? 0.3f : 0.14f) * s;
+            for (int i = 0; i < front.Length; i++)
+                front[i].SetPositionAndRotation(fp[i] + (lies ? Vector3.down * 0.2f * s : Vector3.zero), fr[i]);
+            for (int i = 0; i < hind.Length; i++)
+                hind[i].SetPositionAndRotation(hp[i] + Vector3.down * (lies ? 0.3f : 0.27f) * s, Quaternion.AngleAxis(lies ? -80f : -62f, right) * hr[i]);
         }
 
         private void Follow(PlayerContext ctx)

@@ -9,6 +9,8 @@ namespace LastEmber.AI
     public class AnimalAnimator : MonoBehaviour
     {
         [SerializeField] private Animation anim;
+        [Tooltip("The Blender clips. An Animation component does not keep clips added by code, so they are listed here and added when it wakes.")]
+        [SerializeField] private AnimationClip[] clips;
         [Tooltip("Metres the animal covers in one Walk clip loop.")]
         [SerializeField] private float walkStrideMeters = 1.1f;
         [Tooltip("Metres the animal covers in one Run clip loop.")]
@@ -29,6 +31,11 @@ namespace LastEmber.AI
             brain = GetComponent<AnimalBrain>();
             body = GetComponent<CapsuleCollider>();
             if (body != null) colliderRest = body.center;
+            foreach (var clip in clips ?? System.Array.Empty<AnimationClip>())
+            {
+                string clipName = clip.name.Substring(clip.name.LastIndexOf('|') + 1);
+                if (anim[clipName] == null) anim.AddClip(clip, clipName);
+            }
             foreach (AnimationState s in anim)
                 s.wrapMode = s.name == "Death" ? WrapMode.ClampForever : s.name == "Attack" ? WrapMode.Once : WrapMode.Loop;
         }

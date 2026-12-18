@@ -13,7 +13,7 @@ namespace LastEmber.EditorTools
         private static void SetUpFurBedRecipe(RecipeDefinition r, ItemDefinition hide, ItemDefinition grass)
         {
             r.id = "fur_bed"; r.displayName = "Fur bed"; r.craftSeconds = 0f; r.output = null; r.outputCount = 1;
-            r.ingredients = new List<ItemAmount> { new ItemAmount(hide, 2), new ItemAmount(grass, 8) };
+            r.ingredients = new List<ItemAmount> { new ItemAmount(hide, 2, true), new ItemAmount(grass, 8) };
             r.tools = new List<ItemDefinition>(); r.prerequisites = new List<string>();
             r.tier = 2;
             r.canTakeApart = true;

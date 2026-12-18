@@ -10,7 +10,13 @@ namespace LastEmber.Crafting
     {
         public ItemDefinition item;
         public int count;
-        public ItemAmount(ItemDefinition item, int count) { this.item = item; this.count = count; }
+        [Tooltip("Any skin in the bag counts (the item above is only the picture), whatever animal it came from.")]
+        public bool anySkin;
+        public ItemAmount(ItemDefinition item, int count, bool anySkin = false) { this.item = item; this.count = count; this.anySkin = anySkin; }
+
+        /// <summary>How many of this ingredient the bag holds.</summary>
+        public int Held(Inventory inv) => anySkin ? inv.CountSkins() : inv.Count(item);
+        public bool Take(Inventory inv) => anySkin ? inv.RemoveSkins(count) : inv.Remove(item, count);
     }
 
     [Serializable]

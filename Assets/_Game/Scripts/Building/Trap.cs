@@ -38,6 +38,17 @@ namespace LastEmber.Building
         public State Current => state;
         /// <summary>Something is in it: it cannot be taken apart.</summary>
         public bool Occupied => state == State.Caught;
+        /// <summary>A living animal sits in this pit and can be let out.</summary>
+        public bool HoldsLiving => state == State.Caught && definition.holdsAlive;
+
+        /// <summary>Lets the animal in the pit go (it stays free, the pit is empty again).</summary>
+        public void ReleaseHeld()
+        {
+            if (!HoldsLiving) return;
+            if (held != null) held.Release();
+            held = null;
+            Change(State.Sprung);
+        }
 
         private void Start()
         {

@@ -322,7 +322,7 @@ namespace LastEmber.EditorTools
             // upright in the fist like the torch, edge towards the middle of the view (play-mode pose study)
             stoneAxe.grip = HandGrip.Torch; stoneAxe.heldEuler = new Vector3(0f, 70f, 90f); stoneAxe.heldPosition = new Vector3(-0.045f, 0.001f, 0.019f); // the haft runs through the fist
             var log = Item("log", "Log", ItemCategory.Material, 4f, 3, new Color(0.45f, 0.32f, 0.2f));
-            log.damage = 7f; log.fuelMinutes = 480f; log.heldPosition = Vector3.zero;
+            log.damage = 7f; log.fuelMinutes = 540f; log.heldPosition = Vector3.zero;
             foreach (var it in b.items.Values) EditorUtility.SetDirty(it);
 
             // --- Recipes

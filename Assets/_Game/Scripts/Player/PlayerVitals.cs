@@ -149,6 +149,12 @@ namespace LastEmber.Player
         private void SetWorn(ClothingSlot slot, string id) { if (slot == ClothingSlot.Body) wornBody = id; else if (slot == ClothingSlot.Head) wornHead = id; else if (slot == ClothingSlot.Neck) wornNeck = id; }
         /// <summary>The item id worn round the neck (an amulet), or null.</summary>
         public string WornNeck => wornNeck;
+        /// <summary>The item worn in a place (hat, body piece), or null.</summary>
+        public ItemDefinition WornItem(ClothingSlot slot)
+        {
+            var id = WornId(slot);
+            return string.IsNullOrEmpty(id) || ctx == null || ctx.Bag == null || ctx.Bag.Database == null ? null : ctx.Bag.Database.Get(id);
+        }
         public bool IsWearingId(string id) => !string.IsNullOrEmpty(id) && (wornBody == id || wornHead == id || wornNeck == id);
 
         /// <summary>Cold the worn clothes keep off, in degrees C (before wetness).</summary>

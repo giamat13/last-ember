@@ -11,6 +11,8 @@ namespace LastEmber.Crafting
         public RecipeBook(IEnumerable<RecipeDefinition> recipes) { all = new List<RecipeDefinition>(recipes); }
 
         public IReadOnlyCollection<string> KnownIds => known;
+        /// <summary>Ideas learned this session that the crafting screen has not shown opened yet (not saved: old saves start with none).</summary>
+        public readonly HashSet<string> Unseen = new HashSet<string>();
         public bool IsKnown(RecipeDefinition r) => r != null && known.Contains(r.id);
 
         /// <summary>True when every technology required by this recipe has already been discovered.</summary>
@@ -39,7 +41,9 @@ namespace LastEmber.Crafting
         {
             var recipe = all.Find(r => r != null && r.id == id);
             if (!CanDiscover(recipe)) return false;
-            return known.Add(id);
+            if (!known.Add(id)) return false;
+            Unseen.Add(id);
+            return true;
         }
 
         /// <summary>Finds a recipe by its stable technology ID.</summary>
@@ -123,14 +127,14 @@ namespace LastEmber.Crafting
 
         public static bool Sparks(RecipeDefinition r, Inventory inv)
         {
-            foreach (var ing in r.ingredients) if (ing.item == null || !inv.Has(ing.item, 1)) return false;
+            foreach (var ing in r.ingredients) if (ing.item == null || ing.Held(inv) < 1) return false;
             foreach (var t in r.tools) if (t == null || !inv.Has(t, 1)) return false;
             return true;
         }
 
         public static bool CanCraft(RecipeDefinition r, Inventory inv)
         {
-            foreach (var ing in r.ingredients) if (ing.item == null || !inv.Has(ing.item, ing.count)) return false;
+            foreach (var ing in r.ingredients) if (ing.item == null || ing.Held(inv) < ing.count) return false;
             foreach (var t in r.tools) if (t == null || !inv.Has(t, 1)) return false;
             return true;
         }
@@ -140,14 +144,14 @@ namespace LastEmber.Crafting
         {
             if (!CanCraft(r, inv)) return 0;
             int most = int.MaxValue;
-            foreach (var ing in r.ingredients) most = System.Math.Min(most, inv.Count(ing.item) / System.Math.Max(1, ing.count));
+            foreach (var ing in r.ingredients) most = System.Math.Min(most, ing.Held(inv) / System.Math.Max(1, ing.count));
             return most == int.MaxValue ? 1 : most;
         }
 
         public static bool ConsumeIngredients(RecipeDefinition r, Inventory inv)
         {
             if (!CanCraft(r, inv)) return false;
-            foreach (var ing in r.ingredients) inv.Remove(ing.item, ing.count);
+            foreach (var ing in r.ingredients) ing.Take(inv);
             return true;
         }
     }

@@ -105,6 +105,31 @@ namespace LastEmber.Crafting
 
         public bool Has(ItemDefinition item, int count = 1) => Count(item) >= count;
 
+        /// <summary>Every skin in the bag, whatever animal it came from (hide, bear fur, pelts...).</summary>
+        public int CountSkins()
+        {
+            int n = 0;
+            foreach (var s in slots) if (s != null && s.item != null && s.item.isSkin) n += s.count;
+            return n;
+        }
+
+        /// <summary>Removes count skins of any kind. Returns false if not enough.</summary>
+        public bool RemoveSkins(int count)
+        {
+            if (CountSkins() < count) return false;
+            int left = count;
+            for (int i = slots.Length - 1; i >= 0 && left > 0; i--)
+            {
+                var s = slots[i];
+                if (s == null || s.item == null || !s.item.isSkin) continue;
+                int n = Mathf.Min(left, s.count);
+                s.count -= n; left -= n;
+                if (s.count <= 0) slots[i] = null;
+            }
+            Touch();
+            return true;
+        }
+
         /// <summary>How many of the item would fit (by slots and weight).</summary>
         public int SpaceFor(ItemDefinition item)
         {

@@ -193,6 +193,16 @@ namespace LastEmber.AI
         public bool IsTrapped { get; private set; }
         private Vector3 pitEdge;
 
+        /// <summary>Lets it out of the pit: back on the ground at the edge, free to run.</summary>
+        public void Release()
+        {
+            if (!IsTrapped || IsDead) return;
+            IsTrapped = false;
+            transform.position = pitEdge;
+            agent.enabled = true;
+            agent.Warp(pitEdge);
+        }
+
         /// <summary>Falls in: sunk into the ground, unable to move, and hurt by <paramref name="hurt"/> of its full health.</summary>
         public void Trap(Vector3 at, float depth, float hurt)
         {

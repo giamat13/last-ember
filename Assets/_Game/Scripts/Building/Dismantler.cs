@@ -6,7 +6,7 @@ using LastEmber.World;
 
 namespace LastEmber.Building
 {
-    /// <summary>Hold X while looking at a stone pile or a cold fire pit to take it apart and get its materials back.</summary>
+    /// <summary>Hold X while looking at a stone pile or a cold fire pit to take it apart and get its materials back; at a pit with a live animal in it, X lets the animal go.</summary>
     public class Dismantler : MonoBehaviour
     {
         private PlayerContext ctx;
@@ -24,7 +24,7 @@ namespace LastEmber.Building
         {
             Prompt = null; Progress = -1f;
             if (ctx.InputBlocked || ctx.Vitals.IsDead || !Target(out var target, out var recipe)) { held = 0f; holding = null; return; }
-            Prompt = Loc.Get("hud.takeapart");
+            Prompt = Loc.Get(target.TryGetComponent<Trap>(out var pit) && pit.HoldsLiving ? "hud.letgo" : "hud.takeapart");
             if (!ctx.Controls.Dismantle.IsPressed()) { held = 0f; holding = null; return; }
             if (holding != target) { holding = target; held = 0f; }
             held += Time.deltaTime;
@@ -59,7 +59,12 @@ namespace LastEmber.Building
             var fire = target.GetComponent<Campfire>();
             if (fire != null && fire.IsHot) { GameEvents.Message(Loc.Get("msg.toohot"), MessageKind.Denied); return; }
 
-            if (target.TryGetComponent<Trap>(out var trap) && trap.Occupied) { GameEvents.Message(Loc.Get("msg.trapfull"), MessageKind.Denied); return; }
+            if (target.TryGetComponent<Trap>(out var trap) && trap.Occupied)
+            {
+                if (trap.HoldsLiving) { trap.ReleaseHeld(); GameEvents.Message(Loc.Get("msg.letgo")); }
+                else GameEvents.Message(Loc.Get("msg.trapfull"), MessageKind.Denied);
+                return;
+            }
 
             var shape = target.GetComponent<StoneShape>();
             if (shape != null) Refund(recipe.ingredients[0].item, shape.Count, target.transform.position);

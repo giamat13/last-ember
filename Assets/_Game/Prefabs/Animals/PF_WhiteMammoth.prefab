@@ -341,6 +341,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.AI.AnimalAnimator
   anim: {fileID: 6787025592646707483}
+  clips:
+  - {fileID: -3932873499589003850, guid: d6692b0334c60e246839ff440751b45c, type: 3}
+  - {fileID: -1786080609867913735, guid: d6692b0334c60e246839ff440751b45c, type: 3}
+  - {fileID: -399680604382589288, guid: d6692b0334c60e246839ff440751b45c, type: 3}
+  - {fileID: 5548717918487878176, guid: d6692b0334c60e246839ff440751b45c, type: 3}
+  - {fileID: 8378403539865560234, guid: d6692b0334c60e246839ff440751b45c, type: 3}
+  - {fileID: 8715857153335256704, guid: d6692b0334c60e246839ff440751b45c, type: 3}
   walkStrideMeters: 2.6
   runStrideMeters: 5
   deadColliderHeight: 0.9

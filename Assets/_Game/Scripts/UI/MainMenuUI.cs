@@ -48,7 +48,7 @@ namespace LastEmber.UI
             BuildCreateScreen();
 
             loading = UIFactory.Text("Loading", root, "", 24f, UIFactory.InkDim, TextAlignmentOptions.BottomLeft);
-            loading.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(72f, 34f), new Vector2(900f, 36f));
+            loading.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(72f, 34f), new Vector2(1100f, 80f));
 
             settings = SettingsPanel.Create(root, HideSettings);
             MenuConsole.Add(root); // debug: the christmas command works here too
@@ -913,9 +913,11 @@ namespace LastEmber.UI
 
         private void ShowError(SaveResult result) => loading.text = Loc.Get("save.error." + result);
 
+        private const int TipCount = 10;   // tip.0 .. tip.9 in Loc.cs
+
         private void LoadWorld()
         {
-            loading.text = Loc.Get("world.loading");
+            loading.text = Loc.Get("world.loading") + "\n" + Loc.Get("tip." + UnityEngine.Random.Range(0, TipCount));
             main.gameObject.SetActive(false);
             worldsScreen.gameObject.SetActive(false);
             createScreen.gameObject.SetActive(false);

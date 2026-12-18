@@ -50,7 +50,7 @@ MonoBehaviour:
   throwableWhenMastered: 0
   durability: 0
   iceDamageFactor: 1
-  fuelMinutes: 480
+  fuelMinutes: 540
   smokeMinutes: 0
   flameproof: 0
   rarity: 0

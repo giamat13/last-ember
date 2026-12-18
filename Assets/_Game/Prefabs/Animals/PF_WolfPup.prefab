@@ -556,6 +556,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.AI.AnimalAnimator
   anim: {fileID: 3343512279695021793}
+  clips:
+  - {fileID: -8427169702414493228, guid: c2d93fe120f3dfa40872ca59d34af2bb, type: 3}
+  - {fileID: -3788395339698682091, guid: c2d93fe120f3dfa40872ca59d34af2bb, type: 3}
+  - {fileID: -3608118912877121365, guid: c2d93fe120f3dfa40872ca59d34af2bb, type: 3}
+  - {fileID: 3789778010032973090, guid: c2d93fe120f3dfa40872ca59d34af2bb, type: 3}
+  - {fileID: 5791206877825802362, guid: c2d93fe120f3dfa40872ca59d34af2bb, type: 3}
+  - {fileID: 6165734561835980217, guid: c2d93fe120f3dfa40872ca59d34af2bb, type: 3}
   walkStrideMeters: 1.4
   runStrideMeters: 3.2
   deadColliderHeight: 0.25
@@ -578,7 +585,7 @@ MonoBehaviour:
   onFire: {fileID: 7453024980217241484}
   bloodPrefab: {fileID: 0}
   grownScale: 0.95
-  growDays: 6
+  adultDays: 8
   warnRange: 30
   guardRange: 10
   helpRange: 40
@@ -588,10 +595,36 @@ MonoBehaviour:
   warnEvery: 30
   scentEvery: 90
   catchUpDistance: 50
+  hurtHealth01: 0.25
   meat: {fileID: 11400000, guid: e0ce716de01623d4ca1996fcdec340be, type: 2}
+  preyHealthRatio: 0.5
+  preyHealthPerLevel: 0.15
+  scoutRadius: 35
+  scoutEvery: 8
+  stickId: stick
+  throwSpeed: 13
+  throwLift: 3
+  fetchPickRange: 1.3
+  fetchHandOverRange: 2
+  fetchExtraRange: 8
+  fetchMaxSticks: 3
+  fetchGiveUpSeconds: 40
+  homeFireRange: 15
+  homeNightsToLearn: 3
+  homeNightsToLearnKeen: 2
+  homeLead: 10
+  homeWaitDistance: 18
+  homeArriveRange: 12
+  homeOffCourseDegrees: 60
+  homeHowlEvery: 25
+  pointFarRange: 60
+  pointStillSeconds: 4
+  pointForSeconds: 8
+  pointEvery: 40
   swimSpeed: 3
   swimDepth: 0.55
   appetitePerHour: 2
+  pupAppetitePerHour: 3
   hungryAt: 70
   meatFills: 40
   mendPerHour: 4

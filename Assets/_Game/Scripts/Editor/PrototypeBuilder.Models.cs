@@ -142,6 +142,17 @@ namespace LastEmber.EditorTools
             EditorUtility.SetDirty(item);
         }
 
+        /// <summary>The Blender clips go into the animator's own list: clips added to an Animation by code are lost when the prefab is saved.</summary>
+        public static void SetAnimalClips(AnimalAnimator animator, string fbxPath)
+        {
+            var clips = AssetDatabase.LoadAllAssetsAtPath(fbxPath).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview__")).ToArray();
+            var so = new SerializedObject(animator);
+            var list = so.FindProperty("clips");
+            list.arraySize = clips.Length;
+            for (int i = 0; i < clips.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = clips[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         /// <summary>
         /// A rigged Blender animal (#35, Animals/SK_&lt;kind&gt;.fbx): the skinned model under root, its clips on a legacy
         /// Animation and an AnimalAnimator that plays them. Returns a lookup giving a socket on a bone: an empty at the
@@ -160,9 +171,8 @@ namespace LastEmber.EditorTools
             var anim = model.AddComponent<Animation>();
             anim.playAutomatically = false;
             anim.cullingType = AnimationCullingType.BasedOnRenderers;
-            foreach (var clip in AssetDatabase.LoadAllAssetsAtPath(fbxPath).OfType<AnimationClip>())
-                if (!clip.name.StartsWith("__preview__")) anim.AddClip(clip, clip.name.Substring(clip.name.LastIndexOf('|') + 1));
             var animator = root.AddComponent<AnimalAnimator>();
+            SetAnimalClips(animator, fbxPath);
             BuildUtil.Set(animator, "anim", anim);
             BuildUtil.Set(animator, "walkStrideMeters", walkStride);
             BuildUtil.Set(animator, "runStrideMeters", runStride);

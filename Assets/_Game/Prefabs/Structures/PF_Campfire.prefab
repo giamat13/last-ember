@@ -10308,7 +10308,7 @@ MonoBehaviour:
   emberGlow: {fileID: 7848805922243870888}
   heat: {fileID: 8646771602554640331}
   startFuelMinutes: 180
-  maxFuelMinutes: 480
+  maxFuelMinutes: 540
   drillSeconds: 6
   emberRelightSeconds: 1.2
   windOnSmoke: 1.6

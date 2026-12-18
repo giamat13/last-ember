@@ -106,7 +106,7 @@ Save when sleeping in a bed/shelter + autosave every 10 real minutes. On death: 
 
 ## UI
 No map, no compass. HUD: small crosshair dot, vitals only when needed, item name when looking up close.
-Inventory: slots + max weight; heavy = slower. Screens: crafting, main menu, settings (graphics, audio, controls, mouse sensitivity), pause.
+Inventory: slots + max weight; heavy = slower. Screens: crafting (category tabs, name search, "can make now" filter, compact rows that open on click; craftable first, then tier, then name), main menu, settings (graphics, audio, controls, mouse sensitivity), pause.
 English first, through Unity Localization; Hebrew later (RTL in TMP).
 
 ## Audio
