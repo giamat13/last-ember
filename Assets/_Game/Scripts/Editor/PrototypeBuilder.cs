@@ -820,6 +820,7 @@ namespace LastEmber.EditorTools
             BuildRareItemPrefabs(b);
             BuildBogItemPrefabs(b);
             BuildFruitItemPrefabs(b);
+            BuildWolfItemPrefab(b.items["wolf_pup"], b.pupPrefab); // the carried wolf: shown in the hand, and its bag icon is baked from it below
             foreach (var it in b.items.Values) ItemIconBaker.Bake(it);
         }
 
@@ -1324,9 +1325,7 @@ namespace LastEmber.EditorTools
             if (!pup) BuildUtil.Set(brain, "eyes", eyes.Cast<Object>().ToArray());
             else { BuildUtil.Set(brain, "meat", b.items["raw_meat"]); BuildUtil.Set(brain, "sleepDistance", 100000f); root.transform.localScale = Vector3.one * CompanionBrain.PupScale; }
             BuildUtil.SetLayerRecursive(root, LayerAnimal);
-            var saved = BuildUtil.SavePrefab(root, PrefabDir + "/Animals/" + root.name + ".prefab");
-            if (pup) ItemIconBaker.BakeFrom(b.items["wolf_pup"], saved); // the carried wolf has no world model: its bag icon is a picture of the pup
-            return saved;
+            return BuildUtil.SavePrefab(root, PrefabDir + "/Animals/" + root.name + ".prefab");
         }
 
         // ---------- Player ----------

@@ -20,8 +20,8 @@ MonoBehaviour:
   maxStack: 1
   icon: {fileID: 7194938779281884507, guid: da82f89a701cbb4438f765ec0fe2e8b4, type: 3}
   iconColor: {r: 0.45, g: 0.43, b: 0.4, a: 1}
-  worldPrefab: {fileID: 0}
-  heldPosition: {x: 0, y: 0, z: 0}
+  worldPrefab: {fileID: 1598684536223339033, guid: 9b99baf9c2065e64b867a58596f79184, type: 3}
+  heldPosition: {x: 0, y: -0.12, z: 0.2}
   heldEuler: {x: 0, y: 0, z: 0}
   heldScale: 1
   hungerRestore: 0
