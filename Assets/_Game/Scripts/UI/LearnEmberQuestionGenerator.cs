@@ -24,6 +24,7 @@ namespace LastEmber.UI
                 case "percentages":
                 case "statistics":
                 case "equations":
+                case "literature":
                     return true;
                 default:
                     return false;
@@ -41,6 +42,7 @@ namespace LastEmber.UI
                 case "percentages": return 14;
                 case "statistics": return 13;
                 case "equations": return 15;
+                case "literature": return 14;
                 default: return 0;
             }
         }
@@ -55,6 +57,7 @@ namespace LastEmber.UI
                 case "percentages": return Percentage(variant);
                 case "statistics": return Statistics(variant);
                 case "equations": return Equation(variant);
+                case "literature": return Literature(variant);
                 default:
                     Debug.LogWarning("Learn Ember: unknown question generator '" + generator + "'.");
                     return Equation(variant);
@@ -855,6 +858,72 @@ namespace LastEmber.UI
                         "2x = " + 2 * x + ", so x = " + x, 0.01f);
                 }
             }
+        }
+
+        /// <summary>
+        /// "A Retrieved Reformation" by O. Henry (1903, public domain), as multiple choice.
+        /// The player types the number of the right option, so it fits the numeric answer box.
+        /// </summary>
+        private static LearnEmberPanel.Question Literature(int variant)
+        {
+            switch (variant)
+            {
+                case 0: return Choice("Who wrote the short story \"A Retrieved Reformation\", where Jimmy Valentine is the hero?",
+                    "O. Henry", new[] { "Mark Twain", "Jack London", "Edgar Allan Poe" },
+                    "He was famous for stories with a surprise ending.", "It was written by O. Henry (William Sydney Porter), published in 1903.");
+                case 1: return Choice("What was Jimmy Valentine's special skill at the start of the story?",
+                    "Cracking safes", new[] { "Training horses", "Making shoes", "Writing letters" },
+                    "It is why he was in prison.", "Jimmy was a skilled safecracker.");
+                case 2: return Choice("Where was Jimmy Valentine at the very beginning of the story?",
+                    "In Sing Sing prison", new[] { "In a bank", "On a ship", "In a shoe shop" },
+                    "He was serving a sentence.", "The story opens with Jimmy in Sing Sing prison, where the warden tells him to go straight.");
+                case 3: return Choice("What name does Jimmy use in the new town?",
+                    "Ralph D. Spencer", new[] { "Ben Price", "Mike Dolan", "John Adams" },
+                    "He hides who he really is.", "Jimmy lives under the name Ralph D. Spencer.");
+                case 4: return Choice("What business does Jimmy open in the small town of Elmore, Arkansas?",
+                    "A shoe shop", new[] { "A bank", "A farm", "A hotel" },
+                    "It is an honest trade for feet.", "He opens a successful shoe business.");
+                case 5: return Choice("Why does Jimmy decide to leave his criminal life behind?",
+                    "He falls in love with Annabel Adams", new[] { "He wins a lot of money", "He is afraid of the warden", "He wants to travel the world" },
+                    "Think about who he meets in Elmore.", "Jimmy falls in love with Annabel Adams and wants to be a better man for her.");
+                case 6: return Choice("What does Annabel Adams' father do for a living?",
+                    "He is a banker", new[] { "He is a police officer", "He is a doctor", "He is a farmer" },
+                    "Think about where the new vault is.", "Mr. Adams owns the Elmore bank, which has a new burglar-proof vault.");
+                case 7: return Choice("Who is the detective who keeps hunting for Jimmy?",
+                    "Ben Price", new[] { "Mike Dolan", "Ralph Spencer", "Mr. Adams" },
+                    "He is a man with a famous name in the case files.", "Detective Ben Price recognises Jimmy's work and tracks him to Elmore.");
+                case 8: return Choice("Who is accidentally locked inside the bank vault?",
+                    "A little girl, Agatha", new[] { "Mr. Adams", "Ben Price", "The warden" },
+                    "It is a child, and everyone panics.", "Annabel's little niece Agatha is shut in the vault, and the time lock cannot be opened until morning.");
+                case 9: return Choice("What does Jimmy do when the child is trapped in the vault?",
+                    "He uses his old safecracking skills to open it", new[] { "He runs away", "He calls the detective", "He waits until morning" },
+                    "He must risk his secret.", "Jimmy opens his tool case and cracks the vault to save the child, even though it reveals who he is.");
+                case 10: return Choice("What does Ben Price do at the end of the story?",
+                    "He pretends not to recognise Jimmy and lets him go", new[] { "He arrests Jimmy", "He shoots at Jimmy", "He asks for a reward" },
+                    "He saw what Jimmy just did.", "Ben Price sees that Jimmy has truly changed, and says he must be mistaken.");
+                case 11: return Choice("What is the main theme of the story?",
+                    "A person can change and be forgiven", new[] { "Crime always pays", "Money brings happiness", "Banks are never safe" },
+                    "Look at the title.", "The theme is reformation: a person can change, and kindness can be rewarded with a second chance.");
+                case 12: return Choice("In the title, \"retrieved\" means almost the same as...",
+                    "Rescued or brought back", new[] { "Stolen", "Forgotten", "Destroyed" },
+                    "Think of a lost thing that is found again.", "To retrieve is to get something back. Here Jimmy's good character is brought back.");
+                default: return Choice("The story ends in a surprise that readers did not expect. What is this called?",
+                    "A twist ending", new[] { "A rhyme", "A prologue", "A riddle" },
+                    "O. Henry is famous for it.", "A twist ending changes how we see the story in its last lines.");
+            }
+        }
+
+        private static LearnEmberPanel.Question Choice(string question, string correct, string[] wrong,
+            string hint, string explanation)
+        {
+            var options = new List<string> { correct };
+            options.AddRange(wrong);
+            Shuffle(options);
+            int answer = options.IndexOf(correct) + 1;
+            string text = question + "\n";
+            for (int i = 0; i < options.Count; i++) text += (i + 1) + ") " + options[i] + "   ";
+            return Make(text.TrimEnd() + "\nType the number of the right answer.", answer, "(1-" + options.Count + ")",
+                hint, "The answer is " + answer + ") " + correct + ". " + explanation, 0.01f);
         }
 
         private static LearnEmberPanel.Question Make(string prompt, float answer, string unit,

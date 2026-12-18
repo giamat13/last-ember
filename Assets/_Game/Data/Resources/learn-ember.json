@@ -93,6 +93,19 @@
         "StructureChanged",
         "InventoryChanged"
       ]
+    },
+    {
+      "id": "story-jimmy-valentine",
+      "title": "Story by the fire",
+      "subtitle": "English literature: Jimmy Valentine (A Retrieved Reformation, O. Henry)",
+      "symbol": "✎",
+      "generator": "literature",
+      "cues": [],
+      "events": [
+        "FireLit",
+        "NightStarted",
+        "NewDay"
+      ]
     }
   ]
 }

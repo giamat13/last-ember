@@ -358,7 +358,7 @@ namespace LastEmber.UI
         }
 
         private static int VariantCount(Topic topic) => LearnEmberQuestionGenerator.VariantCount(topic.generator) +
-            (LearnEmberGameQuestions.World.TryRead(out _) ? LearnEmberGameQuestions.PerTopic : 0);
+            (topic.generator != "literature" && LearnEmberGameQuestions.World.TryRead(out _) ? LearnEmberGameQuestions.PerTopic : 0);
 
         private void RefreshStats(Topic topic)
         {
@@ -432,7 +432,9 @@ namespace LastEmber.UI
             missed = true;
             LearnEmberMemory.RecordMistake(topic.id, variant);
             bool usesPi = currentQuestion.prompt.Contains("π");
-            string why = LearnEmberMemory.Diagnose(value, currentQuestion.answer, usesPi);
+            // Multiple choice has no arithmetic slip to diagnose.
+            string why = topic.generator == "literature" ? null
+                : LearnEmberMemory.Diagnose(value, currentQuestion.answer, usesPi);
             string body = Loc.Format("learn.result.yours", typed) + "\n\n" +
                 Loc.Get(why ?? "learn.why.unknown") + "\n\n";
             bool reveal = attempts >= 2;

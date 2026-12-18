@@ -32,6 +32,7 @@ Each trigger asks the generator for a fresh question. The current generator fami
 - `percentages`: spoilage, growth and percentage-of-total problems
 - `statistics`: randomized averages, medians and relative frequency
 - `equations`: resource division, simple equations and linear growth
+- `literature`: multiple-choice English literature (now *A Retrieved Reformation* by O. Henry, Jimmy Valentine). The player types the number (1-4) of the right option; options are shuffled each time. Add a new story with more variants in `Literature()`.
 
 Every time one of these generators runs, it chooses a pattern and random measurements. Thus a topic can produce many different exercises without storing each question in JSON.
 
