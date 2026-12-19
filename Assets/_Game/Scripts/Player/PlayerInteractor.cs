@@ -43,6 +43,14 @@ namespace LastEmber.Player
                 CurrentAction = interactable.GetActionLabel(ctx);
             }
 
+            else if (GroundDig.TryAim(ctx, cam, settings.interactDistance, mask, out hit))
+            {
+                Current = GroundDig.Instance;
+                CurrentPoint = hit.point;
+                CurrentName = Current.GetDisplayName(ctx);
+                CurrentAction = Current.GetActionLabel(ctx);
+            }
+
             if (Current == null || CurrentAction == null) { ResetHold(); return; }
 
             float hold = Current.GetHoldSeconds(ctx);
