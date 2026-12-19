@@ -732,6 +732,7 @@ namespace LastEmber.Core
             {"hud.hang", "Hang to smoke"},
             {"msg.hung", "Hung in the smoke. It needs a fire burning close by."},
             {"msg.smoked", "Smoked and dry. It will keep for weeks."},
+            {"msg.needknife", "You need a stone knife to skin it."},
             {"msg.neededge", "You need a sharp edge to butcher it."},
             {"msg.howl", "Somewhere in the dark, wolves howl."},
             {"msg.crafting", "Working..."},

@@ -886,3 +886,30 @@ def build_items(keys=None):
 
 
 print("le_items loaded")
+
+
+def item_stone_knife(seed=53):
+    """Knapped flint blade, short wooden handle and fibre binding."""
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new('UVMap')
+    pts = [Vector((0.002 * math.sin(i * 0.3), 0.065 - i * 0.13 / 12, 0)) for i in range(13)]
+    emit_log(bm, uv, pts, [0.013 + 0.002 * math.sin(math.pi*i/12) for i in range(13)], 16, 0, random.Random(seed))
+    path = [Vector((0.014 * math.cos(i*TAU/12), -0.035-i*0.035/96, 0.014*math.sin(i*TAU/12))) for i in range(97)]
+    emit_tube(bm, uv, path, lambda k,a: 0.0018, 6, 1)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    blade = flint_piece(0.025, 0.065, 0.008, seed, leaf=True, bifacial=True, angles=64, rings=10)
+    bmesh.ops.rotate(blade, verts=blade.verts, cent=(0,0,0), matrix=Matrix.Rotation(math.pi,3,'Z'))
+    bmesh.ops.translate(blade, verts=blade.verts, vec=(0,-0.105,0))
+    mats = [shaft_material('SRC_KnifeWood'), sinew_material('SRC_KnifeBinding'), flint_material('SRC_KnifeFlint', cortex_y=10)]
+    ob = _new('SM_Item_StoneKnife', bm, mats)
+    head = mesh_object('KnifeBlade', blade, collection('Items'))
+    for mat in mats:
+        head.data.materials.append(mat)
+    for face in head.data.polygons:
+        face.material_index = 2
+    select_only(ob, head)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.join()
+    _bake_item('Item_StoneKnife', ob, 2048, max_smooth=0.65)
+    return ob
+ITEMS["stone_knife"] = item_stone_knife

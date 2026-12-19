@@ -21,7 +21,7 @@ LMB hit/use · RMB aim/draw bow/ready spear throw · Tab inventory · C crafting
 Ambient = season base + zone + time of day + weather. e.g. winter -15°C, night -6, mountains -8, strong wind -5, snow -4.
 Fire: up to +25°C within 4 m, falling off with distance. Shelter +5 and blocks wind. Cave +8.
 Clothing insulation (#43, #110), worn from the bag with WEAR, one piece for the body and one for the head, lifts a cold temperature (never past comfort): none 0, hide tunic +6, fur coat +12, double fur coat +16, hide hat +4 (best set +20). Wet clothes insulate half. Sewn with a bone needle from hide, bear fur and sinew (tier 4).
-Skinning (#53): a carcass is skinned first (hold E with a sharp edge, 35% of the butcher time), which gives the hide or fur; the second hold butchers the rest.
+Skinning (#53): a carcass is skinned first (hold E with a stone knife, 35% of the butcher time), which gives the hide or fur; the second hold butchers the rest.
 An active hide cover reduces the rate of warmth change to 0.6× in both directions (configurable); it does not change the effective air temperature.
 Wetness rises in water / rain, dries near fire or in sun.
 
@@ -75,7 +75,7 @@ Animals: hide, fur, sinew, bone, ivory (mammoth), fat.
 | 1 Bare hands | gather, drink, eat berries | — |
 | 2 First tools | sharp stone, digging stick, wooden spear, fibre rope | sharp stone = 2 flint · wooden spear = long stick + sharp stone |
 | 3 Fire & shelter | fire drill, campfire, torch, branch shelter | fire drill = 2 sticks + rope · campfire = 5 sticks + dry leaves + 4 stones · shelter = 10 branches + 15 leaves |
-| 4 Polished stone | stone axe, knife, stone-tipped spear, hide & fur clothes, bandage, splint | axe = flint + stick + sinew · fur clothes = 3 fur + sinew + bone (needle) |
+| 4 Polished stone | stone axe, knife, stone-tipped spear, hide & fur clothes, bandage, splint | axe = flint + stick + sinew · knife = sharp stone + stick + string · fur clothes = 3 fur + sinew + bone (needle) |
 | 5 Big hunt & tribe | bow & arrows, traps, hide tent, drying rack, storage, village | bow = flexible branch + sinew · tent = 4 hides + 6 poles |
 Tools wear and break; stone outlasts wood. Recipes are learned: holding the right materials makes the idea "come to mind" and it is added. No full list up front.
 

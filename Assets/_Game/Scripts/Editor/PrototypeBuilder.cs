@@ -321,6 +321,7 @@ namespace LastEmber.EditorTools
             stoneAxe.staminaFactor = 1.5f; stoneAxe.durability = 90; stoneAxe.iceDamageFactor = 1.5f;
             // upright in the fist like the torch, edge towards the middle of the view (play-mode pose study)
             stoneAxe.grip = HandGrip.Torch; stoneAxe.heldEuler = new Vector3(0f, 70f, 90f); stoneAxe.heldPosition = new Vector3(-0.045f, 0.001f, 0.019f); // the haft runs through the fist
+            BuildKnifeData(b);
             var log = Item("log", "Log", ItemCategory.Material, 4f, 3, new Color(0.45f, 0.32f, 0.2f));
             log.damage = 7f; log.fuelMinutes = 540f; log.heldPosition = Vector3.zero;
             foreach (var it in b.items.Values) EditorUtility.SetDirty(it);
@@ -783,6 +784,7 @@ namespace LastEmber.EditorTools
             Make("basket", "SM_Item_Basket", "Item_Basket", false);
             Make("sinew", "SM_Item_Sinew", "Item_Sinew", false);
             Make("fat", "SM_Item_Fat", "Item_Fat", false);
+            BuildKnifePrefab(b.items["stone_knife"]);
             Make("stone_axe", "SM_Item_StoneAxe", "Item_StoneAxe", true);
             Make("log", "SM_Item_Log", "Item_Log", true);
             Make("antler", "SM_Item_Antler", "Item_Antler", true);

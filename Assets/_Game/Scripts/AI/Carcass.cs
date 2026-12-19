@@ -49,6 +49,11 @@ namespace LastEmber.AI
             return false;
         }
 
+        private static bool HasKnife(PlayerContext p) =>
+            System.Linq.Enumerable.Any(p.Bag.Inventory.Slots, s => s != null && s.item != null && s.item.toolType == ToolType.Knife);
+
+        private bool CanCut(PlayerContext p) => SkinNext ? HasKnife(p) : HasCuttingTool(p);
+
         /// <summary>What butchering this kind gives; what does not fit the bag is left on the ground.</summary>
         public static void GiveDrops(PlayerContext p, AnimalDefinition kind, Vector3 at, Part part = Part.All)
         {
@@ -67,14 +72,14 @@ namespace LastEmber.AI
         public string GetActionLabel(PlayerContext p) => Loc.Get(SkinNext ? "hud.skin" : "hud.butcher");
 
         public float GetHoldSeconds(PlayerContext p) =>
-            animal != null && HasCuttingTool(p)
+            animal != null && CanCut(p)
                 ? animal.Definition.butcherSeconds * (SkinNext ? animal.Definition.skinShare : HasSkin ? 1f - animal.Definition.skinShare : 1f) / p.Skills.Model.GatherSpeed // practised hands cut faster
                 : 0f;
 
         public void Interact(PlayerContext p)
         {
             if (animal == null) return;
-            if (!HasCuttingTool(p)) { GameEvents.Message(Loc.Get("msg.neededge"), MessageKind.Denied); return; }
+            if (!CanCut(p)) { GameEvents.Message(Loc.Get(SkinNext ? "msg.needknife" : "msg.neededge"), MessageKind.Denied); return; }
             if (SkinNext)
             {
                 GiveDrops(p, animal.Definition, transform.position, Part.SkinOnly);
