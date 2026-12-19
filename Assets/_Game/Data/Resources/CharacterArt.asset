@@ -19,11 +19,13 @@ MonoBehaviour:
   - short02
   - long01
   - braid01
+  - curly01
   femaleHair:
   - long01
   - ponytail01
   - braid01
   - bob01
+  - curly01
   skinTint:
     serializedVersion: 2
     key0: {r: 1, g: 0.97, b: 0.95, a: 1}

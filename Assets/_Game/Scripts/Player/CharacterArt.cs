@@ -19,8 +19,8 @@ namespace LastEmber.Player
         public GameObject female;
         public RuntimeAnimatorController controller;
         [Tooltip("Hair style names, in the order the creator shows them (child SK_Hair_M_<name>).")]
-        public string[] maleHair = { "short02", "long01", "braid01" };
-        public string[] femaleHair = { "long01", "ponytail01", "braid01", "bob01" };
+        public string[] maleHair = { "short02", "long01", "braid01", "curly01" };
+        public string[] femaleHair = { "long01", "ponytail01", "braid01", "bob01", "curly01" };
         public Gradient skinTint;
         [Tooltip("Multiplies the greyscale hair and brow textures.")]
         public Gradient hairTint;
