@@ -36,6 +36,11 @@ namespace LastEmber.Crafting
         [Range(0, 1)] public float flakeChance = 0.08f;
         public float rubSeconds = 3f;
         public float rubStaminaPerSecond = 4f;
+        [Tooltip("Seconds of drilling to light a fire (dry weather, unpractised hands).")]
+        public float drillSeconds = 8f;
+        public float drillStaminaPerSecond = 5f;
+        [Tooltip("Share of the drilling speed lost in full rain or snow.")]
+        [Range(0f, 1f)] public float drillWetPenalty = 0.8f;
         public int maxScratches = 64;
 
         [Header("Carving on trees")]

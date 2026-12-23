@@ -323,7 +323,31 @@ def make_snare():
     return fit(ob, (-.282, -.022, -.040), (.142, .024, .280))
 
 
-MAKE = {"digging_stick": ("Item_DiggingStick", make_digging_stick, 1024, .25), "fishing_rod": ("Item_FishingRod", make_fishing_rod, 2048, .3),
+def make_fire_drill():
+    """Fire bow lying ready: 46 cm bent bow, its cord looped twice round a 24 cm spindle that rests in a 28 x 6 x 2 cm hearth board."""
+    t = Thing(39); n = 30; z = .033
+    bow = [V((.030 + .072 * math.sin(math.pi * k / n), .230 - .460 * k / n, z + .003 * math.sin(k * .5))) for k in range(n + 1)]; g = grown(39, .0098, .0080, n, 4)
+    t.tube(bow, lambda k, a: g(k, a) * (.8 if k in (0, n) else 1), 12, 0, capmat=3)
+    m = 24; x = lambda k: -.170 + .240 * k / m                                                                    # spindle: thick in the middle, blunt burnt foot on the board
+    prof = lambda k: .0110 * (min(1, .62 + k * .19) if k < 3 else min(1, .45 + (m - k) * .11) if k > m - 6 else 1)
+    t.tube([V((x(k), 0, z)) for k in range(m + 1)], lambda k, a: prof(k) * (1 - .05 * abs(math.sin(a * 3.5 + k * .3))), 12, 1, capmat=3)
+    r = .0110 + .0017; loop = [V((.022 + .010 * i / 24, r * math.sin(TAU * i / 12), z + r * math.cos(TAU * i / 12))) for i in range(25)]
+    a, b = bow[-2], bow[1]
+    t.strand([a.lerp(loop[0], k / 8) for k in range(8)] + loop + [loop[-1].lerp(b, k / 8) for k in range(1, 9)], .0017, 2, 6)
+    on = _on(bow, g); t.wind(on, .224, .208, 5, .0017, 2); t.wind(on, -.224, -.208, 5, .0017, 2)
+    c = V((-.112, 0, .010)); rows = 14
+    for ring in t.tube([c + V((0, -.140 + .280 * k / rows, 0)) for k in range(rows + 1)], lambda k, a: .03, 24, 1, capmat=3):   # round tube pressed into a split board
+        for v in ring:
+            d = V((v.co.x - c.x, 0, v.co.z - c.z)).normalized(); f = (abs(d.x) ** 7 + abs(d.z) ** 7) ** (-1 / 7)
+            v.co.x = c.x + d.x * f * (.030 + .0016 * noise.noise(V((v.co.y * 22, d.x, 3)))); v.co.z = c.z + d.z * f * .010
+    for y in (-.085, -.045, .045):                                                                                # burnt sockets, each with its notch to the edge
+        t.tube([V((c.x, y, .0165)), V((c.x, y, .0206))], lambda k, a: .0088, 14, 4)
+        t.tube([V((c.x - .006, y, .0190)), V((c.x - .0315, y, .0190))], lambda k, a: .0015 + .0018 * k, 6, 4)
+    return t.done("SM_Item_FireDrill", [bark("H_DrillBark", tint=(108, 88, 68), bare=.25, tile=.25), wood("H_DrillWood", (168, 136, 94), tile=.18), cord("H_DrillCord", (140, 112, 74), .010, .5, .85),
+                                        cut_end("H_DrillEnd"), wood("H_DrillChar", (26, 20, 16), tile=.1, rough=(.8, .95))])
+
+
+MAKE = {"fire_drill": ("Item_FireDrill", make_fire_drill, 1024, .25), "digging_stick": ("Item_DiggingStick", make_digging_stick, 1024, .25), "fishing_rod": ("Item_FishingRod", make_fishing_rod, 2048, .3),
         "bone": ("Item_Bone", make_bone, 1024, .45), "bone_awl": ("Item_BoneAwl", make_bone_awl, 512, .5), "bone_needle": ("Item_BoneNeedle", make_bone_needle, 512, .55),
         "bone_hook": ("Item_BoneHook", make_bone_hook, 512, .5), "antler": ("Item_Antler", make_antler, 1024, .4),
         "antler_pick": ("Item_AntlerPick", make_antler_pick, 1024, .4), "snare": ("Snare", make_snare, 1024, .2)}

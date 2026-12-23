@@ -7,11 +7,13 @@ namespace LastEmber.Player
 {
     /// <summary>
     /// What happens when the player tries things: striking pyrite throws sparks, stone on stone may knock off a
-    /// flake, a sharp edge scratches hard surfaces, and a stick spun on dry wood smokes.
+    /// flake, a sharp edge scratches hard surfaces, a stick spun on dry wood smokes, and a fire drill (#39) lights it.
     /// </summary>
     public class PlayerExperiments : MonoBehaviour
     {
         private const float SparkReach = 2.4f;
+        private const string DrillId = "fire_drill";
+        private float drilled;
 
         private PlayerContext ctx;
         private PlayerEquipment equipment;
@@ -100,6 +102,8 @@ namespace LastEmber.Player
             Prompt = null;
             var held = ctx.HeldItem;
             var bag = ctx.Bag.Inventory;
+            if (held != null && held.id == DrillId) { rubbed = 0f; Drill(bag); return; }
+            drilled = 0f;
             bool stick = held != null && held == settings.stick;
             // Dry wood to spin it on: a second stick from the bag, or the wood in a cold fire pit.
             bool canRub = stick && !ctx.InputBlocked && !ctx.Vitals.IsDead
@@ -126,6 +130,43 @@ namespace LastEmber.Player
             GameEvents.Cue(CueType.RubStick);
             GameEvents.SkillPractice(Skill.Hands, "rub", 1f, true);
         }
+
+        /// <summary>Hold aim at a cold fire pit with tinder in the bag: slower than a lucky spark, but sure in dry weather.</summary>
+        private void Drill(Inventory bag)
+        {
+            var target = ctx.InputBlocked || ctx.Vitals.IsDead ? null : SparkTarget();
+            if (target == null || !target.CanCatch) { drilled = 0f; return; }
+            Prompt = Loc.Get("hud.drill");
+            if (!ctx.Controls.Aim.IsPressed()) { drilled = 0f; return; }
+            if (!bag.Has(settings.tinder))
+            {
+                if (ctx.Controls.Aim.WasPressedThisFrame()) GameEvents.Message(Loc.Get("msg.notinder"), MessageKind.Denied);
+                return;
+            }
+            if (!ctx.Vitals.Model.TrySpendStamina(settings.drillStaminaPerSecond * ctx.Vitals.Model.StaminaDrainScale * Time.deltaTime)) { drilled = 0f; return; }
+
+            float wet = ctx.Vitals.Sheltered ? 0f : Mathf.Max(Weather.Rain, Weather.Snowfall);
+            drilled += Time.deltaTime * DrillRate(settings, ctx.Skills.Model.DrillSpeed, wet);
+            puff -= Time.deltaTime;
+            if (puff <= 0f)
+            {
+                puff = 0.5f;
+                var cam = ctx.Camera.transform;
+                Burst(ref smoke, settings.smokePuffPrefab, cam.position + cam.forward * 0.8f + Vector3.down * 0.35f,
+                    Mathf.CeilToInt(8f * drilled / settings.drillSeconds));
+                PlayerAudio.Play(PlayerAudio.Sfx.Drill, 0.6f);
+            }
+            if (drilled < settings.drillSeconds) return;
+            drilled = 0f;
+            bag.Remove(settings.tinder, 1);
+            target.Catch();
+            GameEvents.SkillPractice(Skill.Hands, "drill", 2f);
+            bag.WearSlot(equipment.SelectedSlot);
+        }
+
+        /// <summary>Drilling progress per second: practised hands are quicker, rain and snow slow it badly.</summary>
+        public static float DrillRate(ProgressSettings s, float handsSpeed, float wet) =>
+            handsSpeed * (1f - s.drillWetPenalty * Mathf.Clamp01(wet));
 
         /// <summary>One pooled system per effect, moved to where it is needed.</summary>
         private static void Burst(ref ParticleSystem system, ParticleSystem prefab, Vector3 point, int count)
