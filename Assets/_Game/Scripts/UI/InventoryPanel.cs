@@ -65,6 +65,8 @@ namespace LastEmber.UI
             title = pr.Find("Title").GetComponent<TextMeshProUGUI>();
             title.text = Loc.Get("inv.title");
             title.characterSpacing = 4f;
+            title.alignment = TextAlignmentOptions.TopLeft; // centred it ran under the Close button
+            title.margin = new Vector4(40f, 0f, 0f, 0f);
 
             UIFactory.Button("Close", pr, Loc.Get("ui.close"),
                 () => gameObject.SetActive(false), 116f, 36f, 16f)

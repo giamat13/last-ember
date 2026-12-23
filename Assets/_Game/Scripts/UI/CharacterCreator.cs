@@ -214,6 +214,13 @@ namespace LastEmber.UI
                     tile.colors = colours;
                     Destroy(tile.GetComponentInChildren<TextMeshProUGUI>().gameObject);
                 }
+                else
+                {
+                    var text = tile.GetComponentInChildren<TextMeshProUGUI>();
+                    text.enableAutoSizing = true; // "Neanderthal" shrinks instead of breaking in the middle
+                    text.fontSizeMin = 12f;
+                    text.fontSizeMax = 22f;
+                }
                 marks[i] = UIFactory.Image("Mark", tile.transform, UIFactory.Ember, label != null ? UIFactory.ButtonFrame : UIFactory.Ring);
                 marks[i].rectTransform.Stretch(label != null ? 0f : -5f);
                 if (label != null) { marks[i].color = new Color(1f, 0.5f, 0.2f, 0.55f); marks[i].transform.SetSiblingIndex(0); }

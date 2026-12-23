@@ -13,7 +13,7 @@ namespace LastEmber.UI
         };
         private const float Spacing = 46f, BulbSize = 13f, Sag = 14f, TwinkleSpeed = 1.6f;
 
-        private readonly bool eve = UIFactory.FestiveEve; // Christmas Eve: brighter, livelier
+        private bool eve; // Christmas Eve: brighter, livelier
         private readonly List<(Image bulb, Image glow, float phase, Color colour)> bulbs = new List<(Image, Image, float, Color)>();
 
         public static void Add(RectTransform panel)
@@ -25,6 +25,7 @@ namespace LastEmber.UI
 
         private void Build(float width)
         {
+            eve = UIFactory.FestiveEve; // not a field initializer: it reads PlayerPrefs, which Unity forbids there
             var rt = (RectTransform)transform;
             int n = Mathf.Max(3, Mathf.FloorToInt((width - 36f) / Spacing));
             float span = width - 36f;
