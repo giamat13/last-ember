@@ -207,4 +207,18 @@ public static class GfxShot
         }
         return "none";
     }
+
+    /// <summary>Midnight pictures: new moon, new moon under clouds, full moon. Tries these light values (floor 0 = as saved).</summary>
+    public static async Task<string> Nights(string prefix, float moonless, float full, float moon, float glow)
+    {
+        var t = UnityEditor.AssetDatabase.LoadAssetAtPath<TimeSettings>("Assets/_Game/Data/Settings/TimeSettings.asset");
+        if (moonless > 0f) { t.moonlessAmbient = moonless; t.fullMoonAmbient = full; t.moonMaxIntensity = moon; t.nightSky = new Color(0.05f, 0.062f, 0.095f) * glow; }
+        var clock = Object.FindAnyObjectByType<TimeOfDay>(); string log = "";
+        foreach (var (n, day, w) in new[] { ("new", 19, WeatherOverride.Clear), ("newcloud", 19, WeatherOverride.Cloudy), ("full", 4, WeatherOverride.Clear) })
+        {
+            Weather.Override = w; Settle(w); clock.SetTime(day * 24.0 + 23.7); await Task.Delay(2500);
+            log += $"{n}: moon {GameClock.MoonLight:F2} up {RenderSettings.ambientSkyColor} | "; await Shot(prefix + "_" + n, 1600, 900);
+        }
+        return log;
+    }
 }

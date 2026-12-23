@@ -72,6 +72,11 @@ namespace LastEmber.Player
             force.space = ParticleSystemSimulationSpace.World;
             Vector3 wind = WindSystem.Direction * WindSystem.Strength * 0.6f;
             force.x = wind.x; force.y = 0.05f; force.z = wind.z;
+            // the vapour has no light of its own: as bright as the sky and the sun around it
+            var sun = RenderSettings.sun;
+            float lit = Mathf.Clamp01(RenderSettings.ambientSkyColor.grayscale + (sun != null ? sun.intensity : 0f));
+            var main = puff.main;
+            main.startColor = new Color(0.86f * lit, 0.88f * lit, 0.9f * lit, 0.11f);
             puff.Emit(n);
         }
     }

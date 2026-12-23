@@ -103,7 +103,7 @@ namespace LastEmber.EditorTools
             t.shadeBoost = ElevationCurve((-90f, 2.6f), (0f, 2.6f), (5f, 2.2f), (15f, 1.7f), (30f, 1.45f), (90f, 1.4f));
             t.fogDensity = Curve((0, 0.012f), (5f, 0.014f), (7f, 0.018f), (10f, 0.008f), (18f, 0.008f), (21f, 0.011f), (24, 0.012f));
             t.visibleFog = Curve((0, 0.0008f), (5f, 0.002f), (6.5f, 0.0032f), (8f, 0.0012f), (10f, 0.0003f), (18f, 0.0003f), (21f, 0.0008f), (24, 0.0008f));
-            t.moonMaxIntensity = 0.09f;
+            t.moonMaxIntensity = 0.3f; t.moonlessAmbient = 60f; t.fullMoonAmbient = 65f; t.nightSky = new Color(0.11f, 0.136f, 0.21f);
             t.moonColor = new Color(0.72f, 0.8f, 0.95f);
             t.latitude = 46f;
             t.starCatalog = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Game/Data/Sky/Stars_BSC5.txt");

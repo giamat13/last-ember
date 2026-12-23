@@ -215,7 +215,7 @@ MonoBehaviour:
   overcastLight: 0.5
   groundTint: {r: 0.44, g: 0.45, b: 0.34, a: 1}
   snowTint: {r: 0.86, g: 0.87, b: 0.89, a: 1}
-  nightSky: {r: 0.05, g: 0.062, b: 0.095, a: 1}
+  nightSky: {r: 0.11, g: 0.136, b: 0.21, a: 1}
   nightAmbient: {r: 0.03, g: 0.034, b: 0.045, a: 1}
   fairClouds: {x: 0.28, y: 0.56}
   cloudChangePerHour: 0.13
@@ -374,13 +374,13 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  moonMaxIntensity: 0.09
+  moonMaxIntensity: 0.3
   moonColor: {r: 0.72, g: 0.8, b: 0.95, a: 1}
   eclipseMoonColor: {r: 0.75, g: 0.28, b: 0.12, a: 1}
   eclipseMoonLight: 0.35
   starFallMagnitude: 0.8
-  moonlessAmbient: 5
-  fullMoonAmbient: 7
+  moonlessAmbient: 60
+  fullMoonAmbient: 65
   latitude: 46
   starCatalog: {fileID: 4900000, guid: a5f18b0cafcb30a4e8bc639e98654096, type: 3}
   starMaterial: {fileID: 2100000, guid: badc408cfb0f95d448b648db040af4f0, type: 2}

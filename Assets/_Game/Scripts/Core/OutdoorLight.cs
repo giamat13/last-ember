@@ -61,15 +61,15 @@ namespace LastEmber.Core
 
             // never quite black: on every screen you must see a little
             o.night = s.nightSky.linear * dark;
-            Color floor = s.nightAmbient.linear * (Mathf.Lerp(s.moonlessAmbient, s.fullMoonAmbient, moonShare) * dark);
+            Color floor = s.nightAmbient.linear * Mathf.Lerp(s.moonlessAmbient, s.fullMoonAmbient, moonShare);
             if (moonRed > 0f)
             {
                 // the eclipse reddens the whole night
                 floor = Color.Lerp(floor, moonColor * floor.grayscale * 1.6f, moonRed);
                 o.night = Color.Lerp(o.night, moonColor * o.night.grayscale * 1.6f, moonRed);
             }
-            o.up += floor; o.side += floor * 0.7f; o.ground += floor * 0.35f;
-            o.overcastSky += floor;
+            o.up = AtLeast(o.up, floor); o.side = AtLeast(o.side, floor * 0.7f); o.ground = AtLeast(o.ground, floor * 0.35f);
+            o.overcastSky = AtLeast(o.overcastSky, floor);
             return o;
         }
 
@@ -79,6 +79,10 @@ namespace LastEmber.Core
             Color c = air.Horizon(view, sunDir) * (Mathf.PI * sunPower) + Mul(air.Horizon(view, moonDir), moonPower) * Mathf.PI + night * 1.8f;
             return Color.Lerp(c, overcastSky / 3f, overcast);
         }
+
+        /// <summary>Never darker than the floor, which vanishes in brighter light: dusk fades into night without a bump.</summary>
+        private static Color AtLeast(Color c, Color floor) => new Color(Mathf.Sqrt(c.r * c.r + floor.r * floor.r),
+            Mathf.Sqrt(c.g * c.g + floor.g * floor.g), Mathf.Sqrt(c.b * c.b + floor.b * floor.b), 1f);
 
         public static Color Mul(Color a, Color b) => new Color(a.r * b.r, a.g * b.g, a.b * b.b, 1f);
 
