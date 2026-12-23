@@ -19,7 +19,7 @@ namespace LastEmber.UI
         public static readonly string[] Ids =
         {
             "danger", "death", "hurt", "cold", "thirsty", "hungry", "tired", "water", "carcass", "raw", "unknown",
-            "spear", "torch", "ember", "rod", "bed", "trap", "build", "idea", "skill", "throw",
+            "spear", "torch", "ember", "rod", "bed", "trap", "build", "idea", "skill", "throw", "bow",
         };
 
         public readonly HashSet<string> Seen = new HashSet<string>();
@@ -124,6 +124,7 @@ namespace LastEmber.UI
                 case "raw": return Carrying(ctx, i => i.cookedResult != null, "raw");
                 case "unknown": return Carrying(ctx, i => i.IsFood && !ItemKnowledge.IsKnown(i), "unknown");
                 case "spear": return Carrying(ctx, i => i.toolType == ToolType.Spear, "spear");
+                case "bow": return Carrying(ctx, i => i.shoots != null, "bow");
                 case "throw": return Carrying(ctx, i => i.throwable && i.toolType != ToolType.Spear, "throw");
                 case "torch": return Carrying(ctx, i => i.grip == HandGrip.Torch && !i.smoulders, "torch");
                 case "ember": return Carrying(ctx, i => i.smoulders, "ember");

@@ -916,7 +916,7 @@ namespace LastEmber.UI
 
         private void ShowError(SaveResult result) => loading.text = Loc.Get("save.error." + result);
 
-        private const int TipCount = 10;   // tip.0 .. tip.9 in Loc.cs
+        private const int TipCount = 11;   // tip.0 .. tip.10 in Loc.cs
 
         private void LoadWorld()
         {

@@ -16,6 +16,8 @@ namespace LastEmber.Net
     {
         private const string SnapChannel = "animals", HitChannel = "ahit", ButcherChannel = "abutcher", BloodChannel = "ablood";
 
+        private const int MaxArrows = 60; // numbers from the network are not trusted beyond this
+
         [Tooltip("A guest closer than this (m) to the host sees the host's animals.")]
         [SerializeField] private float shareDistance = 150f;
         [SerializeField] private float sendSeconds = 0.2f;
@@ -23,9 +25,9 @@ namespace LastEmber.Net
         [SerializeField] private float staleSeconds = 2f;
         [SerializeField] private float followSpeed = 10f;
 
-        [Serializable] private class Animal { public int id; public string kind; public Vector3 p; public float y, s, h; public bool dead; }
+        [Serializable] private class Animal { public int id; public string kind; public Vector3 p; public float y, s, h; public bool dead; public int arrows; }
         [Serializable] private class Snapshot { public Vector3 host; public List<Animal> a = new List<Animal>(); }
-        [Serializable] private class Hit { public int id; public float damage; public bool fire; public Vector3 point, dir; }
+        [Serializable] private class Hit { public int id; public float damage; public bool fire, arrow; public Vector3 point, dir; }
 
         [Serializable] private class Blood { public Vector3 p; public float s; }
 
@@ -97,7 +99,7 @@ namespace LastEmber.Net
                     if (b == null || !b.gameObject.activeSelf || b.Definition == null) continue;
                     int id = b.GetInstanceID();
                     hostAnimals[id] = b;
-                    snap.a.Add(new Animal { id = id, kind = b.Definition.id, p = b.transform.position, y = b.transform.eulerAngles.y, s = b.CurrentSpeed, h = b.Health01, dead = b.IsDead });
+                    snap.a.Add(new Animal { id = id, kind = b.Definition.id, p = b.transform.position, y = b.transform.eulerAngles.y, s = b.CurrentSpeed, h = b.Health01, dead = b.IsDead, arrows = b.StuckArrows });
                 }
             CoopNet.SendToGuests(SnapChannel, JsonUtility.ToJson(snap));
         }
@@ -139,10 +141,11 @@ namespace LastEmber.Net
                 s.pos = a.p; s.yaw = a.y;
                 s.brain.ProxySpeed = a.s;
                 s.brain.ShowHealth(a.h);
+                s.brain.StuckArrows = Mathf.Clamp(a.arrows, 0, MaxArrows);
                 if (a.dead && !s.dead)
                 {
                     s.dead = true;
-                    s.brain.Restore(new LastEmber.Core.AnimalSave { dead = true, position = a.p, yaw = a.y, diedAtHour = LastEmber.Core.GameClock.TotalHours });
+                    s.brain.Restore(new LastEmber.Core.AnimalSave { dead = true, position = a.p, yaw = a.y, diedAtHour = LastEmber.Core.GameClock.TotalHours, arrows = s.brain.StuckArrows });
                 }
             }
             var gone = new List<int>();
@@ -173,7 +176,7 @@ namespace LastEmber.Net
         {
             int id = IdOf(b);
             if (id == 0 || !CoopNet.IsGuest) return;
-            CoopNet.SendToHost(HitChannel, JsonUtility.ToJson(new Hit { id = id, damage = hit.Damage, fire = hit.Fire, point = hit.Point, dir = hit.Direction }));
+            CoopNet.SendToHost(HitChannel, JsonUtility.ToJson(new Hit { id = id, damage = hit.Damage, fire = hit.Fire, arrow = hit.Arrow, point = hit.Point, dir = hit.Direction }));
         }
 
         private static void Butchered(int id)
@@ -189,7 +192,7 @@ namespace LastEmber.Net
             try { h = JsonUtility.FromJson<Hit>(text); } catch (ArgumentException) { return; }
             if (h == null || !float.IsFinite(h.damage) || !float.IsFinite(h.point.x) || !float.IsFinite(h.dir.x)) return;
             if (!instance.hostAnimals.TryGetValue(h.id, out var b) || b == null || b.IsDead) return;
-            b.TakeHit(new HitInfo { Damage = Mathf.Clamp(h.damage, 0f, 500f), Fire = h.fire, Point = h.point, Direction = h.dir });
+            b.TakeHit(new HitInfo { Damage = Mathf.Clamp(h.damage, 0f, 500f), Fire = h.fire, Arrow = h.arrow && b.StuckArrows < MaxArrows, Point = h.point, Direction = h.dir });
         }
 
         /// <summary>The host laid a drop of blood: lay the same one here, while the host's animals are shown.</summary>

@@ -5831,6 +5831,70 @@ MonoBehaviour:
     m_Key: plant/Tall grass
     m_Metadata:
       m_Items: []
+  - m_Id: 22364673716224
+    m_Key: tip.10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659264
+    m_Key: tutorial.tip.bow.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659265
+    m_Key: tutorial.tip.bow.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659266
+    m_Key: msg.noarrows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659267
+    m_Key: msg.butchered.arrows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659268
+    m_Key: pad/tutorial.tip.bow.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659269
+    m_Key: item/arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659270
+    m_Key: item.text/arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659271
+    m_Key: item/bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659272
+    m_Key: item.text/bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659273
+    m_Key: item/feather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659274
+    m_Key: item.text/feather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659275
+    m_Key: recipe/arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659276
+    m_Key: recipe.idea/arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659277
+    m_Key: recipe/bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659278
+    m_Key: recipe.idea/bow
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

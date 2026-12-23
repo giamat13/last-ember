@@ -16,7 +16,8 @@ namespace LastEmber.Player
             held.localPosition = Vector3.zero;
             held.localRotation = Quaternion.Euler(item.heldEuler);
             held.localScale = Vector3.one * item.heldScale;
-            if (TryLocalBounds(held, held.parent, out var b)) held.localPosition = item.heldPosition - b.center;
+            if (item.grip == HandGrip.Bow) held.localPosition = item.heldPosition; // held at its handle, not at the middle of wood and string
+            else if (TryLocalBounds(held, held.parent, out var b)) held.localPosition = item.heldPosition - b.center;
             else held.localPosition = item.heldPosition;
         }
 

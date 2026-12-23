@@ -43,7 +43,15 @@ namespace LastEmber.Player
         /// <summary>A swing that touched something solid, or nothing (collider null).</summary>
         public event System.Action<ItemDefinition, RaycastHit> Struck;
 
-        private void Awake() => ctx = GetComponent<PlayerContext>();
+        /// <summary>Draws and shoots when a bow is in the hand.</summary>
+        public PlayerBow Bow { get; private set; }
+
+        private void Awake()
+        {
+            ctx = GetComponent<PlayerContext>();
+            Bow = gameObject.AddComponent<PlayerBow>();
+            Bow.Init(ctx, hands);
+        }
         private void OnEnable() => GameEvents.OnInventoryChanged += RefreshVisual;
         private void OnDisable() => GameEvents.OnInventoryChanged -= RefreshVisual;
 
@@ -58,7 +66,7 @@ namespace LastEmber.Player
                 else if (strikeIn < 0f) Strike(strikeItem, strikeHeavy);
             }
             var c = ctx.Controls;
-            if (ctx.InputBlocked || ctx.Vitals.IsDead) { IsAiming = false; hands.SetAiming(false); return; }
+            if (ctx.InputBlocked || ctx.Vitals.IsDead) { IsAiming = false; hands.SetAiming(false); Bow.Tick(null, null, selected); return; }
 
             if (c.Slot1.WasPressedThisFrame()) Select(0);
             if (c.Slot2.WasPressedThisFrame()) Select(1);
@@ -77,7 +85,8 @@ namespace LastEmber.Player
             IsAiming = item != null && item.CanThrow(ctx.Skills.Model.Level01(Skill.Throwing)) && c.Aim.IsPressed();
             hands.SetAiming(IsAiming);
 
-            if (BuildModeActive) return;
+            Bow.Tick(BuildModeActive ? null : item, HeldVisual, selected);
+            if (BuildModeActive || (item != null && item.shoots != null)) return;
             if (c.Use.WasPressedThisFrame() && cooldown <= 0f) Use(item);
         }
 

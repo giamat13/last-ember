@@ -3849,7 +3849,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021203509
-    m_Localized: 'Throw aim ON: aim a throw to see where it will hit'
+    m_Localized: 'Throw aim ON: aim a throw or draw a bow to see where it will hit'
     m_Metadata:
       m_Items: []
   - m_Id: 4021203510
@@ -6083,6 +6083,78 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4021204037
     m_Localized: Tall grass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364673716224
+    m_Localized: Rain slackens a bow string. Shoot from closer when it is wet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659264
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659265
+    m_Localized: Take it in your hand with arrows in the bag. Hold the left mouse
+      button to draw and let go to shoot; the right one lets the string down. Draw
+      all the way for a strong shot, and aim a little high from afar. Press E to
+      take an arrow back; one stuck in an animal comes back when you butcher it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659266
+    m_Localized: You have no {0} to shoot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659267
+    m_Localized: 'You butchered the {0} and took back your arrows: {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659268
+    m_Localized: Take it in your hand with arrows in the bag. Hold RT to draw and
+      let go to shoot; LT lets the string down. Draw all the way for a strong shot,
+      and aim a little high from afar. Press X to take an arrow back; one stuck in
+      an animal comes back when you butcher it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659269
+    m_Localized: Arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659270
+    m_Localized: A straight shaft with a stone point and feathers. It needs a bow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659271
+    m_Localized: Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659272
+    m_Localized: A bent branch and a sinew string. With arrows in the bag it kills
+      from afar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659273
+    m_Localized: Feather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659274
+    m_Localized: Light and stiff. It keeps an arrow flying straight.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659275
+    m_Localized: Arrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659276
+    m_Localized: Feathers at the tail would keep a thin shaft flying straight.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659277
+    m_Localized: Bow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22364715659278
+    m_Localized: A bent branch wants to spring back. A cord across it could throw
+      a small spear farther than my arm.
     m_Metadata:
       m_Items: []
   references:

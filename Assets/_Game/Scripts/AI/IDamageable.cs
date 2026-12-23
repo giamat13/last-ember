@@ -10,6 +10,8 @@ namespace LastEmber.AI
         public GameObject Source;
         /// <summary>Struck with something burning (a lit torch).</summary>
         public bool Fire;
+        /// <summary>An arrow that stays in the wound (#68).</summary>
+        public bool Arrow;
     }
 
     public interface IDamageable

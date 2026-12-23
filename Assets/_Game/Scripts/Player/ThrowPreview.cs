@@ -41,15 +41,16 @@ namespace LastEmber.Player
         private void LateUpdate()
         {
             var item = equipment.HeldItem;
-            bool show = On && equipment.IsAiming && item != null;
+            bool shooting = equipment.Bow.Drawing;
+            bool show = On && item != null && (equipment.IsAiming || shooting);
             int count = 0;
             bool hit = false;
             if (show)
             {
                 var cam = ctx.Camera.transform;
                 // the same start and flight as ThrownProjectile
-                count = ThrownProjectile.Predict(cam.position + cam.forward * 0.6f + cam.right * 0.15f,
-                    cam.forward * item.throwSpeed, Step, points, out hit);
+                count = ThrownProjectile.Predict(shooting ? PlayerBow.Start(cam) : cam.position + cam.forward * 0.6f + cam.right * 0.15f,
+                    cam.forward * (shooting ? equipment.Bow.Speed : item.throwSpeed), Step, points, out hit);
             }
             line.enabled = show;
             mark.gameObject.SetActive(hit);

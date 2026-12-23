@@ -11,6 +11,8 @@ namespace LastEmber.AI
     {
         [SerializeField] private float rotGameHours = 36f;
 
+        private const string ArrowId = "arrow";
+
         /// <summary>Which of the drops: all at once (a trap), the skin first, or the rest once it is skinned (#53).</summary>
         public enum Part { All, SkinOnly, WithoutSkin }
 
@@ -88,7 +90,14 @@ namespace LastEmber.AI
                 return;
             }
             GiveDrops(p, animal.Definition, transform.position, HasSkin ? Part.WithoutSkin : Part.All);
-            GameEvents.Message(Loc.Format("msg.butchered", animal.Definition.Title));
+            var arrow = animal.StuckArrows > 0 ? p.Bag.Database.Get(ArrowId) : null;
+            if (arrow != null)
+            {
+                int given = p.Bag.Give(arrow, animal.StuckArrows);
+                if (given < animal.StuckArrows)
+                    WorldItem.Spawn(new ItemStack(arrow, animal.StuckArrows - given, GameClock.TotalHours), transform.position + Vector3.up * 0.4f, Quaternion.identity);
+            }
+            GameEvents.Message(arrow != null ? Loc.Format("msg.butchered.arrows", animal.Definition.Title, animal.StuckArrows) : Loc.Format("msg.butchered", animal.Definition.Title));
             animal.Despawn();
         }
     }

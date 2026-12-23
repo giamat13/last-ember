@@ -170,10 +170,11 @@ namespace LastEmber.Player
             float aim = Mathf.SmoothStep(0f, 1f, aimBlend);
             sprintBlend = Mathf.MoveTowards(sprintBlend, m.IsSprinting && m.HorizontalSpeed > 4f ? 1f : 0f, dt * 3f);
             holdBlend = Mathf.MoveTowards(holdBlend, holding ? 1f : 0f, dt * 4f);
-            torchBlend = Mathf.MoveTowards(torchBlend, holding && grip == HandGrip.Torch ? 1f : 0f, dt * 4f);
+            torchBlend = Mathf.MoveTowards(torchBlend, holding && grip != HandGrip.Fist ? 1f : 0f, dt * 4f);
 
             // Right arm: offsets in camera space, turns about the elbow.
             Vector3 rOff = new Vector3(sway.x, sway.y, 0f) + bob + shiver + Vector3.up * breathe * 0.004f;
+            Vector3 carried = rOff;
             Quaternion rTurn = Quaternion.Euler(-sway.y * swayDegrees * 20f + breathe * 0.6f, sway.x * swayDegrees * 20f, bobRoll - sway.x * swayDegrees * 10f);
             rTurn *= Quaternion.Euler(new Vector3(15f, -10f, 10f) * sprintBlend);
             rOff += new Vector3(0.05f, 0.12f, -0.15f) * aim;          // raise spear over shoulder
@@ -265,6 +266,70 @@ namespace LastEmber.Player
             lOff += (WorkLeft + BrewBase + brewLeftExtra) * bw;
             lTurn *= Quaternion.Euler((WorkLeftEuler + brewLeftEuler) * bw);
             Pose(leftArm, leftRest, leftRestRot, lOff, lTurn);
+            PoseBow(dt, carried);
+        }
+
+        [Header("Bow (#68): camera space, for a bow in the right hand; the arms are then mirrored, so the left one holds it")]
+        [SerializeField] private Vector3 bowCarry = new Vector3(0.24f, -0.2f, 0.55f);
+        [SerializeField] private Vector3 bowCarryEuler = new Vector3(12f, 25f, -15f);
+        [SerializeField] private Vector3 bowAim = new Vector3(0.07f, -0.13f, 0.62f);
+        [SerializeField] private Vector3 bowAimEuler = new Vector3(0f, 0f, 5f);
+        [Tooltip("Turn of the arm that pulls the string.")]
+        [SerializeField] private Vector3 bowPullEuler = new Vector3(-6f, 35f, -40f);
+        [Tooltip("The hollow of that hand's fingers, on the arm.")]
+        [SerializeField] private Vector3 pullHand = new Vector3(0f, -0.034f, 0.084f);
+        [Tooltip("Share of the real draw that is shown: at full draw the hand is beside the cheek, out of sight.")]
+        [SerializeField, Range(0f, 1f)] private float bowPullShown = 0.5f;
+        [Tooltip("Where the arrow lies on the bow: beside the handle and above the fist (m), and its nock to its middle.")]
+        [SerializeField] private Vector3 arrowRest = new Vector3(0.03f, 0.07f, 0.33f);
+        private Transform bow, bowArrow;
+        private ItemDefinition bowItem;
+        private SkinnedMeshRenderer bowMesh;
+        private float bowDraw, bowPull, bowRaise, bowGrab;
+        private Vector2 bowWander;
+
+        /// <summary>Each frame: the bow in the hand (null = none), the arrow on its string, the draw (0..1) and how far off (degrees) the aim is.</summary>
+        public void SetBow(Transform model, ItemDefinition item, Transform arrow, float draw01, Vector2 wander)
+        {
+            if (model != bow) { bow = model; bowMesh = model != null ? model.GetComponentInChildren<SkinnedMeshRenderer>() : null; bowPull = bowRaise = bowGrab = 0f; }
+            bowItem = item; bowArrow = arrow; bowDraw = draw01; bowWander = wander;
+        }
+
+        private void PoseBow(float dt, Vector3 carried)
+        {
+            transform.localScale = new Vector3(bow != null ? -1f : 1f, 1f, 1f);
+            if (bow == null) return;
+            bool drawing = bowArrow != null;
+            bowRaise = Mathf.MoveTowards(bowRaise, drawing ? 1f : 0f, dt * (drawing ? 5f : 2f));
+            bowGrab = Mathf.MoveTowards(bowGrab, drawing ? 1f : 0f, dt * (drawing ? 8f : 4f));
+            bowPull = Mathf.MoveTowards(bowPull, bowDraw * bowPullShown, dt * (drawing ? 6f : 25f)); // the string snaps back
+            float up = Mathf.SmoothStep(0f, 1f, bowRaise), free = 1f - Mathf.SmoothStep(0f, 1f, workBlend);
+
+            var wander = Quaternion.Euler(-bowWander.y, -bowWander.x, 0f); // mirrored: left is right
+            var at = wander * Vector3.Lerp(bowCarry, bowAim, up) + carried * (1f - 0.6f * up);
+            // the model's +Z is its upper limb; its string has to face the archer
+            bool stringPlus = bowItem.stringRest.x > 0f;
+            var toModel = Quaternion.LookRotation(Vector3.up, stringPlus ? Vector3.left : Vector3.right);
+            var turn = wander * Quaternion.Slerp(Quaternion.Euler(bowCarryEuler), Quaternion.Euler(bowAimEuler), up) * toModel;
+
+            var anchor = bow.parent;
+            var inArm = anchor.localRotation * bow.localRotation;
+            var arm = turn * Quaternion.Inverse(inArm);
+            rightArm.localRotation = Quaternion.Slerp(rightArm.localRotation, arm, free);
+            rightArm.localPosition = Vector3.Lerp(rightArm.localPosition, at - arm * (anchor.localPosition + anchor.localRotation * bow.localPosition), free);
+
+            if (bowMesh != null) bowMesh.SetBlendShapeWeight(0, bowPull * 100f);
+            var nock = Vector3.Lerp(bowItem.stringRest, bowItem.stringDrawn, bowPull);
+            if (bowArrow != null)
+            {
+                var side = Quaternion.Inverse(toModel) * Vector3.right;
+                var line = (side * arrowRest.x + Vector3.forward * arrowRest.y - nock).normalized;
+                bowArrow.SetLocalPositionAndRotation(nock + line * arrowRest.z, Quaternion.LookRotation(line));
+            }
+            float grab = Mathf.SmoothStep(0f, 1f, bowGrab) * free;
+            var pull = wander * Quaternion.Euler(bowPullEuler);
+            leftArm.localRotation = Quaternion.Slerp(leftArm.localRotation, pull, grab);
+            leftArm.localPosition = Vector3.Lerp(leftArm.localPosition, at + turn * nock - pull * pullHand, grab);
         }
 
         /// <summary>Rest pose, then turned about the elbow and moved by offset (camera space).</summary>

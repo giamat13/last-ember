@@ -7,7 +7,7 @@ namespace LastEmber.Crafting
     /// <summary>Where on the body a piece of clothing is worn; one piece per place.</summary>
     public enum ClothingSlot { None, Body, Head, Neck }
     /// <summary>How the first-person hand holds the item (the arm pose; the item sits in the fist either way).</summary>
-    public enum HandGrip { Fist, Torch }
+    public enum HandGrip { Fist, Torch, Bow }
     public enum ToolType { None, SharpStone, Spear, Axe, Knife, FishingRod }
     /// <summary>How hard a thing is to come by; shown in the item details. Saved by name order: add new ones at the end.</summary>
     public enum Rarity { Common, Rare, VeryRare, Legendary }
@@ -82,6 +82,25 @@ namespace LastEmber.Crafting
         public bool knapped;
         [Tooltip("Blows on ice count this many times (an antler pick bites into it).")]
         public float iceDamageFactor = 1f;
+
+        [Header("Bow and arrow (#68)")]
+        [Tooltip("Bow: what it shoots. The arrow's throwSpeed is its speed from a full draw.")]
+        public ItemDefinition shoots;
+        [Tooltip("Bow: seconds to a full draw, and seconds it can be held there before the arms tire.")]
+        public float drawSeconds = 1f, steadySeconds = 3f;
+        [Tooltip("Bow: degrees the aim wanders with tired arms.")]
+        public float tiredSpread = 3f;
+        [Tooltip("Bow: share of the full speed at the start of the draw, and share lost in heavy rain (a wet string is slack).")]
+        [Range(0f, 1f)] public float weakestShot = 0.3f, rainSlack = 0.3f;
+        [Tooltip("Bow: the middle of the string in the model, at rest and fully drawn.")]
+        public Vector3 stringRest, stringDrawn;
+        [Tooltip("Arrow: damage from a full draw. 0 = not an arrow.")]
+        public float arrowDamage;
+        [Tooltip("Arrow: chance that it breaks when it lands in earth or wood, on stone, in an animal.")]
+        [Range(0f, 1f)] public float breakInGround, breakOnStone, breakInAnimal;
+        public bool IsArrow => arrowDamage > 0f;
+        /// <summary>The damage to tell the player: a bow hits as hard as its arrow.</summary>
+        public float ShownDamage => shoots != null ? shoots.arrowDamage : IsArrow ? arrowDamage : damage;
 
         [Header("Fire")]
         [Tooltip("Game minutes of burning added when used as fuel. 0 = not fuel.")]

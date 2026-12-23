@@ -183,3 +183,8 @@ Advanced shaders switch on Low (Editor, 2560x1248, 2026-12-23): forest 48 -> 37,
 - Not in the translation table: LearnEmber questions, debug command replies.
 
 - **Cold mountains (#62, 2026-12-23):** every metre above the water is 0.1 C colder (`TemperatureSettings.coolingPerMetre`), about -8 C on the highest peaks, in old worlds too. Snow still follows the season, not the height. An earlier version of the rule was checked in play; this one by edit-mode tests.
+
+## Bow and arrows (#68, 2026-12-23)
+- New: bow, arrows and feathers (models, icons, recipes, sounds, tutorial tip), drawing and shooting, arrows that stick in the ground, trees and animals and can be taken back, co-op messages for stuck arrows.
+- Checked: edit-mode tests; the bow in the hands and a few test arrows in Play Mode.
+- Not checked: a real hunt by hand, the sounds by ear, gamepad, two players, how arrows look in a loaded save.

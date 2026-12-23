@@ -93,6 +93,9 @@ namespace LastEmber.AI
             IsTrapped = false;
             Douse();
             bleedLeft = 0f;
+            StuckArrows = 0;
+            foreach (var a in arrowModels) if (a != null) Destroy(a);
+            arrowModels.Clear();
             if (bloodPrefab != null) BloodDrop.Default = bloodPrefab;
             endurance = new Endurance(definition.sprintSeconds, definition.recoverySeconds, definition.recoveredFraction);
             senses?.Dispose();
@@ -225,6 +228,7 @@ namespace LastEmber.AI
             if (mine) { PlayerHitAt = Time.time; GameEvents.DamageDealt(Mathf.Min(hit.Damage, health)); }
             // shortcut: a co-op guest's kills are decided by the host and not counted; send them back if guests ask
             if (IsProxy) { HitRemote?.Invoke(this, hit); return; }
+            if (hit.Arrow) StuckArrows++;
             if (mine && health <= hit.Damage) GameEvents.AnimalKilled(definition.id);
             health -= hit.Damage;
             PlayerAudio.PlayNamedAt(HurtSound, transform.position, 0.8f, 40f);
@@ -233,6 +237,11 @@ namespace LastEmber.AI
             senses.Alert(hit.Source != null ? hit.Source.transform.position : hit.Point - hit.Direction * 5f);
             if (!IsTrapped) { StartBleeding(hit); OnHurt(hit); }
         }
+
+        /// <summary>Whole arrows in its body: whoever butchers it gets them back (#68).</summary>
+        public int StuckArrows { get; set; }
+        private readonly System.Collections.Generic.List<GameObject> arrowModels = new System.Collections.Generic.List<GameObject>();
+        public void ShowArrow(GameObject model) => arrowModels.Add(model);
 
         // ---------- Wounds: a hurt animal bleeds, and the drops show where it ran ----------
 
@@ -488,11 +497,13 @@ namespace LastEmber.AI
             kind = kind, position = transform.position, yaw = transform.eulerAngles.y, health = health, dead = IsDead,
             diedAtHour = IsDead && TryGetComponent<Carcass>(out var c) ? c.DiedAtHour : 0.0,
             skinned = IsDead && TryGetComponent<Carcass>(out var sk) && sk.Skinned,
+            arrows = StuckArrows,
         };
 
         /// <summary>Puts a freshly spawned animal back the way it was saved.</summary>
         public virtual void Restore(AnimalSave s)
         {
+            StuckArrows = Mathf.Max(0, s.arrows);
             if (!s.dead)
             {
                 health = Mathf.Clamp(s.health, 1f, definition.health);

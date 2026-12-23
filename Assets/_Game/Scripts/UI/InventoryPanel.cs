@@ -522,9 +522,9 @@ namespace LastEmber.UI
                 }
                 else
                 {
-                    if (it.damage > 0f)
-                        statCount = AddStat(statCount, Loc.Get("stat.damage"), it.damage.ToString("0.#"));
-                    if (it.damage > 0f && it.reach > 0f)
+                    if (it.ShownDamage > 0f)
+                        statCount = AddStat(statCount, Loc.Get("stat.damage"), it.ShownDamage.ToString("0.#"));
+                    if (it.damage > 0f && it.reach > 0f && !it.IsArrow)
                         statCount = AddStat(statCount, Loc.Get("stat.reach"), Loc.Format("unit.m", it.reach));
                     if (it.durability > 0)
                         statCount = AddStat(statCount, Loc.Get("stat.durability"),

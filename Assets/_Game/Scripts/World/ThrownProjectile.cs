@@ -9,7 +9,7 @@ namespace LastEmber.World
 {
     /// <summary>
     /// A thrown spear: flies in a real ballistic arc, points along its velocity, damages what it hits
-    /// (head / heart hits do more), then lies on the ground to be picked up again.
+    /// (head / heart hits do more), then lies on the ground to be picked up again. An arrow (#68) stays in what it hit.
     /// </summary>
     public class ThrownProjectile : MonoBehaviour
     {
@@ -81,6 +81,7 @@ namespace LastEmber.World
         private void OnHit(RaycastHit hit)
         {
             var target = hit.collider.GetComponentInParent<IDamageable>();
+            if (stack.item.IsArrow) { OnArrowHit(hit, target); return; }
             // A miss teaches more than a hit.
             GameEvents.SkillPractice(Skill.Throwing, "throw", 2f, target == null);
             if (target != null)
@@ -98,6 +99,72 @@ namespace LastEmber.World
                 PlayerAudio.PlayAt(PlayerAudio.Sfx.HitHard, hit.point, 0.6f);
                 Land(hit.point - velocity.normalized * 0.4f, hit.collider);
             }
+        }
+
+        /// <summary>Middle of the arrow to its point, and how deep the point goes in (m).</summary>
+        private const float ArrowNose = 0.388f, ArrowDepth = 0.09f;
+
+        private void OnArrowHit(RaycastHit hit, IDamageable target)
+        {
+            var item = stack.item;
+            var dir = velocity.normalized;
+            GameEvents.SkillPractice(Skill.Throwing, "shoot", 2f, target == null);
+            var animal = target as AnimalBrain;
+            bool stone = target == null && OnStone(hit);
+            bool broken = Random.value < (animal != null ? item.breakInAnimal : stone ? item.breakOnStone : item.breakInGround);
+            PlayerAudio.PlayAt(target != null ? PlayerAudio.Sfx.HitFlesh : PlayerAudio.Sfx.HitHard, hit.point, target != null ? 0.8f : 0.5f);
+            if (target != null)
+            {
+                bool stays = animal != null && !animal.IsDead && !broken;
+                target.TakeHit(new HitInfo
+                {
+                    Damage = ArrowHitDamage(item, velocity.magnitude, hit.collider.CompareTag("VitalSpot")),
+                    Point = hit.point, Direction = dir, Source = thrower, Arrow = stays,
+                });
+                if (stays) { StickIn(animal, hit.point - dir * (ArrowNose - ArrowDepth)); return; }
+            }
+            if (broken)
+            {
+                landed = true;
+                GameEvents.Message(Loc.Format("msg.toolbroke", item.Title.ToLowerInvariant()));
+                Destroy(gameObject);
+                return;
+            }
+            bool sticks = target == null && !stone && (hit.collider is TerrainCollider || hit.collider.GetComponentInParent<TreeBranches>() != null);
+            landed = true;
+            Destroy(gameObject);
+            var wi = WorldItem.Spawn(stack, hit.point - dir * (sticks ? ArrowNose - ArrowDepth : ArrowNose + 0.05f), Quaternion.LookRotation(dir));
+            if (wi == null || !sticks) return;
+            wi.stuckInGround = true;
+            if (wi.TryGetComponent<Rigidbody>(out var body)) body.isKinematic = true;
+        }
+
+        public static float ArrowHitDamage(ItemDefinition arrow, float speed, bool vital) =>
+            arrow.arrowDamage * Mathf.Clamp01(speed / Mathf.Max(1f, arrow.throwSpeed)) * (vital ? 2.2f : 1f);
+
+        private static bool OnStone(RaycastHit hit)
+        {
+            if (hit.collider.GetComponentInParent<SurfaceTag>() is SurfaceTag tag && tag.stone) return true;
+            return hit.collider is TerrainCollider && TerrainSurface.IsRocky(hit.collider.GetComponent<Terrain>(), hit.point);
+        }
+
+        /// <summary>From now on only a picture: the arrow moves with the nearest bone. The animal counts it (StuckArrows).</summary>
+        private void StickIn(AnimalBrain animal, Vector3 at)
+        {
+            landed = true;
+            transform.position = at;
+            Transform best = animal.transform;
+            float near = float.MaxValue;
+            foreach (var skin in animal.GetComponentsInChildren<SkinnedMeshRenderer>())
+                foreach (var bone in skin.bones)
+                {
+                    float d = bone != null ? (bone.position - at).sqrMagnitude : float.MaxValue;
+                    if (d < near) { near = d; best = bone; }
+                }
+            transform.SetParent(best, true);
+            animal.ShowArrow(gameObject);
+            if (TryGetComponent<WorldItem>(out var wi)) Destroy(wi);
+            Destroy(this);
         }
 
         private void Land(Vector3 pos, Collider stuckIn)

@@ -94,6 +94,18 @@ namespace LastEmber.World
             if (count <= 0) Destroy(gameObject);
         }
 
+        /// <summary>Arrows stuck in a trunk that is gone fall down.</summary>
+        public static void LoosenAround(Vector3 trunk, float radius)
+        {
+            foreach (var w in dropped)
+            {
+                if (w == null || !w.stuckInGround || w.transform.position.y < trunk.y + 0.4f) continue;
+                if (Vector3.ProjectOnPlane(w.transform.position - trunk, Vector3.up).sqrMagnitude > radius * radius) continue;
+                w.stuckInGround = false;
+                if (w.TryGetComponent<Rigidbody>(out var body)) body.isKinematic = false;
+            }
+        }
+
         /// <summary>Spawns a stack as a physical pickup.</summary>
         public static WorldItem Spawn(ItemStack stack, Vector3 pos, Quaternion rot)
         {

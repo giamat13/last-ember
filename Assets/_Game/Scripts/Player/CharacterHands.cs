@@ -79,7 +79,7 @@ namespace LastEmber.Player
             var hand = animator.GetBoneTransform(HumanBodyBones.RightHand);
             if (upper == null || lower == null || hand == null) return;
 
-            bool torch = item != null && item.grip == HandGrip.Torch;
+            bool torch = item != null && item.grip != HandGrip.Fist; // a bow is carried upright too
             float shoulder = 0f, elbow = held == null ? 0f : torch ? torchElbow : holdElbow;
             if (swing >= 0f)
             {

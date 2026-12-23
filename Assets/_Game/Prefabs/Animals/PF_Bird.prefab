@@ -204,8 +204,14 @@ MonoBehaviour:
   swayHz: 1.6
   flapBurstSeconds: {x: 0.5, y: 0.9}
   glideSeconds: {x: 0.15, y: 0.35}
+  speciesId: sparrow
+  weight: 1
+  coldOnly: 0
+  flockSize: {x: 3, y: 6}
   meat: {fileID: 11400000, guid: e0ce716de01623d4ca1996fcdec340be, type: 2}
   meatCount: 1
+  feather: {fileID: 11400000, guid: 3530ce4da58f0dc46b562efcc09224f2, type: 2}
+  featherCount: 3
   takeSeconds: 1.5
   rotGameHours: 12
   idleSeconds: {x: 0.6, y: 2.8}

@@ -315,6 +315,7 @@ namespace LastEmber.Core
         public bool dead;
         public double diedAtHour;
         public bool skinned; // (#53) old saves: not skinned yet
+        public int arrows; // (#68) stuck in its body; old saves: none
         // the wolf pup (#78): days it was fed, the last of them, the day it was tamed, told to stay where it is
         public int fedDays, lastFedDay, tamedDay;
         public bool stay, sit, calm;

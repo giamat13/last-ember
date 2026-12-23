@@ -46,6 +46,8 @@ namespace LastEmber.Core
                 case "land": return Variants("land", 3, (i, r) => Step(r, 0.18f, 600f, 0.9f));
                 case "swing": return Variants("swing", 3, (i, r) => Whoosh(r, 0.28f));
                 case "throw": return Variants("throw", 2, (i, r) => Whoosh(r, 0.45f));
+                case "bow_draw": return Variants("bow_draw", 3, (i, r) => BowDraw(r)); // (#68)
+                case "bow_shoot": return Variants("bow_shoot", 3, (i, r) => BowShoot(r));
                 case "hit_flesh": return Variants("hit_flesh", 3, (i, r) => Thud(r, 0.16f, 180f, 0.9f));
                 case "chop": return Variants("chop", 4, (i, r) => Chop(r));
                 case "hit_hard": return Variants("hit_hard", 3, (i, r) => Thud(r, 0.09f, 1800f, 0.6f));
@@ -426,6 +428,41 @@ namespace LastEmber.Core
                 d[i] = lp * env * env;
             }
             Normalize(d, 0.5f);
+            return d;
+        }
+
+        /// <summary>Wood creaking in short ticks that come faster as the bow bends (#68).</summary>
+        private static float[] BowDraw(System.Random r)
+        {
+            int n = (int)(0.9f * Rate);
+            var d = new float[n];
+            float next = 0.05f, last = -1f, pitch = 300f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                if (t >= next) { last = t; pitch = 260f + 200f * (float)r.NextDouble(); next = t + Mathf.Lerp(0.09f, 0.03f, t / 0.9f) * (0.6f + 0.8f * (float)r.NextDouble()); }
+                if (last < 0f) continue;
+                float a = t - last;
+                d[i] = Mathf.Exp(-a * 160f) * (Mathf.Sin(a * 2f * Mathf.PI * pitch) + 0.3f * Noise(r)) * Mathf.Clamp01((0.9f - t) * 8f);
+            }
+            Normalize(d, 0.3f);
+            return d;
+        }
+
+        /// <summary>The string slaps home and hums, and the arrow hisses off (#68).</summary>
+        private static float[] BowShoot(System.Random r)
+        {
+            int n = (int)(0.45f * Rate);
+            var d = new float[n];
+            float lp = 0f, hum = 95f + 20f * (float)r.NextDouble();
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                lp += (Noise(r) - lp) * 0.35f;
+                float tone = Mathf.Sin(t * 2f * Mathf.PI * hum) + 0.5f * Mathf.Sin(t * 2f * Mathf.PI * hum * 2.02f) + 0.25f * Mathf.Sin(t * 2f * Mathf.PI * hum * 3.05f);
+                d[i] = tone * 0.5f * Mathf.Exp(-t * 16f) + lp * 1.2f * Mathf.Exp(-t * 70f) + lp * 0.35f * Mathf.Clamp01(t * 30f) * Mathf.Exp(-t * 10f);
+            }
+            Normalize(d, 0.75f);
             return d;
         }
 

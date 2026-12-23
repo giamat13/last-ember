@@ -82,6 +82,7 @@ namespace LastEmber.World
             TreeFall.Spawn(GetComponent<Terrain>().terrainData.treePrototypes[t.prototypeIndex].prefab, treeBase,
                 t.rotation * Mathf.Rad2Deg, new Vector3(t.widthScale, t.heightScale, t.widthScale), away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward);
             FindFirstObjectByType<TreeCarvings>()?.RemoveAround(treeBase, radii[t.prototypeIndex] * t.widthScale + 0.3f);
+            WorldItem.LoosenAround(treeBase, radii[t.prototypeIndex] * t.widthScale + 0.6f);
             replant();
         }
 

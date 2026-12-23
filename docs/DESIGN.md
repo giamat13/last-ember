@@ -80,7 +80,7 @@ Animals: hide, fur, sinew, bone, ivory (mammoth), fat.
 | 2 First tools | sharp stone, digging stick, wooden spear, fibre rope | sharp stone = 2 flint · wooden spear = long stick + sharp stone |
 | 3 Fire & shelter | fire drill, campfire, torch, branch shelter | fire drill = 2 sticks + rope · campfire = 5 sticks + dry leaves + 4 stones · shelter = 10 branches + 15 leaves |
 | 4 Polished stone | stone axe, knife, stone-tipped spear, hide & fur clothes, bandage, splint | axe = flint + stick + sinew · knife = sharp stone + stick + string · fur clothes = 3 fur + sinew + bone (needle) |
-| 5 Big hunt & tribe | bow & arrows, traps, hide tent, drying rack, storage, village | bow = flexible branch + sinew · tent = 4 hides + 6 poles |
+| 5 Big hunt & tribe | bow & arrows, traps, hide tent, drying rack, storage, village | bow = 2 sticks + 2 sinew + string (cutting tool) · 4 arrows = 2 sticks + sinew + sharp stone or flint blade + 2 feathers (3 from every bird) · tent = 4 hides + 6 poles |
 Tools wear and break; stone outlasts wood. Recipes are learned: holding the right materials makes the idea "come to mind" and it is added. No full list up front.
 
 ## Building
@@ -99,7 +99,7 @@ Senses: sight cone (shorter at night/fog), hearing (sprint loud, sneak quiet), s
 NavMesh movement. Fixed population per zone; respawn only far away and out of sight. Predators hunt other animals.
 
 ## Hunting & combat
-Melee spear/axe; thrown spear (hold RMB, press LMB); bow (full draw = full damage, arrows arc). Head/heart hits are more lethal.
+Melee spear/axe; thrown spear (hold RMB, press LMB); bow (#68: hold LMB to draw ~1 s, let go to shoot, RMB lets down; 48 m/s and 40 damage at full draw, a short draw is weaker, arrows arc). Rain slackens the string (up to -30% speed), cold and tired arms shake, throwing skill steadies, strength and a strong body draw faster. A missed arrow can be picked up (5% break in earth, 35% on stone); one that hits stays in the animal (15% break) and comes back when it is butchered. Head/heart hits are more lethal.
 Wounded animals flee and leave a blood trail. Skinning: hold E with a knife, takes a few seconds.
 
 ## Tribe (phase 5)

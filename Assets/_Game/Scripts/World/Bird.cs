@@ -49,6 +49,9 @@ namespace LastEmber.World
         [Tooltip("What a dead bird gives when you take it.")]
         [SerializeField] private ItemDefinition meat;
         [SerializeField] private int meatCount = 1;
+        [Tooltip("Feathers for arrows (#68).")]
+        [SerializeField] private ItemDefinition feather;
+        [SerializeField] private int featherCount = 2;
         [SerializeField] private float takeSeconds = 1.5f;
         [Tooltip("Game hours a dead bird lies there before it rots away.")]
         [SerializeField] private float rotGameHours = 12f;
@@ -314,14 +317,18 @@ namespace LastEmber.World
         public void Interact(PlayerContext p)
         {
             if (mode != Mode.Dead) return;
-            if (meat != null)
-            {
-                int given = p.Bag.Give(meat, meatCount);
-                if (given < meatCount) WorldItem.Spawn(new ItemStack(meat, meatCount - given, GameClock.TotalHours), transform.position + Vector3.up * 0.3f, Quaternion.identity);
-            }
+            Give(p, meat, meatCount);
+            Give(p, feather, featherCount);
             PlayerAudio.Play(PlayerAudio.Sfx.HitFlesh, 0.4f);
             GameEvents.Message(Loc.Format("msg.butchered", Name));
             Gone?.Invoke(this);
+        }
+
+        private void Give(PlayerContext p, ItemDefinition item, int count)
+        {
+            if (item == null) return;
+            int given = p.Bag.Give(item, count);
+            if (given < count) WorldItem.Spawn(new ItemStack(item, count - given, GameClock.TotalHours), transform.position + Vector3.up * 0.3f, Quaternion.identity);
         }
 
         /// <summary>Called when the flock is dropped without a scare (the player walked far away).</summary>
