@@ -28,11 +28,15 @@ TREES = {
     "Pine_B": dict(scan=("pine_tree_01", "pine_tree_01_b_LOD2"), height=14.0, trunk=0.24, bark="Pine", tile=1.0),
     "Birch_A": dict(height=19.0, trunk=0.17, bark="Birch", tile=0.8, seed=3),
     "Birch_B": dict(height=12.0, trunk=0.125, bark="Birch", tile=0.8, seed=8),
+    # white willow of the river bank (#33): a short trunk, long limbs that rise early, a broad crown with hanging ends
+    "Willow_A": dict(height=13.0, trunk=0.17, bark="Willow", tile=0.9, seed=5),
+    "Willow_B": dict(height=9.0, trunk=0.125, bark="Willow", tile=0.8, seed=12),
 }
 # twig pictures: size of the sheet in pixels, pixels per metre, then each picture: name, x range, y range (metres), corner on the sheet
 SHEETS = {
     "Pine": dict(size=(1024, 1024), ppm=560, shots=[]),
     "Birch": dict(size=(1024, 1024), ppm=800, shots=[]),
+    "Willow": dict(size=(1024, 1024), ppm=800, shots=[]),
 }
 
 
@@ -308,12 +312,18 @@ def pine_cards(src):
     return top[0] + side, top[0] + side, top[1]
 
 
-# ---------------------------------------------------------------- a birch grown by rules
+# ---------------------------------------------------------------- birch and willow grown by rules
 
-def grow_birch(height, trunk, seed):
+# where the crown starts and ends (share of the height), branches on a 19 m tree, their length (share of the height) and thickness
+BIRCH = dict(start=0.24, span=0.72, count=38, reach=0.215, thick=0.040, rise=(46, 62), lean=0.035, sides=2.3, limbs=0)
+# limbs = heavy arms that leave the trunk low and rise beside it: they make the wide round crown
+WILLOW = dict(start=0.40, span=0.53, count=26, reach=0.32, thick=0.065, rise=(38, 60), lean=0.075, sides=2.4, limbs=8)
+
+
+def grow_tree(height, trunk, seed, G):
     rng = np.random.default_rng(seed)
     zs = np.linspace(0, height * 0.97, 22)
-    lean = np.cumsum(rng.normal(0, 0.035, (22, 2)), 0) * (height / 19)
+    lean = np.cumsum(rng.normal(0, G["lean"], (22, 2)), 0) * (height / 19)
     lean -= lean[0]
     r = trunk * np.clip(1.06 - zs / height, 0.02, 1) ** 0.9
     r *= 1 + 0.55 * np.exp(-zs / 0.28)
@@ -342,20 +352,27 @@ def grow_birch(height, trunk, seed):
         side -= down * side.dot(down); side /= np.linalg.norm(side)
         twigs.append((int(rng.integers(0, 3)), np.array((side, down, np.cross(side, down), p / size)) * size))
 
-    n = int(38 * (height / 19) ** 0.5)
+    limbs, n = G["limbs"], int(G["count"] * (height / 19) ** 0.5)
     turn = rng.uniform(0, math.tau)
-    for i in range(n):
+    for i in range(-limbs, n):
         f = (i + rng.uniform(-0.3, 0.3)) / (n - 1)
-        z = height * (0.24 + 0.72 * np.clip(f, 0, 1) ** 0.9)
+        z = height * (G["start"] + G["span"] * np.clip(f, 0, 1) ** 0.9)
         turn += 2.39996 + rng.normal(0, 0.3)
         out = np.array((math.cos(turn), math.sin(turn), 0))
         c = np.array((np.interp(z, zs, lean[:, 0]), np.interp(z, zs, lean[:, 1]), z))
-        length = height * (0.215 * math.sin(math.pi * np.clip(0.24 + 0.70 * f, 0, 1)) + 0.03) * rng.uniform(0.7, 1.2)
-        rise = math.radians(rng.uniform(46, 62) + 16 * f)
-        pts, rad = branch(c, out * math.cos(rise) + up * math.sin(rise), length, 0.040 * (height / 19) * (1.1 - 0.7 * f), 0.24 * 19 / height, 6)
+        length = height * (G["reach"] * math.sin(math.pi * np.clip(0.24 + 0.70 * f, 0, 1)) + 0.03) * rng.uniform(0.7, 1.2)
+        rise = math.radians(rng.uniform(*G["rise"]) + 16 * f)
+        pts, rad = branch(c, out * math.cos(rise) + up * math.sin(rise), length, G["thick"] * (height / 19) * (1.1 - 0.7 * f), 0.24 * 19 / height, 6)
+        if i < 0:
+            low = (i + limbs) / limbs
+            z = height * (0.16 + 0.20 * low)
+            c = np.array((np.interp(z, zs, lean[:, 0]), np.interp(z, zs, lean[:, 1]), z))
+            rise = math.radians(46 + 22 * low + rng.uniform(-5, 5))
+            length = height * rng.uniform(0.50, 0.60)
+            pts, rad = branch(c, out * math.cos(rise) + up * math.sin(rise), length, trunk * rng.uniform(0.42, 0.58), 0.05, 6)
         tubes.append((pts, rad))
         along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
-        sides = max(3, int(length * 2.3))
+        sides = max(3, int(length * G["sides"] * (1.5 if i < 0 else 1)))
         for j in range(sides):
             t = 0.22 + 0.78 * (j + rng.uniform(0, 0.8)) / sides
             at = np.array([np.interp(t * along[-1], along, pts[:, q]) for q in range(3)])
@@ -373,15 +390,15 @@ def grow_birch(height, trunk, seed):
             w = 3 + 3 * (e + rng.uniform(0.2, 1)) / 4
             k = min(int(w), 5)
             hang(pts[k] + (pts[k + 1] - pts[k]) * (w - k), out, rng.uniform(0.6, 1.0))
-    print(f"birch: branches {len(tubes)}, twigs {len(twigs)}")
+    print(f"grown: branches {len(tubes)}, twigs {len(twigs)}")
     return dict(trunk=tr, tubes=tubes, twigs=twigs, sources=[0, 1, 2], dead=None, height=height)
 
 
-def birch_cards(kind):
+def hanging_cards(sheet, kind):
     """A long kite that curls a little, so it never vanishes when seen from the edge."""
-    pts = np.array(json.load(open(f"{TWIGS}/birch_{kind}.json")))
+    pts = np.array(json.load(open(f"{TWIGS}/{sheet.lower()}_{kind}.json")))
     co = np.c_[pts, 0.10 * np.sin(pts[:, 1] * 3.0 + kind) - 0.9 * pts[:, 0] ** 2]
-    five, four = (Card.flat(pts, co, on_sheet("Birch", f"birch_{kind}"), k) for k in (6, 4))
+    five, four = (Card.flat(pts, co, on_sheet(sheet, f"{sheet.lower()}_{kind}"), k) for k in (6, 4))
     return five, five, four
 
 
@@ -547,8 +564,8 @@ def make(name):
         tree = read_scan(*t["scan"], t["height"], t["trunk"])
         cards = [(pine_cards if t["bark"] == "Pine" else spruce_cards)(s) for s in tree["sources"]]
     else:
-        tree = grow_birch(t["height"], t["trunk"], t["seed"])
-        cards = [birch_cards(k) for k in tree["sources"]]
+        tree = grow_tree(t["height"], t["trunk"], t["seed"], WILLOW if t["bark"] == "Willow" else BIRCH)
+        cards = [hanging_cards(t["bark"], k) for k in tree["sources"]]
     import le_blend as L
     L.reset_scene()
     mids = np.array([cards[s][1].v.mean(0) @ m[:3] + m[3] for s, m in tree["twigs"]])
@@ -716,8 +733,13 @@ def shoot_pine():
         sc.collection.objects.unlink(o)
 
 
-def shoot_birch():
-    """Three hanging birch twigs of about a metre: thin wood, small leaves from a photo on short stalks."""
+# seed, share of the leaf photo's width, leaf length (m), side shoots, how far they stand off (degrees), their length (m)
+TWIG_BIRCH = dict(name="Birch", seed=20, wide=1.0, leaf=(0.045, 0.068), shoots=15, off=(28, 55), long=(0.10, 0.23), loose=16)
+TWIG_WILLOW = dict(name="Willow", seed=60, wide=0.36, leaf=(0.065, 0.105), shoots=13, off=(14, 34), long=(0.10, 0.20), loose=30)
+
+
+def shoot_twigs(W):
+    """Three hanging twigs of about a metre: thin wood, small leaves from a photo on short stalks."""
     import le_blend as L
     L.reset_scene()
     sc, cam = twig_scene()
@@ -732,7 +754,7 @@ def shoot_birch():
     cells = [(0.055, 0.260, 0.500, 0.945), (0.380, 0.620, 0.530, 0.975), (0.720, 0.950, 0.540, 0.955),
              (0.055, 0.310, 0.035, 0.465), (0.400, 0.640, 0.020, 0.480), (0.720, 0.945, 0.020, 0.470)]
     for kind in range(3):
-        rng = np.random.default_rng(20 + kind)
+        rng = np.random.default_rng(W["seed"] + kind)
         v, f, uv, ids, mat = [], [], [], [], []
 
         def stick(pts, r0, r1):
@@ -752,7 +774,7 @@ def shoot_birch():
             s = np.cross(d, rng.normal(0, 0.45, 3) + (0, 0, 1)); s /= np.linalg.norm(s)
             n = np.cross(s, d)
             x0, x1, y0, y1 = cells[rng.integers(6)]
-            wide = size * (x1 - x0) / (y1 - y0)
+            wide = size * (x1 - x0) / (y1 - y0) * W["wide"]
             curl, b, luck = rng.uniform(-0.2, 0.35), len(v), rng.uniform(0.25, 1)
             for i in range(4):
                 for j in range(3):
@@ -772,12 +794,12 @@ def shoot_birch():
         stick(pts, 0.0032, 0.0012)
         at = lambda t: np.array([np.interp(t, np.linspace(0, 1, 13), pts[:, q]) for q in range(3)])
         side = 1
-        for i in range(15):  # short shoots left and right, longer in the middle
-            t = 0.08 + 0.86 * (i + rng.uniform(-0.2, 0.2)) / 14
+        for i in range(W["shoots"]):  # short shoots left and right, longer in the middle
+            t = 0.08 + 0.86 * (i + rng.uniform(-0.2, 0.2)) / (W["shoots"] - 1)
             side = -side
-            a = math.radians(rng.uniform(28, 55))
+            a = math.radians(rng.uniform(*W["off"]))
             d = np.array((side * math.sin(a), math.cos(a), rng.normal(0, 0.35)))
-            l = rng.uniform(0.10, 0.23) * (0.55 + 0.9 * math.sin(math.pi * min(1, t + 0.1)))
+            l = rng.uniform(*W["long"]) * (0.55 + 0.9 * math.sin(math.pi * min(1, t + 0.1)))
             q = [at(t)]
             for _ in range(4):
                 d = d + (0, 0.16, 0) + rng.normal(0, 0.05, 3); d /= np.linalg.norm(d)
@@ -787,9 +809,9 @@ def shoot_birch():
                 for w in (-1, 1) if k < 4 else (-1, 0, 1):
                     if rng.random() < 0.12:
                         continue
-                    blade(q[k], d + np.array((w * rng.uniform(0.5, 1.1), rng.uniform(0.0, 0.5), rng.normal(0, 0.5))), rng.uniform(0.045, 0.068))
-        for i in range(16):
-            blade(at(rng.uniform(0.1, 1)), np.array((rng.choice((-1, 1)) * rng.uniform(0.3, 1), 0.8, rng.normal(0, 0.5))), rng.uniform(0.045, 0.065))
+                    blade(q[k], d + np.array((w * rng.uniform(0.5, 1.1), rng.uniform(0.0, 0.5), rng.normal(0, 0.5))), rng.uniform(*W["leaf"]))
+        for i in range(W["loose"]):
+            blade(at(rng.uniform(0.1, 1)), np.array((rng.choice((-1, 1)) * rng.uniform(0.3, 1), 0.8, rng.normal(0, 0.5))), rng.uniform(W["leaf"][0], W["leaf"][1] - 0.003))
         me = bpy.data.meshes.new(f"twig{kind}")
         me.from_pydata([tuple(p) for p in v], [], f)
         me.materials.append(wood); me.materials.append(leaf)
@@ -799,10 +821,10 @@ def shoot_birch():
         c.data.foreach_set("color", np.array([(q, q, q, 1) for q in ids], "f").ravel())
         o = bpy.data.objects.new(f"twig{kind}", me); sc.collection.objects.link(o)
         p = np.array(v)[:, :2]
-        json.dump(np.round(p[::3], 4).tolist(), open(f"{TWIGS}/birch_{kind}.json", "w"))
-        _, x0, x1, y0, y1, *_ = SHEETS["Birch"]["shots"][kind]
-        print(f"birch twig {kind}: x {p[:, 0].min():.2f}..{p[:, 0].max():.2f} y {p[:, 1].min():.2f}..{p[:, 1].max():.2f}, leaves {mat.count(1) // 6}")
-        picture(sc, cam, [o], "top", x0, x1, y0, y1, SHEETS["Birch"]["ppm"], f"{TWIGS}/birch_{kind}")
+        json.dump(np.round(p[::3], 4).tolist(), open(f"{TWIGS}/{W['name'].lower()}_{kind}.json", "w"))
+        _, x0, x1, y0, y1, *_ = SHEETS[W["name"]]["shots"][kind]
+        print(f"{W['name']} twig {kind}: x {p[:, 0].min():.2f}..{p[:, 0].max():.2f} y {p[:, 1].min():.2f}..{p[:, 1].max():.2f}, leaves {mat.count(1) // 6}")
+        picture(sc, cam, [o], "top", x0, x1, y0, y1, SHEETS[W["name"]]["ppm"], f"{TWIGS}/{W['name'].lower()}_{kind}")
         sc.collection.objects.unlink(o)
 
 
@@ -813,6 +835,7 @@ def lay_out():
                  ("side_a", -0.222, 0.05, -0.015, 0.775), ("side_b", -0.23, 0.055, -0.015, 0.86), ("side_c", -0.133, 0.168, -0.015, 0.83),
                  ("d", -0.145, 0.115, -0.015, 0.48)],
         "Birch": [(f"birch_{k}", -0.205, 0.205, -0.01, 1.09) for k in range(3)],
+        "Willow": [(f"willow_{k}", -0.205, 0.205, -0.01, 1.09) for k in range(3)],
     }
     for name, shots in ranges.items():
         s, x, y, row = SHEETS[name], 4, 4, 0
@@ -830,8 +853,10 @@ if __name__ == "__main__":
     os.makedirs(TWIGS, exist_ok=True)
     lay_out()
     for w in what:
-        if w == "twigs":
-            shoot_pine(); shoot_birch()
+        if w in ("twigs", "willow_twigs"):
+            if w == "twigs":
+                shoot_pine(); shoot_twigs(TWIG_BIRCH)
+            shoot_twigs(TWIG_WILLOW)
             json.dump({k: {"size": s["size"], "ppm": s["ppm"], "shots": s["shots"]} for k, s in SHEETS.items()}, open(f"{TWIGS}/sheets.json", "w"))
         else:
             make(w)

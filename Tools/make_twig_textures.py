@@ -61,7 +61,7 @@ def trees():
         colour, normal, leaf, alpha = (np.zeros((h, w) + k, np.float32) for k in ((3,), (3,), (), ()))
         for shot, x0, x1, y0, y1, px, py in s["shots"]:
             size = (round((x1 - x0) * s["ppm"]), round((y1 - y0) * s["ppm"]))
-            file = f"{work}/tex/twigs/{shot if name == 'Birch' else 'pine_' + shot}"
+            file = f"{work}/tex/twigs/{'pine_' + shot if name == 'Pine' else shot}"
             # averages by coverage, so that nothing empty mixes in
             c, n, l = (load(f"{file}_{k}.png") for k in ("color", "normal", "leaf"))
             a = c[..., 3]
@@ -74,6 +74,8 @@ def trees():
             alpha[at] = cover[..., 0]
         if name == "Pine":  # the scan has many dry needles; ours is greener
             colour = colour * (0.86, 1.18, 1.25)
+        elif name == "Willow":  # greyer and more silver than birch
+            colour = np.where(leaf[..., None] > 0.1, colour * (0.44, 0.42, 0.78) * (0.65 + 0.6 * leaf[..., None]), colour)
         else:               # the leaf photo was lit from behind: darker, and no two leaves the same
             colour = np.where(leaf[..., None] > 0.1, colour * (0.40, 0.42, 0.50) * (0.65 + 0.6 * leaf[..., None]), colour)
         save("Twigs_" + name, colour, normal, leaf, alpha)

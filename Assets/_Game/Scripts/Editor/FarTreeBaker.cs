@@ -15,7 +15,7 @@ namespace LastEmber.EditorTools
     public static class FarTreeBaker
     {
         private const string Dir = "Assets/_Game/Art/Textures/Trees/", ColorPath = Dir + "T_FarTrees_Color.png", ShapePath = Dir + "T_FarTrees_Shape.png";
-        private const int Views = 8, Rows = 8, W = 128, H = 256, Fine = 4;
+        private const int Views = 8, Rows = 12, W = 128, H = 256, Fine = 4;
 
         [MenuItem("Tools/Last Ember/Bake Far Trees")]
         public static void Bake()
@@ -38,7 +38,7 @@ namespace LastEmber.EditorTools
             {
                 var t = (TextureImporter)AssetImporter.GetAtPath(path);
                 t.sRGBTexture = path == ColorPath; t.mipmapEnabled = true; t.wrapMode = TextureWrapMode.Clamp; t.filterMode = FilterMode.Trilinear;
-                t.anisoLevel = 1; t.maxTextureSize = 2048; t.npotScale = TextureImporterNPOTScale.None;
+                t.anisoLevel = 1; t.maxTextureSize = 4096; t.npotScale = TextureImporterNPOTScale.None;
                 t.textureCompression = TextureImporterCompression.CompressedHQ;
                 t.mipMapsPreserveCoverage = path == ColorPath; t.alphaTestReferenceValue = 0.4f;
                 t.SaveAndReimport();
@@ -65,7 +65,7 @@ namespace LastEmber.EditorTools
             EditorUtility.SetDirty(m);
         }
 
-        private static bool IsLeafTree(GameObject prefab) => prefab.name.Contains("Birch");
+        private static bool IsLeafTree(GameObject prefab) => prefab.name.Contains("Birch") || prefab.name.Contains("Willow");
 
         private struct Part { public Mesh mesh; public int sub; public Material material; public Matrix4x4 place; }
 

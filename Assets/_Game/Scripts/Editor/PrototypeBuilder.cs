@@ -194,6 +194,7 @@ namespace LastEmber.EditorTools
             BuildRareItems(b);
             BuildReindeerItems(b);
             BuildBogItems(b);
+            BuildWillowBark(b);
             BuildFruitItems(b);
             // Fishing and tier-4 gear (Blender/tools/le_fishing.py)
             var str = Item("string", "String", ItemCategory.Material, 0.02f, 40, new Color(0.62f, 0.52f, 0.3f)); str.damage = 1f;
@@ -745,6 +746,7 @@ namespace LastEmber.EditorTools
             BuildLegendItemPrefabs(b);
             BuildRareItemPrefabs(b);
             BuildBogItemPrefabs(b);
+            BuildWillowBarkPrefab(b);
             BuildFruitItemPrefabs(b);
             BuildWolfItemPrefab(b.items["wolf_pup"], b.pupPrefab); // the carried wolf: shown in the hand, and its bag icon is baked from it below
             foreach (var it in b.items.Values) ItemIconBaker.Bake(it);
@@ -910,6 +912,8 @@ namespace LastEmber.EditorTools
             ("Spruce_B", new[] { "Bark_Spruce", "Twigs_Spruce" }, 0.19f, 0.45f),
             ("Pine_B", new[] { "Bark_Pine", "Twigs_Pine" }, 0.24f, 0.4f),
             ("Birch_B", new[] { "Bark_Birch", "Twigs_Birch" }, 0.125f, 0.75f),
+            ("Willow_A", new[] { "Bark_Willow", "Twigs_Willow" }, 0.17f, 0.85f), // same trunks as the birches they stand in for
+            ("Willow_B", new[] { "Bark_Willow", "Twigs_Willow" }, 0.125f, 0.85f),
         };
 
         private static GameObject[] BuildTrees(Build b)

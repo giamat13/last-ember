@@ -1,4 +1,4 @@
-"""Bark for the trees out of scans (CC0): Poly Haven pine_bark, sakura_bark and the bark of fir_tree_01.
+"""Bark for the trees out of scans (CC0): Poly Haven pine_bark, sakura_bark, bark_willow and the bark of fir_tree_01.
 
 python -I Tools/make_bark_textures.py <folder with textures> <folder with models> Assets/_Game/Art/Textures/Trees
 Colour: colour with a part of the occlusion baked in. Shape: normal x, normal y (OpenGL), light that gets in.
@@ -57,6 +57,14 @@ tint = c / (g[..., None] + 1e-3)
 tint = 1 + (tint - tint.mean((0, 1))) * 0.7
 spruce = np.array((0.150, 0.122, 0.100)) * np.clip(tint, 0.6, 1.5) * (even * (0.55 + 0.7 * light))[..., None]
 save("Spruce", spruce, 0.5 + (n - 0.5) * 1.5, 0.35 + 0.65 * light)
+
+# willow: deep crossing cracks, grey brown
+c = load(f"{textures}/bark_willow/c.jpg") ** 2.2
+ao = load(f"{textures}/bark_willow/a.jpg", "L")
+g = grey(c)[..., None]
+willow = (g + (c - g) * 0.6) * (0.45 + 0.55 * ao[..., None])
+save("Willow", willow * 0.14 / grey(willow).mean(), load(f"{textures}/bark_willow/n.jpg"), ao)
+ao = load(f"{textures}/pine_bark/a.jpg", "L")
 
 # birch
 rng = np.random.default_rng(4)

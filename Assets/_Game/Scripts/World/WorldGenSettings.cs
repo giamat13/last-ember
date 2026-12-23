@@ -150,8 +150,12 @@ namespace LastEmber.World
         public float dirtSlopeDegrees = 18f;
 
         [Header("Trees")]
-        [Tooltip("Spruce A, Pine A, Birch A, Spruce B, Pine B, Birch B.")]
-        public GameObject[] treePrefabs = new GameObject[6];
+        [Tooltip("Spruce A, Pine A, Birch A, Spruce B, Pine B, Birch B, Willow A, Willow B. Saves hold trees by place in a chunk: only add at the end.")]
+        public GameObject[] treePrefabs = new GameObject[8];
+        [Tooltip("Willows (#33) take the place of birches this far (m) from the river bank.")]
+        public float willowReach = 16f;
+        [Tooltip("Share of the birches there that are willows.")]
+        [Range(0f, 1f)] public float willowShare = 0.8f;
         public int maxTreesPerChunk = 90;
         public float treeMinSpacing = 3.6f;
         [Tooltip("Size of groves and clearings.")]
@@ -243,6 +247,8 @@ namespace LastEmber.World
         public Vector2Int leavesPerBranch = new Vector2Int(1, 2);
         [Tooltip("Birch bark peeled with each birch branch, min and max.")]
         public Vector2Int birchBarkPerBranch = new Vector2Int(1, 2);
+        [Tooltip("Willow bark peeled with each willow branch, min and max.")]
+        public Vector2Int willowBarkPerBranch = new Vector2Int(1, 2);
         [Tooltip("Chance a birch branch also gives a tinder fungus from its trunk.")]
         [Range(0f, 1f)] public float tinderFungusChance = 0.25f;
         public float branchHoldSeconds = 1.5f;

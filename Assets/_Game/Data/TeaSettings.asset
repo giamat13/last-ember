@@ -163,6 +163,21 @@ MonoBehaviour:
     stomachHours: 0
     keepsPoison: 0
     bitterAfterMinutes: 15
+  - item: {fileID: 11400000, guid: 4dcdd12d2fd67f0439fb918cb5e1ceb7, type: 2}
+    tint: {r: 0.6, g: 0.36, b: 0.2, a: 1}
+    bits: {r: 0.46, g: 0.4, b: 0.32, a: 1}
+    fall: 4
+    warmth: 0
+    thirst: 0
+    hunger: 0
+    health: 8
+    rest: 4
+    stamina: 0
+    treatsWounds: 0
+    curesInfection: 0
+    stomachHours: 0
+    keepsPoison: 0
+    bitterAfterMinutes: 8
   - item: {fileID: 11400000, guid: 5631aa444ff569b4abfaa0e3662de37d, type: 2}
     tint: {r: 0.6, g: 0.52, b: 0.36, a: 1}
     bits: {r: 0.85, g: 0.8, b: 0.68, a: 1}

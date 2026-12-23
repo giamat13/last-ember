@@ -33,10 +33,10 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Rows: 8
+    - _Rows: 12
     - _Through: 0.35
     m_Colors:
-    - _Bare: {r: -1, g: -1, b: 6, a: -1}
-    - _Bare2: {r: -1, g: 7, b: -1, a: -1}
+    - _Bare: {r: -1, g: -1, b: 8, a: -1}
+    - _Bare2: {r: -1, g: 9, b: 10, a: 11}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -113,7 +113,7 @@ def top_row(z, h): return z > h - .006
 
 # ---------------------------------------------------------------- birch bark
 
-def make_birch_bark():
+def make_birch_bark(name="SM_Item_BirchBark", outer=None):
     t = Thing(31); nx, nu = 26, 24; th = .0022
 
     def pt(i, k, off):
@@ -134,9 +134,13 @@ def make_birch_bark():
         f = t.bm.faces.new((lo[j], lo[q], li[q], li[j])); f.material_index = 2
         for l, uv in zip(f.loops, ((s, 0), (s + d, 0), (s + d, th), (s, th))): l[t.uv].uv = V(uv) + at; l[t.ph].uv = uv; l[t.wr].uv = (0, 1)
         s += d
-    ob = t.done("SM_Item_BirchBark", [birch_white("H3_BirchOut", 0), birch_tan("H3_BirchIn", 0), birch_tan("H3_BirchEdge", 0, (140, 96, 62))], angle=50)
+    ob = t.done(name, [outer() if outer else birch_white("H3_BirchOut", 0), birch_tan("H3_BirchIn", 0), birch_tan("H3_BirchEdge", 0, (140, 96, 62))], angle=50)
     fit(ob, (-.0517, -.0059, 0.0), (.0508, .0282, .0432))
     return ob
+
+
+def make_willow_bark():
+    return make_birch_bark("SM_Item_WillowBark", lambda: bark("H3_WillowOut", "bark_oak", (116, 104, 84), .09, 1.6, lichen=.25))
 
 
 # ---------------------------------------------------------------- bark cup, ember carrier
@@ -353,7 +357,7 @@ def make_fat():
 
 
 # key: (bake name, maker, max smoothness, ao strength)
-MAKE3 = {"birch_bark": ("Item_BirchBark", make_birch_bark, .3, .6), "bark_cup": ("Item_BarkCup", make_bark_cup, .25, .5),
+MAKE3 = {"birch_bark": ("Item_BirchBark", make_birch_bark, .3, .6), "willow_bark": ("Item_WillowBark", make_willow_bark, .25, .7), "bark_cup": ("Item_BarkCup", make_bark_cup, .25, .5),
          "clay_fired": ("Item_ClayCup", make_clay_fired, .3, .6), "clay_dry": ("Item_ClayCupDry", make_clay_dry, .2, .6), "clay_wet": ("Item_ClayCupWet", make_clay_wet, .6, .6),
          "ember_carrier": ("Item_EmberCarrier", make_ember_carrier, .25, .5), "tinder_fungus": ("Item_TinderFungus", make_tinder_fungus, .2, .6),
          "mud": ("Item_Mud", make_mud, .34, .55), "fat": ("Item_Fat", make_fat, .4, .5)}

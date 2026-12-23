@@ -6,7 +6,7 @@ Shader "Last Ember/Far Trees"
     {
         [NoScaleOffset] _Color ("Colour, a = tree", 2D) = "white" {}
         [NoScaleOffset] _Shape ("Which way it faces, a = light that gets in", 2D) = "bump" {}
-        _Bare ("Row shown in winter for each kind, 6 in all (-1 = stays green)", Vector) = (-1, -1, 6, -1)
+        _Bare ("Row shown in winter for each kind, 8 at most (-1 = stays green)", Vector) = (-1, -1, 6, -1)
         _Bare2 ("", Vector) = (-1, 7, 0, 0)
         _Rows ("Rows in the pictures", Float) = 8
         _Through ("Light through the leaves", Range(0, 1)) = 0.35

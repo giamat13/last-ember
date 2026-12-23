@@ -31,6 +31,8 @@ MonoBehaviour:
   - {x: 6.051222, y: 13.343831, z: 0.3}
   - {x: 7.8296175, y: 14.408833, z: 0.3}
   - {x: 7.144896, y: 12.625325, z: 0.3}
+  - {x: 15.110528, y: 13.524074, z: 0.3}
+  - {x: 9.663276, y: 9.951715, z: 0.3}
   farTreeRoom: 35
   waterLevel: 20
   baseHeight: 4
@@ -135,6 +137,10 @@ MonoBehaviour:
   - {fileID: 7396393395273805775, guid: d0add74f370c3714b8d899dd15214d94, type: 3}
   - {fileID: 7819871231387382815, guid: 438b03e734e452d4aa74b83871461fb9, type: 3}
   - {fileID: 462314056760908425, guid: 2af827a94762248439ffd0abd47b9d8e, type: 3}
+  - {fileID: 7153983211022610740, guid: 072f31f1c15157a4aa989b9093dd2265, type: 3}
+  - {fileID: 749413160921743837, guid: a430fa48835e3594bbece9f3c8389521, type: 3}
+  willowReach: 16
+  willowShare: 0.8
   maxTreesPerChunk: 280
   treeMinSpacing: 3.6
   forestFrequency: 0.004
@@ -245,6 +251,7 @@ MonoBehaviour:
   maxBranchesPerTree: 3
   leavesPerBranch: {x: 1, y: 2}
   birchBarkPerBranch: {x: 1, y: 2}
+  willowBarkPerBranch: {x: 1, y: 2}
   tinderFungusChance: 0.25
   branchHoldSeconds: 1.5
   trunkAimSlack: 0.25

@@ -153,7 +153,7 @@ namespace LastEmber.EditorTools
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TreeTexDir}T_{name}_Color{end}"));
             m.SetTexture("_Shape", AssetDatabase.LoadAssetAtPath<Texture2D>($"{TreeTexDir}T_{name}_Shape{end}"));
             m.SetFloat("_Give", give);
-            bool birch = name.EndsWith("Birch"), pine = name.EndsWith("Pine");
+            bool birch = name.EndsWith("Birch"), willow = name.EndsWith("Willow"), pine = name.EndsWith("Pine");
             if (bark)
             {
                 m.SetFloat("_Shine", birch ? 0.25f : 0.15f);
@@ -167,10 +167,10 @@ namespace LastEmber.EditorTools
             {
                 m.SetFloat("_Cutoff", 0.4f);
                 m.SetFloat("_Round", 0.6f);
-                m.SetFloat("_Shine", birch ? 0.3f : 0.22f);
-                m.SetFloat("_Loose", birch ? 0.045f : 0.015f);
+                m.SetFloat("_Shine", birch || willow ? 0.3f : 0.22f);
+                m.SetFloat("_Loose", birch || willow ? 0.045f : 0.015f);
                 m.SetFloat("_SnowHold", 0.8f);
-                m.SetColor("_Through", birch ? new Color(0.62f, 0.68f, 0.25f) : new Color(0.35f, 0.45f, 0.2f));
+                m.SetColor("_Through", birch ? new Color(0.62f, 0.68f, 0.25f) : willow ? new Color(0.55f, 0.64f, 0.32f) : new Color(0.35f, 0.45f, 0.2f));
             }
             return m;
         }

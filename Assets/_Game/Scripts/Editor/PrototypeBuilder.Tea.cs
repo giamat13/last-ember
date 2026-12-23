@@ -138,6 +138,9 @@ namespace LastEmber.EditorTools
             marigold.keepsPoison = true;
             var barkTea = Add("birch_bark", TeaFall.Bark, new Color(0.66f, 0.42f, 0.22f), new Color(0.85f, 0.83f, 0.78f));
             barkTea.health = 2f; barkTea.warmth = 4f; barkTea.bitterAfterMinutes = 15f;
+            // salicin, the painkiller of the old world: bitter, but it helps
+            var willow = Add("willow_bark", TeaFall.Bark, new Color(0.6f, 0.36f, 0.2f), new Color(0.46f, 0.4f, 0.32f));
+            willow.health = 8f; willow.rest = 4f; willow.bitterAfterMinutes = 8f;
             var root = Add("cattail_root", TeaFall.Root, new Color(0.6f, 0.52f, 0.36f), new Color(0.85f, 0.8f, 0.68f));
             root.hunger = 5f;
             var wildRoot = Add("wild_root", TeaFall.Root, new Color(0.56f, 0.42f, 0.28f), new Color(0.72f, 0.58f, 0.42f));

@@ -48,6 +48,7 @@ Cup (bark cup tier 2, dried mud cup tier 3, fired clay cup) + water (river 4°C,
 | Juniper berries | warmth +6, calms the stomach 3 h | 12 min |
 | Marsh marigold | keeps its poison | — |
 | Birch bark | health +2, warmth +4 | 15 min |
+| Willow bark | eases pain: health +8, rest +4 | 8 min |
 | Cattail root | hunger +5 | — |
 | Wild root | hunger +5 | — |
 | Berries, blackberries, raspberries, wild strawberries, wild cherries | thirst +8, stamina +15 | — |

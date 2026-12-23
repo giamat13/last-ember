@@ -107,38 +107,42 @@ namespace LastEmber.World
             return (tool == ToolType.SharpStone || tool == ToolType.Knife) && p.TryGetComponent<TreeCarvings>(out _);
         }
 
-        /// <summary>A branch comes with its leaves or needles; birch is bare in winter. Gathering skill: one more now and then.</summary>
+        /// <summary>A branch comes with its leaves or needles; birch and willow are bare in winter. Gathering skill: one more now and then.</summary>
         private static void GiveLeaves(PlayerContext p, WorldGenSettings s, int prototype)
         {
             var leaves = p.Bag.Database.Get(LeavesId);
             if (leaves == null) return;
-            bool birch = IsBirch(prototype);
-            if (birch && GameClock.Season == Season.Winter) return;
+            if ((IsBirch(prototype) || IsWillow(prototype)) && GameClock.Season == Season.Winter) return;
             int n = Random.Range(s.leavesPerBranch.x, s.leavesPerBranch.y + 1);
             if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
             p.Bag.Give(leaves, n);
         }
 
-        private static bool IsBirch(int prototype) => prototype % 3 == 2; // Spruce, Pine, Birch, ... (WorldGenSettings.treePrefabs)
+        private static bool IsBirch(int prototype) => !IsWillow(prototype) && prototype % 3 == 2; // Spruce, Pine, Birch, ... (WorldGenSettings.treePrefabs)
+        private static bool IsWillow(int prototype) => prototype >= WorldChunkGenerator.FirstWillow;
 
         /// <summary>A birch also gives bark, now and then a tinder fungus off its trunk (ember carrier, #96). Gathering skill: one more bark now and then.</summary>
         private static void GiveBirchBark(PlayerContext p, WorldGenSettings s, int prototype)
         {
             if (!IsBirch(prototype)) return;
-            var bark = p.Bag.Database.Get(BirchBarkId);
-            if (bark != null)
-            {
-                int n = Random.Range(s.birchBarkPerBranch.x, s.birchBarkPerBranch.y + 1);
-                if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
-                p.Bag.Give(bark, n);
-            }
+            GiveBark(p, BirchBarkId, s.birchBarkPerBranch);
             var fungus = p.Bag.Database.Get(TinderFungusId);
             if (fungus != null && Random.value < s.tinderFungusChance) p.Bag.Give(fungus, 1);
+        }
+
+        private static void GiveBark(PlayerContext p, string id, Vector2Int amount)
+        {
+            var bark = p.Bag.Database.Get(id);
+            if (bark == null) return;
+            int n = Random.Range(amount.x, amount.y + 1);
+            if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
+            p.Bag.Give(bark, n);
         }
 
         private const string LogId = "log";
         private const string LeavesId = "leaves";
         private const string BirchBarkId = "birch_bark";
+        private const string WillowBarkId = "willow_bark";
         private const string TinderFungusId = "tinder_fungus";
 
         private sealed class Tree : IInteractable
@@ -171,6 +175,7 @@ namespace LastEmber.World
                 if (p.Bag.Give(stick.item, 1) <= 0) return;
                 GiveLeaves(p, owner.settings, owner.data.trees[index].prototypeIndex);
                 GiveBirchBark(p, owner.settings, owner.data.trees[index].prototypeIndex);
+                if (IsWillow(owner.data.trees[index].prototypeIndex)) GiveBark(p, WillowBarkId, owner.settings.willowBarkPerBranch);
                 owner.broken.TryGetValue(index, out int gone);
                 owner.broken[index] = gone + 1;
                 GameEvents.WorldChanged(new WorldChange { kind = "branch", chunkX = owner.data.cx, chunkY = owner.data.cz, id = index, a = gone + 1 });

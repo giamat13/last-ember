@@ -367,6 +367,26 @@ namespace LastEmber.World
                 list.RemoveRange(s.maxTreesPerChunk, list.Count - s.maxTreesPerChunk);
             }
             d.trees = list.ToArray();
+            PlantWillows(noise.Seed, s, ctx, d);
+        }
+
+        public const int FirstWillow = 6;
+
+        /// <summary>Birches by the river become willows (#33). Same place, order and trunk, so saves of older worlds still fit.</summary>
+        private static void PlantWillows(int seed, WorldGenSettings s, ChunkGenContext ctx, ChunkData d)
+        {
+            if (ctx.treeKinds < FirstWillow + 2) return;
+            for (int i = 0; i < d.trees.Length; i++)
+            {
+                var t = d.trees[i];
+                if (t.prototypeIndex % 3 != 2) continue;
+                float wx = d.origin.x + t.position.x * s.chunkSize, wz = d.origin.z + t.position.z * s.chunkSize;
+                if (d.RiverDistanceAt(wx, wz) > s.riverHalfWidth + s.willowReach) continue;
+                var r = new System.Random(Hash(seed, Mathf.RoundToInt(wx * 10f), Mathf.RoundToInt(wz * 10f), 33));
+                if (Next(r) >= s.willowShare) continue;
+                t.prototypeIndex = FirstWillow + t.prototypeIndex / 3;
+                d.trees[i] = t;
+            }
         }
 
         // ---------- Things on the ground ----------
