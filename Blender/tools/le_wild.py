@@ -2,7 +2,7 @@
 
 blender -b -Y --python Blender/tools/le_wild.py -- hazel | trees | grass | nettle [check]
 hazel  -> Plants/Fruit/SM_Shrub_Hazel.fbx (3 LODs + _Fruit) and T_Fruit_Hazel        trees -> the fruit trees again, for their far pictures
-grass  -> Plants/SM_TallGrass.fbx (3 LODs + _Stubble)                                nettle -> Plants/SM_Nettle.fbx (2 LODs) and T_Nettle_*
+grass  -> Plants/SM_TallGrass.fbx (3 LODs + _Stubble)                                nettle -> Plants/SM_Nettle.fbx (3 LODs) and T_Nettle_*
 """
 import bpy, sys, os, math, json
 import numpy as np
@@ -103,7 +103,7 @@ def nettle():
     mat = T.show_material(PLANTS + "/T_Nettle_Color.png", True)
     pool = sorted((n for n in got if "tall" in n and "LOD0" in n), key=str) or sorted(got)
     objs = []
-    for lod, faces in enumerate((800, 260)):
+    for lod, faces in enumerate((800, 260, 80)):
         rng, mesh = np.random.default_rng(95), T.Mesh()
         for i, (x, y, a) in enumerate(M.ring(rng, 6, 0.36)):
             M.light_scan(mesh, got[pool[i % len(pool)]], None, faces, (x, y), rng.uniform(0, 6.28), rng.uniform(2.9, 4.2))    # the scan is a 0.2 m seedling; grown ones look the same

@@ -531,9 +531,9 @@ SHRUB_KINDS = {
     "Sloe":       ShrubKind(14, 2.2, 0.7, (78, 45), (4, 7), (0.3, 0.6), 3.4, 0.11, 70, (0.0065, 0.0075), (0.005, 0.01), (7, 5),
                             stem_r=0.016, lods=3),
     "Raspberry":  ShrubKind(14, 1.5, 0.5, (84, 55), (2, 4), (0.15, 0.3), 2.2, 0.075, 45, (0.0075, 0.0085), (0.01, 0.015), (6, 4),
-                            stem_r=0.0055),
+                            stem_r=0.0055, lods=3),
     "Blackberry": ShrubKind(12, 1.4, 0.8, (65, -15), (3, 5), (0.2, 0.4), 2.2, 0.07, 45, (0.008, 0.009), (0.01, 0.015), (6, 4),
-                            stem_r=0.007),
+                            stem_r=0.007, lods=3),
     "Strawberry": ShrubKind(10, 0.3, 0.05, (8, -4), (0, 0), (0.0, 0.0), 1.05, 0.5, 8, (0.006, 0.008), (0.012, 0.025), (6, 4),
                             stem_r=0.0018, low=True),
 }
@@ -611,7 +611,7 @@ def shrub_mesh(name, limbs, cards, lod, crown):
     """Like bush_mesh (le_props) with a third LOD for big shrubs: fewer, larger cards, main stems only."""
     if lod < 2:
         return bush_mesh(name, limbs, cards, lod, crown)
-    return bush_mesh(name, [l for l in limbs if l.level == 1 and l.radii[0] > 0.01], [c for c in cards if c.rank < 0.2], 1, crown)
+    return bush_mesh(name, [l for l in limbs if l.level == 1 and l.radii[0] > 0.004], [c for c in cards if c.rank < 0.2], 1, crown)
 
 
 # ================================================================= build

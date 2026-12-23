@@ -63,6 +63,11 @@ namespace LastEmber.EditorTools
             return d;
         }
 
+        private const string MammothHead = "SK_Mammoth_Head";
+
+        /// <summary>The skull (#51).</summary>
+        private static void MammothVitalSpot(Transform head) => VitalSpot(head, new Vector3(0f, 0.05f, 0.1f), 0.45f);
+
         private static GameObject BuildMammoth(Build b)
         {
             var def = BuildMammothDefinition(b);
@@ -72,7 +77,8 @@ namespace LastEmber.EditorTools
             col.direction = 2; col.radius = 1.0f; col.height = 4.2f; col.center = new Vector3(0, 2.1f, 0f);
 
             // Blender model and clips (le_creatures.py + le_anim.py, #35).
-            AnimalRig(root, "Mammoth", new[] { BlenderMaterial("Mammoth") }, 0.9f);
+            var bone = AnimalRig(root, "Mammoth", new[] { BlenderMaterial("Mammoth") }, 0.9f);
+            MammothVitalSpot(bone(MammothHead));
 
             var brain = root.AddComponent<MammothBrain>();
             BuildUtil.Set(brain, "bloodPrefab", BloodPrefab());

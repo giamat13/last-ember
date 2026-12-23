@@ -965,12 +965,12 @@ namespace LastEmber.EditorTools
             const string fbx = "Plants/SM_Bush_Bilberry.fbx";
             var root = new GameObject("PF_BerryBush");
             var mats = new[] { WildMaterial("Bark_Bilberry", 0.05f), WildMaterial("Foliage_Bilberry", 0.05f, true) };
-            var lods = new Renderer[2][];
-            for (int l = 0; l < 2; l++)
+            var lods = new Renderer[3][];
+            for (int l = 0; l < 3; l++)
                 lods[l] = new[] { BlenderPart(fbx, $"_LOD{l}", $"SM_Bush_Bilberry_LOD{l}", root.transform, mats, l == 0).GetComponent<Renderer>() };
             var berries = BlenderPart(fbx, "_Berries", "Berries", root.transform, new[] { WildMaterial("Berries_Bilberry", 0.05f) }, false);
             lods[0] = new[] { lods[0][0], berries.GetComponent<Renderer>() };
-            BuildUtil.AddLods(root, lods, new[] { 0.08f, 0.01f });
+            BuildUtil.AddLods(root, lods, new[] { 0.12f, 0.045f, 0.01f });
             var col = root.AddComponent<BoxCollider>();
             col.isTrigger = true; col.center = new Vector3(0, 0.35f, 0); col.size = new Vector3(1.3f, 0.75f, 1.3f);
             var hv = root.AddComponent<Harvestable>();
@@ -1042,13 +1042,13 @@ namespace LastEmber.EditorTools
             var root = new GameObject("PF_Nettle");
             var greenMat = WildMaterial("Nettle", 0.1f, true);
             var green = BuildUtil.Child("Green", root.transform, Vector3.zero);
-            var lods = new Renderer[2][];
-            for (int l = 0; l < 2; l++)
+            var lods = new Renderer[3][];
+            for (int l = 0; l < 3; l++)
             {
                 var part = BlenderPart(fbx, $"_LOD{l}", $"SM_Nettle_LOD{l}", green.transform, new[] { greenMat }, l == 0);
                 lods[l] = new[] { part.GetComponent<Renderer>() };
             }
-            BuildUtil.AddLods(root, lods, new[] { 0.1f, 0.015f });
+            BuildUtil.AddLods(root, lods, new[] { 0.12f, 0.045f, 0.012f });
             var dry = BuildUtil.Child("Dry", root.transform, Vector3.zero);
             BuildUtil.MeshObject("DryStems", dry.transform, DryNettleMesh(), new[] { DryNettleMaterial() }, Vector3.zero, null, false);
             var col = root.AddComponent<BoxCollider>();

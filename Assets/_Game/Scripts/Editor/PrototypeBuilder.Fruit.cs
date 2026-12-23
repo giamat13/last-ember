@@ -101,9 +101,9 @@ namespace LastEmber.EditorTools
             // bark, leaves and fruit bend alike, or the twigs leave the branches in the wind
             float give = tree ? 0.35f : ground ? 0.03f : f.kind == FruitKinds.Sloe ? 0.15f : 0.12f;
             var mats = new[] { WildMaterial("Bark_" + key, give), WildMaterial("Foliage_" + key, give, true) };
-            // trees: LOD3 = crossed billboards; big blackthorn has a third mesh LOD; strawberry fades out early
+            // trees: LOD3 = crossed billboards; shrubs three mesh LODs; strawberry fades out early
             float[] h = tree ? new[] { 0.3f, 0.12f, 0.05f, 0.006f } : f.kind == FruitKinds.Sloe ? new[] { 0.18f, 0.06f, 0.012f }
-                : ground ? new[] { 0.06f, 0.02f } : new[] { 0.1f, 0.012f };
+                : ground ? new[] { 0.06f, 0.02f } : new[] { 0.14f, 0.05f, 0.012f };
             var lods = new List<Renderer[]>();
             for (int l = 0; l < h.Length; l++)
             {

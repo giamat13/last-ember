@@ -294,7 +294,7 @@ def bush_mesh(name, limbs, cards, lod, crown):
             continue
         lp, lr = (L.pts, L.radii) if lod == 0 else (_lod_list(L.pts, 1), _lod_list(L.radii, 1))
         emit_tube(bm, uvl, lp, lambda k, a, lr=lr: lr[k], (4 if L.level == 1 else 3) if lod == 0 else 3, 0)
-    keep, scale = ((1.0, 1.0), (0.45, 1.35))[lod]
+    keep, scale = ((1.0, 1.0), (0.45, 1.35), (0.16, 2.1))[lod]
     custom = {}
     for c in cards:
         if c.rank > keep:
@@ -322,7 +322,7 @@ def _clear(prefix):
 
 
 def build_bush(seed=12, bake_textures=True):
-    """-> Plants/SM_Bush_Bilberry.fbx with _LOD0, _LOD1 and _Berries."""
+    """-> Plants/SM_Bush_Bilberry.fbx with _LOD0, _LOD1, _LOD2 and _Berries."""
     name = "SM_Bush_Bilberry"
     if bake_textures or "M_Bark_Bilberry" not in bpy.data.materials:
         make_bark("Bilberry", 256)
@@ -335,7 +335,7 @@ def build_bush(seed=12, bake_textures=True):
     crown = _Crown(Vector((0.0, 0.0, 0.05)), 1.25)
     coll = collection("Props")
     objs = []
-    for lod in range(2):
+    for lod in range(3):
         me = bush_mesh("%s_LOD%d" % (name, lod), limbs, cards, lod, crown)
         me.materials.append(bpy.data.materials["M_Bark_Bilberry"])
         me.materials.append(bpy.data.materials["M_Foliage_Bilberry"])
@@ -344,8 +344,9 @@ def build_bush(seed=12, bake_textures=True):
     bme.materials.append(bpy.data.materials["M_Berries_Bilberry"])
     objs.append(link(bpy.data.objects.new(bme.name, bme), coll))
     export_fbx(objs, "Plants/%s.fbx" % name)
-    objs[1].hide_set(True)
-    objs[1].hide_render = True
+    for o in objs[1:3]:
+        o.hide_set(True)
+        o.hide_render = True
     return {"tris": [tris(o) for o in objs], "cards": len(cards), "berries": len(berries),
             "size": tuple(round(d, 2) for d in objs[0].dimensions)}
 
