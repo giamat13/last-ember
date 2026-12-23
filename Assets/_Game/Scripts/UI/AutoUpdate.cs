@@ -30,8 +30,7 @@ namespace LastEmber.UI
         private TextMeshProUGUI status;
         private UnityWebRequest request;
 
-        // Stays off in every release until the user asks for it (user, 2026-12-15 and 2026-12-23)
-        private const bool Enabled = false;
+        private const bool Enabled = true; // not tested yet, the player is told so (user, 2026-12-23)
 
         public static void Run(GameObject host, RectTransform root)
         {

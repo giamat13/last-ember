@@ -1085,7 +1085,7 @@ namespace LastEmber.Core
             {"settings.learn.ember", "Learn Ember (BETA)"},
             {"settings.configure", "CONFIGURE"},
             {"learn.settings.title", "LEARN EMBER SETTINGS (BETA)"},
-            {"update.title", "AUTO UPDATE (BETA)"},
+            {"update.title", "AUTO UPDATE (BETA, NOT TESTED)"},
             {"update.downloading", "Downloading version {0}... {1}%\nThe game restarts when it is ready."},
             {"update.skip", "Not now"},
             {"update.failed", "Could not update to {0}.\nDownload it from github.com/GIAMAT13/last-ember/releases"},
