@@ -82,10 +82,37 @@ namespace LastEmber.EditorTools
             PlayerSettings.gpuSkinning = true;
             PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64, new[] { GraphicsDeviceType.Direct3D11, GraphicsDeviceType.Direct3D12, GraphicsDeviceType.Vulkan });
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64, false);
+            SetupAndroid();
             // Static + dynamic batching and the SRP Batcher keep draw calls cheap on integrated GPUs.
             var ps = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
             var gpuJobs = ps.FindProperty("graphicsJobs");
             if (gpuJobs != null) gpuJobs.boolValue = true;
+            ps.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Phones and tablets: lying on their side, 64-bit, Vulkan.</summary>
+        public static void SetupAndroid()
+        {
+            var android = UnityEditor.Build.NamedBuildTarget.Android;
+            PlayerSettings.SetApplicationIdentifier(android, "com.giamat13.lastember");
+            PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)28;
+            PlayerSettings.Android.renderOutsideSafeArea = false; // nothing under the camera hole
+            PlayerSettings.Android.forceInternetPermission = true; // playing with friends
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan });
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            // 0.4.1.2 -> 40102: Android only installs a higher number over an older one.
+            var v = System.Version.Parse(PlayerSettings.bundleVersion);
+            PlayerSettings.Android.bundleVersionCode = v.Major * 1000000 + v.Minor * 10000 + v.Build * 100 + System.Math.Max(0, v.Revision);
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Game/Art/Icon/T_AppIcon.png");
+            PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+
+            var ps = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+            ps.FindProperty("activeInputHandler").intValue = 1; // new Input System only
             ps.ApplyModifiedPropertiesWithoutUndo();
         }
 

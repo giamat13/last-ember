@@ -157,7 +157,7 @@ namespace LastEmber.UI
                 new Vector2(0f, 55f), new Vector2(940f, 62f));
             UIFactory.HorizontalList(footer, 12f, TextAnchor.MiddleCenter);
             UIFactory.Button("CreateWorld", footer, Loc.Get("world.create"), ShowCreate, 245f, 58f, 22f);
-            UIFactory.Button("ImportWorld", footer, Loc.Get("world.import"), ImportWorld, 245f, 58f, 22f);
+            if (FileDialog.Available) UIFactory.Button("ImportWorld", footer, Loc.Get("world.import"), ImportWorld, 245f, 58f, 22f);
             UIFactory.Button("Back", footer, Loc.Get("menu.back"), ShowMain, 190f, 58f, 22f);
 
             worldMessage = UIFactory.Text("WorldMessage", panel, "", 18f, UIFactory.Ember, TextAlignmentOptions.Center);
@@ -331,7 +331,7 @@ namespace LastEmber.UI
             }, 118f, 52f, 19f);
             UIFactory.Button("Privacy", actions, Loc.Get(PrivacyKey(privacy, world.alwaysOpen)), () => ShowPrivacy(world), 118f, 52f, 16f);
             UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 118f, 52f, 18f);
-            UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 118f, 52f, 18f);
+            if (FileDialog.Available) UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 118f, 52f, 18f);
             UIFactory.Button("Delete", actions, Loc.Get("world.delete"), () => ShowDelete(world), 118f, 52f, 18f);
         }
 

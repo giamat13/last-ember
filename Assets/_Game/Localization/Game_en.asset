@@ -6157,6 +6157,419 @@ MonoBehaviour:
       a small spear farther than my arm.
     m_Metadata:
       m_Items: []
+  - m_Id: 56811041239040
+    m_Localized: USE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959296
+    m_Localized: AIM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959297
+    m_Localized: ACT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959298
+    m_Localized: JUMP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959299
+    m_Localized: SNEAK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959300
+    m_Localized: TURN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959301
+    m_Localized: APART
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959302
+    m_Localized: CALL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959303
+    m_Localized: WOLF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959304
+    m_Localized: MENU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959305
+    m_Localized: BAG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959306
+    m_Localized: CRAFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959307
+    m_Localized: TREE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959308
+    m_Localized: SKILLS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959309
+    m_Localized: VIEW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959310
+    m_Localized: CLOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959311
+    m_Localized: "CLOSE  \u2014  back to the fire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959312
+    m_Localized: '[USE] Place   [TURN] Rotate   [AIM] Cancel'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959313
+    m_Localized: Draw with your finger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959314
+    m_Localized: Drag beside the menu to turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959315
+    m_Localized: "Drag to move  \xB7  Two fingers to zoom  \xB7  Tap a node to inspect
+      it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959316
+    m_Localized: "Left thumb walks  \xB7  drag to look around"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959317
+    m_Localized: Tap a slot to inspect it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959318
+    m_Localized: Tap two slots to swap them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959319
+    m_Localized: Tap CRAFT to see what you can make. A dot marks a new idea.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959320
+    m_Localized: Tap VIEW to see yourself from outside, with the clothes you wear.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959321
+    m_Localized: Hold a stick near your tamed wolf and tap WOLF to play fetch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959322
+    m_Localized: Your wolf is hungry. Send it hunting, or hold meat and tap ACT on
+      it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959323
+    m_Localized: Your wolf is hungry. Hold meat and tap ACT on it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959324
+    m_Localized: Drag a finger across the screen to look around you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959325
+    m_Localized: Put your left thumb on the left side of the screen and push to walk.
+      Push further to run. Tap SNEAK to sneak (animals notice you later), and again
+      to stand up. JUMP jumps. VIEW switches between your own eyes and a view from
+      outside.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959326
+    m_Localized: 'Tap BAG to open your bag. The top row is what you can take in your
+      hand: the same boxes as at the bottom of the screen. Tap a thing to see what
+      it is (and eat it or drop it), then tap another box to move it there. Tap CLOSE
+      to close the bag.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959327
+    m_Localized: The row of boxes at the bottom is what you can hold. Tap the box
+      with the stick to take it in your hand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959328
+    m_Localized: Hold AIM to rub the stick on another one (a quick tap keeps it going).
+      Smoke comes out. Keep rubbing until an idea comes to you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959329
+    m_Localized: Press CRAFT to open crafting. Pick the campfire and press Make.
+      Then look at flat ground, turn it with TURN and press USE to put it down. It
+      uses stones and sticks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959330
+    m_Localized: 'Press TREE to open the technology tree: what you know, what you
+      can still find out, and clues for how. CLOSE takes you back.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959331
+    m_Localized: 'First take a stick in your hand: tap its box at the bottom of the
+      screen.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959332
+    m_Localized: 'Open crafting (CRAFT), pick it and press Make. Put it down with
+      USE; TURN turns it and AIM cancels. Some things can be taken apart again: hold
+      APART while looking at them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959333
+    m_Localized: 'Take it in your hand: USE stabs. If it can be thrown, tap AIM to
+      aim (tap again to stop) and press USE to throw; then walk to it and press ACT
+      to take it back. Sneak up (SNEAK) to get close.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959334
+    m_Localized: 'Some things can be thrown, a stone too: take it in your hand, tap
+      AIM to aim and press USE to throw. Then walk to it and press ACT to take it
+      back.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959335
+    m_Localized: '[ACT] {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959336
+    m_Localized: '[APART] Take apart (hold)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959337
+    m_Localized: '[APART] Let it go (hold)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959338
+    m_Localized: 'Hold [AIM]: rub the stick'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959339
+    m_Localized: 'Hold [AIM]: work the fire drill'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959340
+    m_Localized: Sleeping...  [ACT] get up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959341
+    m_Localized: Discover Hide covering in the Technology Tree (TREE).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959342
+    m_Localized: "JUMP  \u2014  next"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959343
+    m_Localized: "JUMP  \u2014  finish the guide"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959344
+    m_Localized: "Stuck?  MENU, Settings  \u2014  skip this step"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959345
+    m_Localized: "MENU, Settings  \u2014  end the guide"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959346
+    m_Localized: "MENU, Settings  \u2014  end the guide"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959347
+    m_Localized: Guide ended. Start it again in Settings (menu, Start).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959348
+    m_Localized: 'Small stones lie on the ground. Put the dot in the middle of the
+      screen on one: the words under the dot say what you can do there. Press ACT
+      to take it. Take {0} stones.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959349
+    m_Localized: Sticks lie on the ground, often under trees. You can also look at
+      a tree and hold ACT to break off a branch. Take {0} sticks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959350
+    m_Localized: 'Nobody tells you how to make things here. You learn by trying:
+      carry things, try them together, look around. Then an idea comes to you, and
+      the new thing shows up in crafting (CRAFT).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959351
+    m_Localized: 'Look at the fire pit and hold ACT: you spin a stick in your palms
+      until the wood catches. It uses one stick.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959352
+    m_Localized: A fire eats its wood. Look at it and press ACT to add a stick. If
+      it goes out you must start again, so keep it fed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959353
+    m_Localized: 'Near the fire you get warm and dry. You cook on it too: hold raw
+      meat or fish, look at the fire and hold ACT. Never let your last ember die.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959354
+    m_Localized: The circles at the bottom are health, warmth, hunger, thirst and
+      rest. They show up when they change or get low; red means danger. Your bag
+      (BAG) shows them all.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959355
+    m_Localized: Find a river or a lake. Look at the water and hold ACT to drink.
+      You can drink once you are a little thirsty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959356
+    m_Localized: 'Find food: berries on bushes, fruit, nuts. Look at it and press
+      ACT to gather it. Then hold it in your hand and press USE to eat it. Careful:
+      some mushrooms kill.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959357
+    m_Localized: You have the idea of a sharp stone. Press CRAFT to open crafting,
+      pick it and press Make. A sharp edge cuts meat, hide and wood.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959358
+    m_Localized: 'Press SKILLS to see your skills: Running, Strength, Swimming, Throwing,
+      Handwork, Gathering, Perception and Creativity. Each grows by doing it and
+      makes you better at it; Creativity brings ideas more easily. The kind of person
+      you made sets where each starts. Press it again to close.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959359
+    m_Localized: 'That is all you need to start. From now on a short tip shows up
+      when something new comes your way: your first spear, a dead animal, a cold
+      night. Explore, hunt, build, and keep your fire alive. Start opens the menu.
+      Good luck.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959360
+    m_Localized: You have no stick. Find one on the ground, or look at a tree and
+      hold ACT to break off a branch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959361
+    m_Localized: You do not have the idea for a fire yet. Take a stick in your hand
+      and hold AIM to rub it on another, until the idea comes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959362
+    m_Localized: The fire has gone out. Look at the pit and hold ACT to light it
+      again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959363
+    m_Localized: You have nothing to burn. Pick up sticks, or look at a tree and
+      hold ACT to break off a branch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959364
+    m_Localized: You are not thirsty yet. Find a river or a lake now; once you are
+      a little thirsty, look at the water and hold ACT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959365
+    m_Localized: 'Keep the two stones in your bag: the idea of a sharp stone comes
+      in a little while. Or try it now: take one stone in your hand and hit a big
+      rock with USE. A sharp flake may break off.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959366
+    m_Localized: "JUMP  \u2014  got it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959367
+    m_Localized: "MENU  \u2014  stop the tips"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959368
+    m_Localized: "MENU  \u2014  stop the tips"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959369
+    m_Localized: 'An animal is coming for you. Wolves will not step into the light
+      of a fire: get to yours. With a spear in your hand, USE stabs. Sneaking (SNEAK)
+      lets animals notice you later.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959370
+    m_Localized: Find a river or a lake, look at the water and hold ACT to drink.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959371
+    m_Localized: 'Eat: berries, fruit, nuts, cooked meat or fish. Take the food in
+      your hand and press USE, or pick it in the bag (BAG) and choose Eat.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959372
+    m_Localized: 'You sleep in a bed: when the idea for one comes, make it near your
+      fire, look at it and press ACT. Stay up until you cannot and you fall asleep
+      wherever you are, out in the open.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959373
+    m_Localized: 'Butcher it: with a sharp edge in your bag, look at it and hold
+      ACT. You get meat and more. Leave it too long and it rots.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959374
+    m_Localized: Raw food is better cooked. Take it in your hand, look at a lit fire
+      and hold ACT. Food goes bad with time, so do not keep it too long.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959375
+    m_Localized: Take it in your hand with arrows in the bag. Hold USE to draw and
+      let go to shoot; AIM lets the string down. Draw all the way for a strong shot,
+      and aim a little high from afar. Press ACT to take an arrow back; one stuck
+      in an animal comes back when you butcher it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959376
+    m_Localized: Take it in your hand, look at a lit fire and press ACT to light
+      it. It lights the dark and burns down in time. Put in the bag or into water,
+      it goes out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959377
+    m_Localized: It carries fire with you. At a lit fire press ACT to take an ember
+      (it needs tinder fungus). At a cold fire pit press ACT to light it from the
+      ember, with no drilling. The ember dies in time, and in water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959378
+    m_Localized: Take it in your hand, look at water and press ACT to cast. When
+      the float goes under, press ACT at once. ACT before that pulls the line in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959379
+    m_Localized: Make it near your fire, look at it and press ACT to sleep. Sleeping
+      saves the game, and if you die you wake up at your bed. Cold, hunger, thirst
+      and danger wake you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959380
+    m_Localized: Open crafting (CRAFT) to see what it needs, then press Make. The
+      technology tree (TREE) shows what else you can find out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959381
+    m_Localized: Skills grow by doing. Press SKILLS to see all of yours.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

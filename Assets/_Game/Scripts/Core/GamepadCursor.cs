@@ -11,6 +11,8 @@ namespace LastEmber.Core
     {
         private const float ScreensPerSecond = 0.9f; // screen heights
         private const float ScrollPerSecond = 12f;
+        /// <summary>The virtual gamepad of the on-screen controls: not a gamepad in the player's hands.</summary>
+        public static Gamepad TouchPad;
         private bool held;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -18,16 +20,16 @@ namespace LastEmber.Core
 
         private void Update()
         {
-            var pad = Gamepad.current;
+            var pad = Gamepad.current == TouchPad ? null : Gamepad.current;
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
             if (pad != null && (pad.leftStick.ReadValue() != Vector2.zero || pad.rightStick.ReadValue() != Vector2.zero || AnyButton(pad)))
                 Loc.UsingGamepad = true;
-            else if (pad == null || (keyboard != null && keyboard.anyKey.wasPressedThisFrame))
+            else if (pad == null || (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame) || (keyboard != null && keyboard.anyKey.wasPressedThisFrame))
                 Loc.UsingGamepad = false;
 
             // A would otherwise also "submit" the last clicked button: the pointer is the only gamepad UI input.
-            if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = pad == null;
+            if (EventSystem.current != null) EventSystem.current.sendNavigationEvents = Gamepad.current == null || (pad != null && mouse == null);
             if (mouse == null) return;
 
             bool menu = pad != null && Cursor.visible;

@@ -27,6 +27,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*-mac.zip' --output mac.zip || true
+      - name: Download the Android app (older releases have none)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*-android.apk' --output LastEmber.apk || true
       - name: Get butler
         run: |
           curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
@@ -41,3 +45,8 @@ jobs:
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: butler/butler push mac.zip giamat13/last-ember:osx --userversion "${TAG#v}"
+      - name: Push the Android app to itch.io
+        if: hashFiles('LastEmber.apk') != ''
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: butler/butler push LastEmber.apk giamat13/last-ember:android --userversion "${TAG#v}"

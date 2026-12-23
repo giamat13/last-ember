@@ -162,9 +162,10 @@ namespace LastEmber.UI
             craftRing.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64f, 64f));
             craftRing.enabled = false;
 
+            float top = Loc.UsingTouch ? 90f : 0f; // under the row of touch buttons
             var cheatsBanner = UIFactory.Image("CheatsBanner", root, new Color(0.20f, 0.075f, 0.035f, 0.96f), UIFactory.PanelFrame);
             cheatsBannerRoot = cheatsBanner.rectTransform;
-            cheatsBannerRoot.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-20f, -48f), new Vector2(218f, 42f));
+            cheatsBannerRoot.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-20f, -48f - top), new Vector2(218f, 42f));
             var cheatsLabel = UIFactory.Text("CheatsLabel", cheatsBannerRoot, Loc.Get("hud.cheats"), 21f, new Color(1f, 0.58f, 0.24f));
             cheatsLabel.fontStyle = FontStyles.Bold;
             cheatsLabel.characterSpacing = 4f;
@@ -172,10 +173,10 @@ namespace LastEmber.UI
             cheatsBannerRoot.gameObject.SetActive(false);
             // with "biome visual" on: the biome you stand in, left of the CHEATS ON banner
             biomeText = UIFactory.Text("Biome", root, "", 26f, new Color(1f, 0.58f, 0.24f), TextAlignmentOptions.Right);
-            biomeText.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-250f, -48f), new Vector2(320f, 42f));
+            biomeText.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-250f, -48f - top), new Vector2(320f, 42f));
 
             fpsText = UIFactory.Text("Fps", root, "", 20f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
-            fpsText.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-20f, -94f), new Vector2(300f, 30f));
+            fpsText.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-20f, -94f - top), new Vector2(300f, 30f));
 
             startHint = UIFactory.Text("StartHint", root, Loc.Get("hud.hint.start"), 20f, UIFactory.InkDim);
             startHint.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1200f, 30f));
@@ -229,6 +230,10 @@ namespace LastEmber.UI
             t.alpha = a;
             t.transform.GetChild(0).GetComponent<TextMeshProUGUI>().alpha = a * 0.7f;
         }
+
+        /// <summary>Middle of a hotbar box, from the middle of the bottom edge.</summary>
+        public static Vector2 SlotCentre(int i) => new Vector2((i - (Inventory.HotbarSize - 1) / 2f) * (SlotSize + SlotGap), BarBottom + SlotSize / 2f);
+        public static Vector2 SlotTapSize => new Vector2(SlotSize + SlotGap, SlotSize + BarBottom);
 
         private static HotbarSlot MakeSlot(Transform parent, int index)
         {
@@ -398,7 +403,7 @@ namespace LastEmber.UI
 
             var q = QualityManager.Instance;
             fpsText.text = q != null && q.ShowFps ? $"{q.AverageFps:0} FPS  ·  {Mathf.RoundToInt(q.EffectiveRenderScale * 100f)}%" : "";
-            startHint.alpha = TutorialPanel.Showing ? 0f : Mathf.Clamp01((startHintUntil - Time.time) / 3f); // the guide teaches the keys itself
+            startHint.alpha = TutorialPanel.Showing || Loc.UsingTouch ? 0f : Mathf.Clamp01((startHintUntil - Time.time) / 3f); // the guide teaches the keys itself
         }
 
         private void UpdateRow(IconRow r, float value, bool dead, float targetAlpha, float dt)

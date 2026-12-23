@@ -11,6 +11,9 @@ namespace LastEmber.Player
 
         public static float SensitivityScale = 1f;
 
+        /// <summary>Finger drags since the last frame, in mouse counts.</summary>
+        public static Vector2 Drag;
+
         /// <summary>When on, moving the mouse up looks down.</summary>
         public static bool InvertY;
 
@@ -66,11 +69,14 @@ namespace LastEmber.Player
                 Vector2 d = ctx.Controls.Look.ReadValue<Vector2>() * settings.mouseSensitivity * SensitivityScale;
                 // A stick is a speed, a mouse is a distance: keep the stick the same at any frame rate.
                 if (ctx.Controls.Look.activeControl?.device is UnityEngine.InputSystem.Gamepad) d *= Time.deltaTime * 60f;
+                d += Drag * (settings.mouseSensitivity * SensitivityScale);
                 // Cold hands make aim unsteady.
                 transform.Rotate(0f, d.x, 0f, Space.Self);
                 float vertical = InvertY ? -d.y : d.y;
                 pitch = Mathf.Clamp(pitch - vertical, -settings.maxPitch, settings.maxPitch);
             }
+
+            Drag = Vector2.zero;
 
             // Bob
             var m = ctx.Motor;

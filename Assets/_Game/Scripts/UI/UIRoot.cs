@@ -22,6 +22,7 @@ namespace LastEmber.UI
     public class UIRoot : MonoBehaviour
     {
         private HUD hud;
+        private TouchControls touch;
         private InventoryPanel inventory;
         private CraftingPanel crafting;
         private TechnologyTreePanel technologyTree;
@@ -53,6 +54,7 @@ namespace LastEmber.UI
             var canvas = UIFactory.CreateCanvas("GameUI", 10);
             canvas.transform.SetParent(transform, false);
             hud = HUD.Create(canvas.transform);
+            touch = TouchControls.Create(canvas.transform);
             inventory = InventoryPanel.Create(canvas.transform);
             crafting = CraftingPanel.Create(canvas.transform, CloseAll);
             technologyTree = TechnologyTreePanel.Create(canvas.transform, CloseAll);
@@ -74,6 +76,7 @@ namespace LastEmber.UI
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false), tutorial);
             CreateDebugCommandPanel(canvas.transform);
             CreateCheatHistoryPanel(canvas.transform);
+            touch.CreateClose(canvas.transform);
         }
 
         private void OnEnable()
@@ -228,7 +231,9 @@ namespace LastEmber.UI
             ctx.InputBlocked = free;
             hud.ForceShowVitals(inventory.gameObject.activeSelf);
             if (hud.gameObject.activeSelf == creator.Showing) hud.gameObject.SetActive(!creator.Showing); // a clear view of yourself
-            Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
+            touch.Tick(ctx, !free && !dead, AnyPanel && !creator.Showing && !learn.Showing && !death.Showing);
+            // A locked pointer would take the touch buttons with it.
+            Cursor.lockState = free || Loc.UsingTouch ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = free;
         }
 

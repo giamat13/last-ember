@@ -1101,6 +1101,10 @@ namespace LastEmber.Core
             {"learn.settings.game", "game"},
             {"learn.settings.topics", "TOPICS TO INCLUDE"},
             {"learn.settings.selected", "{0} of {1} topics enabled"},
+            {"touch.use", "USE"}, {"touch.aim", "AIM"}, {"touch.act", "ACT"}, {"touch.jump", "JUMP"}, {"touch.sneak", "SNEAK"},
+            {"touch.turn", "TURN"}, {"touch.apart", "APART"}, {"touch.call", "CALL"}, {"touch.wolf", "WOLF"},
+            {"touch.menu", "MENU"}, {"touch.bag", "BAG"}, {"touch.craft", "CRAFT"}, {"touch.tree", "TREE"}, {"touch.skills", "SKILLS"},
+            {"touch.view", "VIEW"}, {"touch.close", "CLOSE"},
             {"skills.title", "Skills"},
             {"skills.hint", "Your skills grow from experience. Progress is saved automatically."},
             {"skills.level", "Level {0} / {1}"},
@@ -1178,9 +1182,63 @@ namespace LastEmber.Core
             {"tutorial.tip.throw.text", "Some things can be thrown, a stone too: take it in your hand, hold LT to aim and press RT to throw. Then walk to it and press X to take it back."},
         };
 
+        /// <summary>On a phone or tablet: the texts speak of the on-screen buttons.</summary>
+        public static bool UsingTouch = UnityEngine.Application.isMobilePlatform;
+
+        /// <summary>Names of the gamepad buttons in the texts above, and the on-screen button that does the same.</summary>
+        private static readonly (string pad, string touch)[] TouchNames =
+        {
+            (@"Menu \(Start\)", "MENU"), (@"D-pad left", "TREE"), (@"D-pad right", "SKILLS"), (@"D-pad up", "APART"),
+            (@"\bRT\b", "USE"), (@"\bLT\b", "AIM"), (@"\bX\b", "ACT"), (@"\bY\b", "CRAFT"), (@"\(B\)", "(SNEAK)"),
+            (@"\bView\b", "BAG"), (@"^A(?=  )", "JUMP"),
+        };
+
+        /// <summary>Texts that need more than another button name.</summary>
+        private static readonly Dictionary<string, string> TouchHints = MakeTouchHints(new Dictionary<string, string>
+        {
+            {"menu.pause.hint", "CLOSE  —  back to the fire"},
+            {"hud.build.hint", "[USE] Place   [TURN] Rotate   [AIM] Cancel"},
+            {"carving.hint", "Draw with your finger"},
+            {"look.hints", "Drag beside the menu to turn"},
+            {"tree.hint", "Drag to move  ·  Two fingers to zoom  ·  Tap a node to inspect it"},
+            {"hud.hint.start", "Left thumb walks  ·  drag to look around"},
+            {"inv.close", " "}, // the panel has its own button
+            {"inv.none.hint", "Tap a slot to inspect it"},
+            {"inv.swaphint", "Tap two slots to swap them."},
+            {"tip.2", "Tap CRAFT to see what you can make. A dot marks a new idea."},
+            {"tip.3", "Tap VIEW to see yourself from outside, with the clothes you wear."},
+            {"tip.9", "Hold a stick near your tamed wolf and tap WOLF to play fetch."},
+            {"msg.wolf.hungry", "Your wolf is hungry. Send it hunting, or hold meat and tap ACT on it."},
+            {"msg.pup.hungry", "Your wolf is hungry. Hold meat and tap ACT on it."},
+            {"tutorial.look.text", "Drag a finger across the screen to look around you."},
+            {"tutorial.walk.text", "Put your left thumb on the left side of the screen and push to walk. Push further to run. Tap SNEAK to sneak (animals notice you later), and again to stand up. JUMP jumps. VIEW switches between your own eyes and a view from outside."},
+            {"tutorial.bag.text", "Tap BAG to open your bag. The top row is what you can take in your hand: the same boxes as at the bottom of the screen. Tap a thing to see what it is (and eat it or drop it), then tap another box to move it there. Tap CLOSE to close the bag."},
+            {"tutorial.hold.text", "The row of boxes at the bottom is what you can hold. Tap the box with the stick to take it in your hand."},
+            {"tutorial.rub.text", "Hold AIM to rub the stick on another one (a quick tap keeps it going). Smoke comes out. Keep rubbing until an idea comes to you."},
+            {"tutorial.pit.text", "Press CRAFT to open crafting. Pick the campfire and press Make. Then look at flat ground, turn it with TURN and press USE to put it down. It uses stones and sticks."},
+            {"tutorial.tree.text", "Press TREE to open the technology tree: what you know, what you can still find out, and clues for how. CLOSE takes you back."},
+            {"tutorial.need.holdstick", "First take a stick in your hand: tap its box at the bottom of the screen."},
+            {"tutorial.tip.build.text", "Open crafting (CRAFT), pick it and press Make. Put it down with USE; TURN turns it and AIM cancels. Some things can be taken apart again: hold APART while looking at them."},
+            {"tutorial.tip.spear.text", "Take it in your hand: USE stabs. If it can be thrown, tap AIM to aim (tap again to stop) and press USE to throw; then walk to it and press ACT to take it back. Sneak up (SNEAK) to get close."},
+            {"tutorial.tip.throw.text", "Some things can be thrown, a stone too: take it in your hand, tap AIM to aim and press USE to throw. Then walk to it and press ACT to take it back."},
+        });
+
+        private static Dictionary<string, string> MakeTouchHints(Dictionary<string, string> own)
+        {
+            foreach (var hint in GamepadHints)
+            {
+                if (own.ContainsKey(hint.Key)) continue;
+                string text = hint.Value;
+                foreach (var (pad, touch) in TouchNames) text = System.Text.RegularExpressions.Regex.Replace(text, pad, touch);
+                own[hint.Key] = text;
+            }
+            return own;
+        }
+
         public static string Get(string key)
         {
             if (UsingGamepad && GamepadHints.TryGetValue(key, out var pad)) return Name("pad", key, pad);
+            if (UsingTouch && !UsingGamepad && TouchHints.TryGetValue(key, out var touch)) return Name("touch", key, touch);
             if (translated.TryGetValue(("", key), out var other)) return other;
             return English.TryGetValue(key, out var v) ? v : key;
         }
@@ -1197,6 +1255,7 @@ namespace LastEmber.Core
 
         public static IReadOnlyDictionary<string, string> Source => English;
         public static IReadOnlyDictionary<string, string> GamepadSource => GamepadHints;
+        public static IReadOnlyDictionary<string, string> TouchSource => TouchHints;
         public static string TableKey(string kind, string id) => kind + "/" + id;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

@@ -7,6 +7,9 @@ namespace LastEmber.UI
     /// <summary>The Windows / Mac "Open" and "Save as" windows. Return null when the player cancels.</summary>
     public static class FileDialog
     {
+        /// <summary>False where there are no such windows (Android).</summary>
+        public static bool Available => !UnityEngine.Application.isMobilePlatform;
+
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         private struct OpenFileName

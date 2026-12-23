@@ -12,6 +12,13 @@ namespace LastEmber.Tests
         [TearDown] public void TearDown() { Loc.Use(null); Loc.UsingGamepad = false; }
 
         [Test]
+        public void TouchTextsNameNoGamepadButtons()
+        {
+            foreach (var p in Loc.TouchSource)
+                StringAssert.DoesNotMatch(@"\b(LT|RT|LB|RB|L3|X|Y|B|D-pad|View|Start)\b|[Mm]ouse", p.Value, p.Key);
+        }
+
+        [Test]
         public void TableForTranslatorsHasEveryText()
         {
             var table = TextTable.English();

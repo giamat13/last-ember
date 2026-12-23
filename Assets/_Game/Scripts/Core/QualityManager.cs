@@ -73,6 +73,7 @@ namespace LastEmber.Core
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            if (Application.isMobilePlatform) Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
             if (!PlayerPrefs.HasKey(KeyLevel))
             {
@@ -93,6 +94,7 @@ namespace LastEmber.Core
         /// <summary>Rough hardware check: integrated GPUs and little video memory start on Low.</summary>
         public static int DetectLevel()
         {
+            if (Application.isMobilePlatform) return 0;
             string gpu = (SystemInfo.graphicsDeviceName ?? string.Empty).ToLowerInvariant();
             int vram = SystemInfo.graphicsMemorySize;
             bool integrated = gpu.Contains("intel") || gpu.Contains("uhd") || gpu.Contains("iris")

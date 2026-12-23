@@ -29,6 +29,7 @@ namespace LastEmber.EditorTools
             void Add(string kind, string id, string text) { if (!string.IsNullOrWhiteSpace(text)) all[Loc.TableKey(kind, id)] = text; }
             foreach (var p in Loc.Source) all[p.Key] = p.Value;
             foreach (var p in Loc.GamepadSource) Add("pad", p.Key, p.Value);
+            foreach (var p in Loc.TouchSource) Add("touch", p.Key, p.Value);
             foreach (var i in Assets<ItemDefinition>()) { Add("item", i.id, i.displayName); Add("item.text", i.id, i.description); Add("item.unknown", i.id, i.unknownName); }
             foreach (var r in Assets<RecipeDefinition>()) { Add("recipe", r.id, r.displayName); Add("recipe.idea", r.id, r.idea); }
             foreach (var a in Assets<AnimalDefinition>()) Add("animal", a.id, a.displayName);

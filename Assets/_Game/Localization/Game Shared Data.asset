@@ -5895,6 +5895,354 @@ MonoBehaviour:
     m_Key: recipe.idea/bow
     m_Metadata:
       m_Items: []
+  - m_Id: 56811041239040
+    m_Key: touch.use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959296
+    m_Key: touch.aim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959297
+    m_Key: touch.act
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959298
+    m_Key: touch.jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959299
+    m_Key: touch.sneak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959300
+    m_Key: touch.turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959301
+    m_Key: touch.apart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959302
+    m_Key: touch.call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959303
+    m_Key: touch.wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959304
+    m_Key: touch.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959305
+    m_Key: touch.bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959306
+    m_Key: touch.craft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959307
+    m_Key: touch.tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959308
+    m_Key: touch.skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959309
+    m_Key: touch.view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959310
+    m_Key: touch.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959311
+    m_Key: touch/menu.pause.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959312
+    m_Key: touch/hud.build.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959313
+    m_Key: touch/carving.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959314
+    m_Key: touch/look.hints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959315
+    m_Key: touch/tree.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959316
+    m_Key: touch/hud.hint.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959317
+    m_Key: touch/inv.none.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959318
+    m_Key: touch/inv.swaphint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959319
+    m_Key: touch/tip.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959320
+    m_Key: touch/tip.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959321
+    m_Key: touch/tip.9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959322
+    m_Key: touch/msg.wolf.hungry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959323
+    m_Key: touch/msg.pup.hungry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959324
+    m_Key: touch/tutorial.look.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959325
+    m_Key: touch/tutorial.walk.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959326
+    m_Key: touch/tutorial.bag.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959327
+    m_Key: touch/tutorial.hold.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959328
+    m_Key: touch/tutorial.rub.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959329
+    m_Key: touch/tutorial.pit.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959330
+    m_Key: touch/tutorial.tree.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959331
+    m_Key: touch/tutorial.need.holdstick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959332
+    m_Key: touch/tutorial.tip.build.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959333
+    m_Key: touch/tutorial.tip.spear.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959334
+    m_Key: touch/tutorial.tip.throw.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959335
+    m_Key: touch/hud.interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959336
+    m_Key: touch/hud.takeapart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959337
+    m_Key: touch/hud.letgo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959338
+    m_Key: touch/hud.rub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959339
+    m_Key: touch/hud.drill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959340
+    m_Key: touch/hud.sleeping
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959341
+    m_Key: touch/inv.cover.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959342
+    m_Key: touch/tutorial.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959343
+    m_Key: touch/tutorial.finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959344
+    m_Key: touch/tutorial.stuck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959345
+    m_Key: touch/tutorial.endkey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959346
+    m_Key: touch/tutorial.endconfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959347
+    m_Key: touch/tutorial.ended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959348
+    m_Key: touch/tutorial.stones.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959349
+    m_Key: touch/tutorial.sticks.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959350
+    m_Key: touch/tutorial.ideas.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959351
+    m_Key: touch/tutorial.light.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959352
+    m_Key: touch/tutorial.feed.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959353
+    m_Key: touch/tutorial.warmth.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959354
+    m_Key: touch/tutorial.gauges.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959355
+    m_Key: touch/tutorial.drink.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959356
+    m_Key: touch/tutorial.eat.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959357
+    m_Key: touch/tutorial.sharp.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959358
+    m_Key: touch/tutorial.skills.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959359
+    m_Key: touch/tutorial.end.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959360
+    m_Key: touch/tutorial.need.stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959361
+    m_Key: touch/tutorial.need.fireidea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959362
+    m_Key: touch/tutorial.need.relight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959363
+    m_Key: touch/tutorial.need.fuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959364
+    m_Key: touch/tutorial.need.thirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959365
+    m_Key: touch/tutorial.need.sharpidea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959366
+    m_Key: touch/tutorial.tip.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959367
+    m_Key: touch/tutorial.tip.offkey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959368
+    m_Key: touch/tutorial.tip.offconfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959369
+    m_Key: touch/tutorial.tip.danger.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959370
+    m_Key: touch/tutorial.tip.thirsty.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959371
+    m_Key: touch/tutorial.tip.hungry.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959372
+    m_Key: touch/tutorial.tip.tired.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959373
+    m_Key: touch/tutorial.tip.carcass.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959374
+    m_Key: touch/tutorial.tip.raw.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959375
+    m_Key: touch/tutorial.tip.bow.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959376
+    m_Key: touch/tutorial.tip.torch.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959377
+    m_Key: touch/tutorial.tip.ember.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959378
+    m_Key: touch/tutorial.tip.rod.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959379
+    m_Key: touch/tutorial.tip.bed.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959380
+    m_Key: touch/tutorial.tip.idea.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56811099959381
+    m_Key: touch/tutorial.tip.skill.text
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

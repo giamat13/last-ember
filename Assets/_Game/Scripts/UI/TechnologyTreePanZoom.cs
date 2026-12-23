@@ -26,13 +26,26 @@ namespace LastEmber.UI
 
         private const float PadPanSpeed = 900f, PadZoomPerSecond = 0.8f;
 
+        private float pinch;
+
         private void Update()
         {
+            Pinch();
             var pad = Gamepad.current;
             if (content == null || pad == null) return;
             float dt = Time.unscaledDeltaTime;
             content.anchoredPosition -= pad.rightStick.ReadValue() * (PadPanSpeed * dt);
             SetZoom(zoom + (pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue()) * PadZoomPerSecond * dt);
+        }
+
+        /// <summary>Two fingers zoom.</summary>
+        private void Pinch()
+        {
+            var screen = Touchscreen.current;
+            if (content == null || screen == null || !screen.touches[0].press.isPressed || !screen.touches[1].press.isPressed) { pinch = 0f; return; }
+            float apart = Vector2.Distance(screen.touches[0].position.ReadValue(), screen.touches[1].position.ReadValue());
+            if (pinch > 0f) SetZoom(zoom * apart / pinch);
+            pinch = apart;
         }
 
         private void SetZoom(float value)

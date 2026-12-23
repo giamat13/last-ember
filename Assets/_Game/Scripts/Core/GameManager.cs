@@ -82,6 +82,9 @@ namespace LastEmber.Core
 
         private void OnApplicationQuit() => Autosave();
 
+        /// <summary>A phone may close a game in the background without telling it.</summary>
+        private void OnApplicationPause(bool paused) { if (paused && Application.isMobilePlatform) Autosave(); }
+
         private void TickAutosave()
         {
             if (Paused) return;

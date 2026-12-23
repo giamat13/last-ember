@@ -270,6 +270,14 @@ namespace LastEmber.UI
             var mouse = Mouse.current;
             var keys = Keyboard.current;
             bool overMenu = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            var finger = Touchscreen.current?.primaryTouch;
+            if (finger != null)
+            {
+                if (finger.press.wasPressedThisFrame) dragging = !OverMenu(finger.position.ReadValue());
+                if (!finger.press.isPressed) dragging = false;
+                if (dragging) turn -= finger.delta.ReadValue().x * DragTurn;
+            }
+            else
             if (mouse != null)
             {
                 if (mouse.leftButton.wasPressedThisFrame) dragging = !overMenu;
@@ -287,6 +295,13 @@ namespace LastEmber.UI
                 if (keys.rKey.wasPressedThisFrame) Randomize();
             }
             GameEvents.CreatorView(turn, Mathf.Clamp01(sections[current].close + zoom));
+        }
+
+        private static bool OverMenu(Vector2 at)
+        {
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = at }, hits);
+            return hits.Count > 0;
         }
 
         private void Randomize() => Change(l => { foreach (var r in randomizers) r(l); });

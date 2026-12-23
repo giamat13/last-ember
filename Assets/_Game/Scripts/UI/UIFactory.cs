@@ -281,6 +281,8 @@ namespace LastEmber.UI
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 0.5f;
+            // A long phone screen would be lower than the tallest panels.
+            if (Core.Loc.UsingTouch) scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             go.AddComponent<GraphicRaycaster>();
             EnsureEventSystem();
             return canvas;

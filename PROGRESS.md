@@ -191,3 +191,8 @@ Advanced shaders switch on Low (Editor, 2560x1248, 2026-12-23): forest 48 -> 37,
 
 ## Release v0.4.0.0 (2026-12-23)
 - Phase 3 and phase 4 GitHub issues are all closed. Windows and Mac builds. The full playthrough by hand and FPS on Medium/High/Ultra in the build are still open.
+
+## Android (2026-12-23, branch `android-support`)
+- Done: touch controls, touch texts, menus by touch (creator turning, two-finger zoom in the technology tree), Android player settings, app icon, APK step in the itch.io workflow.
+- Not done: no APK has been built yet (Unity's Android module needs a Windows administrator approval to install), so nothing has run on a phone and FPS there is unknown.
+- Before the first published APK: make the permanent signing key and keep it safe. A later change of key forces players to uninstall, which deletes their saves.
