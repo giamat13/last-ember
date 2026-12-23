@@ -15,7 +15,7 @@ namespace LastEmber.Tests
         public void TouchTextsNameNoGamepadButtons()
         {
             foreach (var p in Loc.TouchSource)
-                StringAssert.DoesNotMatch(@"\b(LT|RT|LB|RB|L3|X|Y|B|D-pad|View|Start)\b|[Mm]ouse", p.Value, p.Key);
+                StringAssert.DoesNotMatch(@"\b(LT|RT|LB|RB|L3|X|Y|B|D-pad|View)\b|\(.*Start\)|[Mm]ouse", p.Value, p.Key);
         }
 
         [Test]

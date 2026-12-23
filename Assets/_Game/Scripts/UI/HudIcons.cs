@@ -25,6 +25,50 @@ namespace LastEmber.UI
         public static Sprite Arrow() => Get("arrow", false, InArrow, (x, y) => new Color(0.96f, 0.92f, 0.82f));
         public static Sprite Foot(bool empty) => Get("foot", empty, InFoot, (x, y) => new Color(0.9f, 0.86f, 0.76f));
 
+        /// <summary>The sign on a touch button ("touch.use"...).</summary>
+        public static Sprite Touch(string button) => Get(button, false, TouchShapes[button], (x, y) => new Color(0.97f, 0.93f, 0.84f));
+
+        private static readonly Dictionary<string, Func<float, float, bool>> TouchShapes = new Dictionary<string, Func<float, float, bool>>
+        {
+            // a fist, its fingers parted by thin gaps
+            ["touch.use"] = (x, y) => (Mathf.Abs(x) < 0.68f && y > 0f && y < 0.62f && Mathf.Abs(Mathf.Repeat(x + 0.68f, 0.34f) - 0.17f) < 0.14f)
+                                      || Line(x, y, -0.5f, -0.18f, 0.3f, -0.18f, 0.15f) || (Mathf.Abs(x) < 0.5f && y > -0.85f && y < -0.4f),
+            // an open hand
+            ["touch.act"] = (x, y) => Line(x, y, -0.2f, -0.45f, 0.2f, -0.45f, 0.36f) || Line(x, y, -0.42f, -0.2f, -0.5f, 0.45f, 0.11f)
+                                      || Line(x, y, -0.15f, -0.1f, -0.18f, 0.75f, 0.11f) || Line(x, y, 0.14f, -0.1f, 0.15f, 0.72f, 0.11f)
+                                      || Line(x, y, 0.42f, -0.2f, 0.47f, 0.5f, 0.11f) || Line(x, y, 0.4f, -0.5f, 0.82f, -0.05f, 0.12f),
+            ["touch.aim"] = (x, y) => Mathf.Abs(Len(x, y) - 0.6f) < 0.08f || Len(x, y) < 0.12f
+                                      || (Mathf.Min(Mathf.Abs(x), Mathf.Abs(y)) < 0.07f && Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)) is > 0.4f and < 0.92f),
+            ["touch.jump"] = (x, y) => Chevron(x, y - 0.25f) || Chevron(x, y + 0.4f),
+            // someone bent low
+            ["touch.sneak"] = (x, y) => Len(x - 0.55f, y - 0.4f) < 0.21f || Line(x, y, 0.22f, 0.22f, -0.45f, 0.05f, 0.17f)
+                                        || Line(x, y, -0.45f, 0f, 0.02f, -0.35f, 0.14f) || Line(x, y, 0.02f, -0.35f, -0.25f, -0.75f, 0.12f)
+                                        || Line(x, y, -0.25f, -0.77f, 0.02f, -0.77f, 0.1f) || Line(x, y, 0.22f, 0.15f, 0.45f, -0.3f, 0.09f),
+            // a pouch tied at the neck
+            ["touch.bag"] = (x, y) => Sq(x / 0.74f) + Sq((y + 0.28f) / 0.58f) < 1f || (y > 0.36f && y < 0.8f && Mathf.Abs(x) < 0.2f + (y - 0.36f) * 0.7f)
+                                      || Line(x, y, -0.32f, 0.28f, 0.32f, 0.28f, 0.07f),
+            // a stone axe
+            ["touch.craft"] = (x, y) => Line(x, y, -0.6f, -0.75f, 0.42f, 0.55f, 0.09f)
+                                        || (Mathf.Abs((x - 0.32f) * 0.62f + (y - 0.42f) * 0.79f) < 0.17f + 0.22f * Mathf.Max(0f, (x - 0.32f) * -0.79f + (y - 0.42f) * 0.62f)
+                                            && Mathf.Abs((x - 0.32f) * -0.79f + (y - 0.42f) * 0.62f - 0.12f) < 0.45f),
+            ["touch.more"] = (x, y) => Mathf.Abs(x) < 0.7f && (Mathf.Abs(y) < 0.11f || Mathf.Abs(Mathf.Abs(y) - 0.48f) < 0.11f),
+            // things that lead to other things
+            ["touch.tree"] = (x, y) => Len(x, y - 0.6f) < 0.24f || Len(x + 0.6f, y + 0.55f) < 0.24f || Len(x - 0.6f, y + 0.55f) < 0.24f || Len(x, y + 0.55f) < 0.24f
+                                       || Line(x, y, 0f, 0.5f, 0f, -0.5f, 0.06f) || Line(x, y, 0f, 0.4f, -0.6f, -0.5f, 0.06f) || Line(x, y, 0f, 0.4f, 0.6f, -0.5f, 0.06f),
+            ["touch.skills"] = InStar,
+            ["touch.view"] = (x, y) => Mathf.Abs(y) < 0.52f * (1f - Sq(x / 0.9f)) && (Len(x, y) > 0.33f || Len(x, y) < 0.18f),
+            ["touch.menu"] = (x, y) => Len(x, y) > 0.24f && Len(x, y) < (Mathf.Cos(Mathf.Atan2(y, x) * 8f) > 0f ? 0.82f : 0.6f),
+            ["touch.turn"] = (x, y) => (Mathf.Abs(Len(x, y) - 0.58f) < 0.1f && !(x > 0f && y > 0f && y > x * 0.4f))
+                                       || (x > -0.05f && x < 0.45f && Mathf.Abs(y - 0.58f) < (0.45f - x) * 0.66f),
+            // two pieces pulled from each other
+            ["touch.apart"] = (x, y) => Mathf.Abs(y) < 0.5f && Mathf.Abs(x) < 0.85f && Mathf.Abs(x - (Mathf.Repeat(y * 2f, 1f) - 0.5f) * 0.3f) > 0.2f,
+            ["touch.call"] = (x, y) => (x > -0.8f && x < 0.05f && Mathf.Abs(y) < 0.2f + Mathf.Max(0f, x + 0.45f) * 0.8f)
+                                       || (x > 0.2f && Mathf.Abs(y) < x + 0.1f && (Mathf.Abs(Len(x, y) - 0.45f) < 0.07f || Mathf.Abs(Len(x, y) - 0.78f) < 0.07f)),
+            // a paw print
+            ["touch.wolf"] = (x, y) => Sq(x / 0.42f) + Sq((y + 0.35f) / 0.36f) < 1f || Oval(Mathf.Abs(x) - 0.22f, y - 0.5f) || Oval(Mathf.Abs(x) - 0.62f, y - 0.12f),
+            ["touch.close"] = (x, y) => Line(x, y, -0.55f, -0.55f, 0.55f, 0.55f, 0.13f) || Line(x, y, -0.55f, 0.55f, 0.55f, -0.55f, 0.13f),
+        };
+
         // ---------- Shapes, in -1..1 with y up ----------
 
         // An arrow head pointing up (a heard call's direction, #97).
@@ -102,6 +146,26 @@ namespace LastEmber.UI
         }
 
         private static float Sq(float v) => v * v;
+        private static float Len(float x, float y) => Mathf.Sqrt(x * x + y * y);
+        private static bool Oval(float x, float y) => Sq(x / 0.16f) + Sq(y / 0.24f) < 1f;
+        private static bool Chevron(float x, float y) => Mathf.Abs(x) < 0.62f && Mathf.Abs(y - 0.25f + Mathf.Abs(x) * 0.85f) < 0.16f;
+
+        /// <summary>Within r of the line from a to b.</summary>
+        private static bool Line(float x, float y, float ax, float ay, float bx, float by, float r)
+        {
+            float dx = bx - ax, dy = by - ay;
+            float t = Mathf.Clamp01(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy));
+            return Sq(x - ax - dx * t) + Sq(y - ay - dy * t) < r * r;
+        }
+
+        private static bool InStar(float x, float y)
+        {
+            const float fifth = Mathf.PI * 0.4f, outer = 0.9f, inner = 0.4f;
+            float a = Mathf.Abs(Mathf.Repeat(Mathf.Atan2(x, y) + fifth / 2f, fifth) - fifth / 2f), r = Len(x, y);
+            // the edge from a tip (outer, 0) to the notch beside it (inner, 36 degrees)
+            float px = r * Mathf.Cos(a), py = r * Mathf.Sin(a), nx = inner * Mathf.Cos(fifth / 2f), ny = inner * Mathf.Sin(fifth / 2f);
+            return (outer - px) * ny - py * (outer - nx) > 0f;
+        }
 
         // ---------- Painter ----------
 

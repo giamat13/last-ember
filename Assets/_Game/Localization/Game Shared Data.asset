@@ -6243,6 +6243,10 @@ MonoBehaviour:
     m_Key: touch/tutorial.tip.skill.text
     m_Metadata:
       m_Items: []
+  - m_Id: 59977883365376
+    m_Key: touch.more
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

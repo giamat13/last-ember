@@ -6259,7 +6259,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959320
-    m_Localized: Tap VIEW to see yourself from outside, with the clothes you wear.
+    m_Localized: Tap MORE and VIEW to see yourself from outside, with the clothes
+      you wear.
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959321
@@ -6282,8 +6283,8 @@ MonoBehaviour:
   - m_Id: 56811099959325
     m_Localized: Put your left thumb on the left side of the screen and push to walk.
       Push further to run. Tap SNEAK to sneak (animals notice you later), and again
-      to stand up. JUMP jumps. VIEW switches between your own eyes and a view from
-      outside.
+      to stand up. JUMP jumps. MORE and then VIEW switches between your own eyes
+      and a view from outside.
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959326
@@ -6310,8 +6311,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959330
-    m_Localized: 'Press TREE to open the technology tree: what you know, what you
-      can still find out, and clues for how. CLOSE takes you back.'
+    m_Localized: 'Tap MORE and then TREE to open the technology tree: what you know,
+      what you can still find out, and clues for how. CLOSE takes you back.'
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959331
@@ -6362,7 +6363,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959341
-    m_Localized: Discover Hide covering in the Technology Tree (TREE).
+    m_Localized: Discover Hide covering in the Technology Tree (MORE, TREE).
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959342
@@ -6374,19 +6375,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959344
-    m_Localized: "Stuck?  MENU, Settings  \u2014  skip this step"
+    m_Localized: "Stuck?  MORE, MENU, Settings  \u2014  skip this step"
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959345
-    m_Localized: "MENU, Settings  \u2014  end the guide"
+    m_Localized: "MORE, MENU, Settings  \u2014  end the guide"
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959346
-    m_Localized: "MENU, Settings  \u2014  end the guide"
+    m_Localized: "MORE, MENU, Settings  \u2014  end the guide"
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959347
-    m_Localized: Guide ended. Start it again in Settings (menu, Start).
+    m_Localized: Guide ended. Start it again in Settings (MORE, MENU).
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959348
@@ -6444,10 +6445,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959358
-    m_Localized: 'Press SKILLS to see your skills: Running, Strength, Swimming, Throwing,
-      Handwork, Gathering, Perception and Creativity. Each grows by doing it and
-      makes you better at it; Creativity brings ideas more easily. The kind of person
-      you made sets where each starts. Press it again to close.'
+    m_Localized: 'Tap MORE and then SKILLS to see your skills: Running, Strength,
+      Swimming, Throwing, Handwork, Gathering, Perception and Creativity. Each grows
+      by doing it and makes you better at it; Creativity brings ideas more easily.
+      CLOSE takes you back.'
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959359
@@ -6493,11 +6494,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959367
-    m_Localized: "MENU  \u2014  stop the tips"
+    m_Localized: "MORE, MENU  \u2014  stop the tips"
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959368
-    m_Localized: "MENU  \u2014  stop the tips"
+    m_Localized: "MORE, MENU  \u2014  stop the tips"
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959369
@@ -6563,11 +6564,15 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56811099959380
     m_Localized: Open crafting (CRAFT) to see what it needs, then press Make. The
-      technology tree (TREE) shows what else you can find out.
+      technology tree (MORE, TREE) shows what else you can find out.
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959381
-    m_Localized: Skills grow by doing. Press SKILLS to see all of yours.
+    m_Localized: Skills grow by doing. Tap MORE and then SKILLS to see all of yours.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59977883365376
+    m_Localized: MORE
     m_Metadata:
       m_Items: []
   references:
