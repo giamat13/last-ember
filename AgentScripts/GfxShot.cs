@@ -192,7 +192,7 @@ public static class GfxShot
     // stands on a bank with open water towards the sun
     public static async Task<string> SunWater(float hour, float pitch)
     {
-        string e = await Env(LastEmber.Core.Season.Summer, hour, "Clear", -1f);
+        string e = await Env(1, hour, "Clear", -1f);
         var f = -RenderSettings.sun.transform.forward; f.y = 0; f.Normalize();
         var n = LastEmber.World.WorldStreamer.Instance.Noise; float w = LastEmber.World.WorldStreamer.Instance.Settings.waterLevel;
         var c = PlayerContext.Local.transform.position;

@@ -169,3 +169,4 @@ Done: sky, light and clouds; ground; far land; trees; grass, wild plants and gat
 Left (still the old look): hide and fur clothes, fur bed, cave rock, lean-to, fruit and berries, 3 mushrooms (devil's bolete, chanterelle, hedgehog), lake flowers and reeds, skins and hair, snow prints, cave paintings, item icons.
 Not checked: main menu, night, rain and underwater looks after the last changes; edit-mode tests not run.
 FPS on Low during the work (Editor): forest 51, river 73-78, open ground 72-84, night fire 67-80, day fire 71-94 (before: forest 64, river 104, ground 96, fire 65). Quality levels (2026-12-23): grass density now really follows the level, High and Ultra add SSAO and sun shafts, adaptive resolution has a floor per level. Forest at 2560x1248 in the Editor: Low 48, Medium 31, High 17, Ultra 11.
+Advanced shaders switch on Low (Editor, 2560x1248, 2026-12-23): forest 48 -> 37, river 55 -> 42. Not measured on other levels.

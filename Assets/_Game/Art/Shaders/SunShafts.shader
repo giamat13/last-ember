@@ -6,6 +6,7 @@ Shader "Hidden/Last Ember/Sun Shafts"
     {
         _Air ("Light caught per metre", Float) = 0.0026
         _Reach ("Farthest metre looked at", Float) = 70
+        _Most ("Strongest glow", Float) = 0.16
     }
     SubShader
     {
@@ -25,7 +26,7 @@ Shader "Hidden/Last Ember/Sun Shafts"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
             #include "LEAtmosphere.hlsl"
 
-            float _Air, _Reach, _LE_ShaftSteps;
+            float _Air, _Reach, _Most, _LE_ShaftSteps;
 
             half4 Frag(Varyings i) : SV_Target
             {
@@ -46,9 +47,11 @@ Shader "Hidden/Last Ember/Sun Shafts"
                     sum += lit * (1.0 + 60.0 * min(_LE_AirDensity.a * exp(-max((p.y - _LE_Mist.x) * _LE_Mist.y, -2.0)), 0.1));
                 }
                 // air throws most of the light onwards: shafts are strong towards the sun, faint away from it
-                float mu = dot(ray, _MainLightPosition.xyz), g = 0.72;
+                float mu = dot(ray, _MainLightPosition.xyz), g = 0.6;
                 float phase = 0.08 + (1.0 - g * g) / pow(max(1.0 + g * g - 2.0 * g * mu, 1e-3), 1.5);
-                return half4(_MainLightColor.rgb * (min(sum * dt * _Air * phase, 0.6) * _LE_CloudMix.y), 0);
+                float glow = sum * dt * _Air * phase;
+                glow *= _Most / (glow + _Most);   // levels off softly, so the sun never bleaches the picture
+                return half4(_MainLightColor.rgb * (glow * _LE_CloudMix.y), 0);
             }
             ENDHLSL
         }
