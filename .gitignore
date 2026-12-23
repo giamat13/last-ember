@@ -82,3 +82,5 @@ Blender/Plants/Hazelnut/source/
 /test-results.xml
 TestResults-*.xml
 .wrangler/
+
+__pycache__/

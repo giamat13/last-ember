@@ -348,8 +348,8 @@ def bake_set(low, high, base, size=1024, ao=True, rough=True, extrusion=0.03, ma
 
 # ---------------------------------------------------------------- export
 
-def export_fbx(objs, rel_path):
-    """rel_path like 'Rocks/SM_Rock_Large_A.fbx' under Assets/_Game/Art/Models."""
+def export_fbx(objs, rel_path, colors="SRGB"):
+    """rel_path like 'Rocks/SM_Rock_Large_A.fbx' under Assets/_Game/Art/Models. colors="LINEAR": vertex colours are plain numbers for a shader."""
     path = os.path.join(MODEL_DIR, rel_path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     select_only(*objs)
@@ -357,7 +357,7 @@ def export_fbx(objs, rel_path):
         o.select_set(True)
     bpy.ops.export_scene.fbx(
         filepath=path, use_selection=True, apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',
-        bake_space_transform=True, axis_forward='-Z', axis_up='Y', object_types={'MESH', 'ARMATURE', 'EMPTY'},
+        bake_space_transform=True, axis_forward='-Z', axis_up='Y', colors_type=colors, object_types={'MESH', 'ARMATURE', 'EMPTY'},
         use_mesh_modifiers=True, mesh_smooth_type='FACE', use_tspace=True, add_leaf_bones=False,
         bake_anim=any(o.type == 'ARMATURE' for o in objs), path_mode='STRIP', embed_textures=False)
     return path

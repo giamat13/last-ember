@@ -205,11 +205,12 @@ def export_rig(kind, arm, mesh):
     for o in bpy.context.selected_objects:
         o.select_set(False)
     arm.select_set(True)
-    mesh.select_set(True)
+    for m in mesh if isinstance(mesh, list) else [mesh]:
+        m.select_set(True)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.export_scene.fbx(
         filepath=path, use_selection=True, apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',
-        bake_space_transform=False, axis_forward='-Z', axis_up='Y', object_types={'MESH', 'ARMATURE'},
+        bake_space_transform=False, axis_forward='-Z', axis_up='Y', object_types={'MESH', 'ARMATURE'}, colors_type='LINEAR',
         use_mesh_modifiers=False, mesh_smooth_type='FACE', use_tspace=True, add_leaf_bones=False,
         primary_bone_axis='Y', secondary_bone_axis='X', use_armature_deform_only=True,
         bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False,
