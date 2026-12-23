@@ -169,6 +169,7 @@ namespace LastEmber.EditorTools
                 var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = 0.4f; sh.rotation = new Vector3(-90f, 0f, 0f);
                 var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.5f, 1, 2.8f));
                 var c = ps.colorOverLifetime; c.enabled = true; c.color = FadeGradient(new Color(0.35f, 0.33f, 0.3f), new Color(0.6f, 0.6f, 0.62f));
+                Smoke(ps);
             });
             var mark = crater.AddComponent<RareMark>();
             BuildUtil.Set(mark, "nameKey", "rare.crater");

@@ -21,6 +21,7 @@ Shader "Last Ember/Night Stars"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "LEAtmosphere.hlsl"
             float4x4 _LE_SkyRot;
             float _LE_SkyRadius, _LE_Night, _LE_MagLimit, _LE_Twinkle;
             CBUFFER_START(UnityPerMaterial)
@@ -52,7 +53,7 @@ Shader "Last Ember/Night Stars"
                 float3 p = _WorldSpaceCameraPos + (d + (v.corner.x * right + v.corner.y * up) * halfPx * pixelAngle) * _LE_SkyRadius;
                 o.positionCS = TransformWorldToHClip(p);
                 o.corner = v.corner;
-                o.color = StarColor(v.data.y) * (min(b, 4.0) * _Brightness * _LE_Night * show);
+                o.color = StarColor(v.data.y) * (min(b, 4.0) * _Brightness * _LE_Night * show * (1.0 - LE_Clouds(d, 0).a));
                 return o;
             }
 

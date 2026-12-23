@@ -72,7 +72,7 @@ namespace LastEmber.EditorTools
             col.direction = 2; col.radius = 1.0f; col.height = 4.2f; col.center = new Vector3(0, 2.1f, 0f);
 
             // Blender model and clips (le_creatures.py + le_anim.py, #35).
-            AnimalRig(root, "Mammoth", new[] { BlenderMaterial("Mammoth") }, 2.6f, 5.0f, 0.9f);
+            AnimalRig(root, "Mammoth", new[] { BlenderMaterial("Mammoth") }, 0.9f);
 
             var brain = root.AddComponent<MammothBrain>();
             BuildUtil.Set(brain, "bloodPrefab", BloodPrefab());

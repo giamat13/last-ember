@@ -30,13 +30,36 @@ namespace LastEmber.World
             if (Caves.TryGet(noise, s, cx, cz, out var cave, out var caveYaw)) { d.cave = cave; d.caveYaw = caveYaw; }
             Heights(noise, s, d);
             BiomeShares(noise, s, d);
-            Splat(noise, s, d);
+            Splat(noise, s, d, s.alphamapResolution, 0.5f / s.alphamapResolution * s.chunkSize, s.chunkSize / s.alphamapResolution);
             Details(noise, s, d);
             Trees(noise, s, ctx, d);
             Objects(noise, s, ctx, d);
             if (d.hotSpring.HasValue) ClearSpring(s, d, d.hotSpring.Value);
             if (d.cave.HasValue) ClearCave(s, d);
             return d;
+        }
+
+        /// <summary>
+        /// The same land in less detail, for what is seen from afar: any square of the world with res samples a side.
+        /// Only its shape, its ground and its biomes (no springs and caves).
+        /// </summary>
+        public static ChunkData Sketch(WorldNoise noise, WorldGenSettings s, Vector3 origin, float size, int res)
+        {
+            var d = new ChunkData { origin = origin, res = res, spacing = size / (res - 1) };
+            Heights(noise, s, d);
+            BiomeShares(noise, s, d);
+            Splat(noise, s, d, res, 0f, d.spacing);
+            return d;
+        }
+
+        /// <summary>The trees of a chunk without building it. A few may differ from the real ones (coarser ground).</summary>
+        public static TreeInstance[] TreesFromAfar(WorldNoise noise, WorldGenSettings s, ChunkGenContext ctx, int cx, int cz)
+        {
+            var d = new ChunkData { cx = cx, cz = cz, origin = new Vector3(cx * s.chunkSize, 0f, cz * s.chunkSize), res = BiomeRes, spacing = s.chunkSize / (BiomeRes - 1) };
+            Heights(noise, s, d);
+            BiomeShares(noise, s, d);
+            Trees(noise, s, ctx, d);
+            return d.trees;
         }
 
         /// <summary>Nothing grows or lies in the spring's pool or on its rim stones.</summary>
@@ -67,7 +90,7 @@ namespace LastEmber.World
             for (int y = 0; y < dr; y++)
                 for (int x = 0; x < dr; x++)
                     if (In(d.origin.x + (x + 0.5f) / dr * size, d.origin.z + (y + 0.5f) / dr * size))
-                        foreach (var layer in d.details) layer[y, x] = 0;
+                        foreach (var layer in d.details) if (layer != null) layer[y, x] = 0;
         }
 
         public static int Hash(int seed, int x, int z, int salt)
@@ -135,7 +158,7 @@ namespace LastEmber.World
             d.defs = new BiomeDefinition[BiomeMap.Count];
             for (int b = 0; b < BiomeMap.Count; b++) d.defs[b] = noise.Biomes.Get((Biome)b);
             var w = new float[BiomeMap.Count];
-            float step = s.chunkSize / (BiomeRes - 1), reach = noise.RiverBiomeReach;
+            float step = d.spacing * (d.res - 1) / (BiomeRes - 1), reach = noise.RiverBiomeReach;
             for (int z = 0; z < BiomeRes; z++)
                 for (int x = 0; x < BiomeRes; x++)
                 {
@@ -150,17 +173,18 @@ namespace LastEmber.World
 
         // ---------- Ground layers ----------
 
-        private static void Splat(WorldNoise noise, WorldGenSettings s, ChunkData d)
+        /// <param name="ar">Samples per side, the first one <paramref name="first"/> metres in, then every <paramref name="step"/> metres.</param>
+        private static void Splat(WorldNoise noise, WorldGenSettings s, ChunkData d, int ar, float first, float step)
         {
-            int ar = s.alphamapResolution;
             d.alpha = new float[ar, ar, 4];
             d.snowCatch = new float[ar, ar];
+            d.land = new Color32[ar * ar];
             float springR = s.hotSpringRadius + 4f;
-            float size = s.chunkSize, half = s.riverHalfWidth, water = s.waterLevel;
+            float half = s.riverHalfWidth, water = s.waterLevel;
             for (int y = 0; y < ar; y++)
                 for (int x = 0; x < ar; x++)
                 {
-                    float wx = d.origin.x + (x + 0.5f) / ar * size, wz = d.origin.z + (y + 0.5f) / ar * size;
+                    float wx = d.origin.x + first + x * step, wz = d.origin.z + first + y * step;
                     float h = d.HeightAt(wx, wz);
                     float slope = d.SlopeAt(wx, wz);
                     float rd = d.RiverDistanceAt(wx, wz);
@@ -205,6 +229,10 @@ namespace LastEmber.World
                         warm = WorldNoise.SmoothStep(springR * 0.6f, springR * 1.4f, dist);
                     }
                     d.snowCatch[y, x] = flat * (0.7f + 0.3f * drift) * warm;
+
+                    float forest = WorldNoise.SmoothStep(0.15f, 0.5f, TreeChance(noise, s, d, wx, wz));
+                    float wet = Mathf.Max(1f - WorldNoise.SmoothStep(water + 0.1f, water + 1.1f, h), d.Biome(wx, wz, b => b.flatten) * 0.5f);
+                    d.land[y * ar + x] = new Color(forest, wet, d.Biome(wx, wz, b => b.Dryness), d.snowCatch[y, x]);
                 }
         }
 
@@ -235,8 +263,8 @@ namespace LastEmber.World
         private static void Details(WorldNoise noise, WorldGenSettings s, ChunkData d)
         {
             int dr = s.detailResolution, ar = s.alphamapResolution;
-            d.details = new int[BiomeMap.Count][,];
-            for (int b = 0; b < BiomeMap.Count; b++) d.details[b] = new int[dr, dr];
+            d.details = new int[BiomeMap.Count + s.wildPlants.Length][,];
+            void Put(int layer, int y, int x, int n) => (d.details[layer] ??= new int[dr, dr])[y, x] = n;   // most kinds do not grow here at all
             float size = s.chunkSize;
             for (int y = 0; y < dr; y++)
                 for (int x = 0; x < dr; x++)
@@ -244,13 +272,32 @@ namespace LastEmber.World
                     float g = d.alpha[Mathf.Min(ar - 1, y * ar / dr), Mathf.Min(ar - 1, x * ar / dr), Grass];
                     if (g < 0.4f) continue;
                     float wx = d.origin.x + (x + 0.5f) / dr * size, wz = d.origin.z + (y + 0.5f) / dr * size;
+                    WildPlants(noise, s, d, x, y, wx, wz, g, Put);
                     float n = noise.GrassPatch(wx, wz) * d.Biome(wx, wz, b => b.grassDensity);
-                    int count = Mathf.RoundToInt(Mathf.Lerp(0f, s.maxGrassPerCell, n) * g);
-                    if (count == 0) continue;
-                    // the cell's tufts take the colour of one biome, picked by its share: borders blend tuft by tuft
+                    // the cell's tufts belong to one biome, picked by its share: borders blend tuft by tuft
                     uint h = (uint)Hash(noise.Seed, d.cx * dr + x, d.cz * dr + y, 9);
-                    d.details[d.PickBiome(wx, wz, (h & 0xFFFF) / 65536f)][y, x] = count;
+                    int count = (int)(Mathf.Clamp01(n) * s.maxGrassPerCell * g + (h >> 16) / 65536f);
+                    if (count == 0) continue;
+                    Put(d.PickBiome(wx, wz, (h & 0xFFFF) / 65536f), y, x, count);
                 }
+        }
+
+        /// <summary>Ferns, herbs and dwarf shrubs, in patches where the ground suits them.</summary>
+        private static void WildPlants(WorldNoise noise, WorldGenSettings s, ChunkData d, int x, int y, float wx, float wz, float grass, System.Action<int, int, int, int> put)
+        {
+            int dr = s.detailResolution, ar = s.alphamapResolution;
+            Color land = d.land[Mathf.Min(ar - 1, y * ar / dr) * ar + Mathf.Min(ar - 1, x * ar / dr)];
+            float cell = s.chunkSize / dr;
+            for (int i = 0; i < s.wildPlants.Length; i++)
+            {
+                var p = s.wildPlants[i];
+                float likes = p.Likes(land.r, land.g, land.b);
+                if (likes <= 0f) continue;
+                float patch = WorldNoise.SmoothStep(p.rarity - 0.1f, p.rarity + 0.15f, noise.Dirt((wx + 733f * (i + 1)) / p.patchSize, (wz - 419f * (i + 1)) / p.patchSize));
+                float want = p.perSquareMetre * cell * cell * likes * patch * grass;
+                float luck = ((uint)Hash(noise.Seed, d.cx * dr + x, d.cz * dr + y, 40 + i) & 0xFFFF) / 65536f;
+                if (want + luck >= 1f) put(BiomeMap.Count + i, y, x, (int)(want + luck));
+            }
         }
 
         // ---------- Trees ----------

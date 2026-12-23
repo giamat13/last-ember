@@ -71,7 +71,7 @@ namespace LastEmber.EditorTools
             col.direction = 2; col.radius = 0.45f; col.height = 2.1f; col.center = new Vector3(0, 0.8f, 0.05f);
 
             // Blender model and clips (le_creatures.py + le_anim.py, #35).
-            var bone = AnimalRig(root, "Bear", new[] { BlenderMaterial("Bear") }, 1.9f, 4.0f, 0.4f);
+            var bone = AnimalRig(root, "Bear", new[] { BlenderMaterial("Bear") }, 0.4f);
             VitalSpot(bone("SK_Bear_Head"), new Vector3(0, 0.02f, 0.08f), 0.2f);
 
             var brain = root.AddComponent<BearBrain>();

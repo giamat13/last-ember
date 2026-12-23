@@ -28,6 +28,8 @@ namespace LastEmber.Core
         public static float SnowDepth { get; internal set; }
         /// <summary>Fog density the weather adds (also limits what animals see).</summary>
         public static float ExtraFog { get; internal set; }
+        /// <summary>Extra fog in the picture (rain and snow veil the view less than they blind an animal).</summary>
+        public static float VisibleFog { get; internal set; }
         /// <summary>Wind strength (0..1) the weather adds.</summary>
         public static float ExtraWind { get; internal set; }
 

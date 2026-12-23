@@ -98,7 +98,9 @@ namespace LastEmber.EditorTools
             string model = tree ? "SM_FruitTree_" + key : "SM_Shrub_" + key;
             string fbx = $"Plants/Fruit/{model}.fbx";
             var root = new GameObject("PF_Fruit_" + key);
-            var mats = new[] { BlenderMaterial("Bark_" + key), BlenderMaterial("Foliage_" + key, 1f, true) };
+            // bark, leaves and fruit bend alike, or the twigs leave the branches in the wind
+            float give = tree ? 0.35f : ground ? 0.03f : f.kind == FruitKinds.Sloe ? 0.15f : 0.12f;
+            var mats = new[] { WildMaterial("Bark_" + key, give), WildMaterial("Foliage_" + key, give, true) };
             // trees: LOD3 = crossed billboards; big blackthorn has a third mesh LOD; strawberry fades out early
             float[] h = tree ? new[] { 0.3f, 0.12f, 0.05f, 0.006f } : f.kind == FruitKinds.Sloe ? new[] { 0.18f, 0.06f, 0.012f }
                 : ground ? new[] { 0.06f, 0.02f } : new[] { 0.1f, 0.012f };
@@ -113,7 +115,7 @@ namespace LastEmber.EditorTools
                 }
                 lods.Add(new[] { BlenderPart(fbx, $"_LOD{l}", $"{model}_LOD{l}", root.transform, m, l == 0 && !ground).GetComponent<Renderer>() });
             }
-            var fruit = BlenderPart(fbx, "_Fruit", "Fruit", root.transform, new[] { BlenderMaterial("Fruit_" + key) }, false);
+            var fruit = BlenderPart(fbx, "_Fruit", "Fruit", root.transform, new[] { WildMaterial("Fruit_" + key, give) }, false);
             var fr = fruit.GetComponent<Renderer>();
             lods[0] = lods[0].Append(fr).ToArray();
             if (tree) lods[1] = lods[1].Append(fr).ToArray(); // fruit still seen from a little way off

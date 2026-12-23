@@ -85,7 +85,7 @@ namespace LastEmber.Player
             foreach (var ps in flames)
             {
                 var e = ps.emission;
-                e.rateOverTimeMultiplier = ps.main.maxParticles * 2.2f * Mathf.Max(0.25f, k);
+                e.rateOverTimeMultiplier = ps.main.maxParticles * 1.2f * Mathf.Max(0.25f, k);
             }
             if (smoke != null) { var e = smoke.emission; e.rateOverTimeMultiplier = 6f * Mathf.Max(0.25f, k); }
         }
@@ -94,7 +94,7 @@ namespace LastEmber.Player
         public static ParticleSystem BodyFlames(Transform parent, PlayerSettings s)
         {
             var ps = Flames(s, parent, "BurnBody", new Vector3(0f, 0.85f, 0f), new Vector3(0.45f, 1.5f, 0.3f), 0.14f, 0.28f, 70, true);
-            var e = ps.emission; e.rateOverTimeMultiplier = 140f;
+            var e = ps.emission; e.rateOverTimeMultiplier = 80f;
             return ps;
         }
 
@@ -105,24 +105,15 @@ namespace LastEmber.Player
         {
             var ps = NewSystem(parent, name, pos, s.burnFlameMaterial, max, world);
             var m = ps.main;
-            m.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.5f);
-            m.startSpeed = new ParticleSystem.MinMaxCurve(0.15f, 0.35f);
-            m.startSize = new ParticleSystem.MinMaxCurve(minSize, maxSize);
-            m.startRotation = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);
-            m.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.92f, 0.82f, 1f), new Color(1f, 0.72f, 0.5f, 1f));
+            FireLook.Flames(ps, 0.4f, 0.8f);
+            m.startSpeed = 0f;
+            m.startSize = new ParticleSystem.MinMaxCurve(minSize * 2f, maxSize * 2f);   // the flame fills half of its picture
+            m.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 1f, 1f, 0.9f), new Color(1f, 0.86f, 0.76f, 0.7f));
             m.gravityModifier = world ? -0.08f : 0f;
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = box;
             // rise up the view (camera space) or up in the world (hands)
             var v = ps.velocityOverLifetime; v.enabled = true; v.space = world ? ParticleSystemSimulationSpace.World : ParticleSystemSimulationSpace.Local;
             v.x = new ParticleSystem.MinMaxCurve(-0.05f, 0.05f); v.y = new ParticleSystem.MinMaxCurve(0.25f, 0.45f); v.z = new ParticleSystem.MinMaxCurve(0f, 0f);
-            var g = new Gradient();
-            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.42f, 0.22f), 1f) },
-                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.95f, 0.15f), new GradientAlphaKey(0f, 1f) });
-            var c = ps.colorOverLifetime; c.enabled = true; c.color = new ParticleSystem.MinMaxGradient(g);
-            var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.5f));
-            var tsa = ps.textureSheetAnimation; tsa.enabled = true;
-            tsa.numTilesX = s.burnFlameTiles; tsa.numTilesY = s.burnFlameTiles;
-            tsa.startFrame = new ParticleSystem.MinMaxCurve(0f, s.burnFlameTiles * s.burnFlameTiles - 1);
             return ps;
         }
 

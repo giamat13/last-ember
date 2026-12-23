@@ -86,7 +86,7 @@ namespace LastEmber.EditorTools
             var col = root.AddComponent<CapsuleCollider>();
             col.direction = 2; col.radius = 0.4f; col.height = 1.9f; col.center = new Vector3(0, 0.7f, 0.05f);
 
-            var bone = AnimalRig(root, "Smilodon", new[] { BlenderMaterial("Smilodon") }, 1.5f, 4.5f, 0.35f);
+            var bone = AnimalRig(root, "Smilodon", new[] { BlenderMaterial("Smilodon") }, 0.35f);
             VitalSpot(bone("SK_Smilodon_Head"), new Vector3(0, 0.02f, 0.08f), 0.18f);
 
             var brain = root.AddComponent<SmilodonBrain>();

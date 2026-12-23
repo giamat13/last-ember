@@ -85,6 +85,7 @@ namespace LastEmber.World
         private bool areaChanged;
         private bool iceShown;
         private int running;
+        private FarLand farLand;
 
         private float Size => settings.chunkSize;
 
@@ -110,28 +111,30 @@ namespace LastEmber.World
             var trees = new List<TreePrototype>();
             foreach (var p in settings.treePrefabs) if (p != null) trees.Add(new TreePrototype { prefab = p });
             treePrototypes = trees.ToArray();
-            // one grass layer per biome, each with the biome's grass colour
-            DetailPrototype Grass(Color healthy, Color dry) => settings.grassPrefab != null
-                ? new DetailPrototype
-                {
-                    prototype = settings.grassPrefab, usePrototypeMesh = true, useInstancing = true,
-                    renderMode = DetailRenderMode.VertexLit,
-                    healthyColor = healthy, dryColor = dry,
-                    minWidth = settings.grassTuftWidth.x, maxWidth = settings.grassTuftWidth.y,
-                    minHeight = settings.grassTuftHeight.x, maxHeight = settings.grassTuftHeight.y, noiseSpread = 0.4f,
-                }
+            // one grass layer per biome, then one for every kind of wild plant
+            DetailPrototype Plant(GameObject prefab, Vector2 width, Vector2 height) => new DetailPrototype
+            {
+                prototype = prefab, usePrototypeMesh = true, useInstancing = true, renderMode = DetailRenderMode.VertexLit,
+                minWidth = width.x, maxWidth = width.y, minHeight = height.x, maxHeight = height.y, noiseSpread = 0.4f, alignToGround = 0.85f,
+            };
+            DetailPrototype Grass(GameObject prefab, Color healthy, Color dry) => prefab != null
+                ? Plant(prefab, settings.grassTuftWidth, settings.grassTuftHeight)
                 : new DetailPrototype
                 {
                     prototypeTexture = settings.grassTexture, renderMode = DetailRenderMode.Grass, usePrototypeMesh = false,
                     healthyColor = healthy, dryColor = dry,
                     minWidth = 0.5f, maxWidth = 0.9f, minHeight = 0.25f, maxHeight = 0.55f, noiseSpread = 0.4f,
                 };
-            detailPrototypes = new DetailPrototype[BiomeMap.Count];
+            detailPrototypes = new DetailPrototype[BiomeMap.Count + settings.wildPlants.Length];
             for (int b = 0; b < BiomeMap.Count; b++)
             {
                 var def = Noise.Biomes.Get((Biome)b);
-                detailPrototypes[b] = Grass(MultiplyRgb(settings.grassHealthy, def.grassHealthy), MultiplyRgb(settings.grassDry, def.grassDry));
+                detailPrototypes[b] = Grass(def.grassPrefab != null ? def.grassPrefab : settings.grassPrefab,
+                    MultiplyRgb(settings.grassHealthy, def.grassHealthy), MultiplyRgb(settings.grassDry, def.grassDry));
+                detailPrototypes[b].useDensityScaling = true; // without it Unity ignores the grass density of the graphics level
             }
+            for (int i = 0; i < settings.wildPlants.Length; i++)
+                detailPrototypes[BiomeMap.Count + i] = Plant(settings.wildPlants[i].prefab, settings.wildPlants[i].size, settings.wildPlants[i].size);
 
             var spawn = Noise.FindSpawn();
             var toWater = FindWaterDirection(spawn);
@@ -148,6 +151,10 @@ namespace LastEmber.World
                 treeKinds = treePrototypes.Length, rockKinds = rockKinds, pickableRockVariant = pickableRock,
                 spawn = spawn, spawnToWater = toWater, clearRadius = spawnClearRadius,
             };
+
+            farLand = new GameObject("Far land").AddComponent<FarLand>();
+            farLand.transform.SetParent(transform, false);
+            farLand.Init(this, settings, genContext);
 
             var load = SaveService.Pending;
             if (load != null) RestoreMemory(load.world); // before any chunk is built
@@ -201,6 +208,7 @@ namespace LastEmber.World
             IceHoles.MakeLook = null;
             foreach (var c in chunks.Values) DestroyChunkObjects(c);
             chunks.Clear();
+            LandMap.Release();
         }
 
         private void PlacePlayer(Vector3 spawn, Vector3 toWater)
@@ -282,6 +290,17 @@ namespace LastEmber.World
             var cam = Camera.main;
             return cam != null ? cam.transform.position : SpawnPoint;
         }
+
+        // ---------- For the far land ----------
+
+        /// <summary>No chunk farther away than this (m, to its nearest edge) is ever on screen.</summary>
+        internal float ChunksReach => ViewDistance + Size * 0.25f + settings.unloadMargin;
+        internal bool IsShown(Vector2Int c) => chunks.TryGetValue(c, out var chunk) && chunk.stage == Stage.Done && chunk.root != null && chunk.root.activeSelf;
+        /// <summary>The nearest chunks are still being made; the far land can wait.</summary>
+        internal bool IsBusy => running >= Mathf.Max(1, settings.maxParallelJobs);
+        /// <summary>The trees of a chunk that has been made, felled ones too; null when it has not.</summary>
+        internal TreeInstance[] TreesOf(Vector2Int c) => chunks.TryGetValue(c, out var chunk) && chunk.stage > Stage.Generating && chunk.data != null ? chunk.data.trees : null;
+        internal HashSet<int> FelledCopy(Vector2Int c) => felled.TryGetValue(c, out var set) && set.Count > 0 ? new HashSet<int>(set) : null;
 
         private float ViewDistance => QualityManager.Instance != null ? QualityManager.Instance.ViewDistance : fallbackViewDistance;
 
@@ -487,7 +506,7 @@ namespace LastEmber.World
             var td = new TerrainData { name = $"TD_Chunk_{chunk.coord.x}_{chunk.coord.y}" };
             td.heightmapResolution = d.res;
             td.alphamapResolution = settings.alphamapResolution;
-            td.baseMapResolution = 128;
+            td.baseMapResolution = 16; // the ground shader never uses the far-away base map
             td.size = new Vector3(Size, settings.terrainHeight, Size);
             td.SetHeights(0, 0, d.heights01);
             if (d.holes != null) td.SetHoles(0, 0, d.holes);
@@ -506,7 +525,7 @@ namespace LastEmber.World
             t.groupingID = 7;
             t.allowAutoConnect = true;
             t.heightmapPixelError = 10f;
-            t.basemapDistance = 80f;
+            t.basemapDistance = 5000f;
             t.treeDistance = 200f;
             t.treeBillboardDistance = 50f;
             t.detailObjectDistance = 35f;
@@ -516,6 +535,7 @@ namespace LastEmber.World
 
             chunk.root = go;
             chunk.terrainData = td;
+            LandMap.Put(d, settings.alphamapResolution, Size);
             Terrain.SetConnectivityDirty();
         }
 
@@ -525,6 +545,7 @@ namespace LastEmber.World
         [SerializeField] private float snowRefreshInterval = 0.2f;
         private float snowTimer;
         private float[,,] snowBuffer;
+        private static readonly int SnowSlotId = Shader.PropertyToID("_SnowSlot");
 
         /// <summary>Brings the nearest chunk whose snow is out of date up to date.</summary>
         private void RefreshSnow(Vector3 pos)
@@ -579,6 +600,9 @@ namespace LastEmber.World
             l.tileOffset = TerrainLayerTiling.GetAlignedOffset(new Vector2(chunk.data.origin.x, chunk.data.origin.z), src.tileSize, src.tileOffset);
             l.name = src.name + "_Chunk"; // TerrainSurface.IsSnowy goes by the name
             chunk.terrainData.terrainLayers = layers;
+            var look = new MaterialPropertyBlock();
+            look.SetFloat(SnowSlotId, snow ? 1f : 0f);
+            chunk.root.GetComponent<Terrain>().SetSplatMaterialPropertyBlock(look);
         }
 
         private void BuildLayers(Chunk chunk)
@@ -590,7 +614,8 @@ namespace LastEmber.World
             td.SetDetailResolution(settings.detailResolution, settings.detailPatch);
             td.detailPrototypes = detailPrototypes;
             td.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
-            for (int b = 0; b < d.details.Length; b++) td.SetDetailLayer(0, 0, b, d.details[b]);
+            for (int b = 0; b < d.details.Length; b++)
+                if (d.details[b] != null) td.SetDetailLayer(0, 0, b, d.details[b]);
             GrassClearer.ApplyAll(chunk.root.GetComponent<Terrain>());
             WornGround.ApplyAll(chunk.root.GetComponent<Terrain>());
             td.wavingGrassStrength = 0.25f; td.wavingGrassAmount = 0.3f; td.wavingGrassSpeed = 0.4f;
@@ -624,6 +649,7 @@ namespace LastEmber.World
             var ground = chunk.root.GetComponent<TerrainCollider>();
             ground.enabled = false;
             ground.enabled = true;
+            farLand.TreesChanged(chunk.coord);
         }
 
         private HashSet<int> FelledIn(Vector2Int c)

@@ -17,30 +17,49 @@ namespace LastEmber.Core
         [Tooltip("Days per season (design: 6).")]
         public int daysPerSeason = 6;
 
-        [Header("Light")]
-        public Gradient sunColor;
-        public AnimationCurve sunIntensity = AnimationCurve.Linear(0, 0, 1, 1);
-        public Gradient ambientSky;
-        public Gradient ambientEquator;
-        public Gradient ambientGround;
-        public Gradient fogColor;
+        [Header("Sky and light")]
+        [Tooltip("The baked sky (SkyAtmosphereBaker): colours of sun, sky, shadows and haze for every height of the sun.")]
+        public SkyAtmosphere atmosphere;
+        [Tooltip("Strength of sunlight above the air.")]
+        public float sunlight = 2.6f;
+        [Tooltip("How much brighter everything looks by sun elevation (degrees): eyes get used to the dark.")]
+        public AnimationCurve eyeAdaptation = AnimationCurve.Constant(-90f, 90f, 1f);
+        [Tooltip("Light in the shade by sun elevation (x what the open sky and the ground give).")]
+        public AnimationCurve shadeBoost = AnimationCurve.Constant(-90f, 90f, 1.5f);
+        [Tooltip("Share of the daylight that comes through a closed cover of clouds.")]
+        [Range(0f, 1f)] public float overcastLight = 0.5f;
+        [Tooltip("Colour of the land, for the light it throws back; and of land under snow.")]
+        public Color groundTint = new Color(0.44f, 0.45f, 0.34f), snowTint = new Color(0.86f, 0.87f, 0.89f);
+        [Tooltip("Glow of the night sky, and light on the ground on a moonless night (x moonlessAmbient / fullMoonAmbient).")]
+        public Color nightSky = new Color(0.05f, 0.062f, 0.095f), nightAmbient = new Color(0.03f, 0.034f, 0.045f);
+
+        [Header("Clouds and haze")]
+        [Tooltip("Share of the sky under fair-weather clouds: least and most, it drifts between them.")]
+        public Vector2 fairClouds = new Vector2(0.28f, 0.56f);
+        [Tooltip("How fast the cloudiness of a fair day changes.")]
+        public float cloudChangePerHour = 0.13f;
+        [Tooltip("Height of the clouds' flat base and of the highest tops (m).")]
+        public Vector2 cloudHeights = new Vector2(1100f, 2700f);
+        [Tooltip("Light lost per metre of thick cloud.")]
+        public float cloudDensity = 0.035f;
+        [Tooltip("Speed of the clouds in an average wind (m/s).")]
+        public float cloudSpeed = 11f;
+        [Tooltip("The clouds are drawn in this many strips, one each frame.")]
+        public int cloudStrips = 40;
+        [Tooltip("Darkness of the clouds' shade on the land, and the width of land it is drawn for (m).")]
+        [Range(0f, 1f)] public float cloudShade = 0.85f;
+        public float cloudShadeWidth = 14000f;
+        [Tooltip("Light lost per metre of clear air: far hills turn blue.")]
+        public Vector3 clearAir = new Vector3(3.2e-5f, 4.2e-5f, 6.8e-5f);
+        [Tooltip("Haze over the land on a clear day, light lost per metre on top of the clear air: far hills turn pale.")]
+        public float landHaze = 1.5e-4f;
+        [Tooltip("How well animals see through the air by the hour (0-1 = midnight to midnight).")]
         public AnimationCurve fogDensity = AnimationCurve.Constant(0, 1, 0.004f);
-
-        [Header("Dynamic skybox")]
-        [Tooltip("Procedural skybox tint through the 24-hour day.")]
-        public Gradient skyboxTint;
-        [Tooltip("Procedural skybox ground/horizon tint through the 24-hour day.")]
-        public Gradient skyboxGroundColor;
-        [Tooltip("Procedural skybox exposure at each sun elevation, in degrees.")]
-        public AnimationCurve skyboxExposureByElevation = AnimationCurve.Linear(-90f, 0.02f, 90f, 1.1f);
-        [Tooltip("Procedural skybox atmospheric thickness at each sun elevation, in degrees.")]
-        public AnimationCurve skyboxAtmosphereByElevation = AnimationCurve.Linear(-90f, 1.1f, 90f, 1.1f);
-
-        [Tooltip("Fog is at least this / view distance thick, so the edge of the drawn world fades out (3 = about 5% left).")]
-        public float fogEdgeFade = 3f;
+        [Tooltip("Fog in the picture by the hour, on top of the haze: thick around sunrise, almost none at noon.")]
+        public AnimationCurve visibleFog = AnimationCurve.Constant(0, 1, 0.0004f);
         [Tooltip("Moonlight intensity at full moon.")]
         public float moonMaxIntensity = 0.08f;
-        public Color moonColor = new Color(0.55f, 0.65f, 0.9f);
+        public Color moonColor = new Color(0.72f, 0.8f, 0.95f);
         [Tooltip("Moonlight colour at the height of a lunar eclipse (copper red).")]
         public Color eclipseMoonColor = new Color(0.75f, 0.28f, 0.12f);
         [Tooltip("Moonlight left at the height of a lunar eclipse (x normal).")]

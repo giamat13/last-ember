@@ -108,6 +108,12 @@ namespace LastEmber.EditorTools
             var oldAmbient = RenderSettings.ambientLight; var oldMode = RenderSettings.ambientMode;
             RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.42f, 0.4f, 0.38f);
 
+            // plain studio light: no air, clouds, rain or snow of the world in the picture
+            Shader.SetGlobalVector("_LE_AirDensity", Vector4.zero); Shader.SetGlobalVector("_LE_Ground", Vector4.zero);
+            Shader.SetGlobalTexture("_LE_CloudShade", Texture2D.whiteTexture); Shader.SetGlobalVector("_LE_CloudShadeArea", new Vector4(0f, 0f, 0f, 1f));
+            Shader.SetGlobalTexture("_LE_SkyView", Texture2D.grayTexture);
+            Shader.SetGlobalTexture("_LE_CloudsA", Texture2D.blackTexture); Shader.SetGlobalTexture("_LE_CloudsB", Texture2D.blackTexture);
+
             var rt = RenderTexture.GetTemporary(Size, Size, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB, 4);
             cam.targetTexture = rt;
             cam.Render();

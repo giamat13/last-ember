@@ -89,7 +89,7 @@ namespace LastEmber.EditorTools
             col.direction = 2; col.radius = 0.32f; col.height = 1.7f; col.center = new Vector3(0, 1.0f, 0f);
 
             // Blender model and clips (le_creatures.py reindeer_parts + le_anim.py, #35).
-            var bone = AnimalRig(root, "Reindeer", new[] { BlenderMaterial("Reindeer") }, 1.5f, 3.6f, 0.35f);
+            var bone = AnimalRig(root, "Reindeer", new[] { BlenderMaterial("Reindeer") }, 0.35f);
             VitalSpot(bone("SK_Reindeer_Body"), new Vector3(0, -0.02f, 0.3f), 0.17f); // heart and lungs behind the shoulder
 
             var brain = root.AddComponent<ReindeerBrain>();

@@ -96,6 +96,8 @@ namespace LastEmber.EditorTools
             var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(SettingsFolder + "/URP_Renderer.asset");
             if (renderer == null) renderer = CreateRendererData(SettingsFolder + "/URP_Renderer.asset");
 
+            var high = HighRenderer(SettingsFolder + "/URP_Renderer.asset", SettingsFolder + "/URP_Renderer_High.asset");
+
             var assets = new UniversalRenderPipelineAsset[4];
             for (int i = 0; i < 4; i++)
             {
@@ -107,12 +109,68 @@ namespace LastEmber.EditorTools
                     AssetDatabase.CreateAsset(a, path);
                 }
                 ConfigureUrp(a, i);
+                var so = new SerializedObject(a);
+                var list = so.FindProperty("m_RendererDataList");
+                list.arraySize = 2;   // 1 = with advanced shaders (QualityManager picks)
+                list.GetArrayElementAtIndex(0).objectReferenceValue = renderer;
+                list.GetArrayElementAtIndex(1).objectReferenceValue = high;
+                so.ApplyModifiedPropertiesWithoutUndo();
                 assets[i] = a;
             }
 
             GraphicsSettings.defaultRenderPipeline = assets[1];
             SetupQualityLevels(assets);
             return assets;
+        }
+
+        /// <summary>The renderer of the advanced shaders: soft dark corners (SSAO) and sunlight in the air on top of the normal one.</summary>
+        private static UniversalRendererData HighRenderer(string basePath, string path)
+        {
+            var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path);
+            if (data == null)
+            {
+                AssetDatabase.CopyAsset(basePath, path);
+                data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path);
+            }
+            T Feature<T>(string name) where T : ScriptableRendererFeature
+            {
+                foreach (var f in data.rendererFeatures) if (f is T have) return have;
+                var made = ScriptableObject.CreateInstance<T>();
+                made.name = name;
+                AssetDatabase.AddObjectToAsset(made, data);
+                data.rendererFeatures.Add(made);
+                return made;
+            }
+
+            var ao = Feature<ScreenSpaceAmbientOcclusion>("SSAO");
+            var so = new SerializedObject(ao);
+            void Set(string n, float v)
+            {
+                var p = so.FindProperty("m_Settings." + n);
+                if (p == null) { Debug.LogWarning("[LastEmber] SSAO field missing: " + n); return; }
+                if (p.propertyType == SerializedPropertyType.Float) p.floatValue = v;
+                else if (p.propertyType == SerializedPropertyType.Boolean) p.boolValue = v > 0f;
+                else p.intValue = (int)v;
+            }
+            Set("AfterOpaque", 1); // laid over the finished picture, so every shader of the game gets it
+            Set("Source", 0);      // from depth alone
+            Set("Downsample", 1); Set("Samples", 1); Set("BlurQuality", 0);
+            Set("Intensity", 0.45f); Set("Radius", 0.25f); Set("Falloff", 60f);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var shafts = Feature<FullScreenPassRendererFeature>("Sun Shafts");
+            shafts.injectionPoint = FullScreenPassRendererFeature.InjectionPoint.BeforeRenderingPostProcessing;
+            shafts.fetchColorBuffer = false;
+            shafts.requirements = ScriptableRenderPassInput.Depth;
+            const string matPath = "Assets/_Game/Art/Materials/M_SunShafts.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null) AssetDatabase.CreateAsset(mat = new Material(Shader.Find("Hidden/Last Ember/Sun Shafts")), matPath);
+            shafts.passMaterial = mat;
+
+            data.copyDepthMode = CopyDepthMode.AfterOpaques;
+            EditorUtility.SetDirty(ao); EditorUtility.SetDirty(shafts); EditorUtility.SetDirty(data);
+            AssetDatabase.SaveAssets();
+            return data;
         }
 
         private static UniversalRendererData CreateRendererData(string path)
@@ -139,7 +197,10 @@ namespace LastEmber.EditorTools
             void SetFloat(string n, float v) { var p = so.FindProperty(n); if (p != null) p.floatValue = v; else Debug.LogWarning("[LastEmber] URP field missing: " + n); }
 
             bool low = level == 0;
-            SetBool("m_SupportsHDR", !low);
+            // real light goes far past white: every level keeps it until the picture is finished
+            SetBool("m_SupportsHDR", true);
+            SetInt("m_HDRColorBufferPrecision", low ? 0 : 1); // 32 bits per pixel on Low, 64 above
+            SetInt("m_ColorGradingMode", 1);                  // grade in HDR
             SetInt("m_MSAA", level >= 3 ? 4 : level == 2 ? 2 : 1);
             SetFloat("m_RenderScale", 1f);
             SetBool("m_MainLightShadowsSupported", true);
@@ -176,7 +237,7 @@ namespace LastEmber.EditorTools
                 S("maximumLODLevel", p => p.intValue = 0);
                 S("globalTextureMipmapLimit", p => p.intValue = i == 0 ? 1 : 0); // Low: half-size textures
                 S("textureQuality", p => p.intValue = i == 0 ? 1 : 0);
-                S("anisotropicTextures", p => p.intValue = i == 0 ? 0 : i == 3 ? 2 : 1);
+                S("anisotropicTextures", p => p.intValue = i >= 2 ? 2 : 1);
                 S("softParticles", p => p.boolValue = i >= 2);
                 S("realtimeReflectionProbes", p => p.boolValue = false);
                 S("billboardsFaceCameraPosition", p => p.boolValue = i >= 2);

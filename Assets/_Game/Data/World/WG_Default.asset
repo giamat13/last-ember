@@ -21,6 +21,17 @@ MonoBehaviour:
   maxCachedChunks: 40
   maxParallelJobs: 2
   unloadMargin: 48
+  farLandMaterial: {fileID: 2100000, guid: 990d33264926d7741a6f69472db4365a, type: 2}
+  farTreeMaterial: {fileID: 2100000, guid: daac534ff59e1d84bb6b86e466e90997, type: 2}
+  farLandDetail: 1.8
+  farTreeFrames:
+  - {x: 6.380144, y: 17.214224, z: 0.3}
+  - {x: 10.010292, y: 22.31435, z: 0.3}
+  - {x: 11.690401, y: 19.528933, z: 0.3}
+  - {x: 6.051222, y: 13.343831, z: 0.3}
+  - {x: 7.8296175, y: 14.408833, z: 0.3}
+  - {x: 7.144896, y: 12.625325, z: 0.3}
+  farTreeRoom: 35
   waterLevel: 20
   baseHeight: 4
   continentalFrequency: 0.0016
@@ -76,12 +87,45 @@ MonoBehaviour:
   waterMaterial: {fileID: 2100000, guid: 98f95fa98c487c0438c2956236353a2f, type: 2}
   iceMaterial: {fileID: 2100000, guid: a7c9f3b0a7e1c6544b006c92ba2d0eea, type: 2}
   grassTexture: {fileID: 2800000, guid: ea45cc150365dd6489b559451ad26711, type: 3}
-  grassPrefab: {fileID: 3670766219825591455, guid: 18dfc43168e9fb349964cf9d6fdfe468, type: 3}
+  grassPrefab: {fileID: 4435323917972609402, guid: fca653fd7c448ec4aad91503906a0af2, type: 3}
   grassTuftWidth: {x: 0.8, y: 1.3}
   grassTuftHeight: {x: 0.7, y: 1.3}
   grassHealthy: {r: 0.92, g: 0.96, b: 0.86, a: 1}
   grassDry: {r: 1.05, g: 0.95, b: 0.78, a: 1}
-  maxGrassPerCell: 9
+  maxGrassPerCell: 16
+  wildPlants:
+  - prefab: {fileID: 9179523050385706034, guid: 4234fff9a7d68224f906b2c864d8f499, type: 3}
+    perSquareMetre: 0.12
+    forestFloor: {x: 0.5, y: 1}
+    wetness: {x: 0, y: 1}
+    dryness: {x: 0, y: 0.55}
+    patchSize: 1.6
+    rarity: 0
+    size: {x: 0.75, y: 1.25}
+  - prefab: {fileID: 7000030598187226077, guid: abca13d7972c787429227764de307a23, type: 3}
+    perSquareMetre: 0.15
+    forestFloor: {x: 0.5, y: 1}
+    wetness: {x: 0, y: 1}
+    dryness: {x: 0, y: 0.55}
+    patchSize: 1.2
+    rarity: 0.05
+    size: {x: 0.75, y: 1.25}
+  - prefab: {fileID: 2113390648704353548, guid: 9c5f5b0c6a390b44fb6e0830ab91b942, type: 3}
+    perSquareMetre: 0.25
+    forestFloor: {x: 0, y: 0.6}
+    wetness: {x: 0, y: 1}
+    dryness: {x: 0, y: 0.55}
+    patchSize: 0.8
+    rarity: 0.1
+    size: {x: 0.75, y: 1.25}
+  - prefab: {fileID: 6479569816599213882, guid: ba40adf9dd01e7e459c9c70bc746747c, type: 3}
+    perSquareMetre: 0.2
+    forestFloor: {x: 0.3, y: 1}
+    wetness: {x: 0, y: 1}
+    dryness: {x: 0, y: 1}
+    patchSize: 1.4
+    rarity: 0.05
+    size: {x: 0.75, y: 1.25}
   rockSlopeDegrees: 30
   dirtSlopeDegrees: 18
   treePrefabs:

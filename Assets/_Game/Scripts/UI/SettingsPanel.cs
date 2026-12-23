@@ -16,7 +16,7 @@ namespace LastEmber.UI
     {
         private readonly List<Button> levelButtons = new List<Button>();
         private Slider renderScale, viewDistance, grass;
-        private Button shadows, water, adaptive, fps, invert;
+        private Button shadows, water, adaptive, fps, invert, advanced;
         private LearnEmberSettingsPanel learnSettings;
         private RectTransform listRoot;
         private TextMeshProUGUI renderScaleValue, viewDistanceValue, grassValue, info;
@@ -95,6 +95,9 @@ namespace LastEmber.UI
 
             var wd = UIFactory.Row(list, Loc.Get("settings.water"));
             water = UIFactory.Button("WaterDetail", wd, "", () => { Q.WaterDetailOverride = Q.WaterDetailOn ? 0 : 1; Refresh(); }, 140f, 40f, 22f);
+
+            var av = UIFactory.Row(list, Loc.Get("settings.advanced"));
+            advanced = UIFactory.Button("AdvancedShaders", av, "", () => { Q.AdvancedOn = !Q.AdvancedOn; Refresh(); }, 140f, 40f, 22f);
 
             var vd = UIFactory.Row(list, Loc.Get("settings.viewdistance"));
             viewDistance = UIFactory.Slider("ViewDistance", vd, 120f, 600f, 250f, v => { Q.ViewDistanceOverride = Mathf.Round(v / 10f) * 10f; Refresh(); }, 300f);
@@ -218,6 +221,7 @@ namespace LastEmber.UI
             grassValue.text = Mathf.RoundToInt(Q.GrassDensity * 100f) + "%";
             shadows.SetLabel(Loc.Get(Q.ShadowsOn ? "settings.on" : "settings.off"));
             water.SetLabel(Loc.Get(Q.WaterDetailOn ? "settings.on" : "settings.off"));
+            advanced.SetLabel(Loc.Get(Q.AdvancedOn ? "settings.on" : "settings.off"));
             adaptive.SetLabel(Loc.Get(Q.Adaptive ? "settings.on" : "settings.off"));
             fps.SetLabel(Loc.Get(Q.ShowFps ? "settings.on" : "settings.off"));
             invert.SetLabel(Loc.Get(PlayerLook.InvertY ? "settings.on" : "settings.off"));

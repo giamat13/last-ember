@@ -14,20 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Core.QualityProfile
   levelName: High
   renderScale: 1
+  minAdaptiveScale: 0.85
   shadowDistance: 80
   postProcessing: 1
   antiAliasing: 2
   additionalLights: 6
   viewDistance: 450
-  grassDensity: 0.8
+  grassDensity: 0.85
   grassDistance: 90
-  treeDistance: 450
+  treeDistance: 280
   treeBillboardStart: 120
+  farTreeDistance: 1600
+  horizon: 4000
   terrainPixelError: 5
-  terrainBasemapDistance: 250
   vegetationShadows: 1
   lodBias: 1.5
+  advancedShaders: 1
+  sunShaftSteps: 18
+  advancedShadowDistance: 60
+  advancedLook: {fileID: 11400000, guid: f2c425a9fa5ed1c4d9a4e34c3174b631, type: 2}
   particleAmount: 1
+  cloudSize: 1536
   starMagnitudeLimit: 6.5
   starTwinkle: 1
   waterDetail: 1

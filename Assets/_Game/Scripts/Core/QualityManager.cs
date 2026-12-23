@@ -18,7 +18,6 @@ namespace LastEmber.Core
         [SerializeField] private QualityProfile[] profiles = new QualityProfile[4];
         [SerializeField] private float targetFps = 30f;
         [SerializeField] private float fallbackViewDistance = 250f;
-        [SerializeField] private float minAdaptiveScale = 0.6f;
         [SerializeField] private float adaptiveStep = 0.1f;
         [SerializeField] private float sampleSeconds = 4f;
 
@@ -29,9 +28,16 @@ namespace LastEmber.Core
         private const string KeyViewDistance = "le.viewDistance";
         private const string KeyGrass = "le.grass";
         private const string KeyAdaptive = "le.adaptive";
+        private const string KeyAdvanced = "le.advancedShaders";
         private const string KeyShowFps = "le.showFps";
 
+        private static readonly int ShaftSteps = Shader.PropertyToID("_LE_ShaftSteps");
+        private const string AdvancedKeyword = "LE_ADVANCED";
+        private const int SoftShadowLevel = 2;   // the first level whose pipeline has soft, sharp-edged shadows
+        private Volume advancedVolume;
         private const string WaterDepthKeyword = "LE_WATER_DEPTH";
+        /// <summary>Layer of the far land (Unity's own "TransparentFX"): the only one drawn beyond the view distance.</summary>
+        public const int FarLayer = 1;
         private UniversalRenderPipelineAsset[] runtimeAssets;
         private RenderPipelineAsset[] originalAssets;
         private float adaptiveScale = 1f;
@@ -52,6 +58,12 @@ namespace LastEmber.Core
         public float ViewDistanceOverride { get => PlayerPrefs.GetFloat(KeyViewDistance, -1f); set { PlayerPrefs.SetFloat(KeyViewDistance, value); Apply(); } }
         public float GrassOverride { get => PlayerPrefs.GetFloat(KeyGrass, -1f); set { PlayerPrefs.SetFloat(KeyGrass, value); Apply(); } }
         public bool Adaptive { get => PlayerPrefs.GetInt(KeyAdaptive, 1) == 1; set { PlayerPrefs.SetInt(KeyAdaptive, value ? 1 : 0); if (!value) adaptiveScale = 1f; Apply(); } }
+        /// <summary>Mirrors in water, sunlight in the air, glow. Kept when the level changes, like a shader pack.</summary>
+        public bool AdvancedOn
+        {
+            get => PlayerPrefs.GetInt(KeyAdvanced, HasProfiles && Profile.advancedShaders ? 1 : 0) == 1;
+            set { PlayerPrefs.SetInt(KeyAdvanced, value ? 1 : 0); Apply(); }
+        }
         public bool ShowFps { get => PlayerPrefs.GetInt(KeyShowFps, 0) == 1; set => PlayerPrefs.SetInt(KeyShowFps, value ? 1 : 0); }
 
         public static string[] LevelNames => new[] { "Low", "Medium", "High", "Ultra" };
@@ -128,31 +140,53 @@ namespace LastEmber.Core
             var p = Profile;
 
             // Work on a runtime copy so the project's URP assets are never modified.
-            runtimeAssets ??= new UniversalRenderPipelineAsset[4];
+            runtimeAssets ??= new UniversalRenderPipelineAsset[8];   // the second four: with advanced shaders
             originalAssets ??= new RenderPipelineAsset[4];
             if (originalAssets[Level] == null) originalAssets[Level] = QualitySettings.renderPipeline;
-            var source = originalAssets[Level] as UniversalRenderPipelineAsset;
+            bool advanced = AdvancedOn;
+            var original = originalAssets[Level];
+            if (advanced && Level < SoftShadowLevel)
+                original = originalAssets[SoftShadowLevel] != null ? originalAssets[SoftShadowLevel] : QualitySettings.GetRenderPipelineAssetAt(SoftShadowLevel);
+            int slot = advanced ? Level + 4 : Level;
+            var source = original as UniversalRenderPipelineAsset;
             if (source == null) source = GraphicsSettings.defaultRenderPipeline as UniversalRenderPipelineAsset;
             if (source != null)
             {
-                if (runtimeAssets[Level] == null)
+                if (runtimeAssets[slot] == null)
                 {
-                    runtimeAssets[Level] = Instantiate(source);
-                    runtimeAssets[Level].name = source.name + " (runtime)";
+                    runtimeAssets[slot] = Instantiate(source);
+                    runtimeAssets[slot].name = source.name + " (runtime)";
                 }
-                var rp = runtimeAssets[Level];
+                var rp = runtimeAssets[slot];
                 rp.renderScale = EffectiveRenderScale;
-                rp.shadowDistance = ShadowsOn ? Mathf.Max(15f, p.shadowDistance) : 0f;
+                rp.shadowDistance = !ShadowsOn ? 0f : advanced ? Mathf.Max(p.advancedShadowDistance, p.shadowDistance) : Mathf.Max(15f, p.shadowDistance);
                 rp.msaaSampleCount = Mathf.Max(1, p.antiAliasing);
                 rp.maxAdditionalLightsCount = p.additionalLights;
-                rp.supportsCameraDepthTexture = WaterDetailOn;
+                rp.supportsCameraDepthTexture = WaterDetailOn || advanced;
+                rp.supportsCameraOpaqueTexture = advanced;
                 QualitySettings.renderPipeline = rp;
             }
 
+            if (advanced) Shader.EnableKeyword(AdvancedKeyword); else Shader.DisableKeyword(AdvancedKeyword);
+            ApplyAdvancedLook(advanced ? p.advancedLook : null);
             if (WaterDetailOn) Shader.EnableKeyword(WaterDepthKeyword); else Shader.DisableKeyword(WaterDepthKeyword);
+            Shader.SetGlobalFloat(ShaftSteps, advanced ? p.sunShaftSteps : 0);
             QualitySettings.lodBias = p.lodBias;
             QualitySettings.shadowDistance = ShadowsOn ? p.shadowDistance : 0f;
             ApplyToScene();
+        }
+
+        private void ApplyAdvancedLook(VolumeProfile look)
+        {
+            if (advancedVolume == null)
+            {
+                if (look == null) return;
+                advancedVolume = gameObject.AddComponent<Volume>();
+                advancedVolume.isGlobal = true;
+                advancedVolume.priority = 1f;   // over the scene's own look, under dreams and brewing
+            }
+            advancedVolume.sharedProfile = look;
+            advancedVolume.enabled = look != null;
         }
 
         private void ApplyToScene()
@@ -164,10 +198,16 @@ namespace LastEmber.Core
             var cam = Camera.main;
             if (cam != null)
             {
-                cam.farClipPlane = ViewDistance;
+                // the far land reaches the horizon; everything else ends at the view distance
+                cam.farClipPlane = Mathf.Max(ViewDistance, p.horizon * 1.1f);
+                var reach = new float[32];
+                for (int i = 0; i < reach.Length; i++) reach[i] = i == FarLayer ? 0f : ViewDistance;
+                cam.layerCullDistances = reach;
+                cam.layerCullSpherical = true;
                 var data = cam.GetUniversalAdditionalCameraData();
                 if (data != null)
                 {
+                    data.SetRenderer(AdvancedOn ? 1 : 0);   // the list in ProjectSetup.SetupRenderPipelines
                     data.renderPostProcessing = p.postProcessing;
                     bool fxaa = p.postProcessing && p.antiAliasing <= 1;
                     data.antialiasing = fxaa ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None;
@@ -196,7 +236,6 @@ namespace LastEmber.Core
                 if (t.treeDistance != treeDistance) t.treeDistance = treeDistance;
                 if (t.treeBillboardDistance != p.treeBillboardStart) t.treeBillboardDistance = p.treeBillboardStart;
                 if (t.heightmapPixelError != p.terrainPixelError) t.heightmapPixelError = p.terrainPixelError;
-                if (t.basemapDistance != p.terrainBasemapDistance) t.basemapDistance = p.terrainBasemapDistance;
                 if (t.shadowCastingMode != shadows) t.shadowCastingMode = shadows;
                 if (!t.drawInstanced) t.drawInstanced = true;
             }
@@ -241,9 +280,9 @@ namespace LastEmber.Core
             sampleFrames = 0;
 
             if (!Adaptive || Time.timeScale == 0f) return;
-            if (AverageFps < targetFps - 2f && adaptiveScale > minAdaptiveScale + 0.001f)
+            if (AverageFps < targetFps - 2f && HasProfiles && adaptiveScale > Profile.minAdaptiveScale + 0.001f)
             {
-                adaptiveScale = Mathf.Max(minAdaptiveScale, adaptiveScale - adaptiveStep);
+                adaptiveScale = Mathf.Max(Profile.minAdaptiveScale, adaptiveScale - adaptiveStep);
                 goodSeconds = 0f;
                 Apply();
             }

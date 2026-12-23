@@ -21,6 +21,7 @@ Shader "Last Ember/Night Moon"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "LEAtmosphere.hlsl"
             float3 _LE_MoonDir, _LE_MoonUp, _LE_MoonRight, _LE_MoonSun;
             float4 _LE_MoonAlpha; // x = lit brightness (day/night, fog), y = how much the disc hides the stars
             float _LE_MoonSize, _LE_SkyRadius;
@@ -32,7 +33,7 @@ Shader "Last Ember/Night Moon"
                 float _Brightness, _Earthshine;
             CBUFFER_END
             struct Attributes { float3 positionOS : POSITION; float2 corner : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 corner : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 corner : TEXCOORD0; float3 dir : TEXCOORD1; };
 
             Varyings Vert(Attributes v)
             {
@@ -43,12 +44,14 @@ Shader "Last Ember/Night Moon"
                 float3 p = _LE_MoonDir + (c.x * _LE_MoonRight + c.y * _LE_MoonUp) * _LE_MoonSize;
                 o.positionCS = TransformWorldToHClip(_WorldSpaceCameraPos + p * _LE_SkyRadius * 0.96);
                 o.corner = c;
+                o.dir = p;
                 return o;
             }
 
             half4 Frag(Varyings i) : SV_Target
             {
                 float r2 = dot(i.corner, i.corner);
+                float clear = Sq(1.0 - LE_Clouds(normalize(i.dir), 0).a);
                 float edge = fwidth(r2);
                 float disc = 1.0 - smoothstep(1.0 - edge, 1.0, r2);
                 // the ice halo: a soft glow round the disc and a thin ring, its inner edge faintly red (added light)
@@ -61,7 +64,7 @@ Shader "Last Ember/Night Moon"
                 if (disc <= 0.0)
                 {
                     if (_LE_MoonHalo.x <= 0.0) discard;
-                    return half4(halo, 0.0);
+                    return half4(halo * clear, 0.0);
                 }
                 float z = sqrt(saturate(1.0 - r2));
                 float3 normal = i.corner.x * _LE_MoonRight + i.corner.y * _LE_MoonUp - z * _LE_MoonDir;
@@ -71,7 +74,7 @@ Shader "Last Ember/Night Moon"
                 float horizon = smoothstep(-0.03, 0.01, _LE_MoonDir.y);
                 half3 col = albedo * (lit * _Brightness * _LE_MoonAlpha.x + _Earthshine * _LE_MoonAlpha.y);
                 col = lerp(col, albedo * half3(0.85, 0.3, 0.12) * (_Brightness * _LE_MoonAlpha.x * 0.45), _LE_MoonRed);
-                return half4(col, _LE_MoonAlpha.y) * disc * horizon + half4(halo * (1.0 - disc), 0.0);
+                return (half4(col, _LE_MoonAlpha.y) * disc * horizon + half4(halo * (1.0 - disc), 0.0)) * clear;
             }
             ENDHLSL
         }

@@ -22,6 +22,7 @@ namespace LastEmber.Player
         private Image tint;
         private AudioLowPassFilter muffle;
         private float amount; // 0 in air, 1 with the head under water
+        private static readonly int MistId = Shader.PropertyToID("_LE_Mist");
 
         private void Awake() => ctx = GetComponent<PlayerContext>();
 
@@ -57,6 +58,7 @@ namespace LastEmber.Player
 
             bool under = RiverWater.HasWater && cam.transform.position.y < RiverWater.Level;
             amount = Mathf.MoveTowards(amount, under ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, settings.underwaterFadeSeconds));
+            Shader.SetGlobalVector(MistId, new Vector4(0f, 0f, amount));
 
             if (amount <= 0f)
             {

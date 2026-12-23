@@ -9,67 +9,56 @@ namespace LastEmber.Tests
     {
         private const string SettingsPath = "Assets/_Game/Data/Settings/TimeSettings.asset";
 
-        private static TimeSettings LoadSettings()
+        private static OutdoorLight At(float sunElevation, float moonShare = 0f, float overcast = 0f)
         {
             var settings = AssetDatabase.LoadAssetAtPath<TimeSettings>(SettingsPath);
             Assert.IsNotNull(settings, "Run Tools/Last Ember/2. Build Prototype to create TimeSettings.");
-            return settings;
-        }
-
-        private static float Hour(float hour) => hour / 24f;
-
-        [Test]
-        public void SkyboxTintHasWarmDawnAndDuskAndCoolDaylight()
-        {
-            var settings = LoadSettings();
-            Assert.IsNotNull(settings.skyboxTint, "Skybox tint gradient is missing.");
-
-            Color dawn = settings.skyboxTint.Evaluate(Hour(6.3f));
-            Color day = settings.skyboxTint.Evaluate(Hour(12f));
-            Color dusk = settings.skyboxTint.Evaluate(Hour(20.2f));
-
-            Assert.Greater(dawn.r, dawn.b, "Dawn should be warm near the horizon.");
-            Assert.Greater(day.b, day.r, "Daylight should retain a natural blue tint.");
-            Assert.Greater(dusk.r, dusk.b, "Sunset should be warm near the horizon.");
-            Assert.Greater(Vector4.Distance(dawn, day), 0.1f, "The sky should visibly change during the day.");
-            Assert.Greater(Vector4.Distance(dusk, day), 0.1f, "The sky should visibly change at sunset.");
+            Assert.IsNotNull(settings.atmosphere, "Run Tools/Last Ember/Update Graphics to bake the sky.");
+            float e = sunElevation * Mathf.Deg2Rad;
+            return OutdoorLight.At(settings, new Vector3(Mathf.Cos(e), Mathf.Sin(e), 0f), new Vector3(-0.6f, 0.8f, 0f),
+                moonShare, 0f, overcast, 0.8f, 0f);
         }
 
         [Test]
-        public void SkyboxGroundColourFollowsTheSameWarmHorizonTransitions()
+        public void NoonSkyIsBlueAndSunIsNearlyWhite()
         {
-            var settings = LoadSettings();
-            Assert.IsNotNull(settings.skyboxGroundColor, "Skybox ground gradient is missing.");
-
-            Color dawn = settings.skyboxGroundColor.Evaluate(Hour(6.3f));
-            Color day = settings.skyboxGroundColor.Evaluate(Hour(12f));
-            Color dusk = settings.skyboxGroundColor.Evaluate(Hour(20.2f));
-
-            Assert.Greater(dawn.r, dawn.b);
-            Assert.Greater(day.b, day.r);
-            Assert.Greater(dusk.r, dusk.b);
+            var noon = At(50f);
+            Assert.Greater(noon.up.b, noon.up.r * 1.5f, "Shade should be lit by blue sky.");
+            Assert.That(noon.sun.b / noon.sun.r, Is.InRange(0.6f, 0.95f));
+            Assert.Greater(noon.sun.grayscale, noon.up.grayscale * 2f, "Sunlight should be much stronger than the shade.");
         }
 
         [Test]
-        public void SkyboxExposureFadesAtNightAndRisesWithTheSun()
+        public void SunsetIsRedTowardsTheSunAndBluerAwayFromIt()
         {
-            var curve = LoadSettings().skyboxExposureByElevation;
-            Assert.IsNotNull(curve, "Skybox exposure curve is missing.");
-
-            Assert.Less(curve.Evaluate(-20f), curve.Evaluate(0f), "The horizon should be brighter than deep night.");
-            Assert.Less(curve.Evaluate(0f), curve.Evaluate(20f), "The sky should brighten as the sun rises.");
-            Assert.That(curve.Evaluate(20f), Is.InRange(0.9f, 1.2f));
+            var dusk = At(2f);
+            Color towards = dusk.Horizon(Vector3.right), away = dusk.Horizon(Vector3.left);
+            Assert.Greater(dusk.sun.r, dusk.sun.b * 5f);
+            Assert.Greater(towards.r, towards.b * 3f);
+            Assert.Greater(towards.grayscale, away.grayscale);
+            Assert.Less(away.r / away.b, towards.r / towards.b);
         }
 
         [Test]
-        public void AtmosphereGetsThickerAroundTheHorizon()
+        public void LightFadesSmoothlyFromDayToNightButNeverToBlack()
         {
-            var curve = LoadSettings().skyboxAtmosphereByElevation;
-            Assert.IsNotNull(curve, "Skybox atmosphere curve is missing.");
+            float before = float.MaxValue;
+            for (float e = 50f; e >= -30f; e -= 1f)
+            {
+                float now = At(e).up.grayscale;
+                Assert.Less(now, before * 1.12f, $"The shade got brighter as the sun sank to {e} degrees.");
+                before = now;
+            }
+            Assert.Greater(before, 0.002f);
+            Assert.Greater(At(-30f, moonShare: 1f).up.grayscale, before, "A full moon should light the night.");
+        }
 
-            float horizon = curve.Evaluate(0f);
-            Assert.Greater(horizon, curve.Evaluate(-20f), "Dawn/dusk should have a stronger atmospheric band.");
-            Assert.Greater(horizon, curve.Evaluate(20f), "Midday should have a thinner atmosphere than the horizon.");
+        [Test]
+        public void CloudsTakeTheSunAndTurnTheLightGrey()
+        {
+            Color clear = At(40f).up, grey = At(40f, overcast: 1f).up;
+            Assert.Less(At(40f, overcast: 1f).sun.grayscale, At(40f).sun.grayscale * 0.3f);
+            Assert.Less(Mathf.Abs(grey.b / grey.r - 1f), Mathf.Abs(clear.b / clear.r - 1f) * 0.3f);
         }
     }
 }

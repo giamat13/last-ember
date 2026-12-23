@@ -47,7 +47,7 @@ namespace LastEmber.EditorTools
         public static string AddBarkProfilesOnly()
         {
             var sb = new System.Text.StringBuilder();
-            foreach (var (key, mats, _) in TreeModels)
+            foreach (var (key, mats, _, _) in TreeModels)
             {
                 string path = $"{PrefabDir}/World/PF_Tree_{key}.prefab";
                 var root = PrefabUtility.LoadPrefabContents(path);

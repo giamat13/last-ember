@@ -137,8 +137,6 @@ namespace LastEmber.Player
 
         [Header("On fire (#186)")]
         public Material burnFlameMaterial;
-        [Tooltip("Tiles per side of the flame sheet texture (ProcTextures.FlameTiles).")]
-        public int burnFlameTiles = 4;
         public float burnLightIntensity = 2.5f;
         public float burnLightRange = 7f;
 

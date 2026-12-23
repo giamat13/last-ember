@@ -37,32 +37,6 @@ namespace LastEmber.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        /// <summary>
-        /// 3D grass tuft from Blender (le_grass.py) as a terrain detail mesh, GPU instanced. Null if not exported yet.
-        /// The mesh is two-sheeted blades with up-leaning normals, so the plain single-sided Lit shader lights it softly.
-        /// </summary>
-        private static GameObject BuildGrassTuft()
-        {
-            const string fbx = "Plants/SM_GrassTuft.fbx";
-            if (!HasBlenderModel(fbx)) return null;
-            string texPath = $"{ModelTexDir}/T_GrassBlade_BaseColor.png";
-            if (AssetImporter.GetAtPath(texPath) is TextureImporter ti && ti.wrapMode != TextureWrapMode.Clamp)
-            {
-                ti.wrapMode = TextureWrapMode.Clamp;
-                ti.SaveAndReimport();
-            }
-            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
-            var mat = BuildUtil.BakedMaterial($"{ModelMatDir}/M_GrassTuft.mat", tex, null);
-            mat.DisableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
-            mat.SetFloat("_SmoothnessTextureChannel", 0f);
-            mat.SetFloat("_Smoothness", 0.12f);
-            EditorUtility.SetDirty(mat);
-            var go = BlenderPart(fbx, "SM_GrassTuft", "PF_GrassTuft", null, new[] { mat }, false);
-            return BuildUtil.SavePrefab(go, $"{PrefabDir}/World/PF_GrassTuft.prefab");
-        }
-
-        private static bool HasBlenderModel(string relFbx) => AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelDir}/{relFbx}") != null;
-
         /// <summary>Material M_[bake] from T_[bake]_BaseColor (smoothness in alpha) and T_[bake]_Normal.</summary>
         private static Material BlenderMaterial(string bake, float bumpScale = 1f, bool cutout = false)
         {
@@ -72,19 +46,6 @@ namespace LastEmber.EditorTools
             return BuildUtil.BakedMaterial($"{ModelMatDir}/M_{bake}.mat", col, nor, bumpScale, cutout);
         }
 
-        private static Material HazelnutVertexColorMaterial()
-        {
-            const string path = MatDir + "/Models/M_Hazelnut_VertexColor.mat";
-            var shader = Shader.Find("Last Ember/Hazelnut Vertex Color");
-            if (shader == null) throw new Exception("[LastEmber] Missing Hazelnut Vertex Color shader");
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat == null) mat = BuildUtil.SaveAsset(new Material(shader), path);
-            mat.SetColor("_BaseColor", new Color(0.7f, 0.7f, 0.7f, 1f));
-            mat.enableInstancing = true;
-            EditorUtility.SetDirty(mat);
-            return mat;
-        }
-
         private static Material HazelnutShellMaterial()
         {
             const string path = ModelMatDir + "/M_Hazelnut_Shell.mat";
@@ -92,7 +53,7 @@ namespace LastEmber.EditorTools
             var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(ModelTexDir + "/T_Hazelnut_Normal.png");
             if (color == null) throw new Exception("[LastEmber] Missing Hazelnut base-colour texture");
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat == null) mat = BuildUtil.SaveAsset(new Material(BuildUtil.Lit), path);
+            if (mat == null) mat = BuildUtil.SaveAsset(new Material(BuildUtil.Thing), path);
             mat.SetColor("_BaseColor", Color.white);
             mat.SetTexture("_BaseMap", color);
             mat.SetFloat("_Metallic", 0f);
@@ -153,29 +114,36 @@ namespace LastEmber.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>Metres one loop of the walk and run clips covers (walk and run "stride" in Blender/tools/le_beasts_data.py).</summary>
+        private static readonly Dictionary<string, (float walk, float run)> Strides = new()
+        {
+            { "Hare", (0.42f, 1.5f) }, { "Wolf", (1f, 2.4f) }, { "Bear", (1.3f, 2.8f) },
+            { "Reindeer", (1.35f, 3.3f) }, { "Smilodon", (1.25f, 3.2f) }, { "Mammoth", (2.1f, 3.4f) },
+        };
+
+        /// <summary>The wolf's eye from its head bone (WOLF_EYE in le_beasts_data.py): the night glow sits right on it. side: -1 left, 1 right.</summary>
+        private static Vector3 WolfEye(float side) => new Vector3(side * 0.0365f, 0.0315f, 0.124f);
+
+        private static void SetStrides(AnimalAnimator animator, string kind)
+        {
+            BuildUtil.Set(animator, "walkStrideMeters", Strides[kind].walk);
+            BuildUtil.Set(animator, "runStrideMeters", Strides[kind].run);
+        }
+
         /// <summary>
         /// A rigged Blender animal (#35, Animals/SK_&lt;kind&gt;.fbx): the skinned model under root, its clips on a legacy
         /// Animation and an AnimalAnimator that plays them. Returns a lookup giving a socket on a bone: an empty at the
         /// bone with the root's axes, so offsets written for the old rigid parts still fit.
         /// </summary>
-        private static Func<string, Transform> AnimalRig(GameObject root, string kind, Material[] mats, float walkStride, float runStride, float deadHeight)
+        private static Func<string, Transform> AnimalRig(GameObject root, string kind, Material[] mats, float deadHeight)
         {
             string fbxPath = $"{ModelDir}/Animals/SK_{kind}.fbx";
-            var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
-            if (src == null) throw new Exception("[LastEmber] Missing Blender model " + fbxPath);
-            var model = UnityEngine.Object.Instantiate(src, root.transform, false);
-            model.name = "Model";
-            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.sharedMaterials = mats;
-            var old = model.GetComponent<Animation>();
-            if (old != null) UnityEngine.Object.DestroyImmediate(old);
-            var anim = model.AddComponent<Animation>();
-            anim.playAutomatically = false;
-            anim.cullingType = AnimationCullingType.BasedOnRenderers;
+            var model = AnimalModel(root.transform, kind, mats);
+            var anim = model.GetComponent<Animation>();
             var animator = root.AddComponent<AnimalAnimator>();
             SetAnimalClips(animator, fbxPath);
             BuildUtil.Set(animator, "anim", anim);
-            BuildUtil.Set(animator, "walkStrideMeters", walkStride);
-            BuildUtil.Set(animator, "runStrideMeters", runStride);
+            SetStrides(animator, kind);
             BuildUtil.Set(animator, "deadColliderHeight", deadHeight);
             var bones = model.GetComponentsInChildren<Transform>(true);
             return name =>
@@ -190,16 +158,89 @@ namespace LastEmber.EditorTools
             };
         }
 
+        /// <summary>The loose locks of every animal (Blender/tools/le_beasts.py): grey hair, coloured by the points of the mesh.</summary>
+        private static Material FurCards(string name = "Fur_Cards", Color? oneColour = null)
+        {
+            var m = new Material(BlenderMaterial("Fur_Cards", cutout: true));
+            m.SetFloat("_PointTint", oneColour == null ? 1f : 0f);
+            m.SetColor("_BaseColor", oneColour ?? Color.white);
+            BuildUtil.Nature(m, $"{ModelMatDir}/M_{name}.mat");
+            return BuildUtil.SaveAsset(m, $"{ModelMatDir}/M_{name}.mat");
+        }
+
+        /// <summary>
+        /// The rigged model as "Model" under root, with a still Animation. mats: the coat, and the loose locks when the
+        /// model has them. A mesh ending in _LOD1 is shown from farther away.
+        /// </summary>
+        private static GameObject AnimalModel(Transform root, string kind, Material[] mats)
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelDir}/Animals/SK_{kind}.fbx");
+            if (src == null) throw new Exception($"[LastEmber] Missing Blender model SK_{kind}.fbx");
+            var model = UnityEngine.Object.Instantiate(src, root, false);
+            model.name = "Model";
+            var skins = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            foreach (var r in skins)
+                r.sharedMaterials = Enumerable.Range(0, r.sharedMesh.subMeshCount).Select(i => i < mats.Length ? mats[i] : FurCards()).ToArray();
+            var far = skins.FirstOrDefault(r => r.name.EndsWith("_LOD1"));
+            if (far != null)
+            {
+                var lod = model.AddComponent<LODGroup>();
+                lod.SetLODs(new[] { new LOD(AnimalNearHeight, skins.Where(r => r != far).ToArray<Renderer>()), new LOD(AnimalGoneHeight, new Renderer[] { far }) });
+                lod.RecalculateBounds();
+            }
+            var old = model.GetComponent<Animation>();
+            if (old != null) UnityEngine.Object.DestroyImmediate(old);
+            var anim = model.AddComponent<Animation>();
+            anim.playAutomatically = false;
+            anim.cullingType = AnimationCullingType.BasedOnRenderers;
+            return model;
+        }
+
+        private const float AnimalNearHeight = 0.12f, AnimalGoneHeight = 0.004f; // share of the screen height
+
+        /// <summary>Gives the animals made earlier the models of today. What hangs on their bones (eyes, scars, weak spots) moves along.</summary>
+        private static void RefreshAnimals()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { PrefabDir + "/Animals" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<AnimalAnimator>() == null) continue;
+                var root = PrefabUtility.LoadPrefabContents(path);
+                var old = root.transform.Find("Model");
+                var skin = old.GetComponentsInChildren<SkinnedMeshRenderer>(true)[0];
+                string fbx = AssetDatabase.GetAssetPath(skin.sharedMesh), kind = System.IO.Path.GetFileNameWithoutExtension(fbx).Substring(3);
+                var coat = skin.sharedMaterials[0];
+                if (coat.name == "M_" + kind) coat = BlenderMaterial(kind);
+                var model = AnimalModel(root.transform, kind, coat.name == "M_WhiteMammoth" ? new[] { WhiteMammothFur(), WhiteMammothLocks() } : new[] { coat });
+                var bones = model.GetComponentsInChildren<Transform>(true);
+                foreach (var socket in old.GetComponentsInChildren<Transform>(true).Where(t => t.name.EndsWith("_Socket")).ToArray())
+                {
+                    var bone = bones.First(t => t.name + "_Socket" == socket.name);
+                    socket.SetParent(bone, false);
+                    socket.position = bone.position;
+                    socket.rotation = root.transform.rotation;
+                }
+                foreach (var eye in root.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Eye_L" || t.name == "Eye_R")) eye.localPosition = WolfEye(eye.name == "Eye_L" ? -1f : 1f);
+                BuildUtil.SetLayerRecursive(model, old.gameObject.layer);
+                model.transform.SetSiblingIndex(old.GetSiblingIndex());
+                UnityEngine.Object.DestroyImmediate(old.gameObject);
+                var animator = root.GetComponent<AnimalAnimator>();
+                BuildUtil.Set(animator, "anim", model.GetComponent<Animation>());
+                SetAnimalClips(animator, fbx);
+                SetStrides(animator, kind);
+                var scars = root.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Scar_")).ToArray();
+                foreach (var scar in scars) UnityEngine.Object.DestroyImmediate(scar.gameObject);
+                if (scars.Length > 0) AddScars(root);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
         /// <summary>
         /// Prefab with a LODGroup from a Blender FBX whose children end in _LOD0, _LOD1, ...
         /// Only the meshes are taken; the prefab sits at the model origin (ground level in Blender).
         /// </summary>
         private static GameObject BlenderLodPrefab(string relFbx, string prefabPath, Material[] mats, float[] heights,
-            bool shadowsOnLastLod, Action<GameObject, Bounds> collider) =>
-            BlenderLodPrefab(relFbx, prefabPath, _ => mats, heights, shadowsOnLastLod, collider);
-
-        /// <summary>Same, with materials chosen per LOD (a tree's billboard LOD has its own material).</summary>
-        private static GameObject BlenderLodPrefab(string relFbx, string prefabPath, Func<int, Material[]> matsForLod, float[] heights,
             bool shadowsOnLastLod, Action<GameObject, Bounds> collider)
         {
             string fbxPath = $"{ModelDir}/{relFbx}";
@@ -215,7 +256,7 @@ namespace LastEmber.EditorTools
                 var src = filters.FirstOrDefault(f => f.name.EndsWith("_LOD" + l));
                 if (src == null) break;
                 bool last = l == heights.Length - 1;
-                var go = BuildUtil.MeshObject($"{name}_LOD{l}", root.transform, src.sharedMesh, matsForLod(l), Vector3.zero,
+                var go = BuildUtil.MeshObject($"{name}_LOD{l}", root.transform, src.sharedMesh, mats, Vector3.zero,
                     src.transform.localRotation, !last || shadowsOnLastLod);
                 go.transform.localScale = src.transform.localScale;
                 lods.Add(new[] { go.GetComponent<Renderer>() });

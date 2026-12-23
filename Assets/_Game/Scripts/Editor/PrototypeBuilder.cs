@@ -97,15 +97,6 @@ namespace LastEmber.EditorTools
         // Data
         // =====================================================================
 
-        private static Gradient G(params (float hour, Color c)[] keys)
-        {
-            UnityEngine.Debug.Assert(keys.Length <= 8, "Gradient has more than 8 keys; Unity turns it white");
-            var g = new Gradient();
-            g.SetKeys(keys.Select(k => new GradientColorKey(k.c, k.hour / 24f)).ToArray(),
-                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
-            return g;
-        }
-
         private static AnimationCurve Curve(params (float hour, float v)[] keys)
         {
             var c = new AnimationCurve(keys.Select(k => new Keyframe(k.hour / 24f, k.v)).ToArray());
@@ -124,72 +115,7 @@ namespace LastEmber.EditorTools
         {
             string s = DataDir + "/Settings";
 
-            // --- Time: a fast day for the prototype (12 real minutes), long enough nights to need a fire.
-            var t = b.time = BuildUtil.LoadOrCreate<TimeSettings>(s + "/TimeSettings.asset");
-            t.realMinutesPerDay = 12f; t.startHour = 9f; t.sunriseHour = 6f; t.sunsetHour = 21f; t.daysPerSeason = 6;
-            Color night = new Color(0.05f, 0.07f, 0.14f);
-            Color blueHour = new Color(0.28f, 0.32f, 0.48f);
-            Color dawn = new Color(1f, 0.42f, 0.25f);
-            Color warmLight = new Color(1f, 0.72f, 0.52f);
-            Color day = new Color(1f, 0.95f, 0.86f);
-            Color dusk = new Color(1f, 0.48f, 0.29f);
-            // Eight keys at most per gradient: Unity drops a longer list and the gradient turns white (white nights).
-            t.sunColor = G(
-                (0, night), (5.2f, blueHour), (6.0f, dawn), (7.8f, day),
-                (18f, day), (20.3f, dusk), (21.1f, blueHour), (24, night));
-            t.sunIntensity = Curve(
-                (0, 0), (5.6f, 0), (6.2f, 0.15f), (6.8f, 0.55f), (8f, 0.9f), (10f, 1.25f),
-                (17f, 1.25f), (18.5f, 1.1f), (19.5f, 0.85f), (20.3f, 0.5f), (21.1f, 0.05f),
-                (21.5f, 0), (24, 0));
-
-            // The world light and fog share the longer blue-hour and warm-horizon transitions.
-            t.ambientSky = G(
-                (0, new Color(0.025f, 0.03f, 0.055f)), (5.8f, new Color(0.13f, 0.11f, 0.18f)),
-                (6.5f, new Color(0.29f, 0.19f, 0.21f)), (9.5f, new Color(0.45f, 0.50f, 0.58f)),
-                (18f, new Color(0.45f, 0.50f, 0.58f)), (19.5f, new Color(0.40f, 0.25f, 0.25f)),
-                (21.3f, new Color(0.12f, 0.085f, 0.14f)), (24, new Color(0.025f, 0.03f, 0.055f)));
-            t.ambientEquator = G(
-                (0, new Color(0.018f, 0.02f, 0.035f)), (5.8f, new Color(0.10f, 0.075f, 0.12f)),
-                (6.5f, new Color(0.24f, 0.15f, 0.15f)), (9.5f, new Color(0.34f, 0.35f, 0.34f)),
-                (18f, new Color(0.34f, 0.35f, 0.34f)), (19.5f, new Color(0.28f, 0.17f, 0.15f)),
-                (21.3f, new Color(0.08f, 0.055f, 0.09f)), (24, new Color(0.018f, 0.02f, 0.035f)));
-            t.ambientGround = G(
-                (0, new Color(0.01f, 0.01f, 0.015f)), (5.8f, new Color(0.035f, 0.025f, 0.03f)),
-                (6.5f, new Color(0.10f, 0.07f, 0.06f)), (10f, new Color(0.19f, 0.18f, 0.15f)),
-                (17f, new Color(0.19f, 0.18f, 0.15f)), (19.5f, new Color(0.13f, 0.075f, 0.06f)),
-                (22f, new Color(0.01f, 0.01f, 0.015f)), (24, new Color(0.01f, 0.01f, 0.015f)));
-            t.fogColor = G(
-                (0, new Color(0.02f, 0.025f, 0.045f)), (5.8f, new Color(0.19f, 0.13f, 0.17f)),
-                (6.6f, new Color(0.57f, 0.34f, 0.27f)), (10f, new Color(0.62f, 0.68f, 0.74f)),
-                (17f, new Color(0.62f, 0.68f, 0.74f)), (19.5f, new Color(0.52f, 0.29f, 0.22f)),
-                (21.5f, new Color(0.08f, 0.07f, 0.12f)), (24, new Color(0.02f, 0.025f, 0.045f)));
-            t.fogDensity = Curve((0, 0.012f), (5f, 0.014f), (7f, 0.018f), (10f, 0.008f), (18f, 0.008f), (21f, 0.011f), (24, 0.012f));
-
-            // The whole procedural sky dome changes over the day; low sun thickens the atmosphere.
-            // Eight keys at most (Unity's gradient limit); before the first and after the last it stays night.
-            t.skyboxTint = G(
-                (4.8f, new Color(0.30f, 0.36f, 0.52f)), (6.3f, new Color(0.78f, 0.48f, 0.38f)),
-                (7.2f, new Color(0.64f, 0.55f, 0.56f)), (9f, new Color(0.52f, 0.62f, 0.76f)),
-                (18f, new Color(0.52f, 0.62f, 0.76f)), (19.4f, new Color(0.69f, 0.48f, 0.42f)),
-                (20.2f, new Color(0.86f, 0.48f, 0.34f)), (22.2f, new Color(0.30f, 0.36f, 0.52f)));
-            t.skyboxGroundColor = G(
-                (4.8f, new Color(0.018f, 0.025f, 0.05f)), (6.3f, new Color(0.34f, 0.16f, 0.12f)),
-                (7.2f, new Color(0.30f, 0.21f, 0.19f)), (9f, new Color(0.25f, 0.28f, 0.31f)),
-                (18f, new Color(0.25f, 0.28f, 0.31f)), (19.4f, new Color(0.34f, 0.17f, 0.12f)),
-                (20.2f, new Color(0.42f, 0.18f, 0.12f)), (22.2f, new Color(0.018f, 0.025f, 0.05f)));
-            t.skyboxExposureByElevation = ElevationCurve(
-                (-90f, 0.02f), (-18f, 0.02f), (-8f, 0.035f), (-4f, 0.10f), (-1f, 0.25f),
-                (0f, 0.42f), (1f, 0.56f), (4f, 0.78f), (10f, 0.98f), (20f, 1.08f), (90f, 1.1f));
-            t.skyboxAtmosphereByElevation = ElevationCurve(
-                (-90f, 1.05f), (-18f, 1.05f), (-8f, 1.12f), (-4f, 1.35f), (-1f, 2.05f),
-                (0f, 2.4f), (2f, 2.2f), (6f, 1.55f), (12f, 1.2f), (30f, 1.1f), (90f, 1.1f));            t.moonMaxIntensity = 0.09f;
-            t.moonColor = new Color(0.55f, 0.65f, 0.9f);
-            t.latitude = 46f;
-            t.starCatalog = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Game/Data/Sky/Stars_BSC5.txt");
-            t.starMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Materials/M_NightStars.mat");
-            t.milkyWayMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Materials/M_NightMilkyWay.mat");
-            t.moonMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Materials/M_NightMoon.mat");
-            EditorUtility.SetDirty(t);
+            b.time = BuildTime();
 
             // --- Survival: tuned so one cold night without a fire is deadly, thirst kills in ~15 real minutes.
             var sv = b.survival = BuildUtil.LoadOrCreate<SurvivalSettings>(s + "/SurvivalSettings.asset");
@@ -320,7 +246,7 @@ namespace LastEmber.EditorTools
             stoneAxe.toolType = ToolType.Axe; stoneAxe.damage = 48f; stoneAxe.reach = 1.6f; stoneAxe.swingSeconds = 1.3f;
             stoneAxe.staminaFactor = 1.5f; stoneAxe.durability = 90; stoneAxe.iceDamageFactor = 1.5f;
             // upright in the fist like the torch, edge towards the middle of the view (play-mode pose study)
-            stoneAxe.grip = HandGrip.Torch; stoneAxe.heldEuler = new Vector3(0f, 70f, 90f); stoneAxe.heldPosition = new Vector3(-0.045f, 0.001f, 0.019f); // the haft runs through the fist
+            stoneAxe.grip = HandGrip.Torch; stoneAxe.heldEuler = new Vector3(0f, 70f, 90f); stoneAxe.heldPosition = new Vector3(-0.036f, 0.007f, -0.005f); // the haft runs through the fist
             BuildKnifeData(b);
             var log = Item("log", "Log", ItemCategory.Material, 4f, 3, new Color(0.45f, 0.32f, 0.2f));
             log.damage = 7f; log.fuelMinutes = 540f; log.heldPosition = Vector3.zero;
@@ -535,23 +461,26 @@ namespace LastEmber.EditorTools
 
             // --- Quality profiles (Low must hold 30 FPS at 1080p on an integrated GPU)
             QualityProfile Q(int i, float scale, float shadows, bool post, int aa, int lights, float view, float grass, float grassDist,
-                float trees, float billboard, float pixelErr, float basemap, bool vegShadows, float lod, float particles)
+                float trees, float billboard, float pixelErr, bool vegShadows, float lod, float particles)
             {
                 var q = BuildUtil.LoadOrCreate<QualityProfile>($"{DataDir}/Quality/Quality_{i}_{ProjectSetup.Levels[i]}.asset");
                 q.levelName = ProjectSetup.Levels[i]; q.renderScale = scale; q.shadowDistance = shadows; q.postProcessing = post; q.antiAliasing = aa;
                 q.additionalLights = lights; q.viewDistance = view; q.grassDensity = grass; q.grassDistance = grassDist; q.treeDistance = trees;
-                q.treeBillboardStart = billboard; q.terrainPixelError = pixelErr; q.terrainBasemapDistance = basemap; q.vegetationShadows = vegShadows;
+                q.treeBillboardStart = billboard; q.terrainPixelError = pixelErr; q.vegetationShadows = vegShadows;
                 q.lodBias = lod; q.particleAmount = particles;
                 q.starMagnitudeLimit = i == 0 ? 5.5f : 6.5f; q.starTwinkle = i > 0; q.waterDetail = i > 0;
+                q.cloudSize = CloudSizes[i];
+                LevelExtras(q, i);
+                q.farTreeDistance = FarTreeDistances[i];
                 EditorUtility.SetDirty(q);
                 return q;
             }
             b.quality = new[]
             {
-                Q(0, 0.8f, 25f, false, 0, 2, 250f, 0.25f, 35f, 250f, 50f, 12f, 80f, false, 0.7f, 0.4f),
-                Q(1, 1.0f, 50f, true, 0, 4, 350f, 0.5f, 60f, 350f, 80f, 8f, 150f, true, 1.0f, 0.7f),
-                Q(2, 1.0f, 80f, true, 2, 6, 450f, 0.8f, 90f, 450f, 120f, 5f, 250f, true, 1.5f, 1f),
-                Q(3, 1.0f, 120f, true, 4, 8, 600f, 1f, 120f, 600f, 180f, 3f, 400f, true, 2f, 1f),
+                Q(0, 0.8f, 25f, true, 0, 2, 250f, 0.5f, 38f, 130f, 50f, 12f, false, 0.7f, 0.4f),
+                Q(1, 1.0f, 50f, true, 0, 4, 350f, 0.65f, 60f, 200f, 80f, 8f, true, 1.0f, 0.7f),
+                Q(2, 1.0f, 80f, true, 2, 6, 450f, 0.85f, 90f, 280f, 120f, 5f, true, 1.5f, 1f),
+                Q(3, 1.0f, 120f, true, 4, 8, 600f, 1f, 120f, 400f, 180f, 3f, true, 2f, 1f),
             };
         }
 
@@ -567,7 +496,6 @@ namespace LastEmber.EditorTools
             b.tex["gravel"] = ProcTextures.GroundGravel();
             b.tex["rock"] = ProcTextures.Rock();
             b.tex["barkSpruce"] = ProcTextures.BarkSpruce();
-            b.tex["barkBirch"] = ProcTextures.BarkBirch();
             b.tex["needles"] = ProcTextures.Needles();
             b.tex["leaves"] = ProcTextures.BirchLeaves();
             b.tex["wood"] = ProcTextures.Wood();
@@ -592,7 +520,7 @@ namespace LastEmber.EditorTools
                     string name = k switch
                     {
                         "grass" => "T_Ground_Grass", "dirt" => "T_Ground_Dirt", "groundrock" => "T_Ground_Rock", "gravel" => "T_Ground_Gravel",
-                        "rock" => "T_Rock", "barkSpruce" => "T_Bark_Spruce", "barkBirch" => "T_Bark_Birch", "needles" => "T_Needles",
+                        "rock" => "T_Rock", "barkSpruce" => "T_Bark_Spruce", "needles" => "T_Needles",
                         "leaves" => "T_Leaves_Birch", "wood" => "T_Wood", "furWolf" => "T_Fur_Wolf", "furHare" => "T_Fur_Hare",
                         "hide" => "T_Hide", "skin" => "T_Skin", "scratch" => "T_Scratch", "grassBlades" => "T_GrassBlades", _ => "T_ParticleSoft"
                     };
@@ -612,7 +540,6 @@ namespace LastEmber.EditorTools
             }
             L("Bark_Spruce", Color.white, "barkSpruce", 0.05f);
             L("Needles", Color.white, "needles", 0.08f);
-            L("Bark_Birch", Color.white, "barkBirch", 0.1f);
             L("Leaves_Birch", Color.white, "leaves", 0.1f);
             L("Rock", Color.white, "rock", 0.18f);
             L("Bush", new Color(0.75f, 0.8f, 0.7f), "needles", 0.1f);
@@ -634,17 +561,11 @@ namespace LastEmber.EditorTools
             b.mats["Ghost_Valid"] = BuildUtil.TransparentMaterial(MatDir + "/M_Ghost_Valid.mat", BuildUtil.Unlit, new Color(0.3f, 1f, 0.4f, 0.35f), false);
             b.mats["Ghost_Invalid"] = BuildUtil.TransparentMaterial(MatDir + "/M_Ghost_Invalid.mat", BuildUtil.Unlit, new Color(1f, 0.25f, 0.2f, 0.35f), false);
             b.mats["Flame"] = BuildUtil.TransparentMaterial(MatDir + "/M_Flame.mat", BuildUtil.ParticlesUnlit, Color.white, true, b.tex["particle"]);
-            b.mats["FlameSheet"] = BuildUtil.TransparentMaterial(MatDir + "/M_FlameSheet.mat", BuildUtil.ParticlesUnlit, Color.white, true, ProcTextures.FlameSheet());
+            BuildFireMaterials();
+            b.mats["FlameSheet"] = FireMat("M_FlameSheet");
             b.mats["Smoke"] = BuildUtil.TransparentMaterial(MatDir + "/M_Smoke.mat", BuildUtil.ParticlesUnlit, Color.white, false, b.tex["particle"]);
 
-            var sky = new Material(Shader.Find("Skybox/Procedural"));
-            sky.SetFloat("_SunDisk", 2f);
-            sky.SetFloat("_SunSize", 0.035f);
-            sky.SetFloat("_AtmosphereThickness", 1.1f);
-            sky.SetColor("_SkyTint", new Color(0.5f, 0.52f, 0.56f));
-            sky.SetColor("_GroundColor", new Color(0.33f, 0.32f, 0.3f));
-            sky.SetFloat("_Exposure", 1.1f);
-            b.sky = b.mats["Sky"] = BuildUtil.SaveAsset(sky, MatDir + "/M_Sky.mat");
+            b.sky = b.mats["Sky"] = BuildSkyMaterial();
         }
 
         private static Material[] M(Build b, params string[] names) => names.Select(n => b.mats[n]).ToArray();
@@ -662,7 +583,7 @@ namespace LastEmber.EditorTools
             b.recipes["campfire"].buildPrefab = b.campfire;
             EditorUtility.SetDirty(b.recipes["campfire"]);
             b.treePrefabs = BuildTrees(b);
-            b.rockPrefabs = BuildRocks(b);
+            b.rockPrefabs = BuildRocks(b.items["stone"]);
             b.bushPrefab = BuildBush(b);
             b.hazelnutPrefab = BuildHazelnut(b);
             b.tallGrassPrefab = BuildTallGrass(b);
@@ -867,32 +788,7 @@ namespace LastEmber.EditorTools
             light.type = LightType.Point; light.color = new Color(1f, 0.58f, 0.3f); light.range = 14f; light.intensity = 3.2f;
             light.shadows = LightShadows.None; light.renderMode = LightRenderMode.ForcePixel;
 
-            // Flame tongues: flipbook frames of a torn flame, short-lived so the fire stays about knee high.
-            var flames = Particles(root.transform, "Flames", new Vector3(0, 0.06f, 0), b.mats["FlameSheet"], 60, ps =>
-            {
-                var m = ps.main;
-                m.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.75f);
-                m.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 0.65f);
-                m.startSize = new ParticleSystem.MinMaxCurve(0.24f, 0.42f);
-                m.startRotation = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
-                m.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.92f, 0.82f, 1f), new Color(1f, 0.78f, 0.6f, 1f));
-                m.gravityModifier = -0.05f;
-                var e = ps.emission; e.rateOverTime = 48f;
-                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 5f; sh.radius = 0.14f; sh.rotation = new Vector3(-90f, 0, 0);
-                var sz = ps.sizeOverLifetime; sz.enabled = true;
-                sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.55f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.35f)));
-                var g = new Gradient();
-                g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.72f, 0.5f), 0.6f), new GradientColorKey(new Color(1f, 0.42f, 0.22f), 1f) },
-                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.85f, 0.6f), new GradientAlphaKey(0f, 1f) });
-                var c = ps.colorOverLifetime; c.enabled = true; c.color = new ParticleSystem.MinMaxGradient(g);
-                var tsa = ps.textureSheetAnimation; tsa.enabled = true;
-                tsa.numTilesX = ProcTextures.FlameTiles; tsa.numTilesY = ProcTextures.FlameTiles;
-                tsa.animation = ParticleSystemAnimationType.WholeSheet;
-                tsa.frameOverTime = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0f, 1f, 1f));
-                tsa.startFrame = new ParticleSystem.MinMaxCurve(0f, ProcTextures.FlameTiles * ProcTextures.FlameTiles - 1);
-                tsa.cycleCount = 1;
-                var n = ps.noise; n.enabled = true; n.strength = 0.12f; n.frequency = 1.5f; n.quality = ParticleSystemNoiseQuality.Low;
-            });
+            var flames = Particles(root.transform, "Flames", new Vector3(0, 0.06f, 0), b.mats["FlameSheet"], 20, CampfireFlames);
             var sparks = Particles(root.transform, "Sparks", new Vector3(0, 0.25f, 0), b.mats["Flame"], 30, ps =>
             {
                 var m = ps.main;
@@ -905,6 +801,7 @@ namespace LastEmber.EditorTools
                 var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 20f; sh.radius = 0.1f; sh.rotation = new Vector3(-90f, 0, 0);
                 var c = ps.colorOverLifetime; c.enabled = true; c.color = FadeGradient(new Color(1f, 0.7f, 0.3f), new Color(1f, 0.3f, 0.05f));
                 var n = ps.noise; n.enabled = true; n.strength = 0.6f; n.frequency = 0.8f; n.quality = ParticleSystemNoiseQuality.Low;
+                Sparks(ps);
             });
             var smoke = Particles(root.transform, "Smoke", new Vector3(0, 0.8f, 0), b.mats["Smoke"], 40, ps =>
             {
@@ -917,7 +814,7 @@ namespace LastEmber.EditorTools
                 var e = ps.emission; e.rateOverTime = 5f;
                 var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 8f; sh.radius = 0.2f; sh.rotation = new Vector3(-90f, 0, 0);
                 var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 2.6f));
-                var c = ps.colorOverLifetime; c.enabled = true; c.color = FadeGradient(new Color(0.4f, 0.4f, 0.4f), new Color(0.6f, 0.6f, 0.62f));
+                CampfireSmoke(ps);
             });
 
             var audioGo = BuildUtil.Child("Crackle", root.transform, new Vector3(0, 0.3f, 0));
@@ -959,24 +856,7 @@ namespace LastEmber.EditorTools
         /// <summary>Flames over an animal's back while it burns (stopped until a lit torch sets it alight).</summary>
         private static ParticleSystem OnFireFx(Build b, Transform root, float size)
         {
-            return Particles(root, "OnFire", new Vector3(0f, size * 1.1f, 0f), b.mats["FlameSheet"], 40, ps =>
-            {
-                var m = ps.main;
-                m.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.6f);
-                m.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 0.6f);
-                m.startSize = new ParticleSystem.MinMaxCurve(size * 0.4f, size * 0.7f);
-                m.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.92f, 0.82f, 1f), new Color(1f, 0.7f, 0.5f, 1f));
-                m.gravityModifier = -0.05f;
-                var e = ps.emission; e.rateOverTime = 40f;
-                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(size * 0.5f, 0.05f, size * 1.4f);
-                var g = new Gradient();
-                g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.42f, 0.22f), 1f) },
-                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
-                var c = ps.colorOverLifetime; c.enabled = true; c.color = new ParticleSystem.MinMaxGradient(g);
-                var tsa = ps.textureSheetAnimation; tsa.enabled = true;
-                tsa.numTilesX = ProcTextures.FlameTiles; tsa.numTilesY = ProcTextures.FlameTiles;
-                tsa.startFrame = new ParticleSystem.MinMaxCurve(0f, ProcTextures.FlameTiles * ProcTextures.FlameTiles - 1);
-            });
+            return Particles(root, "OnFire", new Vector3(0f, size * 1.1f, 0f), b.mats["FlameSheet"], 40, ps => AnimalFlames(ps, size));
         }
 
         private static ParticleSystem Particles(Transform parent, string name, Vector3 pos, Material mat, int max, System.Action<ParticleSystem> cfg)
@@ -1017,33 +897,30 @@ namespace LastEmber.EditorTools
         }
 
         /// <summary>
-        /// Blender trees (Blender/tools/le_plants.py). Order matters: world spawn props index this list.
+        /// Trees made from scans (Blender/tools/le_trees.py). Order matters: world spawn props index this list.
         /// Materials follow the FBX material slots; trunk = collider radius in metres, the bark's mean radius at eye height
         /// (AgentScripts/TrunkCheck.cs), so carvings and scratches sit on the bark, not inside it.
+        /// give = how far the wind moves the top (m).
         /// </summary>
-        private static readonly (string key, string[] mats, float trunk)[] TreeModels =
+        private static readonly (string key, string[] mats, float trunk, float give)[] TreeModels =
         {
-            ("Spruce_A", new[] { "Bark_Spruce", "Foliage_Spruce" }, 0.26f),
-            ("Pine_A", new[] { "Bark_PineLower", "Bark_PineUpper", "Foliage_Pine" }, 0.36f),
-            ("Birch_A", new[] { "Bark_BirchBase", "Bark_Birch", "Foliage_Birch" }, 0.17f),
-            ("Spruce_B", new[] { "Bark_Spruce", "Foliage_Spruce" }, 0.19f),
-            ("Pine_B", new[] { "Bark_PineLower", "Bark_PineUpper", "Foliage_Pine" }, 0.24f),
-            ("Birch_B", new[] { "Bark_BirchBase", "Bark_Birch", "Foliage_Birch" }, 0.125f),
+            ("Spruce_A", new[] { "Bark_Spruce", "Twigs_Spruce" }, 0.26f, 0.45f),
+            ("Pine_A", new[] { "Bark_Pine", "Twigs_Pine" }, 0.36f, 0.4f),
+            ("Birch_A", new[] { "Bark_Birch", "Twigs_Birch" }, 0.17f, 0.75f),
+            ("Spruce_B", new[] { "Bark_Spruce", "Twigs_Spruce" }, 0.19f, 0.45f),
+            ("Pine_B", new[] { "Bark_Pine", "Twigs_Pine" }, 0.24f, 0.4f),
+            ("Birch_B", new[] { "Bark_Birch", "Twigs_Birch" }, 0.125f, 0.75f),
         };
 
         private static GameObject[] BuildTrees(Build b)
         {
             var list = new List<GameObject>();
-            // LOD0 near, LOD1/2 fewer branches and cards, LOD3 = two crossed billboards.
-            float[] h = { 0.3f, 0.12f, 0.05f, 0.006f };
-            var cache = new Dictionary<string, Material>();
-            Material Mat(string n) => cache.TryGetValue(n, out var m) ? m : cache[n] = BlenderMaterial(n, 1f, n.StartsWith("Foliage_"));
-            foreach (var (key, matNames, trunk) in TreeModels)
+            // fewer, bigger twigs farther away; beyond the real trees FarLand draws pictures of them
+            float[] h = { 0.42f, 0.16f, 0.006f };
+            foreach (var (key, matNames, trunk, give) in TreeModels)
             {
-                var mats = matNames.Select(Mat).ToArray();
-                var bbTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ModelTexDir}/T_Tree_{key}_Billboard_BaseColor.png");
-                var bb = new[] { BuildUtil.BakedMaterial($"{ModelMatDir}/M_Tree_{key}_Billboard.mat", bbTex, null, 1f, true, 0.05f) };
-                list.Add(BlenderLodPrefab($"Trees/SM_Tree_{key}.fbx", $"{PrefabDir}/World/PF_Tree_{key}.prefab", l => l < 3 ? mats : bb, h, false,
+                var mats = matNames.Select(n => TreeMaterial(n, give)).ToArray();
+                list.Add(BlenderLodPrefab($"Trees/SM_Tree_{key}.fbx", $"{PrefabDir}/World/PF_Tree_{key}.prefab", mats, h, false,
                     (g, bounds) =>
                     {
                         var c = g.AddComponent<CapsuleCollider>();
@@ -1060,13 +937,13 @@ namespace LastEmber.EditorTools
         private static readonly string[] RockModels = { "Large_A", "Slab_A", "Tall_A", "Angular_A", "Medium_A", "Small_A" };
         private const string PickableRockModel = "Small_A";
 
-        private static GameObject[] BuildRocks(Build b)
+        private static GameObject[] BuildRocks(ItemDefinition stone)
         {
             var list = new List<GameObject>();
             float[] h = { 0.25f, 0.08f, 0.01f };
+            var mat = RockMaterial();
             foreach (var n in RockModels)
             {
-                var mat = BlenderMaterial("Rock_" + n);
                 list.Add(BlenderLodPrefab($"Rocks/SM_Rock_{n}.fbx", $"{PrefabDir}/World/PF_Rock_{n}.prefab", new[] { mat }, h, true, (g, bounds) =>
                 {
                     // A box a bit inside the rock's outline: the player never bumps into thin air.
@@ -1076,7 +953,7 @@ namespace LastEmber.EditorTools
                     g.AddComponent<SurfaceTag>().stone = true;
                     if (n != PickableRockModel) return;
                     var wi = g.AddComponent<WorldItem>();
-                    wi.item = b.items["stone"]; wi.count = 1;
+                    wi.item = stone; wi.count = 1;
                 }));
             }
             return list.ToArray();
@@ -1087,11 +964,11 @@ namespace LastEmber.EditorTools
         {
             const string fbx = "Plants/SM_Bush_Bilberry.fbx";
             var root = new GameObject("PF_BerryBush");
-            var mats = new[] { BlenderMaterial("Bark_Bilberry"), BlenderMaterial("Foliage_Bilberry", 1f, true) };
+            var mats = new[] { WildMaterial("Bark_Bilberry", 0.05f), WildMaterial("Foliage_Bilberry", 0.05f, true) };
             var lods = new Renderer[2][];
             for (int l = 0; l < 2; l++)
                 lods[l] = new[] { BlenderPart(fbx, $"_LOD{l}", $"SM_Bush_Bilberry_LOD{l}", root.transform, mats, l == 0).GetComponent<Renderer>() };
-            var berries = BlenderPart(fbx, "_Berries", "Berries", root.transform, new[] { BlenderMaterial("Berries_Bilberry") }, false);
+            var berries = BlenderPart(fbx, "_Berries", "Berries", root.transform, new[] { WildMaterial("Berries_Bilberry", 0.05f) }, false);
             lods[0] = new[] { lods[0][0], berries.GetComponent<Renderer>() };
             BuildUtil.AddLods(root, lods, new[] { 0.08f, 0.01f });
             var col = root.AddComponent<BoxCollider>();
@@ -1103,41 +980,27 @@ namespace LastEmber.EditorTools
             return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_BerryBush.prefab");
         }
 
-        /// <summary>Hazel shrub from the supplied botanical model, with independent LOD meshes and harvest regrowth.</summary>
+        /// <summary>Hazel shrub (Blender/tools), built like the fruit shrubs; the nuts are their own mesh so picking hides them.</summary>
         private static GameObject BuildHazelnut(Build b)
         {
-            const string fbx = "Plants/Hazelnut/SM_Hazelnut";
+            const string fbx = "Plants/Fruit/SM_Shrub_Hazel.fbx";
+            const float give = 0.25f;
             var root = new GameObject("PF_Hazelnut");
-            var fruiting = BuildUtil.Child("Fruiting", root.transform, Vector3.zero);
-            var bare = BuildUtil.Child("WithoutNuts", root.transform, Vector3.zero);
-            var fruitLods = new Renderer[3][];
-            var bareLods = new Renderer[3][];
-            float[] thresholds = { 0.18f, 0.06f, 0.012f };
+            var mats = new[] { WildMaterial("Bark_Hazel", give), WildMaterial("Foliage_Hazel", give, true) };
+            var lods = new Renderer[3][];
             for (int l = 0; l < 3; l++)
-            {
-                var material = new[] { HazelnutVertexColorMaterial() };
-                var fruit = BlenderPart(fbx + $"_WithNuts_LOD{l}.fbx", $"_WithNuts_LOD{l}", $"Hazel_Fruiting_LOD{l}", fruiting.transform, material, l == 0).GetComponent<Renderer>();
-                var noNuts = BlenderPart(fbx + $"_WithoutNuts_LOD{l}.fbx", $"_WithoutNuts_LOD{l}", $"Hazel_WithoutNuts_LOD{l}", bare.transform, material, l == 0).GetComponent<Renderer>();
-                AssignHazelnutSubmeshMaterials(fruit);
-                AssignHazelnutSubmeshMaterials(noNuts);
-                fruitLods[l] = new[] { fruit };
-                bareLods[l] = new[] { noNuts };
-            }
-            BuildUtil.AddLods(fruiting, fruitLods, thresholds);
-            BuildUtil.AddLods(bare, bareLods, thresholds);
-            bare.SetActive(false);
+                lods[l] = new[] { BlenderPart(fbx, $"_LOD{l}", $"SM_Shrub_Hazel_LOD{l}", root.transform, mats, l == 0).GetComponent<Renderer>() };
+            var nuts = BlenderPart(fbx, "_Fruit", "Fruit", root.transform, new[] { WildMaterial("Fruit_Hazel", give) }, false);
+            var nr = nuts.GetComponent<Renderer>();
+            lods[0] = lods[0].Append(nr).ToArray();
+            lods[1] = lods[1].Append(nr).ToArray(); // nuts still seen from a little way off
+            BuildUtil.AddLods(root, lods, new[] { 0.18f, 0.06f, 0.012f });
             var col = root.AddComponent<CapsuleCollider>();
             col.isTrigger = true; col.center = new Vector3(0f, 1.2f, 0f); col.radius = 0.9f; col.height = 2.5f;
             var hv = root.AddComponent<Harvestable>();
             hv.displayName = "Hazelnut shrub"; hv.gives = b.items["hazelnuts"]; hv.minAmount = 2; hv.maxAmount = 5;
-            hv.harvestsBeforeEmpty = 2; hv.regrowDays = 2f; hv.onlySummerAutumn = true; hv.fruitVisual = fruiting; hv.emptyVisual = bare; hv.holdSeconds = 0.9f;
+            hv.harvestsBeforeEmpty = 2; hv.regrowDays = 2f; hv.onlySummerAutumn = true; hv.fruitVisual = nuts; hv.holdSeconds = 0.9f;
             return BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_Hazelnut.prefab");
-        }
-
-        private static void AssignHazelnutSubmeshMaterials(Renderer renderer)
-        {
-            var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
-            renderer.sharedMaterials = Enumerable.Repeat(renderer.sharedMaterial, mesh.subMeshCount).ToArray();
         }
 
         /// <summary>Tall grass from Blender (le_fiber.py). Gathering cuts the long blades and leaves the stubble.</summary>
@@ -1145,7 +1008,15 @@ namespace LastEmber.EditorTools
         {
             const string fbx = "Plants/SM_TallGrass.fbx";
             var root = new GameObject("PF_TallGrass");
-            var mats = new[] { BlenderMaterial("TallGrass") };
+            var mat = MaterialWith("M_TallGrass_Wild", "Last Ember/Plant");
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Game/Art/Textures/Plants/T_Meadow_Color.png"));
+            mat.SetTexture("_Shape", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Game/Art/Textures/Plants/T_Meadow_Shape.png"));
+            mat.SetFloat("_Cutoff", 0.4f); mat.SetFloat("_Round", 1f); mat.SetFloat("_Shine", 0.1f); mat.SetFloat("_SnowHold", 0.5f);
+            mat.SetFloat("_Give", 0.2f); mat.SetFloat("_Loose", 0.012f); mat.SetColor("_Through", new Color(0.62f, 0.66f, 0.3f));
+            mat.SetColor("_BaseColor", new Color(1f, 0.93f, 0.74f).gamma);
+            mat.SetFloat("_Low", 0f); mat.DisableKeyword("_LOW");
+            mat.SetFloat("_Grass", 1f); mat.EnableKeyword("_GRASS");
+            var mats = new[] { mat };
             var blades = BuildUtil.Child("Blades", root.transform, Vector3.zero);
             var stubble = BlenderPart(fbx, "_Stubble", "Stubble", root.transform, mats, false).GetComponent<Renderer>();
             var lods = new Renderer[3][];
@@ -1169,13 +1040,12 @@ namespace LastEmber.EditorTools
         {
             const string fbx = "Plants/SM_Nettle.fbx";
             var root = new GameObject("PF_Nettle");
-            var greenMat = PlaceholderMaterial("M_Nettle_Placeholder_Green", new Color(0.25f, 0.45f, 0.15f));
+            var greenMat = WildMaterial("Nettle", 0.1f, true);
             var green = BuildUtil.Child("Green", root.transform, Vector3.zero);
             var lods = new Renderer[2][];
             for (int l = 0; l < 2; l++)
             {
                 var part = BlenderPart(fbx, $"_LOD{l}", $"SM_Nettle_LOD{l}", green.transform, new[] { greenMat }, l == 0);
-                part.transform.localRotation = Quaternion.Euler(180f, 0f, 0f); // the mesh data grows down -Y (the FBX node turned it -90° X, so it lay flat): flip it upright
                 lods[l] = new[] { part.GetComponent<Renderer>() };
             }
             BuildUtil.AddLods(root, lods, new[] { 0.1f, 0.015f });
@@ -1287,7 +1157,7 @@ namespace LastEmber.EditorTools
             col.direction = 2; col.radius = 0.13f; col.height = 0.48f; col.center = new Vector3(0, 0.22f, -0.02f);
 
             // Blender model and clips (le_creatures.py + le_anim.py, #35).
-            var bone = AnimalRig(root, "Hare", new[] { BlenderMaterial("Hare") }, 0.9f, 2.2f, 0.1f);
+            var bone = AnimalRig(root, "Hare", new[] { BlenderMaterial("Hare") }, 0.1f);
             VitalSpot(bone("SK_Hare_Head"), new Vector3(0, 0, 0.03f), 0.07f);
 
             var brain = root.AddComponent<HareBrain>();
@@ -1307,17 +1177,17 @@ namespace LastEmber.EditorTools
             col.direction = 2; col.radius = 0.27f; col.height = 1.1f; col.center = new Vector3(0, 0.62f, -0.06f);
 
             // Blender model and clips (le_creatures.py + le_anim.py, #35).
-            var bone = AnimalRig(root, "Wolf", new[] { BlenderMaterial("Wolf") }, 1.4f, 3.2f, 0.25f);
+            var bone = AnimalRig(root, "Wolf", new[] { BlenderMaterial("Wolf") }, 0.25f);
             var head = bone("SK_Wolf_Head");
             VitalSpot(head, new Vector3(0, 0, 0.05f), 0.13f);
 
             // Eyes that catch the firelight at night (WolfBrain lights them), set into the sockets of the model.
             var eyes = new List<Renderer>();
-            foreach (float x in pup ? new float[0] : new[] { -0.042f, 0.042f })
+            foreach (float x in pup ? new float[0] : new[] { -1f, 1f })
             {
                 var em = new MeshBuilder(1);
-                em.Blob(0, Vector3.zero, Vector3.one * 0.012f, 1, 0f, 0f, 0);
-                var e = Part(x < 0 ? "Eye_L" : "Eye_R", head, new Vector3(x, 0.032f, 0.122f), em, b.mats["Eyes"], false);
+                em.Blob(0, Vector3.zero, Vector3.one * 0.0128f, 1, 0f, 0f, 0);
+                var e = Part(x < 0 ? "Eye_L" : "Eye_R", head, WolfEye(x), em, b.mats["Eyes"], false);
                 eyes.Add(e.GetComponent<Renderer>());
             }
 
@@ -1356,9 +1226,9 @@ namespace LastEmber.EditorTools
             camData.renderPostProcessing = true;
             camData.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.None;
 
-            // First-person arms from Blender (Blender/tools/le_arms.py): hand, hide sleeve, fur cuff; one baked 2K set.
+            // First-person arms from Blender (Blender/tools/le_hands.py): hand and hide sleeve in one baked 2K set, fur cuff of cut-out locks.
             var handsGo = BuildUtil.Child("Hands", camGo.transform, Vector3.zero);
-            var armMats = new[] { BlenderMaterial("FP_Arms") };
+            var armMats = ArmMaterials();
             const string armFbx = "FP/SM_FP_Arms.fbx";
             var right = BuildUtil.Child("RightArm", handsGo.transform, new Vector3(0.18f, -0.175f, 0.35f), Quaternion.Euler(-4f, -10f, -28f));
             var rightMesh = BlenderPart(armFbx, "SM_FP_Arm_R", "Mesh", right.transform, armMats, false);

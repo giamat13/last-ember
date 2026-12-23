@@ -97,7 +97,7 @@ namespace LastEmber.EditorTools
         {
             const string fbx = "Plants/SM_Cattail.fbx";
             var root = new GameObject("PF_Cattail");
-            var mats = new[] { BlenderMaterial("Cattail") };
+            var mats = new[] { WildMaterial("Cattail", 0.25f) };
             var lods = new Renderer[3][];
             for (int l = 0; l < 3; l++)
                 lods[l] = new[] { BlenderPart(fbx, $"_LOD{l}", $"SM_Cattail_LOD{l}", root.transform, mats, l == 0).GetComponent<Renderer>() };
@@ -116,7 +116,9 @@ namespace LastEmber.EditorTools
         {
             string fbx = $"Plants/SM_Flower_{kind}.fbx";
             var root = new GameObject("PF_Flower_" + kind);
-            var mats = new[] { BlenderMaterial("Flower_" + kind) };
+            // mushrooms do not bend in the wind and are not leaves
+            bool mushroom = System.Array.Exists(Mushrooms, m => m.kind == kind);
+            var mats = new[] { mushroom ? BlenderMaterial("Flower_" + kind) : WildMaterial("Flower_" + kind, 0.05f) };
             var bloom = BuildUtil.Child("Bloom", root.transform, Vector3.zero);
             var lods = new Renderer[3][];
             for (int l = 0; l < 3; l++)

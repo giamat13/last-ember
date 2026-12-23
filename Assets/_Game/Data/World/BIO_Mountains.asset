@@ -18,21 +18,23 @@ MonoBehaviour:
   elevation: {x: 0.82, y: 1}
   weight: 6
   riverChance: 0.5
-  cannotTouch: []
-  mustTouchOneOf: []
+  cannotTouch: 
+  mustTouchOneOf: 
   heightOffset: 8
   hillAmplitude: 12
   ridgeAmplitude: 60
+  roughness: 1
   flatten: 0
   flatHeight: 0
-  roughness: 1
   grass: 0.6
   dirt: 0.3
   gravel: 0.15
   rock: 0.3
+  shoreGravel: 1
   grassDensity: 0.7
   grassHealthy: {r: 0.88, g: 0.92, b: 0.82, a: 1}
   grassDry: {r: 0.95, g: 0.9, b: 0.8, a: 1}
+  grassPrefab: {fileID: 1605945451321408499, guid: ccf13790862998244a403ec98e687a12, type: 3}
   treeDensity: 0.3
   groveThreshold: -0.2
   treeSpecies: {x: 1, y: 0.4, z: 0.1}
@@ -47,15 +49,17 @@ MonoBehaviour:
   fallenTrees: 0.3
   tallGrass: 0.4
   riverBank: 0
-  hares: 0.4
-  wolves: 0.6
-  bears: 0.6
-  mammoths: 0
-  reindeer: 0.3
-  yarrow: 0
-  dryas: 1.2
-  marigold: 0
-  agaric: 0.2
+  reeds: 0
+  waterWeed: 0
+  lakeBedRocks: 0
+  cattails: 0
+  waterJunk:
+  - item: {fileID: 11400000, guid: fdfcc9d4a3ecff54185340bfa30e0902, type: 2}
+    weight: 3
+  - item: {fileID: 11400000, guid: 2584094be7782a24cb6072692f3f6c52, type: 2}
+    weight: 4
+  - item: {fileID: 11400000, guid: c0603ee0184795549a585923c61201fa, type: 2}
+    weight: 2
   wildApple: 0
   wildPear: 0
   wildCherry: 0
@@ -64,10 +68,13 @@ MonoBehaviour:
   raspberry: 0.2
   blackberry: 0
   wildStrawberry: 0.3
-  waterJunk:
-  - item: {fileID: 11400000, guid: fdfcc9d4a3ecff54185340bfa30e0902, type: 2}
-    weight: 3
-  - item: {fileID: 11400000, guid: 2584094be7782a24cb6072692f3f6c52, type: 2}
-    weight: 4
-  - item: {fileID: 11400000, guid: c0603ee0184795549a585923c61201fa, type: 2}
-    weight: 2
+  yarrow: 0
+  dryas: 1.2
+  marigold: 0
+  agaric: 0.2
+  hares: 0.4
+  wolves: 0.6
+  bears: 0.6
+  sabretooth: 1
+  mammoths: 0
+  reindeer: 0.3

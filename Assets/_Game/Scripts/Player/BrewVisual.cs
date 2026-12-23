@@ -315,14 +315,12 @@ namespace LastEmber.Player
             var hide = Prop("hide", 0.09f);
             flames = Particles("Flames", fire != null && fire.Flames != null ? fire.Flames.GetComponent<ParticleSystemRenderer>().sharedMaterial : s.steamMaterial, cup.transform, false);
             var fm = flames.main;
-            fm.startLifetime = new ParticleSystem.MinMaxCurve(0.2f, 0.45f);
-            fm.startSpeed = new ParticleSystem.MinMaxCurve(0.25f, 0.5f);
-            fm.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.07f);
-            fm.startColor = new Color(1f, 0.6f, 0.25f, 0.9f);
+            FireLook.Flames(flames, 0.4f, 0.8f);
+            fm.startSpeed = 0f;
+            fm.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.16f);
             var fs = flames.shape; fs.shapeType = ParticleSystemShapeType.Cone; fs.angle = 12f; fs.radius = cupItem.cupInnerRadius;
             flames.transform.localPosition = Vector3.down * 0.06f;
             flames.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
-            Fade(flames);
             Light light = null;
             if (Rich)
             {

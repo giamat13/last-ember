@@ -103,16 +103,15 @@ namespace LastEmber.EditorTools
                 Layer("Grass", b.tex["grass"], 7f), Layer("Dirt", b.tex["dirt"], 5f),
                 Layer("Rock", b.tex["groundrock"], 9f), Layer("Gravel", b.tex["gravel"], 4f)
             };
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "/M_Terrain.mat");
-            if (mat == null) mat = BuildUtil.SaveAsset(new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")), MatDir + "/M_Terrain.mat");
-            s.terrainMaterial = mat;
+            s.terrainMaterial = BuildTerrainMaterial();
             s.waterMaterial = b.mats["Water"];
             s.grassTexture = b.tex["grassBlades"];
-            s.grassPrefab = BuildGrassTuft();
-            // The Blender tuft already carries its own colour, so the tints only vary it a little.
+            // Only for grass drawn from the old flat picture; the grass models take their colour from the ground.
             s.grassHealthy = new Color(0.92f, 0.96f, 0.86f);
             s.grassDry = new Color(1.05f, 0.95f, 0.78f);
             s.treePrefabs = b.treePrefabs;
+            BuildFarMaterials(s, s.terrainMaterial);
+            BuildMeadow(s);
             s.rockPrefabs = b.rockPrefabs;
             s.bushPrefab = b.bushPrefab;
             s.hazelnutPrefab = b.hazelnutPrefab;
@@ -178,27 +177,7 @@ namespace LastEmber.EditorTools
 
         private static void AddVolume(Build b)
         {
-            ProjectSetup.EnsureFolder(DataDir + "/Settings");
-            string path = DataDir + "/Settings/VP_Global.asset";
-            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
-            if (profile == null)
-            {
-                profile = ScriptableObject.CreateInstance<VolumeProfile>();
-                AssetDatabase.CreateAsset(profile, path);
-                void AddC<T>(System.Action<T> cfg) where T : VolumeComponent
-                {
-                    var c = profile.Add<T>(true);
-                    c.name = typeof(T).Name;
-                    cfg(c);
-                    AssetDatabase.AddObjectToAsset(c, profile);
-                }
-                AddC<Tonemapping>(c => c.mode.Override(TonemappingMode.ACES));
-                AddC<Bloom>(c => { c.intensity.Override(0.35f); c.threshold.Override(1.0f); c.scatter.Override(0.6f); });
-                AddC<ColorAdjustments>(c => { c.contrast.Override(10f); c.saturation.Override(-10f); c.postExposure.Override(0.15f); });
-                AddC<Vignette>(c => { c.intensity.Override(0.22f); c.smoothness.Override(0.4f); });
-                AddC<WhiteBalance>(c => { c.temperature.Override(-6f); });
-                EditorUtility.SetDirty(profile);
-            }
+            var profile = BuildVolumeProfile();
             var v = new GameObject("Global Volume").AddComponent<Volume>();
             v.isGlobal = true;
             v.sharedProfile = profile;

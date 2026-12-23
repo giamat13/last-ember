@@ -40,14 +40,23 @@ Shader "Last Ember/Water"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             // set by the quality settings when the camera keeps a depth texture (Medium and up)
             #pragma multi_compile _ LE_WATER_DEPTH
+            // advanced shaders: the water mirrors and bends the picture behind it
+            #pragma multi_compile_fragment _ LE_ADVANCED
+            #if defined(LE_ADVANCED) && !defined(LE_WATER_DEPTH)
+            #define LE_WATER_DEPTH
+            #endif
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "LEAtmosphere.hlsl"
+            #include "LEWater.hlsl"
             #if defined(LE_WATER_DEPTH)
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #endif
+            #if defined(LE_ADVANCED)
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #endif
 
             CBUFFER_START(UnityPerMaterial)
@@ -58,7 +67,6 @@ Shader "Last Ember/Water"
             CBUFFER_END
             TEXTURE2D(_NormalMap); SAMPLER(sampler_NormalMap);
             TEXTURE2D(_FoamMap); SAMPLER(sampler_FoamMap);
-            float4 _LE_Wind;   // x, z direction, strength 0..1 (WindSystem)
             float _LE_Rain;    // 0..1 (WeatherSystem)
 
             struct Attributes { float4 positionOS : POSITION; float3 flowDepth : TEXCOORD1; };
@@ -68,7 +76,6 @@ Shader "Last Ember/Water"
                 float3 positionWS : TEXCOORD0;
                 float3 flowDepth : TEXCOORD1;
                 float eyeDepth : TEXCOORD2;
-                half fogFactor : TEXCOORD3;
             };
 
             Varyings Vert(Attributes input)
@@ -79,7 +86,6 @@ Shader "Last Ember/Water"
                 o.positionWS = p.positionWS;
                 o.flowDepth = input.flowDepth;
                 o.eyeDepth = -p.positionVS.z;
-                o.fogFactor = ComputeFogFactor(p.positionCS.z);
                 return o;
             }
 
@@ -113,6 +119,46 @@ Shader "Last Ember/Water"
                 return n * 0.35;
             }
 
+            #if defined(LE_ADVANCED)
+            // what the mirrored ray meets on screen: rgb = its colour, a = how sure
+            half4 ScreenMirror(float3 pos, float3 dir, float jitter)
+            {
+                float step = 0.35, t = step * (0.5 + jitter);
+                [loop] for (int s = 0; s < 30; s++)
+                {
+                    float4 clip = TransformWorldToHClip(pos + dir * t);
+                    if (clip.w < 0.1) return 0;
+                    float2 uv = clip.xy / clip.w * 0.5 + 0.5;
+                    #if UNITY_UV_STARTS_AT_TOP
+                        uv.y = 1.0 - uv.y;
+                    #endif
+                    if (any(uv < 0.0) || any(uv > 1.0)) return 0;
+                    float scene = LinearEyeDepth(LoadSceneDepth(uint2(uv * (_ScaledScreenParams.xy - 1.0))), _ZBufferParams), over = clip.w - scene;
+                    if (over > 0.0 && scene > 1.5)
+                    {
+                        if (over < step * 1.5)
+                        {
+                            float lo = t - step, hi = t;
+                            [unroll] for (int k = 0; k < 5; k++)
+                            {
+                                float mid = (lo + hi) * 0.5;
+                                float4 c = TransformWorldToHClip(pos + dir * mid);
+                                float2 u = c.xy / c.w * 0.5 + 0.5;
+                                #if UNITY_UV_STARTS_AT_TOP
+                                    u.y = 1.0 - u.y;
+                                #endif
+                                if (c.w > LinearEyeDepth(LoadSceneDepth(uint2(saturate(u) * (_ScaledScreenParams.xy - 1.0))), _ZBufferParams)) { hi = mid; uv = u; } else lo = mid;
+                            }
+                            float2 edge = saturate(min(uv, 1.0 - uv) * float2(12.0, 8.0));
+                            return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_CameraOpaqueTexture, uv, 0).rgb, edge.x * edge.y);
+                        }
+                    }
+                    step *= 1.22; t += step;
+                }
+                return 0;
+            }
+            #endif
+
             half4 Frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
                 float3 pos = i.positionWS;
@@ -140,6 +186,7 @@ Shader "Last Ember/Water"
                 // --- light ---
                 float3 V = normalize(GetCameraPositionWS() - pos);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(pos));
+                sun.color *= LE_SunShade(pos);
                 half shadow = sun.shadowAttenuation;
                 half3 ambient = SampleSH(float3(0, 1, 0));
                 half3 lit = ambient + sun.color * saturate(sun.direction.y) * lerp(0.4, 1.0, shadow);
@@ -157,10 +204,18 @@ Shader "Last Ember/Water"
                 float bodyAlpha = max(_MinAlpha, 1.0 - exp(-_Absorb * max(thick, 0.0)));
                 half3 body = lerp(_ShallowColor.rgb, _DeepColor.rgb, saturate(depth / 3.0)) * lit;
 
-                // --- sky in the surface (horizon takes the fog colour) and the sun's glints ---
-                float3 R = reflect(-V, N); R.y = abs(R.y);
-                half3 sky = lerp(unity_FogColor.rgb, SampleSH(R) * 1.15, saturate(R.y * 2.5)) * _ReflectStrength;
-                float fresnel = 0.02 + 0.98 * pow(1.0 - saturate(abs(dot(N, V))), 5.0);
+                // --- sky in the surface and the sun's glints ---
+                half3 sky = LE_WaterSky(reflect(-V, N), rough * far * 0.5) * _ReflectStrength;
+                float fresnel = LE_WaterMirror(abs(dot(N, V)));
+                #if defined(LE_ADVANCED)
+                if (front)
+                {
+                    float3 calm = normalize(float3(slope.x * 0.35, 1.0, slope.y * 0.35));   // small waves smear, they do not tear the picture
+                    float3 r = reflect(-V, calm); r.y = abs(r.y);
+                    half4 hit = ScreenMirror(pos, r, LE_Noise(i.positionCS.xy));
+                    sky = lerp(sky, hit.rgb * _ReflectStrength, hit.a);
+                }
+                #endif
                 float3 H = normalize(sun.direction + V);
                 half3 glint = sun.color * pow(saturate(dot(N, H)), _Gloss) * _SpecStrength * shadow * step(0.0, sun.direction.y);
                 if (!front) { sky = body * 0.6; glint = 0; fresnel = 0.5; }
@@ -179,8 +234,24 @@ Shader "Last Ember/Water"
                 rgb = lerp(rgb, _FoamColor.rgb * lit, foam);
                 alpha = lerp(alpha, 1.0, foam * 0.9);
 
-                rgb = MixFog(rgb, i.fogFactor);
-                return half4(rgb, alpha);
+                #if defined(LE_ADVANCED)
+                if (front)
+                {
+                    // the bed seen through the waves, with the moving net of light the waves throw on it
+                    float2 bent = suv + N.xz * 0.05 * saturate(behind) / max(1.0, i.eyeDepth * 0.15);
+                    float bed = LinearEyeDepth(SampleSceneDepth(bent), _ZBufferParams);
+                    if (bed < i.eyeDepth) { bent = suv; bed = scene; }
+                    float3 floorPos = GetCameraPositionWS() - V * length(pos - GetCameraPositionWS()) * bed / i.eyeDepth;
+                    float2 cu = floorPos.xz / 1.7;
+                    half2 ca = UnpackNormal(SAMPLE_TEXTURE2D_LOD(_NormalMap, sampler_NormalMap, cu + _Time.y * 0.035, 1)).xy;
+                    half2 cb = UnpackNormal(SAMPLE_TEXTURE2D_LOD(_NormalMap, sampler_NormalMap, -cu * 0.83 + _Time.y * 0.028, 1)).xy;
+                    float net = pow(saturate(1.0 - length(ca + cb) * 2.2), 4.0) * 1.4;
+                    float sunIn = shadow * saturate(sun.direction.y * 2.0) * saturate(behind * 4.0) * exp(-behind * 0.6);
+                    half3 through = SampleSceneColor(bent) * (1.0 + net * sunIn);
+                    return half4(lerp(through, LE_ApplyAir(rgb, pos), alpha), 1.0);
+                }
+                #endif
+                return half4(LE_ApplyAir(rgb, pos), alpha);
             }
             ENDHLSL
         }

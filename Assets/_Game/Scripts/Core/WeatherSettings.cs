@@ -56,6 +56,8 @@ namespace LastEmber.Core
         [Range(0f, 1f)] public float rainChancePerHalfDay = 0.22f;
         public float rainHours = 4f;
         public float rainFog = 0.012f;
+        [Tooltip("The same in the picture: heavy rain hides hills a kilometre away, not the trees next to you.")]
+        public float rainVeil = 0.0035f;
         public float rainWind = 0.1f;
         public float rainDropsPerSecond = 900f;
         [Range(0f, 1f)] public float fogChancePerDay = 0.25f;
@@ -95,6 +97,8 @@ namespace LastEmber.Core
         [Header("Sky")]
         [Tooltip("Extra fog density at the heaviest snowfall, and in a blizzard (0.25 = you see about 12 m).")]
         public float snowFog = 0.02f;
+        [Tooltip("The same in the picture.")]
+        public float snowVeil = 0.009f;
         public float blizzardFog = 0.25f;
         [Tooltip("Colour the fog turns to under a snowy sky (darkened by the time of day like the normal fog).")]
         public Color snowFogColor = new Color(0.78f, 0.8f, 0.84f);
@@ -158,6 +162,8 @@ namespace LastEmber.Core
         public Color mudTrackColor = new Color(0.28f, 0.19f, 0.11f, 1f);
         [Tooltip("Ground up to this high (m) above the water is wet mud that takes prints.")]
         public float mudAboveWater = 1.3f;
+        [Tooltip("Game hours of full rain until the ground looks soaked, and until it looks dry again.")]
+        public float soakHours = 0.5f, dryHours = 5f;
         [Tooltip("Rain this strong (0-1) softens any earth into mud that takes prints.")]
         public float mudRain = 0.35f;
         [Tooltip("Share of a mud print that settles per game hour, and that an hour of hard rain washes away.")]

@@ -72,8 +72,15 @@ namespace LastEmber.EditorTools
             return d;
         }
 
+        /// <summary>The mammoth's own coat with the brown taken out (Tools/make_white_mammoth.py).</summary>
+        private static Material WhiteMammothFur() => BuildUtil.BakedMaterial($"{ModelMatDir}/M_WhiteMammoth.mat",
+            AssetDatabase.LoadAssetAtPath<Texture2D>($"{ModelTexDir}/T_WhiteMammoth_BaseColor.png"),
+            AssetDatabase.LoadAssetAtPath<Texture2D>($"{ModelTexDir}/T_Mammoth_Normal.png"), 1f, false);
+
+        private static Material WhiteMammothLocks() => FurCards("Fur_Cards_White", new Color(0.9f, 0.88f, 0.82f));
+
         /// <summary>A copy of a kind's prefab: its own definition, size and fur.</summary>
-        private static GameObject LegendPrefab(GameObject kind, AnimalDefinition def, string name, float scale, Material fur, System.Action<GameObject> extra = null)
+        private static GameObject LegendPrefab(GameObject kind, AnimalDefinition def, string name, float scale, Material fur, System.Action<GameObject> extra = null, Material locks = null)
         {
             var root = Object.Instantiate(kind);
             root.name = "PF_" + name;
@@ -82,7 +89,7 @@ namespace LastEmber.EditorTools
             {
                 if (r is ParticleSystemRenderer) continue; // the on-fire effect keeps its own look
                 var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++) mats[i] = fur;
+                for (int i = 0; i < mats.Length; i++) mats[i] = i == 0 ? fur : locks != null ? locks : mats[i]; // locks: the loose hair, a material of its own
                 r.sharedMaterials = mats;
             }
             extra?.Invoke(root);
@@ -128,8 +135,7 @@ namespace LastEmber.EditorTools
         {
             var mammothKind = AssetDatabase.LoadAssetAtPath<AnimalDefinition>(DataDir + "/Animals/Animal_Mammoth.asset");
             var white = LegendDefinition(b, mammothKind, "white_mammoth", "White mammoth", 2400f, 80f, "white_hide");
-            var whiteFur = Recoloured(BlenderMaterial("Mammoth"), "WhiteMammoth", new Color(0.88f, 0.86f, 0.8f));
-            var whitePrefab = LegendPrefab(b.mammothPrefab, white, "WhiteMammoth", 1.2f, whiteFur);
+            var whitePrefab = LegendPrefab(b.mammothPrefab, white, "WhiteMammoth", 1.2f, WhiteMammothFur(), locks: WhiteMammothLocks());
 
             var oldBear = LegendDefinition(b, b.bear, "old_bear", "Old scarred bear", 280f, 45f, "old_bear_claw");
             oldBear.hurtSound = "roar";

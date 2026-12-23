@@ -87,7 +87,7 @@ namespace LastEmber.Player
             line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (thongMaterial == null)
             {
-                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                var shader = Shader.Find("Last Ember/Thing");
                 if (shader != null) thongMaterial = new Material(shader) { color = thongColor };
             }
             line.sharedMaterial = thongMaterial;

@@ -104,42 +104,42 @@ namespace LastEmber.EditorTools
         // ---------- Materials ----------
 
         public static Shader Lit => Shader.Find("Universal Render Pipeline/Lit");
+        /// <summary>Tools, structures, food, animals, people: lit like the world around them. Same value names as URP Lit.</summary>
+        public static Shader Thing => Shader.Find("Last Ember/Thing");
         public static Shader SimpleLit => Shader.Find("Universal Render Pipeline/Simple Lit");
         public static Shader Unlit => Shader.Find("Universal Render Pipeline/Unlit");
         public static Shader ParticlesUnlit => Shader.Find("Universal Render Pipeline/Particles/Unlit");
 
         public static Material LitMaterial(string path, Color color, Texture2D tex = null, float smoothness = 0.15f, Color? emission = null, Vector2? tiling = null)
         {
-            var m = new Material(Lit) { enableInstancing = true };
+            var m = new Material(Thing) { enableInstancing = true };
             m.SetColor("_BaseColor", color);
             if (tex != null) { m.SetTexture("_BaseMap", tex); if (tiling.HasValue) m.SetTextureScale("_BaseMap", tiling.Value); }
             m.SetFloat("_Smoothness", smoothness);
             m.SetFloat("_Metallic", 0f);
-            m.SetFloat("_EnvironmentReflections", 0f);
-            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             if (emission.HasValue)
             {
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", emission.Value);
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
+            Nature(m, path);
             return SaveAsset(m, path);
         }
 
         /// <summary>
-        /// URP Lit material for a Blender bake: colour map with smoothness in its alpha, plus a normal map.
+        /// Material for a Blender bake: colour map with smoothness in its alpha, plus a normal map.
         /// One colour texture instead of colour + mask keeps memory low on weak PCs.
         /// </summary>
         public static Material BakedMaterial(string path, Texture2D baseColor, Texture2D normal, float bumpScale = 1f, bool cutout = false,
             float cutoutSmoothness = 0.2f)
         {
-            var m = new Material(Lit) { enableInstancing = true };
+            var m = new Material(Thing) { enableInstancing = true };
             m.SetColor("_BaseColor", Color.white);
             m.SetTexture("_BaseMap", baseColor);
             m.SetFloat("_Metallic", 0f);
             // Opaque: multiplier on the smoothness in the colour alpha. Cutout: alpha is coverage, so one value.
             m.SetFloat("_Smoothness", cutout ? cutoutSmoothness : 1f);
-            m.SetFloat("_EnvironmentReflections", 0f);
             if (normal != null)
             {
                 m.SetTexture("_BumpMap", normal);
@@ -147,20 +147,47 @@ namespace LastEmber.EditorTools
             }
             if (cutout)
             {
-                m.SetFloat("_AlphaClip", 1f);
                 m.SetFloat("_Cutoff", 0.5f);
                 m.SetFloat("_Cull", 0f);                // leaves and needles are seen from both sides
             }
-            else
-            {
-                m.SetFloat("_SmoothnessTextureChannel", 1f);
-            }
-            CallUrpKeywordSetup(m);
-            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
-            if (normal != null) m.EnableKeyword("_NORMALMAP");
             if (cutout) { m.EnableKeyword("_ALPHATEST_ON"); m.renderQueue = (int)RenderQueue.AlphaTest; }
             else m.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            Nature(m, path);
             return SaveAsset(m, path);
+        }
+
+        // What a thing is made of, by the name of its material: skin and fur let light creep round into the shade, fur
+        // glows at the rim, and snow settles on what stands outdoors.
+        private static readonly (string names, Color soft, float fuzz)[] Softness =
+        {
+            ("M_FP_Arms|M_Skin", new Color(0.32f, 0.12f, 0.07f), 0f),
+            ("Fur|_fur|M_Hair_|M_Cloak|M_Bear|M_OldBear$|M_Wolf|M_Hare|M_Reindeer|M_Smilodon|Mammoth$|Hide|_hide_", new Color(0.25f, 0.23f, 0.2f), 0.55f),
+            ("M_Meat_|M_Item_Fat|M_Fruit_|M_Berries|M_Flower_", new Color(0.18f, 0.14f, 0.12f), 0f),
+        };
+        private const string Snowy = "M_Cairn|M_PitCover|M_PitHole|M_Rare_Crater|M_Mud$|M_Bark_|M_Charred|M_OldFire|M_Prop_HearthStone|M_Rock_|M_Wood|M_Foliage_";
+
+        public static void Nature(Material m, string path)
+        {
+            string name = System.IO.Path.GetFileNameWithoutExtension(path);
+            var kind = System.Array.Find(Softness, k => System.Text.RegularExpressions.Regex.IsMatch(name, k.names));
+            m.SetColor("_Soft", new Color(kind.soft.r, kind.soft.g, kind.soft.b, 0f).gamma);
+            m.SetFloat("_Fuzz", kind.fuzz);
+            m.SetFloat("_SnowHold", System.Text.RegularExpressions.Regex.IsMatch(name, Snowy) ? 1f : 0f);
+        }
+
+        /// <summary>Gives every solid thing made with URP Lit the shader of the world.</summary>
+        public static void RefreshThings()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { "Assets/_Game" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (m == null || m.shader != Lit && m.shader != Thing || m.shader == Lit && m.GetFloat("_Surface") > 0.5f) continue;
+                m.shader = Thing;
+                if (m.IsKeywordEnabled("_ALPHATEST_ON")) m.renderQueue = (int)RenderQueue.AlphaTest;
+                Nature(m, path);
+                EditorUtility.SetDirty(m);
+            }
         }
 
         public static Material TransparentMaterial(string path, Shader shader, Color color, bool additive, Texture2D tex = null, float smoothness = 0.5f)

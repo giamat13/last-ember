@@ -23,7 +23,7 @@ namespace LastEmber.EditorTools
             p.carvingPrefab = BuildCarving();
             p.oldFirePrefab = BuildOldFire();
             p.smoulderPrefab = BuildSmoulder(b);
-            p.scratchedRockPrefab = BuildScratchedRock(b, p.scratchPrefab);
+            p.scratchedRockPrefab = BuildScratchedRock(p.scratchPrefab);
             p.oldSpearPrefab = BuildOldSpear();
             p.sparkPrefab = BuildSparks(b);
             p.smokePuffPrefab = BuildSmokePuff(b);
@@ -105,17 +105,18 @@ namespace LastEmber.EditorTools
                 var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 8f; sh.radius = 0.25f; sh.rotation = new Vector3(-90f, 0, 0);
                 var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 2.8f));
                 var c = ps.colorOverLifetime; c.enabled = true; c.color = FadeGradient(new Color(0.45f, 0.45f, 0.45f), new Color(0.65f, 0.65f, 0.68f));
+                Smoke(ps);
             });
             root.AddComponent<GrassClearer>();
             AddClue(root, CueType.SeeFire, 0.6f);
             return SaveHint(root);
         }
 
-        private static GameObject BuildScratchedRock(Build b, GameObject scratch)
+        private static GameObject BuildScratchedRock(GameObject scratch)
         {
             var root = new GameObject("PF_ScratchedRock");
             var part = BlenderPart("Rocks/SM_Rock_Medium_A.fbx", "_LOD0", "Rock", root.transform,
-                new[] { BuiltMaterial("Rock_Medium_A") }, true);
+                new[] { RockMaterial() }, true);
             var bounds = part.GetComponent<Renderer>().bounds;
             // Cuts on three sides, laid on the real surface, so some face whoever walks up.
             var surface = part.AddComponent<MeshCollider>();
@@ -189,6 +190,7 @@ namespace LastEmber.EditorTools
                 var sh = s.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 12f; sh.radius = 0.05f; sh.rotation = new Vector3(-90f, 0, 0);
                 var sz = s.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 2.4f));
                 var c = s.colorOverLifetime; c.enabled = true; c.color = FadeGradient(new Color(0.6f, 0.6f, 0.6f), new Color(0.75f, 0.75f, 0.75f));
+                Smoke(s);
             });
             return SaveEffect(root, ps);
         }

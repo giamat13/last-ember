@@ -26,7 +26,9 @@ namespace LastEmber.World
         private bool toldFlood;
         private float snow, blizzard, storm, warning;
         private float gale, cloud, rain, mist, thunder;
-        private static readonly int RainId = Shader.PropertyToID("_LE_Rain");
+        private static readonly int RainId = Shader.PropertyToID("_LE_Rain"), GroundId = Shader.PropertyToID("_LE_Ground");
+        private float soak = -1f;   // how wet the rain left everything, 0-1
+        private double soakTime;
         private bool toldGale, toldRain, toldFog, toldThunder;
         private LightningStrikes lightning;
         private ParticleSystem drops;
@@ -47,7 +49,7 @@ namespace LastEmber.World
         {
             if (Weather.Settings == settings) Weather.Settings = null;
             Weather.Snowfall = Weather.Blizzard = Weather.Storm = Weather.Flood = Weather.Overcast = Weather.SnowDepth = 0f;
-            Weather.ExtraFog = Weather.ExtraWind = Weather.Rain = 0f;
+            Weather.ExtraFog = Weather.VisibleFog = Weather.ExtraWind = Weather.Rain = 0f;
         }
 
         private void Update()
@@ -96,9 +98,14 @@ namespace LastEmber.World
             Shader.SetGlobalFloat(RainId, rain);   // raindrop rings on open water
             Weather.ExtraFog = snow * settings.snowFog + blizzard * settings.blizzardFog + warning * settings.snowFog
                                + rain * settings.rainFog + mist * settings.mistFog;
+            Weather.VisibleFog = (snow + warning) * settings.snowVeil + blizzard * settings.blizzardFog + rain * settings.rainVeil + mist * settings.mistFog;
             Weather.ExtraWind = snow * settings.snowWind + blizzard * settings.blizzardWind + warning * settings.snowWind * 2f
                                 + gale * settings.galeWind + rain * settings.rainWind;
             Weather.SnowDepth = Weather.ForcedDepth ?? model.DepthAt(now);
+            float hours = Mathf.Clamp((float)(now - soakTime), 0f, 24f);
+            soakTime = now;
+            soak = soak < 0f ? rain : Mathf.MoveTowards(soak, rain > 0f ? 1f : 0f, hours * (rain > 0f ? rain / settings.soakHours : 1f / settings.dryHours));
+            Shader.SetGlobalVector(GroundId, new Vector4(Weather.GroundCover, soak, GameClock.YearFraction * 4f, 1f - Weather.GrassBuried));
 
             WarnOfStorm(now);
             TellOfGale();

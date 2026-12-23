@@ -835,6 +835,7 @@ namespace LastEmber.Core
             {"settings.renderscale", "Render scale"},
             {"settings.shadows", "Shadows"},
             {"settings.water", "Water detail"},
+            {"settings.advanced", "Advanced shaders (heavy)"},
             {"settings.viewdistance", "View distance"},
             {"settings.grass", "Grass"},
             {"settings.adaptive", "Auto resolution (keeps 30 FPS)"},

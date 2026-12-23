@@ -245,16 +245,6 @@ namespace LastEmber.EditorTools
             c.a = 1f; return c;
         });
 
-        public static Texture2D BarkBirch() => Make("T_Bark_Birch", 512, (u, v) =>
-        {
-            float n = Fbm(u, v, 4, 71, 3);
-            var c = Mix(new Color(0.82f, 0.80f, 0.74f), new Color(0.93f, 0.92f, 0.88f), n);
-            // Dark horizontal lenticels
-            float band = Stretched(u, v, 3, 40, 72, 2);
-            if (band > 0.72f) c = Mix(c, new Color(0.12f, 0.11f, 0.10f), (band - 0.72f) * 6f);
-            c.a = 1f; return c;
-        });
-
         public static Texture2D Needles() => Make("T_Needles", 256, (u, v) =>
         {
             float n = Fbm(u, v, 8, 81, 4);
@@ -525,38 +515,5 @@ namespace LastEmber.EditorTools
             float f = Mathf.Clamp01(clouds * 0.75f + bubbles * 0.45f - 0.12f);
             return new Color(f, f, f, 1f);
         }, maxSize: 256);
-
-        public const int FlameTiles = 4;
-
-        /// <summary>
-        /// Flame flipbook: 4x4 frames of one looping flame tongue. A round-bottomed, pointed body whose edges and tip
-        /// are torn by noise that rises through the loop, white-yellow in the core and red at the rim.
-        /// </summary>
-        public static Texture2D FlameSheet() => Make("T_FlameSheet", 1024, (u, v) =>
-        {
-            const int n = FlameTiles;
-            int fx = Mathf.Min(n - 1, (int)(u * n)), fy = Mathf.Min(n - 1, (int)(v * n));
-            int frame = (n - 1 - fy) * n + fx;               // flipbooks run left to right, top to bottom
-            float t = frame / (float)(n * n);
-            float fu = u * n - fx, fv = v * n - fy;
-            float rise = fv * 0.5f - t + 1f;                   // noise scrolls up once per loop, so the loop is seamless
-            float h = Mathf.Clamp01((fv - 0.05f) / 0.88f);   // 0 at the base, 1 at the tip
-            float sway = (Fbm(0.31f, rise, 4, 151, 3) - 0.5f) * 0.3f * h;
-            float x = fu - 0.5f - sway;
-            float width = 0.27f * Mathf.Pow(1f - h, 0.75f) * Mathf.Sqrt(Mathf.Clamp01(h * 5f));
-            float turb = Fbm(fu * 0.5f, rise, 4, 163, 4);
-            float edge = width - Mathf.Abs(x) - (turb - 0.5f) * 0.16f * (0.3f + h);
-            float a = Mathf.Clamp01(edge / 0.05f);
-            a *= Mathf.Clamp01((turb + 0.62f - h) * 3.5f);    // tongues tear off near the tip
-            a *= Mathf.Clamp01(Mathf.Min(fu, 1f - fu) / 0.06f) * Mathf.Clamp01(Mathf.Min(fv, 1f - fv) / 0.03f);
-            float core = Mathf.Clamp01((1f - Mathf.Abs(x) / Mathf.Max(0.02f, width)) * 1.3f - h * 0.7f);
-            var rim = new Color(0.85f, 0.22f, 0.04f);
-            var mid = new Color(1f, 0.55f, 0.16f);
-            var hot = new Color(1f, 0.93f, 0.72f);
-            var c = Color.Lerp(rim, mid, Mathf.SmoothStep(0f, 1f, core * 2f));
-            c = Color.Lerp(c, hot, Mathf.SmoothStep(0f, 1f, core * 2f - 1f));
-            c.a = a;
-            return c;
-        }, alpha: true, maxSize: 1024, clamp: true);
     }
 }

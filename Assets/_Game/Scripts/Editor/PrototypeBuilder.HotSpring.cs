@@ -76,6 +76,7 @@ namespace LastEmber.EditorTools
                 var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.8f));
                 var c = ps.colorOverLifetime; c.enabled = true; c.color = FadeGradient(Color.white, new Color(0.9f, 0.92f, 0.95f));
                 var n = ps.noise; n.enabled = true; n.strength = 0.25f; n.frequency = 0.3f; n.quality = ParticleSystemNoiseQuality.Low;
+                Smoke(ps);
             });
 
             s.hotSpringPrefab = BuildUtil.SavePrefab(root, PrefabDir + "/World/PF_HotSpring.prefab");

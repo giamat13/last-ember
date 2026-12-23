@@ -255,25 +255,7 @@ namespace LastEmber.EditorTools
             var flame = new GameObject("Flame").transform;
             flame.SetParent(root.transform, false);
             flame.localPosition = new Vector3(0f, 0f, bounds.max.z - 0.06f);
-            var flames = Particles(flame, "Flames", Vector3.zero, b.mats["FlameSheet"], 24, ps =>
-            {
-                var m = ps.main;
-                m.simulationSpace = ParticleSystemSimulationSpace.World;
-                m.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.5f);
-                m.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 0.45f);
-                m.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.15f);
-                m.startRotation = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
-                m.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.92f, 0.82f, 1f), new Color(1f, 0.78f, 0.6f, 1f));
-                m.gravityModifier = -0.05f;
-                var e = ps.emission; e.rateOverTime = 30f;
-                var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 6f; sh.radius = 0.03f; sh.rotation = new Vector3(-90f, 0, 0);
-                var sz = ps.sizeOverLifetime; sz.enabled = true;
-                sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.55f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.3f)));
-                var g = new Gradient();
-                g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.72f, 0.5f), 0.6f), new GradientColorKey(new Color(1f, 0.42f, 0.22f), 1f) },
-                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.85f, 0.6f), new GradientAlphaKey(0f, 1f) });
-                var c = ps.colorOverLifetime; c.enabled = true; c.color = new ParticleSystem.MinMaxGradient(g);
-            });
+            var flames = Particles(flame, "Flames", Vector3.zero, b.mats["FlameSheet"], 24, TorchFlames);
             var smoke = Particles(flame, "Smoke", new Vector3(0f, 0.12f, 0f), b.mats["Smoke"], 20, ps =>
             {
                 var m = ps.main;
@@ -286,6 +268,7 @@ namespace LastEmber.EditorTools
                 var e = ps.emission; e.rateOverTime = 5f;
                 var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 10f; sh.radius = 0.03f; sh.rotation = new Vector3(-90f, 0, 0);
                 var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 2.4f));
+                Smoke(ps);
             });
             var light = new GameObject("Light").AddComponent<Light>();
             light.transform.SetParent(flame, false);
@@ -327,6 +310,7 @@ namespace LastEmber.EditorTools
                 m.startColor = new Color(1f, 0.45f, 0.15f, 1f);
                 var e = ps.emission; e.rateOverTime = 1.5f;
                 var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 15f; sh.radius = 0.02f; sh.rotation = new Vector3(-90f, 0, 0);
+                Sparks(ps);
             });
             var smoke = Particles(glow, "Smoke", new Vector3(0f, 0.02f, 0f), b.mats["Smoke"], 12, ps =>
             {
@@ -340,6 +324,7 @@ namespace LastEmber.EditorTools
                 var e = ps.emission; e.rateOverTime = 3f;
                 var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 8f; sh.radius = 0.015f; sh.rotation = new Vector3(-90f, 0, 0);
                 var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 2.5f));
+                Smoke(ps);
             });
             var light = new GameObject("Light").AddComponent<Light>();
             light.transform.SetParent(glow, false);

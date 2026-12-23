@@ -56,6 +56,11 @@ namespace LastEmber.World
         [Tooltip("Tint on the grass tufts (white = as painted). Each tuft is somewhere between these two.")]
         public Color grassHealthy = Color.white;
         public Color grassDry = Color.white;
+        [Tooltip("The grass that grows here. Empty = the grass of the world settings.")]
+        public GameObject grassPrefab;
+
+        /// <summary>0 = lush green ground, 1 = dry straw, read from the tint of its grass.</summary>
+        public float Dryness => Mathf.InverseLerp(0.8f, 1.15f, grassHealthy.r / Mathf.Max(0.01f, grassHealthy.g));
 
         [Header("Trees")]
         [Tooltip("Chance of a tree on each tree spot inside groves (0 to 1).")]

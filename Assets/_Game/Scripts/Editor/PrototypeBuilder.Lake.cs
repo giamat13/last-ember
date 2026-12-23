@@ -27,7 +27,8 @@ namespace LastEmber.EditorTools
         {
             string fbx = $"Plants/SM_{name}.fbx";
             var root = new GameObject("PF_" + name);
-            var mats = new[] { BlenderMaterial(name) };
+            // pondweed is under water: no wind there
+            var mats = new[] { name == "Reeds" ? WildMaterial(name, 0.35f) : BlenderMaterial(name) };
             var lods = new Renderer[3][];
             for (int l = 0; l < 3; l++)
                 lods[l] = new[] { BlenderPart(fbx, $"_LOD{l}", $"SM_{name}_LOD{l}", root.transform, mats, shadows && l == 0).GetComponent<Renderer>() };

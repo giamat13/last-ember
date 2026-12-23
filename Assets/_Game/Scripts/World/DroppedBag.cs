@@ -53,7 +53,7 @@ namespace LastEmber.World
             vis.transform.SetParent(go.transform, false);
             vis.transform.localScale = new Vector3(0.5f, 0.3f, 0.45f);
             var r = vis.GetComponent<Renderer>();
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var mat = new Material(Shader.Find("Last Ember/Thing"));
             mat.SetColor("_BaseColor", new Color(0.36f, 0.26f, 0.17f));
             mat.SetFloat("_Smoothness", 0.15f);
             r.sharedMaterial = mat;

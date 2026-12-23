@@ -46,6 +46,8 @@ namespace LastEmber.World
         public float[,,] alpha;
         /// <summary>0..1 how much snow each ground cell holds (flat open ground 1, steep rock and warm springs little), [z, x] like alpha.</summary>
         public float[,] snowCatch;
+        /// <summary>What plants and the ground look like here, row by row like alpha: r = forest floor, g = wet, b = dry, a = snowCatch (see LandMap).</summary>
+        public Color32[] land;
         /// <summary>Grass tufts per biome (one detail layer each, so each biome has its own grass colour), [biome][z, x].</summary>
         public int[][,] details;
         public TreeInstance[] trees;

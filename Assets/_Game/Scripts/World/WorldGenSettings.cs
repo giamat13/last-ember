@@ -2,6 +2,27 @@ using UnityEngine;
 
 namespace LastEmber.World
 {
+    /// <summary>A small plant strewn over the land where the ground suits it.</summary>
+    [System.Serializable]
+    public class WildPlant
+    {
+        public GameObject prefab;
+        [Tooltip("Plants on a square metre in the middle of one of their patches.")]
+        public float perSquareMetre = 0.3f;
+        [Tooltip("Ground it grows on: from (x) to (y), 0 to 1.")]
+        public Vector2 forestFloor = new Vector2(0f, 1f), wetness = new Vector2(0f, 1f), dryness = new Vector2(0f, 1f);
+        [Tooltip("Size of its patches: 1 = about ten metres.")]
+        public float patchSize = 1f;
+        [Tooltip("-0.5 = grows nearly everywhere the ground suits it, 0.4 = only here and there.")]
+        [Range(-0.5f, 0.5f)] public float rarity;
+        public Vector2 size = new Vector2(0.8f, 1.25f);
+
+        /// <summary>0..1: how well this ground suits the plant.</summary>
+        public float Likes(float forest, float wet, float dry) => In(forestFloor, forest) * In(wetness, wet) * In(dryness, dry);
+
+        private static float In(Vector2 range, float v) => Mathf.Clamp01(1f - Mathf.Max(range.x - v, v - range.y) * 8f);
+    }
+
     /// <summary>
     /// Everything that shapes the endless world: chunk sizes, land shape, rivers, vegetation and what lies on the ground.
     /// The world itself comes from a seed, so the same seed always gives the same land.
@@ -25,6 +46,17 @@ namespace LastEmber.World
         public int maxParallelJobs = 2;
         [Tooltip("Extra metres beyond the view distance before a chunk is hidden (stops flicker at the edge).")]
         public float unloadMargin = 48f;
+
+        [Header("Far away")]
+        [Tooltip("The land beyond the chunks: its look, and the look of its trees (pictures made by Bake Far Trees).")]
+        public Material farLandMaterial;
+        public Material farTreeMaterial;
+        [Tooltip("A square of far land stays whole when it is farther away than this many times its own size; closer, it is cut in four.")]
+        public float farLandDetail = 1.8f;
+        [Tooltip("Per tree prefab: width and height (m) of its picture at scale 1, and how far the picture starts below the ground.")]
+        public Vector3[] farTreeFrames = System.Array.Empty<Vector3>();
+        [Tooltip("Higher than any tree (m): room for the far trees above the land.")]
+        public float farTreeRoom = 35f;
 
         [Header("Land shape")]
         [Tooltip("Height of all rivers and lakes (m).")]
@@ -111,7 +143,9 @@ namespace LastEmber.World
         public Vector2 grassTuftHeight = new Vector2(0.7f, 1.3f);
         public Color grassHealthy = new Color(0.62f, 0.66f, 0.42f);
         public Color grassDry = new Color(0.78f, 0.72f, 0.48f);
-        public int maxGrassPerCell = 6;
+        public int maxGrassPerCell = 16;
+        [Tooltip("Small plants between the grass, only for the eyes.")]
+        public WildPlant[] wildPlants = new WildPlant[0];
         public float rockSlopeDegrees = 30f;
         public float dirtSlopeDegrees = 18f;
 
