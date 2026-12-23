@@ -188,3 +188,6 @@ Advanced shaders switch on Low (Editor, 2560x1248, 2026-12-23): forest 48 -> 37,
 - New: bow, arrows and feathers (models, icons, recipes, sounds, tutorial tip), drawing and shooting, arrows that stick in the ground, trees and animals and can be taken back, co-op messages for stuck arrows.
 - Checked: edit-mode tests; the bow in the hands and a few test arrows in Play Mode.
 - Not checked: a real hunt by hand, the sounds by ear, gamepad, two players, how arrows look in a loaded save.
+
+## Release v0.4.0.0 (2026-12-23)
+- Phase 3 and phase 4 GitHub issues are all closed. Windows and Mac builds. The full playthrough by hand and FPS on Medium/High/Ultra in the build are still open.

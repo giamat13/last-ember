@@ -91,4 +91,5 @@ __pycache__/
 
 # Addressables build output
 /Assets/AddressableAssetsData/Windows*
+/Assets/AddressableAssetsData/OSX*
 /Assets/AddressableAssetsData/link.xml*
