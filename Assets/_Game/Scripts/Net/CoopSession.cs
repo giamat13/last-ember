@@ -22,9 +22,10 @@ namespace LastEmber.Net
         private const string SeedKey = "seed";
         private const string BuildKey = "build";
         private const string CloudKey = "cloud"; // an always-open world: listed from the cloud instead
-        // Every build gets its own id; two different builds may not understand each other's network data.
+        // Two different versions may not understand each other's network data. The version number is the same on
+        // Windows, Mac and Android (a build's own id is not), so they can play together.
         // -anyVersion (testing against a game run in the editor) skips the check.
-        private static string BuildId => Array.IndexOf(Environment.GetCommandLineArgs(), "-anyVersion") >= 0 ? "" : Application.buildGUID ?? "";
+        private static string GameVersion => Array.IndexOf(Environment.GetCommandLineArgs(), "-anyVersion") >= 0 || Application.isEditor ? "" : Application.version;
 
         [SerializeField, Min(2)] private int maxPlayers = 4;
         [SerializeField, Min(8)] private int codeFontSize = 22;
@@ -59,7 +60,7 @@ namespace LastEmber.Net
         /// </summary>
         public async Task<string> Host(int seed, string worldName, bool isPublic, string cloudCode = null)
         {
-            Debug.Log($"[Coop] Hosting: world '{worldName}', seed {seed}, public={isPublic}, build '{BuildId}', netListening={NetworkManager.Singleton.IsListening}, oldSession={(session != null)}");
+            Debug.Log($"[Coop] Hosting: world '{worldName}', seed {seed}, public={isPublic}, build '{GameVersion}', netListening={NetworkManager.Singleton.IsListening}, oldSession={(session != null)}");
             await SignIn();
             var options = new SessionOptions
             {
@@ -69,7 +70,7 @@ namespace LastEmber.Net
                 SessionProperties = new Dictionary<string, SessionProperty>
                 {
                     { SeedKey, new SessionProperty(seed.ToString(CultureInfo.InvariantCulture), VisibilityPropertyOptions.Member) },
-                    { BuildKey, new SessionProperty(BuildId, VisibilityPropertyOptions.Public) }
+                    { BuildKey, new SessionProperty(GameVersion, VisibilityPropertyOptions.Public) }
                 }
             }.WithRelayNetwork();
             if (cloudCode != null) options.SessionProperties[CloudKey] = new SessionProperty(cloudCode, VisibilityPropertyOptions.Public);
@@ -97,7 +98,7 @@ namespace LastEmber.Net
                 // shortcut: filtered here, so a page full of other versions can show fewer games; use a query filter if that happens
                 string build = s.Properties != null && s.Properties.TryGetValue(BuildKey, out var b) ? b.Value : "";
                 bool shared = s.Properties != null && s.Properties.ContainsKey(CloudKey);
-                if (!shared && (BuildId == "" || build == BuildId)) same.Add(s);
+                if (!shared && (GameVersion == "" || build == GameVersion)) same.Add(s);
             }
             return same;
         }
@@ -111,7 +112,7 @@ namespace LastEmber.Net
 
         private async Task<SaveData> Join(Func<Task<ISession>> join)
         {
-            Debug.Log($"[Coop] Joining: build '{BuildId}', netListening={NetworkManager.Singleton.IsListening}, oldSession={(session != null)}");
+            Debug.Log($"[Coop] Joining: build '{GameVersion}', netListening={NetworkManager.Singleton.IsListening}, oldSession={(session != null)}");
             await SignIn();
             session = await join();
             Debug.Log($"[Coop] Joined session {session.Id} (code {session.Code}), players {session.PlayerCount}, connected={NetworkManager.Singleton.IsConnectedClient}");
@@ -120,10 +121,10 @@ namespace LastEmber.Net
             CoopNet.Hook();
             try
             {
-                // the editor has no build id; an old host without one is a different version too
+                // the editor skips the check; an old host without one is a different version too
                 string hostBuild = session.Properties.TryGetValue(BuildKey, out var b) ? b.Value : "";
-                Debug.Log($"[Coop] Version check: mine '{BuildId}', host '{hostBuild}'");
-                if (BuildId != "" && hostBuild != BuildId) throw new Exception(Loc.Get("coop.version"));
+                Debug.Log($"[Coop] Version check: mine '{GameVersion}', host '{hostBuild}'");
+                if (GameVersion != "" && hostBuild != GameVersion) throw new Exception(Loc.Get("coop.version"));
                 return await GetComponent<CoopWorld>().FetchWorld();
             }
             catch (Exception e)

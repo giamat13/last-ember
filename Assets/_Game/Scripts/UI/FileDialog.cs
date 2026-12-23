@@ -1,14 +1,68 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using LastEmber.Core;
 
 namespace LastEmber.UI
 {
-    /// <summary>The Windows / Mac "Open" and "Save as" windows. Return null when the player cancels.</summary>
+    /// <summary>The system's own "Open" and "Save as" windows (Windows, Mac, Android).</summary>
     public static class FileDialog
     {
-        /// <summary>False where there are no such windows (Android).</summary>
-        public static bool Available => !UnityEngine.Application.isMobilePlatform;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        // Android gives no path to the chosen file, so FilePicker.java copies it from or to this folder.
+        private const int Waiting = 0, Done = 1, Failed = 3; // as in FilePicker.java
+        private static string Folder => Path.Combine(UnityEngine.Application.temporaryCachePath, "files");
+
+        /// <summary>Asks for a file and reads it. Null when the player cancels.</summary>
+        public static Task<SaveResult?> Open(string title, string extension, Func<string, SaveResult> read) => Pick(async picker =>
+        {
+            int state = await Run(picker, "open", Folder);
+            return state == Done ? read(picker.GetStatic<string>("path")) : state == Failed ? SaveResult.Failed : null;
+        });
+
+        /// <summary>Asks where to save and writes the file there. Null when the player cancels.</summary>
+        public static Task<SaveResult?> Save(string title, string extension, string suggestedName, Func<string, SaveResult> write) => Pick(async picker =>
+        {
+            string path = Path.Combine(Folder, suggestedName);
+            var written = write(path);
+            if (written != SaveResult.Ok) return written;
+            int state = await Run(picker, "save", path);
+            return state == Done ? SaveResult.Ok : state == Failed ? SaveResult.Failed : null;
+        });
+
+        private static async Task<SaveResult?> Pick(Func<UnityEngine.AndroidJavaClass, Task<SaveResult?>> work)
+        {
+            try
+            {
+                if (Directory.Exists(Folder)) Directory.Delete(Folder, true); // the copy of the last time
+                Directory.CreateDirectory(Folder);
+                using var picker = new UnityEngine.AndroidJavaClass("com.giamat13.lastember.FilePicker");
+                return await work(picker);
+            }
+            catch (Exception e)
+            {
+                UnityEngine.Debug.LogWarning($"File picker failed: {e}");
+                return SaveResult.Failed;
+            }
+        }
+
+        private static async Task<int> Run(UnityEngine.AndroidJavaClass picker, string method, string path)
+        {
+            picker.CallStatic(method, UnityEngine.Android.AndroidApplication.currentActivity, path);
+            int state;
+            while ((state = picker.GetStatic<int>("state")) == Waiting) await Task.Yield();
+            return state;
+        }
+#else
+        /// <summary>Asks for a file and reads it. Null when the player cancels.</summary>
+        public static Task<SaveResult?> Open(string title, string extension, Func<string, SaveResult> read) =>
+            Task.FromResult(AskOpen(title, extension) is { } path ? read(path) : (SaveResult?)null);
+
+        /// <summary>Asks where to save and writes the file there. Null when the player cancels.</summary>
+        public static Task<SaveResult?> Save(string title, string extension, string suggestedName, Func<string, SaveResult> write) =>
+            Task.FromResult(AskSave(title, extension, suggestedName) is { } path ? write(path) : (SaveResult?)null);
+#endif
 
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -51,10 +105,10 @@ namespace LastEmber.UI
         private const int OverwritePrompt = 0x2, NoChangeDir = 0x8, PathMustExist = 0x800, FileMustExist = 0x1000, Explorer = 0x80000;
         private const int MaxPath = 1024;
 
-        public static string Open(string title, string extension) =>
+        private static string AskOpen(string title, string extension) =>
             Show(title, extension, "", Explorer | NoChangeDir | PathMustExist | FileMustExist, false);
 
-        public static string Save(string title, string extension, string suggestedName) =>
+        private static string AskSave(string title, string extension, string suggestedName) =>
             Show(title, extension, suggestedName, Explorer | NoChangeDir | PathMustExist | OverwritePrompt, true);
 
         private static string Show(string title, string extension, string suggestedName, int flags, bool saving)
@@ -89,10 +143,10 @@ namespace LastEmber.UI
         }
 #elif UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX
         // The Mac windows come from osascript; title and name go in as arguments so quotes can't break the script.
-        public static string Open(string title, string extension) =>
+        private static string AskOpen(string title, string extension) =>
             Run("on run argv\nPOSIX path of (choose file with prompt item 1 of argv)\nend run", title);
 
-        public static string Save(string title, string extension, string suggestedName) =>
+        private static string AskSave(string title, string extension, string suggestedName) =>
             Run("on run argv\nPOSIX path of (choose file name with prompt item 1 of argv default name item 2 of argv)\nend run",
                 title, suggestedName);
 
@@ -108,9 +162,9 @@ namespace LastEmber.UI
             process.WaitForExit();
             return process.ExitCode == 0 && path.Length > 0 ? path : null;   // cancel = exit code 1
         }
-#else
-        public static string Open(string title, string extension) => null;
-        public static string Save(string title, string extension, string suggestedName) => null;
+#elif !UNITY_ANDROID
+        private static string AskOpen(string title, string extension) => null;
+        private static string AskSave(string title, string extension, string suggestedName) => null;
 #endif
     }
 }

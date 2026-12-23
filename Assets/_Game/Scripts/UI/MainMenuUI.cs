@@ -157,7 +157,7 @@ namespace LastEmber.UI
                 new Vector2(0f, 55f), new Vector2(940f, 62f));
             UIFactory.HorizontalList(footer, 12f, TextAnchor.MiddleCenter);
             UIFactory.Button("CreateWorld", footer, Loc.Get("world.create"), ShowCreate, 245f, 58f, 22f);
-            if (FileDialog.Available) UIFactory.Button("ImportWorld", footer, Loc.Get("world.import"), ImportWorld, 245f, 58f, 22f);
+            UIFactory.Button("ImportWorld", footer, Loc.Get("world.import"), ImportWorld, 245f, 58f, 22f);
             UIFactory.Button("Back", footer, Loc.Get("menu.back"), ShowMain, 190f, 58f, 22f);
 
             worldMessage = UIFactory.Text("WorldMessage", panel, "", 18f, UIFactory.Ember, TextAlignmentOptions.Center);
@@ -331,7 +331,7 @@ namespace LastEmber.UI
             }, 118f, 52f, 19f);
             UIFactory.Button("Privacy", actions, Loc.Get(PrivacyKey(privacy, world.alwaysOpen)), () => ShowPrivacy(world), 118f, 52f, 16f);
             UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 118f, 52f, 18f);
-            if (FileDialog.Available) UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 118f, 52f, 18f);
+            UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 118f, 52f, 18f);
             UIFactory.Button("Delete", actions, Loc.Get("world.delete"), () => ShowDelete(world), 118f, 52f, 18f);
         }
 
@@ -401,12 +401,11 @@ namespace LastEmber.UI
             LoadWorld();
         }
 
-        private void ImportWorld()
+        private async void ImportWorld()
         {
-            string path = FileDialog.Open(Loc.Get("save.dialog.import"), SaveStore.Extension);
-            if (path == null) return;
-
-            var result = WorldLibrary.ImportWorld(path, out var world);
+            WorldRecord world = null;
+            var result = await FileDialog.Open(Loc.Get("save.dialog.import"), SaveStore.Extension, path => WorldLibrary.ImportWorld(path, out world));
+            if (result == null) return;
             if (result != SaveResult.Ok)
             {
                 worldMessage.text = Loc.Get("save.error." + result);
@@ -418,13 +417,11 @@ namespace LastEmber.UI
             worldMessage.text = Loc.Format("world.imported", world.name);
         }
 
-        private void ExportWorld(WorldRecord world)
+        private async void ExportWorld(WorldRecord world)
         {
             string fileName = SafeFileName(world.name) + "." + SaveStore.Extension;
-            string path = FileDialog.Save(Loc.Get("world.export.title"), SaveStore.Extension, fileName);
-            if (path == null) return;
-
-            var result = WorldLibrary.ExportWorld(world.id, path);
+            var result = await FileDialog.Save(Loc.Get("world.export.title"), SaveStore.Extension, fileName, path => WorldLibrary.ExportWorld(world.id, path));
+            if (result == null) return;
             worldMessage.text = Loc.Get(result == SaveResult.Ok ? "save.exported" : "save.error." + result);
         }
 
