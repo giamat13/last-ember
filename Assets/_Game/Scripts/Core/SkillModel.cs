@@ -199,6 +199,8 @@ namespace LastEmber.Core
         public float CraftSpeed => 1f + Level01(Skill.Hands) * tuning.craftSpeedBonus;
         public float SaveIngredientChance => Level01(Skill.Hands) * tuning.saveIngredientChance;
         public float ExtraYieldChance => Level01(Skill.Gathering) * tuning.extraYieldChance;
+        /// <summary>Share of a knapped blade's durability these hands get out of the stone.</summary>
+        public float KnapQuality => 0.75f + 0.25f * Level01(Skill.Hands);
         public float EmberLife => 1f + Level01(Skill.Hands) * tuning.emberLifeBonus;
         public float GatherSpeed => 1f + Level01(Skill.Gathering) * tuning.gatherSpeedBonus;
         public float Perception01 => Level01(Skill.Perception);

@@ -77,6 +77,8 @@ namespace LastEmber.Crafting
         public bool CanThrow(float throwing01) => throwable || (throwableWhenMastered && throwing01 >= 1f);
         [Tooltip("Uses before it breaks. 0 = unbreakable.")]
         public int durability;
+        [Tooltip("Knapped by hand: practised hands get the full durability, clumsy ones less.")]
+        public bool knapped;
         [Tooltip("Blows on ice count this many times (an antler pick bites into it).")]
         public float iceDamageFactor = 1f;
 

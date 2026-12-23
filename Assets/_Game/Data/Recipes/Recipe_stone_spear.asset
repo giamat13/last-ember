@@ -21,10 +21,16 @@ MonoBehaviour:
   ingredients:
   - item: {fileID: 11400000, guid: e7b0d02257fc60e4595c105d84156e92, type: 2}
     count: 1
+    anySkin: 0
+    alt: {fileID: 0}
   - item: {fileID: 11400000, guid: c0603ee0184795549a585923c61201fa, type: 2}
     count: 1
+    anySkin: 0
+    alt: {fileID: 11400000, guid: 9aaeb9ccbcf543744b1828ee0de08a10, type: 2}
   - item: {fileID: 11400000, guid: 6af470fbde85fc9428b9a9e56758f08e, type: 2}
     count: 1
+    anySkin: 0
+    alt: {fileID: 0}
   tools: []
   output: {fileID: 11400000, guid: bf99ff154fec9274cb814305c7e23d07, type: 2}
   outputCount: 1

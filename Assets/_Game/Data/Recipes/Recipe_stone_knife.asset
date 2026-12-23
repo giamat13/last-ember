@@ -22,12 +22,15 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: c0603ee0184795549a585923c61201fa, type: 2}
     count: 1
     anySkin: 0
+    alt: {fileID: 11400000, guid: 9aaeb9ccbcf543744b1828ee0de08a10, type: 2}
   - item: {fileID: 11400000, guid: e7b0d02257fc60e4595c105d84156e92, type: 2}
     count: 1
     anySkin: 0
+    alt: {fileID: 0}
   - item: {fileID: 11400000, guid: 4a649c9fd3616f24ea31c7d9851ffd6f, type: 2}
     count: 1
     anySkin: 0
+    alt: {fileID: 0}
   tools: []
   output: {fileID: 11400000, guid: 6bcbf9ffa2383af448e276e6dbe6bbdd, type: 2}
   outputCount: 1

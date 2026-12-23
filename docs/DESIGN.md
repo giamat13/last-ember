@@ -69,7 +69,7 @@ Start at end of summer. Nights are truly dark: without fire/torch only moon silh
 Weather: clear, cloudy, rain, fog, strong wind, snow, blizzard (winter). Rain puts out a fire without a roof. Fog shortens sight for player and animals.
 
 ## Materials & progression
-World: sticks, branches, leaves, plant fibre (rope), logs (axe), stone, flint (river & mountains), berries, roots.
+World: sticks, branches, leaves, plant fibre (rope), logs (axe), stone, flint (river & mountains), berries, roots. Flint nodules become flint blades (lasting sharp stones).
 Animals: hide, fur, sinew, bone, ivory (mammoth), fat.
 | Tier | Unlocks | Recipes |
 | --- | --- | --- |

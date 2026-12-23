@@ -204,6 +204,9 @@ MonoBehaviour:
   deadwoodPrefab: {fileID: 5472665454580165448, guid: eea3e42172a08cd44969b50ee50d17ec, type: 3}
   stickPrefab: {fileID: 3990934436853653011, guid: 808f0361a115de8408410911eac59007, type: 3}
   stonePrefab: {fileID: 1629777507290707435, guid: d0b9e93da466edc448536babb5140398, type: 3}
+  flintPrefab: {fileID: 1666019760366283574, guid: dfd7b28adb0cf504890482b52a186c7f, type: 3}
+  flintShareWater: 0.3
+  flintShareMountain: 0.35
   rocksPerChunk: 7
   bushesPerChunk: 3
   hazelnutsPerChunk: 3

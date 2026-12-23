@@ -12,11 +12,22 @@ namespace LastEmber.Crafting
         public int count;
         [Tooltip("Any skin in the bag counts (the item above is only the picture), whatever animal it came from.")]
         public bool anySkin;
-        public ItemAmount(ItemDefinition item, int count, bool anySkin = false) { this.item = item; this.count = count; this.anySkin = anySkin; }
+        [Tooltip("This counts too, used after the main item (a flint blade for a sharp stone).")]
+        public ItemDefinition alt;
+        public ItemAmount(ItemDefinition item, int count, bool anySkin = false) { this.item = item; this.count = count; this.anySkin = anySkin; alt = null; }
 
         /// <summary>How many of this ingredient the bag holds.</summary>
-        public int Held(Inventory inv) => anySkin ? inv.CountSkins() : inv.Count(item);
-        public bool Take(Inventory inv) => anySkin ? inv.RemoveSkins(count) : inv.Remove(item, count);
+        public int Held(Inventory inv) => anySkin ? inv.CountSkins() : inv.Count(item) + (alt != null ? inv.Count(alt) : 0);
+        public bool Take(Inventory inv)
+        {
+            if (anySkin) return inv.RemoveSkins(count);
+            if (alt == null) return inv.Remove(item, count);
+            if (Held(inv) < count) return false;
+            int main = Math.Min(count, inv.Count(item));
+            if (main > 0) inv.Remove(item, main);
+            if (count > main) inv.Remove(alt, count - main);
+            return true;
+        }
     }
 
     [Serializable]

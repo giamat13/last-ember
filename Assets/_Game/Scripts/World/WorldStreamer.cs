@@ -678,7 +678,7 @@ namespace LastEmber.World
 
             foreach (var o in d.objects)
             {
-                if (o.kind == GroundObjectKind.Stick || o.kind == GroundObjectKind.Stone) { chunk.loose.Add(o); continue; }
+                if (o.kind == GroundObjectKind.Stick || o.kind == GroundObjectKind.Stone || o.kind == GroundObjectKind.Flint) { chunk.loose.Add(o); continue; }
                 GameObject prefab = null;
                 Transform parent = null;
                 switch (o.kind)

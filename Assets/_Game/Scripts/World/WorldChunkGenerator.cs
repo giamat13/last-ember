@@ -608,10 +608,20 @@ namespace LastEmber.World
                 float sc = Range(r, s.stoneScale.x, s.stoneScale.y);
                 d.objects.Add(new GroundObject
                 {
-                    kind = GroundObjectKind.Stone, id = id++, position = new Vector3(x, d.HeightAt(x, z) + 0.03f * sc, z),
+                    // some river and mountain stones are flint; picked by place, so the stones keep their saved ids
+                    kind = IsFlint(noise, s, x, z, wet) ? GroundObjectKind.Flint : GroundObjectKind.Stone,
+                    id = id++, position = new Vector3(x, d.HeightAt(x, z) + 0.03f * sc, z),
                     yaw = Range(r, 0f, 360f), scale = sc,
                 });
             });
+        }
+
+        private static bool IsFlint(WorldNoise noise, WorldGenSettings s, float x, float z, bool wet)
+        {
+            float share = noise.BiomeAt(x, z) == Biome.Mountains ? s.flintShareMountain : wet ? s.flintShareWater : 0f;
+            if (share <= 0f) return false;
+            var r = new System.Random(Hash(noise.Seed, Mathf.RoundToInt(x * 10f), Mathf.RoundToInt(z * 10f), 106));
+            return r.NextDouble() < share;
         }
 
         /// <summary>One random point in every square of a grid over the chunk.</summary>

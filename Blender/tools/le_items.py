@@ -913,3 +913,20 @@ def item_stone_knife(seed=53):
     _bake_item('Item_StoneKnife', ob, 2048, max_smooth=0.65)
     return ob
 ITEMS["stone_knife"] = item_stone_knife
+
+
+def item_flint(seed=104):
+    """A dark flint nodule ~11 x 8 x 6 cm, a bit larger than a river stone, chalky rind at one end."""
+    hi = _new("SM_Item_Flint", cobble((0.055, 0.04, 0.03), seed), [flint_material("SRC_FlintNodule", cortex_y=0.012)])
+    decimate(hi, 0.36)
+    _bake_item("Item_Flint", hi, 512, max_smooth=0.7)
+    return hi
+
+
+def item_flint_blade(seed=105):
+    """A long knapped flint blade ~12 x 4 cm: longer and thinner than the sharp stone."""
+    ob = _new("SM_Item_FlintBlade", flint_piece(0.022, 0.062, 0.009, seed, leaf=True), [flint_material("SRC_FlintBladeStone", cortex_y=0.05)], 25)
+    _bake_item("Item_FlintBlade", ob, 512, max_smooth=0.75)
+    return ob
+ITEMS["flint"] = item_flint
+ITEMS["flint_blade"] = item_flint_blade

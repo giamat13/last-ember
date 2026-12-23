@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1869286628b621240ba75686dc5508ea, type: 3}
+  m_Name: Item_flint
+  m_EditorClassIdentifier: LastEmber.Runtime::LastEmber.Crafting.ItemDefinition
+  id: flint
+  displayName: Flint
+  description: 
+  category: 0
+  weightKg: 0.35
+  maxStack: 10
+  icon: {fileID: 3227376676126364633, guid: 456a98f76e3d2f94088c777a5af7fe23, type: 3}
+  iconColor: {r: 0.2, g: 0.18, b: 0.16, a: 1}
+  worldPrefab: {fileID: 1666019760366283574, guid: dfd7b28adb0cf504890482b52a186c7f, type: 3}
+  heldPosition: {x: 0, y: 0, z: 0}
+  heldEuler: {x: 0, y: 0, z: 0}
+  heldScale: 1
+  hungerRestore: 0
+  thirstRestore: 0
+  healthChange: 0
+  treatsWounds: 0
+  curesInfection: 0
+  splint: 0
+  poisonChance: 0
+  vision: 0
+  unknownName: 
+  poisonDelayHours: 0
+  poisonStrength: 1
+  spoilDays: 0
+  cookedResult: {fileID: 0}
+  smokedResult: {fileID: 0}
+  leftover: {fileID: 0}
+  leftoverChance: 0
+  toolType: 0
+  damage: 4
+  reach: 2
+  swingSeconds: 0
+  staminaFactor: 1
+  throwable: 0
+  throwSpeed: 22
+  throwableWhenMastered: 0
+  durability: 0
+  knapped: 0
+  iceDamageFactor: 1
+  fuelMinutes: 0
+  smokeMinutes: 0
+  flameproof: 0
+  rarity: 0
+  standsUpright: 0
+  extraSlots: 0
+  placedPrefab: {fileID: 0}
+  carryFactor: 1
+  damagePerKg: 0
+  grip: 0
+  burnMinutes: 0
+  burntResult: {fileID: 0}
+  smoulders: 0
+  refuelItem: {fileID: 0}
+  weakAt: 0
+  clothingSlot: 0
+  insulationC: 0
+  isSkin: 0
+  handDamageOnGather: 0
+  protectsHands: 0
+  isCup: 0
+  cupCoolMinutes: 300
+  cupOnFire: 0
+  cupSoftensMinutes: 0
+  cupInnerRadius: 0.035
+  cupInnerBottom: 0.01
+  cupInnerTop: 0.07
+  driesInto: {fileID: 0}
+  dryMinutes: 0
+  burstsInFire: 0
+  firesInto: {fileID: 0}
+  fireMinutes: 0
+  fireCrackChance: 0

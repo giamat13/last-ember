@@ -25,7 +25,8 @@ namespace LastEmber.World
                 while (go == null && stack.Count > 0) go = stack.Pop();
             if (go == null)
             {
-                var prefab = o.kind == GroundObjectKind.Stick ? settings.stickPrefab : settings.stonePrefab;
+                var prefab = o.kind == GroundObjectKind.Stick ? settings.stickPrefab
+                    : o.kind == GroundObjectKind.Flint ? settings.flintPrefab : settings.stonePrefab;
                 if (prefab == null) return null;
                 go = Object.Instantiate(prefab, o.position, rot, parent);
                 // Aimable but never in the way: the player walks over them and they do not block building.

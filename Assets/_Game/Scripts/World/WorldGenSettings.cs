@@ -178,6 +178,10 @@ namespace LastEmber.World
         public GameObject deadwoodPrefab;
         public GameObject stickPrefab;
         public GameObject stonePrefab;
+        public GameObject flintPrefab;
+        [Tooltip("Share of the stones by water / in the mountains that are flint (#104).")]
+        [Range(0f, 1f)] public float flintShareWater = 0.3f;
+        [Range(0f, 1f)] public float flintShareMountain = 0.35f;
         public int rocksPerChunk = 7;
         public int bushesPerChunk = 3;
         public int hazelnutsPerChunk = 3;

@@ -70,6 +70,7 @@ namespace LastEmber.Crafting
             current = null;
             if (!RecipeBook.ConsumeIngredients(r, ctx.Bag.Inventory)) return;
             ctx.Bag.Give(r.output, Mathf.Max(1, r.outputCount));
+            if (r.output != null && r.output.knapped) Knap(r.output);
             // Practised hands sometimes have material left over.
             if (r.ingredients.Count > 0 && Random.value < ctx.Skills.Model.SaveIngredientChance
                 && ctx.Bag.Give(r.ingredients[0].item, 1) > 0)
@@ -79,6 +80,18 @@ namespace LastEmber.Crafting
             GameEvents.ItemCrafted(r.output != null ? r.output.id : r.id);
             if (queued > 0 && CanCraft(r)) { queued--; current = r; progress = 0f; } // before the screens refresh
             GameEvents.InventoryChanged();
+        }
+
+        /// <summary>The blade just made (still unused) takes its quality from the hands that knapped it.</summary>
+        private void Knap(ItemDefinition blade)
+        {
+            var inv = ctx.Bag.Inventory;
+            for (int i = inv.SlotCount - 1; i >= 0; i--)
+            {
+                if (inv[i] == null || inv[i].item != blade || inv[i].durabilityLeft != blade.durability) continue;
+                inv[i].durabilityLeft = Mathf.RoundToInt(blade.durability * ctx.Skills.Model.KnapQuality);
+                return;
+            }
         }
 
         /// <summary>Called by build mode once a structure is placed.</summary>
