@@ -82,7 +82,7 @@ namespace LastEmber.Player
             if (!spoiled && item.poisonDelayHours > 0f) ctx.Vitals.PoisonLater(item);
             // you learn a mushroom by eating it (a deadly one only when its poison starts)
             else if (!spoiled && ItemKnowledge.Learn(item.id) && !string.IsNullOrEmpty(item.unknownName))
-                GameEvents.Message(Loc.Format("msg.tasted", item.displayName), MessageKind.Ambient);
+                GameEvents.Message(Loc.Format("msg.tasted", item.Title), MessageKind.Ambient);
             if (item.vision && !spoiled && TryGetComponent<PlayerVision>(out var vision)) vision.Begin();
             if (item.leftover != null && Random.value < item.leftoverChance) DropLeftover(item.leftover);
             return true;

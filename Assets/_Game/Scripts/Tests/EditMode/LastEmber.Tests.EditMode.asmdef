@@ -2,6 +2,9 @@
     "name": "LastEmber.Tests.EditMode",
     "rootNamespace": "LastEmber.Tests",
     "references": [
+        "Unity.Localization",
+        "LastEmber.Editor",
+        "Unity.Localization.Editor",
         "LastEmber.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

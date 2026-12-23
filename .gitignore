@@ -84,3 +84,7 @@ TestResults-*.xml
 .wrangler/
 
 __pycache__/
+
+# Addressables (localization tables) build output
+/Assets/AddressableAssetsData/*/*.bin*
+/Assets/StreamingAssets/aa*

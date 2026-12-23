@@ -66,7 +66,7 @@ namespace LastEmber.World
             return bag;
         }
 
-        public string GetDisplayName(PlayerContext p) => "Your things";
+        public string GetDisplayName(PlayerContext p) => Loc.Get("name.dropped");
         public string GetActionLabel(PlayerContext p) => Loc.Get("hud.pickup");
         public float GetHoldSeconds(PlayerContext p) => 0.5f;
 

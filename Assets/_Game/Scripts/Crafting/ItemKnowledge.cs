@@ -20,7 +20,7 @@ namespace LastEmber.Crafting
 
         /// <summary>The name to show: the real one once known, else what it looks like.</summary>
         public static string Name(ItemDefinition item) =>
-            item == null ? "" : IsKnown(item) ? item.displayName : item.unknownName;
+            item == null ? "" : IsKnown(item) ? item.Title : item.UnknownTitle;
 
         /// <summary>Known, and known to hurt you: the eye now sees it as poison.</summary>
         public static bool KnownPoisonous(ItemDefinition item) =>

@@ -12,6 +12,8 @@ namespace LastEmber.AI
     {
         public string id;
         public string displayName;
+        /// <summary>The name to show, in the player's language.</summary>
+        public string Title => Loc.Name("fish", id, displayName);
         public Fish prefab;
         [Tooltip("The whole fish you get when it is caught (raw, spoils, cooks on the fire).")]
         public ItemDefinition item;

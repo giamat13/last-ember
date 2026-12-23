@@ -429,7 +429,7 @@ namespace LastEmber.Building
 
         public string GetDisplayName(PlayerContext p)
         {
-            string name = lit ? "Campfire" : EmbersHot ? "Glowing embers" : "Fire pit";
+            string name = lit ? Loc.Get("name.campfire") : EmbersHot ? Loc.Get("name.embers") : Loc.Get("name.firepit");
             return TryGetComponent<HearthStones>(out var h) && h.Level > 0
                 ? RarityText.Tagged(Loc.Format("hearth.name", name, h.Level), h.Rarity) : name;
         }

@@ -164,7 +164,7 @@ namespace LastEmber.Player
                     PlayerAudio.PlayAt(target is LastEmber.World.IceSheet ? PlayerAudio.Sfx.HitHard : PlayerAudio.Sfx.HitFlesh, hit.point);
                     ctx.Look.Shake(heavy ? 0.16f : 0.08f);
                     if (heavy) hands.HitStop(impactPause);
-                    if (item != null && ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Format("msg.toolbroke", item.displayName.ToLowerInvariant()));
+                    if (item != null && ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Format("msg.toolbroke", item.Title.ToLowerInvariant()));
                 }
                 else
                 {
@@ -182,7 +182,7 @@ namespace LastEmber.Player
                         ctx.Look.Jolt(chopJolt * blow);
                         hands.HitStop(impactPause * blow);
                         GameEvents.SkillPractice(Skill.Strength, "chop");
-                        if (ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Format("msg.toolbroke", item.displayName.ToLowerInvariant()));
+                        if (ctx.Bag.Inventory.WearSlot(selected)) GameEvents.Message(Loc.Format("msg.toolbroke", item.Title.ToLowerInvariant()));
                     }
                     else
                     {

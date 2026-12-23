@@ -169,7 +169,7 @@ namespace LastEmber.UI
                 can[r] = crafting.CanCraft(r);
                 if (tab != 0 && CategoryOf(r) != tab) continue;
                 if (canOnly && !can[r]) continue;
-                if (query.Length > 0 && r.displayName.IndexOf(query, System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (query.Length > 0 && r.Title.IndexOf(query, System.StringComparison.OrdinalIgnoreCase) < 0) continue;
                 shownList.Add(r);
             }
             // What you can make now first, then by tier, then by name.
@@ -177,7 +177,7 @@ namespace LastEmber.UI
             {
                 int c = can[b].CompareTo(can[a]);
                 if (c == 0) c = a.tier.CompareTo(b.tier);
-                return c != 0 ? c : string.Compare(a.displayName, b.displayName, System.StringComparison.OrdinalIgnoreCase);
+                return c != 0 ? c : string.Compare(a.Title, b.Title, System.StringComparison.OrdinalIgnoreCase);
             });
             empty.enabled = shownList.Count == 0;
             empty.text = Loc.Get(known.Count == 0 ? "hud.nothingcraftable" : "craft.nomatch");
@@ -219,7 +219,7 @@ namespace LastEmber.UI
                     dot.raycastTarget = false;
                     dot.rectTransform.Anchor(topLeft, topLeft, topLeft, new Vector2(4f, -4f), new Vector2(14f, 14f));
                 }
-                var name = UIFactory.Text("Name", cr, r.displayName, 24f, ok0 ? UIFactory.Ink : UIFactory.InkDim, TextAlignmentOptions.MidlineLeft);
+                var name = UIFactory.Text("Name", cr, r.Title, 24f, ok0 ? UIFactory.Ink : UIFactory.InkDim, TextAlignmentOptions.MidlineLeft);
                 name.fontStyle = FontStyles.SmallCaps;
                 name.characterSpacing = 2f;
                 name.overflowMode = TextOverflowModes.Ellipsis;

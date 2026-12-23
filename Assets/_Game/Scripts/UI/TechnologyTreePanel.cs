@@ -308,7 +308,7 @@ namespace LastEmber.UI
 
             var recipes = byId.Values
                 .OrderBy(r => r.tier)
-                .ThenBy(r => r.displayName, System.StringComparer.Ordinal)
+                .ThenBy(r => r.Title, System.StringComparer.Ordinal)
                 .ToList();
 
             var depths = new Dictionary<string, int>();
@@ -343,7 +343,7 @@ namespace LastEmber.UI
             {
                 int tier = a.tier.CompareTo(b.tier);
                 return tier != 0 ? tier :
-                    string.Compare(a.displayName, b.displayName, System.StringComparison.Ordinal);
+                    string.Compare(a.Title, b.Title, System.StringComparison.Ordinal);
             };
             roots.Sort(byName);
             foreach (var list in children.Values) list.Sort(byName);
@@ -488,7 +488,7 @@ namespace LastEmber.UI
             icon.preserveAspect = true;
             if (!known) icon.color = new Color(0.7f, 0.68f, 0.63f, available ? 0.9f : 0.52f);
 
-            var name = UIFactory.Text("Name", image.rectTransform, recipe.displayName, 19f,
+            var name = UIFactory.Text("Name", image.rectTransform, recipe.Title, 19f,
                 known ? UIFactory.Ink : available ? new Color(0.91f, 0.84f, 0.71f) : UIFactory.InkDim,
                 TextAlignmentOptions.MidlineLeft);
             name.fontStyle = FontStyles.SmallCaps;
@@ -553,12 +553,12 @@ namespace LastEmber.UI
             detailIcon.sprite = sprite;
             detailIcon.color = sprite != null ? Color.white : Color.clear;
 
-            detailTitle.text = recipe.displayName;
+            detailTitle.text = recipe.Title;
             detailStatus.text = known ? Loc.Get("tree.known")
                 : available ? Loc.Get("tree.ready") : Loc.Get("tree.locked");
             detailStatus.color = known ? UIFactory.Ember
                 : available ? new Color(0.92f, 0.72f, 0.43f) : UIFactory.InkDim;
-            detailDescription.text = !string.IsNullOrWhiteSpace(recipe.idea) ? recipe.idea
+            detailDescription.text = !string.IsNullOrWhiteSpace(recipe.idea) ? recipe.IdeaText
                 : recipe.IsStructure ? Loc.Get("tree.description.structure")
                 : recipe.IsInsight ? Loc.Get("tree.description.insight")
                 : Loc.Get("tree.description.recipe");
@@ -575,7 +575,7 @@ namespace LastEmber.UI
                     bool met = crafting.Book.KnownIds.Contains(id);
                     requirements.Append(met ? "✓  " : "×  ");
                     requirements.Append(byId.TryGetValue(id, out var prerequisite)
-                        ? prerequisite.displayName : id);
+                        ? prerequisite.Title : id);
                     if (!met) requirements.Append("  —  ").Append(Loc.Get("tree.locked"));
                 }
             }

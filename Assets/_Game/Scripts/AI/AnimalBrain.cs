@@ -333,7 +333,7 @@ namespace LastEmber.AI
             if (carcass == null) carcass = gameObject.AddComponent<Carcass>();
             carcass.enabled = true;
             carcass.Init(this);
-            if (!restoring && !killedByAnimal) GameEvents.Message(Loc.Format("msg.killed", definition.displayName));
+            if (!restoring && !killedByAnimal) GameEvents.Message(Loc.Format("msg.killed", definition.Title));
             enabled = false;
         }
 

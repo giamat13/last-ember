@@ -1,0 +1,5844 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Game Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Game
+  m_TableCollectionNameGuidString: 62e849d9fa5b91e4593b9fe5d6c9ca3d
+  m_Entries:
+  - m_Id: 4000231424
+    m_Key: game.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008640
+    m_Key: inv.basket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008641
+    m_Key: inv.carry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008642
+    m_Key: inv.slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008643
+    m_Key: unit.kg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008644
+    m_Key: unit.days
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008645
+    m_Key: unit.m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008646
+    m_Key: unit.min
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008647
+    m_Key: inv.spoiled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008648
+    m_Key: state.sick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008649
+    m_Key: state.wet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008650
+    m_Key: state.air
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008651
+    m_Key: state.fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008652
+    m_Key: inv.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008653
+    m_Key: inv.type
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008654
+    m_Key: inv.weight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008655
+    m_Key: inv.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008656
+    m_Key: inv.inhand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008657
+    m_Key: inv.bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008658
+    m_Key: inv.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008659
+    m_Key: inv.none.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008660
+    m_Key: inv.none.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008661
+    m_Key: inv.none.details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008662
+    m_Key: inv.nodescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008663
+    m_Key: inv.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008664
+    m_Key: inv.drop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008665
+    m_Key: inv.tieon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008666
+    m_Key: inv.eat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008667
+    m_Key: inv.takeoff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008668
+    m_Key: inv.wear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008669
+    m_Key: inv.uncover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008670
+    m_Key: inv.coverup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008671
+    m_Key: inv.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008672
+    m_Key: item.category.Food
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008673
+    m_Key: item.category.Tool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008674
+    m_Key: item.category.Weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008675
+    m_Key: item.category.Clothing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008676
+    m_Key: item.category.Material
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008677
+    m_Key: stat.poisonous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008678
+    m_Key: stat.hunger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008679
+    m_Key: stat.thirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008680
+    m_Key: stat.health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008681
+    m_Key: stat.spoils
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008682
+    m_Key: stat.cooked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008683
+    m_Key: stat.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008684
+    m_Key: stat.reach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008685
+    m_Key: stat.durability
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008686
+    m_Key: stat.fuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008687
+    m_Key: stat.warmth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008688
+    m_Key: stat.handprotection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008689
+    m_Key: stat.stack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008690
+    m_Key: stat.never
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008691
+    m_Key: stat.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008692
+    m_Key: air.bitter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008693
+    m_Key: air.freezing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008694
+    m_Key: air.cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008695
+    m_Key: air.cool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008696
+    m_Key: air.mild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008697
+    m_Key: air.warm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008698
+    m_Key: air.hot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008699
+    m_Key: hud.cheats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008700
+    m_Key: skills.motto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008701
+    m_Key: skills.summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008702
+    m_Key: skills.max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008703
+    m_Key: skills.tonext
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008704
+    m_Key: debug.command.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008705
+    m_Key: name.campfire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008706
+    m_Key: name.embers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008707
+    m_Key: name.firepit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008708
+    m_Key: name.rack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008709
+    m_Key: name.rack.smoke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008710
+    m_Key: name.rack.nofire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008711
+    m_Key: name.carcass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008712
+    m_Key: name.dropped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008713
+    m_Key: name.nettle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008714
+    m_Key: name.water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008715
+    m_Key: name.mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008716
+    m_Key: poison.deadly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008717
+    m_Key: poison.visions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008718
+    m_Key: poison.sickness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008719
+    m_Key: poison.stings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008720
+    m_Key: poison.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008721
+    m_Key: game.tagline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008722
+    m_Key: world.menu.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008723
+    m_Key: world.menu.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008724
+    m_Key: world.menu.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008725
+    m_Key: world.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008726
+    m_Key: world.create
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008727
+    m_Key: world.create.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008728
+    m_Key: world.create.action
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008729
+    m_Key: world.import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008730
+    m_Key: world.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008731
+    m_Key: world.name.placeholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008732
+    m_Key: world.name.default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008733
+    m_Key: world.name.required
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008734
+    m_Key: world.notstarted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008735
+    m_Key: world.days
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008736
+    m_Key: world.details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008737
+    m_Key: world.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008738
+    m_Key: world.rename
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008739
+    m_Key: world.export
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008740
+    m_Key: world.export.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008741
+    m_Key: world.delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008742
+    m_Key: world.rename.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008743
+    m_Key: world.delete.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008744
+    m_Key: world.delete.warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008745
+    m_Key: world.delete.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008746
+    m_Key: world.imported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008747
+    m_Key: world.loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008748
+    m_Key: tip.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008749
+    m_Key: tip.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008750
+    m_Key: tip.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008751
+    m_Key: tip.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008752
+    m_Key: tip.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008753
+    m_Key: tip.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008754
+    m_Key: tip.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008755
+    m_Key: tip.7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008756
+    m_Key: tip.8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008757
+    m_Key: tip.9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008758
+    m_Key: coop.join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008759
+    m_Key: world.privacy.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008760
+    m_Key: world.privacy.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008761
+    m_Key: world.privacy.solo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008762
+    m_Key: world.privacy.private
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008763
+    m_Key: world.privacy.private.always
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008764
+    m_Key: world.privacy.public
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008765
+    m_Key: world.privacy.public.always
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008766
+    m_Key: world.privacy.solo.long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008767
+    m_Key: world.privacy.private.long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008768
+    m_Key: world.privacy.private.always.long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008769
+    m_Key: world.privacy.public.long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008770
+    m_Key: world.privacy.public.always.long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008771
+    m_Key: cloud.syncing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008772
+    m_Key: cloud.synced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008773
+    m_Key: cloud.syncfailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008774
+    m_Key: cloud.error.DAMAGED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008775
+    m_Key: cloud.error.NOT_FOUND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008776
+    m_Key: coop.public.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008777
+    m_Key: coop.public.searching
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008778
+    m_Key: coop.public.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008779
+    m_Key: coop.public.row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008780
+    m_Key: coop.public.refresh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008781
+    m_Key: coop.join.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008782
+    m_Key: coop.join.placeholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008783
+    m_Key: coop.join.action
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008784
+    m_Key: coop.starting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008785
+    m_Key: coop.joining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008786
+    m_Key: coop.noworld
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008787
+    m_Key: coop.noname
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008788
+    m_Key: coop.name.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008789
+    m_Key: coop.name.rule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008790
+    m_Key: coop.name.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008791
+    m_Key: mod.nametaken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008792
+    m_Key: command.sent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008793
+    m_Key: command.from
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008794
+    m_Key: mod.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008795
+    m_Key: mod.denied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008796
+    m_Key: mod.nobody
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008797
+    m_Key: mod.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008798
+    m_Key: mod.ambiguous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008799
+    m_Key: mod.self
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008800
+    m_Key: mod.owner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008801
+    m_Key: mod.joined
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008802
+    m_Key: mod.kicked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008803
+    m_Key: mod.banned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008804
+    m_Key: mod.unbanned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008805
+    m_Key: mod.notbanned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008806
+    m_Key: mod.list
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008807
+    m_Key: mod.list.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008808
+    m_Key: mod.youkicked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008809
+    m_Key: mod.youbanned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008810
+    m_Key: op.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008811
+    m_Key: op.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008812
+    m_Key: deop.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008813
+    m_Key: op.notowner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008814
+    m_Key: cheat.denied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008815
+    m_Key: pvp.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008816
+    m_Key: afk.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008817
+    m_Key: afk.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008818
+    m_Key: afk.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008819
+    m_Key: afk.nothost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008820
+    m_Key: pvp.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008821
+    m_Key: pvp.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008822
+    m_Key: pvp.notowner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008823
+    m_Key: world.pvp.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008824
+    m_Key: world.pvp.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008825
+    m_Key: coop.tell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008826
+    m_Key: coop.told
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008827
+    m_Key: coop.heard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008828
+    m_Key: coop.heard.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008829
+    m_Key: look.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008830
+    m_Key: look.section.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008831
+    m_Key: look.section.face
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008832
+    m_Key: look.section.nose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008833
+    m_Key: look.section.mouth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008834
+    m_Key: look.section.hair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008835
+    m_Key: look.section.skin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008836
+    m_Key: look.section.clothes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008837
+    m_Key: look.male
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008838
+    m_Key: look.female
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008839
+    m_Key: look.height
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008840
+    m_Key: look.weight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008841
+    m_Key: look.muscle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008842
+    m_Key: look.age
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008843
+    m_Key: look.neck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008844
+    m_Key: look.headSize
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008845
+    m_Key: look.origin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008846
+    m_Key: look.african
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008847
+    m_Key: look.asian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008848
+    m_Key: look.shape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008849
+    m_Key: look.jaw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008850
+    m_Key: look.chin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008851
+    m_Key: look.cheeks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008852
+    m_Key: look.noseSize
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008853
+    m_Key: look.noseWidth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008854
+    m_Key: look.noseHump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008855
+    m_Key: look.noseTip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008856
+    m_Key: look.mouthWidth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008857
+    m_Key: look.lips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008858
+    m_Key: look.earsTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008859
+    m_Key: look.ears
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008860
+    m_Key: look.earShape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008861
+    m_Key: look.hairStyle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008862
+    m_Key: look.hair.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008863
+    m_Key: look.hair.short02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008864
+    m_Key: look.hair.long01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008865
+    m_Key: look.hair.braid01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008866
+    m_Key: look.hair.ponytail01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008867
+    m_Key: look.hair.bob01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008868
+    m_Key: look.hair.curly01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008869
+    m_Key: look.hairColor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008870
+    m_Key: look.skin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008871
+    m_Key: look.eyes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008872
+    m_Key: look.clothes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008873
+    m_Key: look.hints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008874
+    m_Key: look.random
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008875
+    m_Key: look.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008876
+    m_Key: account.button.out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008877
+    m_Key: account.button.in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008878
+    m_Key: account.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008879
+    m_Key: account.why
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008880
+    m_Key: account.email
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008881
+    m_Key: account.password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008882
+    m_Key: account.signin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008883
+    m_Key: account.signup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008884
+    m_Key: account.forgot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008885
+    m_Key: account.forgot.sent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008886
+    m_Key: account.signedin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008887
+    m_Key: account.name.choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008888
+    m_Key: account.name.placeholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008889
+    m_Key: account.name.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008890
+    m_Key: account.signout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008891
+    m_Key: account.working
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008892
+    m_Key: cloud.error.offline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008893
+    m_Key: cloud.error.other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008894
+    m_Key: cloud.error.EMAIL_EXISTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008895
+    m_Key: cloud.error.INVALID_EMAIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008896
+    m_Key: cloud.error.MISSING_EMAIL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008897
+    m_Key: cloud.error.MISSING_PASSWORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008898
+    m_Key: cloud.error.WEAK_PASSWORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008899
+    m_Key: cloud.error.INVALID_LOGIN_CREDENTIALS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008900
+    m_Key: cloud.error.EMAIL_NOT_FOUND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008901
+    m_Key: cloud.error.INVALID_PASSWORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008902
+    m_Key: cloud.error.USER_DISABLED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008903
+    m_Key: cloud.error.TOO_MANY_ATTEMPTS_TRY_LATER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008904
+    m_Key: cloud.error.NAME_INVALID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008905
+    m_Key: cloud.error.NAME_TAKEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008906
+    m_Key: cloud.error.SIGNED_OUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008907
+    m_Key: cloud.error.PERMISSION_DENIED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008908
+    m_Key: coop.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008909
+    m_Key: coop.code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008910
+    m_Key: coop.version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008911
+    m_Key: coop.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008912
+    m_Key: coop.rejoin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008913
+    m_Key: coop.shared.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008914
+    m_Key: coop.shared.busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008915
+    m_Key: coop.shared.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008916
+    m_Key: coop.shared.offline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008917
+    m_Key: coop.shared.update
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008918
+    m_Key: coop.public.always
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008919
+    m_Key: menu.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008920
+    m_Key: menu.human
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008921
+    m_Key: human.homosapiens.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008922
+    m_Key: human.homosapiens.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008923
+    m_Key: human.neanderthal.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008924
+    m_Key: human.neanderthal.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008925
+    m_Key: human.denisovan.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008926
+    m_Key: human.denisovan.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008927
+    m_Key: menu.seed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008928
+    m_Key: menu.seed.placeholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008929
+    m_Key: menu.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008930
+    m_Key: menu.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008931
+    m_Key: menu.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008932
+    m_Key: menu.mainmenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008933
+    m_Key: menu.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008934
+    m_Key: menu.load
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008935
+    m_Key: menu.import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008936
+    m_Key: menu.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008937
+    m_Key: save.dialog.import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008938
+    m_Key: save.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008939
+    m_Key: save.replace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008940
+    m_Key: save.exported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008941
+    m_Key: save.error.Missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008942
+    m_Key: save.error.Corrupt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008943
+    m_Key: save.error.Newer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008944
+    m_Key: save.error.Failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008945
+    m_Key: menu.statistics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008946
+    m_Key: menu.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008947
+    m_Key: settings.guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008948
+    m_Key: settings.guide.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008949
+    m_Key: settings.guide.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008950
+    m_Key: settings.guide.end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008951
+    m_Key: stats.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008952
+    m_Key: stats.general
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008953
+    m_Key: stats.items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008954
+    m_Key: stats.animals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008955
+    m_Key: stats.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008956
+    m_Key: stats.hours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008957
+    m_Key: stats.time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008958
+    m_Key: stats.days
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008959
+    m_Key: stats.longest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008960
+    m_Key: stats.deaths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008961
+    m_Key: stats.walked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008962
+    m_Key: stats.ran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008963
+    m_Key: stats.sneaked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008964
+    m_Key: stats.swum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008965
+    m_Key: stats.jumps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008966
+    m_Key: stats.meals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008967
+    m_Key: stats.drinks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008968
+    m_Key: stats.sleeps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008969
+    m_Key: stats.fires
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008970
+    m_Key: stats.built
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008971
+    m_Key: stats.taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008972
+    m_Key: stats.dealt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008973
+    m_Key: stats.item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008974
+    m_Key: stats.collected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008975
+    m_Key: stats.made
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008976
+    m_Key: stats.animal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008977
+    m_Key: stats.kills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008978
+    m_Key: stats.killedby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008979
+    m_Key: menu.paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008980
+    m_Key: menu.pause.status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008981
+    m_Key: menu.look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008982
+    m_Key: menu.pause.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008983
+    m_Key: tutorial.header
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008984
+    m_Key: tutorial.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008985
+    m_Key: tutorial.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008986
+    m_Key: tutorial.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008987
+    m_Key: tutorial.finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008988
+    m_Key: tutorial.stuck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008989
+    m_Key: tutorial.endkey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008990
+    m_Key: tutorial.endconfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008991
+    m_Key: tutorial.ended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008992
+    m_Key: tutorial.finished
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008993
+    m_Key: tutorial.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008994
+    m_Key: tutorial.welcome.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008995
+    m_Key: tutorial.welcome.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008996
+    m_Key: tutorial.look.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008997
+    m_Key: tutorial.look.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008998
+    m_Key: tutorial.walk.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202944
+    m_Key: tutorial.walk.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202945
+    m_Key: tutorial.stones.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202946
+    m_Key: tutorial.stones.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202947
+    m_Key: tutorial.sticks.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202948
+    m_Key: tutorial.sticks.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202949
+    m_Key: tutorial.bag.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202950
+    m_Key: tutorial.bag.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202951
+    m_Key: tutorial.ideas.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202952
+    m_Key: tutorial.ideas.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202953
+    m_Key: tutorial.hold.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202954
+    m_Key: tutorial.hold.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202955
+    m_Key: tutorial.rub.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202956
+    m_Key: tutorial.rub.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202957
+    m_Key: tutorial.pit.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202958
+    m_Key: tutorial.pit.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202959
+    m_Key: tutorial.light.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202960
+    m_Key: tutorial.light.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202961
+    m_Key: tutorial.feed.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202962
+    m_Key: tutorial.feed.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202963
+    m_Key: tutorial.warmth.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202964
+    m_Key: tutorial.warmth.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202965
+    m_Key: tutorial.gauges.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202966
+    m_Key: tutorial.gauges.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202967
+    m_Key: tutorial.drink.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202968
+    m_Key: tutorial.drink.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202969
+    m_Key: tutorial.eat.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202970
+    m_Key: tutorial.eat.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202971
+    m_Key: tutorial.sharp.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202972
+    m_Key: tutorial.sharp.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202973
+    m_Key: tutorial.tree.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202974
+    m_Key: tutorial.tree.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202975
+    m_Key: tutorial.skills.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202976
+    m_Key: tutorial.skills.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202977
+    m_Key: tutorial.night.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202978
+    m_Key: tutorial.night.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202979
+    m_Key: tutorial.end.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202980
+    m_Key: tutorial.end.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202981
+    m_Key: tutorial.learning.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202982
+    m_Key: tutorial.learning.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202983
+    m_Key: tutorial.need.stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202984
+    m_Key: tutorial.need.holdstick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202985
+    m_Key: tutorial.need.twosticks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202986
+    m_Key: tutorial.need.fireidea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202987
+    m_Key: tutorial.need.materials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202988
+    m_Key: tutorial.need.pit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202989
+    m_Key: tutorial.need.relight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202990
+    m_Key: tutorial.need.fuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202991
+    m_Key: tutorial.need.thirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202992
+    m_Key: tutorial.need.twostones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202993
+    m_Key: tutorial.need.sharpidea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202994
+    m_Key: tutorial.tip.header
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202995
+    m_Key: tutorial.tip.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202996
+    m_Key: tutorial.tip.offkey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202997
+    m_Key: tutorial.tip.offconfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202998
+    m_Key: tutorial.tip.danger.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202999
+    m_Key: tutorial.tip.danger.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203000
+    m_Key: tutorial.tip.death.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203001
+    m_Key: tutorial.tip.death.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203002
+    m_Key: tutorial.tip.hurt.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203003
+    m_Key: tutorial.tip.hurt.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203004
+    m_Key: tutorial.tip.cold.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203005
+    m_Key: tutorial.tip.cold.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203006
+    m_Key: tutorial.tip.thirsty.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203007
+    m_Key: tutorial.tip.thirsty.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203008
+    m_Key: tutorial.tip.hungry.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203009
+    m_Key: tutorial.tip.hungry.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203010
+    m_Key: tutorial.tip.tired.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203011
+    m_Key: tutorial.tip.tired.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203012
+    m_Key: tutorial.tip.water.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203013
+    m_Key: tutorial.tip.water.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203014
+    m_Key: tutorial.tip.carcass.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203015
+    m_Key: tutorial.tip.carcass.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203016
+    m_Key: tutorial.tip.raw.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203017
+    m_Key: tutorial.tip.raw.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203018
+    m_Key: tutorial.tip.unknown.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203019
+    m_Key: tutorial.tip.unknown.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203020
+    m_Key: tutorial.tip.spear.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203021
+    m_Key: tutorial.tip.spear.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203022
+    m_Key: tutorial.tip.torch.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203023
+    m_Key: tutorial.tip.torch.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203024
+    m_Key: tutorial.tip.ember.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203025
+    m_Key: tutorial.tip.ember.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203026
+    m_Key: tutorial.tip.rod.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203027
+    m_Key: tutorial.tip.rod.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203028
+    m_Key: tutorial.tip.bed.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203029
+    m_Key: tutorial.tip.bed.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203030
+    m_Key: tutorial.tip.trap.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203031
+    m_Key: tutorial.tip.trap.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203032
+    m_Key: tutorial.tip.build.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203033
+    m_Key: tutorial.tip.build.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203034
+    m_Key: tutorial.tip.idea.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203035
+    m_Key: tutorial.tip.idea.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203036
+    m_Key: tutorial.tip.skill.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203037
+    m_Key: tutorial.tip.skill.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203038
+    m_Key: tutorial.tip.throw.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203039
+    m_Key: tutorial.tip.throw.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203040
+    m_Key: season.spring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203041
+    m_Key: season.summer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203042
+    m_Key: season.autumn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203043
+    m_Key: season.winter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203044
+    m_Key: time.dawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203045
+    m_Key: time.morning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203046
+    m_Key: time.afternoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203047
+    m_Key: time.evening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203048
+    m_Key: time.night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203049
+    m_Key: settings.graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203050
+    m_Key: settings.sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203051
+    m_Key: settings.volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203052
+    m_Key: settings.invert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203053
+    m_Key: settings.effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203054
+    m_Key: settings.ambience
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203055
+    m_Key: settings.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203056
+    m_Key: quality.Low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203057
+    m_Key: quality.Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203058
+    m_Key: quality.High
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203059
+    m_Key: quality.Ultra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203060
+    m_Key: hud.interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203061
+    m_Key: hud.drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203062
+    m_Key: hud.cast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203063
+    m_Key: hud.break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203064
+    m_Key: world.tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203065
+    m_Key: hud.carve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203066
+    m_Key: carving.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203067
+    m_Key: carving.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203068
+    m_Key: carving.carve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203069
+    m_Key: carving.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203070
+    m_Key: carving.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203071
+    m_Key: stones.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203072
+    m_Key: stones.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203073
+    m_Key: stones.build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203074
+    m_Key: stones.pile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203075
+    m_Key: stones.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203076
+    m_Key: hud.takeapart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203077
+    m_Key: hud.letgo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203078
+    m_Key: msg.fewstones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203079
+    m_Key: msg.toohot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203080
+    m_Key: msg.takenapart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203081
+    m_Key: hud.pickup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203082
+    m_Key: hud.light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203083
+    m_Key: hud.takeember
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203084
+    m_Key: hud.lightember
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203085
+    m_Key: hud.lighttorch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203086
+    m_Key: hud.addfuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203087
+    m_Key: hud.cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203088
+    m_Key: hud.butcher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203089
+    m_Key: hud.skin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203090
+    m_Key: hud.pup.feed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203091
+    m_Key: hud.wolf.next.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203092
+    m_Key: hud.wolf.next.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203093
+    m_Key: hud.wolf.next.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203094
+    m_Key: hud.wolf.next.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203095
+    m_Key: hud.wolf.next.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203096
+    m_Key: hud.wolf.next.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203097
+    m_Key: msg.wolf.mode.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203098
+    m_Key: msg.wolf.mode.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203099
+    m_Key: msg.wolf.mode.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203100
+    m_Key: msg.wolf.mode.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203101
+    m_Key: msg.wolf.mode.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203102
+    m_Key: msg.wolf.mode.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203103
+    m_Key: msg.wolf.nohome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203104
+    m_Key: msg.wolf.knowshome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203105
+    m_Key: msg.wolf.arrived
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203106
+    m_Key: wolf.modename.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203107
+    m_Key: wolf.modename.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203108
+    m_Key: wolf.modename.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203109
+    m_Key: wolf.modename.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203110
+    m_Key: wolf.modename.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203111
+    m_Key: wolf.modename.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203112
+    m_Key: msg.wolf.toosmall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203113
+    m_Key: msg.wolf.hurt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203114
+    m_Key: msg.wolf.hungry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203115
+    m_Key: msg.wolf.ate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203116
+    m_Key: msg.wolf.fetched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203117
+    m_Key: msg.wolf.fetchedMany
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203118
+    m_Key: name.pup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203119
+    m_Key: name.tamewolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203120
+    m_Key: msg.pup.orphan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203121
+    m_Key: msg.pup.fed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203122
+    m_Key: msg.pup.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203123
+    m_Key: msg.pup.nomeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203124
+    m_Key: msg.pup.tamed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203125
+    m_Key: msg.pup.warn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203126
+    m_Key: hud.pup.pickup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203127
+    m_Key: msg.pup.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203128
+    m_Key: msg.pup.calloff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203129
+    m_Key: msg.pup.nopvp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203130
+    m_Key: msg.pup.restless
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203131
+    m_Key: msg.pup.jumps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203132
+    m_Key: msg.pup.wontcome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203133
+    m_Key: wolf.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203134
+    m_Key: wolf.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203135
+    m_Key: name.tamewolf.status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203136
+    m_Key: msg.pup.hungry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203137
+    m_Key: wolf.status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203138
+    m_Key: msg.pup.brings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203139
+    m_Key: msg.pup.scent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203140
+    m_Key: hud.dig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203141
+    m_Key: dig.ground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203142
+    m_Key: hud.setagain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203143
+    m_Key: name.snare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203144
+    m_Key: name.pit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203145
+    m_Key: trap.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203146
+    m_Key: trap.notdug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203147
+    m_Key: trap.set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203148
+    m_Key: trap.caught
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203149
+    m_Key: trap.sprung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203150
+    m_Key: trap.broken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203151
+    m_Key: trap.eaten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203152
+    m_Key: trap.rotted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203153
+    m_Key: msg.fellinpit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203154
+    m_Key: msg.pitready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203155
+    m_Key: msg.needtool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203156
+    m_Key: msg.trapneeds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203157
+    m_Key: msg.trapfull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203158
+    m_Key: msg.letgo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203159
+    m_Key: hud.gather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203160
+    m_Key: hud.weight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203161
+    m_Key: hud.inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203162
+    m_Key: hud.crafting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203163
+    m_Key: hud.craft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203164
+    m_Key: craft.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203165
+    m_Key: craft.tools
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203166
+    m_Key: craft.weapons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203167
+    m_Key: craft.clothing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203168
+    m_Key: craft.food
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203169
+    m_Key: craft.building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203170
+    m_Key: craft.other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203171
+    m_Key: craft.search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203172
+    m_Key: craft.canonly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203173
+    m_Key: craft.nomatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203174
+    m_Key: craft.anyhide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203175
+    m_Key: hud.nothingcraftable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203176
+    m_Key: tree.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203177
+    m_Key: tree.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203178
+    m_Key: tree.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203179
+    m_Key: tree.known
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203180
+    m_Key: tree.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203181
+    m_Key: tree.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203182
+    m_Key: tree.detail.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203183
+    m_Key: tree.requirements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203184
+    m_Key: tree.noRequirements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203185
+    m_Key: tree.discovery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203186
+    m_Key: tree.noClues
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203187
+    m_Key: tree.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203188
+    m_Key: tree.center
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203189
+    m_Key: tree.tier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203190
+    m_Key: tree.detail.about
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203191
+    m_Key: tree.detail.requirements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203192
+    m_Key: tree.detail.discovery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203193
+    m_Key: tree.detail.select
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203194
+    m_Key: tree.description.structure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203195
+    m_Key: tree.description.insight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203196
+    m_Key: tree.description.recipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203197
+    m_Key: tree.clue.materials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203198
+    m_Key: hud.need
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203199
+    m_Key: hud.tool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203200
+    m_Key: hud.nothingknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203201
+    m_Key: hud.dead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203202
+    m_Key: hud.dead.sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203203
+    m_Key: hud.dead.sub.oneLife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203204
+    m_Key: difficulty.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203205
+    m_Key: difficulty.Easy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203206
+    m_Key: difficulty.Easy.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203207
+    m_Key: difficulty.Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203208
+    m_Key: difficulty.Normal.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203209
+    m_Key: difficulty.Hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203210
+    m_Key: difficulty.Hard.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203211
+    m_Key: difficulty.TrueSurvival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203212
+    m_Key: difficulty.TrueSurvival.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203213
+    m_Key: debug.command.difficulty.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203214
+    m_Key: debug.command.difficulty.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203215
+    m_Key: debug.command.difficulty.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203216
+    m_Key: hud.respawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203217
+    m_Key: hud.build.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203218
+    m_Key: msg.idea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203219
+    m_Key: msg.saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203220
+    m_Key: msg.flake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203221
+    m_Key: msg.notinder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203222
+    m_Key: msg.rub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203223
+    m_Key: hud.rub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203224
+    m_Key: hud.drill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203225
+    m_Key: inv.swaphint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203226
+    m_Key: inv.cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203227
+    m_Key: inv.coverlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203228
+    m_Key: inv.cover.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203229
+    m_Key: inv.removecover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203230
+    m_Key: state.covered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203231
+    m_Key: inv.hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203232
+    m_Key: clue.SeeFire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203233
+    m_Key: clue.SeeScratch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203234
+    m_Key: clue.SeeSharpStone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203235
+    m_Key: clue.SeeHunter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203236
+    m_Key: clue.SeeOldTool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203237
+    m_Key: msg.crafted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203238
+    m_Key: msg.bagfull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203239
+    m_Key: msg.tooheavy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203240
+    m_Key: msg.firelit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203241
+    m_Key: msg.torchlit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203242
+    m_Key: msg.torchout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203243
+    m_Key: msg.torchburnt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203244
+    m_Key: msg.emberfilled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203245
+    m_Key: msg.emberweak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203246
+    m_Key: msg.emberdied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203247
+    m_Key: msg.emberwet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203248
+    m_Key: msg.needfungus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203249
+    m_Key: msg.firefailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203250
+    m_Key: msg.fireout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203251
+    m_Key: msg.needstick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203252
+    m_Key: msg.sick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203253
+    m_Key: msg.vomit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203254
+    m_Key: msg.legbroken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203255
+    m_Key: msg.splinted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203256
+    m_Key: msg.alreadysplinted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203257
+    m_Key: msg.notbroken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203258
+    m_Key: msg.leghealed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203259
+    m_Key: state.broken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203260
+    m_Key: state.splinted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203261
+    m_Key: debug.command.leg.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203262
+    m_Key: msg.wounded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203263
+    m_Key: msg.woundtreated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203264
+    m_Key: msg.infected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203265
+    m_Key: msg.infectioncured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203266
+    m_Key: msg.infectionpassed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203267
+    m_Key: state.wounded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203268
+    m_Key: state.infected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203269
+    m_Key: msg.drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203270
+    m_Key: msg.dig.root
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203271
+    m_Key: msg.drink.ice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203272
+    m_Key: msg.drink.spring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203273
+    m_Key: hud.brew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203274
+    m_Key: hud.reheat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203275
+    m_Key: hud.cup.fill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203276
+    m_Key: hud.cup.fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203277
+    m_Key: hud.cup.takeout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203278
+    m_Key: msg.cup.filled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203279
+    m_Key: msg.cup.filled.unfired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203280
+    m_Key: msg.cup.slumped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203281
+    m_Key: msg.cup.dry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203282
+    m_Key: msg.cup.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203283
+    m_Key: msg.cup.torn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203284
+    m_Key: msg.cup.shock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203285
+    m_Key: msg.cup.firing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203286
+    m_Key: msg.cup.fired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203287
+    m_Key: msg.cup.cracked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203288
+    m_Key: msg.cup.burst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203289
+    m_Key: msg.cup.water.boiling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203290
+    m_Key: msg.cup.water.perfect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203291
+    m_Key: msg.cup.water.warm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203292
+    m_Key: msg.cup.water.cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203293
+    m_Key: msg.cup.water.frozen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203294
+    m_Key: msg.tea.burn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203295
+    m_Key: msg.tea.frozen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203296
+    m_Key: msg.tea.drunk.boiling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203297
+    m_Key: msg.tea.drunk.perfect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203298
+    m_Key: msg.tea.drunk.warm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203299
+    m_Key: msg.tea.drunk.cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203300
+    m_Key: msg.tea.drunk.frozen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203301
+    m_Key: msg.tea.wound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203302
+    m_Key: msg.tea.stomach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203303
+    m_Key: msg.tea.bitter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203304
+    m_Key: msg.tea.brewed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203305
+    m_Key: msg.tea.hotwater
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203306
+    m_Key: msg.tea.reheated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203307
+    m_Key: tea.name.water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203308
+    m_Key: tea.name.tea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203309
+    m_Key: tea.name.frozen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203310
+    m_Key: tea.blend.wound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203311
+    m_Key: tea.blend.evening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203312
+    m_Key: tea.state.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203313
+    m_Key: tea.state.drying
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203314
+    m_Key: tea.state.boiling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203315
+    m_Key: tea.state.perfect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203316
+    m_Key: tea.state.warm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203317
+    m_Key: tea.state.cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203318
+    m_Key: tea.state.icing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203319
+    m_Key: tea.state.frozen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203320
+    m_Key: brew.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203321
+    m_Key: brew.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203322
+    m_Key: brew.bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203323
+    m_Key: brew.water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203324
+    m_Key: brew.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203325
+    m_Key: brew.brew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203326
+    m_Key: brew.heat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203327
+    m_Key: brew.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203328
+    m_Key: brew.fx.water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203329
+    m_Key: brew.fx.vision
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203330
+    m_Key: brew.fx.poison
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203331
+    m_Key: brew.fx.wounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203332
+    m_Key: brew.fx.fever
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203333
+    m_Key: brew.fx.stomach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203334
+    m_Key: brew.fx.health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203335
+    m_Key: brew.fx.hunger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203336
+    m_Key: brew.fx.thirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203337
+    m_Key: brew.fx.rest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203338
+    m_Key: brew.fx.stamina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203339
+    m_Key: brew.fx.warmth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203340
+    m_Key: brew.fx.bitter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203341
+    m_Key: brew.fx.taste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203342
+    m_Key: msg.ice.broken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203343
+    m_Key: msg.burn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203344
+    m_Key: msg.onfire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203345
+    m_Key: msg.doused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203346
+    m_Key: msg.cooked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203347
+    m_Key: msg.nettle_sting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203348
+    m_Key: msg.cave_art
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203349
+    m_Key: msg.spoiled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203350
+    m_Key: msg.needhide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203351
+    m_Key: msg.needcovertech
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203352
+    m_Key: msg.covered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203353
+    m_Key: msg.uncovered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203354
+    m_Key: msg.cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203355
+    m_Key: msg.hungry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203356
+    m_Key: msg.thirsty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203357
+    m_Key: msg.night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203358
+    m_Key: msg.notools
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203359
+    m_Key: msg.blocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203360
+    m_Key: msg.toolbroke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203361
+    m_Key: msg.strongwind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203362
+    m_Key: msg.rain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203363
+    m_Key: msg.fog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203364
+    m_Key: msg.thunder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203365
+    m_Key: msg.fireinrain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203366
+    m_Key: msg.firedoused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203367
+    m_Key: world.burningtree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203368
+    m_Key: msg.flood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203369
+    m_Key: msg.stormcoming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203370
+    m_Key: msg.rodbroke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203371
+    m_Key: msg.fishbite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203372
+    m_Key: msg.fishcaught
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203373
+    m_Key: msg.fishescaped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203374
+    m_Key: msg.junkcaught
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203375
+    m_Key: msg.junkrotten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203376
+    m_Key: msg.eat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203377
+    m_Key: msg.killed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203378
+    m_Key: msg.legend.slain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203379
+    m_Key: msg.legend.call.white_mammoth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203380
+    m_Key: msg.legend.call.old_bear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203381
+    m_Key: msg.butchered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203382
+    m_Key: msg.skinned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203383
+    m_Key: msg.wear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203384
+    m_Key: msg.takeoff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203385
+    m_Key: state.clothes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203386
+    m_Key: msg.speared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203387
+    m_Key: hud.hang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203388
+    m_Key: msg.hung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203389
+    m_Key: msg.smoked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203390
+    m_Key: msg.needknife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203391
+    m_Key: msg.neededge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203392
+    m_Key: msg.howl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203393
+    m_Key: msg.crafting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203394
+    m_Key: msg.respawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203395
+    m_Key: msg.dawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203396
+    m_Key: msg.christmas.gift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203397
+    m_Key: rarity.common
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203398
+    m_Key: rarity.rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203399
+    m_Key: rarity.veryrare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203400
+    m_Key: rarity.legendary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203401
+    m_Key: rarity.line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203402
+    m_Key: msg.rare.meteor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203403
+    m_Key: msg.rare.moon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203404
+    m_Key: msg.rare.gift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203405
+    m_Key: msg.rare.eclipse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203406
+    m_Key: msg.rare.hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203407
+    m_Key: msg.rare.hand2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203408
+    m_Key: msg.hearth.stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203409
+    m_Key: hearth.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203410
+    m_Key: rare.crater
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203411
+    m_Key: rare.hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203412
+    m_Key: rare.hand2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203413
+    m_Key: christmas.wish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203414
+    m_Key: msg.christmas.winter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203415
+    m_Key: christmas.wish.eve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203416
+    m_Key: debug.command.christmas.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203417
+    m_Key: debug.command.christmas.noworld
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203418
+    m_Key: debug.command.christmas.given
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203419
+    m_Key: debug.command.christmas.eve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203420
+    m_Key: menu.console.only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203421
+    m_Key: debug.command.christmas.nogift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203422
+    m_Key: debug.command.christmas.status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203423
+    m_Key: debug.command.christmas.fake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203424
+    m_Key: debug.command.christmas.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203425
+    m_Key: debug.command.christmas.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203426
+    m_Key: msg.respawn.bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203427
+    m_Key: msg.tired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203428
+    m_Key: msg.passout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203429
+    m_Key: msg.notsleepy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203430
+    m_Key: msg.tasted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203431
+    m_Key: msg.deadlysick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203432
+    m_Key: msg.visionstart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203433
+    m_Key: msg.visionfaint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203434
+    m_Key: msg.visionend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203435
+    m_Key: msg.visionidea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203436
+    m_Key: msg.sleepidea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203437
+    m_Key: msg.wake.self
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203438
+    m_Key: msg.wake.morning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203439
+    m_Key: msg.wake.rested
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203440
+    m_Key: msg.wake.poorly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203441
+    m_Key: msg.wake.poorly.cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203442
+    m_Key: msg.wake.poorly.hunger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203443
+    m_Key: msg.wake.poorly.thirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203444
+    m_Key: msg.wake.poorly.wet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203445
+    m_Key: msg.wake.poorly.pain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203446
+    m_Key: msg.wake.poorly.exposed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203447
+    m_Key: msg.wake.night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203448
+    m_Key: msg.wake.cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203449
+    m_Key: msg.wake.thirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203450
+    m_Key: msg.wake.hunger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203451
+    m_Key: msg.wake.danger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203452
+    m_Key: msg.wake.hurt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203453
+    m_Key: save.sleep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203454
+    m_Key: hud.sleeping
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203455
+    m_Key: hud.sleep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203456
+    m_Key: hud.sit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203457
+    m_Key: hud.standup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203458
+    m_Key: name.seat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203459
+    m_Key: name.furbed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203460
+    m_Key: msg.firstnight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203461
+    m_Key: msg.quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203462
+    m_Key: name.dead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203463
+    m_Key: name.bird.sparrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203464
+    m_Key: name.bird.bunting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203465
+    m_Key: name.bird.thrush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203466
+    m_Key: name.bird.ptarmigan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203467
+    m_Key: name.bird.raven
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203468
+    m_Key: death.Generic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203469
+    m_Key: death.Human
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203470
+    m_Key: death.Animal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203471
+    m_Key: death.Animal.wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203472
+    m_Key: death.Animal.wolf_pup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203473
+    m_Key: death.Animal.bear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203474
+    m_Key: death.Animal.smilodon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203475
+    m_Key: death.Animal.mammoth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203476
+    m_Key: death.Drowning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203477
+    m_Key: death.Sting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203478
+    m_Key: death.Fall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203479
+    m_Key: death.Starvation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203480
+    m_Key: death.Burn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203481
+    m_Key: death.Dehydration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203482
+    m_Key: death.Cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203483
+    m_Key: death.Poison
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203484
+    m_Key: hud.days
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203485
+    m_Key: hud.hint.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203486
+    m_Key: settings.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203487
+    m_Key: settings.fps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203488
+    m_Key: settings.renderscale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203489
+    m_Key: settings.shadows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203490
+    m_Key: settings.water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203491
+    m_Key: settings.advanced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203492
+    m_Key: settings.viewdistance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203493
+    m_Key: settings.grass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203494
+    m_Key: settings.adaptive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203495
+    m_Key: settings.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203496
+    m_Key: settings.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203497
+    m_Key: debug.command.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203498
+    m_Key: debug.command.speed.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203499
+    m_Key: debug.command.wound.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203500
+    m_Key: debug.command.wound.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203501
+    m_Key: debug.command.immortal.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203502
+    m_Key: debug.command.immortal.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203503
+    m_Key: debug.command.immortal.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203504
+    m_Key: debug.command.speed.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203505
+    m_Key: debug.command.burn.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203506
+    m_Key: debug.command.burn.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203507
+    m_Key: debug.command.burn.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203508
+    m_Key: debug.command.aim.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203509
+    m_Key: debug.command.aim.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203510
+    m_Key: debug.command.aim.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203511
+    m_Key: debug.command.human.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203512
+    m_Key: debug.command.human.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203513
+    m_Key: debug.command.human.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203514
+    m_Key: debug.command.need.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203515
+    m_Key: debug.command.need.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203516
+    m_Key: biome.ForestSteppe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203517
+    m_Key: biome.Tundra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203518
+    m_Key: biome.Lake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203519
+    m_Key: biome.Bog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203520
+    m_Key: biome.River
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203521
+    m_Key: biome.Steppe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203522
+    m_Key: biome.Forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203523
+    m_Key: biome.Mountains
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203524
+    m_Key: debug.command.biome.visual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203525
+    m_Key: debug.command.biome.here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203526
+    m_Key: debug.command.biome.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203527
+    m_Key: debug.command.biome.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203528
+    m_Key: debug.command.find.nonenear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203529
+    m_Key: debug.command.biome.found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203530
+    m_Key: debug.command.right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203531
+    m_Key: debug.command.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203532
+    m_Key: debug.command.tp.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203533
+    m_Key: debug.command.tp.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203534
+    m_Key: debug.command.season.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203535
+    m_Key: debug.command.season.already
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203536
+    m_Key: debug.command.season.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203537
+    m_Key: debug.command.find.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203538
+    m_Key: debug.command.freeze.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203539
+    m_Key: debug.command.freeze.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203540
+    m_Key: debug.command.time.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203541
+    m_Key: debug.command.time.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203542
+    m_Key: debug.command.weather.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203543
+    m_Key: debug.command.weather.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203544
+    m_Key: debug.command.weather.state
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203545
+    m_Key: debug.command.weather.storm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203546
+    m_Key: debug.command.weather.stormnow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203547
+    m_Key: debug.command.weather.nostorm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203548
+    m_Key: debug.command.snow.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203549
+    m_Key: debug.command.snow.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203550
+    m_Key: debug.command.snow.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203551
+    m_Key: debug.command.call.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203552
+    m_Key: debug.command.call.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203553
+    m_Key: debug.command.smoke.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203554
+    m_Key: debug.command.smoke.nofire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203555
+    m_Key: debug.command.smoke.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203556
+    m_Key: debug.command.fog.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203557
+    m_Key: debug.command.fog.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203558
+    m_Key: debug.command.fog.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203559
+    m_Key: debug.command.cheats.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203560
+    m_Key: debug.command.cheats.last
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203561
+    m_Key: debug.command.cheat.history.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203562
+    m_Key: debug.command.cheat.history.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203563
+    m_Key: debug.command.cheat.history.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203564
+    m_Key: debug.command.cheat.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203565
+    m_Key: debug.command.skill.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203566
+    m_Key: debug.command.skill.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203567
+    m_Key: debug.command.skill.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203568
+    m_Key: debug.command.skill.xp.invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203569
+    m_Key: debug.command.skill.xp.added
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203570
+    m_Key: debug.command.skill.xp.set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203571
+    m_Key: debug.command.skill.level.invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203572
+    m_Key: debug.command.skill.level.add.invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203573
+    m_Key: debug.command.skill.level.added
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203574
+    m_Key: debug.command.skill.level.set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203575
+    m_Key: debug.command.give.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203576
+    m_Key: debug.command.tea.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203577
+    m_Key: debug.command.unknown.item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203578
+    m_Key: debug.command.given
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203579
+    m_Key: debug.command.give.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203580
+    m_Key: debug.command.unlock.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203581
+    m_Key: debug.command.unknown.technology
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203582
+    m_Key: debug.command.already.unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203583
+    m_Key: debug.command.unlock.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203584
+    m_Key: debug.command.unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203585
+    m_Key: debug.command.place.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203586
+    m_Key: debug.command.placed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203587
+    m_Key: debug.command.spawn.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203588
+    m_Key: debug.command.spawn.distance.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203589
+    m_Key: debug.command.spawn.position.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203590
+    m_Key: debug.command.spawn.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203591
+    m_Key: debug.command.spawn.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203592
+    m_Key: debug.command.spawned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203593
+    m_Key: vital.hunger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203594
+    m_Key: vital.thirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203595
+    m_Key: vital.warmth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203596
+    m_Key: vital.health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203597
+    m_Key: vital.stamina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203598
+    m_Key: vital.air
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203599
+    m_Key: ui.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203600
+    m_Key: learn.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203601
+    m_Key: learn.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203602
+    m_Key: learn.topics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203603
+    m_Key: learn.answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203604
+    m_Key: learn.answer.placeholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203605
+    m_Key: learn.hint.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203606
+    m_Key: learn.check
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203607
+    m_Key: learn.check.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203608
+    m_Key: learn.badge.mistake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203609
+    m_Key: learn.badge.review
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203610
+    m_Key: learn.streak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203611
+    m_Key: learn.sparks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203612
+    m_Key: learn.rank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203613
+    m_Key: learn.owed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203614
+    m_Key: learn.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203615
+    m_Key: learn.reward.lucky
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203616
+    m_Key: learn.reward.mended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203617
+    m_Key: learn.reward.streak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203618
+    m_Key: learn.result.correct
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203619
+    m_Key: learn.result.wrong
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203620
+    m_Key: learn.result.comeback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203621
+    m_Key: learn.result.yours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203622
+    m_Key: learn.result.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203623
+    m_Key: learn.result.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203624
+    m_Key: learn.result.similar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203625
+    m_Key: learn.why.pi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203626
+    m_Key: learn.why.sign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203627
+    m_Key: learn.why.half
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203628
+    m_Key: learn.why.radius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203629
+    m_Key: learn.why.third
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203630
+    m_Key: learn.why.decimal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203631
+    m_Key: learn.why.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203632
+    m_Key: learn.why.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203633
+    m_Key: learn.question.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203634
+    m_Key: learn.solved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203635
+    m_Key: learn.pause.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203636
+    m_Key: learn.load.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203637
+    m_Key: learn.load.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203638
+    m_Key: learn.empty.topic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203639
+    m_Key: learn.question.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203640
+    m_Key: learn.previously.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203641
+    m_Key: learn.answer.invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203642
+    m_Key: learn.answer.correct
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203643
+    m_Key: learn.answer.wrong
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203644
+    m_Key: learn.answer.reveal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203645
+    m_Key: learn.hint.prefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203646
+    m_Key: settings.learn.ember
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203647
+    m_Key: settings.configure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203648
+    m_Key: learn.settings.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203649
+    m_Key: update.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203650
+    m_Key: update.downloading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203651
+    m_Key: update.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203652
+    m_Key: update.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203653
+    m_Key: learn.settings.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203654
+    m_Key: learn.settings.enabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203655
+    m_Key: learn.settings.calculator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203656
+    m_Key: learn.calc.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203657
+    m_Key: learn.calc.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203658
+    m_Key: learn.calc.use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203659
+    m_Key: learn.calc.invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203660
+    m_Key: learn.settings.balance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203661
+    m_Key: learn.settings.learning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203662
+    m_Key: learn.settings.game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203663
+    m_Key: learn.settings.topics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203664
+    m_Key: learn.settings.selected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203665
+    m_Key: skills.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203666
+    m_Key: skills.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203667
+    m_Key: skills.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203668
+    m_Key: skill.Running
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203669
+    m_Key: skill.Strength
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203670
+    m_Key: skill.Swimming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203671
+    m_Key: skill.Throwing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203672
+    m_Key: skill.Hands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203673
+    m_Key: skill.Gathering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203674
+    m_Key: skill.Perception
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203675
+    m_Key: skill.Creativity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203676
+    m_Key: pad/menu.pause.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203677
+    m_Key: pad/hud.interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203678
+    m_Key: pad/hud.takeapart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203679
+    m_Key: pad/hud.letgo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203680
+    m_Key: pad/hud.build.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203681
+    m_Key: pad/hud.rub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203682
+    m_Key: pad/hud.drill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203683
+    m_Key: pad/hud.sleeping
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203684
+    m_Key: pad/inv.cover.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203685
+    m_Key: pad/carving.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203686
+    m_Key: pad/tree.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203687
+    m_Key: pad/hud.hint.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203688
+    m_Key: pad/tutorial.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203689
+    m_Key: pad/tutorial.finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203690
+    m_Key: pad/tutorial.stuck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203691
+    m_Key: pad/tutorial.endkey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203692
+    m_Key: pad/tutorial.endconfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203693
+    m_Key: pad/tutorial.ended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203694
+    m_Key: pad/tutorial.look.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203695
+    m_Key: pad/tutorial.walk.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203696
+    m_Key: pad/tutorial.stones.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203697
+    m_Key: pad/tutorial.sticks.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203698
+    m_Key: pad/tutorial.bag.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203699
+    m_Key: pad/tutorial.ideas.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203700
+    m_Key: pad/tutorial.hold.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203701
+    m_Key: pad/tutorial.rub.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203702
+    m_Key: pad/tutorial.pit.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203703
+    m_Key: pad/tutorial.light.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203704
+    m_Key: pad/tutorial.feed.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203705
+    m_Key: pad/tutorial.warmth.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203706
+    m_Key: pad/tutorial.gauges.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203707
+    m_Key: pad/tutorial.drink.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203708
+    m_Key: pad/tutorial.eat.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203709
+    m_Key: pad/tutorial.sharp.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203710
+    m_Key: pad/tutorial.tree.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203711
+    m_Key: pad/tutorial.skills.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203712
+    m_Key: pad/tutorial.end.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203713
+    m_Key: pad/tutorial.need.stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203714
+    m_Key: pad/tutorial.need.holdstick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203715
+    m_Key: pad/tutorial.need.fireidea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203716
+    m_Key: pad/tutorial.need.relight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203717
+    m_Key: pad/tutorial.need.fuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203718
+    m_Key: pad/tutorial.need.thirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203719
+    m_Key: pad/tutorial.need.sharpidea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203720
+    m_Key: pad/tutorial.tip.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203721
+    m_Key: pad/tutorial.tip.offkey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203722
+    m_Key: pad/tutorial.tip.offconfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203723
+    m_Key: pad/tutorial.tip.danger.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203724
+    m_Key: pad/tutorial.tip.thirsty.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203725
+    m_Key: pad/tutorial.tip.hungry.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203726
+    m_Key: pad/tutorial.tip.tired.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203727
+    m_Key: pad/tutorial.tip.carcass.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203728
+    m_Key: pad/tutorial.tip.raw.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203729
+    m_Key: pad/tutorial.tip.spear.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203730
+    m_Key: pad/tutorial.tip.torch.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203731
+    m_Key: pad/tutorial.tip.ember.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203732
+    m_Key: pad/tutorial.tip.rod.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203733
+    m_Key: pad/tutorial.tip.bed.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203734
+    m_Key: pad/tutorial.tip.build.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203735
+    m_Key: pad/tutorial.tip.idea.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203736
+    m_Key: pad/tutorial.tip.skill.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203737
+    m_Key: pad/tutorial.tip.throw.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203738
+    m_Key: item/amethyst_deceiver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203739
+    m_Key: item.unknown/amethyst_deceiver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203740
+    m_Key: item/antler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203741
+    m_Key: item/antler_pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203742
+    m_Key: item/bark_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203743
+    m_Key: item.text/bark_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203744
+    m_Key: item/basket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203745
+    m_Key: item/bear_fur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203746
+    m_Key: item/berries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203747
+    m_Key: item/birch_bark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203748
+    m_Key: item/birch_bolete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203749
+    m_Key: item.unknown/birch_bolete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203750
+    m_Key: item/bitter_bolete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203751
+    m_Key: item.unknown/bitter_bolete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203752
+    m_Key: item/blackberries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203753
+    m_Key: item/blusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203754
+    m_Key: item.unknown/blusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203755
+    m_Key: item/bone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203756
+    m_Key: item/bone_awl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203757
+    m_Key: item/bone_hook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203758
+    m_Key: item/bone_needle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203759
+    m_Key: item/brown_rollrim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203760
+    m_Key: item.unknown/brown_rollrim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203761
+    m_Key: item/cattail_root
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203762
+    m_Key: item/chanterelle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203763
+    m_Key: item.unknown/chanterelle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203764
+    m_Key: item/charcoal_burner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203765
+    m_Key: item.unknown/charcoal_burner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203766
+    m_Key: item/charred_stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203767
+    m_Key: item/christmas_figurine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203768
+    m_Key: item.text/christmas_figurine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203769
+    m_Key: item/clay_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203770
+    m_Key: item.text/clay_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203771
+    m_Key: item/cooked_meat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203772
+    m_Key: item/deadly_webcap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203773
+    m_Key: item.unknown/deadly_webcap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203774
+    m_Key: item/death_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203775
+    m_Key: item.unknown/death_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203776
+    m_Key: item/destroying_angel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203777
+    m_Key: item.unknown/destroying_angel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203778
+    m_Key: item/devils_bolete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203779
+    m_Key: item.unknown/devils_bolete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203780
+    m_Key: item/digging_stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203781
+    m_Key: item/double_fur_coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203782
+    m_Key: item.text/double_fur_coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203783
+    m_Key: item/dry_nettle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203784
+    m_Key: item/ember_carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203785
+    m_Key: item/fat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203786
+    m_Key: item/field_mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203787
+    m_Key: item.unknown/field_mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203788
+    m_Key: item/fire_drill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203789
+    m_Key: item.text/fire_drill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203790
+    m_Key: item/fish_burbot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203791
+    m_Key: item/fish_burbot_cooked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203792
+    m_Key: item/fish_burbot_smoked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203793
+    m_Key: item/fish_grayling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203794
+    m_Key: item/fish_grayling_cooked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203795
+    m_Key: item/fish_grayling_smoked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203796
+    m_Key: item/fish_pike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203797
+    m_Key: item/fish_pike_cooked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203798
+    m_Key: item/fish_pike_smoked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203799
+    m_Key: item/fish_salmon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203800
+    m_Key: item/fish_salmon_cooked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203801
+    m_Key: item/fish_salmon_smoked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203802
+    m_Key: item/fish_trout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203803
+    m_Key: item/fish_trout_cooked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203804
+    m_Key: item/fish_trout_smoked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203805
+    m_Key: item/fishing_rod
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203806
+    m_Key: item/flint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203807
+    m_Key: item/flint_blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203808
+    m_Key: item/fly_agaric
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203809
+    m_Key: item.unknown/fly_agaric
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203810
+    m_Key: item/fools_funnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203811
+    m_Key: item.unknown/fools_funnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203812
+    m_Key: item/funeral_bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203813
+    m_Key: item.unknown/funeral_bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203814
+    m_Key: item/fur_coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203815
+    m_Key: item.text/fur_coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203816
+    m_Key: item/grass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203817
+    m_Key: item/hazelnuts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203818
+    m_Key: item/heather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203819
+    m_Key: item/hedgehog_mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203820
+    m_Key: item.unknown/hedgehog_mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203821
+    m_Key: item/hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203822
+    m_Key: item/hide_hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203823
+    m_Key: item.text/hide_hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203824
+    m_Key: item/hide_tunic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203825
+    m_Key: item.text/hide_tunic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203826
+    m_Key: item/honey_fungus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203827
+    m_Key: item.unknown/honey_fungus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203828
+    m_Key: item/ivory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203829
+    m_Key: item/juniper_berries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203830
+    m_Key: item/leaves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203831
+    m_Key: item/liberty_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203832
+    m_Key: item.unknown/liberty_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203833
+    m_Key: item/log
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203834
+    m_Key: item/marsh_marigold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203835
+    m_Key: item/meteorite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203836
+    m_Key: item.text/meteorite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203837
+    m_Key: item/moon_amulet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203838
+    m_Key: item.text/moon_amulet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203839
+    m_Key: item/morel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203840
+    m_Key: item.unknown/morel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203841
+    m_Key: item/mountain_avens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203842
+    m_Key: item/mud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203843
+    m_Key: item/mud_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203844
+    m_Key: item.text/mud_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203845
+    m_Key: item/mud_cup_wet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203846
+    m_Key: item.text/mud_cup_wet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203847
+    m_Key: item/nettle_cooked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203848
+    m_Key: item/nettle_raw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203849
+    m_Key: item/old_bear_claw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203850
+    m_Key: item.text/old_bear_claw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203851
+    m_Key: item/orange_birch_bolete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203852
+    m_Key: item.unknown/orange_birch_bolete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203853
+    m_Key: item/panther_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203854
+    m_Key: item.unknown/panther_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203855
+    m_Key: item/parasol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203856
+    m_Key: item.unknown/parasol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203857
+    m_Key: item/plantain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203858
+    m_Key: item/porcini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203859
+    m_Key: item.unknown/porcini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203860
+    m_Key: item/puffball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203861
+    m_Key: item.unknown/puffball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203862
+    m_Key: item/pyrite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203863
+    m_Key: item/raspberries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203864
+    m_Key: item/raw_meat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203865
+    m_Key: item/rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203866
+    m_Key: item/rowan_berries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203867
+    m_Key: item/rowan_cooked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203868
+    m_Key: item/sabre_fang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203869
+    m_Key: item/sabre_fur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203870
+    m_Key: item/saffron_milkcap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203871
+    m_Key: item.unknown/saffron_milkcap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203872
+    m_Key: item/shaggy_ink_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203873
+    m_Key: item.unknown/shaggy_ink_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203874
+    m_Key: item/sharp_stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203875
+    m_Key: item/sickener
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203876
+    m_Key: item.unknown/sickener
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203877
+    m_Key: item/sinew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203878
+    m_Key: item/slippery_jack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203879
+    m_Key: item.unknown/slippery_jack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203880
+    m_Key: item/sloes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203881
+    m_Key: item/spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203882
+    m_Key: item/splint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203883
+    m_Key: item/stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203884
+    m_Key: item/stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203885
+    m_Key: item/stone_axe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203886
+    m_Key: item/stone_knife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203887
+    m_Key: item/stone_spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203888
+    m_Key: item/string
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203889
+    m_Key: item/sulphur_tuft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203890
+    m_Key: item.unknown/sulphur_tuft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203891
+    m_Key: item/tinder_fungus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203892
+    m_Key: item/torch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203893
+    m_Key: item/white_hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203894
+    m_Key: item.text/white_hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203895
+    m_Key: item/wild_apple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203896
+    m_Key: item/wild_cherries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203897
+    m_Key: item/wild_pear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203898
+    m_Key: item/wild_root
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203899
+    m_Key: item/wild_strawberries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203900
+    m_Key: item/willow_bark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203901
+    m_Key: item/wolf_pup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203902
+    m_Key: item/wood_blewit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203903
+    m_Key: item.unknown/wood_blewit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203904
+    m_Key: item/woolly_milkcap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203905
+    m_Key: item.unknown/woolly_milkcap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203906
+    m_Key: item/yarrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203907
+    m_Key: item/yellow_stainer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203908
+    m_Key: item.unknown/yellow_stainer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203909
+    m_Key: recipe/antler_pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203910
+    m_Key: recipe.idea/antler_pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203911
+    m_Key: recipe/bark_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203912
+    m_Key: recipe.idea/bark_cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203913
+    m_Key: recipe/basket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203914
+    m_Key: recipe.idea/basket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203915
+    m_Key: recipe/bone_awl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203916
+    m_Key: recipe.idea/bone_awl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203917
+    m_Key: recipe/bone_hook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203918
+    m_Key: recipe.idea/bone_hook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203919
+    m_Key: recipe/bone_needle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203920
+    m_Key: recipe.idea/bone_needle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203921
+    m_Key: recipe/cairn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203922
+    m_Key: recipe.idea/cairn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203923
+    m_Key: recipe/campfire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203924
+    m_Key: recipe/cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203925
+    m_Key: recipe.idea/cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203926
+    m_Key: recipe/digging_stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203927
+    m_Key: recipe.idea/digging_stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203928
+    m_Key: recipe/double_fur_coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203929
+    m_Key: recipe.idea/double_fur_coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203930
+    m_Key: recipe/ember_carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203931
+    m_Key: recipe.idea/ember_carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203932
+    m_Key: recipe/fire_drill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203933
+    m_Key: recipe.idea/fire_drill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203934
+    m_Key: recipe/fishing_rod
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203935
+    m_Key: recipe/flint_blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203936
+    m_Key: recipe.idea/flint_blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203937
+    m_Key: recipe/fur_bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203938
+    m_Key: recipe.idea/fur_bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203939
+    m_Key: recipe/fur_coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203940
+    m_Key: recipe.idea/fur_coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203941
+    m_Key: recipe/hide_cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203942
+    m_Key: recipe.idea/hide_cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203943
+    m_Key: recipe/hide_hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203944
+    m_Key: recipe.idea/hide_hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203945
+    m_Key: recipe/hide_tunic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203946
+    m_Key: recipe.idea/hide_tunic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203947
+    m_Key: recipe/lean_to
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203948
+    m_Key: recipe.idea/lean_to
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203949
+    m_Key: recipe/mud_cup_wet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203950
+    m_Key: recipe.idea/mud_cup_wet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203951
+    m_Key: recipe/pit_trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203952
+    m_Key: recipe.idea/pit_trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203953
+    m_Key: recipe/rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203954
+    m_Key: recipe/sharp_stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203955
+    m_Key: recipe/smoking_rack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203956
+    m_Key: recipe.idea/smoking_rack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203957
+    m_Key: recipe/snare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203958
+    m_Key: recipe.idea/snare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203959
+    m_Key: recipe/spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203960
+    m_Key: recipe/splint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203961
+    m_Key: recipe.idea/splint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203962
+    m_Key: recipe/stone_axe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203963
+    m_Key: recipe.idea/stone_axe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203964
+    m_Key: recipe/stone_knife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203965
+    m_Key: recipe.idea/stone_knife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203966
+    m_Key: recipe/stone_seat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203967
+    m_Key: recipe.idea/stone_seat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203968
+    m_Key: recipe/stone_spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203969
+    m_Key: recipe/string
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203970
+    m_Key: recipe/torch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203971
+    m_Key: recipe.idea/torch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203972
+    m_Key: animal/bear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203973
+    m_Key: animal/hare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203974
+    m_Key: animal/mammoth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203975
+    m_Key: animal/old_bear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203976
+    m_Key: animal/reindeer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203977
+    m_Key: animal/smilodon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203978
+    m_Key: animal/white_mammoth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203979
+    m_Key: animal/wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203980
+    m_Key: animal/wolf_pup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203981
+    m_Key: fish/burbot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203982
+    m_Key: fish/grayling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203983
+    m_Key: fish/pike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203984
+    m_Key: fish/salmon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203985
+    m_Key: fish/trout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203986
+    m_Key: plant/Berry bush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203987
+    m_Key: plant/Cattail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203988
+    m_Key: plant/Dead branches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203989
+    m_Key: plant/Little purple mushrooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203990
+    m_Key: plant/Brown mushroom with a speckled stem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203991
+    m_Key: plant/Brown mushroom with pink pores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203992
+    m_Key: plant/Pinkish mushroom with spots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203993
+    m_Key: plant/Brown funnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203994
+    m_Key: plant/Yellow funnel mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203995
+    m_Key: plant/Purple-grey mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203996
+    m_Key: plant/Orange-brown pointed mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203997
+    m_Key: plant/Pale green mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203998
+    m_Key: plant/White mushroom with a skirt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203999
+    m_Key: plant/Pale mushroom with red pores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204000
+    m_Key: plant/Mountain avens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204001
+    m_Key: plant/White mushroom with pink gills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204002
+    m_Key: plant/Red mushroom with white spots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204003
+    m_Key: plant/Small white funnels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204004
+    m_Key: plant/Small brown cluster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204005
+    m_Key: plant/Heather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204006
+    m_Key: plant/Pale orange mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204007
+    m_Key: plant/Honey-coloured cluster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204008
+    m_Key: plant/Tiny pointed mushrooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204009
+    m_Key: plant/Marsh marigold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204010
+    m_Key: plant/Pitted brown cone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204011
+    m_Key: plant/Orange mushroom with a speckled stem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204012
+    m_Key: plant/Brown mushroom with white spots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204013
+    m_Key: plant/Tall scaly mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204014
+    m_Key: plant/Plantain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204015
+    m_Key: plant/Fat brown mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204016
+    m_Key: plant/White ball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204017
+    m_Key: plant/Orange ringed funnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204018
+    m_Key: plant/Shaggy white mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204019
+    m_Key: plant/Red mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204020
+    m_Key: plant/Slimy brown mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204021
+    m_Key: plant/Yellow cluster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204022
+    m_Key: plant/Lilac mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204023
+    m_Key: plant/Pink ringed funnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204024
+    m_Key: plant/Yarrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204025
+    m_Key: plant/White mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204026
+    m_Key: plant/Wild apple tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204027
+    m_Key: plant/Bramble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204028
+    m_Key: plant/Wild cherry tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204029
+    m_Key: plant/Juniper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204030
+    m_Key: plant/Wild pear tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204031
+    m_Key: plant/Raspberry canes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204032
+    m_Key: plant/Rowan tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204033
+    m_Key: plant/Blackthorn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204034
+    m_Key: plant/Wild strawberry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204035
+    m_Key: plant/Hazelnut shrub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204036
+    m_Key: plant/Mud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204037
+    m_Key: plant/Tall grass
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 7020493321231401045
+  references:
+    version: 2
+    RefIds:
+    - rid: 7020493321231401045
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1798009443486

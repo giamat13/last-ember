@@ -112,7 +112,7 @@ namespace LastEmber.World
         }
 
         public string GetDisplayName(PlayerContext p) =>
-            gives != null && !string.IsNullOrEmpty(gives.unknownName) ? ItemKnowledge.Name(gives) : displayName;
+            gives != null && !string.IsNullOrEmpty(gives.unknownName) ? ItemKnowledge.Name(gives) : Loc.Name("plant", displayName, displayName);
         public string GetActionLabel(PlayerContext p) => HasYield ? Loc.Get(Digging(p) ? "hud.dig" : "hud.gather") : null;
         public float GetHoldSeconds(PlayerContext p) => holdSeconds / (p.Skills.Model.GatherSpeed * (Digging(p) ? digSpeed : 1f));
 

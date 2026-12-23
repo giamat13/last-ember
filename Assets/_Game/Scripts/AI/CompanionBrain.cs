@@ -727,7 +727,7 @@ namespace LastEmber.AI
         private bool Usable => !IsDead && !IsProxy;
 
         public string GetDisplayName(PlayerContext p) =>
-            IsDead ? Loc.Format("name.dead", definition.displayName) :
+            IsDead ? Loc.Format("name.dead", definition.Title) :
             !Tamed ? Loc.Get("name.pup") : Loc.Format("name.tamewolf.status", Mathf.RoundToInt(Health01 * 100f), Mathf.RoundToInt(Fed), Mathf.RoundToInt(Stamina * 100f),
                 Loc.Get("wolf.modename." + (int)Effective));
 

@@ -559,7 +559,7 @@ namespace LastEmber.AI
         {
             foreach (var l in legends)
                 if (l.IsDead && legendsSlain.Add(l.Definition.id))
-                    GameEvents.Message(Loc.Format("msg.legend.slain", l.Definition.displayName));
+                    GameEvents.Message(Loc.Format("msg.legend.slain", l.Definition.Title));
             if (LastEmber.Net.CoopSession.IsGuest) return;
             Vector3 me = ctx.transform.position;
             float signRange = legendSignDistance * (1f + legendSignPerceptionBonus * ctx.Skills.Model.Perception01);

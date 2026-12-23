@@ -164,7 +164,7 @@ namespace LastEmber.UI
             var cheatsBanner = UIFactory.Image("CheatsBanner", root, new Color(0.20f, 0.075f, 0.035f, 0.96f), UIFactory.PanelFrame);
             cheatsBannerRoot = cheatsBanner.rectTransform;
             cheatsBannerRoot.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-20f, -48f), new Vector2(218f, 42f));
-            var cheatsLabel = UIFactory.Text("CheatsLabel", cheatsBannerRoot, "CHEATS ON", 21f, new Color(1f, 0.58f, 0.24f));
+            var cheatsLabel = UIFactory.Text("CheatsLabel", cheatsBannerRoot, Loc.Get("hud.cheats"), 21f, new Color(1f, 0.58f, 0.24f));
             cheatsLabel.fontStyle = FontStyles.Bold;
             cheatsLabel.characterSpacing = 4f;
             cheatsLabel.rectTransform.Stretch(4f);
@@ -391,7 +391,7 @@ namespace LastEmber.UI
 
             buildHint.enabled = building;
             bool working = crafting != null && crafting.IsCrafting && !dead && !panels;
-            craftText.text = working ? $"{Loc.Get("msg.crafting")} {crafting.Current.displayName}" : "";
+            craftText.text = working ? $"{Loc.Get("msg.crafting")} {crafting.Current.Title}" : "";
             craftRing.enabled = working;
             if (working) craftRing.fillAmount = crafting.Progress01;
 

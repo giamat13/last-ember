@@ -53,7 +53,7 @@ namespace LastEmber.World
         public static float BedDepthAt(Vector3 feet) => HasWater ? Mathf.Max(0f, Level - feet.y) : 0f;
 
         // --- Drinking ---
-        public string GetDisplayName(PlayerContext p) => "Water";
+        public string GetDisplayName(PlayerContext p) => Loc.Get("name.water");
         public string GetActionLabel(PlayerContext p)
         {
             if (FishingSystem.IsRod(p.HeldItem)) return p.Fishing.CanCast ? Loc.Get("hud.cast") : null;

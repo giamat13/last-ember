@@ -2,6 +2,8 @@
     "name": "LastEmber.Editor",
     "rootNamespace": "LastEmber.EditorTools",
     "references": [
+        "Unity.Localization",
+        "Unity.Localization.Editor",
         "LastEmber.Runtime",
         "Unity.InputSystem",
         "Unity.AI.Navigation",

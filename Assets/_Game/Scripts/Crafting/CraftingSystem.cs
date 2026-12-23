@@ -76,7 +76,7 @@ namespace LastEmber.Crafting
                 && ctx.Bag.Give(r.ingredients[0].item, 1) > 0)
                 GameEvents.Message(Loc.Get("msg.saved"), MessageKind.Ambient);
             GameEvents.SkillPractice(Skill.Hands, r.id, 3f);
-            GameEvents.Message(Loc.Format("msg.crafted", r.displayName));
+            GameEvents.Message(Loc.Format("msg.crafted", r.Title));
             GameEvents.ItemCrafted(r.output != null ? r.output.id : r.id);
             if (queued > 0 && CanCraft(r)) { queued--; current = r; progress = 0f; } // before the screens refresh
             GameEvents.InventoryChanged();

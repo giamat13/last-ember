@@ -62,14 +62,14 @@ namespace LastEmber.UI
                     new Vector2(24f, -22f), new Vector2(180f, 36f));
 
             var hint = UIFactory.Text("Hint", panel,
-                "WHAT YOU PRACTICE SHAPES WHAT YOU BECOME", 15f, UIFactory.InkDim,
+                Loc.Get("skills.motto"), 15f, UIFactory.InkDim,
                 TextAlignmentOptions.Center);
             hint.fontStyle = FontStyles.SmallCaps;
             hint.characterSpacing = 2.2f;
             hint.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(-100f, 26f));
 
-            var summary = UIFactory.Text("Summary", panel, "8 SKILLS  ·  PRACTICE TO IMPROVE",
+            var summary = UIFactory.Text("Summary", panel, Loc.Get("skills.summary"),
                 14f, new Color(1f, 0.68f, 0.39f, 0.9f), TextAlignmentOptions.Center);
             summary.fontStyle = FontStyles.SmallCaps;
             summary.characterSpacing = 2f;
@@ -167,7 +167,7 @@ namespace LastEmber.UI
                 {
                     bool maxed = level >= maxLevel;
                     row.Fill.fillAmount = maxed ? 1f : percent / 100f;
-                    row.Progress.text = maxed ? "MAX LEVEL" : percent + "% TO NEXT LEVEL";
+                    row.Progress.text = maxed ? Loc.Get("skills.max") : Loc.Format("skills.tonext", percent);
                     row.Progress.color = maxed ? new Color(1f, 0.72f, 0.4f, 1f) : UIFactory.InkDim;
                     row.LastProgress = percent;
                 }

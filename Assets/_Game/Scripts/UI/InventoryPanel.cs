@@ -63,7 +63,7 @@ namespace LastEmber.UI
         {
             var pr = UIFactory.Panel("Panel", root, new Vector2(1060f, 660f), Loc.Get("hud.inventory"));
             title = pr.Find("Title").GetComponent<TextMeshProUGUI>();
-            title.text = "INVENTORY";
+            title.text = Loc.Get("inv.title");
             title.characterSpacing = 4f;
 
             UIFactory.Button("Close", pr, Loc.Get("ui.close"),
@@ -103,7 +103,7 @@ namespace LastEmber.UI
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 45f;
 
-            var hands = UIFactory.Text("HandsLabel", pr, "IN HAND  ·  1–6", 17f, UIFactory.InkDim,
+            var hands = UIFactory.Text("HandsLabel", pr, Loc.Get("inv.inhand"), 17f, UIFactory.InkDim,
                 TextAlignmentOptions.BottomLeft);
             hands.fontStyle = FontStyles.SmallCaps;
             hands.characterSpacing = 1.6f;
@@ -113,7 +113,7 @@ namespace LastEmber.UI
             views = new List<SlotView>();
             for (int i = 0; i < 26; i++) views.Add(MakeSlot(i));
 
-            var bagLabel = UIFactory.Text("BagLabel", grid, "BAG", 17f, UIFactory.InkDim,
+            var bagLabel = UIFactory.Text("BagLabel", grid, Loc.Get("inv.bag"), 17f, UIFactory.InkDim,
                 TextAlignmentOptions.BottomLeft);
             bagLabel.fontStyle = FontStyles.SmallCaps;
             bagLabel.characterSpacing = 1.8f;
@@ -136,20 +136,20 @@ namespace LastEmber.UI
             bigIcon.preserveAspect = true;
             bigIcon.rectTransform.Stretch(9f);
 
-            itemCategory = UIFactory.Text("ItemCategory", side, "NO ITEM SELECTED", 13f,
+            itemCategory = UIFactory.Text("ItemCategory", side, Loc.Get("inv.none"), 13f,
                 EmberSoft, TextAlignmentOptions.Left);
             itemCategory.fontStyle = FontStyles.SmallCaps;
             itemCategory.characterSpacing = 2f;
             itemCategory.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, 1f), new Vector2(118f, -16f), new Vector2(-136f, 18f));
 
-            itemName = UIFactory.Text("ItemName", side, "Select an item", 25f,
+            itemName = UIFactory.Text("ItemName", side, Loc.Get("inv.none.name"), 25f,
                 UIFactory.Ink, TextAlignmentOptions.Left);
             itemName.fontStyle = FontStyles.SmallCaps;
             itemName.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, 1f), new Vector2(118f, -37f), new Vector2(-136f, 32f));
 
-            itemSubtitle = UIFactory.Text("ItemSubtitle", side, "Click a slot to inspect it", 14f,
+            itemSubtitle = UIFactory.Text("ItemSubtitle", side, Loc.Get("inv.none.hint"), 14f,
                 UIFactory.InkDim, TextAlignmentOptions.Left);
             itemSubtitle.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, 1f), new Vector2(118f, -70f), new Vector2(-136f, 24f));
@@ -167,8 +167,8 @@ namespace LastEmber.UI
             details.fontSizeMin = 11f;
             details.fontSizeMax = 16f;
 
-            MakeFactRow(side, "Weight", -180f, out weightValue);
-            MakeFactRow(side, "Type", -204f, out typeValue);
+            MakeFactRow(side, Loc.Get("inv.weight"), -180f, out weightValue);
+            MakeFactRow(side, Loc.Get("inv.type"), -204f, out typeValue);
 
             for (int i = 0; i < stats.Length; i++)
                 stats[i] = MakeStat(side, i);
@@ -186,9 +186,9 @@ namespace LastEmber.UI
             buttons.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(-32f, 40f));
             UIFactory.HorizontalList(buttons, 8f, TextAnchor.MiddleCenter);
-            eatButton = UIFactory.Button("Eat", buttons, "EAT", Eat, 90f, 40f, 16f);
-            coverButton = UIFactory.Button("Cover", buttons, "COVER", ToggleHideCover, 120f, 40f, 15f);
-            dropButton = UIFactory.Button("Drop", buttons, "DROP", Drop, 90f, 40f, 16f);
+            eatButton = UIFactory.Button("Eat", buttons, Loc.Get("inv.eat"), Eat, 90f, 40f, 16f);
+            coverButton = UIFactory.Button("Cover", buttons, Loc.Get("inv.coverup"), ToggleHideCover, 120f, 40f, 15f);
+            dropButton = UIFactory.Button("Drop", buttons, Loc.Get("inv.drop"), Drop, 90f, 40f, 16f);
 
             // A separate footer keeps body condition and controls away from item details.
             var footerLine = UIFactory.Image("FooterDivider", pr,
@@ -196,7 +196,7 @@ namespace LastEmber.UI
             footerLine.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(0f, 108f), new Vector2(970f, 2f));
 
-            bodyTitle = UIFactory.Text("BodyTitle", pr, "BODY CONDITION", 15f,
+            bodyTitle = UIFactory.Text("BodyTitle", pr, Loc.Get("inv.body"), 15f,
                 EmberSoft, TextAlignmentOptions.Left);
             bodyTitle.fontStyle = FontStyles.SmallCaps;
             bodyTitle.characterSpacing = 1.8f;
@@ -321,8 +321,8 @@ namespace LastEmber.UI
         }
 
         private static string Feel(float c) =>
-            c < -10f ? "bitter cold" : c < 0f ? "freezing" : c < 8f ? "cold" :
-            c < 14f ? "cool" : c < 22f ? "mild" : c < 30f ? "warm" : "hot";
+            c < -10f ? Loc.Get("air.bitter") : c < 0f ? Loc.Get("air.freezing") : c < 8f ? Loc.Get("air.cold") :
+            c < 14f ? Loc.Get("air.cool") : c < 22f ? Loc.Get("air.mild") : c < 30f ? Loc.Get("air.warm") : Loc.Get("air.hot");
 
         private int AddStat(int index, string label, string value)
         {
@@ -338,11 +338,11 @@ namespace LastEmber.UI
         {
             switch (category)
             {
-                case ItemCategory.Food: return "FOOD";
-                case ItemCategory.Tool: return "TOOL";
-                case ItemCategory.Weapon: return "WEAPON";
-                case ItemCategory.Clothing: return "CLOTHING";
-                default: return "MATERIAL";
+                case ItemCategory.Food: return Loc.Get("item.category.Food");
+                case ItemCategory.Tool: return Loc.Get("item.category.Tool");
+                case ItemCategory.Weapon: return Loc.Get("item.category.Weapon");
+                case ItemCategory.Clothing: return Loc.Get("item.category.Clothing");
+                default: return Loc.Get("item.category.Material");
             }
         }
 
@@ -413,7 +413,7 @@ namespace LastEmber.UI
                 }
                 var label = basketLabels[g];
                 label.gameObject.SetActive(true);
-                label.text = $"BASKET  ·  IN SLOT {b + 1}";
+                label.text = Loc.Format("inv.basket", b + 1);
                 label.color = BasketTints[g % BasketTints.Length];
                 label.rectTransform.anchoredPosition = new Vector2(2f, y + 2f);
                 for (int k = 0; k < count; k++) { Put(start + k, k, y); basketOf[start + k] = g; }
@@ -453,18 +453,17 @@ namespace LastEmber.UI
                 v.Frame.gameObject.SetActive(i < inv.SlotCount);
             }
 
-            weight.text = "CARRY WEIGHT    " + inv.TotalWeight.ToString("0.0") +
-                " / " + inv.MaxWeightKg.ToString("0") + " kg";
+            weight.text = Loc.Format("inv.carry", inv.TotalWeight, inv.MaxWeightKg);
             weightFill.fillAmount = inv.Load01;
             weightFill.color = inv.Load01 >= 0.9f ? UIFactory.Bad : UIFactory.Ember;
 
             var ps = picked >= 0 && picked < inv.SlotCount ? inv[picked] : null;
             if (ps == null || ps.item == null)
             {
-                itemCategory.text = "NO ITEM SELECTED";
-                itemName.text = "Select an item";
-                itemSubtitle.text = "Click a slot to inspect it";
-                details.text = "Choose an item from your hands or bag to see its details.";
+                itemCategory.text = Loc.Get("inv.none");
+                itemName.text = Loc.Get("inv.none.name");
+                itemSubtitle.text = Loc.Get("inv.none.hint");
+                details.text = Loc.Get("inv.none.details");
                 bigIcon.sprite = null;
                 bigIcon.color = Color.clear;
                 weightValue.text = "—";
@@ -486,10 +485,10 @@ namespace LastEmber.UI
                 itemCategory.text = CategoryName(it.category);
                 bool known = ItemKnowledge.IsKnown(it);
                 itemName.text = TeaModel.Name(ps);
-                itemSubtitle.text = "SLOT " + (picked + 1) + "    " + RarityText.Line(it.rarity);
+                itemSubtitle.text = Loc.Format("inv.slot", picked + 1) + "    " + RarityText.Line(it.rarity);
                 details.text = (string.IsNullOrWhiteSpace(it.description)
-                    ? "No description recorded."
-                    : it.description);
+                    ? Loc.Get("inv.nodescription")
+                    : it.Details);
                 string cupState = TeaModel.State(ps);
                 if (cupState != null) details.text += "\n\n" + cupState;
 
@@ -498,7 +497,7 @@ namespace LastEmber.UI
                     ? Color.Lerp(it.icon != null ? Color.white : it.iconColor, RottenTint, 0.72f)
                     : it.icon != null ? Color.white : it.iconColor;
 
-                weightValue.text = ps.Weight.ToString("0.0") + " kg";
+                weightValue.text = Loc.Format("unit.kg", ps.Weight);
                 typeValue.text = CategoryName(it.category);
 
                 for (int i = 0; i < stats.Length; i++) stats[i].Frame.gameObject.SetActive(false);
@@ -507,44 +506,44 @@ namespace LastEmber.UI
                 if (it.IsFood)
                 {
                     // an uneaten mushroom: you cannot know what it does
-                    statCount = AddStat(statCount, "POISONOUS", !known ? "?" : it.PoisonKind);
-                    statCount = AddStat(statCount, "HUNGER", known ? it.hungerRestore.ToString("+0.##;-0.##;0") : "?");
+                    statCount = AddStat(statCount, Loc.Get("stat.poisonous"), !known ? "?" : it.PoisonKind);
+                    statCount = AddStat(statCount, Loc.Get("stat.hunger"), known ? it.hungerRestore.ToString("+0.##;-0.##;0") : "?");
                     // only when it quenches thirst: the six stat boxes are full with POISONOUS added
                     if (Mathf.Abs(it.thirstRestore) > 0.01f)
-                        statCount = AddStat(statCount, "THIRST", it.thirstRestore.ToString("+0.##;-0.##;0"));
+                        statCount = AddStat(statCount, Loc.Get("stat.thirst"), it.thirstRestore.ToString("+0.##;-0.##;0"));
                     if (known && Mathf.Abs(it.healthChange) > 0.01f)
-                        statCount = AddStat(statCount, "HEALTH", it.healthChange.ToString("+0.##;-0.##;0"));
-                    statCount = AddStat(statCount, "SPOILS", it.spoilDays > 0f
-                        ? it.spoilDays.ToString("0.#") + " days" : "Never");
+                        statCount = AddStat(statCount, Loc.Get("stat.health"), it.healthChange.ToString("+0.##;-0.##;0"));
+                    statCount = AddStat(statCount, Loc.Get("stat.spoils"), it.spoilDays > 0f
+                        ? Loc.Format("unit.days", it.spoilDays) : Loc.Get("stat.never"));
                     if (it.cookedResult != null)
-                        statCount = AddStat(statCount, "COOKED RESULT", it.cookedResult.displayName);
+                        statCount = AddStat(statCount, Loc.Get("stat.cooked"), it.cookedResult.Title);
                 }
                 else
                 {
                     if (it.damage > 0f)
-                        statCount = AddStat(statCount, "DAMAGE", it.damage.ToString("0.#"));
+                        statCount = AddStat(statCount, Loc.Get("stat.damage"), it.damage.ToString("0.#"));
                     if (it.damage > 0f && it.reach > 0f)
-                        statCount = AddStat(statCount, "REACH", it.reach.ToString("0.##") + " m");
+                        statCount = AddStat(statCount, Loc.Get("stat.reach"), Loc.Format("unit.m", it.reach));
                     if (it.durability > 0)
-                        statCount = AddStat(statCount, "DURABILITY",
+                        statCount = AddStat(statCount, Loc.Get("stat.durability"),
                             ps.durabilityLeft + " / " + it.durability);
                     if (it.fuelMinutes > 0f)
-                        statCount = AddStat(statCount, "FUEL TIME", it.fuelMinutes.ToString("0.#") + " min");
+                        statCount = AddStat(statCount, Loc.Get("stat.fuel"), Loc.Format("unit.min", it.fuelMinutes));
                     if (it.insulationC > 0f)
-                        statCount = AddStat(statCount, "WARMTH", "+" + it.insulationC.ToString("0.#") + " °C");
+                        statCount = AddStat(statCount, Loc.Get("stat.warmth"), "+" + it.insulationC.ToString("0.#") + " °C");
                     if (it.protectsHands)
-                        statCount = AddStat(statCount, "HAND PROTECTION", "Yes");
+                        statCount = AddStat(statCount, Loc.Get("stat.handprotection"), Loc.Get("stat.yes"));
                     if (it.cookedResult != null)
-                        statCount = AddStat(statCount, "COOKED RESULT", it.cookedResult.displayName);
+                        statCount = AddStat(statCount, Loc.Get("stat.cooked"), it.cookedResult.Title);
                 }
 
-                AddStat(statCount, "IN STACK", ps.count.ToString());
+                AddStat(statCount, Loc.Get("stat.stack"), ps.count.ToString());
 
                 string status = "";
                 bool warning = false;
                 if (spoiled)
                 {
-                    status = Loc.Get("msg.spoiled") + " Eating it will make you sick.";
+                    status = Loc.Get("msg.spoiled") + " " + Loc.Get("inv.spoiled");
                     warning = true;
                 }
                 else if (selectedHide && !coverUnlocked)
@@ -558,25 +557,25 @@ namespace LastEmber.UI
                 statusText.text = status;
 
                 eatButton.gameObject.SetActive(it.IsFood || it.splint);
-                SetButtonLabel(eatButton, it.splint ? "TIE ON" : "EAT");
+                SetButtonLabel(eatButton, it.splint ? Loc.Get("inv.tieon") : Loc.Get("inv.eat"));
                 bool clothing = it.clothingSlot != ClothingSlot.None;
                 coverButton.gameObject.SetActive(selectedHide || clothing); // covered means a hide is in the bag, so it can be taken off there
                 coverButton.interactable = clothing || covered || coverUnlocked;
-                SetButtonLabel(coverButton, clothing ? (ctx.Vitals.IsWearing(it) ? "TAKE OFF" : "WEAR")
-                    : covered ? "REMOVE COVER" : coverUnlocked ? "COVER" : "LOCKED");
+                SetButtonLabel(coverButton, clothing ? (ctx.Vitals.IsWearing(it) ? Loc.Get("inv.takeoff") : Loc.Get("inv.wear"))
+                    : covered ? Loc.Get("inv.uncover") : coverUnlocked ? Loc.Get("inv.coverup") : Loc.Get("inv.locked"));
                 dropButton.gameObject.SetActive(true);
             }
 
-            string state = ctx.Vitals.Model.IsPoisoned ? "\nYou feel sick." : "";
+            string state = ctx.Vitals.Model.IsPoisoned ? "\n" + Loc.Get("state.sick") : "";
             if (ctx.Vitals.BrokenLeg) state += "\n" + Loc.Get(ctx.Vitals.Splinted ? "state.splinted" : "state.broken");
             if (ctx.Vitals.Model.IsWounded) state += "\n" + Loc.Get("state.wounded");
             if (ctx.Vitals.Model.IsInfected) state += "\n" + Loc.Get("state.infected");
-            if (ctx.Vitals.Model.Wetness > 30f) state += "\nYou are wet.";
+            if (ctx.Vitals.Model.Wetness > 30f) state += "\n" + Loc.Get("state.wet");
             if (ctx.Vitals.IsCoveredWithHide) state += "\n" + Loc.Get("state.covered");
             if (ctx.Vitals.ClothingInsulationC > 0f) state += "\n" + Loc.Format("state.clothes", ctx.Vitals.ClothingInsulationC.ToString("0.#"));
-            body.text = "The air feels " + Feel(ctx.Vitals.AmbientTemperature) + "." +
-                (ctx.Vitals.NearFire ? "\nThe fire warms you." : "") + state;
-            hint.text = Loc.Get("inv.swaphint") + "\nTab — close";
+            body.text = Loc.Format("state.air", Feel(ctx.Vitals.AmbientTemperature)) +
+                (ctx.Vitals.NearFire ? "\n" + Loc.Get("state.fire") : "") + state;
+            hint.text = Loc.Get("inv.swaphint") + "\n" + Loc.Get("inv.close");
         }
 
         private static void SetButtonLabel(Button button, string label)

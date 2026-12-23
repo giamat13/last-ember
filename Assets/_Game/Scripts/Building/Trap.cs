@@ -296,7 +296,7 @@ namespace LastEmber.Building
         {
             if (state == State.Dig)
             {
-                if (!Has(p, definition.digTool, 1)) { Deny(Loc.Format("msg.needtool", definition.digTool.displayName.ToLowerInvariant())); return; }
+                if (!Has(p, definition.digTool, 1)) { Deny(Loc.Format("msg.needtool", definition.digTool.Title.ToLowerInvariant())); return; }
                 if (!p.Vitals.Model.TrySpendStamina(definition.digStamina)) return;
                 GameEvents.SkillPractice(Skill.Strength, "dig");
                 PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, transform.position);
@@ -312,7 +312,7 @@ namespace LastEmber.Building
             var cost = new List<ItemAmount>(definition.resetCost);
             if (detail == "broken") cost.AddRange(definition.repairCost);
             foreach (var c in cost)
-                if (!Has(p, c.item, c.count)) { Deny(Loc.Format("msg.trapneeds", c.count, c.item.displayName.ToLowerInvariant())); return; }
+                if (!Has(p, c.item, c.count)) { Deny(Loc.Format("msg.trapneeds", c.count, c.item.Title.ToLowerInvariant())); return; }
             foreach (var c in cost) p.Bag.Inventory.Remove(c.item, c.count);
             if (cost.Count > 0) GameEvents.InventoryChanged();
             quality = 1f + 0.5f * p.Skills.Model.Level01(Skill.Perception);
@@ -327,7 +327,7 @@ namespace LastEmber.Building
             var animal = Catch;
             if (animal == null) return;
             Carcass.GiveDrops(p, animal, transform.position);
-            GameEvents.Message(Loc.Format("msg.butchered", animal.displayName));
+            GameEvents.Message(Loc.Format("msg.butchered", animal.Title));
             Change(State.Sprung);
         }
 

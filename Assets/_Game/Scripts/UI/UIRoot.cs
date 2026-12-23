@@ -239,7 +239,7 @@ namespace LastEmber.UI
             debugCommandPanel.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(720f, 208f));
 
-            var title = UIFactory.Text("Title", debugCommandPanel, "DEBUG COMMAND", 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
+            var title = UIFactory.Text("Title", debugCommandPanel, Loc.Get("debug.command.title"), 25f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -20f), new Vector2(-56f, 34f));
             var help = UIFactory.Text("Help", debugCommandPanel, "give · unlock · spawn · place · skill · time · biome · tp · health · warmth · hunger · thirst · rest · speed · burn · kick · ban · unban · tutorial · cheats  |  give <player> …  |  TAB", 13f, UIFactory.InkDim, TextAlignmentOptions.TopRight);
             help.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -25f), new Vector2(-56f, 28f));
@@ -818,7 +818,7 @@ namespace LastEmber.UI
             }
 
             int given = ctx.Bag.Give(item, count);
-            if (given > 0) GameEvents.Message(Loc.Format("debug.command.given", given, item.displayName));
+            if (given > 0) GameEvents.Message(Loc.Format("debug.command.given", given, item.Title));
             else GameEvents.Message(Loc.Get("debug.command.give.failed"), MessageKind.Denied);
         }
 
@@ -882,7 +882,7 @@ namespace LastEmber.UI
             }
             foreach (var i in recipe.ingredients) if (i.item != null) ctx.Bag.Give(i.item, i.count);
             foreach (var t in recipe.tools) if (t != null && !ctx.Bag.Inventory.Has(t)) ctx.Bag.Give(t, 1);
-            GameEvents.Message(Loc.Format("debug.command.given", 1, recipe.displayName));
+            GameEvents.Message(Loc.Format("debug.command.given", 1, recipe.Title));
         }
 
         private void RunUnlockCommand(string[] parts)
@@ -904,7 +904,7 @@ namespace LastEmber.UI
 
             if (craftingSystem.Book.IsKnown(recipe))
             {
-                GameEvents.Message(Loc.Format("debug.command.already.unlocked", recipe.displayName), MessageKind.Ambient);
+                GameEvents.Message(Loc.Format("debug.command.already.unlocked", recipe.Title), MessageKind.Ambient);
                 return;
             }
 
@@ -915,7 +915,7 @@ namespace LastEmber.UI
                 return;
             }
 
-            GameEvents.Message(Loc.Format("debug.command.unlocked", recipe.displayName, unlocked.Count));
+            GameEvents.Message(Loc.Format("debug.command.unlocked", recipe.Title, unlocked.Count));
         }
 
         /// <summary>time morning|day|evening|night jumps forward to that hour; time N moves the clock N game minutes ahead.</summary>
@@ -1650,7 +1650,7 @@ namespace LastEmber.UI
 
             Vector3 position = animal.transform.position;
             GameEvents.Message(Loc.Format("debug.command.spawned",
-                animal.Definition.displayName, position.x, position.y, position.z));
+                animal.Definition.Title, position.x, position.y, position.z));
         }
 
         private static bool TryParseDebugNumber(string value, out float number) =>

@@ -45,6 +45,9 @@ namespace LastEmber.Crafting
         public string id;
         public string displayName;
         [TextArea] public string idea;
+        /// <summary>The texts to show, in the player's language.</summary>
+        public string Title => Loc.Name("recipe", id, displayName);
+        public string IdeaText => Loc.Name("recipe.idea", id, idea);
         [Tooltip("Progress tier (1-5). For ordering and future gating.")]
         public int tier = 2;
         [Tooltip("Recipe IDs that must already be known before this idea can be discovered or used.")]

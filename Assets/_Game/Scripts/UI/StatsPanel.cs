@@ -118,9 +118,9 @@ namespace LastEmber.UI
             {
                 if (db == null) return id;
                 var item = db.Get(id);
-                if (item != null) return item.displayName;
+                if (item != null) return item.Title;
                 var recipe = db.recipes.Find(r => r != null && r.id == id);
-                return recipe != null ? recipe.displayName : id;
+                return recipe != null ? recipe.Title : id;
             }
             return Table("stats.item", "stats.collected", "stats.made", ids, Name, s.collected, s.made);
         }
@@ -133,7 +133,7 @@ namespace LastEmber.UI
             string Name(string id)
             {
                 var animal = Array.Find(known, a => a.id == id);
-                return animal != null ? animal.displayName : id;
+                return animal != null ? animal.Title : id;
             }
             return Table("stats.animal", "stats.kills", "stats.killedby", ids, Name, s.kills, s.killedBy);
         }

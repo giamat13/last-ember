@@ -82,7 +82,7 @@ namespace LastEmber.World
             }
         }
 
-        public string GetDisplayName(PlayerContext p) => "Nettle";
+        public string GetDisplayName(PlayerContext p) => Loc.Get("name.nettle");
 
         public string GetActionLabel(PlayerContext p) => HasGreen || HasDry ? Loc.Get("hud.gather") : null;
 

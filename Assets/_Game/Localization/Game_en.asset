@@ -1,0 +1,6090 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Game_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 62e849d9fa5b91e4593b9fe5d6c9ca3d, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 4000231424
+    m_Localized: LAST EMBER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008640
+    m_Localized: "BASKET  \xB7  IN SLOT {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008641
+    m_Localized: CARRY WEIGHT    {0:0.0} / {1:0} kg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008642
+    m_Localized: SLOT {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008643
+    m_Localized: '{0:0.0} kg'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008644
+    m_Localized: '{0:0.#} days'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008645
+    m_Localized: '{0:0.##} m'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008646
+    m_Localized: '{0:0.#} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008647
+    m_Localized: Eating it will make you sick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008648
+    m_Localized: You feel sick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008649
+    m_Localized: You are wet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008650
+    m_Localized: The air feels {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008651
+    m_Localized: The fire warms you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008652
+    m_Localized: "Tab \u2014 close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008653
+    m_Localized: Type
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008654
+    m_Localized: Weight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008655
+    m_Localized: INVENTORY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008656
+    m_Localized: "IN HAND  \xB7  1\u20136"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008657
+    m_Localized: BAG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008658
+    m_Localized: NO ITEM SELECTED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008659
+    m_Localized: Select an item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008660
+    m_Localized: Click a slot to inspect it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008661
+    m_Localized: Choose an item from your hands or bag to see its details.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008662
+    m_Localized: No description recorded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008663
+    m_Localized: BODY CONDITION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008664
+    m_Localized: DROP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008665
+    m_Localized: TIE ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008666
+    m_Localized: EAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008667
+    m_Localized: TAKE OFF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008668
+    m_Localized: WEAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008669
+    m_Localized: REMOVE COVER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008670
+    m_Localized: COVER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008671
+    m_Localized: LOCKED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008672
+    m_Localized: FOOD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008673
+    m_Localized: TOOL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008674
+    m_Localized: WEAPON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008675
+    m_Localized: CLOTHING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008676
+    m_Localized: MATERIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008677
+    m_Localized: POISONOUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008678
+    m_Localized: HUNGER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008679
+    m_Localized: THIRST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008680
+    m_Localized: HEALTH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008681
+    m_Localized: SPOILS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008682
+    m_Localized: COOKED RESULT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008683
+    m_Localized: DAMAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008684
+    m_Localized: REACH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008685
+    m_Localized: DURABILITY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008686
+    m_Localized: FUEL TIME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008687
+    m_Localized: WARMTH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008688
+    m_Localized: HAND PROTECTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008689
+    m_Localized: IN STACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008690
+    m_Localized: Never
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008691
+    m_Localized: Yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008692
+    m_Localized: bitter cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008693
+    m_Localized: freezing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008694
+    m_Localized: cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008695
+    m_Localized: cool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008696
+    m_Localized: mild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008697
+    m_Localized: warm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008698
+    m_Localized: hot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008699
+    m_Localized: CHEATS ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008700
+    m_Localized: WHAT YOU PRACTICE SHAPES WHAT YOU BECOME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008701
+    m_Localized: "8 SKILLS  \xB7  PRACTICE TO IMPROVE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008702
+    m_Localized: MAX LEVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008703
+    m_Localized: '{0}% TO NEXT LEVEL'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008704
+    m_Localized: DEBUG COMMAND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008705
+    m_Localized: Campfire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008706
+    m_Localized: Glowing embers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008707
+    m_Localized: Fire pit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008708
+    m_Localized: Smoking rack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008709
+    m_Localized: Smoking rack (in the smoke)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008710
+    m_Localized: Smoking rack (no fire close by)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008711
+    m_Localized: Carcass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008712
+    m_Localized: Your things
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008713
+    m_Localized: Nettle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008714
+    m_Localized: Water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008715
+    m_Localized: mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008716
+    m_Localized: Deadly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008717
+    m_Localized: Visions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008718
+    m_Localized: Sickness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008719
+    m_Localized: Stings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008720
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008721
+    m_Localized: The last ember is all that stands between you and the night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008722
+    m_Localized: PLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008723
+    m_Localized: YOUR WORLDS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008724
+    m_Localized: Every journey has its own world and its own saved progress.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008725
+    m_Localized: No worlds yet. Create your first world to begin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008726
+    m_Localized: Create World
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008727
+    m_Localized: CREATE A WORLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008728
+    m_Localized: CREATE WORLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008729
+    m_Localized: Import World
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008730
+    m_Localized: World name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008731
+    m_Localized: Give this world a name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008732
+    m_Localized: New World
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008733
+    m_Localized: Enter a name for this world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008734
+    m_Localized: NEW WORLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008735
+    m_Localized: '{0} days survived'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008736
+    m_Localized: "SEED {0}  \xB7  {1}  \xB7  {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008737
+    m_Localized: PLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008738
+    m_Localized: RENAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008739
+    m_Localized: EXPORT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008740
+    m_Localized: Export world
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008741
+    m_Localized: DELETE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008742
+    m_Localized: RENAME WORLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008743
+    m_Localized: DELETE WORLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008744
+    m_Localized: Delete "{0}" and its saved progress? This cannot be undone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008745
+    m_Localized: DELETE WORLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008746
+    m_Localized: Imported "{0}" as a new world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008747
+    m_Localized: Loading world...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008748
+    m_Localized: Keep a fire burning at night. Cold is as deadly as hunger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008749
+    m_Localized: Meat spoils. Eat it or cook it soon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008750
+    m_Localized: Press C to see what you can make. A dot marks a new idea.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008751
+    m_Localized: Press V to see yourself from outside, with the clothes you wear.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008752
+    m_Localized: A wolf you told to sit will lie down and rest by the fire at night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008753
+    m_Localized: One log keeps a campfire burning for a whole night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008754
+    m_Localized: Hold X at a pit trap with a live animal in it to let it go.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008755
+    m_Localized: A wounded animal leaves a blood trail. Follow it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008756
+    m_Localized: Any hide will do for a bed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008757
+    m_Localized: Hold a stick near your tamed wolf and press G to play fetch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008758
+    m_Localized: Play online
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008759
+    m_Localized: WHO CAN PLAY THIS WORLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008760
+    m_Localized: You can change this any time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008761
+    m_Localized: Only me
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008762
+    m_Localized: Friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008763
+    m_Localized: Friends, always
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008764
+    m_Localized: Everyone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008765
+    m_Localized: Everyone, always
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008766
+    m_Localized: ONLY ME - nobody else can join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008767
+    m_Localized: FRIENDS - with the code, while I play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008768
+    m_Localized: FRIENDS ALWAYS - with the code, even when I am away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008769
+    m_Localized: EVERYONE - in the public list, while I play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008770
+    m_Localized: EVERYONE ALWAYS - in the public list, even when I am away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008771
+    m_Localized: Syncing your worlds with the cloud...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008772
+    m_Localized: Your worlds are safe in the cloud.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008773
+    m_Localized: 'Cloud: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008774
+    m_Localized: The cloud copy is damaged.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008775
+    m_Localized: Not found in the cloud.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008776
+    m_Localized: PUBLIC WORLDS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008777
+    m_Localized: Looking for open worlds...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008778
+    m_Localized: No public worlds are open right now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008779
+    m_Localized: '{0}   ({1}/{2})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008780
+    m_Localized: REFRESH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008781
+    m_Localized: PLAY ONLINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008782
+    m_Localized: Code from your friend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008783
+    m_Localized: JOIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008784
+    m_Localized: Starting the online game...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008785
+    m_Localized: Joining...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008786
+    m_Localized: the world did not arrive from the host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008787
+    m_Localized: Stranger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008788
+    m_Localized: What should others call you?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008789
+    m_Localized: 3-16 English letters, digits or _ (no spaces)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008790
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008791
+    m_Localized: Someone in this world already has your name. Join again with another
+      one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008792
+    m_Localized: Sent to {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008793
+    m_Localized: '{0} used a command on you: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008794
+    m_Localized: kick <name> [message], ban <name> [message], unban <name>, ban list
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008795
+    m_Localized: Only the world's owner and players with cheats can do that
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008796
+    m_Localized: There is nobody to kick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008797
+    m_Localized: No player called {0} has been in this world
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008798
+    m_Localized: More than one player is called {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008799
+    m_Localized: You cannot kick or ban yourself
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008800
+    m_Localized: The world's owner and host cannot be kicked or banned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008801
+    m_Localized: '{0} joined'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008802
+    m_Localized: '{0} was kicked'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008803
+    m_Localized: '{0} is banned from this world'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008804
+    m_Localized: '{0} may join again'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008805
+    m_Localized: '{0} is not banned'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008806
+    m_Localized: 'Banned: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008807
+    m_Localized: Nobody is banned here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008808
+    m_Localized: You were kicked from the world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008809
+    m_Localized: You are banned from this world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008810
+    m_Localized: op <user name> gives cheats, deop <user name> takes them back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008811
+    m_Localized: '{0} can use cheats here now'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008812
+    m_Localized: '{0} can no longer use cheats here'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008813
+    m_Localized: Only the world's owner can give cheats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008814
+    m_Localized: Only the world's owner and players they op can use cheats here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008815
+    m_Localized: pvp on lets players hurt each other, pvp off stops it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008816
+    m_Localized: 'You are away: your body is hidden, the world keeps running for
+      your friends'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008817
+    m_Localized: You are back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008818
+    m_Localized: afk (or afk off)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008819
+    m_Localized: Only the one running the world can go away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008820
+    m_Localized: Players can now hurt each other here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008821
+    m_Localized: Players can no longer hurt each other here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008822
+    m_Localized: Only the world's owner can change this
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008823
+    m_Localized: 'Fighting between players: ON'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008824
+    m_Localized: 'Fighting between players: OFF'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008825
+    m_Localized: Tell what you know
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008826
+    m_Localized: You told {0} all you know
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008827
+    m_Localized: '{0} told you {1} new things'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008828
+    m_Localized: '{0} told you nothing you did not know'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008829
+    m_Localized: Who are you?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008830
+    m_Localized: Body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008831
+    m_Localized: Face
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008832
+    m_Localized: Nose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008833
+    m_Localized: Mouth and ears
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008834
+    m_Localized: Hair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008835
+    m_Localized: Skin and eyes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008836
+    m_Localized: Clothes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008837
+    m_Localized: Man
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008838
+    m_Localized: Woman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008839
+    m_Localized: Height
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008840
+    m_Localized: Build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008841
+    m_Localized: Strength
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008842
+    m_Localized: Age
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008843
+    m_Localized: Neck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008844
+    m_Localized: Head size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008845
+    m_Localized: Where your people come from
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008846
+    m_Localized: African features
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008847
+    m_Localized: Asian features
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008848
+    m_Localized: Face shape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008849
+    m_Localized: Jaw width
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008850
+    m_Localized: Chin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008851
+    m_Localized: Cheekbones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008852
+    m_Localized: Nose size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008853
+    m_Localized: Nose width
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008854
+    m_Localized: Nose bridge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008855
+    m_Localized: Nose tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008856
+    m_Localized: Mouth width
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008857
+    m_Localized: Lips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008858
+    m_Localized: Ears
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008859
+    m_Localized: Ear size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008860
+    m_Localized: Ear shape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008861
+    m_Localized: Style
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008862
+    m_Localized: None
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008863
+    m_Localized: Short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008864
+    m_Localized: Long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008865
+    m_Localized: Braid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008866
+    m_Localized: Ponytail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008867
+    m_Localized: Bob
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008868
+    m_Localized: Curly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008869
+    m_Localized: Hair colour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008870
+    m_Localized: Skin colour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008871
+    m_Localized: Eye colour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008872
+    m_Localized: Hide colour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008873
+    m_Localized: 'Drag or A / D: turn     Wheel: closer     Q / E: section     R:
+      random'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008874
+    m_Localized: Random
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008875
+    m_Localized: This is me
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008876
+    m_Localized: 'Account: sign in'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008877
+    m_Localized: 'Account: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008878
+    m_Localized: ACCOUNT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008879
+    m_Localized: An account keeps your worlds in the cloud and gives you a name others
+      see.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008880
+    m_Localized: Email
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008881
+    m_Localized: Password (6 letters or more)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008882
+    m_Localized: SIGN IN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008883
+    m_Localized: CREATE ACCOUNT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008884
+    m_Localized: Forgot password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008885
+    m_Localized: An email to choose a new password was sent.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008886
+    m_Localized: Signed in as {0}  ({1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008887
+    m_Localized: Choose a user name. Others will see it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008888
+    m_Localized: User name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008889
+    m_Localized: SAVE NAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008890
+    m_Localized: SIGN OUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008891
+    m_Localized: One moment...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008892
+    m_Localized: No connection to the cloud. Check the internet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008893
+    m_Localized: The cloud refused ({0}).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008894
+    m_Localized: There is already an account with this email. Sign in instead.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008895
+    m_Localized: That email address is not valid.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008896
+    m_Localized: Type your email.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008897
+    m_Localized: Type a password.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008898
+    m_Localized: The password needs at least 6 letters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008899
+    m_Localized: Wrong email or password.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008900
+    m_Localized: No account with this email.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008901
+    m_Localized: Wrong password.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008902
+    m_Localized: This account is blocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008903
+    m_Localized: Too many tries. Wait a little.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008904
+    m_Localized: A user name is 3-16 letters, digits or _.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008905
+    m_Localized: Someone already has this name.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008906
+    m_Localized: Sign in first (main menu, Account).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008907
+    m_Localized: Not allowed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008908
+    m_Localized: 'Could not go online: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008909
+    m_Localized: 'Friends join with code: {0}   ({1} here)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008910
+    m_Localized: Your game version is different from the host's. Both players need
+      the same newest version.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008911
+    m_Localized: 'The online game ended: the host left or the connection dropped.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008912
+    m_Localized: The player running this world left. Going back in...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008913
+    m_Localized: Someone is starting or leaving this world. Waiting...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008914
+    m_Localized: This world could not be opened now. Try again in a minute.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008915
+    m_Localized: This world is not open any more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008916
+    m_Localized: No internet. Always-open worlds are played online only, so everyone
+      keeps the same world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008917
+    m_Localized: This world was saved by version {0} or later. Update the game to
+      play it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008918
+    m_Localized: '{0}   (always open)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008919
+    m_Localized: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008920
+    m_Localized: You are
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008921
+    m_Localized: Homo sapiens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008922
+    m_Localized: Nimble hands, good aim, sharp eyes and a tireless stride. Learns
+      hands, throwing, running and noticing faster, and tires less when sprinting.
+      Not the strongest.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008923
+    m_Localized: Neanderthal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008924
+    m_Localized: Powerful and built for the cold. Starts strong, carries much more,
+      takes less damage and feels the cold less. Slower, hungrier, tires fast and
+      learns delicate work slowly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008925
+    m_Localized: Denisovan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008926
+    m_Localized: Made for high, cold lands. Good lungs and quick healing, keen senses
+      and an eye for food. Learns gathering and noticing faster, but is a bit slower
+      and hungrier.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008927
+    m_Localized: World seed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008928
+    m_Localized: random
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008929
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008930
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008931
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008932
+    m_Localized: Main Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008933
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008934
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008935
+    m_Localized: Load from file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008936
+    m_Localized: Save game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008937
+    m_Localized: Load a save file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008938
+    m_Localized: Autosaved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008939
+    m_Localized: This replaces your saved game. Press again to go on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008940
+    m_Localized: Save exported.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008941
+    m_Localized: No save found.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008942
+    m_Localized: That file is not a Last Ember save.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008943
+    m_Localized: That save was made by a newer version of the game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008944
+    m_Localized: The file could not be read or written.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008945
+    m_Localized: Statistics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008946
+    m_Localized: Save & leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008947
+    m_Localized: Beginner guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008948
+    m_Localized: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008949
+    m_Localized: Skip step
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008950
+    m_Localized: End
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008951
+    m_Localized: Statistics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008952
+    m_Localized: General
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008953
+    m_Localized: Items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008954
+    m_Localized: Animals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008955
+    m_Localized: Nothing yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008956
+    m_Localized: '{0} h {1} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008957
+    m_Localized: Time played
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008958
+    m_Localized: Days survived now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008959
+    m_Localized: Longest survival (days)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008960
+    m_Localized: Deaths
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008961
+    m_Localized: Distance walked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008962
+    m_Localized: Distance run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008963
+    m_Localized: Distance sneaked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008964
+    m_Localized: Distance swum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008965
+    m_Localized: Jumps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008966
+    m_Localized: Meals eaten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008967
+    m_Localized: Drinks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008968
+    m_Localized: Times slept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008969
+    m_Localized: Fires lit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008970
+    m_Localized: Things built
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008971
+    m_Localized: Damage taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008972
+    m_Localized: Damage dealt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008973
+    m_Localized: Item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008974
+    m_Localized: Collected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008975
+    m_Localized: Made
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008976
+    m_Localized: Animal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008977
+    m_Localized: You killed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008978
+    m_Localized: Killed you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008979
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008980
+    m_Localized: "Day {0}  \xB7  {1}  \xB7  {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008981
+    m_Localized: Change look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008982
+    m_Localized: "Esc  \u2014  back to the fire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008983
+    m_Localized: "Guide  \xB7  {0} / {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008984
+    m_Localized: Well done!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008985
+    m_Localized: '{0}: {1} / {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008986
+    m_Localized: "Space  \u2014  next"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008987
+    m_Localized: "Space  \u2014  finish the guide"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008988
+    m_Localized: "Stuck?  Enter  \u2014  skip this step"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008989
+    m_Localized: "F1  \u2014  end the guide (F1 starts it again)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008990
+    m_Localized: Press F1 again to end the guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008991
+    m_Localized: Guide ended. F1 starts it again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008992
+    m_Localized: Guide complete. The rest you will learn by living it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008993
+    m_Localized: 'Usage: tutorial start | next | end'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008994
+    m_Localized: Welcome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008995
+    m_Localized: You are alone, 15,000 years ago, at the end of the Ice Age. This
+      guide shows you how to stay alive, one small step at a time. Do what it says
+      and it moves on by itself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008996
+    m_Localized: Look around
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008997
+    m_Localized: Move the mouse to look around you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4017008998
+    m_Localized: Walk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202944
+    m_Localized: Walk with W A S D. Hold Shift to run, Ctrl to sneak (animals notice
+      you later, and your feet press deeper prints). Space jumps. V switches from
+      your own eyes to a view from behind, then from in front (to see what you wear).
+      H shouts and Shift+H whistles, so the others can find you; green leaves on
+      a burning fire make thick smoke they can see from afar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202945
+    m_Localized: Gather stones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202946
+    m_Localized: 'Small stones lie on the ground. Put the dot in the middle of the
+      screen on one: the words under the dot say what you can do there. Press E to
+      take it. Take {0} stones.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202947
+    m_Localized: Gather sticks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202948
+    m_Localized: Sticks lie on the ground, often under trees. You can also look at
+      a tree and hold E to break off a branch. Take {0} sticks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202949
+    m_Localized: Your bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202950
+    m_Localized: 'Press Tab to open your bag. The top row (1 to 6) is what you can
+      take in your hand: the same boxes as at the bottom of the screen. Click a thing
+      to see what it is (and eat it or drop it), then click another box to move it
+      there. Press Tab again to close the bag.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202951
+    m_Localized: How you learn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202952
+    m_Localized: 'Nobody tells you how to make things here. You learn by trying:
+      carry things, try them together, look around. Then an idea comes to you, and
+      the new thing shows up in crafting (C).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202953
+    m_Localized: A stick in your hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202954
+    m_Localized: The row of boxes at the bottom is what you can hold. Press the number
+      of the stick's box (1 to 6), or turn the mouse wheel, until the stick is in
+      your hand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202955
+    m_Localized: Rub for fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202956
+    m_Localized: Hold the right mouse button to rub the stick on another one. Smoke
+      comes out. Keep rubbing until an idea comes to you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202957
+    m_Localized: Make a fire pit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202958
+    m_Localized: Press C to open crafting. Pick the campfire and press Make. Then
+      look at flat ground, turn it with the mouse wheel and press the left mouse
+      button to put it down. It uses stones and sticks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202959
+    m_Localized: Light the fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202960
+    m_Localized: 'Look at the fire pit and hold E: you spin a stick in your palms
+      until the wood catches. It uses one stick.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202961
+    m_Localized: Feed the fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202962
+    m_Localized: A fire eats its wood. Look at it and press E to add a stick. If
+      it goes out you must start again, so keep it fed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202963
+    m_Localized: Fire is life
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202964
+    m_Localized: 'Near the fire you get warm and dry. You cook on it too: hold raw
+      meat or fish, look at the fire and hold E. Never let your last ember die.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202965
+    m_Localized: Your body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202966
+    m_Localized: The circles at the bottom are health, warmth, hunger, thirst and
+      rest. They show up when they change or get low; red means danger. Your bag
+      (Tab) shows them all.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202967
+    m_Localized: Drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202968
+    m_Localized: Find a river or a lake. Look at the water and hold E to drink. You
+      can drink once you are a little thirsty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202969
+    m_Localized: Eat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202970
+    m_Localized: 'Find food: berries on bushes, fruit, nuts. Look at it and press
+      E to gather it. Then hold it in your hand and press the left mouse button to
+      eat it. Careful: some mushrooms kill.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202971
+    m_Localized: A sharp stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202972
+    m_Localized: You have the idea of a sharp stone. Press C to open crafting, pick
+      it and press Make. A sharp edge cuts meat, hide and wood.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202973
+    m_Localized: What you can find out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202974
+    m_Localized: 'Press T to open the technology tree: what you know, what you can
+      still find out, and clues for how. Press T again to close it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202975
+    m_Localized: Skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202976
+    m_Localized: 'Press K to see your skills: Running, Strength, Swimming, Throwing,
+      Handwork, Gathering, Perception and Creativity. Each grows by doing it and
+      makes you better at it; Creativity brings ideas more easily. The kind of person
+      you made sets where each starts. Press K again to close.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202977
+    m_Localized: The night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202978
+    m_Localized: Nights are dark, cold and full of wolves. Before dark, gather plenty
+      of wood, stay close to your fire and keep it fed. Later you will get the idea
+      for a shelter and a bed to sleep in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202979
+    m_Localized: You are ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202980
+    m_Localized: 'That is all you need to start. From now on a short tip shows up
+      when something new comes your way: your first spear, a dead animal, a cold
+      night. Explore, hunt, build, and keep your fire alive. Esc opens the menu.
+      Good luck.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202981
+    m_Localized: More ways to get ideas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202982
+    m_Localized: 'Ideas come from what you do, see and feel: carrying materials together,
+      trying things (hitting stone on stone, rubbing wood, scratching hard rock with
+      a sharp edge), seeing a fire or the marks and tools others left, a cold night,
+      hunger, even a dream in your sleep. The technology tree shows clues for each
+      one.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202983
+    m_Localized: You have no stick. Find one on the ground, or look at a tree and
+      hold E to break off a branch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202984
+    m_Localized: 'First take a stick in your hand: press the number of its box (1
+      to 6) or turn the mouse wheel.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202985
+    m_Localized: To rub you need a second stick in your bag to rub on. Pick up one
+      more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202986
+    m_Localized: You do not have the idea for a fire yet. Take a stick in your hand
+      and hold the right mouse button to rub it on another, until the idea comes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202987
+    m_Localized: 'The fire pit needs more. Still missing: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202988
+    m_Localized: Go back to your fire pit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202989
+    m_Localized: The fire has gone out. Look at the pit and hold E to light it again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202990
+    m_Localized: You have nothing to burn. Pick up sticks, or look at a tree and
+      hold E to break off a branch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202991
+    m_Localized: You are not thirsty yet. Find a river or a lake now; once you are
+      a little thirsty, look at the water and hold E.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202992
+    m_Localized: Pick up two stones and keep them in your bag.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202993
+    m_Localized: 'Keep the two stones in your bag: the idea of a sharp stone comes
+      in a little while. Or try it now: take one stone in your hand and hit a big
+      rock with the left mouse button. A sharp flake may break off.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202994
+    m_Localized: Tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202995
+    m_Localized: "Space  \u2014  got it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202996
+    m_Localized: "F1  \u2014  no more tips"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202997
+    m_Localized: Press F1 again to stop the tips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202998
+    m_Localized: Danger!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021202999
+    m_Localized: 'An animal is coming for you. Wolves will not step into the light
+      of a fire: get to yours. With a spear in your hand, the left mouse button stabs.
+      Sneaking (Ctrl) lets animals notice you later.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203000
+    m_Localized: You live again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203001
+    m_Localized: 'Your things lie where you fell: go back for them. Once you sleep
+      in a bed, you wake up there instead.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203002
+    m_Localized: You are hurt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203003
+    m_Localized: Health comes back by itself, slowly, while you are fed, have water
+      and are warm. Sleeping, sitting and staying by a fire heal faster, and food
+      helps too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203004
+    m_Localized: You are cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203005
+    m_Localized: 'Get close to a lit fire. Being wet makes it worse. Later ideas
+      help too: a hide to wrap yourself in, a shelter.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203006
+    m_Localized: You are thirsty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203007
+    m_Localized: Find a river or a lake, look at the water and hold E to drink.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203008
+    m_Localized: You are hungry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203009
+    m_Localized: 'Eat: berries, fruit, nuts, cooked meat or fish. Take the food in
+      your hand and press the left mouse button, or click it in the bag (Tab) and
+      press Eat.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203010
+    m_Localized: You are tired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203011
+    m_Localized: 'You sleep in a bed: when the idea for one comes, make it near your
+      fire, look at it and press E. Stay up until you cannot and you fall asleep
+      wherever you are, out in the open.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203012
+    m_Localized: In the water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203013
+    m_Localized: Water makes you wet and cold, and it puts out a torch and a carried
+      ember. Dry off by a fire, or in the sun.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203014
+    m_Localized: A dead animal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203015
+    m_Localized: 'Butcher it: with a sharp edge in your bag, look at it and hold
+      E. You get meat and more. Leave it too long and it rots.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203016
+    m_Localized: '{0}: cook it'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203017
+    m_Localized: Raw food is better cooked. Take it in your hand, look at a lit fire
+      and hold E. Food goes bad with time, so do not keep it too long.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203018
+    m_Localized: Something new to eat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203019
+    m_Localized: You do not know {0} yet. Some plants and mushrooms are poison, and
+      some kill. Once you have eaten one, you remember what it was.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203020
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203021
+    m_Localized: 'Take it in your hand: the left mouse button stabs. If it can be
+      thrown, hold the right mouse button to aim and press the left one to throw;
+      then walk to it and press E to take it back. Sneak up (Ctrl) to get close.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203022
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203023
+    m_Localized: Take it in your hand, look at a lit fire and press E to light it.
+      It lights the dark and burns down in time. Put in the bag or into water, it
+      goes out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203024
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203025
+    m_Localized: It carries fire with you. At a lit fire press E to take an ember
+      (it needs tinder fungus). At a cold fire pit press E to light it from the ember,
+      with no drilling. The ember dies in time, and in water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203026
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203027
+    m_Localized: Take it in your hand, look at water and press E to cast. When the
+      float goes under, press E at once. E before that pulls the line in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203028
+    m_Localized: 'A new idea: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203029
+    m_Localized: Make it near your fire, look at it and press E to sleep. Sleeping
+      saves the game, and if you die you wake up at your bed. Cold, hunger, thirst
+      and danger wake you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203030
+    m_Localized: 'A new idea: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203031
+    m_Localized: Make it and set it where animals walk, then leave and come back
+      later. A catch left too long rots, or another animal takes it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203032
+    m_Localized: 'A new idea: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203033
+    m_Localized: 'Open crafting (C), pick it and press Make. Put it down with the
+      left mouse button; the wheel turns it and the right button cancels. Some things
+      can be taken apart again: hold X while looking at them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203034
+    m_Localized: 'A new idea: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203035
+    m_Localized: Open crafting (C) to see what it needs, then press Make. The technology
+      tree (T) shows what else you can find out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203036
+    m_Localized: '{0} got better'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203037
+    m_Localized: Skills grow by doing. Press K to see all of yours.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203038
+    m_Localized: Throwing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203039
+    m_Localized: 'Some things can be thrown, a stone too: take it in your hand, hold
+      the right mouse button to aim and press the left one to throw. Then walk to
+      it and press E to take it back.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203040
+    m_Localized: Spring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203041
+    m_Localized: Summer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203042
+    m_Localized: Autumn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203043
+    m_Localized: Winter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203044
+    m_Localized: Dawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203045
+    m_Localized: Morning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203046
+    m_Localized: Afternoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203047
+    m_Localized: Evening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203048
+    m_Localized: Night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203049
+    m_Localized: Graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203050
+    m_Localized: Mouse sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203051
+    m_Localized: Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203052
+    m_Localized: Invert vertical look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203053
+    m_Localized: Sound effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203054
+    m_Localized: Ambience
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203055
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203056
+    m_Localized: Low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203057
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203058
+    m_Localized: High
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203059
+    m_Localized: Ultra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203060
+    m_Localized: '[E] {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203061
+    m_Localized: Drink (hold)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203062
+    m_Localized: Cast the line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203063
+    m_Localized: Break off a small branch (hold)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203064
+    m_Localized: Tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203065
+    m_Localized: Carve a mark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203066
+    m_Localized: Carve into the bark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203067
+    m_Localized: Draw with the mouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203068
+    m_Localized: Carve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203069
+    m_Localized: Clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203070
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203071
+    m_Localized: Stone pile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203072
+    m_Localized: Draw a shape to lay the stones in, or leave it empty for a pile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203073
+    m_Localized: Build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203074
+    m_Localized: 'Empty: a plain pile'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203075
+    m_Localized: 'Stones: {0} (you have {1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203076
+    m_Localized: '[X] Take apart (hold)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203077
+    m_Localized: '[X] Let it go (hold)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203078
+    m_Localized: Not enough stones.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203079
+    m_Localized: Too hot to take apart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203080
+    m_Localized: '{0} taken apart.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203081
+    m_Localized: Take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203082
+    m_Localized: Light fire (hold)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203083
+    m_Localized: Take an ember
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203084
+    m_Localized: Light from the ember
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203085
+    m_Localized: Light torch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203086
+    m_Localized: Add fuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203087
+    m_Localized: Cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203088
+    m_Localized: Butcher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203089
+    m_Localized: Skin (hold)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203090
+    m_Localized: Feed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203091
+    m_Localized: Tell it to follow, calm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203092
+    m_Localized: Tell it to follow and defend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203093
+    m_Localized: Tell it to sit, calm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203094
+    m_Localized: Tell it to sit and defend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203095
+    m_Localized: Send it hunting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203096
+    m_Localized: Tell it to lead you home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203097
+    m_Localized: Your wolf comes along and stays calm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203098
+    m_Localized: Your wolf comes along and will defend you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203099
+    m_Localized: Your wolf sits and waits, calm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203100
+    m_Localized: Your wolf sits and guards this spot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203101
+    m_Localized: Your wolf goes hunting for you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203102
+    m_Localized: Your wolf sets off toward home. Follow it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203103
+    m_Localized: 'It does not know the way yet: sleep by a fire with it beside you
+      for a few nights.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203104
+    m_Localized: Your wolf has made this camp its home.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203105
+    m_Localized: 'Your wolf stops: home is close.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203106
+    m_Localized: following, calm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203107
+    m_Localized: following, defending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203108
+    m_Localized: sitting, calm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203109
+    m_Localized: sitting, defending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203110
+    m_Localized: hunting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203111
+    m_Localized: leading you home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203112
+    m_Localized: It is too young for that.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203113
+    m_Localized: 'Your wolf is badly hurt: it stays calm at your heel.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203114
+    m_Localized: Your wolf is hungry. Send it hunting, or hold meat and press E on
+      it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203115
+    m_Localized: 'Your wolf ate its kill: nothing is left to bring.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203116
+    m_Localized: Your wolf drops the stick at your feet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203117
+    m_Localized: Your wolf drops the sticks at your feet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203118
+    m_Localized: Wolf pup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203119
+    m_Localized: Your wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203120
+    m_Localized: 'A whimper nearby: an orphaned wolf pup.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203121
+    m_Localized: The pup eats from your hand. Feed it again another day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203122
+    m_Localized: It is not hungry again today.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203123
+    m_Localized: It wants meat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203124
+    m_Localized: The pup is yours now. It will follow you and warn you. Grown, it
+      will defend you and hunt for you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203125
+    m_Localized: 'Your wolf growls: a predator is close.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203126
+    m_Localized: Pick it up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203127
+    m_Localized: Your wolf goes for it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203128
+    m_Localized: Your wolf backs off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203129
+    m_Localized: Players cannot fight in this world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203130
+    m_Localized: 'Your wolf squirms: it wants to be put down.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203131
+    m_Localized: Your wolf has had enough and leaps out, growling.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203132
+    m_Localized: It will not let you pick it up yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203133
+    m_Localized: You have no tamed wolf with you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203134
+    m_Localized: 'Usage: wolf follow | sit | calm | defend | hunt | home | attack
+      <player> | off | status | health set|add <n> | hunger set|add <n> | age set|add
+      <days>  (G: attack what you look at, or throw the stick you hold)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203135
+    m_Localized: 'Your wolf ({3}): health {0}%, fed {1}%, breath {2}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203136
+    m_Localized: Your wolf is hungry. Hold meat and press E on it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203137
+    m_Localized: 'Wolf ({6}, {7:0.#} days old): health {0}%, fed {1}%, breath {2}%.
+      Running {3}, hunting {4}, scent {5} (of 10).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203138
+    m_Localized: Your wolf drops fresh meat at your side.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203139
+    m_Localized: Your wolf has caught a scent.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203140
+    m_Localized: Dig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203141
+    m_Localized: Ground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203142
+    m_Localized: Set again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203143
+    m_Localized: Snare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203144
+    m_Localized: Pit trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203145
+    m_Localized: '{0} ({1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203146
+    m_Localized: not dug yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203147
+    m_Localized: set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203148
+    m_Localized: caught something
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203149
+    m_Localized: empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203150
+    m_Localized: broken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203151
+    m_Localized: something ate your catch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203152
+    m_Localized: the catch rotted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203153
+    m_Localized: You fell into your own pit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203154
+    m_Localized: The pit is dug and covered.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203155
+    m_Localized: You need a {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203156
+    m_Localized: To set it again you need {0} {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203157
+    m_Localized: There is an animal in it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203158
+    m_Localized: You let the animal out of the pit and it runs off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203159
+    m_Localized: Gather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203160
+    m_Localized: Weight {0:0.0} / {1:0} kg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203161
+    m_Localized: Bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203162
+    m_Localized: Crafting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203163
+    m_Localized: Make
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203164
+    m_Localized: All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203165
+    m_Localized: Tools
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203166
+    m_Localized: Weapons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203167
+    m_Localized: Clothing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203168
+    m_Localized: Food & drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203169
+    m_Localized: Building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203170
+    m_Localized: Other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203171
+    m_Localized: Search by name...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203172
+    m_Localized: Can make now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203173
+    m_Localized: No idea matches. Change the tab, the search or the filter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203174
+    m_Localized: Any hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203175
+    m_Localized: Nothing can be made yet. Discover techniques in the technology tree.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203176
+    m_Localized: Technology Tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203177
+    m_Localized: Knowledge grows from what you discover. Every branch has its own
+      path.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203178
+    m_Localized: "Drag to move  \xB7  Scroll to zoom  \xB7  Select a node to inspect
+      it  \xB7  T to close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203179
+    m_Localized: DISCOVERED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203180
+    m_Localized: AVAILABLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203181
+    m_Localized: LOCKED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203182
+    m_Localized: Select a technology to see its details.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203183
+    m_Localized: Prerequisites
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203184
+    m_Localized: "No prerequisites \u2014 this is a basic technology."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203185
+    m_Localized: Discovery clues
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203186
+    m_Localized: No specific clues.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203187
+    m_Localized: '{0} / {1} DISCOVERED'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203188
+    m_Localized: RESET VIEW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203189
+    m_Localized: TIER {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203190
+    m_Localized: ABOUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203191
+    m_Localized: PREREQUISITES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203192
+    m_Localized: DISCOVERY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203193
+    m_Localized: Choose a technology on the left to inspect its path, requirements
+      and discovery clues.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203194
+    m_Localized: A structure that can be built once its technique is understood.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203195
+    m_Localized: A practical piece of knowledge learned from experience.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203196
+    m_Localized: A survival technique that can be made with the right materials.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203197
+    m_Localized: requires materials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203198
+    m_Localized: 'Needs: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203199
+    m_Localized: 'Tool: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203200
+    m_Localized: 'Nothing comes to mind yet.
+
+      Look around and try things together.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203201
+    m_Localized: You died
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203202
+    m_Localized: Your things lie where you fell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203203
+    m_Localized: 'True survival: this world ends with you.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203204
+    m_Localized: Difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203205
+    m_Localized: Easy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203206
+    m_Localized: Hunger, cold and injuries are gentler, and you heal faster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203207
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203208
+    m_Localized: The game as it is meant to be.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203209
+    m_Localized: Hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203210
+    m_Localized: You get hungry and cold sooner, injuries hurt more, and you heal
+      slowly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203211
+    m_Localized: True survival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203212
+    m_Localized: 'As Hard, but you have one life: when you die, the world is gone
+      for good.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203213
+    m_Localized: 'Difficulty: {0}. Change with: difficulty <level>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203214
+    m_Localized: 'Usage: difficulty <level>. Levels: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203215
+    m_Localized: 'Difficulty is now: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203216
+    m_Localized: Wake up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203217
+    m_Localized: '[LMB] Place   [Wheel] Rotate   [RMB] Cancel'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203218
+    m_Localized: You have a new idea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203219
+    m_Localized: Your hands wasted nothing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203220
+    m_Localized: A sharp flake broke off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203221
+    m_Localized: The spark dies. It needs something dry and fine.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203222
+    m_Localized: Smoke curls from the wood. It is hot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203223
+    m_Localized: 'Hold [RMB]: rub the stick'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203224
+    m_Localized: 'Hold [RMB]: work the fire drill'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203225
+    m_Localized: Click two slots to swap them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203226
+    m_Localized: Cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203227
+    m_Localized: LOCKED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203228
+    m_Localized: Discover Hide covering in the Technology Tree (T).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203229
+    m_Localized: Remove cover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203230
+    m_Localized: You are wrapped in a hide.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203231
+    m_Localized: Hits for {0} health.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203232
+    m_Localized: 'A fire burned here: stones in a ring, black wood.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203233
+    m_Localized: Something sharp left lines here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203234
+    m_Localized: A broken stone, with an edge that could cut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203235
+    m_Localized: A wolf on the hunt. Its teeth reach first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203236
+    m_Localized: A broken shaft with a stone tip, left long ago.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203237
+    m_Localized: 'Made: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203238
+    m_Localized: Your bag is too full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203239
+    m_Localized: Too heavy to carry more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203240
+    m_Localized: The fire catches!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203241
+    m_Localized: The torch catches.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203242
+    m_Localized: The water puts the torch out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203243
+    m_Localized: The torch has burnt down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203244
+    m_Localized: A live ember glows in the fungus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203245
+    m_Localized: The ember is getting weak.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203246
+    m_Localized: The ember has died.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203247
+    m_Localized: The water has killed the ember.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203248
+    m_Localized: You need tinder fungus to hold the ember.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203249
+    m_Localized: The wood is not hot enough yet...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203250
+    m_Localized: The fire has gone out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203251
+    m_Localized: You need a stick to spin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203252
+    m_Localized: Your stomach turns...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203253
+    m_Localized: You vomit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203254
+    m_Localized: Your leg is broken. Tie a splint of sticks and rope to it, or it
+      mends very slowly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203255
+    m_Localized: You bind the sticks tight to your leg. It will mend straight now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203256
+    m_Localized: Your leg is already in a splint.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203257
+    m_Localized: Your leg is not broken.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203258
+    m_Localized: Your leg has knit. You can run again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203259
+    m_Localized: Your leg is broken. It needs a splint.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203260
+    m_Localized: Your broken leg is in a splint.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203261
+    m_Localized: 'Usage: leg break|splint|heal'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203262
+    m_Localized: You are wounded. Clean it with healing leaves before it turns bad.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203263
+    m_Localized: You press the chewed leaves into the wound. It is clean.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203264
+    m_Localized: The wound is hot and swollen. Fever takes hold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203265
+    m_Localized: The fever breaks. The wound will heal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203266
+    m_Localized: The fever has passed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203267
+    m_Localized: You have an open wound. Yarrow or plantain, chewed or in a tea,
+      would clean it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203268
+    m_Localized: Your wound is infected. Yarrow would help, chewed or in a tea.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203269
+    m_Localized: Cold, fresh water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203270
+    m_Localized: A thick root comes up with the earth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203271
+    m_Localized: You break the ice and drink. Ice-cold water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203272
+    m_Localized: Warm spring water. It tastes of stone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203273
+    m_Localized: Make tea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203274
+    m_Localized: Heat the tea again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203275
+    m_Localized: Fill the cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203276
+    m_Localized: Put the cup in the fire to harden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203277
+    m_Localized: Take the cup out of the fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203278
+    m_Localized: You dip the cup. It comes up full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203279
+    m_Localized: You dip the cup. The unfired clay darkens as it drinks the water
+      in...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203280
+    m_Localized: The unfired clay goes soft and slumps apart. The water runs through
+      your fingers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203281
+    m_Localized: The clay cup has dried pale and hard. Fire would make it stone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203282
+    m_Localized: The cup is empty. Fill it at water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203283
+    m_Localized: The bark cup splits along the grain. The tea runs out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203284
+    m_Localized: The ice-cold clay meets the flames and cracks in two.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203285
+    m_Localized: You bury the cup in the embers. Keep the fire going.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203286
+    m_Localized: The cup rings when you tap it. Fired hard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203287
+    m_Localized: A crack runs up the side as it cools. The cup is lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203288
+    m_Localized: Crack! The wet clay bursts in the fire. It must dry first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203289
+    m_Localized: Hot! You burn your lips.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203290
+    m_Localized: Hot water. Warmth runs down into your belly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203291
+    m_Localized: Warm water. It helps a little.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203292
+    m_Localized: Cold water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203293
+    m_Localized: Cold water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203294
+    m_Localized: Too hot! You burn your tongue. Blow on it, or wait.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203295
+    m_Localized: The tea is frozen solid in the cup. Thaw it by a fire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203296
+    m_Localized: Too hot!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203297
+    m_Localized: Hot tea. Warmth spreads from your belly to your fingers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203298
+    m_Localized: Lukewarm tea. It still helps.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203299
+    m_Localized: Cold tea. No warmth in it, but the herbs still work.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203300
+    m_Localized: Cold tea.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203301
+    m_Localized: The tea is bitter and clean. The wound feels better.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203302
+    m_Localized: The tea settles your stomach.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203303
+    m_Localized: 'Left too long: the tea has gone bitter.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203304
+    m_Localized: The tea is ready. Let it steep a moment.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203305
+    m_Localized: Hot water, steaming.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203306
+    m_Localized: Steaming again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203307
+    m_Localized: Cup of water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203308
+    m_Localized: 'Tea: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203309
+    m_Localized: Frozen {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203310
+    m_Localized: 'Wound tea: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203311
+    m_Localized: 'Evening tea: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203312
+    m_Localized: Empty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203313
+    m_Localized: 'Wet clay. Dry: {0}%. It dries faster by a fire, slower in rain.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203314
+    m_Localized: Too hot to drink. Steam pours off it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203315
+    m_Localized: Hot. Just right.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203316
+    m_Localized: Warm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203317
+    m_Localized: Cold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203318
+    m_Localized: Ice is creeping in from the rim.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203319
+    m_Localized: Frozen solid.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203320
+    m_Localized: Make tea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203321
+    m_Localized: Pick up to three from your bag, in order. The same herb twice makes
+      it stronger; different ones each count less.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203322
+    m_Localized: In your bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203323
+    m_Localized: Just hot water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203324
+    m_Localized: Nothing in your bag goes into tea. Hot water then.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203325
+    m_Localized: Brew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203326
+    m_Localized: Heat the water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203327
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203328
+    m_Localized: Hot water warms you and quenches thirst.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203329
+    m_Localized: visions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203330
+    m_Localized: poison!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203331
+    m_Localized: cleans wounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203332
+    m_Localized: breaks fever
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203333
+    m_Localized: settles the stomach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203334
+    m_Localized: heals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203335
+    m_Localized: a little food
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203336
+    m_Localized: quenches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203337
+    m_Localized: calms, helps sleep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203338
+    m_Localized: refreshes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203339
+    m_Localized: warming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203340
+    m_Localized: bitter if left long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203341
+    m_Localized: just taste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203342
+    m_Localized: The ice cracks open. Dark water below.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203343
+    m_Localized: The fire burns you. Step back!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203344
+    m_Localized: You are on fire! Get into water!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203345
+    m_Localized: The water puts the fire out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203346
+    m_Localized: It sizzles over the fire. Cooked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203347
+    m_Localized: The nettle stings your hands.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203348
+    m_Localized: 'Faded paintings cover the walls: hands, hunters, animals. A tribe
+      lived here long ago.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203349
+    m_Localized: It smells rotten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203350
+    m_Localized: You need a hide to cover yourself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203351
+    m_Localized: Discover Hide covering in the technology tree first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203352
+    m_Localized: You wrap yourself in the hide.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203353
+    m_Localized: You remove the hide.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203354
+    m_Localized: You are freezing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203355
+    m_Localized: You are starving.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203356
+    m_Localized: Your throat is dry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203357
+    m_Localized: The light is fading...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203358
+    m_Localized: You need something sharp.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203359
+    m_Localized: Can't place it here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203360
+    m_Localized: Your {0} broke.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203361
+    m_Localized: A strong, biting wind is rising. A roof would keep it off you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203362
+    m_Localized: It begins to rain. It soaks you and drowns any fire without a roof.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203363
+    m_Localized: A thick fog lies over the land. You see little - and so do the animals.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203364
+    m_Localized: Thunder rolls. Lightning may set a tree alight - fire for the taking.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203365
+    m_Localized: The rain is beating down your fire. A roof would save it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203366
+    m_Localized: The rain has put out a fire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203367
+    m_Localized: Burning tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203368
+    m_Localized: The river is swelling with meltwater. The banks are going under
+      - keep to high ground.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203369
+    m_Localized: The sky turns heavy and grey, and the wind is rising. A great storm
+      is coming - find shelter and wood.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203370
+    m_Localized: Your fishing rod broke.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203371
+    m_Localized: The float goes under - pull now!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203372
+    m_Localized: You land a {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203373
+    m_Localized: The fish got away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203374
+    m_Localized: 'Something else on the hook: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203375
+    m_Localized: 'Something else on the hook: rotten {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203376
+    m_Localized: You eat the {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203377
+    m_Localized: The {0} is dead.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203378
+    m_Localized: The {0} is dead. There was only one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203379
+    m_Localized: Far away a mammoth trumpets, deeper than any you have heard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203380
+    m_Localized: A roar rolls over the land from far away. No bear you know sounds
+      like that.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203381
+    m_Localized: You cut up the {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203382
+    m_Localized: You skin the {0}. Cut it up next for the meat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203383
+    m_Localized: You put on the {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203384
+    m_Localized: You take off the {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203385
+    m_Localized: "Clothes keep {0} \xB0C of cold off you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203386
+    m_Localized: You caught a {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203387
+    m_Localized: Hang to smoke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203388
+    m_Localized: Hung in the smoke. It needs a fire burning close by.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203389
+    m_Localized: Smoked and dry. It will keep for weeks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203390
+    m_Localized: You need a stone knife to skin it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203391
+    m_Localized: You need a sharp edge to butcher it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203392
+    m_Localized: Somewhere in the dark, wolves howl.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203393
+    m_Localized: Working...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203394
+    m_Localized: You wake up, shaking, where your journey began.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203395
+    m_Localized: The sky grows pale. You lived through the night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203396
+    m_Localized: Beside you in the morning light stands a small carved figurine.
+      Someone left you gifts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203397
+    m_Localized: Common
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203398
+    m_Localized: Rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203399
+    m_Localized: Very rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203400
+    m_Localized: Legendary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203401
+    m_Localized: 'Rarity: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203402
+    m_Localized: A star fell to the earth, right here. Something in the smoking pit
+      is still warm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203403
+    m_Localized: Two full moons tonight, the one above and the other. The wolves
+      sing from every side, and none hunts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203404
+    m_Localized: The wolf laid something down in the grass and walked away. Something
+      there catches the moonlight.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203405
+    m_Localized: The moon is turning red. The herds stand still; the birds are awake.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203406
+    m_Localized: A red hand shines on the rock, as if just painted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203407
+    m_Localized: Two red hands on the rock, a big one and a small one, over a black
+      moon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203408
+    m_Localized: 'The fire has never gone out. A new polished stone lies in its ring:
+      {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203409
+    m_Localized: '{0}, hearth of {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203410
+    m_Localized: Star crater
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203411
+    m_Localized: Red handprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203412
+    m_Localized: Two red hands under a black moon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203413
+    m_Localized: Merry Christmas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203414
+    m_Localized: The air turns bitter and still. Tonight winter comes early.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203415
+    m_Localized: Merry Christmas! Tonight is Christmas Eve
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203416
+    m_Localized: christmas status | on | off | auto | gift | date yyyy-mm-dd [hh:mm]
+      | date real | reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203417
+    m_Localized: 'The gift needs a world: open one and try again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203418
+    m_Localized: The figurine and a gift are beside you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203419
+    m_Localized: yes, Christmas Eve (strongest)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203420
+    m_Localized: In the main menu only the christmas command works. The rest work
+      inside a world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203421
+    m_Localized: No figurine to give (no player or no item).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203422
+    m_Localized: 'Date {0}{1}, mode {2}. Christmas now: {3}. In a world, open the
+      main menu to see the menus change; the gift comes at the next game dawn.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203423
+    m_Localized: ' (pretend)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203424
+    m_Localized: yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203425
+    m_Localized: no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203426
+    m_Localized: You wake up, shaking, where you last slept.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203427
+    m_Localized: Your eyes are heavy. You need sleep.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203428
+    m_Localized: You cannot keep your eyes open. You fall asleep where you are.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203429
+    m_Localized: You are not tired.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203430
+    m_Localized: 'You will remember this mushroom now: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203431
+    m_Localized: 'A terrible cramp. It was the {0}: deadly. Rest, drink and keep
+      warm.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203432
+    m_Localized: The ground starts to breathe. Colours slide and a hum fills your
+      ears.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203433
+    m_Localized: Your legs give way. The world spins and goes dark.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203434
+    m_Localized: The colours settle. The world is still again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203435
+    m_Localized: 'Out of the visions one picture stays with you: a new idea.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203436
+    m_Localized: You wake with a new idea.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203437
+    m_Localized: You get up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203438
+    m_Localized: You wake as the light comes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203439
+    m_Localized: You wake up rested.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203440
+    m_Localized: You slept badly. You are still tired.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203441
+    m_Localized: 'You slept badly: the cold kept waking you.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203442
+    m_Localized: 'You slept badly: your empty belly kept you up.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203443
+    m_Localized: 'You slept badly: your dry throat kept you up.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203444
+    m_Localized: You slept badly in wet clothes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203445
+    m_Localized: 'You slept badly: your wounds hurt all night.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203446
+    m_Localized: You slept badly out in the open, listening for animals. A fire would
+      help.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203447
+    m_Localized: You wake in the dark, for no reason.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203448
+    m_Localized: The cold wakes you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203449
+    m_Localized: Thirst wakes you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203450
+    m_Localized: Hunger wakes you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203451
+    m_Localized: Something is out there! You are awake at once.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203452
+    m_Localized: Pain wakes you!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203453
+    m_Localized: Saved while you slept.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203454
+    m_Localized: Sleeping...  [E] get up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203455
+    m_Localized: Sleep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203456
+    m_Localized: Sit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203457
+    m_Localized: Stand up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203458
+    m_Localized: Stone seat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203459
+    m_Localized: Fur bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203460
+    m_Localized: Night is coming. You will need a fire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203461
+    m_Localized: Graphics set to {0} for this computer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203462
+    m_Localized: Dead {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203463
+    m_Localized: sparrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203464
+    m_Localized: snow bunting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203465
+    m_Localized: fieldfare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203466
+    m_Localized: ptarmigan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203467
+    m_Localized: raven
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203468
+    m_Localized: You died.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203469
+    m_Localized: Another person killed you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203470
+    m_Localized: An animal brought you down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203471
+    m_Localized: Wolves brought you down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203472
+    m_Localized: A tamed wolf brought you down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203473
+    m_Localized: A bear killed you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203474
+    m_Localized: A sabre-tooth cat killed you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203475
+    m_Localized: A mammoth crushed you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203476
+    m_Localized: You drowned.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203477
+    m_Localized: The stings were too much.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203478
+    m_Localized: The fall was too much.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203479
+    m_Localized: You starved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203480
+    m_Localized: The fire burned you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203481
+    m_Localized: You died of thirst.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203482
+    m_Localized: The cold took you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203483
+    m_Localized: Something you ate killed you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203484
+    m_Localized: 'Days survived: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203485
+    m_Localized: "WASD move \xB7 Shift sprint \xB7 Ctrl sneak \xB7 E take \xB7 Tab
+      bag \xB7 C craft \xB7 T technology \xB7 K skills"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203486
+    m_Localized: Auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203487
+    m_Localized: Show FPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203488
+    m_Localized: Render scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203489
+    m_Localized: Shadows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203490
+    m_Localized: Water detail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203491
+    m_Localized: Advanced shaders (heavy)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203492
+    m_Localized: View distance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203493
+    m_Localized: Grass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203494
+    m_Localized: Auto resolution (keeps 30 FPS)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203495
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203496
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203497
+    m_Localized: 'Commands: give, unlock, spawn, immortal, place, skill, time, biome,
+      find, tp, season, freeze, health, warmth, hunger, thirst, rest, burn, aim,
+      fog, weather, snow, call, smoke, human, speed, cheats, cheat history. To use
+      one on another player, put their name after the command (give Dan torch).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203498
+    m_Localized: 'Usage: speed <times> ({0} to {1}; 1 = normal, 0.5 = half speed,
+      10 = ten times faster)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203499
+    m_Localized: 'Usage: wound | wound infect | wound clear'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203500
+    m_Localized: Wounds healed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203501
+    m_Localized: 'Usage: immortal | immortal on | immortal off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203502
+    m_Localized: 'Immortal: nothing can kill you.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203503
+    m_Localized: Immortal off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203504
+    m_Localized: 'Game speed: x{0:0.##}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203505
+    m_Localized: 'Usage: burn (on fire for {0:0} s) | burn <seconds> | burn off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203506
+    m_Localized: On fire for {0:0.#} s (water puts it out)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203507
+    m_Localized: Fire put out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203508
+    m_Localized: 'Usage: aim on | aim off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203509
+    m_Localized: 'Throw aim ON: aim a throw to see where it will hit'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203510
+    m_Localized: Throw aim OFF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203511
+    m_Localized: 'You are: {0}. Change with: human <kind>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203512
+    m_Localized: 'Usage: human <kind>. Kinds: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203513
+    m_Localized: 'You are now: {0}. Body, carrying and learning changed; skill XP
+      kept.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203514
+    m_Localized: 'Usage: {0} <amount> (adds, may be negative) | {0} add <amount>
+      | {0} set <value>. Above 100 is allowed.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203515
+    m_Localized: '{0}: {1:0.#} -> {2:0.#} (normal max {3:0})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203516
+    m_Localized: Forest steppe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203517
+    m_Localized: Tundra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203518
+    m_Localized: Lake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203519
+    m_Localized: Bog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203520
+    m_Localized: River
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203521
+    m_Localized: Steppe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203522
+    m_Localized: Forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203523
+    m_Localized: Mountains
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203524
+    m_Localized: 'Biome borders: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203525
+    m_Localized: 'You are in: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203526
+    m_Localized: 'Usage: biome [name] [tp] | biome visual [on|off]. Biomes: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203527
+    m_Localized: No {0} within {1} km.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203528
+    m_Localized: 'No {0} near you right now (herds come by chance). Try: spawn reindeer'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203529
+    m_Localized: "{0}: {1:0} m away, bearing {2:0}\xB0 (turn {3:0}\xB0 {4})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203530
+    m_Localized: right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203531
+    m_Localized: left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203532
+    m_Localized: 'Usage: tp <metres> [direction: degrees from your view, 90 = right,
+      or n/ne/e/se/s/sw/w/nw]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203533
+    m_Localized: Moved {0:0} m. Now in {1} at {2:0}, {3:0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203534
+    m_Localized: 'Usage: season <spring|summer|autumn|winter>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203535
+    m_Localized: It is already {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203536
+    m_Localized: Skipped ahead to {0} (day {1}, 08:00).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203537
+    m_Localized: 'Usage: find <place> [tp]. Places: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203538
+    m_Localized: 'Usage: freeze <on|off|auto> (auto = ice only in winter)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203539
+    m_Localized: 'River ice: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203540
+    m_Localized: 'Usage: time <morning|day|evening|night> or time <game minutes>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203541
+    m_Localized: Time is now {0:00}:{1:00}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203542
+    m_Localized: 'Usage: weather (what the sky does) | weather <auto|clear|snow|blizzard|storm|wind|cloudy|rain|fog|thunder>
+      (forced here only; auto = by the season)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203543
+    m_Localized: 'Weather: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203544
+    m_Localized: Snowfall {0:0}%, blizzard {1:0}%, snow on the ground {2:0} cm, weather
+      {3}, wind {5:0}%, rain {6:0}%. {4}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203545
+    m_Localized: 'Next long storm: day {0} (in {1:0.#} days).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203546
+    m_Localized: The long storm is blowing now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203547
+    m_Localized: No long storm in the next winters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203548
+    m_Localized: 'Usage: snow set|add <cm> (snow on the ground) | snow reset'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203549
+    m_Localized: 'Snow on the ground: {0:0} cm.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203550
+    m_Localized: Snow on the ground back to the weather.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203551
+    m_Localized: 'Usage: call shout|whistle (call out) | call hear (hear a call from
+      a random side)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203552
+    m_Localized: Call made.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203553
+    m_Localized: 'Usage: smoke [minutes] (thick smoke on the nearest burning fire,
+      0 stops it)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203554
+    m_Localized: No burning fire nearby.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203555
+    m_Localized: Thick smoke for {0:0} game minutes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203556
+    m_Localized: 'Usage: fog set <density 0-1> (0.05 = thick, animals see ~60 m)
+      | fog reset'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203557
+    m_Localized: Fog density set to {0:0.###}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203558
+    m_Localized: Fog back to normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203559
+    m_Localized: No cheats have been used in this world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203560
+    m_Localized: "Last cheat: {0} \xB7 Day {1} ({2}) \xB7 {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203561
+    m_Localized: No cheats have been recorded in this world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203562
+    m_Localized: CHEAT HISTORY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203563
+    m_Localized: "Scroll to review \xB7 Esc to close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203564
+    m_Localized: 'Usage: cheat <hist|history>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203565
+    m_Localized: 'Usage: skill <xp|level> <add|set> <skill> <amount>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203566
+    m_Localized: 'Unknown skill: {0}. Use running, strength, swimming, throwing,
+      hands, gathering, perception or creativity.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203567
+    m_Localized: Player skills are not available in this scene.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203568
+    m_Localized: XP must be between -1,000,000 and 1,000,000. SET cannot be negative;
+      ADD cannot be zero.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203569
+    m_Localized: 'Changed XP by {0:0.##} for {1}. Total: {2:0.##} XP. Level: {3}/{4}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203570
+    m_Localized: 'Set {0} XP to {1:0.##}. Level: {2}/{3}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203571
+    m_Localized: SET level must be from 0 to {0}; ADD must be a non-zero change within
+      that range.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203572
+    m_Localized: Cannot change {0} levels from the current level {1}/{2}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203573
+    m_Localized: 'Changed {0} levels for {1}. Current level: {2}/{3}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203574
+    m_Localized: Set {0} to level {1}/{2}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203575
+    m_Localized: 'Usage: give <itemId> [count]  or  give ingredients <recipeId> 
+      or  give tea [herb] [herb] [herb]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203576
+    m_Localized: "Usage: tea heat|ice set|add <n>  (the cup in your hand; heat in
+      \xB0C, ice 0-1)  or  give tea [herb] [herb] [herb]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203577
+    m_Localized: 'Unknown item: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203578
+    m_Localized: "Gave {0} \xD7 {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203579
+    m_Localized: Could not add that item. Check bag capacity.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203580
+    m_Localized: 'Usage: unlock <technologyId>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203581
+    m_Localized: 'Unknown technology: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203582
+    m_Localized: '{0} is already unlocked.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203583
+    m_Localized: Could not unlock this technology. Check its prerequisite chain.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203584
+    m_Localized: Unlocked {0} and any missing prerequisites ({1} technologies added).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203585
+    m_Localized: 'Usage: place <thing>. Things: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203586
+    m_Localized: Placed {0} at {1:0.0}, {2:0.0}, {3:0.0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203587
+    m_Localized: 'Usage: spawn <animal or fish (TAB lists them)> [distance <1-100>
+      [direction <degrees>] | at <x> <y> <z>]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203588
+    m_Localized: 'Usage: spawn <animal> distance <1-100> [direction <degrees>]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203589
+    m_Localized: 'Usage: spawn <animal> at <x> <y> <z>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203590
+    m_Localized: The animal spawner is not available in this scene.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203591
+    m_Localized: 'Could not spawn animal: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203592
+    m_Localized: Spawned {0} at ({1:0.0}, {2:0.0}, {3:0.0}).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203593
+    m_Localized: Hunger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203594
+    m_Localized: Thirst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203595
+    m_Localized: Warmth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203596
+    m_Localized: Health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203597
+    m_Localized: Stamina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203598
+    m_Localized: Breath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203599
+    m_Localized: CLOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203600
+    m_Localized: LEARN EMBER (BETA)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203601
+    m_Localized: Knowledge is another tool for survival.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203602
+    m_Localized: FIELD NOTES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203603
+    m_Localized: YOUR ANSWER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203604
+    m_Localized: Type a number
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203605
+    m_Localized: SHOW A HINT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203606
+    m_Localized: CHECK ANSWER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203607
+    m_Localized: CHECK & RETURN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203608
+    m_Localized: A MISTAKE RETURNS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203609
+    m_Localized: REVIEW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203610
+    m_Localized: STREAK {0}   <size=55%>best {1}</size>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203611
+    m_Localized: '{0} SPARKS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203612
+    m_Localized: "Fire level {0}  \xB7  {1} sparks to the next"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203613
+    m_Localized: 'Mistakes to mend here: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203614
+    m_Localized: +{0} sparks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203615
+    m_Localized: LUCKY SPARK!  +{0} sparks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203616
+    m_Localized: You mended an old mistake.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203617
+    m_Localized: '{0} in a row. Keep the fire alive.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203618
+    m_Localized: CORRECT!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203619
+    m_Localized: NOT YET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203620
+    m_Localized: This kind of question will come back until you master it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203621
+    m_Localized: You answered {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203622
+    m_Localized: BACK TO THE WORLD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203623
+    m_Localized: TRY AGAIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203624
+    m_Localized: TRY A SIMILAR ONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203625
+    m_Localized: "You used the exact \u03C0. This question asks for 3.14."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203626
+    m_Localized: Right size, wrong sign.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203627
+    m_Localized: 'Off by exactly 2: check radius vs diameter, or a step that doubles
+      or halves.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203628
+    m_Localized: 'Off by exactly 4: you may have squared the diameter instead of
+      the radius.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203629
+    m_Localized: 'Off by exactly 3: check whether you need to divide by 3.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203630
+    m_Localized: 'Right digits, wrong place: check the decimal point.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203631
+    m_Localized: Very close. Check your rounding and your last step.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203632
+    m_Localized: Read the question again and check each step.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203633
+    m_Localized: A NEW CHALLENGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203634
+    m_Localized: solved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203635
+    m_Localized: Solve the question correctly to return to the world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203636
+    m_Localized: LESSONS NOT FOUND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203637
+    m_Localized: The learn-ember.json question bank could not be loaded. Check the
+      file in Data/Resources.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203638
+    m_Localized: There are no questions in this topic yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203639
+    m_Localized: QUESTION {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203640
+    m_Localized: You have solved this one before. Try it again or move on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203641
+    m_Localized: Enter a number before checking your answer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203642
+    m_Localized: Well done. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203643
+    m_Localized: Not quite. Try again, or reveal the working after another attempt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203644
+    m_Localized: 'Answer: {0} {1}.
+
+      {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203645
+    m_Localized: "HINT  \xB7  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203646
+    m_Localized: Learn Ember (BETA)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203647
+    m_Localized: CONFIGURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203648
+    m_Localized: LEARN EMBER SETTINGS (BETA)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203649
+    m_Localized: AUTO UPDATE (BETA)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203650
+    m_Localized: 'Downloading version {0}... {1}%
+
+      The game restarts when it
+      is ready.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203651
+    m_Localized: Not now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203652
+    m_Localized: 'Could not update to {0}.
+
+      Download it from github.com/GIAMAT13/last-ember/releases'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203653
+    m_Localized: Choose which moments in the world can turn into a short lesson.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203654
+    m_Localized: Automatic learning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203655
+    m_Localized: Scientific calculator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203656
+    m_Localized: SCIENTIFIC CALC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203657
+    m_Localized: SCIENTIFIC CALCULATOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203658
+    m_Localized: USE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203659
+    m_Localized: INVALID EXPRESSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203660
+    m_Localized: "LEARNING  \u2194  GAME"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203661
+    m_Localized: learning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203662
+    m_Localized: game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203663
+    m_Localized: TOPICS TO INCLUDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203664
+    m_Localized: '{0} of {1} topics enabled'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203665
+    m_Localized: Skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203666
+    m_Localized: Your skills grow from experience. Progress is saved automatically.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203667
+    m_Localized: Level {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203668
+    m_Localized: Running
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203669
+    m_Localized: Strength
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203670
+    m_Localized: Swimming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203671
+    m_Localized: Throwing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203672
+    m_Localized: Handwork
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203673
+    m_Localized: Gathering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203674
+    m_Localized: Perception
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203675
+    m_Localized: Creativity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203676
+    m_Localized: "B  \u2014  back to the fire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203677
+    m_Localized: '[X] {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203678
+    m_Localized: '[D-pad up] Take apart (hold)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203679
+    m_Localized: '[D-pad up] Let it go (hold)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203680
+    m_Localized: '[RT] Place   [LB/RB] Rotate   [LT] Cancel'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203681
+    m_Localized: 'Hold [LT]: rub the stick'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203682
+    m_Localized: 'Hold [LT]: work the fire drill'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203683
+    m_Localized: Sleeping...  [X] get up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203684
+    m_Localized: Discover Hide covering in the Technology Tree (D-pad left).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203685
+    m_Localized: 'Draw: left stick, hold A'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203686
+    m_Localized: "Right stick to move  \xB7  LT/RT to zoom  \xB7  A to inspect  \xB7 
+      B to close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203687
+    m_Localized: "Left stick move \xB7 L3 sprint \xB7 B sneak \xB7 X take \xB7 View
+      bag \xB7 Y craft \xB7 D-pad left technology \xB7 right skills"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203688
+    m_Localized: "A  \u2014  next"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203689
+    m_Localized: "A  \u2014  finish the guide"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203690
+    m_Localized: "Stuck?  Menu (Start), Settings  \u2014  skip this step"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203691
+    m_Localized: "Menu (Start), Settings  \u2014  end the guide"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203692
+    m_Localized: "Menu (Start), Settings  \u2014  end the guide"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203693
+    m_Localized: Guide ended. Start it again in Settings (menu, Start).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203694
+    m_Localized: Move the right stick to look around you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203695
+    m_Localized: Walk with the left stick. Press the left stick in to run, B to sneak
+      (animals notice you later). A jumps. Pressing the right stick in switches between
+      your own eyes and a view from behind.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203696
+    m_Localized: 'Small stones lie on the ground. Put the dot in the middle of the
+      screen on one: the words under the dot say what you can do there. Press X to
+      take it. Take {0} stones.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203697
+    m_Localized: Sticks lie on the ground, often under trees. You can also look at
+      a tree and hold X to break off a branch. Take {0} sticks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203698
+    m_Localized: 'Press View to open your bag. The top row is what you can take in
+      your hand: the same boxes as at the bottom of the screen. Pick a thing to see
+      what it is (and eat it or drop it), then pick another box to move it there.
+      Press View again to close the bag.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203699
+    m_Localized: 'Nobody tells you how to make things here. You learn by trying:
+      carry things, try them together, look around. Then an idea comes to you, and
+      the new thing shows up in crafting (Y).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203700
+    m_Localized: The row of boxes at the bottom is what you can hold. Press LB or
+      RB until the stick is in your hand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203701
+    m_Localized: Hold LT to rub the stick on another one. Smoke comes out. Keep rubbing
+      until an idea comes to you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203702
+    m_Localized: Press Y to open crafting. Pick the campfire and press Make. Then
+      look at flat ground, turn it with LB and RB and press RT to put it down. It
+      uses stones and sticks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203703
+    m_Localized: 'Look at the fire pit and hold X: you spin a stick in your palms
+      until the wood catches. It uses one stick.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203704
+    m_Localized: A fire eats its wood. Look at it and press X to add a stick. If
+      it goes out you must start again, so keep it fed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203705
+    m_Localized: 'Near the fire you get warm and dry. You cook on it too: hold raw
+      meat or fish, look at the fire and hold X. Never let your last ember die.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203706
+    m_Localized: The circles at the bottom are health, warmth, hunger, thirst and
+      rest. They show up when they change or get low; red means danger. Your bag
+      (View) shows them all.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203707
+    m_Localized: Find a river or a lake. Look at the water and hold X to drink. You
+      can drink once you are a little thirsty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203708
+    m_Localized: 'Find food: berries on bushes, fruit, nuts. Look at it and press
+      X to gather it. Then hold it in your hand and press RT to eat it. Careful:
+      some mushrooms kill.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203709
+    m_Localized: You have the idea of a sharp stone. Press Y to open crafting, pick
+      it and press Make. A sharp edge cuts meat, hide and wood.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203710
+    m_Localized: 'Press D-pad left to open the technology tree: what you know, what
+      you can still find out, and clues for how. Press it again to close it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203711
+    m_Localized: 'Press D-pad right to see your skills: Running, Strength, Swimming,
+      Throwing, Handwork, Gathering, Perception and Creativity. Each grows by doing
+      it and makes you better at it; Creativity brings ideas more easily. The kind
+      of person you made sets where each starts. Press it again to close.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203712
+    m_Localized: 'That is all you need to start. From now on a short tip shows up
+      when something new comes your way: your first spear, a dead animal, a cold
+      night. Explore, hunt, build, and keep your fire alive. Start opens the menu.
+      Good luck.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203713
+    m_Localized: You have no stick. Find one on the ground, or look at a tree and
+      hold X to break off a branch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203714
+    m_Localized: 'First take a stick in your hand: press LB or RB until it is there.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203715
+    m_Localized: You do not have the idea for a fire yet. Take a stick in your hand
+      and hold LT to rub it on another, until the idea comes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203716
+    m_Localized: The fire has gone out. Look at the pit and hold X to light it again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203717
+    m_Localized: You have nothing to burn. Pick up sticks, or look at a tree and
+      hold X to break off a branch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203718
+    m_Localized: You are not thirsty yet. Find a river or a lake now; once you are
+      a little thirsty, look at the water and hold X.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203719
+    m_Localized: 'Keep the two stones in your bag: the idea of a sharp stone comes
+      in a little while. Or try it now: take one stone in your hand and hit a big
+      rock with RT. A sharp flake may break off.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203720
+    m_Localized: "A  \u2014  got it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203721
+    m_Localized: "Menu (Start)  \u2014  stop the tips"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203722
+    m_Localized: "Menu (Start)  \u2014  stop the tips"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203723
+    m_Localized: 'An animal is coming for you. Wolves will not step into the light
+      of a fire: get to yours. With a spear in your hand, RT stabs. Sneaking (B)
+      lets animals notice you later.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203724
+    m_Localized: Find a river or a lake, look at the water and hold X to drink.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203725
+    m_Localized: 'Eat: berries, fruit, nuts, cooked meat or fish. Take the food in
+      your hand and press RT, or pick it in the bag (View) and choose Eat.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203726
+    m_Localized: 'You sleep in a bed: when the idea for one comes, make it near your
+      fire, look at it and press X. Stay up until you cannot and you fall asleep
+      wherever you are, out in the open.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203727
+    m_Localized: 'Butcher it: with a sharp edge in your bag, look at it and hold
+      X. You get meat and more. Leave it too long and it rots.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203728
+    m_Localized: Raw food is better cooked. Take it in your hand, look at a lit fire
+      and hold X. Food goes bad with time, so do not keep it too long.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203729
+    m_Localized: 'Take it in your hand: RT stabs. If it can be thrown, hold LT to
+      aim and press RT to throw; then walk to it and press X to take it back. Sneak
+      up (B) to get close.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203730
+    m_Localized: Take it in your hand, look at a lit fire and press X to light it.
+      It lights the dark and burns down in time. Put in the bag or into water, it
+      goes out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203731
+    m_Localized: It carries fire with you. At a lit fire press X to take an ember
+      (it needs tinder fungus). At a cold fire pit press X to light it from the ember,
+      with no drilling. The ember dies in time, and in water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203732
+    m_Localized: Take it in your hand, look at water and press X to cast. When the
+      float goes under, press X at once. X before that pulls the line in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203733
+    m_Localized: Make it near your fire, look at it and press X to sleep. Sleeping
+      saves the game, and if you die you wake up at your bed. Cold, hunger, thirst
+      and danger wake you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203734
+    m_Localized: 'Open crafting (Y), pick it and press Make. Put it down with RT;
+      LB and RB turn it and LT cancels. Some things can be taken apart again: hold
+      D-pad up while looking at them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203735
+    m_Localized: Open crafting (Y) to see what it needs, then press Make. The technology
+      tree (D-pad left) shows what else you can find out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203736
+    m_Localized: Skills grow by doing. Press D-pad right to see all of yours.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203737
+    m_Localized: 'Some things can be thrown, a stone too: take it in your hand, hold
+      LT to aim and press RT to throw. Then walk to it and press X to take it back.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203738
+    m_Localized: Amethyst deceiver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203739
+    m_Localized: Little purple mushrooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203740
+    m_Localized: Reindeer antler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203741
+    m_Localized: Antler pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203742
+    m_Localized: Bark cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203743
+    m_Localized: Birch bark folded into a cone and sewn with string. Fill it at water;
+      hot stones wear it out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203744
+    m_Localized: Basket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203745
+    m_Localized: Thick bear fur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203746
+    m_Localized: Berries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203747
+    m_Localized: Birch bark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203748
+    m_Localized: Birch bolete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203749
+    m_Localized: Brown mushroom with a speckled stem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203750
+    m_Localized: Bitter bolete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203751
+    m_Localized: Brown mushroom with pink pores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203752
+    m_Localized: Blackberries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203753
+    m_Localized: Blusher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203754
+    m_Localized: Pinkish mushroom with spots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203755
+    m_Localized: Bone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203756
+    m_Localized: Bone awl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203757
+    m_Localized: Bone fish hook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203758
+    m_Localized: Bone needle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203759
+    m_Localized: Brown roll-rim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203760
+    m_Localized: Brown funnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203761
+    m_Localized: Cattail root
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203762
+    m_Localized: Chanterelle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203763
+    m_Localized: Yellow funnel mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203764
+    m_Localized: Charcoal burner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203765
+    m_Localized: Purple-grey mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203766
+    m_Localized: Charred stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203767
+    m_Localized: Christmas figurine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203768
+    m_Localized: A reindeer and a little fir carved from ivory on a dark wooden base.
+      CHRISTMAS is cut into the front, and under it the year it was given.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203769
+    m_Localized: Clay cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203770
+    m_Localized: Fired clay. It can sit right on the fire and keeps a drink warm
+      for long.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203771
+    m_Localized: Cooked meat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203772
+    m_Localized: Deadly webcap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203773
+    m_Localized: Orange-brown pointed mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203774
+    m_Localized: Death cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203775
+    m_Localized: Pale green mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203776
+    m_Localized: Destroying angel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203777
+    m_Localized: White mushroom with a skirt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203778
+    m_Localized: Devil's bolete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203779
+    m_Localized: Pale mushroom with red pores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203780
+    m_Localized: Digging stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203781
+    m_Localized: Double fur coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203782
+    m_Localized: "Worn from the bag: it keeps 16 \xB0C of cold off you. Soaked, it
+      keeps only half. One piece for the body, one for the head."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203783
+    m_Localized: Dry nettle stems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203784
+    m_Localized: Ember carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203785
+    m_Localized: Fat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203786
+    m_Localized: Field mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203787
+    m_Localized: White mushroom with pink gills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203788
+    m_Localized: Fire drill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203789
+    m_Localized: A bow, a spindle and a dry board. With tinder in the bag, work it
+      at a cold fire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203790
+    m_Localized: Raw burbot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203791
+    m_Localized: Cooked burbot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203792
+    m_Localized: Smoked burbot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203793
+    m_Localized: Raw grayling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203794
+    m_Localized: Cooked grayling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203795
+    m_Localized: Smoked grayling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203796
+    m_Localized: Raw pike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203797
+    m_Localized: Cooked pike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203798
+    m_Localized: Smoked pike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203799
+    m_Localized: Raw salmon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203800
+    m_Localized: Cooked salmon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203801
+    m_Localized: Smoked salmon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203802
+    m_Localized: Raw brown trout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203803
+    m_Localized: Cooked brown trout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203804
+    m_Localized: Smoked brown trout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203805
+    m_Localized: Fishing rod
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203806
+    m_Localized: Flint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203807
+    m_Localized: Flint blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203808
+    m_Localized: Fly agaric
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203809
+    m_Localized: Red mushroom with white spots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203810
+    m_Localized: Fool's funnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203811
+    m_Localized: Small white funnels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203812
+    m_Localized: Funeral bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203813
+    m_Localized: Small brown cluster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203814
+    m_Localized: Fur coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203815
+    m_Localized: "Worn from the bag: it keeps 12 \xB0C of cold off you. Soaked, it
+      keeps only half. One piece for the body, one for the head."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203816
+    m_Localized: Grass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203817
+    m_Localized: Hazelnuts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203818
+    m_Localized: Heather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203819
+    m_Localized: Hedgehog mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203820
+    m_Localized: Pale orange mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203821
+    m_Localized: Hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203822
+    m_Localized: Hide hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203823
+    m_Localized: "Worn from the bag: it keeps 4 \xB0C of cold off you. Soaked, it
+      keeps only half. One piece for the body, one for the head."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203824
+    m_Localized: Hide tunic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203825
+    m_Localized: "Worn from the bag: it keeps 6 \xB0C of cold off you. Soaked, it
+      keeps only half. One piece for the body, one for the head."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203826
+    m_Localized: Honey fungus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203827
+    m_Localized: Honey-coloured cluster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203828
+    m_Localized: Mammoth ivory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203829
+    m_Localized: Juniper berries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203830
+    m_Localized: Leaves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203831
+    m_Localized: Liberty cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203832
+    m_Localized: Tiny pointed mushrooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203833
+    m_Localized: Log
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203834
+    m_Localized: Marsh marigold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203835
+    m_Localized: Star stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203836
+    m_Localized: Fell burning from the sky as one year turned into the next. Laid
+      by a fire, it burns hotter and longer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203837
+    m_Localized: Moon amulet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203838
+    m_Localized: A wolf brought it on the night both moons were full. Worn on the
+      neck, wolves wait longer to attack at night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203839
+    m_Localized: Morel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203840
+    m_Localized: Pitted brown cone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203841
+    m_Localized: Mountain avens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203842
+    m_Localized: Mud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203843
+    m_Localized: Dried mud cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203844
+    m_Localized: Sun-dried mud. Water softens it in a while; put it in the embers
+      of a fire to harden it for good.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203845
+    m_Localized: Wet mud cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203846
+    m_Localized: Freshly pinched mud. It must dry for about a day before it holds
+      water, faster by a fire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203847
+    m_Localized: Cooked nettle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203848
+    m_Localized: Raw nettle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203849
+    m_Localized: Old bear's claw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203850
+    m_Localized: There is only one in the world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203851
+    m_Localized: Orange birch bolete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203852
+    m_Localized: Orange mushroom with a speckled stem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203853
+    m_Localized: Panther cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203854
+    m_Localized: Brown mushroom with white spots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203855
+    m_Localized: Parasol mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203856
+    m_Localized: Tall scaly mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203857
+    m_Localized: Plantain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203858
+    m_Localized: Porcini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203859
+    m_Localized: Fat brown mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203860
+    m_Localized: Puffball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203861
+    m_Localized: White ball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203862
+    m_Localized: Pyrite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203863
+    m_Localized: Raspberries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203864
+    m_Localized: Raw meat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203865
+    m_Localized: Rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203866
+    m_Localized: Rowan berries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203867
+    m_Localized: Cooked rowan berries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203868
+    m_Localized: Sabre fang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203869
+    m_Localized: Sabre-tooth pelt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203870
+    m_Localized: Saffron milkcap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203871
+    m_Localized: Orange ringed funnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203872
+    m_Localized: Shaggy ink cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203873
+    m_Localized: Shaggy white mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203874
+    m_Localized: Sharp stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203875
+    m_Localized: Sickener
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203876
+    m_Localized: Red mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203877
+    m_Localized: Sinew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203878
+    m_Localized: Slippery jack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203879
+    m_Localized: Slimy brown mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203880
+    m_Localized: Sloes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203881
+    m_Localized: Wooden spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203882
+    m_Localized: Splint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203883
+    m_Localized: Stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203884
+    m_Localized: Stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203885
+    m_Localized: Stone axe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203886
+    m_Localized: Stone knife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203887
+    m_Localized: Stone spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203888
+    m_Localized: String
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203889
+    m_Localized: Sulphur tuft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203890
+    m_Localized: Yellow cluster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203891
+    m_Localized: Tinder fungus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203892
+    m_Localized: Torch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203893
+    m_Localized: White mammoth hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203894
+    m_Localized: There is only one in the world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203895
+    m_Localized: Wild apple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203896
+    m_Localized: Wild cherries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203897
+    m_Localized: Wild pear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203898
+    m_Localized: Wild root
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203899
+    m_Localized: Wild strawberries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203900
+    m_Localized: Willow bark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203901
+    m_Localized: Your wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203902
+    m_Localized: Wood blewit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203903
+    m_Localized: Lilac mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203904
+    m_Localized: Woolly milkcap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203905
+    m_Localized: Pink ringed funnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203906
+    m_Localized: Yarrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203907
+    m_Localized: Yellow stainer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203908
+    m_Localized: White mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203909
+    m_Localized: Antler pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203910
+    m_Localized: The hard tine of an antler bound to a stick would bite into ice
+      and frozen ground.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203911
+    m_Localized: Bark cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203912
+    m_Localized: Bark folded into a cone and sewn tight would hold water - and water
+      warmed with hot stones would warm me from inside.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203913
+    m_Localized: Basket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203914
+    m_Localized: Rope coiled round and round and sewn to itself would hold many things
+      at once.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203915
+    m_Localized: Bone awl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203916
+    m_Localized: A splinter of bone, scraped to a point on a stone, would push holes
+      through hide.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203917
+    m_Localized: Bone fish hook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203918
+    m_Localized: A sliver of bone, carved into a bent point, would catch in a fish's
+      mouth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203919
+    m_Localized: Bone needle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203920
+    m_Localized: A thin sliver of bone with a hole bored at one end would pull a
+      string through hide behind it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203921
+    m_Localized: Stone pile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203922
+    m_Localized: Stones piled high stand out from far away. A pile could show the
+      way back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203923
+    m_Localized: Campfire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203924
+    m_Localized: Cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203925
+    m_Localized: Meat held over the fire goes down better.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203926
+    m_Localized: Digging stick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203927
+    m_Localized: A stout stick scraped to a flat point would break the earth where
+      fingers cannot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203928
+    m_Localized: Double fur coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203929
+    m_Localized: Two furs, one turned in and one turned out, would be warmer than
+      any coat so far.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203930
+    m_Localized: Ember carrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203931
+    m_Localized: Birch bark rolled tight with smouldering fungus inside would keep
+      a live ember for the next fire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203932
+    m_Localized: Fire drill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203933
+    m_Localized: A cord on a bent stick would spin wood on wood far faster than my
+      palms can.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203934
+    m_Localized: Fishing rod
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203935
+    m_Localized: Flint blade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203936
+    m_Localized: This dark stone breaks clean. Struck with care it would give a long
+      edge that lasts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203937
+    m_Localized: Fur bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203938
+    m_Localized: A heap of dry grass under a hide keeps the cold ground away. You
+      could sleep there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203939
+    m_Localized: Fur coat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203940
+    m_Localized: The thick fur of a bear, sewn over a hide, would hold the heat of
+      the body against the worst cold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203941
+    m_Localized: Hide covering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203942
+    m_Localized: A hide can be wrapped around the body to slow the loss and gain
+      of warmth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203943
+    m_Localized: Hide hat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203944
+    m_Localized: A cap of hide sewn round the head would keep in the heat that leaves
+      through the scalp.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203945
+    m_Localized: Hide tunic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203946
+    m_Localized: Hides pierced with the awl and sewn together with sinew would hang
+      from the shoulders and keep the wind off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203947
+    m_Localized: Branch shelter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203948
+    m_Localized: Branches leaned on a pole and covered with leaves would keep the
+      wind and the cold off at night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203949
+    m_Localized: Mud cup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203950
+    m_Localized: Mud pressed into a cup and left by the fire goes hard. Hard enough,
+      it could even sit in the flames.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203951
+    m_Localized: Pit trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203952
+    m_Localized: A deep hole under thin branches and grass would swallow a beast
+      too big to fight.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203953
+    m_Localized: Rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203954
+    m_Localized: Sharp stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203955
+    m_Localized: Smoking rack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203956
+    m_Localized: Fish hung in the smoke beside the fire dries and keeps for many
+      days.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203957
+    m_Localized: Snare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203958
+    m_Localized: A loop of rope held open on a hare path would close round whatever
+      runs through it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203959
+    m_Localized: Wooden spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203960
+    m_Localized: Splint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203961
+    m_Localized: Two straight sticks bound tight along a broken leg would hold the
+      bone still.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203962
+    m_Localized: Stone axe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203963
+    m_Localized: A heavy stone set across a stout handle and bound tight with sinew
+      would bite into a trunk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203964
+    m_Localized: Stone knife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203965
+    m_Localized: A sharp flint blade bound to a short wooden grip would cut hide
+      cleanly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203966
+    m_Localized: Stone seat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203967
+    m_Localized: A flat stone by the fire would be good to sit on and warm up, instead
+      of crouching in the cold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203968
+    m_Localized: Stone spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203969
+    m_Localized: String
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203970
+    m_Localized: Torch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203971
+    m_Localized: Dry grass bound to the end of a stick would carry the fire away
+      from the pit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203972
+    m_Localized: Brown bear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203973
+    m_Localized: Hare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203974
+    m_Localized: Woolly mammoth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203975
+    m_Localized: Old scarred bear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203976
+    m_Localized: Reindeer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203977
+    m_Localized: Sabre-tooth cat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203978
+    m_Localized: White mammoth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203979
+    m_Localized: Wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203980
+    m_Localized: Wolf pup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203981
+    m_Localized: burbot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203982
+    m_Localized: grayling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203983
+    m_Localized: pike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203984
+    m_Localized: salmon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203985
+    m_Localized: brown trout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203986
+    m_Localized: Berry bush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203987
+    m_Localized: Cattail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203988
+    m_Localized: Dead branches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203989
+    m_Localized: Little purple mushrooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203990
+    m_Localized: Brown mushroom with a speckled stem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203991
+    m_Localized: Brown mushroom with pink pores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203992
+    m_Localized: Pinkish mushroom with spots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203993
+    m_Localized: Brown funnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203994
+    m_Localized: Yellow funnel mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203995
+    m_Localized: Purple-grey mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203996
+    m_Localized: Orange-brown pointed mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203997
+    m_Localized: Pale green mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203998
+    m_Localized: White mushroom with a skirt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021203999
+    m_Localized: Pale mushroom with red pores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204000
+    m_Localized: Mountain avens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204001
+    m_Localized: White mushroom with pink gills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204002
+    m_Localized: Red mushroom with white spots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204003
+    m_Localized: Small white funnels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204004
+    m_Localized: Small brown cluster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204005
+    m_Localized: Heather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204006
+    m_Localized: Pale orange mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204007
+    m_Localized: Honey-coloured cluster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204008
+    m_Localized: Tiny pointed mushrooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204009
+    m_Localized: Marsh marigold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204010
+    m_Localized: Pitted brown cone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204011
+    m_Localized: Orange mushroom with a speckled stem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204012
+    m_Localized: Brown mushroom with white spots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204013
+    m_Localized: Tall scaly mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204014
+    m_Localized: Plantain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204015
+    m_Localized: Fat brown mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204016
+    m_Localized: White ball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204017
+    m_Localized: Orange ringed funnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204018
+    m_Localized: Shaggy white mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204019
+    m_Localized: Red mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204020
+    m_Localized: Slimy brown mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204021
+    m_Localized: Yellow cluster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204022
+    m_Localized: Lilac mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204023
+    m_Localized: Pink ringed funnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204024
+    m_Localized: Yarrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204025
+    m_Localized: White mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204026
+    m_Localized: Wild apple tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204027
+    m_Localized: Bramble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204028
+    m_Localized: Wild cherry tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204029
+    m_Localized: Juniper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204030
+    m_Localized: Wild pear tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204031
+    m_Localized: Raspberry canes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204032
+    m_Localized: Rowan tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204033
+    m_Localized: Blackthorn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204034
+    m_Localized: Wild strawberry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204035
+    m_Localized: Hazelnut shrub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204036
+    m_Localized: Mud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4021204037
+    m_Localized: Tall grass
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

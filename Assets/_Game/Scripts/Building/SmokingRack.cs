@@ -70,8 +70,8 @@ namespace LastEmber.Building
 
         public string GetDisplayName(PlayerContext p)
         {
-            if (slots.Count == 0) return "Smoking rack";
-            return smoking ? "Smoking rack (in the smoke)" : "Smoking rack (no fire close by)";
+            if (slots.Count == 0) return Loc.Get("name.rack");
+            return smoking ? Loc.Get("name.rack.smoke") : Loc.Get("name.rack.nofire");
         }
 
         public string GetActionLabel(PlayerContext p)

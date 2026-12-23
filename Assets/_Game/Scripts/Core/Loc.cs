@@ -1,16 +1,101 @@
 using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Localization.Settings;
+using UnityEngine.Localization.Tables;
 
 namespace LastEmber.Core
 {
     /// <summary>
-    /// Single entry point for all player-facing text. English strings live here for the prototype;
-    /// in phase 3 this is backed by Unity Localization string tables (Hebrew added later, RTL in TMP).
+    /// Single entry point for all player-facing text. English is written here (and in the item, recipe and animal assets);
+    /// every other language comes from the Unity Localization table "Game". After changing a text run
+    /// Tools > Last Ember > Update Text Table, so translators get it too (a test checks this).
     /// </summary>
     public static class Loc
     {
         private static readonly Dictionary<string, string> English = new Dictionary<string, string>
         {
             {"game.title", "LAST EMBER"},
+            {"inv.basket", "BASKET  ·  IN SLOT {0}"},
+            {"inv.carry", "CARRY WEIGHT    {0:0.0} / {1:0} kg"},
+            {"inv.slot", "SLOT {0}"},
+            {"unit.kg", "{0:0.0} kg"},
+            {"unit.days", "{0:0.#} days"},
+            {"unit.m", "{0:0.##} m"},
+            {"unit.min", "{0:0.#} min"},
+            {"inv.spoiled", "Eating it will make you sick."},
+            {"state.sick", "You feel sick."},
+            {"state.wet", "You are wet."},
+            {"state.air", "The air feels {0}."},
+            {"state.fire", "The fire warms you."},
+            {"inv.close", "Tab — close"},
+            {"inv.type", "Type"},
+            {"inv.weight", "Weight"},
+            {"inv.title", "INVENTORY"},
+            {"inv.inhand", "IN HAND  ·  1–6"},
+            {"inv.bag", "BAG"},
+            {"inv.none", "NO ITEM SELECTED"},
+            {"inv.none.name", "Select an item"},
+            {"inv.none.hint", "Click a slot to inspect it"},
+            {"inv.none.details", "Choose an item from your hands or bag to see its details."},
+            {"inv.nodescription", "No description recorded."},
+            {"inv.body", "BODY CONDITION"},
+            {"inv.drop", "DROP"},
+            {"inv.tieon", "TIE ON"},
+            {"inv.eat", "EAT"},
+            {"inv.takeoff", "TAKE OFF"},
+            {"inv.wear", "WEAR"},
+            {"inv.uncover", "REMOVE COVER"},
+            {"inv.coverup", "COVER"},
+            {"inv.locked", "LOCKED"},
+            {"item.category.Food", "FOOD"},
+            {"item.category.Tool", "TOOL"},
+            {"item.category.Weapon", "WEAPON"},
+            {"item.category.Clothing", "CLOTHING"},
+            {"item.category.Material", "MATERIAL"},
+            {"stat.poisonous", "POISONOUS"},
+            {"stat.hunger", "HUNGER"},
+            {"stat.thirst", "THIRST"},
+            {"stat.health", "HEALTH"},
+            {"stat.spoils", "SPOILS"},
+            {"stat.cooked", "COOKED RESULT"},
+            {"stat.damage", "DAMAGE"},
+            {"stat.reach", "REACH"},
+            {"stat.durability", "DURABILITY"},
+            {"stat.fuel", "FUEL TIME"},
+            {"stat.warmth", "WARMTH"},
+            {"stat.handprotection", "HAND PROTECTION"},
+            {"stat.stack", "IN STACK"},
+            {"stat.never", "Never"},
+            {"stat.yes", "Yes"},
+            {"air.bitter", "bitter cold"},
+            {"air.freezing", "freezing"},
+            {"air.cold", "cold"},
+            {"air.cool", "cool"},
+            {"air.mild", "mild"},
+            {"air.warm", "warm"},
+            {"air.hot", "hot"},
+            {"hud.cheats", "CHEATS ON"},
+            {"skills.motto", "WHAT YOU PRACTICE SHAPES WHAT YOU BECOME"},
+            {"skills.summary", "8 SKILLS  ·  PRACTICE TO IMPROVE"},
+            {"skills.max", "MAX LEVEL"},
+            {"skills.tonext", "{0}% TO NEXT LEVEL"},
+            {"debug.command.title", "DEBUG COMMAND"},
+            {"name.campfire", "Campfire"},
+            {"name.embers", "Glowing embers"},
+            {"name.firepit", "Fire pit"},
+            {"name.rack", "Smoking rack"},
+            {"name.rack.smoke", "Smoking rack (in the smoke)"},
+            {"name.rack.nofire", "Smoking rack (no fire close by)"},
+            {"name.carcass", "Carcass"},
+            {"name.dropped", "Your things"},
+            {"name.nettle", "Nettle"},
+            {"name.water", "Water"},
+            {"name.mushroom", "mushroom"},
+            {"poison.deadly", "Deadly"},
+            {"poison.visions", "Visions"},
+            {"poison.sickness", "Sickness"},
+            {"poison.stings", "Stings"},
+            {"poison.no", "No"},
             {"game.tagline", "The last ember is all that stands between you and the night."},
             {"world.menu.play", "PLAY"},
             {"world.menu.title", "YOUR WORLDS"},
@@ -1089,8 +1174,53 @@ namespace LastEmber.Core
 
         public static string Get(string key)
         {
-            if (UsingGamepad && GamepadHints.TryGetValue(key, out var pad)) return pad;
+            if (UsingGamepad && GamepadHints.TryGetValue(key, out var pad)) return Name("pad", key, pad);
+            if (translated.TryGetValue(("", key), out var other)) return other;
             return English.TryGetValue(key, out var v) ? v : key;
+        }
+
+        /// <summary>A text whose English lives in an asset: kind "item", "recipe"... and the asset's id.</summary>
+        public static string Name(string kind, string id, string english) =>
+            translated.Count > 0 && id != null && translated.TryGetValue((kind, id), out var other) ? other : english;
+
+        public const string Table = "Game";
+        private const string SourceLanguage = "en";
+
+        /// <summary>The texts of the chosen language when it is not English: ("", key) or (kind, id). Missing ones stay English.</summary>
+        private static readonly Dictionary<(string kind, string id), string> translated = new Dictionary<(string, string), string>();
+
+        public static IReadOnlyDictionary<string, string> Source => English;
+        public static IReadOnlyDictionary<string, string> GamepadSource => GamepadHints;
+        public static string TableKey(string kind, string id) => kind + "/" + id;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void FollowLanguage()
+        {
+            translated.Clear();
+            if (!LocalizationSettings.HasSettings) return;
+            LocalizationSettings.SelectedLocaleChanged -= Load;
+            LocalizationSettings.SelectedLocaleChanged += Load;
+            LocalizationSettings.SelectedLocaleAsync.Completed += locale => Load(locale.Result);
+        }
+
+        private static void Load(UnityEngine.Localization.Locale locale)
+        {
+            Use(null);
+            if (locale == null || locale.Identifier.Code == SourceLanguage) return;
+            LocalizationSettings.StringDatabase.GetTableAsync(Table, locale).Completed += table => Use(table.Result);
+        }
+
+        /// <summary>Shows the texts of this table (null: English).</summary>
+        public static void Use(StringTable table)
+        {
+            translated.Clear();
+            if (table == null) return;
+            foreach (var entry in table.Values)
+            {
+                if (string.IsNullOrEmpty(entry.Key) || string.IsNullOrEmpty(entry.LocalizedValue)) continue;
+                int cut = entry.Key.IndexOf('/');
+                translated[cut < 0 ? ("", entry.Key) : (entry.Key.Substring(0, cut), entry.Key.Substring(cut + 1))] = entry.LocalizedValue;
+            }
         }
 
         public static string Format(string key, params object[] args)

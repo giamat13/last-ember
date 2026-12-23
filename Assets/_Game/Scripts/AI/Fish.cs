@@ -212,7 +212,7 @@ namespace LastEmber.AI
             if (kept)
             {
                 PlayerAudio.Play(PlayerAudio.Sfx.HitFlesh, 0.5f);
-                GameEvents.Message(Loc.Format("msg.speared", definition.displayName));
+                GameEvents.Message(Loc.Format("msg.speared", definition.Title));
             }
             else
             {
@@ -221,7 +221,7 @@ namespace LastEmber.AI
                 var item = WorldItem.Spawn(stack, surface, Quaternion.Euler(0f, transform.eulerAngles.y, 180f));
                 var rb = item != null ? item.GetComponent<Rigidbody>() : null;
                 if (rb != null) rb.isKinematic = true;
-                GameEvents.Message(Loc.Format("msg.killed", definition.displayName));
+                GameEvents.Message(Loc.Format("msg.killed", definition.Title));
             }
             Despawn();
         }

@@ -114,7 +114,7 @@ namespace LastEmber.Player
             int n = Random.value < ctx.Skills.Model.ExtraYieldChance ? 2 : 1;
             int given = ctx.Bag.Give(item, n);
             if (given < n) Drop(new ItemStack(item, n - given, GameClock.TotalHours));
-            GameEvents.Message(Loc.Format("msg.fishcaught", item.displayName));
+            GameEvents.Message(Loc.Format("msg.fishcaught", item.Title));
             GameEvents.SkillPractice(Skill.Gathering, "fish", settings.catchXp);
         }
 
@@ -147,7 +147,7 @@ namespace LastEmber.Player
             double now = GameClock.TotalHours, at = FishingJunk.CollectedAt(item, now);
             var stack = new ItemStack(item, 1, at);
             bool rotten = at < now;
-            GameEvents.Message(Loc.Format(rotten ? "msg.junkrotten" : "msg.junkcaught", item.displayName.ToLowerInvariant()));
+            GameEvents.Message(Loc.Format(rotten ? "msg.junkrotten" : "msg.junkcaught", item.Title.ToLowerInvariant()));
             if (!rotten) { if (ctx.Bag.Give(item, 1) < 1) Drop(stack); return; }
             var inv = ctx.Bag.Inventory;
             if (inv.TotalWeight + item.weightKg <= inv.MaxWeightKg)

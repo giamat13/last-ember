@@ -77,7 +77,7 @@ namespace LastEmber.UI
             string id = prefab == null ? "idea"
                 : prefab.GetComponent<FurBed>() != null ? "bed"
                 : prefab.GetComponent<Trap>() != null ? "trap" : "build";
-            Happened(id, r.displayName);
+            Happened(id, r.Title);
         }
 
         /// <summary>The tip to show now, or null. Called a few times a second while no tip is up.</summary>

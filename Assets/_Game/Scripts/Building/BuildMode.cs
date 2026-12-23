@@ -272,7 +272,7 @@ namespace LastEmber.Building
                 GameEvents.StructureBuilt(new StructureSave { recipe = r.id, position = placePos, yaw = yaw });
             }
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, placePos);
-            GameEvents.Message(Loc.Format("msg.crafted", r.displayName));
+            GameEvents.Message(Loc.Format("msg.crafted", r.Title));
             GameEvents.ItemCrafted(r.id);
             Cancel();
         }

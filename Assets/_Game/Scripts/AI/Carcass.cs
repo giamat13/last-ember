@@ -67,7 +67,7 @@ namespace LastEmber.AI
             PlayerAudio.Play(PlayerAudio.Sfx.HitFlesh, 0.5f);
         }
 
-        public string GetDisplayName(PlayerContext p) => animal != null ? Loc.Format("name.dead", animal.Definition.displayName) : "Carcass";
+        public string GetDisplayName(PlayerContext p) => animal != null ? Loc.Format("name.dead", animal.Definition.Title) : Loc.Get("name.carcass");
 
         public string GetActionLabel(PlayerContext p) => Loc.Get(SkinNext ? "hud.skin" : "hud.butcher");
 
@@ -84,11 +84,11 @@ namespace LastEmber.AI
             {
                 GiveDrops(p, animal.Definition, transform.position, Part.SkinOnly);
                 Skinned = true;
-                GameEvents.Message(Loc.Format("msg.skinned", animal.Definition.displayName));
+                GameEvents.Message(Loc.Format("msg.skinned", animal.Definition.Title));
                 return;
             }
             GiveDrops(p, animal.Definition, transform.position, HasSkin ? Part.WithoutSkin : Part.All);
-            GameEvents.Message(Loc.Format("msg.butchered", animal.Definition.displayName));
+            GameEvents.Message(Loc.Format("msg.butchered", animal.Definition.Title));
             animal.Despawn();
         }
     }

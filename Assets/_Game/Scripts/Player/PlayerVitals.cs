@@ -179,7 +179,7 @@ namespace LastEmber.Player
             if (IsDead || item == null || item.clothingSlot == ClothingSlot.None) return false;
             bool off = IsWearing(item);
             SetWorn(item.clothingSlot, off ? null : item.id);
-            GameEvents.Message(Loc.Format(off ? "msg.takeoff" : "msg.wear", item.displayName.ToLowerInvariant()));
+            GameEvents.Message(Loc.Format(off ? "msg.takeoff" : "msg.wear", item.Title.ToLowerInvariant()));
             return true;
         }
 
@@ -262,7 +262,7 @@ namespace LastEmber.Player
                 var item = ctx.Bag.Database != null ? ctx.Bag.Database.Get(pendingPoisonItem) : null;
                 ItemKnowledge.Learn(pendingPoisonItem);
                 pendingPoisonItem = null;
-                GameEvents.Message(Loc.Format("msg.deadlysick", item != null ? item.displayName.ToLowerInvariant() : "mushroom"), MessageKind.WarnSick);
+                GameEvents.Message(Loc.Format("msg.deadlysick", item != null ? item.Title.ToLowerInvariant() : Loc.Get("name.mushroom")), MessageKind.WarnSick);
             }
             if (res.InfectionStarted) GameEvents.Message(Loc.Get("msg.infected"), MessageKind.WarnSick);
             if (res.InfectionPassed) GameEvents.Message(Loc.Get("msg.infectionpassed"), MessageKind.Event);

@@ -108,7 +108,7 @@ namespace LastEmber.World
                 stack.durabilityLeft--;
                 if (stack.durabilityLeft <= 0)
                 {
-                    GameEvents.Message(Loc.Format("msg.toolbroke", stack.item.displayName.ToLowerInvariant()));
+                    GameEvents.Message(Loc.Format("msg.toolbroke", stack.item.Title.ToLowerInvariant()));
                     Destroy(gameObject);
                     return;
                 }

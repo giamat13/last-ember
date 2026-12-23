@@ -2,6 +2,8 @@
     "name": "LastEmber.Runtime",
     "rootNamespace": "LastEmber",
     "references": [
+        "Unity.Localization",
+        "Unity.ResourceManager",
         "Unity.InputSystem",
         "Unity.Netcode.Runtime",
         "Unity.Collections",

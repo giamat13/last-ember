@@ -1,3 +1,4 @@
+using LastEmber.Core;
 using UnityEngine;
 
 namespace LastEmber.Crafting
@@ -159,7 +160,11 @@ namespace LastEmber.Crafting
 
         /// <summary>Eating it can hurt you: health loss, a chance of food poisoning, or a delayed deadly poisoning.</summary>
         public bool Poisonous => healthChange < 0f || poisonChance > 0f || poisonDelayHours > 0f;
+        /// <summary>The texts to show, in the player's language.</summary>
+        public string Title => Loc.Name("item", id, displayName);
+        public string Details => Loc.Name("item.text", id, description);
+        public string UnknownTitle => Loc.Name("item.unknown", id, unknownName);
         /// <summary>What eating it does to you, in a word.</summary>
-        public string PoisonKind => poisonDelayHours > 0f ? "Deadly" : vision ? "Visions" : poisonChance > 0f ? "Sickness" : healthChange < 0f ? "Stings" : "No";
+        public string PoisonKind => poisonDelayHours > 0f ? Loc.Get("poison.deadly") : vision ? Loc.Get("poison.visions") : poisonChance > 0f ? Loc.Get("poison.sickness") : healthChange < 0f ? Loc.Get("poison.stings") : Loc.Get("poison.no");
     }
 }
