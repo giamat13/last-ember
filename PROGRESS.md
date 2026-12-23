@@ -172,3 +172,12 @@ Left (still the old look): hide and fur clothes, fur bed, cave rock, lean-to, fr
 Not checked: main menu, night, rain and underwater looks after the last changes; edit-mode tests not run.
 FPS on Low during the work (Editor): forest 51, river 73-78, open ground 72-84, night fire 67-80, day fire 71-94 (before: forest 64, river 104, ground 96, fire 65). Quality levels (2026-12-23): grass density now really follows the level, High and Ultra add SSAO and sun shafts, adaptive resolution has a floor per level. Forest at 2560x1248 in the Editor: Low 48, Medium 31, High 17, Ultra 11.
 Advanced shaders switch on Low (Editor, 2560x1248, 2026-12-23): forest 48 -> 37, river 55 -> 42. Not measured on other levels.
+
+## GitHub milestone "phase 3" finished (2026-12-23)
+- New: fire drill (#39), bushes with 3 LODs (#101), heather and juniper (#99), willows on river banks with bark for tea (#33), recorded wind (#56), all texts through Unity Localization, English for now (#58). Tools looked at again, only the drill was rebuilt (#100).
+- Checked in Play Mode: worlds saved on 5, 13 and 18 December load with their items, and the new plants grow in them; wind loop plays; new items show in the bag; no console errors.
+- Checked in a Windows development build: it builds with Localization/Addressables, the menu texts show, the 5 December world loads.
+- Fixed on the way: Christmas lights threw an error every frame and stopped the UI when the world started without the menu; grey main menu; inventory title under Close; "Neanderthal" breaking on its button; target name over the second prompt line.
+- FPS on Low, built game at 1920x1080 (user's PC, adaptive off, advanced shaders off): river 107, forest 77, open ground 78. Editor at 2560x1248 with advanced shaders on: about 35 everywhere; hiding heather or juniper changes nothing.
+- Not checked: lighting a fire with the drill by hand in play (edit-mode tests only), how the wind sounds by ear, Medium/High/Ultra FPS in the built game.
+- Not in the translation table: LearnEmber questions, debug command replies.

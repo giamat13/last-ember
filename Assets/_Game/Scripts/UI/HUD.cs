@@ -101,10 +101,11 @@ namespace LastEmber.UI
             dot = UIFactory.Image("Dot", root, new Color(1f, 1f, 1f, 0.65f), UIFactory.Circle);
             dot.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 6f));
 
-            prompt = UIFactory.Text("Prompt", root, "", 26f, UIFactory.Ink);
+            prompt = UIFactory.Text("Prompt", root, "", 26f, UIFactory.Ink, TextAlignmentOptions.Top);
             prompt.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(600f, 36f));
             promptName = UIFactory.Text("PromptName", root, "", 20f, UIFactory.InkDim);
-            promptName.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -74f), new Vector2(600f, 30f));
+            // above the keys: below them it ran into the second line of a two-key prompt
+            promptName.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -12f), new Vector2(600f, 30f));
 
             var hold = UIFactory.Rect("Hold", root);
             hold.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(180f, 6f));

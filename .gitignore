@@ -88,3 +88,7 @@ __pycache__/
 # Addressables (localization tables) build output
 /Assets/AddressableAssetsData/*/*.bin*
 /Assets/StreamingAssets/aa*
+
+# Addressables build output
+/Assets/AddressableAssetsData/Windows*
+/Assets/AddressableAssetsData/link.xml*

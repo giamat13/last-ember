@@ -54,6 +54,9 @@ namespace LastEmber.UI
             MenuConsole.Add(root); // debug: the christmas command works here too
             ShowMain();
 
+            // The menu has no sky of its own: unset, far things would fade into Unity's grey (or the last world's sky).
+            Shader.SetGlobalTexture("_LE_SkyView", Texture2D.blackTexture);
+
             // Back in the menu means out of any online game.
             SaveService.SavingDisabled = false;
             if (LastEmber.Net.CoopSession.Instance != null) _ = LastEmber.Net.CoopSession.Instance.Leave();
