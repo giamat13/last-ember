@@ -136,6 +136,8 @@ namespace LastEmber.EditorTools
             barkTea.health = 2f; barkTea.warmth = 4f; barkTea.bitterAfterMinutes = 15f;
             var root = Add("cattail_root", TeaFall.Root, new Color(0.6f, 0.52f, 0.36f), new Color(0.85f, 0.8f, 0.68f));
             root.hunger = 5f;
+            var wildRoot = Add("wild_root", TeaFall.Root, new Color(0.56f, 0.42f, 0.28f), new Color(0.72f, 0.58f, 0.42f));
+            wildRoot.hunger = 5f;
 
             // berries and fruit
             (string id, Color tint, Color bits)[] berries =

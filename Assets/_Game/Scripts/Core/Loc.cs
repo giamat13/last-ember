@@ -614,6 +614,7 @@ namespace LastEmber.Core
             {"state.wounded", "You have an open wound. Yarrow or plantain, chewed or in a tea, would clean it."},
             {"state.infected", "Your wound is infected. Yarrow would help, chewed or in a tea."},
             {"msg.drink", "Cold, fresh water."},
+            {"msg.dig.root", "A thick root comes up with the earth."},
             {"msg.drink.ice", "You break the ice and drink. Ice-cold water."},
             {"msg.drink.spring", "Warm spring water. It tastes of stone."},
             // cups and tea (#28)

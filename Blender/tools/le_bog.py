@@ -322,8 +322,26 @@ def item_cattail_root(seed=61):
     return _item("SM_Item_CattailRoot", f, mat)
 
 
+def item_wild_root(seed=67):
+    """-> Items/SM_Item_WildRoot.fbx: a brown forked taproot ~0.2 m with hair roots."""
+    mat = plant_atlas("WildRoot", (0.2, 0.16, 0.08), (0.34, 0.3, 0.16), (0.36, 0.24, 0.14),
+                      (0.62, 0.5, 0.34), (0.34, 0.22, 0.13), gloss=0.1, seed=seed)
+    rnd = random.Random(seed)
+    f = _Fiber()
+    for pts, rad in (([(-0.1, 0.0), (-0.04, 0.008), (0.02, -0.004), (0.08, 0.004)], 0.022),
+                     ([(-0.04, 0.008), (0.01, 0.035), (0.06, 0.045)], 0.012)):
+        pts = [Vector((y, x, 0.022)) for x, y in pts]
+        for i, (a, b) in enumerate(zip(pts, pts[1:])):
+            _blob(f, a, (b - a).normalized(), (b - a).length * 1.1, rad * (1.0 - i * 0.28), 8, U_EYE)
+    for i in range(14):
+        c = Vector((rnd.uniform(-0.008, 0.012), rnd.uniform(-0.08, 0.08), 0.018))
+        d = Vector((rnd.uniform(-1, 1), rnd.uniform(-0.4, 0.4), -0.3)).normalized()
+        f.blade([c, c + d * 0.025, c + d * 0.05 + Vector((0, 0, -0.008))], 0.0012, U_PETAL, _up_normal, taper=0.5)
+    return _item("SM_Item_WildRoot", f, mat)
+
+
 def build_bog_all():
-    out = {"cattail": build_cattail(), "root": item_cattail_root()}
+    out = {"cattail": build_cattail(), "root": item_cattail_root(), "wild_root": item_wild_root()}
     for k in FLOWERS:
         out[k] = build_flower(k)
         out["item_" + k] = item_flowers(k)

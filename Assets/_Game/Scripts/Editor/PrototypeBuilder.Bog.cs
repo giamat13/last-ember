@@ -32,6 +32,9 @@ namespace LastEmber.EditorTools
             // starchy rhizome, eaten raw or roasted; keeps a few days
             var root = Item("cattail_root", "Cattail root", ItemCategory.Food, 0.15f, 20, new Color(0.62f, 0.55f, 0.4f));
             root.hungerRestore = 7f; root.thirstRestore = 1f; root.spoilDays = 4f;
+            // dug out of open ground (#106)
+            var wild = Item("wild_root", "Wild root", ItemCategory.Food, 0.15f, 20, new Color(0.5f, 0.36f, 0.24f));
+            wild.hungerRestore = 8f; wild.spoilDays = 10f; EditorUtility.SetDirty(wild);
             // yarrow was chewed for wounds: a little health, no food
             var yarrow = Item("yarrow", "Yarrow", ItemCategory.Food, 0.02f, 30, Flowers[0].icon);
             yarrow.healthChange = 5f; yarrow.spoilDays = 3f; yarrow.treatsWounds = yarrow.curesInfection = true;
@@ -61,9 +64,32 @@ namespace LastEmber.EditorTools
                 EditorUtility.SetDirty(item);
             }
             Make("cattail_root", "SM_Item_CattailRoot", "Cattail");
+            Make("wild_root", "SM_Item_WildRoot", "WildRoot");
             foreach (var f in Flowers) Make(f.id, "SM_Item_Flower_" + f.kind, "Flower_" + f.kind);
             Make("plantain", "SM_Item_Flower_Plantain", "Flower_Plantain");
             BuildMushroomItemPrefabs(b);
+        }
+
+        /// <summary>Adds the wild root to the built game without a full rebuild.</summary>
+        public static void BuildWildRootOnly()
+        {
+            var db = AssetDatabase.LoadAssetAtPath<ItemDatabase>(DataDir + "/ItemDatabase.asset");
+            var item = BuildUtil.LoadOrCreate<ItemDefinition>(DataDir + "/Items/Item_wild_root.asset");
+            item.id = "wild_root"; item.displayName = "Wild root"; item.category = ItemCategory.Food; item.weightKg = 0.15f; item.maxStack = 20;
+            item.iconColor = new Color(0.5f, 0.36f, 0.24f); item.damage = 1f; item.hungerRestore = 8f; item.spoilDays = 10f;
+            var go = new GameObject("PF_Item_wild_root");
+            var part = BlenderPart("Items/SM_Item_WildRoot.fbx", "SM_Item_WildRoot", "Mesh", go.transform, new[] { BlenderMaterial("WildRoot") }, false);
+            var bounds = LocalBounds(part);
+            var c = go.AddComponent<BoxCollider>();
+            c.center = bounds.center; c.size = Vector3.Max(bounds.size + Vector3.one * 0.03f, Vector3.one * 0.08f);
+            var wi = go.AddComponent<WorldItem>();
+            wi.item = item; wi.count = 1;
+            item.worldPrefab = BuildUtil.SavePrefab(go, PrefabDir + "/Items/PF_Item_wild_root.prefab");
+            if (!db.items.Contains(item)) db.items.Add(item);
+            ItemIconBaker.Bake(item);
+            EditorUtility.SetDirty(item);
+            EditorUtility.SetDirty(db);
+            BuildTeaOnly();
         }
 
         /// <summary>World step: cattail and flower prefabs into the world settings.</summary>

@@ -98,6 +98,12 @@ namespace LastEmber.Survival
         public float poisonThirstDrainPerHour = 18f;
         public float poisonVomitIntervalHours = 0.5f;
 
+        [Header("Digging for roots (#106)")]
+        [Range(0, 1)] public float rootDigChance = 0.25f;
+        [Range(0, 1)] public float rootMountainFactor = 0.3f;
+        [Range(0, 1)] public float rootTundraFactor = 0.6f;
+        [Range(0, 1)] public float rootWinterFactor = 0.1f;
+
         [Header("Water")]
         public float riverWaterThirst = 25f;
         [Tooltip("Seconds to hold E for one drink. Holding on keeps drinking.")]

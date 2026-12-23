@@ -3,6 +3,7 @@
 Phase 2 – Prototype ("is it fun?"). Updated 2026-12-08.
 
 ## Done
+- **Wild roots (#106, 2026-12-23):** digging open ground with a digging stick now and then brings up a wild root (hunger +8, keeps 10 days, goes into tea); fewer on mountains and tundra, rare in winter. Compiled, assets built, edit-mode tests run. Not tried in game yet.
 - **Stone knife (#41, 2026-12-19):** tier 4 recipe (sharp stone, stick, string), Blender flint blade with wooden grip and binding, item and icon. Required for skinning carcasses; ordinary sharp edges still work for the remaining butchering. Unity compilation and recipe/inventory verification passed, including the knife requirement for skinning; existing save file parsed successfully. Gameplay playthrough pending.
 - **Wolf home (2026-12-18):** adult wolf learns the camp after 3 nights asleep by a fire next to it; new mode "lead you home" (E or `wolf home`) and a silent head-turn toward home when you stand still far away. Checked in game: it walks ahead toward home and faces home. Howl-when-off-course only unit tested.
 - **Sabre-tooth cat (#65, 2026-12-18):** a lone ambush stalker (`SmilodonBrain`): creeps up, freezes when you look at it, pounces once from ~7 m (40 damage), backs off; fears fire; hunts reindeer and hares; caught by the pit trap. Model/rig/clips from `le_creatures.py` (`smilodon_parts`) and `le_anim.py`; items pelt and sabre fang (no recipes yet). Built with menu `Last Ember/Build Sabre-tooth` (no full rebuild needed). Not played in game yet.

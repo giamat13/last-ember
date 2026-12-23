@@ -47,6 +47,7 @@ Cup (bark cup tier 2, dried mud cup tier 3, fired clay cup) + water (river 4°C,
 | Marsh marigold | keeps its poison | — |
 | Birch bark | health +2, warmth +4 | 15 min |
 | Cattail root | hunger +5 | — |
+| Wild root | hunger +5 | — |
 | Berries, blackberries, raspberries, wild strawberries, wild cherries | thirst +8, stamina +15 | — |
 | Rowan berries (raw, cooked), sloes | thirst +8, stamina +15 | 12 min |
 | Wild apple, wild pear | thirst +8, hunger +3 | — |
