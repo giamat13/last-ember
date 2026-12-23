@@ -343,6 +343,6 @@ namespace LastEmber.World
     }
 
     /// <summary>Where a flower or mushroom kind grows.</summary>
-    public enum FlowerHabitat { Dry, Wet, UnderTrees, Meadow }
+    public enum FlowerHabitat { Dry, Wet, UnderTrees, Meadow, Heath }
 
 }

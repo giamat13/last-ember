@@ -41,6 +41,8 @@ namespace LastEmber.EditorTools
             // broad-leaved plantain: crushed leaves on a fresh wound, too weak for an infection
             var plantain = Item("plantain", "Plantain", ItemCategory.Food, 0.02f, 30, new Color(0.3f, 0.48f, 0.18f));
             plantain.healthChange = 2f; plantain.spoilDays = 3f; plantain.treatsWounds = true;
+            // heather keeps well once picked; for tea (#99)
+            Item("heather", "Heather", ItemCategory.Material, 0.02f, 30, new Color(0.56f, 0.3f, 0.52f)).spoilDays = 10f;
             Item("mountain_avens", "Mountain avens", ItemCategory.Material, 0.01f, 30, Flowers[1].icon).spoilDays = 3f;
             // marsh marigold is poisonous raw: not food
             Item("marsh_marigold", "Marsh marigold", ItemCategory.Material, 0.02f, 30, Flowers[2].icon).spoilDays = 3f;
@@ -67,6 +69,7 @@ namespace LastEmber.EditorTools
             Make("wild_root", "SM_Item_WildRoot", "WildRoot");
             foreach (var f in Flowers) Make(f.id, "SM_Item_Flower_" + f.kind, "Flower_" + f.kind);
             Make("plantain", "SM_Item_Flower_Plantain", "Flower_Plantain");
+            Make("heather", "SM_Item_Flower_Heather", "Flower_Heather");
             BuildMushroomItemPrefabs(b);
         }
 
@@ -97,7 +100,7 @@ namespace LastEmber.EditorTools
         {
             s.cattailPrefab = Cattail(b);
             // flowers first, then the mushrooms: the order is the variant number saved in the world (never reorder)
-            int n = Flowers.Length + Mushrooms.Length + 1; // plantain came after the mushrooms
+            int n = Flowers.Length + Mushrooms.Length + 2; // plantain, then heather, came after the mushrooms
             s.flowerPrefabs = new GameObject[n];
             s.flowerHabitats = new FlowerHabitat[n];
             for (int i = 0; i < Flowers.Length; i++)
@@ -113,8 +116,10 @@ namespace LastEmber.EditorTools
             }
             var plantain = Flower(b, "Plantain", "plantain", "Plantain", 1, 3);
             plantain.GetComponent<Harvestable>().onlySummerAutumn = false;
-            s.flowerPrefabs[n - 1] = PrefabUtility.SavePrefabAsset(plantain);
-            s.flowerHabitats[n - 1] = FlowerHabitat.Meadow;
+            s.flowerPrefabs[n - 2] = PrefabUtility.SavePrefabAsset(plantain);
+            s.flowerHabitats[n - 2] = FlowerHabitat.Meadow;
+            s.flowerPrefabs[n - 1] = Flower(b, "Heather", "heather", "Heather");
+            s.flowerHabitats[n - 1] = FlowerHabitat.Heath;
             EditorUtility.SetDirty(s);
         }
 

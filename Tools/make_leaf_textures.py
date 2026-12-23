@@ -228,6 +228,7 @@ KINDS = {
     "Pear": bush(E, (0.062, 0.098, 0.026), (62, 84), GREY, 4.5, 8, 32, 0.45, (1, 4), 1.12),
     "Cherry": bush(E, (0.066, 0.100, 0.026), (100, 132), RED, 4.0, 7, 40, 0.25, (1, 4), 0.85),
     "Sloe": bush(E, (0.054, 0.082, 0.026), (40, 56), DARK, 4.5, 11, 19, 0.12, (1, 4), 0.85),
+    "Juniper": bush(E, (0.050, 0.078, 0.040), (26, 38), (0.11, 0.06, 0.04), 4.0, 24, 6, 0.0, (4, 7), 0.30),
     "Bilberry": bush(E, (0.074, 0.112, 0.030), (62, 92), (0.075, 0.11, 0.035), 4.0, 8, 40, 0.04, (1, 2)),
     "Hazel": bush(Z, (0.068, 0.100, 0.026), (82, 118), BROWN, 4.5, 7, 46, 0.14, (1, 3)),
     "Rowan": fan(E, (0.060, 0.092, 0.027), (46, 58), GREY, 4.5, 12, 170, 6, False, 62, 0.72),
@@ -245,4 +246,6 @@ if __name__ == "__main__":
         if only and name not in only:
             continue
         halves = [k["make"](k, 100 + i * 10 + q).small() for q in range(2)]
+        if name == "Juniper":                                              # needles: number 0 = they stay green and never fall
+            halves = [(c, n, leaf * 0, k2) for c, n, leaf, k2 in halves]
         save("Foliage_" + name, *(np.concatenate([h[j] for h in halves], 1) for j in range(4)))

@@ -484,8 +484,8 @@ namespace LastEmber.World
             for (int k = 4; k < s.flowerPrefabs.Length && k < s.flowerHabitats.Length; k++)
             {
                 int kind = k;
-                bool meadow = s.flowerHabitats[k] == FlowerHabitat.Meadow;
-                Scatter(noise, s, d, 200 + k, 30000000 + k * 100000, s.mushroomsPerChunk, b => meadow ? b.yarrow : b.agaric, (r, p) =>
+                bool heath = s.flowerHabitats[k] == FlowerHabitat.Heath, meadow = heath || s.flowerHabitats[k] == FlowerHabitat.Meadow;
+                Scatter(noise, s, d, 200 + k, 30000000 + k * 100000, heath ? s.flowersPerChunk : s.mushroomsPerChunk, b => heath ? b.heather : meadow ? b.yarrow : b.agaric, (r, p) =>
                 {
                     bool trees = TreeChance(noise, s, d, p.x, p.y) >= s.agaricMinTrees;
                     return trees == meadow ? null : Flower(r, p, kind);

@@ -6,11 +6,11 @@ namespace LastEmber.World
     /// </summary>
     public static class FruitKinds
     {
-        public const int Apple = 0, Pear = 1, Cherry = 2, Rowan = 3, Sloe = 4, Raspberry = 5, Blackberry = 6, Strawberry = 7;
-        public const int Count = 8;
+        public const int Apple = 0, Pear = 1, Cherry = 2, Rowan = 3, Sloe = 4, Raspberry = 5, Blackberry = 6, Strawberry = 7, Juniper = 8;
+        public const int Count = 9;
 
         /// <summary>Model names in Blender/tools/le_fruit.py (SM_FruitTree_X / SM_Shrub_X).</summary>
-        public static readonly string[] Keys = { "Apple", "Pear", "Cherry", "Rowan", "Sloe", "Raspberry", "Blackberry", "Strawberry" };
+        public static readonly string[] Keys = { "Apple", "Pear", "Cherry", "Rowan", "Sloe", "Raspberry", "Blackberry", "Strawberry", "Juniper" };
 
         public static bool IsTree(int kind) => kind <= Rowan;
 
@@ -26,6 +26,7 @@ namespace LastEmber.World
                 case Raspberry: return b.raspberry;
                 case Blackberry: return b.blackberry;
                 case Strawberry: return b.wildStrawberry;
+                case Juniper: return b.juniper;
                 default: return 0f;
             }
         }

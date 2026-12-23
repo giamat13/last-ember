@@ -144,6 +144,7 @@ FLOWERS = {
     "Yarrow": ((0.14, 0.2, 0.08), (0.36, 0.45, 0.2), (0.32, 0.38, 0.2), (0.88, 0.86, 0.78), (0.78, 0.74, 0.55)),
     "Dryas": ((0.08, 0.14, 0.06), (0.24, 0.32, 0.14), (0.35, 0.25, 0.18), (0.93, 0.92, 0.86), (0.85, 0.66, 0.12)),
     "Marigold": ((0.08, 0.18, 0.05), (0.25, 0.42, 0.12), (0.3, 0.4, 0.15), (0.95, 0.72, 0.05), (0.85, 0.55, 0.05)),
+    "Heather": ((0.07, 0.1, 0.045), (0.2, 0.26, 0.11), (0.2, 0.13, 0.08), (0.44, 0.27, 0.43), (0.7, 0.48, 0.66)),
     "Plantain": ((0.1, 0.2, 0.06), (0.28, 0.44, 0.14), (0.36, 0.4, 0.2), (0.45, 0.42, 0.22), (0.62, 0.6, 0.45)),
 }
 
@@ -254,10 +255,44 @@ def _plantain(rnd, segs, step, wide):
     return plant, bloom
 
 
+def _heather_sprig(plant, bloom, rnd, pts, wide, step, flower_from):
+    """One wiry shoot: scale leaves pressed along the lower part, small nodding bells up the rest."""
+    plant.blade(pts, 0.0022 * wide, U_LEAF + 0.3, _up_normal, taper=0.4)
+    n = 18
+    for i in range(1, n, step):
+        t = i / n * (len(pts) - 1)
+        k = min(int(t), len(pts) - 2)
+        c = pts[k].lerp(pts[k + 1], t - k)
+        along = (pts[k + 1] - pts[k]).normalized()
+        a = i * 2.4 + rnd.uniform(-0.4, 0.4)
+        s0 = along.orthogonal().normalized()
+        out = s0 * math.cos(a) + along.cross(s0) * math.sin(a)
+        if i / n < flower_from:
+            plant.blade([c, c + (out * 0.5 + along).normalized() * 0.014], 0.006 * wide, rnd.uniform(0.05, 0.45), _up_normal, taper=1.0)
+        else:
+            d, w = (out + along * 0.25 - Vector((0, 0, 0.35))).normalized(), 0.0058 * wide
+            side = d.cross(along).normalized()
+            u = U_PETAL + rnd.uniform(-0.05, 0.05)
+            for q in (side, d.cross(side).normalized()):      # a bell = two crossed kites
+                bloom.quad([c, c + d * 0.006 + q * w, c + d * 0.0125, c + d * 0.006 - q * w], [(u, 0.4), (u + 0.02, 0.5), (u, 0.6), (u - 0.02, 0.5)], _up_normal)
+
+
+def _heather(rnd, segs, step, wide):
+    """A low evergreen bush of wiry shoots, 0.3-0.45 m, purple bells on the upper part in late summer."""
+    plant, bloom = _Fiber(), _Fiber()
+    for k in range(0, 60, step):
+        a = rnd.uniform(0, TAU)
+        d = Vector((math.cos(a), math.sin(a), 0.0))
+        r = math.sqrt(rnd.random())
+        h = rnd.uniform(0.3, 0.45) * (1.0 - 0.3 * r)
+        _heather_sprig(plant, bloom, rnd, _arc(d * 0.14 * r, d, h, 0.15 + 0.5 * r, max(2, segs - 1)), wide, step, rnd.uniform(0.5, 0.65))
+    return plant, bloom
+
+
 def build_flower(kind, seed=41):
     cols = FLOWERS[kind]
     mat = plant_atlas("Flower_" + kind, *cols, gloss=0.35 if kind == "Marigold" else 0.15, seed=seed)
-    make = {"Yarrow": _yarrow, "Dryas": _dryas, "Marigold": _marigold, "Plantain": _plantain}[kind]
+    make = {"Yarrow": _yarrow, "Dryas": _dryas, "Marigold": _marigold, "Plantain": _plantain, "Heather": _heather}[kind]
     coll = collection("Props")
     groups = []
     for step, segs, wide in ((1, 5, 1.0), (2, 3, 1.5), (3, 2, 2.2)):
@@ -284,6 +319,13 @@ def item_flowers(kind, seed=51):
             a = (k - 1.5) * 0.28 + rnd.uniform(-0.05, 0.05)
             d = Vector((math.sin(a), math.cos(a), 0.0))
             _oval_leaf(f, Vector((0, 0, 0.004 + 0.003 * k)), d, rnd.uniform(0.15, 0.2), 0.085, 0.008, rnd.uniform(0.14, 0.34), 6)
+        return _item("SM_Item_Flower_" + kind, f, mat)
+    if kind == "Heather":
+        for k in range(7):
+            a = (k - 3) * 0.1 + rnd.uniform(-0.04, 0.04)
+            d = Vector((math.sin(a), math.cos(a), 0.0))
+            pts = [Vector((0, 0, 0.012 + 0.004 * (k % 3))) + d * (rnd.uniform(0.17, 0.22) * t) for t in (0.0, 0.5, 1.0)]
+            _heather_sprig(f, f, rnd, pts, 1.0, 1, 0.4)
         return _item("SM_Item_Flower_" + kind, f, mat)
     length = {"Yarrow": 0.3, "Dryas": 0.12, "Marigold": 0.2}[kind]
     fwd = Vector((0, 1, 0))

@@ -103,6 +103,8 @@ namespace LastEmber.World
         public float raspberry;
         public float blackberry;
         public float wildStrawberry;
+        [Tooltip("Juniper: dry, open, stony ground.")]
+        public float juniper;
 
         [Header("Flowers to pick (multiplies the per-chunk counts)")]
         public float yarrow;
@@ -112,6 +114,8 @@ namespace LastEmber.World
         public float marigold;
         [Tooltip("Fly agaric: under birch and spruce, late summer and autumn.")]
         public float agaric;
+        [Tooltip("Heather: poor open ground.")]
+        public float heather;
 
         [Header("Animals (chance, 0 to 1, that one may appear here)")]
         [Range(0f, 1f)] public float hares = 1f;

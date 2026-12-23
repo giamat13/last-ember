@@ -34,6 +34,7 @@ namespace LastEmber.EditorTools
             new FruitSpec { kind = FruitKinds.Raspberry, item = "raspberries", model = "Raspberries", plantName = "Raspberry canes", min = 2, max = 4, seasons = new[] { Season.Summer } },
             new FruitSpec { kind = FruitKinds.Blackberry, item = "blackberries", model = "Blackberries", plantName = "Bramble", min = 2, max = 4, seasons = new[] { Season.Summer, Season.Autumn } },
             new FruitSpec { kind = FruitKinds.Strawberry, item = "wild_strawberries", model = "Strawberries", plantName = "Wild strawberry", min = 1, max = 3, seasons = new[] { Season.Spring, Season.Summer } },
+            new FruitSpec { kind = FruitKinds.Juniper, item = "juniper_berries", model = "JuniperBerries", plantName = "Juniper", min = 2, max = 4, seasons = new[] { Season.Autumn, Season.Winter } },
         };
 
         /// <summary>Data step: the fruit items (food values from the fruit plan in DECISIONS.md).</summary>
@@ -61,6 +62,8 @@ namespace LastEmber.EditorTools
             Food("sloes", "Sloes", 0.03f, 30, new Color(0.2f, 0.22f, 0.4f), 4f, 2f, 6f, false);
             Food("raspberries", "Raspberries", 0.03f, 30, new Color(0.8f, 0.15f, 0.25f), 4f, 2f, 2f, false);
             Food("blackberries", "Blackberries", 0.03f, 30, new Color(0.12f, 0.06f, 0.12f), 5f, 2f, 2f, false);
+            // resinous: hardly food, but they keep, and make a warming tea (#99)
+            Food("juniper_berries", "Juniper berries", 0.02f, 30, new Color(0.16f, 0.18f, 0.3f), 1f, 0f, 20f, false);
             Food("wild_strawberries", "Wild strawberries", 0.02f, 30, new Color(0.85f, 0.12f, 0.1f), 2f, 1f, 1f, false);
         }
 
@@ -102,7 +105,7 @@ namespace LastEmber.EditorTools
             float give = tree ? 0.35f : ground ? 0.03f : f.kind == FruitKinds.Sloe ? 0.15f : 0.12f;
             var mats = new[] { WildMaterial("Bark_" + key, give), WildMaterial("Foliage_" + key, give, true) };
             // trees: LOD3 = crossed billboards; shrubs three mesh LODs; strawberry fades out early
-            float[] h = tree ? new[] { 0.3f, 0.12f, 0.05f, 0.006f } : f.kind == FruitKinds.Sloe ? new[] { 0.18f, 0.06f, 0.012f }
+            float[] h = tree ? new[] { 0.3f, 0.12f, 0.05f, 0.006f } : f.kind == FruitKinds.Sloe || f.kind == FruitKinds.Juniper ? new[] { 0.18f, 0.06f, 0.012f }
                 : ground ? new[] { 0.06f, 0.02f } : new[] { 0.14f, 0.05f, 0.012f };
             var lods = new List<Renderer[]>();
             for (int l = 0; l < h.Length; l++)

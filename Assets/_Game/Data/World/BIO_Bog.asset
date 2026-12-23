@@ -70,10 +70,12 @@ MonoBehaviour:
   raspberry: 0
   blackberry: 0
   wildStrawberry: 0
+  juniper: 0
   yarrow: 0
   dryas: 0
   marigold: 2.5
   agaric: 0.3
+  heather: 0.8
   hares: 0.4
   wolves: 0.4
   bears: 0.5

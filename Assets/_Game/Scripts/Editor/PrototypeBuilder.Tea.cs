@@ -130,6 +130,10 @@ namespace LastEmber.EditorTools
             }
             var avens = Add("mountain_avens", TeaFall.Flower, new Color(0.68f, 0.58f, 0.24f), new Color(0.95f, 0.94f, 0.86f));
             avens.stomachHours = 6f;
+            var heather = Add("heather", TeaFall.Flower, new Color(0.62f, 0.42f, 0.3f), new Color(0.62f, 0.36f, 0.58f));
+            heather.rest = 8f; heather.health = 2f;
+            var juniper = Add("juniper_berries", TeaFall.Berry, new Color(0.5f, 0.46f, 0.24f), new Color(0.16f, 0.18f, 0.3f));
+            juniper.warmth = 6f; juniper.stomachHours = 3f; juniper.bitterAfterMinutes = 12f;
             var marigold = Add("marsh_marigold", TeaFall.Flower, new Color(0.72f, 0.62f, 0.1f), new Color(0.95f, 0.78f, 0.1f));
             marigold.keepsPoison = true;
             var barkTea = Add("birch_bark", TeaFall.Bark, new Color(0.66f, 0.42f, 0.22f), new Color(0.85f, 0.83f, 0.78f));

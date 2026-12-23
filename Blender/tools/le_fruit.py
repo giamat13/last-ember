@@ -78,6 +78,8 @@ BARKS["Cherry"] = lambda n: _bark_smooth(n, [(0.3, (0.07, 0.035, 0.03)), (0.6, (
                                          (0.42, 0.3, 0.22), 18.0, 0.35)
 BARKS["Rowan"] = lambda n: _bark_smooth(n, [(0.3, (0.08, 0.075, 0.065)), (0.6, (0.12, 0.11, 0.095)), (0.85, (0.17, 0.155, 0.13))],
                                         (0.12, 0.1, 0.09), 30.0, 0.5)
+BARKS["Juniper"] = lambda n: _bark_scaly(n, [(0.3, (0.07, 0.04, 0.028)), (0.6, (0.13, 0.08, 0.055)), (0.85, (0.2, 0.15, 0.115))],
+                                        (0.03, 0.018, 0.012), 9.0, (3.0, 0.35), (0.22, 0.1, 0.055), 0.8)
 BARKS["Sloe"] = lambda n: _bark_scaly(n, [(0.3, (0.035, 0.032, 0.03)), (0.6, (0.07, 0.065, 0.06)), (0.85, (0.11, 0.1, 0.095))],
                                       (0.01, 0.009, 0.008), 26.0, (1.0, 1.3), (0.15, 0.09, 0.07), 0.92)
 BARKS["Raspberry"] = lambda n: _bark_smooth(n, [(0.3, (0.2, 0.17, 0.11)), (0.6, (0.28, 0.24, 0.15)), (0.85, (0.34, 0.3, 0.2))],
@@ -261,6 +263,10 @@ def make_fruit_texture(kind, size=256, seed=3):
         bloom = np.clip((n1 * 0.7 + n2 * 0.3 - 0.2) * 1.6, 0, 1)
         col = lerp(C(0.07, 0.07, 0.15), C(0.4, 0.45, 0.62), bloom * 0.8)
         smooth = 0.45 - 0.3 * bloom
+    elif kind == "Juniper":
+        bloom = np.clip((n1 * 0.7 + n2 * 0.3 - 0.35) * 1.6, 0, 1)
+        col = lerp(C(0.05, 0.05, 0.1), C(0.3, 0.35, 0.5), bloom * 0.8)
+        smooth = 0.4 - 0.25 * bloom
     elif kind == "Raspberry":
         d = drupelets(9, 7)
         col = lerp(C(0.35, 0.02, 0.08), C(0.78, 0.12, 0.2), d * 0.8 + n2 * 0.2)
@@ -303,6 +309,7 @@ SHAPES = {   # unit sphere point -> fruit shape (z up = stalk end)
     "Cherry": lambda x, y, z: Vector((x, y, z * (0.7 if z > 0.99 else 0.92))),
     "Rowan": lambda x, y, z: Vector((x, y, z * 0.92)),
     "Sloe": lambda x, y, z: Vector((x, y, z)),
+    "Juniper": lambda x, y, z: Vector((x, y, z * 0.95)),
     "Raspberry": lambda x, y, z: Vector((x, y, z * (0.75 if z > 0.99 else 1.08))),
     "Blackberry": lambda x, y, z: Vector((x, y, z * 1.25)),
     "Strawberry": lambda x, y, z: Vector((x * (1 - 0.6 * _sstep(0.3, -1.0, z)), y * (1 - 0.6 * _sstep(0.3, -1.0, z)), z * 1.25)),
@@ -530,6 +537,9 @@ class ShrubKind:
 SHRUB_KINDS = {
     "Sloe":       ShrubKind(14, 2.2, 0.7, (78, 45), (4, 7), (0.3, 0.6), 3.4, 0.11, 70, (0.0065, 0.0075), (0.005, 0.01), (7, 5),
                             stem_r=0.016, lods=3),
+    # common juniper: a dense upright evergreen, 1.5-2 m; needles are on the cards
+    "Juniper":    ShrubKind(12, 1.9, 0.32, (86, 74), (6, 9), (0.25, 0.5), 2.4, 0.10, 90, (0.0033, 0.0043), (0.002, 0.004), (6, 4),
+                            stem_r=0.014, lods=3),
     "Raspberry":  ShrubKind(14, 1.5, 0.5, (84, 55), (2, 4), (0.15, 0.3), 2.2, 0.075, 45, (0.0075, 0.0085), (0.01, 0.015), (6, 4),
                             stem_r=0.0055, lods=3),
     "Blackberry": ShrubKind(12, 1.4, 0.8, (65, -15), (3, 5), (0.2, 0.4), 2.2, 0.07, 45, (0.008, 0.009), (0.01, 0.015), (6, 4),
@@ -695,6 +705,7 @@ ITEMS = {   # name: (kind, count, radius range, seg/rings, stalk length, pack ra
     "Rowan":      ("Rowan", 16, (0.0048, 0.0052), (6, 4), 0.006, 0.026),
     "RowanCooked": ("RowanCooked", 16, (0.0044, 0.0048), (6, 4), 0.004, 0.026),
     "Sloes":      ("Sloe", 6, (0.007, 0.0078), (8, 6), 0.006, 0.02),
+    "JuniperBerries": ("Juniper", 14, (0.0034, 0.0043), (8, 6), 0.0, 0.02),
     "Raspberries": ("Raspberry", 10, (0.008, 0.009), (7, 5), 0.0, 0.026),
     "Blackberries": ("Blackberry", 10, (0.0085, 0.0095), (7, 5), 0.0, 0.026),
     "Strawberries": ("Strawberry", 9, (0.0065, 0.0085), (7, 5), 0.0, 0.024),
@@ -736,6 +747,6 @@ def build_fruit_item(item, seed=4):
 
 
 TREE_LIST = ("Apple", "Pear", "Cherry", "Rowan")
-SHRUB_LIST = ("Sloe", "Raspberry", "Blackberry", "Strawberry")
+SHRUB_LIST = ("Sloe", "Raspberry", "Blackberry", "Strawberry", "Juniper")
 
 print("le_fruit loaded")

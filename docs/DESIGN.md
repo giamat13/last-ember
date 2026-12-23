@@ -44,6 +44,8 @@ Cup (bark cup tier 2, dried mud cup tier 3, fired clay cup) + water (river 4°C,
 | Plantain | health +6 | — |
 | Nettle (raw, cooked, dried) | hunger +4, health +3 | — |
 | Mountain avens | calms the stomach 6 h | — |
+| Heather | rest +8, health +2 | — |
+| Juniper berries | warmth +6, calms the stomach 3 h | 12 min |
 | Marsh marigold | keeps its poison | — |
 | Birch bark | health +2, warmth +4 | 15 min |
 | Cattail root | hunger +5 | — |
