@@ -181,3 +181,5 @@ Advanced shaders switch on Low (Editor, 2560x1248, 2026-12-23): forest 48 -> 37,
 - FPS on Low, built game at 1920x1080 (user's PC, adaptive off, advanced shaders off): river 107, forest 77, open ground 78. Editor at 2560x1248 with advanced shaders on: about 35 everywhere; hiding heather or juniper changes nothing.
 - Not checked: lighting a fire with the drill by hand in play (edit-mode tests only), how the wind sounds by ear, Medium/High/Ultra FPS in the built game.
 - Not in the translation table: LearnEmber questions, debug command replies.
+
+- **Cold mountains (#62, 2026-12-23):** the air gets colder with height, from y 35 down to -8 C at y 80 and above (`TemperatureSettings`), in old worlds too. Lowlands unchanged. Snow still follows the season, not the height. Checked in play: 11 C in the lowland, 4 C on a 97 m peak.

@@ -22,6 +22,10 @@ namespace LastEmber.Survival
         [Tooltip("Extra cold in a blizzard, out in the open (the wind it brings counts on its own).")]
         public float blizzardOffset = -6f;
         public float inWaterOffset = -8f;
+        [Tooltip("High in the mountains (#62): added at the full height and above.")]
+        public float mountainOffset = -8f;
+        [Tooltip("Height (world y) where it starts to get colder, and where it is coldest. The lowlands lie at 20 to 32.")]
+        public float mountainFromY = 35f, mountainFullY = 80f;
 
         [Header("Shelter")]
         [Tooltip("Under a branch shelter: this much warmer (°C), and no wind chill.")]

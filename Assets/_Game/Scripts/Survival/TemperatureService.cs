@@ -4,7 +4,7 @@ using LastEmber.Core;
 namespace LastEmber.Survival
 {
     /// <summary>
-    /// Ambient temperature = season base + time of day + wind + blizzard.
+    /// Ambient temperature = season base + time of day + height + wind + blizzard.
     /// </summary>
     public static class TemperatureService
     {
@@ -15,7 +15,7 @@ namespace LastEmber.Survival
         {
             var t = Settings;
             if (t == null) return 10f;
-            float temp = StillAirAt(GameClock.TotalHours);
+            float temp = StillAirAt(GameClock.TotalHours) + t.mountainOffset * Mathf.InverseLerp(t.mountainFromY, t.mountainFullY, pos.y);
             if (!sheltered) temp += t.strongWindOffset * WindSystem.Strength + t.blizzardOffset * Weather.Blizzard;
             return temp;
         }
