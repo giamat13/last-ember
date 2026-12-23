@@ -20,7 +20,7 @@ Shader "Last Ember/Thing"
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Hidden side", Float) = 2
     }
     HLSLINCLUDE
-    #pragma target 4.5
+    #pragma target 3.5
     #pragma multi_compile_instancing
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl"

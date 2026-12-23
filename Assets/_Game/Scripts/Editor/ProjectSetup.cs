@@ -90,7 +90,7 @@ namespace LastEmber.EditorTools
             ps.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// <summary>Phones and tablets: lying on their side, 64-bit, Vulkan.</summary>
+        /// <summary>Phones and tablets: lying on their side, 64-bit, Vulkan or OpenGL ES 3.</summary>
         public static void SetupAndroid()
         {
             var android = UnityEditor.Build.NamedBuildTarget.Android;
@@ -101,7 +101,9 @@ namespace LastEmber.EditorTools
             PlayerSettings.Android.renderOutsideSafeArea = false; // nothing under the camera hole
             PlayerSettings.Android.forceInternetPermission = true; // playing with friends
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
-            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan });
+            // OpenGL ES 3 for phones whose Vulkan is missing or faulty
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
+            PlayerSettings.openGLRequireES31 = false; // our shaders ask for no more than ES 3.0
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;

@@ -90,7 +90,8 @@ namespace LastEmber.UI
             title.textWrappingMode = TextWrappingModes.NoWrap;
             title.rectTransform.sizeDelta = new Vector2(740f, 112f);
 
-            var tagline = UIFactory.Text("Tagline", main, Loc.Get("game.tagline"), 23f, UIFactory.InkDim, TextAlignmentOptions.Left);
+            string beta = Application.isMobilePlatform ? "\n" + Loc.Get("menu.android.beta") : ""; // taken out once it was tried on real phones
+            var tagline = UIFactory.Text("Tagline", main, Loc.Get("game.tagline") + beta, 23f, UIFactory.InkDim, TextAlignmentOptions.Left);
             tagline.rectTransform.sizeDelta = new Vector2(730f, 72f);
             if (UIFactory.Festive)
             {

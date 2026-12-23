@@ -23,7 +23,7 @@ Shader "Last Ember/Far Land"
             Name "UniversalForward"
             Tags { "LightMode" = "UniversalForward" }
             HLSLPROGRAM
-            #pragma target 4.5
+            #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"

@@ -19,7 +19,7 @@ Shader "Last Ember/Plant"
         [Toggle(_LOW)] _Low ("Small plant: ends with the grass, sinks in snow, gives way to the player", Float) = 0
     }
     HLSLINCLUDE
-    #pragma target 4.5
+    #pragma target 3.5
     #pragma multi_compile_instancing
     #pragma shader_feature_local _GRASS
     #pragma shader_feature_local_vertex _LOW

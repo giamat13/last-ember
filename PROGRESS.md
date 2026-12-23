@@ -194,6 +194,10 @@ Advanced shaders switch on Low (Editor, 2560x1248, 2026-12-23): forest 48 -> 37,
 
 ## Android (2026-12-23, branch `android-support`)
 - Done: touch controls, touch texts, menus by touch (creator turning, two-finger zoom in the technology tree), Android player settings, app icon, APK step in the itch.io workflow.
-- World import / export through Android's file picker, and online games between Android and computers (same version number): written, not tried on a phone or between two devices. To check there: leaving the app for long may drop the online connection, and trees or stones could differ slightly between a phone and a computer (rounding).
-- Not done: no APK has been built yet (Unity's Android module needs a Windows administrator approval to install), so nothing has run on a phone and FPS there is unknown.
-- Before the first published APK: make the permanent signing key and keep it safe. A later change of key forces players to uninstall, which deletes their saves.
+- World import / export through Android's file picker, and online games between Android and computers (same version number): written, not checked between two devices. Leaving the app for long may drop the online connection, and trees or stones could differ slightly between a phone and a computer (rounding).
+- Checked: the user played it in BlueStacks (colours, controls, speed fine). Google's emulator runs it with OpenGL ES 3 only (its Vulkan crashes).
+- Not checked: a real phone (FPS, heat, memory). Published as a BETA, and the game, the site and the release notes say so.
+- Signing key: outside the repo, `~/.lastember-signing/` (keystore and password file). Without it, players must uninstall to update, which deletes their saves: keep a backup.
+
+## Release v0.4.1.0 (2026-12-23)
+- Windows, Mac and Android (BETA) builds. First version with auto update on (Windows, not tested).

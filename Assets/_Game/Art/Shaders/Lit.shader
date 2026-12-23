@@ -16,7 +16,7 @@ Shader "Last Ember/Lit"
         [HideInInspector] _Cutoff ("", Float) = 0
     }
     HLSLINCLUDE
-    #pragma target 4.5
+    #pragma target 3.5
     #pragma multi_compile_instancing
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     #include "LEAtmosphere.hlsl"

@@ -12,6 +12,7 @@ namespace LastEmber.Core
         private static void Apply()
         {
             if (Application.isEditor) return;
+            if (Application.isMobilePlatform) { Screen.fullScreen = true; return; } // a phone has no windows, only its status bar to hide
             var display = Screen.mainWindowDisplayInfo;
             Screen.SetResolution(display.width, display.height, FullScreenMode.FullScreenWindow);
         }

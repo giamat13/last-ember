@@ -94,3 +94,4 @@ __pycache__/
 /Assets/AddressableAssetsData/OSX*
 /Assets/AddressableAssetsData/Android*
 /Assets/AddressableAssetsData/link.xml*
+/.utmp/

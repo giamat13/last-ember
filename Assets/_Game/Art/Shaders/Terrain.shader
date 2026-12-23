@@ -31,7 +31,7 @@ Shader "Last Ember/Terrain"
     }
 
     HLSLINCLUDE
-    #pragma target 4.5
+    #pragma target 3.5
     #pragma multi_compile_fragment __ _ALPHATEST_ON
     #pragma multi_compile_instancing
     #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap

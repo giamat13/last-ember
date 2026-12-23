@@ -307,6 +307,7 @@ namespace LastEmber.Core
             {"menu.seed.placeholder", "random"},
             {"menu.continue", "Resume"},
             {"menu.settings", "Settings"},
+            {"menu.android.beta", "Android BETA, not tested on a real phone."},
             {"menu.quit", "Quit"},
             {"menu.mainmenu", "Main Menu"},
             {"menu.back", "Back"},

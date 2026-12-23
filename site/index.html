@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Last Ember, a free Ice Age survival game</title>
-<meta name="description" content="How to play Last Ember, a free first-person survival game set 15,000 years ago: fire, food, animals, controls and co-op, plus the Windows and Mac downloads.">
+<meta name="description" content="How to play Last Ember, a free first-person survival game set 15,000 years ago: fire, food, animals, controls and co-op, plus the Windows, Mac and Android (beta) downloads.">
 <meta name="theme-color" content="#17120f">
 <meta property="og:title" content="Last Ember">
 <meta property="og:description" content="Survive the end of the Ice Age. Keep your fire alive.">
@@ -111,6 +111,7 @@ footer{border-top:1px solid var(--seam);padding-block:28px;color:var(--ash);font
     <div class="dls">
       <a class="go download" href="https://github.com/giamat13/last-ember/releases/latest">Download for Windows</a>
       <a class="go download-mac" href="https://github.com/giamat13/last-ember/releases/latest">Download for Mac</a>
+      <a class="go download-android" href="https://github.com/giamat13/last-ember/releases/latest">Download for Android (beta)</a>
       <a href="https://giamat13.itch.io/last-ember">Get it on itch.io</a>
     </div>
     <p class="facts">A free first-person survival game, alone or with friends. <span class="version"></span></p>
@@ -192,8 +193,10 @@ footer{border-top:1px solid var(--seam);padding-block:28px;color:var(--ash);font
 <section id="faq" class="wrap">
   <h2>Questions</h2>
   <details><summary>Does it cost money?</summary><p>No. The game is free and its code is open, under the MIT license.</p></details>
-  <details><summary>Which computers can run it?</summary><p>Windows and Mac (the Mac app is not signed, so on first launch right-click it and choose Open). In Settings the quality can be Low, Medium, High or Ultra, and heavy advanced shaders can be turned on separately.</p></details>
-  <details><summary>Does it update by itself?</summary><p>Not for now. Download the newest version from this page when a new one comes out.</p></details>
+  <details><summary>What can run it?</summary><p>Windows, Mac (the Mac app is not signed, so on first launch right-click it and choose Open) and Android as a beta. In Settings the quality can be Low, Medium, High or Ultra, and heavy advanced shaders can be turned on separately.</p></details>
+  <details><summary>How is the Android version?</summary><p>It is a beta, and it has <b>not been tested on a real phone</b>, only on a computer that acts like one. It needs Android 9 or newer and a 64-bit phone, and a strong phone is better. Open the downloaded APK file and allow installing from this source. Export your worlds now and then to keep a copy.</p></details>
+  <details><summary>Can phones and computers play together?</summary><p>They should: join with the world code as usual, everyone on the same version. This has not been tested yet.</p></details>
+  <details><summary>Does it update by itself?</summary><p>On Windows it does, from version 0.4.1.0, but this has not been tested yet. If it fails, and on Mac and Android, download the newest version from this page.</p></details>
   <details><summary>Will an update delete my world?</summary><p>No. Old saves keep working in new versions.</p></details>
   <details><summary>Can I play without internet?</summary><p>Yes, on your own. Playing with friends and always-open worlds need a connection.</p></details>
   <details><summary>What is Learn Ember?</summary><p>Optional study questions that grow out of what you do in the game. It is in beta and off until you turn it on in Settings.</p></details>
@@ -202,7 +205,7 @@ footer{border-top:1px solid var(--seam);padding-block:28px;color:var(--ash);font
 <section id="get" class="wrap end">
   <img src="paint/hands.png" alt="" loading="lazy">
   <h2>Keep your fire alive</h2>
-  <p style="margin-bottom:1.6rem">Download the zip, unzip it and run <b>Last Ember.exe</b>.</p>
+  <p style="margin-bottom:1.6rem">Download the zip, unzip it and run <b>Last Ember.exe</b>. On Android, open the APK file (beta, not tested on a real phone).</p>
   <div class="dls">
     <a class="go download" href="https://github.com/giamat13/last-ember/releases/latest">Download for Windows</a>
     <a class="go download-mac" href="https://github.com/giamat13/last-ember/releases/latest">Download for Mac</a>
@@ -226,6 +229,8 @@ fetch("https://api.github.com/repos/giamat13/last-ember/releases/latest")
     document.querySelector(".notes").href = rel.html_url;
     const mac = rel.assets.find(a => a.name.endsWith("-mac.zip"));
     document.querySelectorAll(".download-mac").forEach(a => { if (mac) a.href = mac.browser_download_url; });
+    const apk = rel.assets.find(a => a.name.endsWith("-android.apk"));
+    document.querySelectorAll(".download-android").forEach(a => { if (apk) a.href = apk.browser_download_url; });
   })
   .catch(() => {});
 
