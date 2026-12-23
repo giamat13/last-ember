@@ -18,7 +18,7 @@ LMB hit/use · RMB aim/draw bow/ready spear throw · Tab inventory · C crafting
 | Rest | 4 awake, x1.5 hard work | sleep (bed best, bare ground half) | blurry eyes, slow stamina | fall asleep where you stand |
 
 ## Temperature
-Ambient = season base + zone + time of day + weather. e.g. winter -15°C, night -6, mountains up to -8 (from height 35, full at 80), strong wind -5, snow -4.
+Ambient = season base + zone + time of day + weather. e.g. winter -15°C, night -6, height -0.1 per metre above the water (highest peaks about -8), strong wind -5, snow -4.
 Fire: up to +25°C within 4 m, falling off with distance. Shelter +5 and blocks wind. Cave +8.
 Clothing insulation (#43, #110), worn from the bag with WEAR, one piece for the body and one for the head, lifts a cold temperature (never past comfort): none 0, hide tunic +6, fur coat +12, double fur coat +16, hide hat +4 (best set +20). Wet clothes insulate half. Sewn with a bone needle from hide, bear fur and sinew (tier 4).
 Skinning (#53): a carcass is skinned first (hold E with a stone knife, 35% of the butcher time), which gives the hide or fur; the second hold butchers the rest.

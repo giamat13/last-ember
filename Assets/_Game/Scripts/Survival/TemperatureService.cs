@@ -15,7 +15,7 @@ namespace LastEmber.Survival
         {
             var t = Settings;
             if (t == null) return 10f;
-            float temp = StillAirAt(GameClock.TotalHours) + t.mountainOffset * Mathf.InverseLerp(t.mountainFromY, t.mountainFullY, pos.y);
+            float temp = StillAirAt(GameClock.TotalHours) - t.coolingPerMetre * Mathf.Max(0f, pos.y - t.coolingFromY);
             if (!sheltered) temp += t.strongWindOffset * WindSystem.Strength + t.blizzardOffset * Weather.Blizzard;
             return temp;
         }

@@ -182,4 +182,4 @@ Advanced shaders switch on Low (Editor, 2560x1248, 2026-12-23): forest 48 -> 37,
 - Not checked: lighting a fire with the drill by hand in play (edit-mode tests only), how the wind sounds by ear, Medium/High/Ultra FPS in the built game.
 - Not in the translation table: LearnEmber questions, debug command replies.
 
-- **Cold mountains (#62, 2026-12-23):** the air gets colder with height, from y 35 down to -8 C at y 80 and above (`TemperatureSettings`), in old worlds too. Lowlands unchanged. Snow still follows the season, not the height. Checked in play: 11 C in the lowland, 4 C on a 97 m peak.
+- **Cold mountains (#62, 2026-12-23):** every metre above the water is 0.1 C colder (`TemperatureSettings.coolingPerMetre`), about -8 C on the highest peaks, in old worlds too. Snow still follows the season, not the height. An earlier version of the rule was checked in play; this one by edit-mode tests.

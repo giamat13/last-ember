@@ -4,7 +4,7 @@ using LastEmber.Survival;
 
 namespace LastEmber.Tests
 {
-    /// <summary>It gets colder on the way up a mountain (#62); the lowlands stay as they were.</summary>
+    /// <summary>It gets colder on the way up a mountain (#62).</summary>
     public class MountainColdTests
     {
         private TemperatureSettings settings, before;
@@ -23,15 +23,13 @@ namespace LastEmber.Tests
 
         private static float At(float y) => TemperatureService.AmbientAt(new Vector3(0f, y, 0f), true);
 
-        [Test] public void Lowlands_AreNotColder() => Assert.AreEqual(At(20f), At(settings.mountainFromY), 0.001f);
-
-        [Test] public void Peaks_AreColderByTheFullOffset_AndNoMore()
+        [Test] public void EveryMetreUp_IsColderByTheSameStep()
         {
-            Assert.AreEqual(At(20f) + settings.mountainOffset, At(settings.mountainFullY), 0.001f);
-            Assert.AreEqual(At(settings.mountainFullY), At(settings.mountainFullY + 50f), 0.001f);
+            float water = settings.coolingFromY;
+            Assert.AreEqual(At(water) - settings.coolingPerMetre * 10f, At(water + 10f), 0.001f);
+            Assert.AreEqual(At(water) - settings.coolingPerMetre * 75f, At(water + 75f), 0.001f);
         }
 
-        [Test] public void HalfWayUp_IsHalfAsCold() =>
-            Assert.AreEqual(At(20f) + settings.mountainOffset * 0.5f, At((settings.mountainFromY + settings.mountainFullY) * 0.5f), 0.001f);
+        [Test] public void BelowTheWaterLevel_IsNotWarmer() => Assert.AreEqual(At(settings.coolingFromY), At(settings.coolingFromY - 10f), 0.001f);
     }
 }
