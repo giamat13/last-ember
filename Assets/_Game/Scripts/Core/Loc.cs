@@ -135,6 +135,7 @@ namespace LastEmber.Core
             {"tip.9", "Hold a stick near your tamed wolf and press G to play fetch."},
             {"tip.10", "Rain slackens a bow string. Shoot from closer when it is wet."},
             {"coop.join", "Play online"},
+            {"world.online", "ONLINE"},
             {"world.privacy.title", "WHO CAN PLAY THIS WORLD"},
             {"world.privacy.help", "You can change this any time."},
             {"world.privacy.solo", "Only me"},

@@ -309,7 +309,7 @@ namespace LastEmber.UI
             le.preferredHeight = 124f;
             le.minHeight = 124f;
 
-            var name = UIFactory.Text("WorldName", row, world.name, 29f, UIFactory.Ink, TextAlignmentOptions.Left);
+            var name = UIFactory.Text("WorldName", row, world.alwaysOpen ? $"{world.name}   <size=65%><color=#7FD36B>{Loc.Get("world.online")}</color></size>" : world.name, 29f, UIFactory.Ink, TextAlignmentOptions.Left);
             name.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
             name.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0.48f, 0.5f), new Vector2(0f, 0.5f),
                 new Vector2(28f, 20f), new Vector2(600f, 42f));
