@@ -526,7 +526,12 @@ namespace LastEmber.UI
             loading.text = Loc.Get("coop.joining");
             try
             {
-                EnterAsGuest(await Coop.JoinByCode(code));
+                var data = await Coop.JoinByCode(code);
+                // A temporary code into an always-open world: keep it in our list, as joining by its own code does.
+                if (Coop.CloudCode != null)
+                    try { await CloudWorlds.Entered(await Cloud.Get("worlds/" + Coop.CloudCode)); }
+                    catch (Exception e) { Debug.LogWarning("Could not keep the always-open world: " + e.Message); }
+                EnterAsGuest(data);
             }
             catch (Exception e)
             {

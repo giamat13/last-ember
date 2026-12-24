@@ -86,6 +86,9 @@ namespace LastEmber.Net
             return session.Code;
         }
 
+        /// <summary>The permanent code of the always-open world this game runs, or null for an ordinary game.</summary>
+        public string CloudCode => session != null && session.Properties.TryGetValue(CloudKey, out var p) ? p.Value : null;
+
         /// <summary>Public online games that still have room.</summary>
         public async Task<IList<ISessionInfo>> FindPublic()
         {
@@ -202,7 +205,7 @@ namespace LastEmber.Net
         {
             if (!Active || !session.IsHost || PlayerContext.Local == null) return;
             codeStyle ??= new GUIStyle(GUI.skin.label) { fontSize = codeFontSize };
-            GUI.Label(new Rect(16f, 12f, 700f, 40f), Loc.Format("coop.code", session.Code, session.PlayerCount), codeStyle);
+            GUI.Label(new Rect(16f, 12f, 700f, 40f), Loc.Format("coop.code", CloudCode ?? session.Code, session.PlayerCount), codeStyle);
         }
     }
 }
