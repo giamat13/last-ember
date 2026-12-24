@@ -109,6 +109,8 @@ namespace LastEmber.AI
         public float butcherSeconds = 3f;
         [Tooltip("Skinning (#53) takes this share of butcherSeconds; the butchering after it takes the rest.")]
         [Range(0.1f, 0.9f)] public float skinShare = 0.35f;
+        [Tooltip("How many times longer skinning takes with a plain sharp stone instead of a knife; 0: only a knife can skin it.")]
+        public float stoneSkinFactor;
 
         /// <summary>What butchering it gives in this season.</summary>
         public IEnumerable<ItemAmount> DropsFor(Season season)

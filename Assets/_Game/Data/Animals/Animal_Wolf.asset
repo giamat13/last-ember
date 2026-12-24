@@ -72,4 +72,5 @@ MonoBehaviour:
     count: 1
   coldSeasonDrops: []
   butcherSeconds: 6
+  stoneSkinFactor: 1.6
   skinShare: 0.35

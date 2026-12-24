@@ -7,6 +7,16 @@ namespace LastEmber.Tests
     public class TutorialTests
     {
         [Test]
+        public void SavedStepSurvivesAnAddedStep()
+        {
+            var ids = new[] { "a", "new", "b" };
+            Assert.AreEqual(2, TutorialModel.SavedStep(ids, "b", 0, 1));
+            Assert.AreEqual(2, TutorialModel.SavedStep(ids, null, 1, 1));
+            Assert.AreEqual(0, TutorialModel.SavedStep(ids, "", 0, 1));
+            Assert.AreEqual(TutorialModel.Off, TutorialModel.SavedStep(ids, "", TutorialModel.Off, 1));
+        }
+
+        [Test]
         public void StartsOffAndBeginsAtTheFirstStep()
         {
             var t = new TutorialModel(3);

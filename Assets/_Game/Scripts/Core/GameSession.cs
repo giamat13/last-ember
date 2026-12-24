@@ -23,6 +23,9 @@ namespace LastEmber.Core
         /// <summary>The in-game guide is running (for its first hours only): animals leave this player alone while they learn.</summary>
         public static bool LocalLearning { get; set; }
 
+        /// <summary>The guide has taught about wolves: from then on they hunt this player even while it runs.</summary>
+        public static bool LocalWolvesTaught { get; set; }
+
         /// <summary>What kind of person the player is in this game.</summary>
         public static HumanSpecies Species { get; set; }
 

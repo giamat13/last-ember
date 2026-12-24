@@ -134,7 +134,8 @@ namespace LastEmber.AI
             if (local != null)
             {
                 nearSq = (local.transform.position - transform.position).sqrMagnitude;
-                if (!local.Vitals.IsDead && !GameSession.LocalAway && !GameSession.LocalLearning) { best = local.transform; bestSq = nearSq; }
+                bool spared = GameSession.LocalLearning && !(this is WolfBrain && GameSession.LocalWolvesTaught);
+                if (!local.Vitals.IsDead && !GameSession.LocalAway && !spared) { best = local.transform; bestSq = nearSq; }
             }
             if (OtherPlayers != null)
                 foreach (var other in OtherPlayers())

@@ -23,6 +23,12 @@ namespace LastEmber.Core
         public void Next() { if (Active) Go(Step + 1); }
         /// <summary>A saved step; anything out of range (old saves: -1) means the guide is off.</summary>
         public void Restore(int saved) => Go(saved);
+        /// <summary>The step a save was on: by its id; saves from before ids count from before the step added at <paramref name="addedAt"/>.</summary>
+        public static int SavedStep(string[] ids, string savedId, int savedIndex, int addedAt)
+        {
+            int i = string.IsNullOrEmpty(savedId) ? -1 : System.Array.IndexOf(ids, savedId);
+            return i >= 0 ? i : savedIndex >= addedAt ? savedIndex + 1 : savedIndex;
+        }
         public void Tick(float seconds) { if (Active && seconds > 0f) StepSeconds += seconds; }
 
         private void Go(int step)

@@ -24,15 +24,18 @@ namespace LastEmber.UI
         private enum Goal { Read, Look, Walk, Stones, Sticks, OpenBag, HoldStick, FireIdea, PlaceFire, LightFire, FeedFire, Drink, Eat, SharpStone, OpenTree, OpenSkills }
 
         // The text of each step is Loc "tutorial.<id>.title" / "tutorial.<id>.text".
-        // shortcut: saves keep the step's index, so new steps go at the end or old saves resume one step off.
+        // Saves keep the step's id, so steps can be added anywhere (the index is only for saves from before that).
         private static readonly (string id, Goal goal)[] Steps =
         {
-            ("welcome", Goal.Read), ("look", Goal.Look), ("walk", Goal.Walk),
+            ("welcome", Goal.Read), ("look", Goal.Look), ("walk", Goal.Walk), ("wolves", Goal.Read),
             ("stones", Goal.Stones), ("sticks", Goal.Sticks), ("bag", Goal.OpenBag), ("ideas", Goal.Read),
             ("hold", Goal.HoldStick), ("rub", Goal.FireIdea), ("pit", Goal.PlaceFire), ("light", Goal.LightFire),
             ("feed", Goal.FeedFire), ("warmth", Goal.Read), ("gauges", Goal.Read), ("drink", Goal.Drink), ("eat", Goal.Eat),
             ("sharp", Goal.SharpStone), ("learning", Goal.Read), ("tree", Goal.OpenTree), ("skills", Goal.OpenSkills), ("night", Goal.Read), ("end", Goal.Read),
         };
+
+        private static readonly string[] StepIds = System.Array.ConvertAll(Steps, s => s.id);
+        private static readonly int WolvesStep = System.Array.IndexOf(StepIds, "wolves");
 
         /// <summary>The guide is on screen (the HUD hides its one-line key list then).</summary>
         public static bool Showing { get; private set; }
@@ -135,7 +138,7 @@ namespace LastEmber.UI
             GameEvents.OnPlayerAte -= OnAte;
             GameEvents.OnPlayerDrank -= OnDrank;
             Showing = false;
-            GameSession.LocalLearning = false;
+            GameSession.LocalLearning = GameSession.LocalWolvesTaught = false;
             lessons?.Dispose();
         }
 
@@ -146,6 +149,7 @@ namespace LastEmber.UI
         {
             if (data.player == null) return;
             data.player.tutorialStep = model.Step;
+            data.player.tutorialStepId = model.Active ? StepIds[model.Step] : "";
             data.player.tutorialStartHour = startedHour;
             data.player.tutorialTips = tips;
             data.player.tutorialSeen = lessons != null ? new List<string>(lessons.Seen) : seenSaved ?? new List<string>();
@@ -154,7 +158,7 @@ namespace LastEmber.UI
         public void Restore(SaveData data)
         {
             if (data.player == null) return; // a new person in someone else's world: the guide stays on
-            model.Restore(data.player.tutorialStep);
+            model.Restore(TutorialModel.SavedStep(StepIds, data.player.tutorialStepId, data.player.tutorialStep, WolvesStep));
             startedHour = data.player.tutorialStartHour;
             tips = data.player.tutorialTips;
             seenSaved = data.player.tutorialSeen ?? new List<string>();
@@ -192,10 +196,11 @@ namespace LastEmber.UI
         /// <summary>Called by <see cref="UIRoot"/> every frame. Hidden while a menu, the death screen or sleep covers the world.</summary>
         public void Tick(PlayerContext ctx, bool hidden, bool bagOpen, bool treeOpen, bool skillsOpen)
         {
-            // While learning, animals leave you alone: a beginner is not killed by a wolf mid-lesson. Only for a while.
+            // While learning, animals leave you alone, only for a while. Wolves only until the guide has warned about them.
             if (model.Active && startedHour < 0) startedHour = GameClock.TotalHours;
             float safeHours = tuning != null ? tuning.safeHours : new TutorialTuning().safeHours;
             GameSession.LocalLearning = model.Active && GameClock.TotalHours - startedHour < safeHours;
+            GameSession.LocalWolvesTaught = model.Step > WolvesStep;
 
             bool live = ctx != null && !hidden && !ctx.Vitals.IsDead && !ctx.Asleep;
             if (live && tuning == null && !Setup(ctx)) live = false;

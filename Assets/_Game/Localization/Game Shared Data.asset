@@ -6251,6 +6251,14 @@ MonoBehaviour:
     m_Key: menu.android.beta
     m_Metadata:
       m_Items: []
+  - m_Id: 459469984018432
+    m_Key: tutorial.wolves.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 459470013378560
+    m_Key: tutorial.wolves.text
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -3360,7 +3360,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021203391
-    m_Localized: You need a sharp edge to butcher it.
+    m_Localized: You need a sharp edge to cut it.
     m_Metadata:
       m_Items: []
   - m_Id: 4021203392
@@ -6577,6 +6577,17 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 103713493397504
     m_Localized: Android BETA, not tested on a real phone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 459469984018432
+    m_Localized: Wolves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 459470013378560
+    m_Localized: 'Wolves hunt in packs, above all when it gets dark, and from now
+      on they will come for you. They will not step into the light of a fire: once
+      yours burns, stay close to it. Until then keep far from them. Sneak, and they
+      notice you later.'
     m_Metadata:
       m_Items: []
   references:

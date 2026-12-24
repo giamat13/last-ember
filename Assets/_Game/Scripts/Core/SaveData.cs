@@ -129,6 +129,7 @@ namespace LastEmber.Core
         public float poisonDelayHoursLeft, pendingPoisonStrength;
         public string pendingPoisonItem;
         public int tutorialStep = TutorialModel.Off; // in-game guide step (old saves: off; new worlds start it)
+        public string tutorialStepId = ""; // that step's id (empty: a save from before it, read tutorialStep)
         public double tutorialStartHour = -1; // game hour the guide began: animals spare the player for a while (-1: from now)
         public bool tutorialTips; // one-time tips after the guide (old saves: off; new worlds and a restarted guide: on)
         public List<string> tutorialSeen = new List<string>(); // tips already shown
