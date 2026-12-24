@@ -3,6 +3,7 @@
 Phase 2 – Prototype ("is it fun?"). Updated 2026-12-08.
 
 ## Done
+- **Next release (2026-12-24):** "What's new" screen after an update (all skipped versions, pictures from the GitHub release), update window with a progress bar, auto update out of BETA (user tested it), advanced shaders chosen by the computer's strength, flint from stony ground. The update downloads only changed files, continues a cut-off download, checks disk space, asks on metered connections, can skip a version or install when closing. World backups: automatic (each session, before an update, before going back) and by hand, from the world list and the pause menu.
 - **Flint (#104, 2026-12-23):** dark flint among the stones by water and in the mountains; 2 flint make a flint blade that works as a sharp stone (also in recipes) and lasts twice as long, full only in practised hands. Compiled, assets built, edit-mode tests passed. Not tried in game yet.
 - **Wild roots (#106, 2026-12-23):** digging open ground with a digging stick now and then brings up a wild root (hunger +8, keeps 10 days, goes into tea); fewer on mountains and tundra, rare in winter. Compiled, assets built, edit-mode tests run. Not tried in game yet.
 - **Stone knife (#41, 2026-12-19):** tier 4 recipe (sharp stone, stick, string), Blender flint blade with wooden grip and binding, item and icon. Required for skinning carcasses; ordinary sharp edges still work for the remaining butchering. Unity compilation and recipe/inventory verification passed, including the knife requirement for skinning; existing save file parsed successfully. Gameplay playthrough pending.
@@ -67,6 +68,7 @@ Phase 2 – Prototype ("is it fun?"). Updated 2026-12-08.
 - Grass and leaves swaying in the wind.
 
 ## Known bugs
+- Some caves have gaps between the wall pieces where the sky shows (seen while taking website pictures, 2026-12-24).
 - Grass and tree leaves do not sway in the wind yet.
 - Animal paths may not go around tree trunks (not checked yet).
 - Underwater muffled sound is not verified by ear.
