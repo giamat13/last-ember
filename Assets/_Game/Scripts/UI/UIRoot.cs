@@ -128,6 +128,10 @@ namespace LastEmber.UI
                 GameEvents.Message(Loc.Format("msg.quality", Loc.Get("quality." + QualityManager.LevelNames[q.Level])));
         }
 
+        /// <summary>The player's screen that is open now, or "" (the replay recording notes it).</summary>
+        public string OpenScreen => inventory.gameObject.activeSelf ? "inventory" : crafting.gameObject.activeSelf ? "crafting"
+            : technologyTree.gameObject.activeSelf ? "technology" : skills.gameObject.activeSelf ? "skills" : "";
+
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
                                  technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || learn.Showing || pause.gameObject.activeSelf ||
                                  carving.Showing || brew.Showing || creator.Showing ||

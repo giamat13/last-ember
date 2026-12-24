@@ -93,6 +93,16 @@ namespace LastEmber.Net
 
         public string PlayerName => playerName.Value.ToString();
         public bool Crouching => crouching.Value;
+        public string HeldId => held.Value.ToString();
+        public bool HeldLit => heldLit.Value;
+        public string NeckId => neck.Value.ToString();
+        public bool Covered => covered.Value;
+        public bool Sleeping => sleeping.Value;
+        public bool Burning => burning.Value;
+        public bool Down => down.Value;
+        public string LookJson => look.Value.ToString();
+        /// <summary>Everyone's avatar, this computer's own included.</summary>
+        public static System.Collections.Generic.IReadOnlyList<CoopAvatar> All => all;
         private GUIStyle nameStyle;
 
         private float sendTimer;
@@ -143,6 +153,7 @@ namespace LastEmber.Net
         {
             if (hands == null || !body.activeInHierarchy) return;
             hands.Swing(thrust, seconds);
+            GameEvents.OtherSwung(GetInstanceID(), thrust, seconds);
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Swing, transform.position);
         }
 

@@ -357,3 +357,5 @@ Menus festive Dec 20–31 (pine-green panels, gold rims, red buttons, twinkling 
 
 - 2026-12-24: your own pup/wolf cannot be hit by you (swings, spears, arrows). A dead pup can be picked up. `revive pup` (cheat) brings the same pup back, also after its body is gone.
 - 2026-12-24 (user): the statistics popup is removed; anonymous statistics are on by default and can be turned off in Settings (a saved "no" stays).
+- 2026-12-24 (user): always-open worlds show their permanent code in game (not the temporary one), joining one by a temporary code keeps it in the list, and the list marks them ONLINE.
+- 2026-12-24 (user): replay recording (BETA), like Flashback for Minecraft: off by default, records everything around the player (incl. inventory) for a future video editor; nothing reads it yet. Format in docs/REPLAY.md: gzip JSON lines, frames at 10 Hz, player state on change, events, the whole save every 30 s. No size limit yet.

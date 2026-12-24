@@ -90,6 +90,8 @@ namespace LastEmber.Core
 
         public static event Action<bool, float> OnArmSwung; // the own player struck or threw: thrust, seconds
         public static void ArmSwung(bool thrust, float seconds) => OnArmSwung?.Invoke(thrust, seconds);
+        public static event Action<int, bool, float> OnOtherSwung; // a friend struck or threw, as seen here: avatar id, thrust, seconds
+        public static void OtherSwung(int id, bool thrust, float seconds) => OnOtherSwung?.Invoke(id, thrust, seconds);
 
         public static event Action<string, string, string> OnModerationRequested; // kick / ban / unban / list, name, message
         public static void ModerationRequested(string verb, string name, string message) => OnModerationRequested?.Invoke(verb, name, message);

@@ -128,13 +128,8 @@ namespace LastEmber.UI
                 Refresh();
             }, 140f, 40f, 22f);
 
-            var st = UIFactory.Row(list, Loc.Get("settings.stats"));
-            UnityEngine.UI.Button stats = null;
-            stats = UIFactory.Button("Stats", st, Loc.Get(Analytics.Allowed ? "settings.on" : "settings.off"), () =>
-            {
-                Analytics.Choose(!Analytics.Allowed);
-                stats.GetComponentInChildren<TextMeshProUGUI>().text = Loc.Get(Analytics.Allowed ? "settings.on" : "settings.off");
-            }, 140f, 40f, 22f);
+            OnOffRow(list, "settings.stats", "Stats", () => Analytics.Allowed, Analytics.Choose);
+            OnOffRow(list, "settings.replay", "Replay", () => ReplayRecorder.Enabled, on => ReplayRecorder.Enabled = on);
 
             var vo = UIFactory.Row(list, Loc.Get("settings.volume"));
             UIFactory.Slider("Volume", vo, 0f, 1f, PlayerPrefs.GetFloat("le.volume", 0.9f), v =>
@@ -176,6 +171,17 @@ namespace LastEmber.UI
             guideNext = UIFactory.Button("GuideNext", row, Loc.Get("settings.guide.next"), () => { guide.SkipStep(); done?.Invoke(); }, 140f, 40f, 20f);
             guideEnd = UIFactory.Button("GuideEnd", row, Loc.Get("settings.guide.end"), () => { guide.End(); done?.Invoke(); }, 140f, 40f, 20f);
             row.parent.SetSiblingIndex(info.transform.GetSiblingIndex());
+        }
+
+        private static void OnOffRow(Transform list, string labelKey, string name, Func<bool> get, Action<bool> set)
+        {
+            var row = UIFactory.Row(list, Loc.Get(labelKey));
+            Button button = null;
+            button = UIFactory.Button(name, row, Loc.Get(get() ? "settings.on" : "settings.off"), () =>
+            {
+                set(!get());
+                button.GetComponentInChildren<TextMeshProUGUI>().text = Loc.Get(get() ? "settings.on" : "settings.off");
+            }, 140f, 40f, 22f);
         }
 
         private static TextMeshProUGUI ValueLabel(Transform row)

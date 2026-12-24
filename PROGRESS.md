@@ -206,3 +206,7 @@ Advanced shaders switch on Low (Editor, 2560x1248, 2026-12-23): forest 48 -> 37,
 - The guide teaches about wolves early, and from then they hunt. A sharp stone skins any animal (slower than a knife).
 - Opt-in anonymous statistics: game -> lastember.giamat13.com/stats (worker.js) -> GA4 (Firebase project last-ember-giamat13).
 - 323/323 tests; Windows, Mac and Android builds. Not tried in a running game by us; Android not tested on a real phone.
+
+## Release v0.4.1.2 (2026-12-24)
+- Replay recording (BETA, off by default, `ReplayRecorder`, docs/REPLAY.md). Always-open worlds: permanent code shown, kept in the list after joining, ONLINE tag. No statistics popup (on by default, off switch in Settings).
+- Not tried in a running game by us.
