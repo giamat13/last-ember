@@ -578,6 +578,8 @@ namespace LastEmber.Core
             {"msg.pup.scent", "Your wolf has caught a scent."},
             {"hud.dig", "Dig"},
             {"dig.ground", "Ground"},
+            {"ground.stony", "Stony ground"},
+            {"hud.stones", "Take a stone"},
             {"hud.setagain", "Set again"},
             {"name.snare", "Snare"},
             {"name.pit", "Pit trap"},

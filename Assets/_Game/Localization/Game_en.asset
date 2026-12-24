@@ -6625,6 +6625,14 @@ MonoBehaviour:
     m_Localized: Only the host can revive the wolf.
     m_Metadata:
       m_Items: []
+  - m_Id: 545072654233600
+    m_Localized: Stony ground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 545072704565248
+    m_Localized: Take a stone
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
