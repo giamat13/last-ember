@@ -13,9 +13,10 @@ namespace LastEmber.UI
         private SettingsPanel settings;
         private TextMeshProUGUI status;
         private StatsPanel stats;
+        private BackupsWindow backups;
 
-        /// <summary>Settings or statistics is open over the menu.</summary>
-        public bool SettingsOpen => (settings != null && settings.gameObject.activeSelf) || (stats != null && stats.gameObject.activeSelf);
+        /// <summary>Settings, statistics or backups is open over the menu.</summary>
+        public bool SettingsOpen => (settings != null && settings.gameObject.activeSelf) || (stats != null && stats.gameObject.activeSelf) || backups;
 
         public static PauseMenu Create(Transform parent, System.Action resume, TutorialPanel tutorial)
         {
@@ -49,6 +50,8 @@ namespace LastEmber.UI
             MenuItem(list, Loc.Get("menu.continue"), resume, true);
             MenuItem(list, Loc.Get("menu.statistics"), p.ShowStats, false);
             MenuItem(list, Loc.Get("menu.settings"), p.ShowSettings, false);
+            // someone else's world is theirs to back up
+            if (!SaveService.SavingDisabled && WorldLibrary.ActiveRecord != null) MenuItem(list, Loc.Get("backup.button"), p.ShowBackups, false);
             MenuItem(list, Loc.Get("menu.leave"), () => GameManager.Instance?.QuitToMenu(), false); // saves first
 
             var hint = UIFactory.Text("Hint", p.main, Loc.Get("menu.pause.hint"), 20f, new Color(1f, 1f, 1f, 0.4f), TextAlignmentOptions.Left);
@@ -114,9 +117,22 @@ namespace LastEmber.UI
             stats.gameObject.SetActive(true);
         }
 
-        /// <summary>Back from settings or statistics to the menu.</summary>
+        private void ShowBackups()
+        {
+            var world = WorldLibrary.ActiveRecord;
+            backups = BackupsWindow.Open(transform, world,
+                () => GameManager.Instance.Autosave() ? WorldLibrary.BackUp(world.id) : SaveResult.Failed,
+                path =>
+                {
+                    MainMenuUI.PendingRestore = (world.id, path); // leaving saves, so where you are now is backed up too
+                    GameManager.Instance.QuitToMenu();
+                });
+        }
+
+        /// <summary>Back from settings, statistics or backups to the menu.</summary>
         public void HideSettings()
         {
+            if (backups) Destroy(backups.gameObject);
             settings.gameObject.SetActive(false);
             stats.gameObject.SetActive(false);
             main.gameObject.SetActive(true);

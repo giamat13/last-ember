@@ -52,7 +52,6 @@ namespace LastEmber.EditorTools
         {
             q.minAdaptiveScale = new[] { 0.6f, 0.7f, 0.85f, 1f }[level];
             q.sunShaftSteps = new[] { 14, 14, 18, 28 }[level];
-            q.advancedShaders = level >= 2;
             q.advancedShadowDistance = 60f;
             q.advancedLook = BuildVolumeProfile("VP_Advanced", 0.8f, 0.95f, 0.75f, 20f, 16f, 0.3f);
         }

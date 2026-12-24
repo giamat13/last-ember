@@ -98,6 +98,10 @@ namespace LastEmber.Survival
         public float poisonThirstDrainPerHour = 18f;
         public float poisonVomitIntervalHours = 0.5f;
 
+        [Header("Stony ground")]
+        [Tooltip("Chance that a stone taken from stony ground comes with a flint too.")]
+        [Range(0, 1)] public float stonyFlintChance = 0.15f;
+
         [Header("Digging for roots (#106)")]
         [Range(0, 1)] public float rootDigChance = 0.25f;
         [Range(0, 1)] public float rootMountainFactor = 0.3f;

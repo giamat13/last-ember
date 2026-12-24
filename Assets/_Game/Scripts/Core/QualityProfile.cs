@@ -37,8 +37,6 @@ namespace LastEmber.Core
         public float lodBias = 0.7f;
 
         [Header("Advanced shaders (a switch of its own: mirrors in water, sunlight in the air, glow)")]
-        [Tooltip("On until the player decides.")]
-        public bool advancedShaders;
         [Tooltip("Looks per pixel for sunlight in the air (SunShafts.shader).")]
         public int sunShaftSteps = 14;
         [Tooltip("Shadows reach at least this far, or the light in the air has nothing to be cut by (m).")]

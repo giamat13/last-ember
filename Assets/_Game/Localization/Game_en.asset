@@ -4424,14 +4424,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021203649
-    m_Localized: AUTO UPDATE (BETA, NOT TESTED)
+    m_Localized: AUTO UPDATE
     m_Metadata:
       m_Items: []
   - m_Id: 4021203650
-    m_Localized: 'Downloading version {0}... {1}%
-
-      The game restarts when it
-      is ready.'
+    m_Localized: Downloading version {0}... {1}%
     m_Metadata:
       m_Items: []
   - m_Id: 4021203651
@@ -6628,6 +6625,232 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 545072704565248
     m_Localized: Take a stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692737908736
+    m_Localized: There is flint among the stones.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692754685952
+    m_Localized: Updating... the game will open again in a moment.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692754685953
+    m_Localized: Close, finish in the background
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692754685954
+    m_Localized: What's new in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692754685955
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692754685956
+    m_Localized: An update is waiting. Close the game to finish it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692754685957
+    m_Localized: The game restarts when it is ready. "Not now" finishes in the background
+      and updates at the next start.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583854878720
+    m_Localized: "{0} of {1} MB  \xB7  {2} MB/s  \xB7  {3} left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821760
+    m_Localized: Checking which files changed...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821761
+    m_Localized: '{0} sec'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821762
+    m_Localized: '{0} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821763
+    m_Localized: It will be installed when you close the game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821764
+    m_Localized: Skip this version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821765
+    m_Localized: Update {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821766
+    m_Localized: Update ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821767
+    m_Localized: 'Not enough free disk space for the update: about {0} MB are needed.
+
+      Free
+      some space and open the game again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821768
+    m_Localized: The download stopped. It will go on from the same point the next
+      time you open the game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821769
+    m_Localized: 'Version {0} is out, but this connection is paid by the amount.
+
+      Download
+      it now? (up to {1} MB)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821770
+    m_Localized: Download
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821771
+    m_Localized: Install now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821772
+    m_Localized: Version {0} is downloaded and ready.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821773
+    m_Localized: Checking for updates...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821774
+    m_Localized: You have the latest version ({0}).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821775
+    m_Localized: Could not check for updates. Try again when you are online.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821776
+    m_Localized: Check for updates
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821777
+    m_Localized: Version {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821778
+    m_Localized: Install updates
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821779
+    m_Localized: Right away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821780
+    m_Localized: When closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821781
+    m_Localized: What's new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821782
+    m_Localized: No news to show. Try again when you are online.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821783
+    m_Localized: New
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821784
+    m_Localized: Fixes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821785
+    m_Localized: Backups
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821786
+    m_Localized: BACKUPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821787
+    m_Localized: Back up now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821788
+    m_Localized: No backups yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821789
+    m_Localized: "Day {1}  \xB7  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821790
+    m_Localized: Made by you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783245467648
+    m_Localized: A backup is also made by itself when you start playing, before an
+      update and before you go back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821792
+    m_Localized: Go back to this
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821793
+    m_Localized: Go back to this backup? The world as it is now is backed up first,
+      so you can return to it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821794
+    m_Localized: Backed up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821795
+    m_Localized: Done. The world is back to that backup.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821796
+    m_Localized: That did not work. Nothing was changed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410688
+    m_Localized: When you started playing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410689
+    m_Localized: Before an update
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410690
+    m_Localized: Before going back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410691
+    m_Localized: Delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410692
+    m_Localized: Delete this backup? This cannot be undone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410693
+    m_Localized: Backup deleted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410694
+    m_Localized: Going back...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410695
+    m_Localized: Only the owner of this world can go back to a backup.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410696
+    m_Localized: Someone is playing in this world now. Try again when nobody is.
     m_Metadata:
       m_Items: []
   references:

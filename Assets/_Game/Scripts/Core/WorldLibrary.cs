@@ -108,6 +108,7 @@ namespace LastEmber.Core
             EnsureLoaded();
             var entry = Find(id);
             if (entry == null) return false;
+            BackUp(id, BackupKind.Session); // as it was before this time
             activeWorldId = entry.id;
             entry.lastPlayedUtc = DateTime.UtcNow.ToString("o");
             Persist();
@@ -185,6 +186,42 @@ namespace LastEmber.Core
             EnsureLoaded();
             if (Find(id) == null) return SaveResult.Missing;
             return StoreForId(id).Export(destination);
+        }
+
+        private static string BackupFolder(string id) => Path.Combine(WorldFolder(id), "Backups"); // deleted with the world
+
+        public static SaveResult BackUp(string id, BackupKind kind = BackupKind.Manual)
+        {
+            EnsureLoaded();
+            return Find(id) == null ? SaveResult.Missing : SaveBackups.Create(StoreForId(id), BackupFolder(id), kind);
+        }
+
+        /// <summary>Every world, before a new version of the game touches them.</summary>
+        public static void BackUpAll()
+        {
+            EnsureLoaded();
+            foreach (var world in catalog.worlds) BackUp(world.id, BackupKind.Update);
+        }
+
+        public static List<SaveBackup> Backups(string id)
+        {
+            EnsureLoaded();
+            return Find(id) == null ? new List<SaveBackup>() : SaveBackups.List(BackupFolder(id));
+        }
+
+        public static SaveResult Restore(string id, string backup)
+        {
+            EnsureLoaded();
+            var entry = Find(id);
+            if (entry == null) return SaveResult.Missing;
+            var store = StoreForId(id);
+            var result = SaveBackups.Restore(store, BackupFolder(id), backup);
+            if (result != SaveResult.Ok || store.TryRead(out var data) != SaveResult.Ok) return result;
+            entry.species = HumanTypes.Parse(data.species).ToString();
+            entry.totalHours = data.totalHours;
+            entry.savedAtUtc = data.savedAtUtc;
+            Persist();
+            return result;
         }
 
         /// <summary>Updates the selected world's list metadata after a successful save.</summary>

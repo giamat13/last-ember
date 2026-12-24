@@ -21,6 +21,7 @@ namespace LastEmber.World
         private const float StaminaCost = 6f;
         private const string StoneId = "stone";
         private const float StoneStaminaCost = 2f;
+        private const string FlintId = "flint";
         private bool stony; // what TryAim is looking at
 
         public static bool TryAim(PlayerContext p, Transform cam, float distance, LayerMask mask, out RaycastHit hit)
@@ -55,6 +56,10 @@ namespace LastEmber.World
             int count = Random.value < p.Skills.Model.ExtraYieldChance ? 2 : 1;
             if (stone == null || p.Bag.Give(stone, count) <= 0) return;
             GameEvents.SkillPractice(Skill.Gathering, StoneId);
+            // now and then a flint lies among them
+            var flint = p.Bag.Database.Get(FlintId);
+            if (flint != null && Random.value < p.Vitals.Settings.stonyFlintChance + p.Skills.Model.ExtraYieldChance && p.Bag.Give(flint, 1) > 0)
+                GameEvents.Message(Loc.Get("msg.ground.flint"));
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, p.transform.position, 0.6f);
         }
 

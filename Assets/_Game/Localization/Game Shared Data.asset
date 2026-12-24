@@ -6299,6 +6299,222 @@ MonoBehaviour:
     m_Key: replay.failed
     m_Metadata:
       m_Items: []
+  - m_Id: 577692737908736
+    m_Key: msg.ground.flint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692754685952
+    m_Key: update.installing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692754685953
+    m_Key: update.background
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692754685954
+    m_Key: news.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692754685955
+    m_Key: news.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692754685956
+    m_Key: update.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577692754685957
+    m_Key: update.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583854878720
+    m_Key: update.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821760
+    m_Key: update.preparing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821761
+    m_Key: update.seconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821762
+    m_Key: update.minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821763
+    m_Key: update.hint.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821764
+    m_Key: update.skipversion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821765
+    m_Key: update.badge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821766
+    m_Key: update.badge.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821767
+    m_Key: update.space
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821768
+    m_Key: update.stopped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821769
+    m_Key: update.metered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821770
+    m_Key: update.download
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821771
+    m_Key: update.install
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821772
+    m_Key: update.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821773
+    m_Key: update.checking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821774
+    m_Key: update.newest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821775
+    m_Key: update.offline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821776
+    m_Key: update.check
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821777
+    m_Key: update.version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821778
+    m_Key: update.when
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821779
+    m_Key: update.when.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821780
+    m_Key: update.when.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821781
+    m_Key: news.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821782
+    m_Key: news.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821783
+    m_Key: news.tab.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821784
+    m_Key: news.tab.fixes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821785
+    m_Key: backup.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821786
+    m_Key: backup.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821787
+    m_Key: backup.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821788
+    m_Key: backup.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821789
+    m_Key: backup.row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821790
+    m_Key: backup.manual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821792
+    m_Key: backup.restore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821793
+    m_Key: backup.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821794
+    m_Key: backup.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821795
+    m_Key: backup.restored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580583896821796
+    m_Key: backup.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783245467648
+    m_Key: backup.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410688
+    m_Key: backup.session
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410689
+    m_Key: backup.update
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410690
+    m_Key: backup.undo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410691
+    m_Key: backup.delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410692
+    m_Key: backup.delete.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410693
+    m_Key: backup.deleted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410694
+    m_Key: backup.restoring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410695
+    m_Key: backup.notowner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 581783287410696
+    m_Key: backup.inuse
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

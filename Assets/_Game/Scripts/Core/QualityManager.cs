@@ -44,6 +44,9 @@ namespace LastEmber.Core
         private float sampleTime;
         private int sampleFrames;
         private float goodSeconds;
+        private float slowSeconds;
+        private bool shadersGivenUp;   // this run only
+        private const float GiveUpSeconds = 12f;
 
         public int Level { get; private set; }
         public QualityProfile Profile => profiles[Mathf.Clamp(Level, 0, profiles.Length - 1)];
@@ -58,10 +61,13 @@ namespace LastEmber.Core
         public float ViewDistanceOverride { get => PlayerPrefs.GetFloat(KeyViewDistance, -1f); set { PlayerPrefs.SetFloat(KeyViewDistance, value); Apply(); } }
         public float GrassOverride { get => PlayerPrefs.GetFloat(KeyGrass, -1f); set { PlayerPrefs.SetFloat(KeyGrass, value); Apply(); } }
         public bool Adaptive { get => PlayerPrefs.GetInt(KeyAdaptive, 1) == 1; set { PlayerPrefs.SetInt(KeyAdaptive, value ? 1 : 0); if (!value) adaptiveScale = 1f; Apply(); } }
-        /// <summary>Mirrors in water, sunlight in the air, glow. Kept when the level changes, like a shader pack.</summary>
+        /// <summary>
+        /// Mirrors in water, sunlight in the air, glow. They add more than a level does, so a computer strong enough
+        /// gets them at every level; the player's own choice always wins.
+        /// </summary>
         public bool AdvancedOn
         {
-            get => PlayerPrefs.GetInt(KeyAdvanced, HasProfiles && Profile.advancedShaders ? 1 : 0) == 1;
+            get => PlayerPrefs.GetInt(KeyAdvanced, !shadersGivenUp && ShadersFit() ? 1 : 0) == 1;
             set { PlayerPrefs.SetInt(KeyAdvanced, value ? 1 : 0); Apply(); }
         }
         public bool ShowFps { get => PlayerPrefs.GetInt(KeyShowFps, 0) == 1; set => PlayerPrefs.SetInt(KeyShowFps, value ? 1 : 0); }
@@ -105,6 +111,17 @@ namespace LastEmber.Core
             if (vram < 10500) return 2;
             return 3;
         }
+
+        /// <summary>Old or small graphics chips and short memory cannot carry the advanced shaders.</summary>
+        public static bool ShadersFit(string gpu, int vramMb, int ramMb)
+        {
+            gpu = (gpu ?? string.Empty).ToLowerInvariant();
+            if (vramMb < 2048 || ramMb < 8000) return false;
+            return !(gpu.Contains("uhd") || gpu.Contains("hd graphics") || gpu.Contains("iris plus") || gpu.Contains("vega") && !gpu.Contains("rx"));
+        }
+
+        private static bool ShadersFit() => !Application.isMobilePlatform
+            && ShadersFit(SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize, SystemInfo.systemMemorySize);
 
         public void SetLevel(int level)
         {
@@ -282,6 +299,18 @@ namespace LastEmber.Core
             sampleFrames = 0;
 
             if (!Adaptive || Time.timeScale == 0f) return;
+
+            // still slow at the smallest render scale, for a while: give up the level first and the shaders last
+            bool stuck = HasProfiles && AverageFps < targetFps - 2f && adaptiveScale <= Profile.minAdaptiveScale + 0.001f;
+            slowSeconds = stuck ? slowSeconds + elapsed : 0f;
+            if (slowSeconds > GiveUpSeconds && AdvancedOn && !PlayerPrefs.HasKey(KeyAdvanced))
+            {
+                slowSeconds = 0f;
+                if (Level > 0) { Level--; adaptiveScale = 1f; }
+                else shadersGivenUp = true;
+                Apply();
+                return;
+            }
             if (AverageFps < targetFps - 2f && HasProfiles && adaptiveScale > Profile.minAdaptiveScale + 0.001f)
             {
                 adaptiveScale = Mathf.Max(Profile.minAdaptiveScale, adaptiveScale - adaptiveStep);

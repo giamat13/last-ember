@@ -51,6 +51,7 @@ namespace LastEmber.UI
             loading.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(72f, 34f), new Vector2(1100f, 80f));
 
             settings = SettingsPanel.Create(root, HideSettings);
+            if (AutoUpdate.Supported) settings.AddUpdateRows(() => AutoUpdate.CheckNow(root));
             MenuConsole.Add(root); // debug: the christmas command works here too
             ShowMain();
 
@@ -59,7 +60,7 @@ namespace LastEmber.UI
 
             // Back in the menu means out of any online game.
             SaveService.SavingDisabled = false;
-            if (LastEmber.Net.CoopSession.Instance != null) _ = LastEmber.Net.CoopSession.Instance.Leave();
+            if (LastEmber.Net.CoopSession.Instance != null) leaving = LastEmber.Net.CoopSession.Instance.Leave();
             if (LastEmber.Net.CoopSession.Notice != null)
             {
                 loading.text = LastEmber.Net.CoopSession.Notice;
@@ -70,7 +71,15 @@ namespace LastEmber.UI
             LastEmber.Net.Cloud.Changed += ShowAccountName;
             ResumeAccount();
             LastEmber.Core.Analytics.GameStarted();
-            AutoUpdate.Run(gameObject, root);
+            // the first start of a new version: every world is backed up before anything can change it
+            if (PlayerPrefs.GetString("le.backup.version") != Application.version)
+            {
+                WorldLibrary.BackUpAll();
+                PlayerPrefs.SetString("le.backup.version", Application.version);
+                PlayerPrefs.Save();
+            }
+            AutoUpdate.Run(root);
+            WhatsNew.Run(gameObject, root);
 
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
@@ -82,7 +91,7 @@ namespace LastEmber.UI
         {
             main = UIFactory.Rect("MainScreen", root);
             main.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(115f, 0f), new Vector2(760f, 750f));
+                new Vector2(115f, 0f), new Vector2(760f, 823f));
             UIFactory.VerticalList(main, 15f, TextAnchor.MiddleLeft);
 
             var title = UIFactory.Text("Title", main, Loc.Get("game.title"), 88f, UIFactory.Ink, TextAlignmentOptions.Left);
@@ -107,6 +116,7 @@ namespace LastEmber.UI
             UIFactory.Button("Online", main, Loc.Get("coop.join"), ShowOnline, 390f, 58f, 26f);
             accountButton = UIFactory.Button("Account", main, Loc.Get("account.button.out"), ShowAccount, 390f, 58f, 26f);
             UIFactory.Button("Settings", main, Loc.Get("menu.settings"), ShowSettings, 390f, 58f, 26f);
+            UIFactory.Button("News", main, Loc.Get("news.button"), () => WhatsNew.Open(gameObject, root), 390f, 58f, 26f);
             UIFactory.Button("Quit", main, Loc.Get("menu.quit"), GameManager.QuitGame, 390f, 58f, 26f);
         }
 
@@ -312,17 +322,18 @@ namespace LastEmber.UI
             var name = UIFactory.Text("WorldName", row, world.alwaysOpen ? $"{world.name}   <size=65%><color=#7FD36B>{Loc.Get("world.online")}</color></size>" : world.name, 29f, UIFactory.Ink, TextAlignmentOptions.Left);
             name.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
             name.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0.48f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(28f, 20f), new Vector2(600f, 42f));
+                new Vector2(28f, 20f), new Vector2(0f, 42f));
             name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.overflowMode = TextOverflowModes.Ellipsis;
 
             var details = UIFactory.Text("WorldDetails", row, WorldDetails(world), 18f, UIFactory.InkDim, TextAlignmentOptions.Left);
             details.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0.48f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(30f, -22f), new Vector2(600f, 34f));
+                new Vector2(30f, -22f), new Vector2(0f, 34f));
             details.textWrappingMode = TextWrappingModes.NoWrap;
 
             var actions = UIFactory.Rect("WorldActions", row);
             actions.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-14f, 0f), new Vector2(620f, 60f));
+                new Vector2(-14f, 0f), new Vector2(704f, 60f));
             UIFactory.HorizontalList(actions, 7f, TextAnchor.MiddleRight);
             var privacy = WorldLibrary.PrivacyOf(world);
             UIFactory.Button("Play", actions, Loc.Get("world.play"), () =>
@@ -330,11 +341,12 @@ namespace LastEmber.UI
                 if (privacy == WorldPrivacy.Solo) PlayWorld(world);
                 else if (world.alwaysOpen && !string.IsNullOrEmpty(world.cloudId)) WithName(() => OpenShared(world.cloudId));
                 else WithName(() => HostWorld(world, privacy == WorldPrivacy.Public));
-            }, 118f, 52f, 19f);
-            UIFactory.Button("Privacy", actions, Loc.Get(PrivacyKey(privacy, world.alwaysOpen)), () => ShowPrivacy(world), 118f, 52f, 16f);
-            UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 118f, 52f, 18f);
-            UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 118f, 52f, 18f);
-            UIFactory.Button("Delete", actions, Loc.Get("world.delete"), () => ShowDelete(world), 118f, 52f, 18f);
+            }, 111f, 52f, 19f);
+            UIFactory.Button("Backups", actions, Loc.Get("backup.button"), () => ShowBackups(world), 111f, 52f, 16f);
+            UIFactory.Button("Privacy", actions, Loc.Get(PrivacyKey(privacy, world.alwaysOpen)), () => ShowPrivacy(world), 111f, 52f, 16f);
+            UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 111f, 52f, 18f);
+            UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 111f, 52f, 18f);
+            UIFactory.Button("Delete", actions, Loc.Get("world.delete"), () => ShowDelete(world), 111f, 52f, 18f);
         }
 
         private static string WorldDetails(WorldRecord world)
@@ -653,6 +665,70 @@ namespace LastEmber.UI
             UIFactory.VerticalList(list, 10f, TextAnchor.UpperCenter);
             list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             return list;
+        }
+
+        /// <summary>A backup chosen in the pause menu: the menu goes back to it once the world is closed.</summary>
+        public static (string worldId, string path) PendingRestore;
+        private Task leaving = Task.CompletedTask;
+
+        private void Start()
+        {
+            var (id, path) = PendingRestore;
+            PendingRestore = default;
+            var world = id == null ? null : WorldLibrary.GetWorlds().FirstOrDefault(w => w.id == id);
+            if (world == null) return;
+            ShowWorlds();
+            RestoreBackup(world, path, true);
+        }
+
+        private void ShowBackups(WorldRecord world, string message = "")
+        {
+            CloseModal();
+            modal = (RectTransform)BackupsWindow.Open(root, world, () => WorldLibrary.BackUp(world.id), path => RestoreBackup(world, path, false), message).transform;
+        }
+
+        private bool restoring;
+
+        /// <summary>
+        /// Goes back to a backup, here and in the cloud. An always-open world is played from its cloud copy, so it needs the
+        /// network, its owner, and nobody playing in it now.
+        /// </summary>
+        private async void RestoreBackup(WorldRecord world, string path, bool play)
+        {
+            if (restoring) return;
+            restoring = true;
+            CloseModal();
+            var wait = UIFactory.Text("Wait", OpenModal("RestoreModal", Loc.Get("backup.title"), 300f), Loc.Get("backup.restoring"), 24f, UIFactory.Ink, TextAlignmentOptions.Center);
+            wait.rectTransform.Stretch();
+            string message;
+            bool done = false;
+            try
+            {
+                await leaving; // the world just closed goes up first, not on top of the old one
+                while (syncing) await Task.Yield();
+                bool shared = world.alwaysOpen && !string.IsNullOrEmpty(world.cloudId);
+                Newtonsoft.Json.Linq.JObject doc = null;
+                if (shared)
+                {
+                    await Cloud.SignInQuietly();
+                    doc = await Cloud.Get("worlds/" + world.cloudId);
+                }
+                if (doc != null && Cloud.Str(doc, "owner") != Cloud.Uid) message = Loc.Get("backup.notowner");
+                else if (doc != null && CloudWorlds.RunByOther(doc)) message = Loc.Get("backup.inuse");
+                else
+                {
+                    done = WorldLibrary.Restore(world.id, path) == SaveResult.Ok;
+                    message = Loc.Get(done ? "backup.restored" : "backup.failed");
+                    if (done && shared) await CloudWorlds.Upload(WorldLibrary.GetWorlds().First(w => w.id == world.id));
+                }
+            }
+            catch (CloudException e) { message = Loc.Format("cloud.syncfailed", e.Message); }
+            finally { restoring = false; }
+            if (this == null) return; // the menu was left meanwhile
+            RefreshWorldList();
+            if (done && play && WorldLibrary.PrivacyOf(world) == WorldPrivacy.Solo) { CloseModal(); PlayWorld(world); }
+            else ShowBackups(world, message);
+            if (done) SyncCloud();
         }
 
         private static string PrivacyKey(WorldPrivacy privacy, bool alwaysOpen) =>

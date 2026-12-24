@@ -173,6 +173,23 @@ namespace LastEmber.UI
             row.parent.SetSiblingIndex(info.transform.GetSiblingIndex());
         }
 
+        /// <summary>Main menu only, where the game updates itself: the version, a check now, and when to install.</summary>
+        public void AddUpdateRows(Action check)
+        {
+            var version = UIFactory.Row(listRoot, Loc.Format("update.version", Application.version));
+            UIFactory.Button("CheckUpdates", version, Loc.Get("update.check"), check, 260f, 40f, 20f);
+            var when = UIFactory.Row(listRoot, Loc.Get("update.when"));
+            string Label() => Loc.Get(AutoUpdate.InstallOnQuit ? "update.when.quit" : "update.when.now");
+            Button button = null;
+            button = UIFactory.Button("UpdateWhen", when, Label(), () =>
+            {
+                AutoUpdate.InstallOnQuit = !AutoUpdate.InstallOnQuit;
+                button.SetLabel(Label());
+            }, 260f, 40f, 20f);
+            version.parent.SetSiblingIndex(info.transform.GetSiblingIndex());
+            when.parent.SetSiblingIndex(info.transform.GetSiblingIndex());
+        }
+
         private static void OnOffRow(Transform list, string labelKey, string name, Func<bool> get, Action<bool> set)
         {
             var row = UIFactory.Row(list, Loc.Get(labelKey));
