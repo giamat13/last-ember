@@ -6255,22 +6255,6 @@ MonoBehaviour:
     m_Key: tutorial.wolves.text
     m_Metadata:
       m_Items: []
-  - m_Id: 468850893041664
-    m_Key: analytics.title
-    m_Metadata:
-      m_Items: []
-  - m_Id: 468850926596096
-    m_Key: analytics.text
-    m_Metadata:
-      m_Items: []
-  - m_Id: 468850926596097
-    m_Key: analytics.yes
-    m_Metadata:
-      m_Items: []
-  - m_Id: 468850926596098
-    m_Key: analytics.no
-    m_Metadata:
-      m_Items: []
   - m_Id: 468850926596099
     m_Key: settings.stats
     m_Metadata:
@@ -6297,6 +6281,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 545072704565248
     m_Key: hud.stones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 560218797682688
+    m_Key: world.online
+    m_Metadata:
+      m_Items: []
+  - m_Id: 560218839625728
+    m_Key: settings.replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 560218839625729
+    m_Key: replay.started
+    m_Metadata:
+      m_Items: []
+  - m_Id: 560218839625730
+    m_Key: replay.failed
     m_Metadata:
       m_Items: []
   m_Metadata:

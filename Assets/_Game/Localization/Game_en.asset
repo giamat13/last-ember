@@ -6586,23 +6586,20 @@ MonoBehaviour:
       notice you later.'
     m_Metadata:
       m_Items: []
-  - m_Id: 468850893041664
-    m_Localized: Anonymous statistics
+  - m_Id: 560218839625730
+    m_Localized: 'Replay recording stopped: the file could not be written.'
     m_Metadata:
       m_Items: []
-  - m_Id: 468850926596096
-    m_Localized: May the game tell us each time it is opened, with its version and
-      your kind of system? It goes to Google Analytics with a random number instead
-      of your name. Nothing about you or your worlds is sent. You can change this
-      any time in Settings.
+  - m_Id: 560218839625729
+    m_Localized: Recording a replay (BETA). It cannot be watched in the game yet.
     m_Metadata:
       m_Items: []
-  - m_Id: 468850926596097
-    m_Localized: Allow
+  - m_Id: 560218839625728
+    m_Localized: Replay recording (BETA)
     m_Metadata:
       m_Items: []
-  - m_Id: 468850926596098
-    m_Localized: No thanks
+  - m_Id: 560218797682688
+    m_Localized: ONLINE
     m_Metadata:
       m_Items: []
   - m_Id: 468850926596099
