@@ -50,6 +50,7 @@ namespace LastEmber.Core
         public List<DroppedItemSave> droppedItems = new List<DroppedItemSave>();
         public List<BagSave> bags = new List<BagSave>();
         public List<AnimalSave> animals = new List<AnimalSave>();
+        public List<AnimalSave> lostPup = new List<AnimalSave>(); // your pup whose body is gone, at most one: "revive pup" brings it back
         public List<ScratchSave> scratches = new List<ScratchSave>();
         public List<WornSave> worn = new List<WornSave>();
         public List<CarvingSave> carvings = new List<CarvingSave>();

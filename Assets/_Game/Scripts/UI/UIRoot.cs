@@ -438,11 +438,13 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea", "immortal", "area", "difficulty", "christmas", "rare" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea", "immortal", "area", "difficulty", "christmas", "rare", "revive" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
-                if (command == "wolf")
+                if (command == "revive")
+                    options.Add("pup");
+                else if (command == "wolf")
                     options.AddRange(LastEmber.AI.CompanionOrders.Words);
                 else if (command == "time")
                     options.AddRange(new[] { "morning", "day", "evening", "night" });
@@ -753,6 +755,7 @@ namespace LastEmber.UI
                 case "speed": run = RunSpeedCommand; break;
                 case "wound": run = RunWoundCommand; break;
                 case "immortal": run = RunImmortalCommand; break;
+                case "revive": run = RunReviveCommand; break;
                 case "leg": run = RunLegCommand; break;
                 case "tea": run = RunTeaCommand; break;
                 case "human": run = RunHumanCommand; break;
@@ -1382,6 +1385,15 @@ namespace LastEmber.UI
 
         /// <summary>wound: an open wound; wound infect: an infected one; wound clear: healed.</summary>
         /// <summary>immortal [on|off]: health never drops below 1 (no argument toggles).</summary>
+        private void RunReviveCommand(string[] parts)
+        {
+            var spawner = FindAnyObjectByType<LastEmber.AI.AnimalSpawner>();
+            if (ctx == null || spawner == null || parts.Length != 2 || !parts[1].Equals("pup", StringComparison.OrdinalIgnoreCase))
+                GameEvents.Message(Loc.Get("debug.command.revive.usage"), MessageKind.Denied);
+            else
+                GameEvents.Message(Loc.Get(spawner.RevivePup(ctx)), MessageKind.Ambient);
+        }
+
         private void RunImmortalCommand(string[] parts)
         {
             if (ctx == null || ctx.Vitals == null) return;

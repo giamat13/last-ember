@@ -6609,6 +6609,22 @@ MonoBehaviour:
     m_Localized: Anonymous statistics
     m_Metadata:
       m_Items: []
+  - m_Id: 544226369515520
+    m_Localized: 'Usage: revive pup'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 544226432430080
+    m_Localized: Your wolf is alive again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 544226432430081
+    m_Localized: Your wolf is not dead.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 544226432430082
+    m_Localized: Only the host can revive the wolf.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -97,6 +97,7 @@ namespace LastEmber.AI
         [SerializeField] private float carryHours = 2f;
         [SerializeField] private float carryHandsBonus = 0.5f;
         private AnimalSave carried;
+        private AnimalSave lostPup;
         private bool carryWarned;
         private double noCarryUntil;
         private readonly List<AnimalBrain> pups = new List<AnimalBrain>(); // at most one, plus debug ones
@@ -148,6 +149,7 @@ namespace LastEmber.AI
             foreach (var l in legends) if (l != null && l.gameObject.activeSelf) data.animals.Add(l.Capture(l.Definition.id));
             if (carried != null) data.animals.Add(carried);
             data.animals.AddRange(waiting);
+            if (lostPup != null) data.lostPup.Add(lostPup);
             data.emptyDens.AddRange(emptyDens);
             data.legendsSlain.AddRange(legendsSlain);
             foreach (var k in areaKills) data.areaKills.Add(k.x + "," + k.z + "," + k.y);
@@ -156,6 +158,7 @@ namespace LastEmber.AI
         public void Restore(SaveData data)
         {
             Clear();
+            lostPup = data.lostPup != null && data.lostPup.Count > 0 ? data.lostPup[0] : null; // after Clear: it is this world's
             foreach (var s in data.animals)
                 if (s.carried) carried = s;
                 else waiting.Add(s);
@@ -311,15 +314,64 @@ namespace LastEmber.AI
         public void PickUp(CompanionBrain pup, PlayerContext p)
         {
             if (pupItem == null || carried != null) return;
-            if (GameClock.TotalHours < noCarryUntil) { GameEvents.Message(Loc.Get("msg.pup.wontcome"), MessageKind.Denied); return; }
+            if (!pup.IsDead && GameClock.TotalHours < noCarryUntil) { GameEvents.Message(Loc.Get("msg.pup.wontcome"), MessageKind.Denied); return; }
             if (p.Bag.Give(pupItem, 1) < 1) return; // the bag said why
-            pup.SetMode(pup.Calm ? CompanionBrain.Mode.FollowCalm : CompanionBrain.Mode.FollowDefend, false); // it comes out following you
+            if (!pup.IsDead) pup.SetMode(pup.Calm ? CompanionBrain.Mode.FollowCalm : CompanionBrain.Mode.FollowDefend, false); // it comes out following you
             carried = pup.Capture(PupKind);
             carried.carried = true;
             carried.carriedAt = GameClock.TotalHours;
             carryWarned = false;
             pup.Despawn();
             pups.Remove(pup);
+        }
+
+        /// <summary>The "revive pup" cheat: the dead one (in the bag, lying or saved) gets up; if its body is gone, a tamed pup comes to you.</summary>
+        public string RevivePup(PlayerContext p)
+        {
+            if (ShowingHostAnimals || pupPrefab == null) return "msg.pup.revive.no";
+            if (carried != null)
+            {
+                if (!carried.dead) return "msg.pup.revive.alive";
+                Heal(carried);
+                carried.carriedAt = GameClock.TotalHours;
+                return "msg.pup.revived";
+            }
+            AnimalSave save = null;
+            var alive = false;
+            for (int i = pups.Count - 1; i >= 0; i--)
+            {
+                var pup = pups[i];
+                if (pup == null || !pup.gameObject.activeSelf) continue;
+                if (!pup.IsDead) { alive |= ((CompanionBrain)pup).Follows || ((CompanionBrain)pup).Sits; continue; }
+                save = pup.Capture(PupKind);
+                pup.Despawn();
+                pups.Remove(pup);
+                break;
+            }
+            if (save == null)
+            {
+                int i = waiting.FindIndex(s => s.kind == PupKind && s.dead);
+                if (i >= 0) { save = waiting[i]; waiting.RemoveAt(i); }
+                else if (alive || waiting.Exists(s => s.kind == PupKind && s.fedDays > 0)) return "msg.pup.revive.alive";
+                else if (lostPup != null) save = lostPup;
+                else save = new AnimalSave { kind = PupKind, fedDays = 3, tamedDay = Mathf.Max(1, GameClock.Day), mode1 = 1, birthHour = GameClock.TotalHours };
+            }
+            Heal(save);
+            lostPup = null;
+            var at = p.transform.position + p.transform.forward * 1.5f;
+            save.position = NavMesh.SamplePosition(at, out var hit, 6f, NavMesh.AllAreas) ? hit.position : p.transform.position;
+            var a = Spawn(pupPrefab, save.position);
+            a.Restore(save);
+            pups.Add(a);
+            return "msg.pup.revived";
+        }
+
+        private static void Heal(AnimalSave s)
+        {
+            s.dead = false;
+            s.health = float.MaxValue; // Restore clamps it to full
+            s.appetite = 0f;
+            s.arrows = 0;
         }
 
         /// <summary>Back on its feet once the item leaves the bag (dropped, stored, lost) or it has had enough.</summary>
@@ -335,6 +387,7 @@ namespace LastEmber.AI
             }
             if (held > 0)
             {
+                if (carried.dead) return; // a dead one stays in the bag
                 float hands = ctx.Skills.Model.Level01(Skill.Hands);
                 double limit = carryHours * (1f + carryHandsBonus * hands);
                 double has = GameClock.TotalHours - carried.carriedAt;
@@ -778,6 +831,11 @@ namespace LastEmber.AI
 
         private void Recycle(AnimalBrain a)
         {
+            if (a is CompanionBrain && a.IsDead)
+            {
+                var body = a.Capture(PupKind);
+                if (body.fedDays > 0) lostPup = body;
+            }
             debugSpawned.Remove(a);
             a.gameObject.SetActive(false);
             if (prefabOf.TryGetValue(a, out var prefab)) pools[prefab].Push(a);

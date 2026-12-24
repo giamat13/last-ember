@@ -6275,6 +6275,22 @@ MonoBehaviour:
     m_Key: settings.stats
     m_Metadata:
       m_Items: []
+  - m_Id: 544226369515520
+    m_Key: debug.command.revive.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 544226432430080
+    m_Key: msg.pup.revived
+    m_Metadata:
+      m_Items: []
+  - m_Id: 544226432430081
+    m_Key: msg.pup.revive.alive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 544226432430082
+    m_Key: msg.pup.revive.no
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

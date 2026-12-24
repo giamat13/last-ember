@@ -81,6 +81,7 @@ namespace LastEmber.World
         private void OnHit(RaycastHit hit)
         {
             var target = hit.collider.GetComponentInParent<IDamageable>();
+            if (LastEmber.AI.CompanionBrain.Spared(target)) { Land(hit.point - velocity.normalized * 0.4f, null); return; }
             if (stack.item.IsArrow) { OnArrowHit(hit, target); return; }
             // A miss teaches more than a hit.
             GameEvents.SkillPractice(Skill.Throwing, "throw", 2f, target == null);

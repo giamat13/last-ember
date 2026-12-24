@@ -72,16 +72,25 @@ namespace LastEmber.AI
 
         public string GetDisplayName(PlayerContext p) => animal != null ? Loc.Format("name.dead", animal.Definition.Title) : Loc.Get("name.carcass");
 
-        public string GetActionLabel(PlayerContext p) => Loc.Get(SkinNext ? "hud.skin" : "hud.butcher");
+        /// <summary>A dead pup is carried, not butchered.</summary>
+        private bool DeadPup => animal is CompanionBrain c && !c.IsAdult;
+
+        public string GetActionLabel(PlayerContext p) => Loc.Get(DeadPup ? "hud.pup.pickup" : SkinNext ? "hud.skin" : "hud.butcher");
 
         public float GetHoldSeconds(PlayerContext p) =>
-            animal != null && HasCuttingTool(p)
+            animal != null && !DeadPup && HasCuttingTool(p)
                 ? animal.Definition.butcherSeconds * (SkinNext ? animal.Definition.skinShare : HasSkin ? 1f - animal.Definition.skinShare : 1f) * SkinToolFactor(p) / p.Skills.Model.GatherSpeed // practised hands cut faster
                 : 0f;
 
         public void Interact(PlayerContext p)
         {
             if (animal == null) return;
+            if (DeadPup)
+            {
+                var spawner = FindAnyObjectByType<AnimalSpawner>();
+                if (spawner != null) spawner.PickUp((CompanionBrain)animal, p);
+                return;
+            }
             if (!HasCuttingTool(p)) { GameEvents.Message(Loc.Get("msg.neededge"), MessageKind.Denied); return; }
             if (SkinNext)
             {

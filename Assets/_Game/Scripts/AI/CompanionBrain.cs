@@ -726,6 +726,11 @@ namespace LastEmber.AI
 
         private bool Usable => !IsDead && !IsProxy;
 
+        /// <summary>Your own pup or wolf: your blows and throws do not land on it (a guest may still hit the host's).</summary>
+        public static bool Spared(IDamageable target) => target is CompanionBrain c && !c.IsDead && !c.IsProxy;
+
+        private Carcass Body => IsDead && TryGetComponent<Carcass>(out var c) && c.enabled ? c : null;
+
         public string GetDisplayName(PlayerContext p) =>
             IsDead ? Loc.Format("name.dead", definition.Title) :
             !Tamed ? Loc.Get("name.pup") : Loc.Format("name.tamewolf.status", Mathf.RoundToInt(Health01 * 100f), Mathf.RoundToInt(Fed), Mathf.RoundToInt(Stamina * 100f),
@@ -738,12 +743,13 @@ namespace LastEmber.AI
         private bool CanBePickedUp(PlayerContext p) => !IsAdult && fedDays > 0 && Crouching(p);
 
         public string GetActionLabel(PlayerContext p) =>
-            !Usable ? null : Loc.Get(CanBePickedUp(p) ? "hud.pup.pickup" : !Tamed || HoldsMeat(p) ? "hud.pup.feed" : "hud.wolf.next." + (int)NextMode);
+            Body != null ? Body.GetActionLabel(p) : !Usable ? null : Loc.Get(CanBePickedUp(p) ? "hud.pup.pickup" : !Tamed || HoldsMeat(p) ? "hud.pup.feed" : "hud.wolf.next." + (int)NextMode);
 
-        public float GetHoldSeconds(PlayerContext p) => 0f;
+        public float GetHoldSeconds(PlayerContext p) => Body != null ? Body.GetHoldSeconds(p) : 0f;
 
         public void Interact(PlayerContext p)
         {
+            if (Body != null) { Body.Interact(p); return; }
             if (!Usable) return;
             if (CanBePickedUp(p))
             {

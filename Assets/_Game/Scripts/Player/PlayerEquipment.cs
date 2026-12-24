@@ -161,6 +161,7 @@ namespace LastEmber.Player
             var cam = ctx.Camera.transform;
             bool touched = Physics.SphereCast(cam.position, 0.15f, cam.forward, out var hit, reach, hitMask, QueryTriggerInteraction.Ignore);
             if (!touched || hit.collider.GetComponentInParent<IDamageable>() == null) Struck?.Invoke(item, hit);
+            if (touched && LastEmber.AI.CompanionBrain.Spared(hit.collider.GetComponentInParent<IDamageable>())) return;
             if (touched)
             {
                 var target = hit.collider.GetComponentInParent<IDamageable>();
