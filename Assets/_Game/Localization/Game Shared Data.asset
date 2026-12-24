@@ -3239,10 +3239,6 @@ MonoBehaviour:
     m_Key: msg.smoked
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203390
-    m_Key: msg.needknife
-    m_Metadata:
-      m_Items: []
   - m_Id: 4021203391
     m_Key: msg.neededge
     m_Metadata:

@@ -3355,10 +3355,6 @@ MonoBehaviour:
     m_Localized: Smoked and dry. It will keep for weeks.
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203390
-    m_Localized: You need a stone knife to skin it.
-    m_Metadata:
-      m_Items: []
   - m_Id: 4021203391
     m_Localized: You need a sharp edge to cut it.
     m_Metadata:

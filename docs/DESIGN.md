@@ -21,7 +21,7 @@ LMB hit/use · RMB aim/draw bow/ready spear throw · Tab inventory · C crafting
 Ambient = season base + zone + time of day + weather. e.g. winter -15°C, night -6, height -0.1 per metre above the water (highest peaks about -8), strong wind -5, snow -4.
 Fire: up to +25°C within 4 m, falling off with distance. Shelter +5 and blocks wind. Cave +8.
 Clothing insulation (#43, #110), worn from the bag with WEAR, one piece for the body and one for the head, lifts a cold temperature (never past comfort): none 0, hide tunic +6, fur coat +12, double fur coat +16, hide hat +4 (best set +20). Wet clothes insulate half. Sewn with a bone needle from hide, bear fur and sinew (tier 4).
-Skinning (#53): a carcass is skinned first (hold E with a stone knife, 35% of the butcher time), which gives the hide or fur (a wolf can also be skinned with a plain sharp stone, 1.6x as long); the second hold butchers the rest.
+Skinning (#53): a carcass is skinned first (hold E with a stone knife, 35% of the butcher time; a plain sharp stone works too, 1.6x as long), which gives the hide or fur; the second hold butchers the rest.
 An active hide cover reduces the rate of warmth change to 0.6× in both directions (configurable); it does not change the effective air temperature.
 Wetness rises in water / rain, dries near fire or in sun.
 
@@ -100,7 +100,7 @@ NavMesh movement. Fixed population per zone; respawn only far away and out of si
 
 ## Hunting & combat
 Melee spear/axe; thrown spear (hold RMB, press LMB); bow (#68: hold LMB to draw ~1 s, let go to shoot, RMB lets down; 48 m/s and 40 damage at full draw, a short draw is weaker, arrows arc). Rain slackens the string (up to -30% speed), cold and tired arms shake, throwing skill steadies, strength and a strong body draw faster. A missed arrow can be picked up (5% break in earth, 35% on stone); one that hits stays in the animal (15% break) and comes back when it is butchered. Head/heart hits are more lethal.
-Wounded animals flee and leave a blood trail. Skinning: hold E with a knife, takes a few seconds (a wolf: also with a sharp stone, slower).
+Wounded animals flee and leave a blood trail. Skinning: hold E with a knife, takes a few seconds (or with a sharp stone, slower).
 
 ## Tribe (phase 5)
 Meet hurt or hungry people; help (food/bandage) → they join. Roles: gather wood, guard fire, cook. Group mammoth hunt is the peak event.

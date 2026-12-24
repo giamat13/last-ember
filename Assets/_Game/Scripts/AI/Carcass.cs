@@ -54,11 +54,7 @@ namespace LastEmber.AI
         private static bool HasKnife(PlayerContext p) =>
             System.Linq.Enumerable.Any(p.Bag.Inventory.Slots, s => s != null && s.item != null && s.item.toolType == ToolType.Knife);
 
-        private bool KnifeOnly => SkinNext && animal.Definition.stoneSkinFactor <= 0f;
-
-        private bool CanCut(PlayerContext p) => KnifeOnly ? HasKnife(p) : HasCuttingTool(p);
-
-        // a plain sharp stone skins the kinds that allow it, only slower than a knife
+        // a plain sharp stone skins too, only slower than a knife
         private float SkinToolFactor(PlayerContext p) => SkinNext && !HasKnife(p) ? animal.Definition.stoneSkinFactor : 1f;
 
         /// <summary>What butchering this kind gives; what does not fit the bag is left on the ground.</summary>
@@ -79,14 +75,14 @@ namespace LastEmber.AI
         public string GetActionLabel(PlayerContext p) => Loc.Get(SkinNext ? "hud.skin" : "hud.butcher");
 
         public float GetHoldSeconds(PlayerContext p) =>
-            animal != null && CanCut(p)
+            animal != null && HasCuttingTool(p)
                 ? animal.Definition.butcherSeconds * (SkinNext ? animal.Definition.skinShare : HasSkin ? 1f - animal.Definition.skinShare : 1f) * SkinToolFactor(p) / p.Skills.Model.GatherSpeed // practised hands cut faster
                 : 0f;
 
         public void Interact(PlayerContext p)
         {
             if (animal == null) return;
-            if (!CanCut(p)) { GameEvents.Message(Loc.Get(KnifeOnly ? "msg.needknife" : "msg.neededge"), MessageKind.Denied); return; }
+            if (!HasCuttingTool(p)) { GameEvents.Message(Loc.Get("msg.neededge"), MessageKind.Denied); return; }
             if (SkinNext)
             {
                 GiveDrops(p, animal.Definition, transform.position, Part.SkinOnly);
