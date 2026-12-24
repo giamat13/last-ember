@@ -69,8 +69,7 @@ namespace LastEmber.UI
 
             LastEmber.Net.Cloud.Changed += ShowAccountName;
             ResumeAccount();
-            if (LastEmber.Core.Analytics.Asked) LastEmber.Core.Analytics.GameStarted();
-            else StatsPrompt.Show(root);
+            LastEmber.Core.Analytics.GameStarted();
             AutoUpdate.Run(gameObject, root);
 
             Cursor.lockState = CursorLockMode.None;

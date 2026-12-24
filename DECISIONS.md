@@ -356,3 +356,4 @@ Menus festive Dec 20–31 (pine-green panels, gold rims, red buttons, twinkling 
 - 2026-12-24 (user): Google Analytics (Firebase project last-ember-giamat13, one property for site and game, G-V5BLKD6G8L). Site: gtag. Game: one `game_start` ping, only after the player allows it (asked once on the main menu, switch in Settings), sent to the site's worker (worker.js) which holds the Measurement Protocol secret.
 
 - 2026-12-24: your own pup/wolf cannot be hit by you (swings, spears, arrows). A dead pup can be picked up. `revive pup` (cheat) brings the same pup back, also after its body is gone.
+- 2026-12-24 (user): the statistics popup is removed; anonymous statistics are on by default and can be turned off in Settings (a saved "no" stays).

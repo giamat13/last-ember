@@ -5,7 +5,7 @@ using UnityEngine.Networking;
 namespace LastEmber.Core
 {
     /// <summary>
-    /// Anonymous "the game was opened" count, only if the player said yes. Sent to our website (worker.js), which
+    /// Anonymous "the game was opened" count, unless the player turned it off in Settings. Sent to our website (worker.js), which
     /// passes it on to Google Analytics, so the Google key is never in the game.
     /// </summary>
     public static class Analytics
@@ -17,8 +17,7 @@ namespace LastEmber.Core
 
         private static bool sent;
 
-        public static bool Asked => PlayerPrefs.HasKey(ChoiceKey);
-        public static bool Allowed => PlayerPrefs.GetInt(ChoiceKey, 0) == 1;
+        public static bool Allowed => PlayerPrefs.GetInt(ChoiceKey, 1) == 1;
 
         public static void Choose(bool allow)
         {
@@ -28,7 +27,7 @@ namespace LastEmber.Core
             GameStarted();
         }
 
-        /// <summary>Once per run. Offline or refused: nothing happens.</summary>
+        /// <summary>Once per run. Offline or turned off: nothing happens.</summary>
         public static void GameStarted()
         {
             if (sent || !Allowed || Application.isEditor) return;
