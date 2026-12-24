@@ -1,6 +1,7 @@
 {
   "name": "last-ember",
   "compatibility_date": "2026-12-18",
+  "main": "worker.js",
   "assets": { "directory": "./site" },
   "routes": [{ "pattern": "lastember.giamat13.com", "custom_domain": true }]
 }

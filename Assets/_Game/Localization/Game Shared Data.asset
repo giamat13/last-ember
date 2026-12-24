@@ -6255,6 +6255,26 @@ MonoBehaviour:
     m_Key: tutorial.wolves.text
     m_Metadata:
       m_Items: []
+  - m_Id: 468850893041664
+    m_Key: analytics.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 468850926596096
+    m_Key: analytics.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 468850926596097
+    m_Key: analytics.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 468850926596098
+    m_Key: analytics.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 468850926596099
+    m_Key: settings.stats
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

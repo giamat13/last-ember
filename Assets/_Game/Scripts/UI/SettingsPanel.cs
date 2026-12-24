@@ -128,6 +128,14 @@ namespace LastEmber.UI
                 Refresh();
             }, 140f, 40f, 22f);
 
+            var st = UIFactory.Row(list, Loc.Get("settings.stats"));
+            UnityEngine.UI.Button stats = null;
+            stats = UIFactory.Button("Stats", st, Loc.Get(Analytics.Allowed ? "settings.on" : "settings.off"), () =>
+            {
+                Analytics.Choose(!Analytics.Allowed);
+                stats.GetComponentInChildren<TextMeshProUGUI>().text = Loc.Get(Analytics.Allowed ? "settings.on" : "settings.off");
+            }, 140f, 40f, 22f);
+
             var vo = UIFactory.Row(list, Loc.Get("settings.volume"));
             UIFactory.Slider("Volume", vo, 0f, 1f, PlayerPrefs.GetFloat("le.volume", 0.9f), v =>
             {
