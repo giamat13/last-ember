@@ -84,11 +84,27 @@ th{width:34%;font-weight:700}
 .keys div{display:flex;justify-content:space-between;gap:1rem;padding-block:.65rem;border-bottom:1px solid var(--seam);break-inside:avoid}
 kbd{font:700 .82em Alegreya,serif;border:1px solid var(--ash);border-bottom-width:3px;border-radius:6px;padding:0 .5em;white-space:nowrap}
 
-.views{display:grid;gap:56px;margin-top:2rem}
-.views img{width:100%;aspect-ratio:16/9;object-fit:cover}
+/* The pictures: big ones edge to edge, the rest thrown on the floor like finds. */
+#shots{padding-top:64px}
+#shots h2{margin-bottom:1.6rem}
 figcaption{font-style:italic;color:var(--ash);margin-top:.6rem}
-.views figure:nth-child(even){width:78%;justify-self:end}
-.views figure:nth-child(3){width:78%}
+figcaption b{display:block;font-style:normal;font-weight:900;font-size:clamp(1.6rem,4.4vw,3.6rem);line-height:1.05;color:var(--chalk)}
+#shots img{width:100%;height:auto}
+.full{position:relative;margin-block:0 8px}
+#shots .full img{height:min(56.25vw,94svh);object-fit:cover}
+.full figcaption{position:absolute;left:0;right:0;bottom:0;margin:0;padding:8rem max(20px,calc((100% - 1040px)/2 + 20px)) 1.6rem;background:linear-gradient(#0e090700,#0e0907d9);color:var(--chalk);text-shadow:0 1px 10px #000}
+.scatter{display:grid;grid-template-columns:repeat(12,1fr);align-items:start;max-width:1320px;margin:72px auto;padding-inline:20px}
+.scatter figure{box-shadow:none}
+.scatter img{box-shadow:0 22px 60px #000d;border-radius:4px}
+.scatter .a{grid-column:1/10}
+.scatter .b{grid-column:7/13;margin-top:-7%;transform:rotate(2deg);position:relative}
+.scatter .c{grid-column:2/8;margin-top:-2%;transform:rotate(-1.6deg);position:relative}
+.scatter.two .a{grid-column:1/8;transform:rotate(-1.2deg)}
+.scatter.two .b{grid-column:6/13;margin-top:18%;transform:rotate(1.4deg)}
+.moon{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:4rem;align-items:center;margin-block:96px}
+#shots .moon img{aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 1px #cfe0ff40,0 0 90px 14px #8fb0ff38}
+.shelf{margin-block:96px 0}
+.shelf h3{font-size:clamp(1.8rem,4.4vw,3rem);margin-bottom:1rem}
 
 details{border-bottom:1px solid var(--seam);padding-block:1rem;max-width:720px}
 summary{cursor:pointer;font-weight:700;font-size:1.2rem}
@@ -101,7 +117,12 @@ footer{border-top:1px solid var(--seam);padding-block:28px;color:var(--ash);font
   .dark{background:radial-gradient(circle at var(--x) var(--y),#ffa03a2e 0,#a4481618 20vmax,#0e0907c0 34vmax,#0e0907f5 56vmax)}
   .beast,.beast:nth-of-type(even){grid-template-columns:1fr;margin-bottom:2.5rem}
   .beast img{order:0!important;max-width:240px}
-  .views figure:nth-child(n){width:100%}
+  .scatter{margin-block:40px}
+  .scatter figure:nth-child(n){grid-column:1/-1;margin:0 0 28px;transform:none}
+  .full{margin-bottom:28px}
+  #shots .full img{height:70vw}
+  .full figcaption{position:static;padding:.6rem 20px 0;background:none}
+  .moon{grid-template-columns:1fr;gap:1.6rem;margin-block:56px}
   th{width:40%}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -116,7 +137,7 @@ footer{border-top:1px solid var(--seam);padding-block:28px;color:var(--ash);font
   <img class="paint" src="paint/signs.png" alt="" style="width:clamp(140px,18vw,260px);left:56%;bottom:4%">
   <div class="dark"></div>
   <nav class="wrap" aria-label="Page">
-    <a href="#play">How to play</a><a href="#survive">Survive</a><a href="#animals">Animals</a><a href="#controls">Controls</a><a href="#friends">Friends</a><a href="#shots">Screenshots</a><a href="#faq">Questions</a><a href="#get">Download</a>
+    <a href="#shots">Screenshots</a><a href="#play">How to play</a><a href="#survive">Survive</a><a href="#animals">Animals</a><a href="#controls">Controls</a><a href="#friends">Friends</a><a href="#faq">Questions</a><a href="#get">Download</a>
   </nav>
   <div class="title wrap">
     <h1>Last<br>Ember</h1>
@@ -132,6 +153,26 @@ footer{border-top:1px solid var(--seam);padding-block:28px;color:var(--ash);font
 </header>
 
 <main>
+<section id="shots">
+  <h2 class="wrap">From the game</h2>
+  <figure class="full"><img src="img/friends.jpg" alt="Three people crouching and standing around a campfire on a lake shore at blue dusk" width="1920" height="1080" loading="lazy"><figcaption><b>Sit by the fire.</b>Alone, or with friends who join your world.</figcaption></figure>
+  <figure class="full"><img src="img/mammoths.jpg" alt="First person with a spear, two woolly mammoths on the snow in front of a low winter sun" width="1920" height="1080" loading="lazy"><figcaption><b>Winter belongs to the mammoths.</b></figcaption></figure>
+  <div class="scatter">
+  <figure class="a"><img src="img/campfire.jpg" alt="A campfire and a lean-to under the stars, with a wolf standing by the flames" width="1920" height="1080" loading="lazy"><figcaption>A shelter, a fire, and a wolf that stayed.</figcaption></figure>
+  <figure class="b"><img src="img/bow.jpg" alt="First person drawing a bow at reindeer in the late light" width="1920" height="1080" loading="lazy"><figcaption>Draw, hold your breath, let go.</figcaption></figure>
+  <figure class="c"><img src="img/river.jpg" alt="The sun setting over the water, with forest on the far bank" width="1920" height="1080" loading="lazy"><figcaption>Evening on the river.</figcaption></figure>
+  </div>
+  <figure class="full"><img src="img/hunters.jpg" alt="First person holding a torch at night, facing a sabre-tooth cat and wolves" width="1920" height="1080" loading="lazy"><figcaption><b>Do not turn your back.</b></figcaption></figure>
+  <figure class="full"><img src="img/rays.jpg" alt="Sunbeams falling through the trees of a misty forest" width="1920" height="1080" loading="lazy"><figcaption><b>Morning finds its way in.</b></figcaption></figure>
+  <figure class="moon wrap"><img src="img/moon.jpg" alt="A huge moon inside a halo over the night land" width="1920" height="1080" loading="lazy"><figcaption><b>Watch the sky.</b>A few nights are not like the others.</figcaption></figure>
+  <figure class="full"><img src="img/herd.jpg" alt="Mammoths walking past birches in morning fog" width="1920" height="1080" loading="lazy"><figcaption><b>They come out of the fog.</b></figcaption></figure>
+  <div class="scatter two">
+  <figure class="a"><img src="img/hotspring.jpg" alt="A steaming hot spring in the snow with someone sitting in it" width="1920" height="1080" loading="lazy"><figcaption>A hot spring, the warmest place without a fire.</figcaption></figure>
+  <figure class="b"><img src="img/storm.jpg" alt="A campfire and shelters in a snowstorm" width="1920" height="1080" loading="lazy"><figcaption>The blizzard closes in. The fire holds.</figcaption></figure>
+  </div>
+  <figure class="shelf wrap"><h3>32 mushrooms. Not all of them forgive.</h3><img src="img/mushrooms.jpg" alt="Many different mushrooms laid out in rows on the forest floor" width="1920" height="1080" loading="lazy"><figcaption>And that is only the mushrooms. There are berries, fruit, herbs, fish, stones, tools and clothes to find and make.</figcaption></figure>
+</section>
+
 <section id="play" class="wrap">
   <h2>Your first day</h2>
   <p>There is no story and there are no quests. You decide what to do; staying alive is the only goal.</p>
@@ -193,26 +234,23 @@ footer{border-top:1px solid var(--seam);padding-block:28px;color:var(--ash);font
   </table>
 </section>
 
-<section id="shots" class="wrap">
-  <h2>From the game</h2>
-  <div class="views">
-    <figure><img src="img/5_valley.jpg" alt="A river bank with a willow and pine trees" loading="lazy"><figcaption>A willow on the river bank.</figcaption></figure>
-    <figure><img src="img/6_bow.jpg" alt="Drawing a bow at the edge of a forest lake" loading="lazy"><figcaption>Drawing the bow, with a reindeer by the lake.</figcaption></figure>
-    <figure><img src="img/3_animals.jpg" alt="Reindeer between pine trees by a lake" loading="lazy"><figcaption>Animals at the edge of the forest.</figcaption></figure>
-    <figure><img src="img/4_hot_spring.jpg" alt="A steaming hot spring between rocks" loading="lazy"><figcaption>A hot spring, the warmest place without a fire.</figcaption></figure>
-  </div>
-</section>
-
 <section id="faq" class="wrap">
   <h2>Questions</h2>
   <details><summary>Does it cost money?</summary><p>No. The game is free and its code is open, under the MIT license.</p></details>
-  <details><summary>What can run it?</summary><p>Windows, Mac (the Mac app is not signed, so on first launch right-click it and choose Open) and Android as a beta. In Settings the quality can be Low, Medium, High or Ultra, and heavy advanced shaders can be turned on separately.</p></details>
+  <details><summary>What can run it?</summary><p>Windows, Mac (the Mac app is not signed, so on first launch right-click it and choose Open) and Android as a beta. In Settings the quality can be Low, Medium, High or Ultra, and advanced shaders turn on by themselves when your computer is strong enough. You can change both.</p></details>
   <details><summary>How is the Android version?</summary><p>It is a beta, and it has <b>not been tested on a real phone</b>, only on a computer that acts like one. It needs Android 9 or newer and a 64-bit phone, and a strong phone is better. Open the downloaded APK file and allow installing from this source. Export your worlds now and then to keep a copy.</p></details>
   <details><summary>Can phones and computers play together?</summary><p>They should: join with the world code as usual, everyone on the same version. This has not been tested yet.</p></details>
-  <details><summary>Does it update by itself?</summary><p>On Windows it does, from version 0.4.1.0, but this has not been tested yet. If it fails, and on Mac and Android, download the newest version from this page.</p></details>
-  <details><summary>Do you collect anything about me?</summary><p>This website counts visits with Google Analytics. The game tells us that it was opened, with its version and your kind of system, under a random number. You can turn this off in Settings.</p></details>
+  <details><summary>Does it update by itself?</summary><p>On Windows it does, from version 0.4.1.0: open the game, and it downloads the new version and starts again, with a list of what is new. You can put it off, skip a version, or have updates installed when you close the game. From the update after 0.4.1.3 it downloads only what changed. On Mac and Android, download the newest version from this page.</p></details>
+  <details><summary>Do you collect anything about me?</summary><p>This website counts visits with Google Analytics. The game tells us that it was opened, with its version and your kind of system, under a random number. It is on unless you turn it off in Settings.</p></details>
   <details><summary>Can I record my game?</summary><p>There is a beta switch, "Replay recording", in Settings. It is off until you turn it on. It saves what happens around you, on your computer only, for a video editor that may come later. Nothing can be watched yet.</p></details>
-  <details><summary>Will an update delete my world?</summary><p>No. Old saves keep working in new versions.</p></details>
+  <details><summary>How do I get back to a friend's world?</summary><p>An always-open world stays in your list after you join it, marked ONLINE. Its code is shown on screen while you play it.</p></details>
+  <details><summary>Can I change how my character looks?</summary><p>Yes, at any time: press <kbd>K</kbd>, then Change look.</p></details>
+  <details><summary>How hard is it?</summary><p>You pick for each world: Easy, Normal, Hard or True survival, where you have one life and the world is deleted with you.</p></details>
+  <details><summary>Can I tame a wolf?</summary><p>A pup you feed for a few days stays with you. It grows up, hunts, fetches thrown sticks and, once it knows your camp, leads you home. You cannot hurt your own wolf by mistake.</p></details>
+  <details><summary>Are the mushrooms safe?</summary><p>Not all of them. Some will kill you, and a few of those look a lot like good ones.</p></details>
+  <details><summary>Does it work with a gamepad?</summary><p>Yes, with button hints on screen.</p></details>
+  <details><summary>Will an update delete my world?</summary><p>No. Old saves keep working in new versions, and every world is backed up by itself the first time a new version starts.</p></details>
+  <details><summary>Can I back up a world and go back to it?</summary><p>Yes. Press Backups next to the world, or in the Esc menu while playing. Back up whenever you like, and go back to any backup in the list. The game also makes one each time you start playing. In an always-open world only the owner can go back.</p></details>
   <details><summary>Can I play without internet?</summary><p>Yes, on your own. Playing with friends and always-open worlds need a connection.</p></details>
   <details><summary>What is Learn Ember?</summary><p>Optional study questions that grow out of what you do in the game. It is in beta and off until you turn it on in Settings.</p></details>
 </section>
@@ -251,20 +289,21 @@ fetch("https://api.github.com/repos/giamat13/last-ember/releases/latest")
   .catch(() => {});
 
 // The torch: follows the pointer; until someone moves it, it wanders along the wall by itself.
-const wall = document.querySelector(".wall");
-let held = false;
-const light = (x, y) => { wall.style.setProperty("--x", x + "px"); wall.style.setProperty("--y", y + "px"); };
-const hold = e => { held = true; const r = wall.getBoundingClientRect(); light(e.clientX - r.left, e.clientY - r.top); };
-wall.addEventListener("pointermove", hold);
-wall.addEventListener("pointerdown", hold);
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const wander = t => {
-    if (held) return;
-    const w = wall.clientWidth, h = wall.clientHeight;
-    light(w * (.56 + .34 * Math.sin(t / 3100)), h * (.36 + .2 * Math.sin(t / 1900)));
+for (const wall of document.querySelectorAll(".wall")) {
+  let held = false;
+  const light = (x, y) => { wall.style.setProperty("--x", x + "px"); wall.style.setProperty("--y", y + "px"); };
+  const hold = e => { held = true; const r = wall.getBoundingClientRect(); light(e.clientX - r.left, e.clientY - r.top); };
+  wall.addEventListener("pointermove", hold);
+  wall.addEventListener("pointerdown", hold);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const wander = t => {
+      if (held) return;
+      const w = wall.clientWidth, h = wall.clientHeight;
+      light(w * (.56 + .34 * Math.sin(t / 3100)), h * (.36 + .2 * Math.sin(t / 1900)));
+      requestAnimationFrame(wander);
+    };
     requestAnimationFrame(wander);
-  };
-  requestAnimationFrame(wander);
+  }
 }
 </script>
 </body>
