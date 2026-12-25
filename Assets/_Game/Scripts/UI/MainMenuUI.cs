@@ -108,7 +108,7 @@ namespace LastEmber.UI
             tagline.rectTransform.sizeDelta = new Vector2(730f, 72f);
             if (UIFactory.Festive)
             {
-                var wish = UIFactory.Text("ChristmasWish", main, Loc.Get(UIFactory.FestiveEve ? "christmas.wish.eve" : "christmas.wish"),
+                var wish = UIFactory.Text("ChristmasWish", main, Loc.Get(UIFactory.FestiveEve && Christmas.Today.Day != Christmas.GiftLastDay ? "christmas.wish.eve" : "christmas.wish"),
                     UIFactory.FestiveEve ? 36f : 30f, UIFactory.Ember, TextAlignmentOptions.Left);
                 wish.fontStyle = FontStyles.Italic;
                 wish.rectTransform.sizeDelta = new Vector2(730f, 42f);

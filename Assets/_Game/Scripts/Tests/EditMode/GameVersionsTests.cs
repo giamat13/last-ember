@@ -1,3 +1,4 @@
+using System.IO;
 using System.Linq;
 using System.Text;
 using LastEmber.Core;
@@ -27,6 +28,22 @@ namespace LastEmber.Tests
             Assert.IsTrue(GameVersions.Rename(file, "Last Ember"));
             Assert.IsTrue(before.SequenceEqual(file));
             Assert.IsFalse(GameVersions.Rename(new byte[40], "LE 0.4.1.3"));
+        }
+
+        [Test]
+        public void TheGameIsFoundUnderItsOldNameToo()
+        {
+            string folder = Path.Combine(Path.GetTempPath(), "le-version-test");
+            Directory.CreateDirectory(folder);
+            try
+            {
+                File.WriteAllText(Path.Combine(folder, "UnityCrashHandler64.exe"), "");
+                Assert.IsNull(GameVersions.GameIn(folder));
+                File.WriteAllText(Path.Combine(folder, "LastEmber.exe"), "");
+                Directory.CreateDirectory(Path.Combine(folder, "LastEmber_Data"));
+                Assert.AreEqual("LastEmber.exe", Path.GetFileName(GameVersions.GameIn(folder)));
+            }
+            finally { Directory.Delete(folder, true); }
         }
 
         [Test]

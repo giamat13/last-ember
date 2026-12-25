@@ -277,6 +277,8 @@ namespace LastEmber.Net
         private void OnGUI()
         {
             if (!IsSpawned || IsOwner || away.Value || Camera.main == null) return;
+            var me = PlayerContext.Local;
+            if (me != null && (me.InputBlocked || (me.View != null && me.View.Filming))) return; // not over an open window or the trade film
             var cam = Camera.main;
             Vector3 head = transform.position + Vector3.up * nameHeight;
             Vector3 view = cam.WorldToViewportPoint(head);

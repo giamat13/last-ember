@@ -14,7 +14,7 @@ namespace LastEmber.Core
         /// <summary>The left and right keys turn pictures on this screen.</summary>
         public static bool KeepSideKeys;
 
-        private const float SliderSteps = 20f, SidePenalty = 3f, SameList = 0.6f;
+        private const float SliderSteps = 20f, SidePenalty = 3f, SameList = 0.6f, Far = 1e6f;
         private static readonly List<RaycastResult> hits = new List<RaycastResult>();
         private static readonly Vector3[] corners = new Vector3[4];
 
@@ -39,25 +39,29 @@ namespace LastEmber.Core
             foreach (var s in Selectable.allSelectablesArray)
             {
                 if (s == now || s is Scrollbar || !s.IsInteractable()) continue;
-                float score = Score(from, ScreenRect((RectTransform)s.transform), dir);
+                Rect to = ScreenRect((RectTransform)s.transform);
+                float score = Score(from, to, dir);
+                // the pointer rests in a corner with nothing that way: any key starts at the nearest button
+                if (score == float.MaxValue && now == null) score = Far + Vector2.Distance(from.center, to.center);
                 if (score < float.MaxValue) options.Add((list != null && s.transform.IsChildOf(list.transform) ? score * SameList : score, s));
             }
-            foreach (var (_, to) in options.OrderBy(o => o.score))
+            foreach (var (_, next) in options.OrderBy(o => o.score))
             {
-                var rect = (RectTransform)to.transform;
+                var rect = (RectTransform)next.transform;
                 Vector2 centre = ScreenRect(rect).center;
-                var scroll = to.GetComponentInParent<ScrollRect>();
+                var scroll = next.GetComponentInParent<ScrollRect>();
                 var window = scroll != null ? scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform : null;
                 if (window != null && !ScreenRect(window).Contains(centre))
                 {
                     // further along in a list: bring it into view, when the list itself is not covered
-                    if (!scroll.vertical || !(Top(ScreenRect(window).center) is GameObject shown) || !shown.transform.IsChildOf(scroll.transform)) continue;
+                    if (!scroll.vertical) continue;
+                    if (scroll != list && (!(Top(ScreenRect(window).center) is GameObject shown) || !shown.transform.IsChildOf(scroll.transform))) continue;
                     scroll.content.position += Vector3.up * (window.TransformPoint(window.rect.center).y - rect.TransformPoint(rect.rect.center).y);
                     scroll.verticalNormalizedPosition = Mathf.Clamp01(scroll.verticalNormalizedPosition);
                     at = ScreenRect(rect).center;
                     return true;
                 }
-                if (!(Top(centre) is GameObject hit) || !hit.transform.IsChildOf(to.transform)) continue;
+                if (!(Top(centre) is GameObject hit) || !hit.transform.IsChildOf(next.transform)) continue;
                 at = centre;
                 return true;
             }

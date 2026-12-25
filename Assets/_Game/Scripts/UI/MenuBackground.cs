@@ -33,6 +33,7 @@ namespace LastEmber.UI
             back.fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             UIFactory.Image("Side", rect, new Color(0f, 0f, 0f, 0.85f), UIFactory.SideShade).rectTransform.Stretch(); // the buttons are on the left
             UIFactory.Image("Edges", rect, new Color(0f, 0f, 0f, 0.7f), UIFactory.Vignette).rectTransform.Stretch();
+            rect.gameObject.SetActive(false); // no world yet: the fire of the menu stays in sight, not an empty picture
             return back;
         }
 

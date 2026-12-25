@@ -82,6 +82,10 @@ namespace LastEmber.UI
         private static string Folder(string tag) => Path.Combine(Root, tag);
         public static bool IsHere(string tag) => File.Exists(Path.Combine(Folder(tag), PinFile));
 
+        /// <summary>The game in an unpacked version: the exe with a data folder of its own (it was once named LastEmber.exe). Null: none.</summary>
+        public static string GameIn(string folder) => Directory.GetFiles(folder, "*.exe").FirstOrDefault(exe => Directory.Exists(DataOf(exe)));
+        private static string DataOf(string exe) => Path.ChangeExtension(exe, null) + "_Data";
+
         /// <summary>The name a version keeps its own worlds under. Exactly as long as the game's name, which it is written over; null: it does not fit.</summary>
         public static string OwnName(string tag)
         {
@@ -114,7 +118,11 @@ namespace LastEmber.UI
             string folder = Folder(tag), part = folder + ".part";
             if (Directory.Exists(part)) Directory.Delete(part, true);
             ZipFile.ExtractToDirectory(zip, part);
-            if (!File.Exists(Path.Combine(part, Exe))) throw new InvalidDataException(Exe);
+            if (GameIn(part) == null)
+            {
+                Directory.Delete(part, true); // half a gigabyte of no use
+                throw new InvalidDataException(Exe);
+            }
             // Older versions do not know the pin: a folder with this name is what tells them they cannot update themselves.
             Directory.CreateDirectory(Path.Combine(part, ".write-test"));
             File.WriteAllText(Path.Combine(part, "portable.txt"), "Kept by Last Ember, Settings, Game version.");
@@ -127,16 +135,16 @@ namespace LastEmber.UI
         /// <summary>Closes this game and opens that version. False: it could not be made ready.</summary>
         private static bool Play(string tag, bool own)
         {
-            string folder = Folder(tag), settings = Path.Combine(folder, "Last Ember_Data", "globalgamemanagers");
-            string name = own ? OwnName(tag) : Product;
+            string folder = Folder(tag), name = own ? OwnName(tag) : Product;
             try
             {
+                string exe = GameIn(folder), settings = Path.Combine(DataOf(exe), "globalgamemanagers");
                 var data = File.ReadAllBytes(settings);
                 if (name == null || !Rename(data, name)) return false;
                 File.WriteAllBytes(settings, data);
                 if (!Pinned) File.WriteAllText(Path.Combine(folder, PinFile), Path.Combine(Game, Exe));
                 AutoUpdate.QuietOldVersions();
-                Open(Path.Combine(folder, Exe), own ? name : "");
+                Open(exe, own ? name : "");
                 return true;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is System.ComponentModel.Win32Exception || e is InvalidOperationException)
@@ -147,18 +155,21 @@ namespace LastEmber.UI
         }
 
         // Waits for this game to close. The first time, a version with its own worlds starts from the settings here, signed
-        // out: signed in, the cloud would bring everybody's worlds together again.
+        // out: signed in, the cloud would bring everybody's worlds together again. Every time it is told again which update to
+        // skip (it cannot update itself, and would say so at every start).
         private static void Open(string exe, string own)
         {
             var start = new ProcessStartInfo("powershell.exe",
                 "-NoProfile -Command \"Wait-Process -Id $env:LE_PID -ErrorAction SilentlyContinue; " +
                 "$k = 'HKCU:\\Software\\" + Company + "\\'; if ($env:LE_OWN -and !(Test-Path ($k + $env:LE_OWN))) { " +
-                "Copy-Item ($k + '" + Product + "') ($k + $env:LE_OWN) -Recurse; " +
+                "Copy-Item ($k + $env:LE_HERE) ($k + $env:LE_OWN) -Recurse; " +
                 "Remove-ItemProperty ($k + $env:LE_OWN) -Name 'cloud.refresh*' -ErrorAction SilentlyContinue }; " +
+                "if ($env:LE_OWN) { (Get-Item ($k + $env:LE_HERE)).Property -like '" + AutoUpdate.SkipKey + "_h*' | % { Copy-ItemProperty ($k + $env:LE_HERE) $_ -Destination ($k + $env:LE_OWN) } }; " +
                 "Start-Process -FilePath $env:LE_EXE\"")
             { UseShellExecute = false, CreateNoWindow = true };
             start.EnvironmentVariables["LE_PID"] = Process.GetCurrentProcess().Id.ToString();
             start.EnvironmentVariables["LE_OWN"] = own;
+            start.EnvironmentVariables["LE_HERE"] = Application.productName;
             start.EnvironmentVariables["LE_EXE"] = exe;
             Process.Start(start);
             Application.Quit();

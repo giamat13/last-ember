@@ -29,7 +29,7 @@ namespace LastEmber.UI
         private const string TriedKey = "le.update.tried";
         private const string PendingKey = "le.update.pending";   // tag|digest|version of a downloaded, not yet installed update
         private const string AttemptsKey = "le.update.attempts";
-        private const string SkipKey = "le.update.skip";
+        public const string SkipKey = "le.update.skip";
         private const string PreviousKey = "le.update.previous"; // the version before the last update
         private const string StayKey = "le.update.portable";    // chose to stay with a game folder, do not ask again
         private const string QuietKey = "le.update.quiet";     // SkipKey was set only for an older version, see QuietOldVersions
