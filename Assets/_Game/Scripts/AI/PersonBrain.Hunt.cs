@@ -20,10 +20,8 @@ namespace LastEmber.AI
 
         private static IEnumerable<AnimalBrain> AnimalsLying(Vector3 centre, float radius)
         {
-            foreach (var a in AnimalBrain.All)
-                if (a != null && a.isActiveAndEnabled && a.IsDead && !a.IsProxy && Flat(a.transform.position - centre) < radius) yield return a;
             foreach (var c in FindObjectsByType<Carcass>(FindObjectsSortMode.None))
-                if (c.enabled && c.TryGetComponent<AnimalBrain>(out var dead) && dead.IsDead && !dead.IsProxy && !AnimalBrain.All.Contains(dead) && Flat(c.transform.position - centre) < radius) yield return dead;
+                if (c.enabled && c.TryGetComponent<AnimalBrain>(out var dead) && dead.IsDead && !dead.IsProxy && Flat(c.transform.position - centre) < radius) yield return dead;
         }
 
         /// <summary>Alone they go for what they can bring down; more hunters together dare more.</summary>

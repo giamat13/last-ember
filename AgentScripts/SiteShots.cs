@@ -16,6 +16,7 @@ public static class SiteShots
     const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
     static PlayerContext Me => PlayerContext.Local;
+    static System.Action follow; // moves the camera while a picture is taken
     static float zoom; // field of view of the next picture, 0 = as the player sees
     static WorldStreamer W => WorldStreamer.Instance;
 
@@ -394,6 +395,117 @@ public static class SiteShots
         return s + await Take(name, 5f, false);
     }
 
+    // ---------- people really at work (not posed): what they do is written down, pictures are taken on the way ----------
+
+    static LastEmber.AI.PersonBrain Member(string name, bool female, int hair, float ahead, float right, PersonJob job, PersonOrder order, params string[] bag)
+    {
+        var data = new PersonSave
+        {
+            id = "shot_" + name, name = name, species = HumanSpecies.HomoSapiens.ToString(), joined = true, brave = true, health = 100f, fed = 90f, needsHour = GameClock.TotalHours,
+            order = order, job = job, post = Spot(6f, 0f), look = new CharacterLook { female = female, hair = hair, hairColor = 0.2f + hair * 0.15f, skin = 0.35f },
+        };
+        foreach (var r in Me.Bag.Database.recipes) if (r != null) data.recipes.Add(r.id);
+        var p = LastEmber.AI.PersonBrain.Create(data, Spot(ahead, right), false);
+        p.gameObject.name = "Staged_" + name;
+        foreach (var b in bag) { var kv = b.Split(':'); p.Bag.Add(Me.Bag.Database.Get(kv[0]), kv.Length > 1 ? int.Parse(kv[1]) : 1, GameClock.TotalHours); }
+        return p;
+    }
+
+    static string Doing(LastEmber.AI.PersonBrain p)
+    {
+        object Get(string f) => typeof(LastEmber.AI.PersonBrain).GetField(f, Any).GetValue(p);
+        var chore = Get("chore"); string what = "-";
+        if (chore != null) { var m = (System.Delegate)chore.GetType().GetField("Do").GetValue(chore); what = m.Method.Name; }
+        var prey = (LastEmber.AI.AnimalBrain)Get("prey");
+        return $"{p.Data.name} {what} prey {(prey != null ? prey.name + " " + Vector3.Distance(prey.transform.position, p.transform.position).ToString("F0") + "m" : "-")} at {p.transform.position.x:F0},{p.transform.position.z:F0} bag "
+            + string.Join(",", p.Bag.Slots.Where(s => s != null && s.item != null).Select(s => s.item.id + s.count));
+    }
+
+    /// <summary>A picture of one person from close by, from the side with the clearest view.</summary>
+    static async Task Near(string file, LastEmber.AI.PersonBrain p)
+    {
+        var look = Me.GetComponent<PlayerLook>(); look.enabled = false;
+        var t = Me.Camera.transform; var old = t.localPosition; var turn = t.localRotation;
+        var chest = p.transform.position + Vector3.up * 1f; Vector3 best = chest - p.transform.forward * 4f + Vector3.up;
+        foreach (var a in new[] { 50, -50, 80, -80, 25, -25, 120, -120, 180 })
+        {
+            var at = chest + Quaternion.Euler(0, a, 0) * p.transform.forward * 4.2f + Vector3.up * 0.6f;
+            if (at.y < W.Noise.Height(at.x, at.z) + 0.5f || Physics.SphereCast(chest, 0.35f, at - chest, out var hit, 4.2f, ~LayerMask.GetMask("Animal", "Player", "Ignore Raycast"), QueryTriggerInteraction.Ignore)) continue;
+            best = at; break;
+        }
+        var off = best - chest;
+        follow = () => { if (p == null) return; var c = p.transform.position + Vector3.up; t.position = c + off; t.LookAt(c); };
+        await Take(file, 0.1f, false);
+        follow = null;
+        t.localPosition = old; t.localRotation = turn; look.enabled = true;
+    }
+
+    static async Task<string> Watch(string name, int seconds, int every)
+    {
+        var log = new System.Text.StringBuilder(); string last = "";
+        for (int i = 0; i < seconds; i += 3)
+        {
+            string now = string.Join(" | ", LastEmber.AI.PersonBrain.All.Where(p => p != null && p.name.StartsWith("Staged_")).Select(Doing));
+            if (now != last) log.Append("\n" + i + "s " + now);
+            last = now;
+            var people = LastEmber.AI.PersonBrain.All.Where(p => p != null && p.name.StartsWith("Staged_")).ToArray();
+            if (every > 0 && i % every == 0 && people.Length > 0) await Near(name + "_" + i, people[i / every % people.Length]);
+            await Task.Delay(3000);
+        }
+        return log + "\nstructures " + string.Join(",", LastEmber.Building.PlacedStructures.All.Select(e => e.RecipeId));
+    }
+
+    public static async Task<string> TribeHome()
+    {
+        SaveService.SavingDisabled = true;
+        var s = await Golden(1, -1835, -701, 60f, 8, 32f);
+        Member("Aru", false, 2, 6f, -1.5f, PersonJob.Make, PersonOrder.Live, "stick:16", "stone:8", "leaves:16", "grass:6");
+        Member("Suna", true, 1, 7f, 1.5f, PersonJob.Cook, PersonOrder.Live, "raw_meat:3", "stick:6");
+        Member("Tor", false, 1, 5f, 3f, PersonJob.Wood, PersonOrder.Live, "stone_axe");
+        zoom = 55f;
+        return s + await Watch("tribe_home", 90, 15);
+    }
+
+    public static async Task<string> TribeHunt()
+    {
+        SaveService.SavingDisabled = true;
+        var s = await Golden(1, -1835, -701, 60f, 5, 32f);
+        Member("Aru", false, 2, 4f, -2f, PersonJob.Hunt, PersonOrder.Live, "stone_spear", "stone_knife");
+        Member("Suna", true, 1, 4f, 2f, PersonJob.Hunt, PersonOrder.Live, "bow", "arrow:8", "stone_knife");
+        var spawner = Object.FindAnyObjectByType<LastEmber.AI.AnimalSpawner>();
+        for (int i = 0; i < 2; i++) { var a = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(Animals + "PF_Reindeer.prefab"), Spot(48f + i * 5, -3f + i * 7), Quaternion.Euler(0, 90, 0)); a.name = "Staged_Deer" + i; a.SetActive(true); }
+        zoom = 45f;
+        return s + await Watch("tribe_hunt", 120, 6);
+    }
+
+    public static async Task<string> TribeCut()
+    {
+        SaveService.SavingDisabled = true;
+        var s = await Golden(1, -1835, -701, 60f, 5, 32f);
+        Member("Aru", false, 2, 4f, -2f, PersonJob.Hunt, PersonOrder.Live, "stone_spear", "stone_knife");
+        var deer = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(Animals + "PF_Reindeer.prefab"), Spot(16f, 0f), Quaternion.Euler(0, 90, 0));
+        deer.name = "Staged_Deer0"; deer.SetActive(true);
+        await Task.Delay(1000);
+        deer.GetComponent<LastEmber.AI.AnimalBrain>().TakeHit(new LastEmber.AI.HitInfo { Damage = 9999f, Point = deer.transform.position });
+        zoom = 45f;
+        return s + await Watch("tribe_cut", 90, 6);
+    }
+
+    public static async Task<string> TribeWindow()
+    {
+        SaveService.SavingDisabled = true;
+        var s = await Golden(1, -1835, -701, 60f, 5, 32f);
+        var p = Member("Suna", true, 1, 2.5f, 0f, PersonJob.Rest, PersonOrder.Wait, "raw_meat:3", "stick:6", "stone_knife", "hide_tunic");
+        foreach (var id in new[] { "stone_spear", "torch", "grass", "stone" }) Me.Bag.Inventory.Add(Me.Bag.Database.Get(id), 1, GameClock.TotalHours);
+        await Task.Delay(3000);
+        var panel = Object.FindAnyObjectByType<LastEmber.UI.PersonPanel>(FindObjectsInactive.Include);
+        panel.Open(p);
+        await Task.Delay(1500);
+        ScreenCapture.CaptureScreenshot(Dir + "tribe_window.png");
+        await Task.Delay(1500);
+        return s + " window " + panel.Showing;
+    }
+
     // ---------- helpers ----------
 
     /// <summary>The afternoon hour when the sun stands this many degrees over the horizon.</summary>
@@ -537,7 +649,7 @@ public static class SiteShots
         var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
         var old = cam.targetTexture; cam.targetTexture = rt;
         int start = Time.frameCount;
-        while (Time.frameCount < start + 30) await Task.Yield();
+        while (Time.frameCount < start + 30) { follow?.Invoke(); await Task.Yield(); }
         RenderTexture.active = rt;
         var t = new Texture2D(1920, 1080, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); t.Apply();
         RenderTexture.active = null; cam.targetTexture = old; cam.cullingMask = mask; cam.fieldOfView = wide; rt.Release(); Object.Destroy(rt);

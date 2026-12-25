@@ -61,7 +61,7 @@ namespace LastEmber.AI
         [Tooltip("They take food out of a basket this close (m).")]
         public float basketRange = 12f;
         [Tooltip("Farther than this from you they are put away; closer than the second they are back.")]
-        public float storeDistance = 100f, wakeDistance = 85f;
+        public float storeDistance = 120f, wakeDistance = 85f; // stored beyond huntFollow
 
         [Header("Danger")]
         public float threatRange = 12f;

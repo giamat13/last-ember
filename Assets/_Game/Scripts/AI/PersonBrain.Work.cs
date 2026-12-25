@@ -47,8 +47,6 @@ namespace LastEmber.AI
             return taker;
         }
 
-        /// <summary>In the middle of something: not stored away for being a little far from you.</summary>
-        public bool Busy => prey != null || chore != null;
         private bool AtHome => Data.order == PersonOrder.Live;
         private bool Does(PersonJob job) => Data.job == job || Data.job == PersonJob.Any;
         private bool Daylight => !GameClock.IsNight && !cold;
