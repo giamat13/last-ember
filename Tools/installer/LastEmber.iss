@@ -37,8 +37,9 @@ Name: desktop; Description: "Put a shortcut on the desktop"; Flags: unchecked; C
 Source: "{#Win}\*"; DestDir: "{app}"; Excludes: "*DoNotShip\*,*.provenance.json"; Flags: ignoreversion recursesubdirs
 
 [Icons]
-Name: "{autoprograms}\Last Ember"; Filename: "{app}\{#Exe}"; Check: not IsPortable
-Name: "{autodesktop}\{code:DesktopName}"; Filename: "{app}\{#Exe}"; Tasks: desktop; Check: not IsPortable
+; Through Explorer: a shortcut straight to the game can hang it before its window opens (Windows, Game Bar and shell lock each other).
+Name: "{autoprograms}\Last Ember"; Filename: "{win}\explorer.exe"; Parameters: """{app}\{#Exe}"""; IconFilename: "{app}\{#Exe}"; Check: not IsPortable
+Name: "{autodesktop}\{code:DesktopName}"; Filename: "{win}\explorer.exe"; Parameters: """{app}\{#Exe}"""; IconFilename: "{app}\{#Exe}"; Tasks: desktop; Check: not IsPortable
 
 [Run]
 Filename: "{app}\{#Exe}"; Description: "Play Last Ember now"; Flags: postinstall nowait skipifsilent
