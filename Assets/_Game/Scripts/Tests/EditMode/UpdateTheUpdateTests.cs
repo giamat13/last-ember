@@ -134,18 +134,47 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void PictureAndNameGoWithTheBackup()
+        {
+            Play(10);
+            string picture = WorldPictures.Eye(Path.Combine(folder, "world"));
+            File.WriteAllBytes(picture, new byte[] { 1 });
+            SaveBackups.Create(store, copies, BackupKind.Save);
+            var first = SaveBackups.List(copies).Single();
+            Assert.IsTrue(SaveBackups.Rename(first.path, "Before the hunt"));
+            for (int i = 0; i < SaveBackups.Kept + 2; i++) { Play(20 + i); File.WriteAllBytes(picture, new byte[] { 2 }); SaveBackups.Create(store, copies, BackupKind.Save); }
+
+            var named = SaveBackups.List(copies).Single(b => b.name == "Before the hunt"); // a name keeps it
+            SaveBackups.Restore(store, copies, named.path);
+            CollectionAssert.AreEqual(new byte[] { 1 }, File.ReadAllBytes(picture));
+            SaveBackups.Delete(named.path);
+            Assert.IsFalse(File.Exists(named.PicturePath));
+        }
+
+        [Test]
+        public void TheCloudHoldsThePlayersOwnBackupsFirst()
+        {
+            SaveBackup Local(string file, string name = "") => new SaveBackup { path = file + ".ember", name = name };
+            var cloud = new System.Collections.Generic.List<LastEmber.Net.CloudBackups.Entry>
+                { new LastEmber.Net.CloudBackups.Entry { file = "1-manual", parts = 2 }, new LastEmber.Net.CloudBackups.Entry { file = "2-save", parts = 1 } };
+            var kept = LastEmber.Net.CloudBackups.Choose(cloud, new System.Collections.Generic.List<SaveBackup> { Local("4-save"), Local("3-save"), Local("0-save", "mine") }, 3);
+            CollectionAssert.AreEqual(new[] { "1-manual", "0-save", "4-save" }, kept.Select(e => e.file));
+            Assert.AreEqual(2, kept[0].parts); // already there: not sent again
+        }
+
+        [Test]
         public void OnlyOldAutomaticBackupsAreDropped()
         {
             Play(10);
             SaveBackups.Create(store, copies, BackupKind.Manual);
-            for (int i = 0; i < SaveBackups.KeptAutomatic + 3; i++)
+            for (int i = 0; i < SaveBackups.Kept + 3; i++)
             {
                 Play(20 + i);
                 SaveBackups.Create(store, copies, BackupKind.Session);
                 SaveBackups.Create(store, copies, BackupKind.Session); // not played since: no second copy
             }
             var all = SaveBackups.List(copies);
-            Assert.AreEqual(SaveBackups.KeptAutomatic, all.Count(b => b.kind == BackupKind.Session));
+            Assert.AreEqual(SaveBackups.Kept, all.Count(b => b.kind == BackupKind.Session));
             Assert.AreEqual(1, all.Count(b => b.kind == BackupKind.Manual));
         }
 

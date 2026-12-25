@@ -439,7 +439,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4017008744
-    m_Localized: Delete "{0}" and its saved progress? This cannot be undone.
+    m_Localized: Delete "{0}" and its saved progress? For 30 days you can bring it
+      back from "Deleted worlds".
     m_Metadata:
       m_Items: []
   - m_Id: 4017008745
@@ -6792,8 +6793,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 581783245467648
-    m_Localized: A backup is also made by itself when you start playing, before an
-      update and before you go back.
+    m_Localized: 'Backups are also made by themselves: at every save, every hour
+      of play, when a predator attacks, before an update and before you go back.'
     m_Metadata:
       m_Items: []
   - m_Id: 580583896821792
@@ -6851,6 +6852,112 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 581783287410696
     m_Localized: Someone is playing in this world now. Try again when nobody is.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171406581760
+    m_Localized: Automatic save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913408
+    m_Localized: Every hour of play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913409
+    m_Localized: A predator attacked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913410
+    m_Localized: "{0}  \xB7  Health {1}  \xB7  {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913411
+    m_Localized: Empty bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913412
+    m_Localized: '{0} and {1} more'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913413
+    m_Localized: 'Automatic: keep {0} of each kind'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913414
+    m_Localized: Older automatic backups are thrown away. The ones you made or named
+      always stay.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913415
+    m_Localized: '{0} MB on this computer'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913416
+    m_Localized: Open as new world
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913417
+    m_Localized: '{0} (day {1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913418
+    m_Localized: '"{0}" is now a world of its own, in your worlds list.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913419
+    m_Localized: Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913420
+    m_Localized: Name this backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913421
+    m_Localized: Before the big hunt...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913422
+    m_Localized: Save to a file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913423
+    m_Localized: Save the backup to a file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913424
+    m_Localized: Saved. A friend can open the file with "Import World" in the worlds
+      list.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913425
+    m_Localized: Deleted worlds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913426
+    m_Localized: Deleted worlds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913427
+    m_Localized: A deleted world can be brought back for 30 days.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913428
+    m_Localized: No deleted worlds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913429
+    m_Localized: '{0} days left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913430
+    m_Localized: Bring back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913431
+    m_Localized: Delete for good
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913432
+    m_Localized: Sure? Click again
     m_Metadata:
       m_Items: []
   references:

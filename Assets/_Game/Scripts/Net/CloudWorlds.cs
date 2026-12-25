@@ -133,9 +133,11 @@ namespace LastEmber.Net
             string path = $"{Collection}/{world.cloudId}";
             var doc = await Cloud.Get(path);
             if (doc == null || Cloud.Str(doc, "owner") != Cloud.Uid) return;
+            await CloudBackups.DeleteAll(doc);
             long parts = Cloud.Long(doc, "parts");
             for (int i = 0; i < parts; i++) await Cloud.Delete($"{path}/parts/{i}");
             await Cloud.Delete(path);
+            WorldLibrary.SetCloudId(world.id, null); // brought back, it gets a new copy
         }
 
         /// <summary>The save text of a cloud world.</summary>
@@ -324,7 +326,7 @@ namespace LastEmber.Net
             return null;
         }
 
-        private static string Pack(string text)
+        internal static string Pack(string text)
         {
             using var output = new MemoryStream();
             using (var zip = new GZipStream(output, System.IO.Compression.CompressionLevel.Optimal))
@@ -335,14 +337,14 @@ namespace LastEmber.Net
             return Convert.ToBase64String(output.ToArray());
         }
 
-        private static string Unpack(string packed)
+        internal static string Unpack(string packed)
         {
             using var zip = new GZipStream(new MemoryStream(Convert.FromBase64String(packed)), CompressionMode.Decompress);
             using var reader = new StreamReader(zip, Encoding.UTF8);
             return reader.ReadToEnd();
         }
 
-        private static List<string> Cut(string text, int size)
+        internal static List<string> Cut(string text, int size)
         {
             var parts = new List<string>();
             for (int i = 0; i < text.Length; i += size) parts.Add(text.Substring(i, Math.Min(size, text.Length - i)));

@@ -6515,6 +6515,110 @@ MonoBehaviour:
     m_Key: backup.inuse
     m_Metadata:
       m_Items: []
+  - m_Id: 717171406581760
+    m_Key: backup.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913408
+    m_Key: backup.hourly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913409
+    m_Key: backup.danger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913410
+    m_Key: backup.details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913411
+    m_Key: backup.bag.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913412
+    m_Key: backup.bag.more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913413
+    m_Key: backup.keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913414
+    m_Key: backup.keep.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913415
+    m_Key: backup.size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913416
+    m_Key: backup.asnew
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913417
+    m_Key: backup.asnew.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913418
+    m_Key: backup.asnew.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913419
+    m_Key: backup.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913420
+    m_Key: backup.name.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913421
+    m_Key: backup.name.placeholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913422
+    m_Key: backup.export
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913423
+    m_Key: backup.export.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913424
+    m_Key: backup.exported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913425
+    m_Key: world.deleted.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913426
+    m_Key: world.deleted.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913427
+    m_Key: world.deleted.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913428
+    m_Key: world.deleted.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913429
+    m_Key: world.deleted.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913430
+    m_Key: world.deleted.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913431
+    m_Key: world.deleted.forget
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717171456913432
+    m_Key: world.deleted.sure
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -49,9 +49,12 @@ namespace LastEmber.Core
         public static Season Season => SeasonAt(TotalHours);
 
         /// <summary>The season at any game hour.</summary>
-        public static Season SeasonAt(double totalHours)
+        public static Season SeasonAt(double totalHours) => SeasonAt(totalHours, SeasonShiftDays);
+
+        /// <summary>The season in a world that is not running, from its save.</summary>
+        public static Season SeasonAt(double totalHours, int shiftDays)
         {
-            int d = ((int)System.Math.Floor(totalHours / 24.0) + StartSeasonDayOffset) / System.Math.Max(1, DaysPerSeason);
+            int d = ((int)System.Math.Floor(totalHours / 24.0) + BaseSeasonDayOffset + shiftDays) / System.Math.Max(1, DaysPerSeason);
             return (Season)(((d % 4) + 4) % 4);
         }
 

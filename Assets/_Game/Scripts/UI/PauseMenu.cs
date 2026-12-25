@@ -121,7 +121,7 @@ namespace LastEmber.UI
         {
             var world = WorldLibrary.ActiveRecord;
             backups = BackupsWindow.Open(transform, world,
-                () => GameManager.Instance.Autosave() ? WorldLibrary.BackUp(world.id) : SaveResult.Failed,
+                () => GameManager.Instance.Autosave(BackupKind.Manual) ? SaveResult.Ok : SaveResult.Failed,
                 path =>
                 {
                     MainMenuUI.PendingRestore = (world.id, path); // leaving saves, so where you are now is backed up too

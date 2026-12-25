@@ -43,6 +43,11 @@ namespace LastEmber.Core
         /// <summary>The world is built and a loaded game has been put back.</summary>
         public bool WorldReady => worldReady;
         private float sinceSave;
+        private float sinceHourly, sinceDanger = float.MaxValue; // real seconds since the last such backup
+        [Tooltip("Real minutes of play between the hourly backups.")]
+        [SerializeField] private float hourlyBackupMinutes = 60f;
+        [Tooltip("Real minutes before another predator makes another backup.")]
+        [SerializeField] private float dangerBackupMinutes = 10f;
         private bool cheatsUsed;
         private readonly List<CheatHistoryEntrySave> cheatHistory = new List<CheatHistoryEntrySave>();
 
@@ -69,13 +74,30 @@ namespace LastEmber.Core
             worldReady = true;
         }
 
-        /// <summary>Saves without being asked. Nothing happens while dead or before the world is in place.</summary>
-        public bool Autosave()
+        /// <summary>
+        /// Saves without being asked, and backs the save up with a picture. Nothing happens while dead or before the world is in place.
+        /// </summary>
+        public bool Autosave(BackupKind kind = BackupKind.Save)
         {
             var player = PlayerContext.Local;
             if (!worldReady || player == null || player.Vitals.IsDead) return false;
             sinceSave = 0f;
-            return SaveService.SaveGame() == SaveResult.Ok;
+            if (SaveService.SaveGame() != SaveResult.Ok) return false;
+            var world = SaveService.SavingDisabled ? null : WorldLibrary.ActiveRecord; // a guest has nothing here to back up
+            if (world == null) return true;
+            if (kind == BackupKind.Save && sinceHourly > hourlyBackupMinutes * 60f) kind = BackupKind.Hourly;
+            if (kind == BackupKind.Hourly) sinceHourly = 0f;
+            WorldPictures.Take(WorldLibrary.FolderOf(world.id), player, kind == BackupKind.Danger);
+            var backup = WorldLibrary.BackUp(world.id, kind);
+            return kind != BackupKind.Manual || backup == SaveResult.Ok;
+        }
+
+        /// <summary>A predator turns on the player: the world as it is before it gets there.</summary>
+        private void OnDanger(Vector3 from)
+        {
+            if (sinceDanger < dangerBackupMinutes * 60f || SaveService.SavingDisabled) return;
+            sinceDanger = 0f;
+            Autosave(BackupKind.Danger);
         }
 
         /// <summary>The timer starts again after a save from the menu.</summary>
@@ -89,6 +111,8 @@ namespace LastEmber.Core
         private void TickAutosave()
         {
             if (Paused) return;
+            sinceHourly += Time.unscaledDeltaTime;
+            sinceDanger += Time.unscaledDeltaTime;
             sinceSave += Time.unscaledDeltaTime;
             if (sinceSave < autosaveMinutes * 60f) return;
             var player = PlayerContext.Local;
@@ -148,6 +172,7 @@ namespace LastEmber.Core
             GameEvents.OnPlayerDied += OnDied;
             GameEvents.OnDayStarted += OnDawn;
             GameEvents.OnNightStarted += OnNightfall;
+            GameEvents.OnDanger += OnDanger;
         }
 
         private void OnDisable()
@@ -156,6 +181,7 @@ namespace LastEmber.Core
             GameEvents.OnPlayerDied -= OnDied;
             GameEvents.OnDayStarted -= OnDawn;
             GameEvents.OnNightStarted -= OnNightfall;
+            GameEvents.OnDanger -= OnDanger;
         }
 
         private void OnDestroy()
@@ -193,7 +219,7 @@ namespace LastEmber.Core
             DeathTime = Time.unscaledTime;
             // One life: the world ends with you. Autosave skips a dead player, so nothing writes it back.
             var world = GameSession.Level.oneLife ? WorldLibrary.ActiveRecord : null;
-            if (world != null) WorldLibrary.DeleteWorld(world.id);
+            if (world != null) WorldLibrary.DeleteWorld(world.id, true);
         }
 
         [Tooltip("Metres in front of the player the Christmas figurine is set down.")]

@@ -22,6 +22,7 @@ namespace LastEmber.Core
         public string privacy;     // WorldPrivacy name; empty in older catalogs = Solo
         public bool alwaysOpen;    // friends may play it while the owner is away
         public bool pvp;           // players may hurt each other (off by default)
+        public string deletedAtUtc; // only in the list of deleted worlds
     }
 
     /// <summary>Who may play a world: only its owner, friends with its code, or anyone from the public list.</summary>
@@ -33,6 +34,7 @@ namespace LastEmber.Core
         public string format;
         public int version;
         public List<WorldRecord> worlds = new List<WorldRecord>();
+        public List<WorldRecord> deleted = new List<WorldRecord>(); // kept for a while, see DeletedDays
     }
 
     /// <summary>
@@ -126,7 +128,11 @@ namespace LastEmber.Core
             return true;
         }
 
-        public static bool DeleteWorld(string id)
+        /// <summary>How long a deleted world can be brought back.</summary>
+        public const int DeletedDays = 30;
+
+        /// <summary>Takes a world off the list. It can be brought back for <see cref="DeletedDays"/> days, unless it is gone for good.</summary>
+        public static bool DeleteWorld(string id, bool forGood = false)
         {
             EnsureLoaded();
             var entry = Find(id);
@@ -135,7 +141,15 @@ namespace LastEmber.Core
             try
             {
                 string folder = WorldFolder(entry.id);
-                if (Directory.Exists(folder)) Directory.Delete(folder, true);
+                if (forGood || !StoreForId(entry.id).HasSave)
+                {
+                    if (Directory.Exists(folder)) Directory.Delete(folder, true);
+                }
+                else
+                {
+                    entry.deletedAtUtc = DateTime.UtcNow.ToString("o");
+                    catalog.deleted.Add(entry); // its files stay where they are
+                }
                 catalog.worlds.Remove(entry);
                 if (activeWorldId == id) activeWorldId = null;
                 Persist();
@@ -148,8 +162,58 @@ namespace LastEmber.Core
             }
         }
 
+        /// <summary>The deleted worlds that can still be brought back, newest first.</summary>
+        public static List<WorldRecord> DeletedWorlds()
+        {
+            EnsureLoaded();
+            var result = catalog.deleted.ConvertAll(Clone);
+            result.Sort((a, b) => string.CompareOrdinal(b.deletedAtUtc, a.deletedAtUtc));
+            return result;
+        }
+
+        public static int DaysUntilGone(WorldRecord world) =>
+            Mathf.Max(0, Mathf.CeilToInt((float)(DeletedAt(world).AddDays(DeletedDays) - DateTime.UtcNow).TotalDays));
+
+        private static DateTime DeletedAt(WorldRecord world) =>
+            DateTime.TryParse(world.deletedAtUtc, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out var at)
+                ? at.ToUniversalTime() : DateTime.UtcNow;
+
+        public static bool RestoreDeleted(string id)
+        {
+            EnsureLoaded();
+            var entry = catalog.deleted.Find(w => w.id == id);
+            if (entry == null) return false;
+            catalog.deleted.Remove(entry);
+            entry.deletedAtUtc = null;
+            // deleted offline, it may have come back from the cloud meanwhile: this one is then a world of its own
+            if (catalog.worlds.Exists(w => !string.IsNullOrEmpty(entry.cloudId) && w.cloudId == entry.cloudId)) entry.cloudId = null;
+            catalog.worlds.Add(entry);
+            Persist();
+            return true;
+        }
+
+        /// <summary>Removes a deleted world's files too.</summary>
+        public static bool Forget(string id)
+        {
+            EnsureLoaded();
+            var entry = catalog.deleted.Find(w => w.id == id);
+            if (entry == null) return false;
+            try
+            {
+                if (Directory.Exists(WorldFolder(id))) Directory.Delete(WorldFolder(id), true);
+                catalog.deleted.Remove(entry);
+                Persist();
+                return true;
+            }
+            catch (Exception e) when (IsFileError(e))
+            {
+                Debug.LogWarning("Could not delete world: " + e.Message);
+                return false;
+            }
+        }
+
         /// <summary>Imports a validated .ember save as a new world without replacing another world.</summary>
-        public static SaveResult ImportWorld(string source, out WorldRecord imported)
+        public static SaveResult ImportWorld(string source, out WorldRecord imported, string name = null)
         {
             imported = null;
             EnsureLoaded();
@@ -161,7 +225,9 @@ namespace LastEmber.Core
             var result = store.Write(data);
             if (result != SaveResult.Ok) return result;
 
-            string name = Path.GetFileNameWithoutExtension(source);
+            name ??= Path.GetFileNameWithoutExtension(source);
+            string picture = Path.ChangeExtension(source, SaveBackups.PictureExtension); // a backup has one
+            if (File.Exists(picture)) WorldPictures.Replace(WorldFolder(id), File.ReadAllBytes(picture));
             if (string.IsNullOrWhiteSpace(name)) name = "Imported World";
             var entry = new WorldRecord
             {
@@ -188,7 +254,13 @@ namespace LastEmber.Core
             return StoreForId(id).Export(destination);
         }
 
-        private static string BackupFolder(string id) => Path.Combine(WorldFolder(id), "Backups"); // deleted with the world
+        public static string BackupFolder(string id) => Path.Combine(WorldFolder(id), "Backups"); // deleted with the world
+
+        /// <summary>This file exists while a world that came from the cloud still lacks its backups.</summary>
+        public static string CloudBackupsWaiting(string id) => Path.Combine(BackupFolder(id), "cloud.waiting");
+
+        /// <summary>The world's own folder: its save and its pictures.</summary>
+        public static string FolderOf(string id) => WorldFolder(id);
 
         public static SaveResult BackUp(string id, BackupKind kind = BackupKind.Manual)
         {
@@ -295,10 +367,14 @@ namespace LastEmber.Core
             if (result != SaveResult.Ok) return result;
             WorldRecord entry = null;
             foreach (var world in catalog.worlds) if (world.cloudId == cloudId) entry = world;
-            bool added = entry == null;
+            entry ??= catalog.deleted.Find(w => w.cloudId == cloudId); // deleted here but not in the cloud
+            bool added = entry == null || !catalog.worlds.Contains(entry);
             entry ??= new WorldRecord { id = Guid.NewGuid().ToString("N"), createdAtUtc = DateTime.UtcNow.ToString("o"), cloudId = cloudId };
             result = StoreForId(entry.id).WriteText(text);
             if (result != SaveResult.Ok) return result;
+            catalog.deleted.Remove(entry);
+            entry.deletedAtUtc = null;
+            WorldPictures.Replace(WorldFolder(entry.id), null); // they showed the older save
             entry.name = CleanName(name);
             entry.seed = data.seed;
             entry.species = HumanTypes.Parse(data.species).ToString();
@@ -307,7 +383,16 @@ namespace LastEmber.Core
             entry.savedAtUtc = data.savedAtUtc ?? string.Empty;
             entry.privacy = privacy.ToString();
             entry.alwaysOpen = alwaysOpen;
-            if (added) catalog.worlds.Add(entry);
+            if (added)
+            {
+                catalog.worlds.Add(entry);
+                try
+                {
+                    Directory.CreateDirectory(BackupFolder(entry.id));
+                    File.WriteAllText(CloudBackupsWaiting(entry.id), "");
+                }
+                catch (Exception e) when (IsFileError(e)) { Debug.LogWarning("The cloud backups will not come: " + e.Message); }
+            }
             Persist();
             return SaveResult.Ok;
         }
@@ -328,6 +413,9 @@ namespace LastEmber.Core
                 catalogIsNewer = false;
                 if (catalog.worlds == null) catalog.worlds = new List<WorldRecord>();
                 catalog.worlds.RemoveAll(w => w == null || !IsSafeId(w.id));
+                catalog.deleted ??= new List<WorldRecord>();
+                catalog.deleted.RemoveAll(w => w == null || !IsSafeId(w.id));
+                foreach (var old in catalog.deleted.FindAll(w => DeletedAt(w).AddDays(DeletedDays) < DateTime.UtcNow)) Forget(old.id);
                 return;
             }
 
@@ -460,7 +548,8 @@ namespace LastEmber.Core
             cloudId = source.cloudId,
             privacy = source.privacy,
             alwaysOpen = source.alwaysOpen,
-            pvp = source.pvp
+            pvp = source.pvp,
+            deletedAtUtc = source.deletedAtUtc
         };
 
         private static bool IsFileError(Exception e) =>

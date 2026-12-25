@@ -15,6 +15,8 @@ namespace LastEmber.Net
         [Min(5)] public int requestTimeoutSeconds = 20;
         [Tooltip("A world is cut into parts this long (characters) to stay under the 1 MB document limit.")]
         [Min(10000)] public int worldPartChars = 700000;
+        [Tooltip("Backups kept in the cloud for each world.")]
+        [Min(0)] public int cloudBackups = 5;
         [Tooltip("While playing, the world is uploaded at most this often (minutes); always when leaving.")]
         [Min(1f)] public float uploadMinutes = 5f;
         [Tooltip("The player running an always-open world says so this often (seconds).")]

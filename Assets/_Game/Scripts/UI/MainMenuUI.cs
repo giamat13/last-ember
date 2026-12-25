@@ -166,10 +166,11 @@ namespace LastEmber.UI
 
             var footer = UIFactory.Rect("WorldActions", panel);
             footer.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 55f), new Vector2(940f, 62f));
+                new Vector2(0f, 55f), new Vector2(1000f, 62f));
             UIFactory.HorizontalList(footer, 12f, TextAnchor.MiddleCenter);
             UIFactory.Button("CreateWorld", footer, Loc.Get("world.create"), ShowCreate, 245f, 58f, 22f);
             UIFactory.Button("ImportWorld", footer, Loc.Get("world.import"), ImportWorld, 245f, 58f, 22f);
+            UIFactory.Button("DeletedWorlds", footer, Loc.Get("world.deleted.button"), () => ShowDeleted(), 245f, 58f, 22f);
             UIFactory.Button("Back", footer, Loc.Get("menu.back"), ShowMain, 190f, 58f, 22f);
 
             worldMessage = UIFactory.Text("WorldMessage", panel, "", 18f, UIFactory.Ember, TextAlignmentOptions.Center);
@@ -255,6 +256,7 @@ namespace LastEmber.UI
                 if (worldsScreen == null || !worldsScreen.gameObject.activeSelf) return;
                 worldMessage.text = Loc.Get("cloud.synced");
                 if (changed > 0 && modal == null) RefreshWorldList();
+                await CloudBackups.Sync();
             }
             catch (LastEmber.Net.CloudException e)
             {
@@ -684,7 +686,7 @@ namespace LastEmber.UI
         private void ShowBackups(WorldRecord world, string message = "")
         {
             CloseModal();
-            modal = (RectTransform)BackupsWindow.Open(root, world, () => WorldLibrary.BackUp(world.id), path => RestoreBackup(world, path, false), message).transform;
+            modal = (RectTransform)BackupsWindow.Open(root, world, () => WorldLibrary.BackUp(world.id), path => RestoreBackup(world, path, false), message, RefreshWorldList).transform;
         }
 
         private bool restoring;
@@ -891,6 +893,43 @@ namespace LastEmber.UI
             UIFactory.Button("CancelDelete", buttons, Loc.Get("menu.back"), CloseModal, 190f, 56f, 22f);
         }
 
+        /// <summary>Deleted worlds that can still be brought back.</summary>
+        private void ShowDeleted()
+        {
+            var worlds = WorldLibrary.DeletedWorlds();
+            var panel = OpenModal("DeletedModal", Loc.Get("world.deleted.title"), 780f);
+            var help = UIFactory.Text("Help", panel, Loc.Get(worlds.Count == 0 ? "world.deleted.none" : "world.deleted.help"), 20f, UIFactory.InkDim, TextAlignmentOptions.Center);
+            help.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(680f, 50f));
+            var list = ModalList(panel, 160f);
+            // shortcut: shows the newest that fit, the rest appear as these go; a scroll list if people delete more than that in a month
+            foreach (var world in worlds.Take(7))
+            {
+                var row = UIFactory.Rect("Deleted", list);
+                row.sizeDelta = new Vector2(680f, 58f);
+                UIFactory.HorizontalList(row, 8f, TextAnchor.MiddleRight);
+                var name = UIFactory.Text("Name", row, "", 21f, UIFactory.Ink, TextAlignmentOptions.Left);
+                name.text = $"{world.name}\n<size=75%><color=#EDE3D18C>{Loc.Format("world.deleted.left", WorldLibrary.DaysUntilGone(world))}</color></size>";
+                name.rectTransform.sizeDelta = new Vector2(330f, 56f);
+                name.textWrappingMode = TextWrappingModes.NoWrap;
+                name.overflowMode = TextOverflowModes.Ellipsis;
+                UIFactory.Button("BringBack", row, Loc.Get("world.deleted.back"), () =>
+                {
+                    WorldLibrary.RestoreDeleted(world.id);
+                    RefreshWorldList();
+                    ShowDeleted();
+                }, 170f, 50f, 19f);
+                Button forget = null;
+                bool sure = false;
+                forget = UIFactory.Button("Forget", row, Loc.Get("world.deleted.forget"), () =>
+                {
+                    if (!sure) { sure = true; forget.SetLabel(Loc.Get("world.deleted.sure")); return; }
+                    WorldLibrary.Forget(world.id);
+                    ShowDeleted();
+                }, 160f, 50f, 17f);
+            }
+            WhatsNew.Place(UIFactory.Button("Back", panel, Loc.Get("menu.back"), CloseModal, 240f, 56f, 22f), 0.5f, 0f, 30f, 240f);
+        }
+
         private void OnDestroy() => LastEmber.Net.Cloud.Changed -= ShowAccountName;
 
         private async void ResumeAccount()
@@ -987,7 +1026,7 @@ namespace LastEmber.UI
             modalWorldId = null;
         }
 
-        private static string SafeFileName(string name)
+        internal static string SafeFileName(string name)
         {
             foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
             name = name.Replace('/', '_').Replace('\\', '_');
