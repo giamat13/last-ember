@@ -225,6 +225,6 @@ Advanced shaders switch on Low (Editor, 2560x1248, 2026-12-23): forest 48 -> 37,
 - Replay recording (BETA, off by default, `ReplayRecorder`, docs/REPLAY.md). Always-open worlds: permanent code shown, kept in the list after joining, ONLINE tag. No statistics popup (on by default, off switch in Settings).
 - Not tried in a running game by us.
 
-## Release v0.4.3.0 (2026-12-25, not published yet)
+## Release v0.4.3.0 (2026-12-25)
 - First of the tribe, swapping, change version, menus by keys and gamepad, pause does not stop an open world. 394/394 edit-mode tests.
 - Not checked: two computers over the internet, a real gamepad, a real Android phone, FPS with a full tribe.
