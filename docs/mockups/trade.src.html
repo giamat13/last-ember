@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Last Ember – trade screen mockup</title><style>
+:root{--night:#17120e;--ink:#efe4d0;--dim:#b3a48c;--ember:#e8762e;--tan:#a98257;--hide:#5b4128;--moss:#9dbb6a;--blood:#d0614a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;overflow:hidden;font-family:Arial,'Liberation Sans',sans-serif;color:var(--ink);height:100vh}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;overflow:hidden;background:var(--night) url(BACKDROP) center/cover}
+#stage:before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(12,9,7,.55),rgba(12,9,7,.82) 45%,rgba(12,9,7,.96))}
+#stage>*{position:absolute}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
+h1{font-size:40px;font-variant:small-caps;font-weight:400;letter-spacing:1px}
+.who{top:30px;width:560px}.who.me{left:48px}.who.them{right:48px;text-align:right}
+.who p{color:var(--dim);font-size:19px;margin-top:6px}
+.bar{height:6px;width:240px;background:#ffffff1f;margin-top:12px;border-radius:3px;overflow:hidden}.them .bar{margin-left:auto}
+.bar i{display:block;height:100%;background:var(--tan);transition:width .3s}
+.hide{top:150px;width:610px;height:360px}.hide.me{left:48px}.hide.them{right:48px}
+.hide svg{position:absolute;inset:0;filter:drop-shadow(0 18px 18px #000a)}
+.hide h2{position:absolute;top:72px;width:100%;text-align:center;font-size:22px;font-weight:400;font-variant:small-caps;color:#fbeed7}
+.laid{position:absolute;inset:104px 60px 46px;display:flex;flex-wrap:wrap;gap:12px;align-content:center;justify-content:center}
+.laid .none{color:#e9d9bfb0;font-size:18px;text-align:center;max-width:320px;line-height:1.5}
+.put{position:relative;width:104px;height:104px;animation:drop .22s ease-out}
+.put img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 5px #0009)}
+.n{position:absolute;right:2px;bottom:0;font-size:20px;font-weight:700;text-shadow:0 0 4px #000,0 0 4px #000}
+@keyframes drop{from{transform:translateY(-18px) scale(1.12);opacity:0}}
+.bark{background:#e6d8bb;color:#2c2016;padding:9px 14px;font-size:17px;line-height:1.3;text-align:left;width:232px;animation:drop .22s ease-out;clip-path:polygon(0 8%,4% 0,97% 4%,100% 90%,95% 100%,3% 95%)}
+.bark small{display:block;font-size:14px;color:#6d5234}
+#mid{left:658px;width:284px;top:150px;height:360px;text-align:center}
+#beam{height:96px}#beam g{transition:transform .45s cubic-bezier(.3,1.5,.5,1);transform-origin:142px 34px}
+#verdict{font-size:19px;min-height:52px;line-height:1.35;margin:4px 0 12px}
+#seal{width:150px;height:150px;border-radius:50%;position:relative;background:radial-gradient(#7a3a16,#4a230f);margin:0 auto;display:block;font-size:22px;font-variant:small-caps}
+#seal svg{position:absolute;inset:-9px;width:168px;height:168px;transform:rotate(-90deg)}
+#seal circle{fill:none;stroke:var(--ember);stroke-width:8;stroke-dasharray:490;stroke-dashoffset:490}
+#seal.holding circle{stroke-dashoffset:0;transition:stroke-dashoffset .8s linear}
+#seal:disabled{filter:grayscale(1);opacity:.45;cursor:default}
+.bag{top:530px;width:610px;height:310px}.bag.me{left:48px}.bag.them{right:48px}
+.tabs{display:flex;gap:26px;height:40px}.tabs button{font-size:22px;font-variant:small-caps;color:var(--dim);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ember)}
+.grid{display:grid;grid-template-columns:repeat(7,80px);gap:8px;margin-top:14px;max-height:256px;overflow:auto;padding:4px}
+.cell{width:80px;height:80px;position:relative;background:#e9d3ad33;border-radius:14px 18px 13px 17px}
+.cell:hover{background:#e9d3ad55}.cell img{width:100%;height:100%;padding:7px;object-fit:contain}
+.cell.out{opacity:.28}
+.lore{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;max-height:256px;overflow:auto;padding:4px}
+.lore button{background:#ffffff0f;text-align:left;padding:10px 14px;font-size:17px;border-radius:12px;min-height:58px}
+.lore button:hover{background:#ffffff24}.lore small{display:block;color:var(--dim);font-size:14px}
+.lore button:disabled{opacity:.4;cursor:default}
+#tip{left:48px;bottom:22px;font-size:19px;color:var(--dim)}
+#foot{right:48px;bottom:14px;display:flex;gap:12px}
+.plain{background:#ffffff14;padding:11px 22px;font-size:18px;border-radius:10px}.plain:hover{background:#ffffff2b}
+#ask{right:48px;bottom:66px;width:610px;background:#211a14f5;padding:18px;display:none;flex-wrap:wrap;gap:8px;z-index:3}
+#ask.open{display:flex}#ask p{width:100%;color:var(--dim)}
+.fly{position:absolute;width:104px;height:104px;transition:transform .8s cubic-bezier(.4,0,.2,1);z-index:5;pointer-events:none}
+#demo{position:fixed;left:8px;top:8px;z-index:9;display:flex;gap:6px;font-size:13px}#demo button{background:#000b;padding:6px 10px}#demo button[aria-pressed=true]{background:var(--ember);color:#000}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:0s!important}#seal.holding circle{transition:stroke-dashoffset .8s linear!important}}
+</style></head><body>
+<div id="demo"><button id="dp">Mockup: person of the tribe</button><button id="df">Mockup: friend (co-op)</button></div>
+<main id="stage">
+<header class="who me"><h1>You</h1><p id="mw"></p><div class="bar"><i id="mb"></i></div></header>
+<header class="who them"><h1 id="tname"></h1><p id="tstate"></p><p id="tw"></p><div class="bar"><i id="tb"></i></div></header>
+<section class="hide me"><h2>You give</h2><div class="laid" id="give"></div></section>
+<section class="hide them"><h2 id="theirh"></h2><div class="laid" id="take"></div></section>
+<section id="mid">
+ <svg id="beam" viewBox="0 0 284 96" width="284" aria-hidden="true"><path d="M142 34L126 92h32z" fill="#5b4128"/><g id="tilt" stroke="#d9c29b" stroke-width="5" stroke-linecap="round" fill="none"><path d="M36 34h212"/><path d="M36 34l-20 34h40z M248 34l-20 34h40z" stroke-width="2"/></g><circle cx="142" cy="34" r="7" fill="#e8762e"/></svg>
+ <p id="verdict" aria-live="polite"></p>
+ <button id="seal"><svg viewBox="0 0 168 168"><circle cx="84" cy="84" r="78"/></svg><span id="seallabel"></span></button>
+</section>
+<section class="bag me" id="bm"></section><section class="bag them" id="bt"></section>
+<p id="tip">Click: one. Shift or right click: all. Click on the hide to take back.</p>
+<div id="ask"><p>Come with me, or live at the camp?</p><button class="plain">Follow me</button><button class="plain">Wait here</button><button class="plain">Live at camp</button><p>Work</p><button class="plain">What is needed</button><button class="plain">Wood</button><button class="plain">Food</button><button class="plain">Water</button><button class="plain">Cook</button><button class="plain">Craft</button><button class="plain">Hunt</button><button class="plain">Fish</button></div>
+<div id="foot"><button class="plain" id="clear">Take everything back</button><button class="plain" id="askb">Ask of Ulla</button><button class="plain">Close (Esc)</button></div>
+</main>
+<script>
+const ICON=/*ICONS*/{};
+// hide outlines: an uneven skin with a stitched inner edge
+const skin=flip=>`<svg viewBox="0 0 610 360" ${flip?'style="transform:scaleX(-1)"':''}><path d="M38 40Q96 6 160 28Q300 4 446 24Q540 0 588 44Q566 100 592 170Q604 240 570 278Q594 330 548 348Q486 322 420 342Q300 356 180 338Q96 362 44 336Q52 292 24 256Q4 180 30 124Q6 80 38 40Z" fill="#6b4a2d" stroke="#2f2013" stroke-width="5"/><path d="M62 62Q180 40 305 46Q440 38 552 58Q540 160 558 240Q540 310 520 318Q340 330 90 314Q44 220 56 160Z" fill="#5b3f27" stroke="#c9a877" stroke-width="2" stroke-dasharray="9 11"/></svg>`;
+document.querySelectorAll('.hide').forEach(h=>h.insertAdjacentHTML('afterbegin',skin(h.classList.contains('them'))));
+const T=(id,i,name,count,kg,worth)=>({id,i,name,count,kg,worth});
+const L=(id,name,about,worth,known)=>({id,name,about,worth,known});
+const fresh=()=>({
+ me:{things:[T('a','cooked_meat','Cooked meat',4,.4,3),T('b','flint','Flint',7,.3,1),T('c','flint_blade','Flint blade',2,.1,2),T('d','hide','Hide',3,2,3),T('e','berries','Berries',9,.1,.5),T('f','bone','Bone',5,.3,1),T('g','antler','Antler',1,.8,3),T('h','bone_needle','Bone needle',1,.05,3),T('i','hazelnuts','Hazelnuts',8,.1,.5),T('j','log','Log',3,3,1),T('k','chanterelle','Chanterelle',5,.05,1),T('w',null,'Your wolf',1,0,12)],
+  lore:[L('r1','Bone needle','Idea: how to make it',4),L('r2','Ember carrier','Idea: carry fire with you',5),L('m1','Death cap','Mushroom: it kills',5),L('m2','Chanterelle','Mushroom: good to eat',2,true),L('m3','Liberty cap','Mushroom: it brings visions',3),L('r3','Birch bark cup','Idea: drink something hot',2,true)],cap:30},
+ them:{things:[T('p','fur_coat','Fur coat',1,3,9),T('q','fat','Fat',4,.3,2),T('r','arrow','Arrow',12,.05,.5),T('s','morel','Morel',3,.05,1),T('t','feather','Feather',6,.01,.5),T('u','basket','Basket',1,.8,4),T('v','birch_bark','Birch bark',5,.1,.5)],
+  lore:[L('x1','Fishing rod','Idea: how to make it',5),L('x2','That white mushroom','Mushroom: you do not know it yet',5),L('x3','Bow','Idea: how to make it',8),L('x4','Fly agaric','Mushroom: it makes you sick',3,true)],cap:30}});
+let friend=false,data,give,take,tab,agreed=false,theyAgree=false,timer;
+const $=id=>document.getElementById(id), name=()=>friend?'Tamar':'Ulla';
+function reset(){data=fresh();give={};take={};tab={me:'things',them:'things'};agreed=theyAgree=false;draw()}
+const sum=(side,picked,f)=>[...data[side].things,...data[side].lore].reduce((s,x)=>s+(picked[x.id]||0)*f(x),0);
+const weight=side=>data[side].things.reduce((s,x)=>s+x.count*x.kg,0);
+const icon=x=>x.i?`<img src="${ICON[x.i]}" alt="${x.name}">`:`<span style="display:block;padding-top:28px;font-size:17px">${x.name}</span>`;
+function add(side,x,all){if(agreed)return;const p=side==='me'?give:take,max=x.count||1,n=p[x.id]||0;
+ const next=n>=max?0:all?max:n+1;next?p[x.id]=next:delete p[x.id];theyAgree=false;draw();}
+function back(side,x,all){if(agreed)return;const p=side==='me'?give:take;all||p[x.id]<2?delete p[x.id]:p[x.id]--;theyAgree=false;draw()}
+function el(tag,cls,html){const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e}
+function press(e,fn){e.onclick=ev=>fn(ev.shiftKey);e.oncontextmenu=ev=>{ev.preventDefault();fn(true)}}
+function hint(e,text){e.onmouseenter=e.onfocus=()=>$('tip').textContent=text}
+function laid(box,side,p){box.innerHTML='';
+ for(const x of [...data[side].things,...data[side].lore]){const n=p[x.id];if(!n)continue;
+  const e=x.count?el('button','put',icon(x)+(n>1?`<b class="n">${n}</b>`:'')):el('button','bark',`${x.name}<small>${x.about}</small>`);
+  e.dataset.id=x.id;press(e,all=>back(side,x,all));hint(e,x.name+': take back');box.append(e)}
+ if(!box.children.length)box.innerHTML=`<p class="none">${side==='me'?'Lay things or know-how here':friend?'Tamar has not laid anything yet':'Pick what you would like from Ulla'}</p>`}
+function bag(side){const box=$(side==='me'?'bm':'bt'),p=side==='me'?give:take;const top=box.firstChild?box.querySelector('.grid,.lore').scrollTop:0;box.innerHTML='';
+ const mineTurn=side==='me'||!friend;
+ const tabs=el('div','tabs','');for(const [k,label] of [['things','Things'],['lore','Know-how']]){const b=el('button','',label);b.setAttribute('aria-selected',tab[side]===k);b.onclick=()=>{tab[side]=k;draw()};tabs.append(b)}box.append(tabs);
+ if(!mineTurn){box.append(el('p','lore','Their bag is theirs: you see only what they lay on the hide.'));return}
+ const list=el('div',tab[side]==='things'?'grid':'lore','');
+ for(const x of data[side][tab[side]]){const n=p[x.id]||0;let e;
+  if(tab[side]==='things'){const left=x.count-n;e=el('button','cell'+(left?'':' out'),icon(x)+(left>1?`<b class="n">${left}</b>`:''));hint(e,`${x.name}: ${x.kg} kg each`);press(e,all=>add(side,x,all))}
+  else{e=el('button','',`${x.name}<small>${x.known?(side==='me'?name()+' already knows this':'You already know this'):n?'On the hide':x.about}</small>`);e.disabled=!!x.known;e.onclick=()=>add(side,x)}
+  list.append(e)}
+ box.append(list);list.scrollTop=top}
+function draw(){
+ $('tname').textContent=name();$('theirh').textContent=name()+' gives';
+ $('tstate').textContent=friend?'A friend. You both agree, then it is swapped.':'Gatherer, careful. Healthy, a little hungry. Following you.';
+ laid($('give'),'me',give);laid($('take'),'them',take);bag('me');bag('them');
+ for(const [s,w,b,p,g,o] of [['me','mw','mb',give,take,'them'],['them','tw','tb',take,give,'me']]){
+  const after=weight(s)-sum(s,p,x=>x.kg||0)+sum(o,g,x=>x.kg||0);
+  $(w).textContent=`Carries ${after.toFixed(1)} of ${data[s].cap} kg`;$(b).style.width=Math.min(100,after/data[s].cap*100)+'%';$(b).style.background=after>data[s].cap?'var(--blood)':''}
+ $('askb').style.display=friend?'none':'';$('dp').setAttribute('aria-pressed',!friend);$('df').setAttribute('aria-pressed',friend);
+ const g=sum('me',give,x=>x.worth),t=sum('them',take,x=>x.worth),some=g+t>0,v=$('verdict');let ok=some;
+ const tilt=some?Math.max(-14,Math.min(14,(t-g)*2)):0;$('tilt').style.transform=`rotate(${tilt}deg)`;$('beam').style.visibility=friend?'hidden':'visible';
+ if(friend){v.textContent=agreed?'You agreed. Waiting for Tamar.':theyAgree?'Tamar agrees. Look, then agree too.':some?'When it looks right, hold to agree.':'Both of you lay things down.';v.style.color=theyAgree?'var(--moss)':''}
+ else{const need=t*.85;ok=some&&g>=need;v.textContent=!some?'Lay something on a hide.':!ok?(g<need*.5?'Ulla wants much more.':'Ulla wants a little more.'):g>t*1.4+1?'Very generous. Ulla is glad.':'Ulla thinks it is fair.';v.style.color=!some?'':ok?'var(--moss)':'var(--blood)'}
+ $('seal').disabled=!ok;$('seallabel').textContent=friend?(agreed?'Take it back':'Hold to agree'):'Hold to swap';}
+function swap(){const stage=$('stage').getBoundingClientRect(),k=stage.width/1600;
+ for(const [from,to] of [['give','take'],['take','give']]){const dx=$(to).getBoundingClientRect().x-$(from).getBoundingClientRect().x;
+  [...$(from).querySelectorAll('.put,.bark')].forEach(e=>{const r=e.getBoundingClientRect(),c=e.cloneNode(true);c.classList.add('fly');Object.assign(c.style,{left:(r.x-stage.x)/k+'px',top:(r.y-stage.y)/k+'px',animation:'none'});$('stage').append(c);e.style.visibility='hidden';
+   requestAnimationFrame(()=>requestAnimationFrame(()=>c.style.transform=`translateX(${dx/k}px)`));setTimeout(()=>c.remove(),850)})}
+ setTimeout(()=>{for(const [s,o,p] of [['me','them',give],['them','me',take]])for(const x of [...data[s].things,...data[s].lore]){const n=p[x.id];if(!n)continue;
+   if(!x.count){x.known=true;continue}x.count-=n;const has=data[o].things.find(y=>y.name===x.name);has?has.count+=n:data[o].things.push({...x,count:n,id:x.id+'_'})}
+  for(const s of ['me','them'])data[s].things=data[s].things.filter(x=>x.count);
+  give={};take={};agreed=theyAgree=false;draw();$('verdict').textContent='Swapped. You shake hands.'},850)}
+function seal(){if(!friend)return swap();if(agreed){agreed=false;clearTimeout(timer);return draw()}agreed=true;draw();timer=setTimeout(swap,theyAgree?100:1600)}
+let hold;const s=$('seal'),start=()=>{if(s.disabled||hold)return;if(friend&&agreed)return seal();s.classList.add('holding');hold=setTimeout(()=>{stop();seal()},800)},stop=()=>{clearTimeout(hold);hold=null;s.classList.remove('holding')};
+s.onpointerdown=start;s.onpointerup=s.onpointerleave=stop;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();start()}};s.onkeyup=stop;
+$('clear').onclick=()=>{if(agreed)return;give={};take={};draw()};$('askb').onclick=()=>$('ask').classList.toggle('open');
+function mode(f){friend=f;$('ask').classList.remove('open');clearTimeout(timer);reset();if(f){take={q:2};theyAgree=true;draw()}}
+$('dp').onclick=()=>mode(false);$('df').onclick=()=>mode(true);
+const fit=()=>$('stage').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1600,innerHeight/900)})`;onresize=fit;fit();reset();
+// for screenshots: ?demo lays a few things
+if(location.search==='?demo'){give={a:2,c:1,m1:1};take={q:2,x2:1};draw()}
+</script></body></html>
