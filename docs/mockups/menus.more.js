@@ -42,12 +42,14 @@ ACT['Backups']=(l,t)=>{const i=+t.dataset.i,b=SAVES[i];
  return show(cur),1};
 
 // ---- versions
+Object.assign(SW,{spd:0,mbs:2,night:0,own:1});
 const VER=[{v:'0.4.3.0',s:2},{v:'0.4.2.0',s:1},{v:'0.4.1.0',s:0},{v:'0.3.3.0',s:0}];
 let playing=0, loadingV=-1, got=0, unote='';
 S['Updates'][2]=()=>head('Version',VER[playing].v+', playing now')+close('Back')
  +at(64,170,720,VER.map((x,i)=>line('Version '+x.v,i==playing?'<span style="color:var(--moss)">playing now</span>':i==loadingV?bar(got,200):`<button class="plain" data-v="${i}">${x.s?'Play':'Download'}</button>`,x.s?'On this computer':'214 MB')).join(''))
- +at(900,170,600,`<h2>Updates</h2>${sw('pad','Download speed',['No limit','Limited'])}${sw('water','Only at night',['No','Yes'])}${sw('auto','Each version has its own worlds',['No','Yes'])}<div class="row" style="margin-top:24px">${btn('Check for updates','bark')}</div><p style="margin-top:14px">${unote}</p>`);
+ +at(900,170,600,`<h2>Updates</h2>${sw('spd','Download speed',['No limit','Limited'])}${SW.spd?sw('mbs','Up to, MB a second',['1','2','5','10']):''}${sw('night','Only at night',['No','Yes'])}${sw('own','Each version has its own worlds',['No','Yes'])}<div class="row" style="margin-top:24px">${btn('Check for updates','bark')}</div><p style="margin-top:14px">${unote}</p>`);
 ACT['Updates']=(l,t)=>{
+ if(t.parentNode.dataset.s=='spd'){SW.spd=l=='Limited'?1:0;return show(cur),1}
  if(t.dataset.v){const i=+t.dataset.v;if(VER[i].s){playing=i;unote='Restarting into '+VER[i].v+'. Worlds made in a newer version warn you first.'}
   else{loadingV=i;got=0;timer=setInterval(()=>{got+=4;if(got>=100){clearInterval(timer);VER[loadingV].s=1;loadingV=-1}show(cur)},120)}
   return show(cur),1}
