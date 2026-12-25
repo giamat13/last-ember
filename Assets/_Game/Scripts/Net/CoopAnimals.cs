@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LastEmber.AI;
+using LastEmber.Core;
 using LastEmber.Player;
 using LastEmber.World;
 using UnityEngine;
@@ -14,7 +15,7 @@ namespace LastEmber.Net
     /// </summary>
     public class CoopAnimals : MonoBehaviour
     {
-        private const string SnapChannel = "animals", HitChannel = "ahit", ButcherChannel = "abutcher", BloodChannel = "ablood";
+        private const string SnapChannel = "animals", HitChannel = "ahit", ButcherChannel = "abutcher", BloodChannel = "ablood", WolfChannel = "awolf", WolfSaysChannel = "awolfsay";
 
         private const int MaxArrows = 60; // numbers from the network are not trusted beyond this
 
@@ -26,7 +27,10 @@ namespace LastEmber.Net
         [SerializeField] private float followSpeed = 10f;
 
         [Serializable] private class Animal { public int id; public string kind; public Vector3 p; public float y, s, h; public bool dead; public int arrows; }
-        [Serializable] private class Snapshot { public Vector3 host; public List<Animal> a = new List<Animal>(); }
+        [Serializable] private class Wolf { public int id; public AnimalSave s; public float breath; public string name; public ulong owner, first; public bool spared; }
+        [Serializable] private class Snapshot { public Vector3 host; public List<Animal> a = new List<Animal>(); public List<Wolf> w = new List<Wolf>(); }
+        [Serializable] private class WolfDeed { public int id, act, animal; public float value; public ulong player; public bool atPlayer; public Vector3 at, way; }
+        [Serializable] private class WolfWords { public string key; public int kind; public string[] args; public Vector3 at; }
         [Serializable] private class Hit { public int id; public float damage; public bool fire, arrow; public Vector3 point, dir; }
 
         [Serializable] private class Blood { public Vector3 p; public float s; }
@@ -49,6 +53,14 @@ namespace LastEmber.Net
                 else if (target != null && target.TryGetComponent<PersonBrain>(out var person)) person.TakeHit(new HitInfo { Damage = damage, Point = target.position });
             };
             AnimalBrain.HitRemote = SendHit;
+            CompanionBrain.ActRemote = SendWolf;
+            CompanionBrain.SaidRemote = (id, key, kind, args, at) =>
+            {
+                ulong to = CoopNet.IsHost ? WolfMaster.ClientOf(id) : ulong.MaxValue;
+                if (to != ulong.MaxValue) CoopNet.Send(WolfSaysChannel, JsonUtility.ToJson(new WolfWords { key = key, kind = (int)kind, args = args, at = at }), to);
+            };
+            CoopNet.Listen(WolfChannel, OnWolf);
+            CoopNet.Listen(WolfSaysChannel, OnWolfSays);
             CoopNet.Listen(SnapChannel, OnSnapshot);
             CoopNet.Listen(HitChannel, OnHit);
             CoopNet.Listen(ButcherChannel, OnButcher);
@@ -92,6 +104,11 @@ namespace LastEmber.Net
             }
         }
 
+        private void LateUpdate()
+        {
+            foreach (var s in shown.Values) if (s.brain is CompanionBrain wolf) wolf.PoseSitting();
+        }
+
         private void SendSnapshot()
         {
             sendTimer -= Time.unscaledDeltaTime;
@@ -101,15 +118,28 @@ namespace LastEmber.Net
             if (me == null || Spawner == null) return;
             var snap = new Snapshot { host = me.transform.position };
             hostAnimals.Clear();
-            foreach (var list in new[] { Spawner.Hares, Spawner.Wolves, Spawner.Bears, Spawner.Cats, Spawner.Mammoths, Spawner.Reindeer })
+            foreach (var list in new[] { Spawner.Hares, Spawner.Wolves, Spawner.Bears, Spawner.Cats, Spawner.Mammoths, Spawner.Reindeer, Spawner.Pups })
                 foreach (var b in list)
                 {
                     if (b == null || !b.gameObject.activeSelf || b.Definition == null) continue;
                     int id = b.GetInstanceID();
                     hostAnimals[id] = b;
                     snap.a.Add(new Animal { id = id, kind = b.Definition.id, p = b.transform.position, y = b.transform.eulerAngles.y, s = b.CurrentSpeed, h = b.Health01, dead = b.IsDead, arrows = b.StuckArrows });
+                    if (b is CompanionBrain c) snap.w.Add(Tell(id, c));
                 }
             CoopNet.SendToGuests(SnapChannel, JsonUtility.ToJson(snap));
+        }
+
+        /// <summary>What the guests need to know of a wolf; who is who only as connections, never as player ids.</summary>
+        private static Wolf Tell(int id, CompanionBrain c)
+        {
+            var s = c.Capture("");
+            s.mode1 = (int)c.CurrentMode + 1;
+            var w = new Wolf { id = id, s = s, breath = c.Stamina, name = c.Tamed ? WolfMaster.NameOf(c.Owner) : "", owner = WolfMaster.ClientOf(c.Owner),
+                first = c.Given ? WolfMaster.ClientOf(c.FirstOwner) : ulong.MaxValue, spared = !c.Tamed || !CoopPermissions.Pvp || WolfMaster.IsPerson(c.Owner) };
+            if (WolfMaster.IsPerson(c.Owner)) w.owner = ulong.MaxValue; else s.owner = "";
+            s.firstOwner = "";
+            return w;
         }
 
         private static void OnSnapshot(ulong from, string text)
@@ -150,10 +180,19 @@ namespace LastEmber.Net
                 s.brain.ProxySpeed = a.s;
                 s.brain.ShowHealth(a.h);
                 s.brain.StuckArrows = Mathf.Clamp(a.arrows, 0, MaxArrows);
+                var wolf = s.brain as CompanionBrain;
+                var w = wolf != null ? snap.w?.Find(x => x != null && x.id == a.id) : null;
+                if (w?.s != null)
+                {
+                    bool mine = w.owner == CoopNet.MyId, first = w.first == CoopNet.MyId;
+                    wolf.ShowState(w.s, w.breath, w.name, mine, first, mine || first || w.spared);
+                }
                 if (a.dead && !s.dead)
                 {
                     s.dead = true;
-                    s.brain.Restore(new LastEmber.Core.AnimalSave { dead = true, position = a.p, yaw = a.y, diedAtHour = LastEmber.Core.GameClock.TotalHours, arrows = s.brain.StuckArrows });
+                    var body = wolf != null ? wolf.Capture("") : new AnimalSave(); // a wolf keeps its age, so its size
+                    body.dead = true; body.position = a.p; body.yaw = a.y; body.diedAtHour = GameClock.TotalHours; body.arrows = s.brain.StuckArrows;
+                    s.brain.Restore(body);
                 }
             }
             var gone = new List<int>();
@@ -187,6 +226,50 @@ namespace LastEmber.Net
             CoopNet.SendToHost(HitChannel, JsonUtility.ToJson(new Hit { id = id, damage = hit.Damage, fire = hit.Fire, arrow = hit.Arrow, point = hit.Point, dir = hit.Direction }));
         }
 
+        private static string IdOf(ulong client) => CoopModeration.ClientIds.TryGetValue(client, out var id) ? id : null;
+
+        /// <summary>Guest: what I do with a wolf, or tell mine to do, happens at the host.</summary>
+        private static void SendWolf(CompanionBrain wolf, CompanionBrain.Act act, float value, Component target, Vector3 at, Vector3 way)
+        {
+            int id = IdOf(wolf);
+            if (id == 0 || !CoopNet.IsGuest) return;
+            var d = new WolfDeed { id = id, act = (int)act, value = value, at = at, way = way };
+            if (target is AnimalBrain animal) d.animal = IdOf(animal);
+            else if (target != null && target.TryGetComponent<CoopAvatar>(out var player)) { d.atPlayer = true; d.player = player.OwnerClientId; }
+            CoopNet.SendToHost(WolfChannel, JsonUtility.ToJson(d));
+        }
+
+        private static void OnWolf(ulong from, string text)
+        {
+            if (instance == null || !CoopNet.IsHost) return;
+            WolfDeed d;
+            try { d = JsonUtility.FromJson<WolfDeed>(text); } catch (ArgumentException) { return; }
+            var who = CoopAvatar.Of(from);
+            if (d == null || who == null || !float.IsFinite(d.value) || !Finite(d.at) || !Finite(d.way) || !Enum.IsDefined(typeof(CompanionBrain.Act), d.act)) return;
+            if (!instance.hostAnimals.TryGetValue(d.id, out var b) || !(b is CompanionBrain wolf)) return;
+            var act = (CompanionBrain.Act)d.act;
+            bool byHand = act == CompanionBrain.Act.Feed || act == CompanionBrain.Act.Stroke;
+            if (byHand && (wolf.transform.position - who.transform.position).sqrMagnitude > HandRange * HandRange) return;
+            if (act == CompanionBrain.Act.Throw && (d.at - who.transform.position).sqrMagnitude > HandRange * HandRange) return;
+            Component target = null;
+            if (d.atPlayer) { var other = CoopAvatar.Of(d.player); if (other != null && CoopPermissions.Pvp) target = other.transform; else return; }
+            else if (d.animal != 0 && instance.hostAnimals.TryGetValue(d.animal, out var animal)) target = animal;
+            wolf.Do(act, d.value, IdOf(from), target, d.at, d.way);
+        }
+
+        private const float HandRange = 6f;
+        private static bool Finite(Vector3 v) => float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
+
+        private static void OnWolfSays(ulong from, string text)
+        {
+            if (CoopNet.IsHost || from != CoopNet.HostId) return;
+            WolfWords w;
+            try { w = JsonUtility.FromJson<WolfWords>(text); } catch (ArgumentException) { return; }
+            if (w?.key == null || !(w.key.StartsWith("msg.wolf.") || w.key.StartsWith("msg.pup.")) || !Enum.IsDefined(typeof(MessageKind), w.kind)) return;
+            try { GameEvents.Message(w.args != null && w.args.Length > 0 ? Loc.Format(w.key, w.args) : Loc.Get(w.key), (MessageKind)w.kind); } catch (FormatException) { }
+            if (w.key == "msg.pup.warn" && Finite(w.at)) GameEvents.Danger(w.at);
+        }
+
         private static void Butchered(int id)
         {
             if (CoopNet.IsGuest) CoopNet.SendToHost(ButcherChannel, id.ToString());
@@ -200,6 +283,8 @@ namespace LastEmber.Net
             try { h = JsonUtility.FromJson<Hit>(text); } catch (ArgumentException) { return; }
             if (h == null || !float.IsFinite(h.damage) || !float.IsFinite(h.point.x) || !float.IsFinite(h.dir.x)) return;
             if (!instance.hostAnimals.TryGetValue(h.id, out var b) || b == null || b.IsDead) return;
+            if (b is CompanionBrain wolf && !wolf.HurtBy(IdOf(from))) return;
+            b.HitByGuest();
             b.TakeHit(new HitInfo { Damage = Mathf.Clamp(h.damage, 0f, 500f), Fire = h.fire, Arrow = h.arrow && b.StuckArrows < MaxArrows, Point = h.point, Direction = h.dir });
         }
 

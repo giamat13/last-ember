@@ -130,6 +130,7 @@ namespace LastEmber.AI
 
         public IReadOnlyList<AnimalBrain> Hares => hares;
         public IReadOnlyList<AnimalBrain> Wolves => wolves;
+        public IReadOnlyList<AnimalBrain> Pups => pups;
         public IReadOnlyList<AnimalBrain> Bears => bears;
         public IReadOnlyList<AnimalBrain> Cats => cats;
         public IReadOnlyList<AnimalBrain> Mammoths => mammoths;
@@ -185,9 +186,12 @@ namespace LastEmber.AI
                     : s.kind == SmilodonKind ? smilodonPrefab : s.kind == MammothKind ? mammothPrefab : s.kind == ReindeerKind ? reindeerPrefab
                     : s.kind == PupKind ? pupPrefab : LegendPrefab(s.kind);
                 if (prefab == null) { waiting.RemoveAt(i); continue; }
-                // a following wolf may have been saved mid-swim: it comes back at your side
-                if (s.kind == PupKind && !s.dead && !s.stay && !s.sit && s.fedDays > 0 && PlayerContext.Local != null)
-                    s.position = PlayerContext.Local.transform.position;
+                // a following wolf may have been saved mid-swim: it comes back at its owner's side
+                if (s.kind == PupKind && !s.dead && !s.stay && !s.sit && s.fedDays > 0)
+                {
+                    var master = WolfMaster.Find(s.owner);
+                    if (master != null) s.position = master.transform.position;
+                }
                 if (!NavMesh.SamplePosition(s.position, out var hit, 4f, NavMesh.AllAreas)) continue;
                 var a = Spawn(prefab, hit.position);
                 a.Restore(s);
@@ -300,8 +304,9 @@ namespace LastEmber.AI
             var ctx = PlayerContext.Local;
             if (id == HareKind && ctx != null && !ShowingHostAnimals) RecordHareKill(ctx.transform.position);
             if (id != WolfKind || pupPrefab == null || ctx == null || ShowingHostAnimals) return;
-            foreach (var p in pups) if (p != null && p.gameObject.activeSelf) return;
-            foreach (var s in waiting) if (s.kind == PupKind && !s.dead) return;
+            // one at a time; a wolf that has gone to another owner does not count
+            foreach (var p in pups) if (p is CompanionBrain c && c.gameObject.activeSelf && !c.Given) return;
+            foreach (var s in waiting) if (s.kind == PupKind && !s.dead && !s.given) return;
             if (carried != null) return;
             if (Random.value >= orphanChance + orphanPerceptionBonus * ctx.Skills.Model.Perception01) return;
             Vector2 o = Random.insideUnitCircle.normalized * 8f;
@@ -377,6 +382,7 @@ namespace LastEmber.AI
         /// <summary>Back on its feet once the item leaves the bag (dropped, stored, lost) or it has had enough.</summary>
         private void TickCarried(PlayerContext ctx)
         {
+            if (settingDown) return;
             if (pupItem == null) return;
             var bag = ctx.Bag.Inventory;
             int held = bag.Count(pupItem);
@@ -400,7 +406,15 @@ namespace LastEmber.AI
             }
             foreach (var w in new List<WorldItem>(WorldItem.Dropped))
                 if (w != null && w.item == pupItem) { GameEvents.ItemTaken(w.netId, 0); Destroy(w.gameObject); }
-            if (!NavMesh.SamplePosition(ctx.transform.position + ctx.transform.forward, out var hit, 6f, NavMesh.AllAreas)) return; // in deep water: next frame
+            StandUp(ctx); // in deep water: next frame
+        }
+
+        private bool settingDown;
+
+        /// <summary>The carried one stands up beside you; null when there is no ground for it.</summary>
+        private CompanionBrain StandUp(PlayerContext ctx)
+        {
+            if (!NavMesh.SamplePosition(ctx.transform.position + ctx.transform.forward, out var hit, 6f, NavMesh.AllAreas)) return null;
             var s = carried;
             carried = null;
             s.carried = false;
@@ -408,6 +422,43 @@ namespace LastEmber.AI
             var a = Spawn(pupPrefab, hit.position);
             a.Restore(s);
             pups.Add(a);
+            return a as CompanionBrain;
+        }
+
+        /// <summary>The living, tame wolf in your bag, if any.</summary>
+        public bool CarriesTame => carried != null && !carried.dead && carried.tamedDay > 0;
+        public bool IsCarried(ItemDefinition item) => item != null && item == pupItem;
+        /// <summary>How a wolf looks in a bag or a swap window.</summary>
+        public ItemDefinition WolfItem => pupItem;
+
+        /// <summary>Out of the bag and onto its feet, to be handed to someone.</summary>
+        public CompanionBrain PutDown(PlayerContext ctx)
+        {
+            if (carried == null) return null;
+            settingDown = true;
+            var wolf = StandUp(ctx);
+            if (wolf != null) ctx.Bag.Inventory.Remove(pupItem, ctx.Bag.Inventory.Count(pupItem));
+            settingDown = false;
+            return wolf;
+        }
+
+        /// <summary>A person who had a wolf is gone. Dead: it goes back to the one who raised it. Left: it goes with them.</summary>
+        public void OwnerGone(PersonBrain person, bool died)
+        {
+            string id = WolfMaster.IdOf(person);
+            foreach (var a in pups.ToArray())
+            {
+                if (!(a is CompanionBrain c) || !c.gameObject.activeSelf || c.IsDead || c.Owner != id) continue;
+                if (died) c.GiveTo(c.FirstOwner);
+                else c.Despawn();
+            }
+            for (int i = waiting.Count - 1; i >= 0; i--)
+            {
+                var s = waiting[i];
+                if (s.kind != PupKind || s.dead || s.owner != id) continue;
+                if (died) { s.owner = s.firstOwner; s.given = false; }
+                else waiting.RemoveAt(i);
+            }
         }
 
         private void ClearWolves()
@@ -567,8 +618,9 @@ namespace LastEmber.AI
             {
                 var pup = pups[i] as CompanionBrain;
                 if (pup == null || (pup.transform.position - me).sqrMagnitude <= far || Visible(ctx, pup.transform.position)) continue;
-                if (pup.Sits) waiting.Add(pup.Capture(PupKind));
-                if (pup.Sits || (!pup.Follows && !debugSpawned.Contains(pup))) pup.Despawn();
+                bool stays = pup.Sits || pup.Tamed && !pup.IsDead && !pup.Mine; // another's wolf is out of reach of your ground
+                if (stays) waiting.Add(pup.Capture(PupKind));
+                if (stays || (!pup.Follows && !debugSpawned.Contains(pup))) pup.Despawn();
             }
         }
 

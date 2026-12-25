@@ -12,7 +12,7 @@ namespace LastEmber.AI
     public partial class PersonBrain
     {
         [Serializable]
-        public class Deal { public List<StackSave> give = new List<StackSave>(), take = new List<StackSave>(); public string message; }
+        public class Deal { public List<StackSave> give = new List<StackSave>(), take = new List<StackSave>(); public bool giveWolf, takeWolf; public string message; }
 
         /// <summary>The window of this person is asked for (the UI opens it).</summary>
         public static event Action<PersonBrain> OnTalk;
@@ -227,7 +227,7 @@ namespace LastEmber.AI
         public void Offer(Deal deal, float creativity01)
         {
             if (IsProxy) ActRemote?.Invoke(Data.id, Act.Trade, creativity01, JsonUtility.ToJson(deal));
-            else Receive(Swap(deal, creativity01));
+            else Receive(Swap(deal, creativity01, WolfMaster.Runner));
         }
 
         /// <summary>What comes back to the player, onto the ground when the bag is full.</summary>
@@ -248,12 +248,12 @@ namespace LastEmber.AI
         }
 
         /// <summary>Your own people share everything. A stranger wants at least the worth of what you take.</summary>
-        public bool Fair(IEnumerable<StackSave> give, IEnumerable<StackSave> take, float creativity01)
+        public bool Fair(Deal deal, float creativity01)
         {
             if (Data.joined) return true;
-            float got = 0f, gone = 0f;
-            foreach (var s in give) got += Worth(s);
-            foreach (var s in take) gone += Worth(s);
+            float got = deal.giveWolf ? S.wolfWorth : 0f, gone = deal.takeWolf ? S.wolfWorth : 0f;
+            foreach (var s in deal.give) got += Worth(s);
+            foreach (var s in deal.take) gone += Worth(s);
             return got >= gone * (1f - S.bargain * Mathf.Clamp01(creativity01)) - 0.001f;
         }
 
@@ -264,12 +264,23 @@ namespace LastEmber.AI
                 : S.Worth(stack.item) * stack.count * (stack.item.durability > 0 ? stack.durabilityLeft / (float)stack.item.durability : 1f);
         }
 
+        /// <summary>Their wolf eats from what they carry. False when there is no meat.</summary>
+        public bool GivesMeat(AnimalDefinition wolf)
+        {
+            var meat = FindItem(Bag, i => wolf.Eats(i.id));
+            return meat != null && Bag.Remove(meat, 1);
+        }
+
         /// <summary>Host: takes what was given and hands over what was asked; everything goes back when it cannot be.</summary>
-        private Deal Swap(Deal deal, float creativity01)
+        /// <param name="trader">Who swaps with them, as <see cref="WolfMaster"/> knows them.</param>
+        private Deal Swap(Deal deal, float creativity01, string trader)
         {
             Deal Back(string why) => new Deal { take = deal.give, message = why };
             if (IsDead) return Back("msg.person.trade.gone");
-            if (!Fair(deal.give, deal.take, creativity01)) return Back("msg.person.trade.unfair");
+            if (!Fair(deal, creativity01)) return Back("msg.person.trade.unfair");
+            var given = deal.giveWolf ? CompanionBrain.Of(trader, transform.position, S.wolfNear) : null;
+            var taken = deal.takeWolf ? CompanionBrain.Of(this, S.wolfNear) : null;
+            if (deal.giveWolf && given == null || deal.takeWolf && (taken == null || trader == null)) return Back("msg.person.trade.gone");
             float weight = Bag.TotalWeight;
             foreach (var s in deal.give) { var st = s.ToStack(Items); if (st != null) weight += st.Weight; }
             foreach (var s in deal.take)
@@ -287,9 +298,9 @@ namespace LastEmber.AI
                 for (int i = 0; i < Bag.SlotCount && left > 0; i++)
                 {
                     if (Bag[i] == null || Bag[i].item.id != want.item) continue;
-                    var taken = Bag.TakeSlot(i, Mathf.Min(left, Bag[i].count));
-                    left -= taken.count;
-                    back.take.Add(taken.ToSave());
+                    var part = Bag.TakeSlot(i, Mathf.Min(left, Bag[i].count));
+                    left -= part.count;
+                    back.take.Add(part.ToSave());
                 }
             }
             foreach (var s in deal.give)
@@ -302,6 +313,8 @@ namespace LastEmber.AI
                 back.take.Add(stack.ToSave());
                 back.message = "msg.person.trade.full";
             }
+            if (given != null) given.GiveTo(WolfMaster.IdOf(this));
+            if (taken != null) taken.GiveTo(trader);
             nextThink = 0f;
             return back;
         }

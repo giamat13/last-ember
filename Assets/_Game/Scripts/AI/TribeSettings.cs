@@ -171,6 +171,8 @@ namespace LastEmber.AI
         [Range(0f, 0.9f)] public float bargain = 0.2f;
         [Tooltip("Worth by rarity: common, rare, very rare, legendary.")]
         public float[] rarityWorth = { 1f, 5f, 15f, 40f };
+        [Tooltip("What a tame wolf is worth to a stranger, and how close (m) it has to be to go along with a swap.")]
+        public float wolfWorth = 60f, wolfNear = 15f;
         public float worthPerHunger = 0.1f, worthPerDamage = 0.2f, worthPerWarmth = 1.5f, skinWorth = 4f;
 
         /// <summary>How much a thing is worth to someone; no numbers are ever shown.</summary>

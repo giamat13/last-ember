@@ -7,15 +7,12 @@ using UnityEngine;
 namespace LastEmber.Net
 {
     /// <summary>
-    /// Each player's knowledge is their own. Standing close to another player, hold E on them to tell them all
-    /// you know: your ideas (recipes) and which foods you have learned (e.g. which mushroom is which).
+    /// Pressing E on another player opens the swap window. From there you can also tell them all you know
+    /// (each player's knowledge is their own): your ideas (recipes) and which foods you have learned.
     /// Lives next to CoopAvatar; only other players can be talked to.
     /// </summary>
     public class CoopTeaching : NetworkBehaviour, IInteractable
     {
-        [Tooltip("Seconds E is held to tell everything; a Creativity master explains faster.")]
-        [SerializeField, Min(0.5f)] private float tellSeconds = 4f;
-        [SerializeField, Range(0f, 0.9f)] private float creativityFaster = 0.5f;
         [SerializeField] private Vector3 colliderCenter = new Vector3(0f, 0.9f, 0f);
         [SerializeField, Min(0.1f)] private float colliderRadius = 0.35f;
         [SerializeField, Min(0.5f)] private float colliderHeight = 1.75f;
@@ -34,16 +31,16 @@ namespace LastEmber.Net
         }
 
         public string GetDisplayName(PlayerContext player) => avatar != null ? avatar.PlayerName : "";
-        public string GetActionLabel(PlayerContext player) => IsOwner ? null : Loc.Get("coop.tell");
+        public string GetActionLabel(PlayerContext player) => IsOwner || avatar == null || avatar.Down || avatar.Sleeping ? null : Loc.Get("hud.person.talk");
 
-        public float GetHoldSeconds(PlayerContext player)
-        {
-            var m = player.Skills != null ? player.Skills.Model : null;
-            float creativity = m != null ? m.Level(Skill.Creativity) / (float)m.MaxLevel(Skill.Creativity) : 0f;
-            return tellSeconds * (1f - creativityFaster * creativity);
-        }
+        public float GetHoldSeconds(PlayerContext player) => 0f;
 
         public void Interact(PlayerContext player)
+        {
+            if (GetActionLabel(player) != null) CoopTrade.Open(avatar);
+        }
+
+        public void Tell()
         {
             if (IsOwner) return;
             string from = string.IsNullOrEmpty(Cloud.UserName) ? Loc.Get("coop.noname") : Cloud.UserName;

@@ -84,6 +84,7 @@ namespace LastEmber.AI
                     if (saved.joined && saved.order == PersonOrder.Live) saved.position = saved.post; // out hunting: they find home by themselves
                     away.Add(saved);
                 }
+                if (goneOff) p.WolfGoes(false);
                 if (dist > S.storeDistance || goneOff) Destroy(p.gameObject);
             }
             away.RemoveAll(p => !p.joined && GameClock.TotalHours > p.leavesAtHour);
@@ -166,6 +167,7 @@ namespace LastEmber.AI
         public void Leaves(PersonBrain p)
         {
             p.DropAll();
+            p.WolfGoes(false);
             Say("msg.person.left", p.Data.name);
             Destroy(p.gameObject);
         }

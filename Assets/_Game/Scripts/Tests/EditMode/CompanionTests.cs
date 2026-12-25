@@ -55,6 +55,47 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void OldSavesBelongToTheOneWhoRunsTheWorld()
+        {
+            var old = UnityEngine.JsonUtility.FromJson<LastEmber.Core.AnimalSave>("{\"kind\":\"pup\",\"tamedDay\":3}");
+            Assert.IsTrue(string.IsNullOrEmpty(old.owner));
+            Assert.IsFalse(old.given);
+        }
+
+        [Test]
+        public void AWolfThatWasGivenAwayObeysOneAndLovesTheOther()
+        {
+            var go = new UnityEngine.GameObject("Wolf");
+            go.SetActive(false);
+            var wolf = go.AddComponent<CompanionBrain>();
+            Set(wolf, "tamedDay", 3);
+            Set(wolf, "agent", go.GetComponent<UnityEngine.AI.NavMeshAgent>());
+            Set(wolf, "definition", UnityEngine.ScriptableObject.CreateInstance<AnimalDefinition>());
+            wolf.GiveTo("friend");
+            Assert.AreEqual("friend", wolf.Owner);
+            Assert.AreEqual(WolfMaster.Runner, wolf.FirstOwner);
+            Assert.IsFalse(wolf.Mine);
+            Assert.IsTrue(wolf.LovesMe);
+            Assert.IsFalse(wolf.WouldAttack(WolfMaster.Runner));
+            Assert.IsFalse(wolf.WouldAttack("friend"));
+            Assert.IsTrue(wolf.WouldAttack("someone"));
+            wolf.GiveTo("person:x");
+            Assert.AreEqual(WolfMaster.Runner, wolf.FirstOwner); // handed on: it is still the first one it loves
+            Assert.IsFalse(wolf.HurtBy("friend")); // people and what is theirs are never hurt by players
+            wolf.GiveTo(WolfMaster.Runner);
+            Assert.IsTrue(wolf.Mine);
+            Assert.IsFalse(wolf.Given);
+            UnityEngine.Object.DestroyImmediate(go);
+        }
+
+        private static void Set(object on, string field, object value)
+        {
+            for (var t = on.GetType(); t != null; t = t.BaseType)
+                if (t.GetField(field, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic) is System.Reflection.FieldInfo f) { f.SetValue(on, value); return; }
+            Assert.Fail("no field " + field);
+        }
+
+        [Test]
         public void OldSavesKnowNoHome()
         {
             var s = new LastEmber.Core.AnimalSave();

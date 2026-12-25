@@ -759,10 +759,6 @@ MonoBehaviour:
     m_Key: world.pvp.off
     m_Metadata:
       m_Items: []
-  - m_Id: 4017008825
-    m_Key: coop.tell
-    m_Metadata:
-      m_Items: []
   - m_Id: 4017008826
     m_Key: coop.told
     m_Metadata:
@@ -7133,6 +7129,94 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 818250274222080
     m_Key: coop.notfound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904271511552
+    m_Key: msg.trade.asked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231808
+    m_Key: msg.trade.ended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231809
+    m_Key: trade.ui.waits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231810
+    m_Key: trade.ui.pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231811
+    m_Key: trade.ui.theyagree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231812
+    m_Key: trade.ui.agreed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231813
+    m_Key: trade.ui.theirs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231814
+    m_Key: trade.ui.agree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231815
+    m_Key: trade.ui.takeback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231816
+    m_Key: msg.wolf.given
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231817
+    m_Key: msg.wolf.got
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231818
+    m_Key: msg.wolf.gotback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231819
+    m_Key: msg.wolf.lovesthem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231820
+    m_Key: msg.wolf.greets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231821
+    m_Key: msg.wolf.stroked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231822
+    m_Key: hud.wolf.stroke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231823
+    m_Key: name.wolf.loves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231824
+    m_Key: name.wolf.other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231825
+    m_Key: wolf.hostonly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231826
+    m_Key: msg.wolf.nogive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231827
+    m_Key: person.ui.wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231828
+    m_Key: touch/msg.trade.asked
     m_Metadata:
       m_Items: []
   m_Metadata:

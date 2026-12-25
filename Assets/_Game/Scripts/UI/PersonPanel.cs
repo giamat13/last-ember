@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using LastEmber.AI;
 using LastEmber.Core;
 using LastEmber.Crafting;
+using LastEmber.Net;
 using LastEmber.Player;
 using TMPro;
 using UnityEngine;
@@ -12,22 +13,28 @@ namespace LastEmber.UI
     /// <summary>
     /// Talking to a person: your bag on the left, theirs on the right. Pick things on both sides and swap;
     /// below, what to ask of them and telling each other what you know.
+    /// Another player: each picks from their own bag, sees what the other offers, and it is swapped once both agree.
+    /// A tame wolf standing by goes along like any other thing.
     /// </summary>
     public class PersonPanel : MonoBehaviour
     {
         private const float Cell = 66f, Gap = 8f, Width = 6 * Cell + 5 * Gap, MaxDistance = 6f;
+        private static readonly Color Empty = new Color(0.62f, 0.58f, 0.52f, 0.9f);
 
         private class Side
         {
             public RectTransform Grid;
             public TextMeshProUGUI Label;
             public readonly Dictionary<int, int> Picked = new Dictionary<int, int>(); // slot -> how many
+            public bool HasWolf, Wolf; // one stands by; it goes along
         }
 
-        private PersonBrain who;
+        private PersonBrain who; // one of these two
+        private CoopAvatar friend;
+        private AnimalSpawner spawner;
         private Side mine, theirs;
         private TextMeshProUGUI title, state;
-        private Button swap, amount;
+        private Button swap, amount, ask;
         private GameObject orders, jobs;
         private readonly Button[] jobButtons = new Button[8];
         private readonly Button[] orderButtons = new Button[3];
@@ -80,8 +87,8 @@ namespace LastEmber.UI
             }
 
             row = MakeRow(panel, 28f);
-            UIFactory.Button("Tell", row, Loc.Get("person.ui.tell"), () => who.TellThem(), 300f, 52f, 19f);
-            UIFactory.Button("Ask", row, Loc.Get("person.ui.ask"), () => who.AskThem(), 300f, 52f, 19f);
+            UIFactory.Button("Tell", row, Loc.Get("person.ui.tell"), Tell, 300f, 52f, 19f);
+            ask = UIFactory.Button("Ask", row, Loc.Get("person.ui.ask"), () => who.AskThem(), 300f, 52f, 19f);
             UIFactory.Button("Close", row, Loc.Get("ui.close"), Close, 200f, 52f, 19f);
         }
 
@@ -118,8 +125,29 @@ namespace LastEmber.UI
         public void Open(PersonBrain person)
         {
             who = person;
+            friend = null;
             title.text = person.Data.joined ? person.Data.name : person.GetDisplayName(PlayerContext.Local);
+            Open();
+        }
+
+        public void Open(CoopAvatar player)
+        {
+            friend = player;
+            who = null;
+            title.text = player.PlayerName;
+            CoopTrade.OnBack += PickAgain;
+            Open();
+        }
+
+        private void Open()
+        {
             gameObject.SetActive(true);
+            if (spawner == null) spawner = FindAnyObjectByType<AnimalSpawner>();
+            bool person = who != null;
+            orders.SetActive(person);
+            jobs.SetActive(person);
+            ask.gameObject.SetActive(person);
+            nextState = 0f;
             GameEvents.OnInventoryChanged += Clear;
             Clear();
         }
@@ -127,46 +155,125 @@ namespace LastEmber.UI
         public void Close()
         {
             if (!Showing) return;
-            GameEvents.OnInventoryChanged -= Clear;
+            Forget();
             gameObject.SetActive(false);
+            if (friend != null && CoopTrade.Friend == friend) CoopTrade.Leave();
         }
 
-        private void OnDestroy() => GameEvents.OnInventoryChanged -= Clear;
+        private void OnDestroy() => Forget();
+
+        private void Forget()
+        {
+            GameEvents.OnInventoryChanged -= Clear;
+            CoopTrade.OnBack -= PickAgain;
+        }
+
+        private void Tell()
+        {
+            if (who != null) who.TellThem();
+            else friend.GetComponent<CoopTeaching>().Tell();
+        }
 
         /// <summary>The slots may have moved under what was picked, so any change of a bag starts over.</summary>
         private void Clear()
         {
             mine.Picked.Clear();
             theirs.Picked.Clear();
+            mine.Wolf = theirs.Wolf = false;
             dirty = true;
+        }
+
+        /// <summary>The other player changed their offer after I agreed: my things are back, still picked.</summary>
+        private void PickAgain(List<StackSave> things)
+        {
+            Clear();
+            var bag = PlayerContext.Local.Bag.Inventory;
+            foreach (var s in things)
+            {
+                int left = s.count;
+                for (int i = 0; i < bag.SlotCount && left > 0; i++)
+                {
+                    if (bag[i] == null || bag[i].item == null || bag[i].item.id != s.item) continue;
+                    mine.Picked.TryGetValue(i, out int have);
+                    int more = Mathf.Min(left, bag[i].count - have);
+                    if (more <= 0) continue;
+                    mine.Picked[i] = have + more;
+                    left -= more;
+                }
+            }
         }
 
         private void Update()
         {
             var me = PlayerContext.Local;
-            if (me == null || who == null || who.IsDead || (who.transform.position - me.transform.position).sqrMagnitude > MaxDistance * MaxDistance) { Close(); return; }
-            if (who.Version != shownVersion) { shownVersion = who.Version; Clear(); }
+            var other = who != null ? who.transform : friend != null ? friend.transform : null;
+            if (me == null || other == null || me.Brewing || (who != null ? who.IsDead : CoopTrade.Friend != friend) ||
+                (other.position - me.transform.position).sqrMagnitude > MaxDistance * MaxDistance) { Close(); return; }
+            int version = who != null ? who.Version : CoopTrade.Version;
+            if (version != shownVersion)
+            {
+                shownVersion = version;
+                if (who != null) Clear();
+                nextState = 0f;
+                dirty = true;
+            }
             if (Time.unscaledTime >= nextState)
             {
                 nextState = Time.unscaledTime + 0.5f;
-                var d = who.Data;
-                state.text = d.joined
-                    ? Loc.Format("person.ui.state", Loc.Get("person.talent." + (int)d.talent), Loc.Get(d.brave ? "person.brave" : "person.careful"),
-                        Mathf.RoundToInt(d.health / TribeSettings.Instance.maxHealth * 100f), Mathf.RoundToInt(d.fed), Loc.Get("person.order." + (int)d.order))
-                    : Loc.Get(d.hurt ? "person.ui.needherb" : "person.ui.needfood");
-                orders.SetActive(d.joined);
-                jobs.SetActive(d.joined);
-                for (int i = 0; i < jobButtons.Length; i++) jobButtons[i].interactable = (int)d.job != i;
-                for (int i = 0; i < orderButtons.Length; i++) orderButtons[i].interactable = (int)d.order != i;
+                LookForWolves(me);
+                if (who != null) ShowPerson();
+                else state.text = !CoopTrade.Began ? Loc.Format("trade.ui.waits", friend.PlayerName) : CoopTrade.Agreed ? Loc.Format("trade.ui.agreed", friend.PlayerName)
+                    : Loc.Format(CoopTrade.TheyAgree ? "trade.ui.theyagree" : "trade.ui.pick", friend.PlayerName);
             }
             if (!dirty) return;
             dirty = false;
             Draw(mine, me.Bag.Inventory, Loc.Get("person.ui.mine"));
-            Draw(theirs, who.Bag, title.text);
+            if (who != null) Draw(theirs, who.Bag, title.text);
+            else DrawOffer(me.Bag.Database);
             amount.SetLabel(Loc.Get(whole ? "person.ui.all" : "person.ui.one"));
-            swap.SetLabel(Loc.Get(who.Data.joined ? "person.ui.share" : "person.ui.swap"));
-            swap.interactable = mine.Picked.Count + theirs.Picked.Count > 0 && who.Fair(Picked(mine, me.Bag.Inventory), Picked(theirs, who.Bag), Creativity);
+            var deal = ThisDeal(me.Bag.Inventory);
+            bool some = mine.Picked.Count + theirs.Picked.Count > 0 || mine.Wolf || theirs.Wolf;
+            if (who != null)
+            {
+                swap.SetLabel(Loc.Get(who.Data.joined ? "person.ui.share" : "person.ui.swap"));
+                swap.interactable = some && who.Fair(deal, Creativity);
+                return;
+            }
+            if (!CoopTrade.Agreed) CoopTrade.Offer(deal.give, deal.giveWolf);
+            swap.SetLabel(Loc.Get(CoopTrade.Agreed ? "trade.ui.takeback" : "trade.ui.agree"));
+            swap.interactable = CoopTrade.Began && (CoopTrade.Agreed || some || CoopTrade.Theirs.Count > 0 || CoopTrade.TheirWolf);
         }
+
+        private void ShowPerson()
+        {
+            var d = who.Data;
+            state.text = d.joined
+                ? Loc.Format("person.ui.state", Loc.Get("person.talent." + (int)d.talent), Loc.Get(d.brave ? "person.brave" : "person.careful"),
+                    Mathf.RoundToInt(d.health / TribeSettings.Instance.maxHealth * 100f), Mathf.RoundToInt(d.fed), Loc.Get("person.order." + (int)d.order))
+                : Loc.Get(d.hurt ? "person.ui.needherb" : "person.ui.needfood");
+            orders.SetActive(d.joined);
+            jobs.SetActive(d.joined);
+            for (int i = 0; i < jobButtons.Length; i++) jobButtons[i].interactable = (int)d.job != i;
+            for (int i = 0; i < orderButtons.Length; i++) orderButtons[i].interactable = (int)d.order != i;
+        }
+
+        /// <summary>A tame wolf close by can go along: mine unless it sits in my bag, where it has its own slot, and theirs.</summary>
+        private void LookForWolves(PlayerContext me)
+        {
+            float near = TribeSettings.Instance.wolfNear;
+            bool my = !Carries && CompanionBrain.Closest(c => c.Mine, me.transform.position, near) != null;
+            bool their = who != null ? CompanionBrain.Of(who, near) != null : CoopTrade.TheirWolf;
+            if (my == mine.HasWolf && their == theirs.HasWolf) return;
+            if (!my && !Carries) mine.Wolf = false;
+            if (!their) theirs.Wolf = false;
+            mine.HasWolf = my; theirs.HasWolf = their;
+            dirty = true;
+        }
+
+        private bool Carries => spawner != null && spawner.CarriesTame;
+
+        private PersonBrain.Deal ThisDeal(Inventory bag) => new PersonBrain.Deal
+        { give = Picked(mine, bag), take = who != null ? Picked(theirs, who.Bag) : new List<StackSave>(), giveWolf = mine.Wolf, takeWolf = theirs.Wolf };
 
         private static float Creativity => PlayerContext.Local.Skills.Model.Level01(Skill.Creativity);
 
@@ -174,27 +281,64 @@ namespace LastEmber.UI
         {
             side.Label.text = Loc.Format("person.ui.weight", name, bag.TotalWeight, bag.MaxWeightKg);
             for (int i = side.Grid.childCount - 1; i >= 0; i--) Destroy(side.Grid.GetChild(i).gameObject);
+            if (side.HasWolf) WolfCell(side, () => PickWolf(side));
             for (int i = 0; i < bag.SlotCount; i++)
             {
                 var s = bag[i];
-                side.Picked.TryGetValue(i, out int picked);
-                var frame = UIFactory.Image("Slot", side.Grid, picked > 0 ? UIFactory.Ember : new Color(0.62f, 0.58f, 0.52f, 0.9f), UIFactory.SlotFrame);
-                if (s == null || s.item == null) continue;
-                frame.raycastTarget = true;
                 int slot = i;
-                frame.gameObject.AddComponent<Button>().onClick.AddListener(() => Pick(side, bag, slot));
-                var icon = UIFactory.Image("Icon", frame.rectTransform, s.item.icon != null ? Color.white : s.item.iconColor, s.item.icon);
-                icon.preserveAspect = true;
-                icon.rectTransform.Stretch(7f);
-                var count = UIFactory.Text("Count", frame.rectTransform, picked > 0 ? $"{picked}/{s.count}" : s.count > 1 ? s.count.ToString() : "", 16f, UIFactory.Ink, TextAlignmentOptions.BottomRight);
-                count.rectTransform.Stretch(5f);
+                if (s == null || s.item == null) { Thing(side, null, "", false, null); continue; }
+                if (side == mine && spawner != null && spawner.IsCarried(s.item)) { WolfCell(side, () => PickWolf(side)); continue; }
+                side.Picked.TryGetValue(i, out int picked);
+                Thing(side, s.item, picked > 0 ? $"{picked}/{s.count}" : s.count > 1 ? s.count.ToString() : "", picked > 0, () => Pick(side, bag, slot));
             }
+        }
+
+        /// <summary>What the other player would give.</summary>
+        private void DrawOffer(ItemDatabase db)
+        {
+            theirs.Label.text = Loc.Format("trade.ui.theirs", title.text);
+            for (int i = theirs.Grid.childCount - 1; i >= 0; i--) Destroy(theirs.Grid.GetChild(i).gameObject);
+            if (CoopTrade.TheirWolf) WolfCell(theirs, null);
+            foreach (var s in CoopTrade.Theirs)
+            {
+                var item = db.Get(s.item);
+                if (item != null) Thing(theirs, item, s.count > 1 ? s.count.ToString() : "", CoopTrade.TheyAgree, null);
+            }
+        }
+
+        private void WolfCell(Side side, UnityEngine.Events.UnityAction pick) =>
+            Thing(side, spawner != null ? spawner.WolfItem : null, Loc.Get("person.ui.wolf"), side.Wolf || pick == null && CoopTrade.TheyAgree, pick);
+
+        private static void Thing(Side side, ItemDefinition item, string text, bool picked, UnityEngine.Events.UnityAction pick)
+        {
+            var frame = UIFactory.Image("Slot", side.Grid, picked ? UIFactory.Ember : Empty, UIFactory.SlotFrame);
+            if (item == null) return;
+            if (pick != null)
+            {
+                frame.raycastTarget = true;
+                frame.gameObject.AddComponent<Button>().onClick.AddListener(pick);
+            }
+            var icon = UIFactory.Image("Icon", frame.rectTransform, item.icon != null ? Color.white : item.iconColor, item.icon);
+            icon.preserveAspect = true;
+            icon.rectTransform.Stretch(7f);
+            var count = UIFactory.Text("Count", frame.rectTransform, text, 16f, UIFactory.Ink, TextAlignmentOptions.BottomRight);
+            count.rectTransform.Stretch(5f);
+        }
+
+        private bool Locked => friend != null && CoopTrade.Agreed;
+
+        private void PickWolf(Side side)
+        {
+            if (Locked) return;
+            if (side == mine && !mine.HasWolf && !Carries) { GameEvents.Message(Loc.Get("msg.wolf.nogive"), MessageKind.Denied); return; }
+            side.Wolf = !side.Wolf;
+            dirty = true;
         }
 
         /// <summary>One more of it (or the whole stack); past the last one it is taken back.</summary>
         private void Pick(Side side, Inventory bag, int slot)
         {
-            if (slot >= bag.SlotCount || bag[slot] == null) return;
+            if (Locked || slot >= bag.SlotCount || bag[slot] == null) return;
             side.Picked.TryGetValue(slot, out int n);
             int next = n >= bag[slot].count ? 0 : whole ? bag[slot].count : n + 1;
             if (next == 0) side.Picked.Remove(slot);
@@ -217,18 +361,24 @@ namespace LastEmber.UI
 
         private void Swap()
         {
-            var bag = PlayerContext.Local.Bag.Inventory;
-            var deal = new PersonBrain.Deal { take = Picked(theirs, who.Bag) };
+            if (Locked) { CoopTrade.TakeBack(); return; }
+            var me = PlayerContext.Local;
+            var bag = me.Bag.Inventory;
+            var deal = ThisDeal(bag);
             // the last slots first: taking a basket out moves the slots after it
             var slots = new List<KeyValuePair<int, int>>(mine.Picked);
             slots.Sort((a, b) => b.Key.CompareTo(a.Key));
+            // a carried pup stands up first and walks over
+            if (deal.giveWolf && Carries && spawner.PutDown(me) == null) { GameEvents.Message(Loc.Get("msg.person.trade.gone"), MessageKind.Denied); return; }
             float creativity = Creativity;
+            deal.give.Clear();
             foreach (var p in slots)
             {
                 var taken = p.Key < bag.SlotCount && bag[p.Key] != null ? bag.TakeSlot(p.Key, p.Value) : null;
                 if (taken != null) deal.give.Add(taken.ToSave());
             }
-            who.Offer(deal, creativity);
+            if (who != null) who.Offer(deal, creativity);
+            else CoopTrade.Agree(deal.give, deal.giveWolf);
             Clear();
         }
     }

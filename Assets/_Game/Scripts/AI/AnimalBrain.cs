@@ -376,6 +376,8 @@ namespace LastEmber.AI
 
         /// <summary>When this player last struck it (Time.time): the tamed wolf joins in.</summary>
         public float PlayerHitAt { get; private set; }
+        /// <summary>Host: a guest hit it.</summary>
+        public void HitByGuest() => PlayerHitAt = Time.time;
 
         protected void Strike(AnimalBrain target, float strength = 1f)
         {

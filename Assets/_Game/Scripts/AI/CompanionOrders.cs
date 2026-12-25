@@ -12,13 +12,13 @@ namespace LastEmber.AI
 
         public static readonly string[] Words = { "follow", "sit", "calm", "defend", "hunt", "home", "attack", "off", "status", "health", "hunger", "age" };
 
+        /// <summary>Yours; with several, the closest.</summary>
         public static CompanionBrain Mine
         {
             get
             {
-                foreach (var a in AnimalBrain.All)
-                    if (a is CompanionBrain c && c.isActiveAndEnabled && !c.IsDead && !c.IsProxy && c.Tamed) return c;
-                return null;
+                var me = PlayerContext.Local;
+                return me == null ? null : CompanionBrain.Closest(c => c.Mine, me.transform.position, float.MaxValue);
             }
         }
 
@@ -75,6 +75,7 @@ namespace LastEmber.AI
                 case "age" when parts.Length == 4:
                     if (!float.TryParse(parts[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float n) ||
                         (parts[2] != "set" && parts[2] != "add")) break;
+                    if (wolf.IsProxy) { GameEvents.Message(Loc.Get("wolf.hostonly"), MessageKind.Denied); return; }
                     if (!GameSession.CheatsAllowed()) { GameEvents.Message(Loc.Get("cheat.denied"), MessageKind.Denied); return; }
                     GameManager.Instance?.RecordCheat(string.Join(" ", parts));
                     bool add = parts[2] == "add";

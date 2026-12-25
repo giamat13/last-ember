@@ -67,6 +67,7 @@ namespace LastEmber.UI
             GameEvents.OnTeaRequested += OpenBrew;
             person = PersonPanel.Create(canvas.transform);
             LastEmber.AI.PersonBrain.OnTalk += OpenPerson;
+            LastEmber.Net.CoopTrade.OnOpen += OpenFriend;
             // steam over the eyes after a hot drink (#28)
             steamFog = UIFactory.Image("SteamFog", canvas.transform, new Color(1f, 1f, 1f, 0f));
             steamFog.rectTransform.Stretch();
@@ -102,6 +103,7 @@ namespace LastEmber.UI
             GameEvents.OnCarvingRequested -= OpenCarving;
             GameEvents.OnTeaRequested -= OpenBrew;
             LastEmber.AI.PersonBrain.OnTalk -= OpenPerson;
+            LastEmber.Net.CoopTrade.OnOpen -= OpenFriend;
             GameEvents.OnCommandFromPlayer -= RunCommandFrom;
             GameEvents.OnStoneShapeRequested -= OpenStoneShape;
         }
@@ -123,6 +125,12 @@ namespace LastEmber.UI
         {
             if (AnyPanel || death.Showing) return;
             person.Open(who);
+        }
+
+        private void OpenFriend(LastEmber.Net.CoopAvatar friend)
+        {
+            if (AnyPanel || death.Showing) return;
+            person.Open(friend);
         }
 
         private void OpenCarving(int size, Action<bool[]> done)

@@ -765,8 +765,8 @@ MonoBehaviour:
     m_Localized: 'Fighting between players: OFF'
     m_Metadata:
       m_Items: []
-  - m_Id: 4017008825
-    m_Localized: Tell what you know
+  - m_Id: 823904271511552
+    m_Localized: '{0} wants to swap things with you. Walk up to them and press E.'
     m_Metadata:
       m_Items: []
   - m_Id: 4017008826
@@ -7504,6 +7504,93 @@ MonoBehaviour:
       is closed or full.
 
       Check your internet connection too.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231808
+    m_Localized: '{0} has stopped swapping.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231809
+    m_Localized: Waiting for {0} to walk up to you and swap.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231810
+    m_Localized: Pick what you give. {0} does the same. It is swapped once you both
+      agree.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231811
+    m_Localized: '{0} agrees. Look at both sides and agree too.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231812
+    m_Localized: You agreed. Waiting for {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231813
+    m_Localized: '{0} gives you'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231814
+    m_Localized: Agree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231815
+    m_Localized: Take it back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231816
+    m_Localized: Your wolf goes with {0} now. It obeys them, but it will always love
+      you and never turn on you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231817
+    m_Localized: The wolf is yours now and does what you say. It still loves {0}
+      and will never attack them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231818
+    m_Localized: Your wolf is back with you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231819
+    m_Localized: 'Your wolf will not: it loves them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231820
+    m_Localized: The wolf you raised runs up to greet you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231821
+    m_Localized: It leans against you. It has not forgotten you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231822
+    m_Localized: Stroke it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231823
+    m_Localized: The wolf you raised. It lives with {0} now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231824
+    m_Localized: The wolf of {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231825
+    m_Localized: Only the one running the world can do that to a wolf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231826
+    m_Localized: It does not trust you enough yet to go to someone else.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231827
+    m_Localized: wolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 823904330231828
+    m_Localized: '{0} wants to swap things with you. Walk up to them and tap ACT.'
     m_Metadata:
       m_Items: []
   references:

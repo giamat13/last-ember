@@ -344,5 +344,9 @@ namespace LastEmber.Core
         public bool hasHome; // the wolf knows the way home (old saves: not yet)
         public Vector3 homePos;
         public int homeNights, homeNightKey1; // nights slept by a fire next to it, and the last night counted + 1 (0 = none)
+        // whose the wolf is: empty = the one who runs the world (old saves), a player id, or "person:" + id; and who raised it, once it was given away
+        public string owner, firstOwner;
+        public bool given;
+        public double withFirstHour; // the last time it was near the one who raised it
     }
 }

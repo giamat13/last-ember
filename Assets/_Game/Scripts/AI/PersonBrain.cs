@@ -328,8 +328,16 @@ namespace LastEmber.AI
             Crouched = false;
             agent.enabled = false;
             DropAll();
+            WolfGoes(true);
             Tribe.Say("msg.person.died", Data.name);
             Destroy(gameObject, S.bodySeconds);
+        }
+
+        /// <summary>What becomes of their wolf: back to the one who raised it when they die, off with them when they leave.</summary>
+        public void WolfGoes(bool died)
+        {
+            var spawner = FindAnyObjectByType<AnimalSpawner>();
+            if (spawner != null) spawner.OwnerGone(this, died);
         }
 
         // ---------- Needs ----------
@@ -467,7 +475,7 @@ namespace LastEmber.AI
                     Tribe.Say(learned > 0 ? "msg.person.learned" : "msg.person.knewall", Data.name);
                     break;
                 case Act.Trade:
-                    return Swap(JsonUtility.FromJson<Deal>(text), value);
+                    return Swap(JsonUtility.FromJson<Deal>(text), value, WolfMaster.IdOf(who));
             }
             return null;
         }
