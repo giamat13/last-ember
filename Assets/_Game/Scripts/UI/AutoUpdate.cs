@@ -724,8 +724,8 @@ namespace LastEmber.UI
                 // really on the disk before they replace anything, so a power cut cannot leave empty files
                 "$files = @(Get-ChildItem -LiteralPath $new -Recurse -File -Force); $i = 0; " +
                 "foreach ($file in $files) { $h = [IO.File]::Open($file.FullName, 'Open', 'ReadWrite'); $h.Flush($true); $h.Close(); $i++; $s.Percent = [int](60 + 30 * $i / $files.Count) }; " +
-                // the game may have been opened again meanwhile
-                "while (Get-Process | Where-Object { $_.Path -eq $env:LE_EXE }) { $s.Waiting = $true; Start-Sleep -Milliseconds 500 }; $s.Waiting = $false; " +
+                // the game may have been opened again meanwhile. A copy with no window after a minute is stuck: nobody can close it, so it is closed here
+                "while ($g = @(Get-Process | Where-Object { $_.Path -eq $env:LE_EXE })) { $g | Where-Object { !$_.MainWindowHandle -and $_.StartTime -lt (Get-Date).AddMinutes(-1) } | Stop-Process -Force -ErrorAction SilentlyContinue; $s.Waiting = $true; Start-Sleep -Milliseconds 500 }; $s.Waiting = $false; " +
                 // renames on one disk take a moment; if any file is held, everything goes back
                 "$done = New-Object Collections.ArrayList; " +
                 "try { foreach ($file in $files) { $to = Join-Path $env:LE_DIR $file.FullName.Substring($new.Length + 1); " +
