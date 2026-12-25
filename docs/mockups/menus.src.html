@@ -159,7 +159,7 @@ let doom=null;
 const DIFF=[['Easy','Hunger, cold and injuries are gentler, and you heal faster.','river'],['Normal','The game as it is meant to be.','herd'],['Hard','You get hungry and cold sooner, injuries hurt more, and you heal slowly.','mammoths'],['True survival','As Hard, but you have one life: when you die, the world is gone for good.','storm']];
 let diff=1, wname='', seed='';
 const KIND=[['Only me','works offline','The world stays on this computer.','campfire'],['Friends','with your code','Only people you give the code to can join.','friends'],['Everyone','public list','Strangers may come to your fire.','tribe']];
-const SW={away:0,pvp:0,apart:1,cap:1};
+const SW={away:0,pvp:0,apart:1,cap:1,every:0};
 const sw=(id,t,a,note='')=>line(t,seg(a,SW[id]).replace('class="seg"',`class="seg" data-s="${id}"`),note);
 let who=1, copied=false;
 const OPEN=[{name:'The long winter',host:'Tamar',img:'storm',n:2,max:4,pvp:'off',info:'Day 33, winter. Hard.'},
