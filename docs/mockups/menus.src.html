@@ -199,7 +199,8 @@ function figure(){const n=k=>(L[k]-50)/50, skin=SKIN[L.skin], hc=L.age>75?'#c9c4
 let saved=false, backed=false;
 let pick=0, renaming=false, sure=false, note='', cur='', back=[];
 const names=Object.keys(S), $=id=>document.getElementById(id);
-function show(n){if(cur&&cur!=n)back.push(cur);cur=S[n]?n:names[0];const[bg,shade,html]=S[n]||S[n=names[0]];$('stage').style.backgroundImage=`url(${BG[bg]})`;$('shade').className=shade;$('screen').innerHTML=html();
+let timer=0;
+function show(n){clearInterval(timer);if(cur&&cur!=n)back.push(cur);cur=S[n]?n:names[0];const[bg,shade,html]=S[n]||S[n=names[0]];$('stage').style.backgroundImage=`url(${BG[bg]})`;$('shade').className=shade;$('screen').innerHTML=html();
  [...$('nav').children].forEach(b=>b.classList.toggle('on',b.textContent==n))}
 // clickable mockup: buttons lead where the game would, choices really change
 const GO={'Continue':'Loading','Play online':'Join online','Settings':'Settings',"What's new":"What's new",'New world':'New world','Create world':'Character','This is me':'Loading',
@@ -224,10 +225,11 @@ function worlds(label,t){
 $('screen').oninput=e=>{if(e.target.id=='code')code=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(e.target.id=='wn')wname=e.target.value.replace(/[<>"&]/g,'');if(e.target.id=='ws')seed=e.target.value.replace(/[<>"&]/g,'')};
 $('screen').onclick=e=>{
  const t=e.target.closest('button,.seg span,.cord');if(!t)return;
+ const label=(t.childNodes[0]?.textContent||'').trim()||t.textContent.trim();
+ if(typeof ACT!='undefined'&&ACT[cur]&&ACT[cur](label,t,e))return;
  if(t.matches('.cord')){const r=t.getBoundingClientRect(),v=Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*100)));t.firstElementChild.style.width=v+'%';if(t.dataset.l){L[t.dataset.l]=v;show(cur)}return}
  if(t.matches('.seg span')&&t.parentNode.dataset.s)SW[t.parentNode.dataset.s]=[...t.parentNode.children].indexOf(t);
  if(t.matches('.seg span'))return only(t,[...t.parentNode.children],'on');
- const label=(t.childNodes[0]?.textContent||'').trim()||t.textContent.trim();
  if(cur=='Worlds'&&worlds(label,t))return;
  if(cur=='Pause'){if(label=='Save and leave'){saved=true;return show(cur)}if(label=='Leave'){saved=backed=false;return go('Main menu')}if(label=='Back up now'){backed=true;return show(cur)}}
  if(t.dataset.p){part=+t.dataset.p;return show(cur)}
@@ -259,4 +261,5 @@ onkeydown=e=>{if(e.key=='Escape')cur=='Guide tip'?go('Pause'):goBack()};
 if(location.search=='?shot')document.body.className='shot';
 show(decodeURIComponent(location.hash.slice(1)));
 onhashchange=()=>{const n=decodeURIComponent(location.hash.slice(1));if(n!=cur)show(n)};
-</script></body></html>
+</script>
+<script>/*MORE*/</script></body></html>

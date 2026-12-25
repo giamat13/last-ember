@@ -12,6 +12,7 @@ def uri(path, size, fmt):
     return f"data:image/{fmt.lower()};base64," + base64.b64encode(b.getvalue()).decode()
 
 html = (here / "menus.src.html").read_text(encoding="utf-8")
+html = html.replace("/*MORE*/", (here / "menus.more.js").read_text(encoding="utf-8"))
 icons = {p.stem[7:]: uri(p, 160, "PNG") for p in (root / "Assets/_Game/Art/Textures/Icons").glob("T_Icon_*.png")
          if re.search(rf"\b{p.stem[7:]}\b", html)}
 bgs = {}
