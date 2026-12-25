@@ -26,14 +26,18 @@ ACT['Settings']=(l,t,e)=>{
 // ---- backups
 const SAVES=[['Before the big hunt','Day 13. Health 90. 14 things in the bag'],['Dawn','Day 12. Health 64. 11 things'],['Dawn','Day 11. Health 88. 9 things']];
 let ask=-1, bnote='';
-S['Backups'][2]=()=>head('Backups','Also made by themselves: every dawn and before danger.')+close('Back')
- +at(360,170,880,SAVES.map((b,i)=>line(b[0],`<span class="row"><button class="plain" data-b="back" data-i="${i}">${ask==i?'Sure? Press again':'Go back to it'}</button><button class="plain" data-b="new" data-i="${i}">New world from it</button><button class="plain" data-b="file" data-i="${i}">Save to file</button></span>`,b[1])).join('')
- +`<div class="row" style="margin-top:22px">${btn('Back up now','bark')}<p>${bnote}</p></div>`+sw('cap','Automatic: keep of each kind',['3','5','10'],'12 MB on this computer'));
+let bsel=0;
+const BPIC=b=>b[2]||['mammoths','river','tribe'][b[1].length%3];
+S['Backups'][2]=()=>{const x=SAVES[bsel];return head('Backups','Also made by themselves: every dawn and before danger.')+close('Back')
+ +at(64,160,820,SAVES.map((b,i)=>`<button class="world${i==bsel?' on':''}" data-i="${i}" data-b="pick"><img src="${BG[BPIC(b)]}" alt=""><span><h2>${b[0]}</h2><p>${b[1]}</p></span></button>`).join('')
+ +`<div class="row" style="margin:6px 0 16px">${btn('Back up now','bark')}<p>${bnote}</p></div>`+sw('cap','Automatic: keep of each kind',['3','5','10'],'12 MB on this computer'))
+ +hide(950,140,600,720,`<img class="pic" style="height:250px" src="${BG[BPIC(x)]}" alt=""><h2>${x[0]}</h2><p>${x[1]}</p><div class="col" style="margin-top:18px;align-items:flex-start"><button class="go" data-b="back" data-i="${bsel}">${ask==bsel?'Sure? Press again':'Go back to it'}</button><div class="row"><button class="plain" data-b="new" data-i="${bsel}">New world from it</button><button class="plain" data-b="file" data-i="${bsel}">Save to file</button></div></div>`)};
 ACT['Backups']=(l,t)=>{const i=+t.dataset.i,b=SAVES[i];
- if(t.dataset.b=='back'){if(ask==i){ask=-1;bnote='You are back at: '+b[0]+'.'}else ask=i}
+ if(t.dataset.b=='pick'){bsel=i;ask=-1;bnote=''}
+ else if(t.dataset.b=='back'){if(ask==i){ask=-1;bnote='You are back at: '+b[0]+'.'}else ask=i}
  else if(t.dataset.b=='new'){W.push({name:b[0],img:'tribe',sub:'Made from a backup. Only you',info:b[1]});bnote='"'+b[0]+'" is now a world of its own.'}
  else if(t.dataset.b=='file')bnote=b[0]+' was saved to a file.';
- else if(l=='Back up now'){SAVES.unshift(['Saved by you','Day 14. Health 82. 12 things']);SAVES.length=Math.min(SAVES.length,5);bnote='Backed up.'}
+ else if(l=='Back up now'){SAVES.unshift(['Saved by you','Day 14. Health 82. 12 things']);SAVES.length=Math.min(SAVES.length,4);bsel=0;bnote='Backed up.'}
  else return;
  return show(cur),1};
 
