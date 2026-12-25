@@ -236,8 +236,11 @@ namespace LastEmber.UI
             var last = WorldLibrary.GetWorlds().FirstOrDefault(); // the last one played is first
             background.Show(last);
             continueButton.gameObject.SetActive(last != null);
-            if (last != null) continueButton.SetLabel($"{Loc.Get("menu.last")}\n<size=60%><noparse>{last.name}</noparse>  ·  {DaysText(last)}</size>");
+            continueButton.GetComponentInChildren<TextMeshProUGUI>().textWrappingMode = TextWrappingModes.NoWrap;
+            if (last != null) continueButton.SetLabel($"{Loc.Get("menu.last")}\n<size=60%><noparse>{Short(last.name)}</noparse>  ·  {DaysText(last)}</size>");
         }
+
+        private static string Short(string name) => name.Length <= LongestName ? name : name.Substring(0, LongestName).TrimEnd() + "...";
 
         /// <summary>Straight into the world played last. Signed in: a newer copy from another computer comes down first.</summary>
         private async void Continue()
@@ -250,6 +253,7 @@ namespace LastEmber.UI
             if (last != null) StartWorld(last);
         }
 
+        private const int LongestName = 18; // on the Continue button
         private const float ContinueWaitSeconds = 6f;
         private bool downloading;
 
