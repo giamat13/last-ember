@@ -288,8 +288,8 @@ namespace LastEmber.UI
             }
             if (keys != null)
             {
-                if (keys.aKey.isPressed || keys.leftArrowKey.isPressed) turn += KeyTurn * Time.unscaledDeltaTime;
-                if (keys.dKey.isPressed || keys.rightArrowKey.isPressed) turn -= KeyTurn * Time.unscaledDeltaTime;
+                if (keys.aKey.isPressed) turn += KeyTurn * Time.unscaledDeltaTime;
+                if (keys.dKey.isPressed) turn -= KeyTurn * Time.unscaledDeltaTime;
                 if (keys.qKey.wasPressedThisFrame) Select(current - 1);
                 if (keys.eKey.wasPressedThisFrame) Select(current + 1);
                 if (keys.rKey.wasPressedThisFrame) Randomize();

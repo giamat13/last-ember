@@ -7407,6 +7407,94 @@ MonoBehaviour:
     m_Localized: '{0} built this for your home: {1}.'
     m_Metadata:
       m_Items: []
+  - m_Id: 802412968194048
+    m_Localized: Change version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942784
+    m_Localized: GAME VERSION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942785
+    m_Localized: Version {0} (playing now)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942786
+    m_Localized: Back to the newest game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942787
+    m_Localized: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942788
+    m_Localized: Download ({0} MB)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942789
+    m_Localized: Worlds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942790
+    m_Localized: Each version has its own
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942791
+    m_Localized: One list for all versions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942792
+    m_Localized: Worlds and settings of each version are kept apart. Your worlds
+      here stay as they are.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942793
+    m_Localized: All versions open the same worlds. An older version may not open
+      a world you played in a newer one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942794
+    m_Localized: Close the game and open version {0}?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942795
+    m_Localized: It has its own list of worlds. The worlds here are not touched.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942796
+    m_Localized: 'WARNING: it is older, and it uses the same worlds. A world you
+      play there may lose what newer versions added, or not open.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942797
+    m_Localized: It uses the same worlds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942798
+    m_Localized: It is kept next to this version. Nothing is replaced or deleted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942799
+    m_Localized: 'Could not open that version. It may still be open: close it and
+      try again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942800
+    m_Localized: The download stopped. Choose the version again to go on from the
+      same point.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942801
+    m_Localized: 'WARNING: "{0}" was last played in version {1}, and this is the
+      older {2}.
+
+      The world may lose what newer versions added, or not open.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 802413005942802
+    m_Localized: Play anyway
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

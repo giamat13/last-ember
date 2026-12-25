@@ -176,9 +176,15 @@ namespace LastEmber.UI
         }
 
         /// <summary>Main menu only, where the game updates itself: the version, a check now, and when to install.</summary>
-        public void AddUpdateRows(Action check, Action options)
+        public void AddUpdateRows(Action check, Action options, Action choose)
         {
             var version = UIFactory.Row(listRoot, Loc.Format("update.version", Application.version));
+            UIFactory.Button("ChooseVersion", version, Loc.Get("version.change"), choose, 200f, 40f, 20f);
+            if (check == null) // a version kept as it is
+            {
+                version.parent.SetSiblingIndex(info.transform.GetSiblingIndex());
+                return;
+            }
             UIFactory.Button("CheckUpdates", version, Loc.Get("update.check"), check, 260f, 40f, 20f);
             var when = UIFactory.Row(listRoot, Loc.Get("update.options"));
             UIFactory.Button("UpdateOptions", when, Loc.Get("settings.configure"), options, 260f, 40f, 20f);

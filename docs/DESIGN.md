@@ -106,7 +106,7 @@ Wounded animals flee and leave a blood trail. Skinning: hold E with a knife, tak
 Meet hurt or hungry people; help (safe food / a healing herb) → they join. Roles: gather wood, guard fire, cook. Group mammoth hunt is the peak event.
 Built in stages (issues in brackets):
 1. **People** (#70, #81), first part built 2026-12-25: a stranger in need calls out now and then; each has a name, a face, a kind of person, a talent, and is brave or careful. Orders with E: come, wait, live here. They get hungry and cold, eat from a basket nearby, sleep by the fire, fight or run from predators, die for good, and leave after long hunger or cold. Tuning: `TribeSettings`.
-2. **Roles** (#71, #131, #132): wood, fire, cooking; the work goes on by elapsed hours while you are away.
+2. **Roles** (#71, #131, #132), built 2026-12-25: jobs Any, Wood, Cook, Hunt, Gather, Fish, Make, Rest; people use the same recipes, tools, traps and butchering as the player, hunt alone or together, and trade in a window. Still to do: wood, fire, cooking; the work goes on by elapsed hours while you are away.
 3. **Village** (#75, #72, #74, #73): hide tent, shared store, dried meat.
 4. **Events** (#76, #146, #147, #142): mammoth hunt together, hungry wolf pack, passing tribe and trade, abandoned camp.
 5. **Bigger village** (#136, #194, #84, #135): mammoth-bone hut, winter store, hide working, jewellery.

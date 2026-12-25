@@ -230,6 +230,7 @@ namespace LastEmber.UI
             {
                 if (c.Inventory.WasPressedThisFrame()) Toggle(inventory.gameObject);
                 else if (c.Crafting.WasPressedThisFrame()) Toggle(crafting.gameObject);
+                else if (AnyPanel && Gamepad.current != null && Gamepad.current.dpad.ReadValue() != Vector2.zero) { } // the d-pad moves between the buttons
                 else if (c.TechnologyTree.WasPressedThisFrame()) Toggle(technologyTree.gameObject);
                 else if (c.Skills.WasPressedThisFrame()) Toggle(skills.gameObject);
             }

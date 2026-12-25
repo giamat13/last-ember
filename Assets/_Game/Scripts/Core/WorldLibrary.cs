@@ -22,6 +22,7 @@ namespace LastEmber.Core
         public string privacy;     // WorldPrivacy name; empty in older catalogs = Solo
         public bool alwaysOpen;    // friends may play it while the owner is away
         public bool pvp;           // players may hurt each other (off by default)
+        public string gameVersion; // the latest game that saved it; empty in older catalogs
         public string deletedAtUtc; // only in the list of deleted worlds
     }
 
@@ -307,6 +308,7 @@ namespace LastEmber.Core
             entry.difficulty = Difficulties.Parse(data.difficulty).ToString();
             entry.totalHours = data.totalHours;
             entry.savedAtUtc = data.savedAtUtc ?? DateTime.UtcNow.ToString("o");
+            entry.gameVersion = LastEmber.Net.CloudWorlds.NewerOf(entry.gameVersion, Application.version);
             Persist();
         }
 
@@ -549,6 +551,7 @@ namespace LastEmber.Core
             privacy = source.privacy,
             alwaysOpen = source.alwaysOpen,
             pvp = source.pvp,
+            gameVersion = source.gameVersion,
             deletedAtUtc = source.deletedAtUtc
         };
 

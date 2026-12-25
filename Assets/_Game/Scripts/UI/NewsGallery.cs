@@ -149,6 +149,7 @@ namespace LastEmber.UI
 
         private void OnDestroy()
         {
+            LastEmber.Core.MenuNavigation.KeepSideKeys = false;
             StopFetching();
             if (film) film.Release();
         }
@@ -156,13 +157,15 @@ namespace LastEmber.UI
         private void Update()
         {
             var keys = Keyboard.current;
-            if (keys != null && keys.escapeKey.wasPressedThisFrame)
+            var pad = Gamepad.current;
+            if ((keys != null && keys.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame))
             {
                 if (big) Small();
                 else close?.Invoke();
                 return;
             }
             if (!screen || pictures.Count < 2) return;
+            LastEmber.Core.MenuNavigation.KeepSideKeys = true;
             if (keys != null && keys.leftArrowKey.wasPressedThisFrame) Turn(-1);
             else if (keys != null && keys.rightArrowKey.wasPressedThisFrame) Turn(1);
             else if (player && player.isPlaying) return; // a video turns when it ends

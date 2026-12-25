@@ -32,6 +32,7 @@ namespace LastEmber.UI
         private const string SkipKey = "le.update.skip";
         private const string PreviousKey = "le.update.previous"; // the version before the last update
         private const string StayKey = "le.update.portable";    // chose to stay with a game folder, do not ask again
+        private const string QuietKey = "le.update.quiet";     // SkipKey was set only for an older version, see QuietOldVersions
         private const string ReleaseUrl = "https://api.github.com/repos/GIAMAT13/last-ember/releases/tags/v";
         private const string SetupSuffix = "-windows-setup.exe";
         private const string Site = "https://lastember.giamat13.com/";
@@ -53,7 +54,7 @@ namespace LastEmber.UI
         private UpdateDownload download; // not null while the files are coming down
         private string readyTag, readyDigest; // a downloaded update, not yet installed
         private bool busy, installing, skipped;
-        private bool goingBack, moving;  // the download is an older version, or the installer
+        private bool goingBack, moving, keeping; // the download is an older version, the installer, or a version to keep next to this one
         private string waitingTag;       // a newer version that waits for the hours the player chose
         private bool goNow;
         private long measured;
@@ -67,14 +68,21 @@ namespace LastEmber.UI
         public static bool Supported => !Application.isEditor && Application.platform == RuntimePlatform.WindowsPlayer;
 
         /// <summary>A game folder that no installer put there. The itch app looks after its own.</summary>
-        public static bool Portable => Supported && !File.Exists(Path.Combine(Game, "unins000.exe")) && !Directory.Exists(Path.Combine(Game, ".itch"));
+        public static bool Portable => Supported && !GameVersions.Pinned && !File.Exists(Path.Combine(Game, "unins000.exe")) && !Directory.Exists(Path.Combine(Game, ".itch"));
 
         private static string Installed => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Last Ember");
 
         /// <summary>Every time the menu opens; it looks for an update only the first time.</summary>
         public static void Run(RectTransform root)
         {
-            if (!Supported) return;
+            if (!Supported || GameVersions.Leaving) return;
+            // set for an older version that ran in between; here updates are welcome again
+            if (PlayerPrefs.HasKey(QuietKey) && !GameVersions.Pinned)
+            {
+                if (PlayerPrefs.GetString(SkipKey) == PlayerPrefs.GetString(QuietKey)) PlayerPrefs.DeleteKey(SkipKey);
+                PlayerPrefs.DeleteKey(QuietKey);
+            }
+            if (GameVersions.Pinned) return;
             bool first = !instance;
             var update = Host(root);
             if (first) update.StartCoroutine(update.Check(false));
@@ -87,6 +95,64 @@ namespace LastEmber.UI
             var update = Host(root);
             if (update.download != null || update.readyTag != null || update.waitingTag != null) update.Reopen();
             else if (!update.busy) update.StartCoroutine(update.Check(true));
+        }
+
+        /// <summary>Versions from before the version list would offer the update again at every start: they skip the newest one known now.</summary>
+        public static void QuietOldVersions()
+        {
+            var newest = WhatsNew.UpTo(WhatsNew.Cached(), "9999.0").FirstOrDefault();
+            if (newest == null || PlayerPrefs.GetString(SkipKey) == newest.tag_name) return;
+            PlayerPrefs.SetString(SkipKey, newest.tag_name);
+            PlayerPrefs.SetString(QuietKey, newest.tag_name);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>From the settings: every version of the game, to download and play next to this one.</summary>
+        public static void ChooseVersion(RectTransform root)
+        {
+            var update = Host(root);
+            if (update.download != null || update.readyTag != null) update.Reopen();
+            else update.StartCoroutine(GameVersions.Choose(root));
+        }
+
+        public static void Close() { if (instance) instance.Hide(); }
+
+        public static void Say(RectTransform root, string text, params (string key, Action click)[] choices)
+        {
+            var update = Host(root);
+            update.Message("version.title", text, choices.Append(("menu.back", update.Hide)).ToArray());
+        }
+
+        /// <summary>Downloads a version into a folder of its own.</summary>
+        public static void Get(RectTransform root, Release release)
+        {
+            var update = Host(root);
+            if (update.download != null || update.readyTag != null) update.Reopen();
+            else update.StartCoroutine(update.Keep(release, ZipOf(release)));
+        }
+
+        private IEnumerator Keep(Release release, Asset asset)
+        {
+            string file = Path.Combine(Application.temporaryCachePath, "version.zip"), game = Game, url = asset.browser_download_url, tag = release.tag_name;
+            string blocks = Path.Combine(Application.temporaryCachePath, "update-blocks", "keep-" + tag);
+            keeping = true;
+            Begin(release, new UpdateDownload((from, to) => UpdateDownload.Http(url, from, to), asset.size, blocks));
+            ShowDownload();
+            var job = download;
+            var task = Task.Run(() => { job.Run(file, asset.digest, game, null); GameVersions.Unpack(file, tag); });
+            while (!task.IsCompleted) yield return null;
+            download = null;
+            keeping = false;
+            if (skipped)
+            {
+                if (Directory.Exists(blocks)) Directory.Delete(blocks, true);
+                yield break;
+            }
+            var error = task.Exception?.GetBaseException();
+            if (error != null) UnityEngine.Debug.LogWarning("[LastEmber] Getting version " + tag + " failed: " + error.Message);
+            if (!root) yield break; // in a world: it is in the list the next time
+            if (error == null) GameVersions.Ask(root, tag);
+            else Message(error is NoRoomException full ? Loc.Format("update.space", full.Megabytes) : Loc.Get(error is IOException || error is WebException ? "version.stopped" : "version.failed"), ("menu.back", Hide));
         }
 
         /// <summary>From the settings: brings the version before this one, after asking.</summary>
@@ -140,7 +206,7 @@ namespace LastEmber.UI
             busy = true;
             yield return Look(asked);
             busy = false;
-            if (!asked && !overlay && download == null && readyTag == null && Portable && !PlayerPrefs.HasKey(StayKey)
+            if (!asked && !overlay && download == null && readyTag == null && !keeping && Portable && !PlayerPrefs.HasKey(StayKey)
                 && !File.Exists(Path.Combine(Game, "portable.txt")) && !Directory.Exists(Installed)) // the installer's portable copy was a choice
                 yield return Offer(false);
         }
@@ -249,7 +315,7 @@ namespace LastEmber.UI
             }), ("update.cancel", Hide));
         }
 
-        private static Asset ZipOf(Release release) =>
+        public static Asset ZipOf(Release release) =>
             release.assets?.FirstOrDefault(a => a.name.EndsWith(AssetSuffix) && !string.IsNullOrEmpty(a.digest));
 
         /// <summary>The release to go back to: the version that was here before, or else the newest older one.</summary>
@@ -516,7 +582,7 @@ namespace LastEmber.UI
         private void SkipVersion()
         {
             if (goingBack) PlayerPrefs.DeleteKey(SkipKey);
-            else if (!moving) PlayerPrefs.SetString(SkipKey, readyTag ?? offered.tag_name);
+            else if (!moving && !keeping) PlayerPrefs.SetString(SkipKey, readyTag ?? offered.tag_name);
             PlayerPrefs.DeleteKey(PendingKey);
             PlayerPrefs.Save();
             if (download != null) { skipped = true; download.Cancelled = true; }
@@ -540,9 +606,11 @@ namespace LastEmber.UI
         private static void Choice(RectTransform frame, string key, Action click, float x) =>
             WhatsNew.Place(UIFactory.Button("Choice", frame, Loc.Get(key), click, 250f, 56f, 22f), 0.5f, x, 30f, 250f);
 
-        private void Message(string text, params (string key, Action click)[] choices)
+        private void Message(string text, params (string key, Action click)[] choices) => Message("update.title", text, choices);
+
+        private void Message(string heading, string text, (string key, Action click)[] choices)
         {
-            var frame = Frame(new Vector2(850f, 360f), Loc.Get("update.title"));
+            var frame = Frame(new Vector2(850f, 360f), Loc.Get(heading));
             status = UIFactory.Text("Status", frame, text, 22f, UIFactory.Ink);
             status.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(-80f, 140f));
@@ -569,10 +637,10 @@ namespace LastEmber.UI
             bar.offsetMin = bar.offsetMax = Vector2.zero;
             status = UIFactory.Text("Status", frame, "", 19f, UIFactory.Ink);
             status.rectTransform.Anchor(Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(-60f, 24f));
-            var hint = UIFactory.Text("Hint", frame, Loc.Get(moving ? "update.hint.move" : UpdateOptions.InstallOnQuit ? "update.hint.quit" : "update.hint"), 18f, UIFactory.InkDim);
+            var hint = UIFactory.Text("Hint", frame, Loc.Get(keeping ? "version.hint" : moving ? "update.hint.move" : UpdateOptions.InstallOnQuit ? "update.hint.quit" : "update.hint"), 18f, UIFactory.InkDim);
             hint.rectTransform.Anchor(Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 92f), new Vector2(-60f, 24f));
             if (!moving) Choice(frame, "update.skip", Hide, -140f);
-            Choice(frame, goingBack || moving ? "update.cancel" : "update.skipversion", SkipVersion, moving ? 0f : 140f);
+            Choice(frame, goingBack || moving || keeping ? "update.cancel" : "update.skipversion", SkipVersion, moving ? 0f : 140f);
             Progress();
         }
 

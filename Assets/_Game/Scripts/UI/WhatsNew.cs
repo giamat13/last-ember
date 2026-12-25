@@ -112,6 +112,9 @@ namespace LastEmber.UI
             if (json != null) done(JsonUtility.FromJson<Releases>("{\"items\":" + json + "}").items);
         }
 
+        /// <summary>The releases as they were the last time they were asked for.</summary>
+        public static AutoUpdate.Release[] Cached() => File.Exists(CacheFile) ? JsonUtility.FromJson<Releases>("{\"items\":" + File.ReadAllText(CacheFile) + "}").items : null;
+
         private static Version Number(AutoUpdate.Release release) =>
             Version.TryParse(release.tag_name?.TrimStart('v'), out var at) ? at : null;
 
