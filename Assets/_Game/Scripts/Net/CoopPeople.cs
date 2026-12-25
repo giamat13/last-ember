@@ -10,7 +10,8 @@ namespace LastEmber.Net
     /// <summary>Online people (#70): the host's game runs them, guests see them and send their help and orders to the host.</summary>
     public class CoopPeople : MonoBehaviour
     {
-        private const string SnapChannel = "people", ActChannel = "pact", SayChannel = "psay";
+        private const string SnapChannel = "people", ActChannel = "pact", SayChannel = "psay", BackChannel = "pback";
+        private const int MaxStacks = 80;
         private const int MaxShown = 64; // numbers from the network are not trusted beyond this
         private const float ActRange = 8f;
 
@@ -21,21 +22,22 @@ namespace LastEmber.Net
 
         [Serializable] private class Person { public PersonSave p; public bool lying, crouched, dead, look; }
         [Serializable] private class Snapshot { public List<Person> a = new List<Person>(); }
-        [Serializable] private class Deed { public string id; public int act; public float value; }
+        [Serializable] private class Deed { public string id; public int act; public float value; public string text; }
         [Serializable] private class Words { public string key; public string[] args; }
 
         private static CoopPeople instance;
         private readonly Dictionary<string, PersonBrain> shown = new Dictionary<string, PersonBrain>();
         private float timer;
         private int sends;
+        private readonly Dictionary<string, int> versions = new Dictionary<string, int>(); // host: what the guests were last told
         private bool sentSome;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Hook()
         {
-            PersonBrain.ActRemote = (id, act, value) =>
+            PersonBrain.ActRemote = (id, act, value, words) =>
             {
-                if (CoopNet.IsGuest) CoopNet.SendToHost(ActChannel, JsonUtility.ToJson(new Deed { id = id, act = (int)act, value = value }));
+                if (CoopNet.IsGuest) CoopNet.SendToHost(ActChannel, JsonUtility.ToJson(new Deed { id = id, act = (int)act, value = value, text = words }));
             };
             Tribe.Said = (key, args) =>
             {
@@ -44,6 +46,7 @@ namespace LastEmber.Net
             CoopNet.Listen(SnapChannel, OnSnapshot);
             CoopNet.Listen(ActChannel, OnAct);
             CoopNet.Listen(SayChannel, OnSay);
+            CoopNet.Listen(BackChannel, OnBack);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -77,8 +80,10 @@ namespace LastEmber.Net
             {
                 if (b.IsProxy) continue;
                 var p = b.Capture();
-                if (!look) p.look = null;
-                snap.a.Add(new Person { p = p, look = look, lying = b.Lying, crouched = b.Crouched, dead = b.IsDead });
+                bool full = look || !versions.TryGetValue(p.id, out int told) || told != b.Version;
+                versions[p.id] = b.Version;
+                if (!full) { p.look = null; p.bag = null; p.skills = null; p.recipes = null; p.foods = null; }
+                snap.a.Add(new Person { p = p, look = full, lying = b.Lying, crouched = b.Crouched, dead = b.IsDead });
             }
             if (snap.a.Count == 0 && !sentSome) return;
             sentSome = snap.a.Count > 0; // one empty list takes the last person away
@@ -102,7 +107,7 @@ namespace LastEmber.Net
                     if (!a.look || p.look == null) continue; // shown once their look arrives
                     instance.shown[p.id] = b = PersonBrain.Create(p, p.position, true);
                 }
-                b.ShowState(p, a.lying, a.crouched, a.dead);
+                b.ShowState(p, a.look, a.lying, a.crouched, a.dead);
             }
             instance.Keep(seen);
         }
@@ -126,8 +131,24 @@ namespace LastEmber.Net
             var who = CoopAvatar.Of(from);
             if (d == null || who == null || !float.IsFinite(d.value) || !Enum.IsDefined(typeof(PersonBrain.Act), d.act)) return;
             var b = PersonBrain.All.Find(x => !x.IsProxy && x.Data.id == d.id);
-            if (b != null && (b.transform.position - who.transform.position).sqrMagnitude < ActRange * ActRange)
-                b.Do((PersonBrain.Act)d.act, d.value, who.transform);
+            bool near = b != null && (b.transform.position - who.transform.position).sqrMagnitude < ActRange * ActRange;
+            if ((PersonBrain.Act)d.act == PersonBrain.Act.Trade)
+            {
+                PersonBrain.Deal deal;
+                try { deal = JsonUtility.FromJson<PersonBrain.Deal>(d.text ?? ""); } catch (ArgumentException) { return; }
+                if (deal == null || deal.give.Count > MaxStacks || deal.take.Count > MaxStacks) return;
+                // their things have left their bag already: when it cannot be, they go back
+                var back = near ? b.Do(PersonBrain.Act.Trade, d.value, who.transform, 0f, d.text)
+                    : new PersonBrain.Deal { take = deal.give, message = "msg.person.trade.gone" };
+                CoopNet.Send(BackChannel, JsonUtility.ToJson(back), from);
+            }
+            else if (near) b.Do((PersonBrain.Act)d.act, d.value, who.transform, 0f, d.text);
+        }
+
+        private static void OnBack(ulong from, string text)
+        {
+            if (CoopNet.IsHost || from != CoopNet.HostId) return;
+            try { PersonBrain.Receive(JsonUtility.FromJson<PersonBrain.Deal>(text)); } catch (ArgumentException) { }
         }
 
         private static void OnSay(ulong from, string text)

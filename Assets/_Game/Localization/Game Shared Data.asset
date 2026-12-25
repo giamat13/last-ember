@@ -6875,36 +6875,12 @@ MonoBehaviour:
     m_Key: hud.person.treat
     m_Metadata:
       m_Items: []
-  - m_Id: 784506188378125
-    m_Key: hud.person.next.0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 784506188378126
-    m_Key: hud.person.next.1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 784506188378127
-    m_Key: hud.person.next.2
-    m_Metadata:
-      m_Items: []
   - m_Id: 784506188378128
     m_Key: msg.person.joined
     m_Metadata:
       m_Items: []
   - m_Id: 784506188378129
     m_Key: msg.person.more
-    m_Metadata:
-      m_Items: []
-  - m_Id: 784506188378130
-    m_Key: msg.person.needherb
-    m_Metadata:
-      m_Items: []
-  - m_Id: 784506188378131
-    m_Key: msg.person.needfood
-    m_Metadata:
-      m_Items: []
-  - m_Id: 784506188378132
-    m_Key: msg.person.full
     m_Metadata:
       m_Items: []
   - m_Id: 784506188378133
@@ -6937,6 +6913,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 784506188378140
     m_Key: person.status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770721140736
+    m_Key: hud.person.talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889472
+    m_Key: msg.person.idea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889473
+    m_Key: msg.person.learned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889474
+    m_Key: msg.person.knewall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889475
+    m_Key: msg.person.trade.unfair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889476
+    m_Key: msg.person.trade.heavy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889477
+    m_Key: msg.person.trade.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889478
+    m_Key: msg.person.trade.gone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889479
+    m_Key: person.ui.mine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889480
+    m_Key: person.ui.weight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889481
+    m_Key: person.ui.swap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889482
+    m_Key: person.ui.share
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889483
+    m_Key: person.ui.one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889484
+    m_Key: person.ui.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889485
+    m_Key: person.ui.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889486
+    m_Key: person.ui.tell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889487
+    m_Key: person.ui.ask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889488
+    m_Key: person.ui.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889489
+    m_Key: person.ui.needherb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889490
+    m_Key: person.ui.needfood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889491
+    m_Key: person.ui.order.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889492
+    m_Key: person.ui.order.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889493
+    m_Key: person.ui.order.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889494
+    m_Key: person.ui.state
     m_Metadata:
       m_Items: []
   m_Metadata:

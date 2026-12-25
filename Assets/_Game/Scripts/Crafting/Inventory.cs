@@ -176,6 +176,17 @@ namespace LastEmber.Crafting
             return added;
         }
 
+        /// <summary>Adds a stack as it is: worn tools stay worn, a burning torch burns, food keeps its age. Returns how many went in.</summary>
+        public int AddStack(ItemStack s)
+        {
+            if (s == null || s.item == null) return 0;
+            if (s.item.maxStack > 1) return Add(s.item, s.count, s.collectedAtHour);
+            int free = Array.IndexOf(slots, null);
+            if (free < 0 || SpaceFor(s.item) < 1) return 0;
+            PutInSlot(free, s);
+            return s.count;
+        }
+
         /// <summary>Removes count items (oldest stacks are not prioritised). Returns false if not enough.</summary>
         public bool Remove(ItemDefinition item, int count)
         {

@@ -34,11 +34,9 @@ namespace LastEmber.AI
         }
 
         /// <summary>Air (C) below which this kind of person freezes.</summary>
-        public static float FreezesBelow(PersonSave p, TribeSettings s) =>
-            s.coldBelowC - s.coldBodyC * (1f - HumanTypes.Get(HumanTypes.Parse(p.species)).coldLossMultiplier);
+        public static float FreezesBelow(PersonSave p, TribeSettings s, float clothesC = 0f) =>
+            s.coldBelowC - clothesC - s.coldBodyC * (1f - HumanTypes.Get(HumanTypes.Parse(p.species)).coldLossMultiplier);
 
         public static float FedToJoin(float perception01, TribeSettings s) => s.fedToJoin - s.perceptionJoinBonus * Mathf.Clamp01(perception01);
-
-        public static PersonOrder Next(PersonOrder now) => (PersonOrder)(((int)now + 1) % 3);
     }
 }

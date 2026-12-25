@@ -7232,16 +7232,16 @@ MonoBehaviour:
     m_Localized: Treat the wound
     m_Metadata:
       m_Items: []
-  - m_Id: 784506188378125
-    m_Localized: Ask to come with you
+  - m_Id: 790770758889476
+    m_Localized: They cannot carry that much.
     m_Metadata:
       m_Items: []
-  - m_Id: 784506188378126
-    m_Localized: Ask to wait here
+  - m_Id: 790770758889475
+    m_Localized: They want more for that.
     m_Metadata:
       m_Items: []
-  - m_Id: 784506188378127
-    m_Localized: Ask to live here
+  - m_Id: 790770758889474
+    m_Localized: '{0} already knew all that.'
     m_Metadata:
       m_Items: []
   - m_Id: 784506188378128
@@ -7252,16 +7252,16 @@ MonoBehaviour:
     m_Localized: It helps, but they are still weak with hunger.
     m_Metadata:
       m_Items: []
-  - m_Id: 784506188378130
-    m_Localized: The wound needs a healing herb.
+  - m_Id: 790770758889473
+    m_Localized: '{0} listened and learned from you.'
     m_Metadata:
       m_Items: []
-  - m_Id: 784506188378131
-    m_Localized: They need food that is safe to eat.
+  - m_Id: 790770758889472
+    m_Localized: '{0} has a new idea. Ask what they know.'
     m_Metadata:
       m_Items: []
-  - m_Id: 784506188378132
-    m_Localized: '{0} is not hungry.'
+  - m_Id: 790770721140736
+    m_Localized: Talk and swap
     m_Metadata:
       m_Items: []
   - m_Id: 784506188378133
@@ -7295,6 +7295,79 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 784506188378140
     m_Localized: '{0}: health {1}, fed {2}, {3}, {4}, {5:0.#} hours of misery.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889477
+    m_Localized: They had no room for all of it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889478
+    m_Localized: That swap is no longer possible.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889479
+    m_Localized: You
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889480
+    m_Localized: '{0}: {1:0.#} of {2:0} kg'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889481
+    m_Localized: Swap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889482
+    m_Localized: Give and take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889483
+    m_Localized: One at a time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889484
+    m_Localized: Whole stack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889485
+    m_Localized: Clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889486
+    m_Localized: Tell what you know
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889487
+    m_Localized: Ask what they know
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889488
+    m_Localized: Pick things on both sides, then swap.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889489
+    m_Localized: The wound needs a healing herb. Pick things on both sides to swap.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889490
+    m_Localized: They need food that is safe to eat. Pick things on both sides to
+      swap.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889491
+    m_Localized: Come with me
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889492
+    m_Localized: Wait here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889493
+    m_Localized: Live here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 790770758889494
+    m_Localized: '{0}, {1}. Health {2}%, fed {3}%, {4}.'
     m_Metadata:
       m_Items: []
   references:

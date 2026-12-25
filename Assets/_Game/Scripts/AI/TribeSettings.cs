@@ -1,3 +1,4 @@
+using LastEmber.Core;
 using UnityEngine;
 
 namespace LastEmber.AI
@@ -72,6 +73,48 @@ namespace LastEmber.AI
         [Range(0f, 1f)] public float fleeHealth = 0.35f;
         [Tooltip("Real seconds a body lies before it is gone.")]
         public float bodySeconds = 600f;
+
+        [Header("What they carry (the kind of person and Strength change the weight)")]
+        public int bagSlots = 12;
+        public float carryKg = 22f;
+        [Tooltip("What someone you meet may have on them to swap, and how many kinds.")]
+        public string[] strangerItems = { "string", "rope", "feather", "flint", "sharp_stone", "bone", "sinew", "hide", "tinder_fungus", "birch_bark" };
+        public int strangerCarries = 3;
+        [Tooltip("A torch is lit from a fire or from your torch this close (m).")]
+        public float lightsTorchWithin = 3f;
+        public float swimSpeed = 1.6f;
+        [Tooltip("How deep their feet hang while swimming (m).")]
+        public float swimDepth = 1.35f;
+
+        [Header("What they know")]
+        public string[] everyoneKnows = { "sharp_stone", "campfire", "string" };
+        public string[] hunterKnows = { "spear", "snare" }, woodKnows = { "digging_stick", "rope" }, fireKnows = { "fire_drill", "torch" }, cookKnows = { "cooking", "smoking_rack" };
+        [Tooltip("Mushrooms they know by name, and how many more a cook does.")]
+        public Vector2Int knownFoods = new Vector2Int(2, 6);
+        public int cookKnowsMore = 5;
+        [Tooltip("Skill levels their talent starts them with.")]
+        public int talentLevels = 2;
+        [Tooltip("Game hours between ideas (creative people sooner).")]
+        public float ideaHours = 24f;
+
+        [Header("Swapping with strangers")]
+        [Tooltip("How much cheaper a master of Creativity gets things (0.2 = a fifth).")]
+        [Range(0f, 0.9f)] public float bargain = 0.2f;
+        [Tooltip("Worth by rarity: common, rare, very rare, legendary.")]
+        public float[] rarityWorth = { 1f, 5f, 15f, 40f };
+        public float worthPerHunger = 0.1f, worthPerDamage = 0.2f, worthPerWarmth = 1.5f, skinWorth = 4f;
+
+        /// <summary>How much a thing is worth to someone; no numbers are ever shown.</summary>
+        public float Worth(Crafting.ItemDefinition i) =>
+            rarityWorth[Mathf.Min((int)i.rarity, rarityWorth.Length - 1)] + (i.Poisonous ? 0f : i.hungerRestore * worthPerHunger)
+            + i.ShownDamage * worthPerDamage + i.insulationC * worthPerWarmth + (i.isSkin ? skinWorth : 0f);
+
+        public Skill[] TalentSkills(PersonTalent t) =>
+            t == PersonTalent.Hunting ? new[] { Skill.Throwing, Skill.Running } : t == PersonTalent.Wood ? new[] { Skill.Gathering, Skill.Strength }
+            : t == PersonTalent.Fire ? new[] { Skill.Hands, Skill.Strength } : new[] { Skill.Gathering, Skill.Hands };
+
+        public string[] TalentKnows(PersonTalent t) =>
+            t == PersonTalent.Hunting ? hunterKnows : t == PersonTalent.Wood ? woodKnows : t == PersonTalent.Fire ? fireKnows : cookKnows;
 
         [Header("Names")]
         public string[] maleNames = { "Aru", "Tomak", "Beru", "Oden", "Karu", "Dagan", "Rohu", "Hakan", "Uldo", "Tarek", "Moru", "Yaro" };

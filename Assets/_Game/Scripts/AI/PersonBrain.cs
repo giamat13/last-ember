@@ -14,14 +14,14 @@ namespace LastEmber.AI
     /// One person (#70, #81). In need when you meet them; helped, they join and follow, wait or live where you tell them.
     /// Online the host runs them and guests see proxies, whose help and orders go to the host.
     /// </summary>
-    public class PersonBrain : MonoBehaviour, IDamageable, IInteractable
+    public partial class PersonBrain : MonoBehaviour, IDamageable, IInteractable
     {
-        public enum Act { Feed, Treat, Order }
+        public enum Act { Feed, Treat, Order, Tell, Trade }
 
         /// <summary>Everyone shown now, proxies too.</summary>
         public static readonly List<PersonBrain> All = new List<PersonBrain>();
         /// <summary>Guest: what was done to a person shown from the host's game.</summary>
-        public static Action<string, Act, float> ActRemote;
+        public static Action<string, Act, float, string> ActRemote;
 
         private const float ThinkSeconds = 0.25f, BodyHeight = 1.7f, LieLift = 0.15f, NearFire = 2.2f, CrouchFire = 4f;
 
@@ -38,7 +38,7 @@ namespace LastEmber.AI
         private CharacterHands hands;
         private float nextThink, nextHit, nextCall, nextStroll;
         private double nextComplaint;
-        private bool cold;
+        private bool cold, swimming;
 
         public bool Follows => Data.joined && Data.order == PersonOrder.Follow;
         private Transform Leader => leader != null ? leader : PlayerContext.Local != null ? PlayerContext.Local.transform : null;
@@ -60,6 +60,7 @@ namespace LastEmber.AI
             p.model = p.body.gameObject.AddComponent<CharacterModel>();
             p.model.Apply(data.look);
             p.hands = p.body.gameObject.AddComponent<CharacterHands>();
+            p.Unpack();
             p.nextCall = Time.time + UnityEngine.Random.Range(2f, S.callSeconds);
             if (!proxy)
             {
@@ -84,14 +85,18 @@ namespace LastEmber.AI
         {
             Data.position = transform.position;
             Data.yaw = transform.eulerAngles.y;
+            Pack();
             return Data.Clone();
         }
 
         /// <summary>A guest's copy: how the host says they are now.</summary>
-        public void ShowState(PersonSave now, bool lying, bool crouched, bool dead)
+        public void ShowState(PersonSave now, bool full, bool lying, bool crouched, bool dead)
         {
             now.look = Data.look;
+            if (!full) { now.bag = Data.bag; now.skills = Data.skills; now.recipes = Data.recipes; now.foods = Data.foods; }
+            bool changed = full && Sign(now) != Sign(Data);
             Data = now;
+            if (changed) Unpack();
             Lying = lying || dead; Crouched = crouched; IsDead = dead;
         }
 
@@ -100,11 +105,46 @@ namespace LastEmber.AI
             model.Crouching = Crouched;
             body.localRotation = Quaternion.Slerp(body.localRotation, Lying ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity, 6f * Time.deltaTime);
             body.localPosition = Vector3.MoveTowards(body.localPosition, Lying ? Vector3.up * LieLift : Vector3.zero, Time.deltaTime);
-            if (IsDead) return;
-            if (!Data.joined) CallForHelp();
-            if (IsProxy || Time.time < nextThink) return;
+            if (!IsDead && !Data.joined) CallForHelp();
+            if (!IsDead && !IsProxy) Swim();
+            if (Time.time < nextThink) return;
             nextThink = Time.time + ThinkSeconds;
-            Think();
+            ShowThings();
+            if (!IsDead && !IsProxy) Think();
+        }
+
+        // ---------- Swimming ----------
+
+        private bool Deep(Vector3 feet) => LastEmber.World.RiverWater.HasWater && feet.y < LastEmber.World.RiverWater.Level - S.swimDepth * 0.8f;
+
+        /// <summary>In after the one they follow, and back on their feet on dry land (as the tame wolf does).</summary>
+        private void Swim()
+        {
+            var who = Leader;
+            if (!swimming)
+            {
+                if (!Follows || who == null || !Deep(who.position) || Flat(who.position - transform.position) < S.followDistance) return;
+                swimming = true;
+                Lying = Crouched = false;
+                agent.enabled = false;
+            }
+            Vector3 at = transform.position, to = who != null ? who.position - at : Vector3.zero;
+            to.y = 0f;
+            if (to.magnitude > S.followDistance * 0.7f)
+            {
+                at += to.normalized * (S.swimSpeed * Skills.SwimFactor * Time.deltaTime);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 180f * Time.deltaTime);
+            }
+            float ground = Physics.Raycast(at + Vector3.up * 20f, Vector3.down, out var hit, 60f,
+                ~LayerMask.GetMask("Water", "Animal", "Player"), QueryTriggerInteraction.Ignore) ? hit.point.y : at.y;
+            at.y = Mathf.Max(ground, LastEmber.World.RiverWater.Level - S.swimDepth);
+            transform.position = at;
+            // told to stay while in the water: they still swim to you, and stay once ashore
+            if (ground < LastEmber.World.RiverWater.Level - 0.1f || !NavMesh.SamplePosition(at, out var land, 2f, NavMesh.AllAreas)) return;
+            if (Follows && who != null && Deep(who.position)) return;
+            swimming = false;
+            agent.enabled = true;
+            agent.Warp(land.position);
         }
 
         // Heard by each player on their own computer, by their own ears.
@@ -122,23 +162,26 @@ namespace LastEmber.AI
 
         private void Think()
         {
-            if (!agent.isOnNavMesh)
+            if (!swimming && !agent.isOnNavMesh)
             {
                 if (NavMesh.SamplePosition(transform.position, out var ground, 4f, NavMesh.AllAreas)) agent.Warp(ground.position);
                 return;
             }
             Vector3 here = transform.position;
             float air = TemperatureService.AmbientAt(here, Shelter.At(here) != null) + HeatSource.TotalHeatAt(here);
-            cold = air < PersonNeeds.FreezesBelow(Data, S);
+            cold = air < PersonNeeds.FreezesBelow(Data, S, ClothesC);
             if (PersonNeeds.Advance(Data, GameClock.TotalHours, cold, S)) { Tribe.Instance?.Leaves(this); return; }
 
-            if (!Data.joined) { Lying = false; Crouched = true; Stop(); return; }
+            if (!Data.joined) { Lying = false; Crouched = true; Stop(); ChooseHeld(false); return; }
             Complain();
+            ThinkOfSomething();
+            if (swimming) { ChooseHeld(false); Practice(Skill.Swimming, "swim", 0.02f); return; }
 
             var threat = NearestThreat();
+            ChooseHeld(threat != null);
             if (threat != null) { Lying = Crouched = false; Face(threat); return; }
 
-            if (Data.fed < S.eatsBelow && Data.order != PersonOrder.Follow) EatFromBasket();
+            if (Data.fed < S.eatsBelow && !EatFromBag() && Data.order != PersonOrder.Follow) EatFromBasket();
             if (Follows) Follow();
             else Settle();
         }
@@ -240,12 +283,16 @@ namespace LastEmber.AI
         private void Face(AnimalBrain threat)
         {
             Vector3 to = threat.transform.position - transform.position;
-            bool inReach = Flat(to) <= S.hitReach;
+            int slot = WeaponSlot;
+            var weapon = slot >= 0 ? Bag[slot].item : null;
+            bool inReach = Flat(to) <= (weapon != null ? Mathf.Max(S.hitReach, weapon.reach) : S.hitReach);
             if (inReach && Time.time >= nextHit)
             {
                 nextHit = Time.time + S.hitSeconds;
-                hands.Swing(true, S.hitSeconds * 0.5f);
-                float damage = S.hitDamage * (Data.talent == PersonTalent.Hunting ? S.hunterDamage : 1f);
+                hands.Swing(weapon == null || weapon.toolType == ToolType.Spear, S.hitSeconds * 0.5f);
+                float damage = Mathf.Max(S.hitDamage, weapon != null ? weapon.damage : 0f) * (Data.talent == PersonTalent.Hunting ? S.hunterDamage : 1f);
+                if (slot >= 0) Bag.WearSlot(slot);
+                Practice(Skill.Strength, "hit");
                 threat.TakeHit(new HitInfo { Damage = damage, Point = threat.transform.position + Vector3.up * 0.5f, Direction = to.normalized, Source = gameObject });
             }
             if (Data.brave && Data.health > S.maxHealth * S.fleeHealth)
@@ -278,6 +325,7 @@ namespace LastEmber.AI
             IsDead = Lying = true;
             Crouched = false;
             agent.enabled = false;
+            DropAll();
             Tribe.Say("msg.person.died", Data.name);
             Destroy(gameObject, S.bodySeconds);
         }
@@ -291,6 +339,14 @@ namespace LastEmber.AI
             if ((!hungry && !cold) || me == null || GameClock.TotalHours < nextComplaint || Flat(me.transform.position - transform.position) > S.threatRange * 2f) return;
             nextComplaint = GameClock.TotalHours + S.complainHours;
             GameEvents.Message(Loc.Format(Data.miseryHours > S.leaveAfterHours * 0.5f ? "msg.person.fedup" : hungry ? "msg.person.hungry" : "msg.person.cold", Data.name));
+        }
+
+        private bool EatFromBag()
+        {
+            var food = FindItem(Bag, Edible);
+            if (food == null || !Bag.Remove(food, 1)) return false;
+            Eat(food.hungerRestore);
+            return true;
         }
 
         private void EatFromBasket()
@@ -341,10 +397,9 @@ namespace LastEmber.AI
         public string GetActionLabel(PlayerContext p)
         {
             if (IsDead) return null;
-            if (!Data.joined) return Loc.Get(Data.hurt ? "hud.person.treat" : "hud.person.feed");
             if (Wounded && Gift(p, Heals) != null) return Loc.Get("hud.person.treat");
-            if (Gift(p, Edible) != null) return Loc.Get("hud.person.feed");
-            return Loc.Get("hud.person.next." + (int)PersonNeeds.Next(Data.order));
+            if (TakesFood && Gift(p, Edible) != null) return Loc.Get("hud.person.feed");
+            return Loc.Get("hud.person.talk");
         }
 
         public float GetHoldSeconds(PlayerContext p) => 0f;
@@ -353,28 +408,31 @@ namespace LastEmber.AI
         {
             if (IsDead) return;
             var bag = p.Bag.Inventory;
-            ItemDefinition herb = Wounded ? Gift(p, Heals) : null, food = Data.joined || !Data.hurt ? Gift(p, Edible) : null;
+            ItemDefinition herb = Wounded ? Gift(p, Heals) : null, food = TakesFood ? Gift(p, Edible) : null;
             if (herb != null && bag.Remove(herb, 1)) Send(Act.Treat, herb.healthChange);
             else if (food != null)
             {
-                if (Data.fed > 95f) GameEvents.Message(Loc.Format("msg.person.full", Data.name), MessageKind.Denied);
-                else if (bag.Remove(food, 1)) Send(Act.Feed, food.hungerRestore, p.Skills.Model.Perception01);
+                if (bag.Remove(food, 1)) Send(Act.Feed, food.hungerRestore, p.Skills.Model.Perception01);
             }
-            else if (!Data.joined) GameEvents.Message(Loc.Get(Data.hurt ? "msg.person.needherb" : "msg.person.needfood"), MessageKind.Denied);
-            else Send(Act.Order, (int)PersonNeeds.Next(Data.order));
+            else OnTalk?.Invoke(this);
         }
 
-        private void Send(Act act, float value, float perception01 = 0f)
+        private bool TakesFood => Data.fed <= 95f && (Data.joined || !Data.hurt);
+
+        public void Order(PersonOrder order) => Send(Act.Order, (int)order);
+
+        private void Send(Act act, float value, float perception01 = 0f, string text = null)
         {
             // shortcut: a guest's keen senses do not count towards joining; send them along if guests notice
-            if (IsProxy) ActRemote?.Invoke(Data.id, act, value);
-            else Do(act, value, PlayerContext.Local.transform, perception01);
+            if (IsProxy) ActRemote?.Invoke(Data.id, act, value, text);
+            else Do(act, value, PlayerContext.Local.transform, perception01, text);
         }
 
         /// <summary>Host: someone (you or a guest) helped this person or told them something.</summary>
-        public void Do(Act act, float value, Transform who, float perception01 = 0f)
+        /// <returns>For a swap: what goes back to that player.</returns>
+        public Deal Do(Act act, float value, Transform who, float perception01 = 0f, string text = null)
         {
-            if (IsDead) return;
+            if (IsDead && act != Act.Trade) return null;
             switch (act)
             {
                 case Act.Treat:
@@ -393,7 +451,15 @@ namespace LastEmber.AI
                     leader = who;
                     nextThink = nextStroll = 0f;
                     break;
+                case Act.Tell:
+                    int learned = Knowledge.Hear(text, Book.Learn, LearnFood);
+                    if (learned > 0) Version++;
+                    Tribe.Say(learned > 0 ? "msg.person.learned" : "msg.person.knewall", Data.name);
+                    break;
+                case Act.Trade:
+                    return Swap(JsonUtility.FromJson<Deal>(text), value);
             }
+            return null;
         }
 
         public void Join(Transform who)

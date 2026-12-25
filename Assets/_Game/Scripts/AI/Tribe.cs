@@ -151,6 +151,7 @@ namespace LastEmber.AI
         /// <summary>They have had enough of hunger or cold.</summary>
         public void Leaves(PersonBrain p)
         {
+            p.DropAll();
             Say("msg.person.left", p.Data.name);
             Destroy(p.gameObject);
         }

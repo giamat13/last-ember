@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Text;
 using LastEmber.Core;
 using LastEmber.Crafting;
 using LastEmber.Player;
@@ -48,12 +46,8 @@ namespace LastEmber.Net
         public void Interact(PlayerContext player)
         {
             if (IsOwner) return;
-            var text = new StringBuilder();
-            if (player.TryGetComponent<CraftingSystem>(out var crafting))
-                foreach (var id in crafting.KnownIds) text.Append('r').Append(id).Append('\n');
-            foreach (var id in ItemKnowledge.Known) text.Append('i').Append(id).Append('\n');
             string from = string.IsNullOrEmpty(Cloud.UserName) ? Loc.Get("coop.noname") : Cloud.UserName;
-            HearRpc(from, text.ToString());
+            HearRpc(from, Knowledge.Mine());
             GameEvents.Message(Loc.Format("coop.told", avatar.PlayerName));
         }
 
@@ -61,32 +55,8 @@ namespace LastEmber.Net
         [Rpc(SendTo.Owner)]
         private void HearRpc(string from, string knowledge)
         {
-            var me = PlayerContext.Local;
-            if (me == null) return;
-            var recipes = new List<string>();
-            int learned = 0;
-            foreach (var line in knowledge.Split('\n'))
-            {
-                if (line.Length < 2) continue;
-                if (line[0] == 'i' && ItemKnowledge.Learn(line.Substring(1))) learned++;
-                else if (line[0] == 'r') recipes.Add(line.Substring(1));
-            }
-            if (me.TryGetComponent<CraftingSystem>(out var crafting))
-            {
-                // An idea needs the ones before it: keep going while something new fits.
-                for (bool more = true; more;)
-                {
-                    more = false;
-                    for (int i = recipes.Count - 1; i >= 0; i--)
-                    {
-                        if (!crafting.Learn(recipes[i])) continue;
-                        GameEvents.RecipeLearned(recipes[i]);
-                        recipes.RemoveAt(i);
-                        learned++;
-                        more = true;
-                    }
-                }
-            }
+            if (PlayerContext.Local == null) return;
+            int learned = Knowledge.HearMyself(knowledge);
             GameEvents.Message(learned > 0 ? Loc.Format("coop.heard", from, learned) : Loc.Format("coop.heard.none", from));
         }
     }

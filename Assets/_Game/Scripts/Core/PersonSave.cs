@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace LastEmber.Core
@@ -26,11 +27,22 @@ namespace LastEmber.Core
         public float fed;           // 100 full .. 0 starving
         public float miseryHours;   // starving or freezing; too much of it and they leave
         public double needsHour;    // needs are worked out up to here
+        // what they carry and know (old saves: empty, filled the first time they are shown)
+        public List<StackSave> bag = new List<StackSave>();
+        public string held;         // item id in the hand
+        public bool heldLit;
+        public List<SkillSave> skills = new List<SkillSave>();
+        public List<string> recipes = new List<string>(), foods = new List<string>();
+        public double nextIdeaHour;
 
         public PersonSave Clone()
         {
             var copy = (PersonSave)MemberwiseClone();
             copy.look = look.Clone();
+            copy.bag = new List<StackSave>(bag);
+            copy.skills = new List<SkillSave>(skills);
+            copy.recipes = new List<string>(recipes);
+            copy.foods = new List<string>(foods);
             return copy;
         }
     }

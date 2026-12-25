@@ -33,6 +33,7 @@ namespace LastEmber.UI
         private CharacterCreator creator;
         private CarvingPanel carving;
         private BrewPanel brew;
+        private PersonPanel person;
         private Image steamFog;
         private TutorialPanel tutorial;
         private PlayerContext ctx;
@@ -64,6 +65,8 @@ namespace LastEmber.UI
             GameEvents.OnCarvingRequested += OpenCarving;
             brew = BrewPanel.Create(canvas.transform);
             GameEvents.OnTeaRequested += OpenBrew;
+            person = PersonPanel.Create(canvas.transform);
+            LastEmber.AI.PersonBrain.OnTalk += OpenPerson;
             // steam over the eyes after a hot drink (#28)
             steamFog = UIFactory.Image("SteamFog", canvas.transform, new Color(1f, 1f, 1f, 0f));
             steamFog.rectTransform.Stretch();
@@ -98,6 +101,7 @@ namespace LastEmber.UI
         {
             GameEvents.OnCarvingRequested -= OpenCarving;
             GameEvents.OnTeaRequested -= OpenBrew;
+            LastEmber.AI.PersonBrain.OnTalk -= OpenPerson;
             GameEvents.OnCommandFromPlayer -= RunCommandFrom;
             GameEvents.OnStoneShapeRequested -= OpenStoneShape;
         }
@@ -113,6 +117,12 @@ namespace LastEmber.UI
         {
             if (AnyPanel || death.Showing) return;
             brew.Open(available, max, done);
+        }
+
+        private void OpenPerson(LastEmber.AI.PersonBrain who)
+        {
+            if (AnyPanel || death.Showing) return;
+            person.Open(who);
         }
 
         private void OpenCarving(int size, Action<bool[]> done)
@@ -134,7 +144,7 @@ namespace LastEmber.UI
 
         private bool AnyPanel => inventory.gameObject.activeSelf || crafting.gameObject.activeSelf ||
                                  technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf || learn.Showing || pause.gameObject.activeSelf ||
-                                 carving.Showing || brew.Showing || creator.Showing ||
+                                 carving.Showing || brew.Showing || person.Showing || creator.Showing ||
                                  (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf) ||
                                  (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf);
 
@@ -211,6 +221,7 @@ namespace LastEmber.UI
                 }
                 else if (carving.Showing) carving.Close(false);
                 else if (brew.Showing) brew.Close(false);
+                else if (person.Showing) person.Close();
                 else if (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf) CloseAll();
                 else if (build != null && build.Active) build.Cancel();
                 else SetPause(true);
@@ -224,6 +235,7 @@ namespace LastEmber.UI
             }
             if (dead && carving.Showing) carving.Close(false);
             if (dead && brew.Showing) brew.Close(false);
+            if (dead && person.Showing) person.Close();
             steamFog.color = new Color(0.92f, 0.93f, 0.94f, PlayerCups.SteamFog * 0.45f);
 
             if (dead && (inventory.gameObject.activeSelf || crafting.gameObject.activeSelf || technologyTree.gameObject.activeSelf || skills.gameObject.activeSelf)) CloseAll();
@@ -1732,6 +1744,7 @@ namespace LastEmber.UI
             crafting.gameObject.SetActive(false);
             technologyTree.gameObject.SetActive(false);
             skills.gameObject.SetActive(false);
+            person.Close();
             if (!learn.Showing || learn.CanReturnToGame)
                 learn.gameObject.SetActive(false);
         }
