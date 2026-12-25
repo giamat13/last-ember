@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using LastEmber.Core;
+using LastEmber.Crafting;
 using LastEmber.Player;
 
 namespace LastEmber.UI
@@ -129,6 +130,7 @@ namespace LastEmber.UI
             }, 140f, 40f, 22f);
 
             OnOffRow(list, "settings.stats", "Stats", () => Analytics.Allowed, Analytics.Choose);
+            OnOffRow(list, "settings.newmarks", "NewMarks", () => NewThings.Marked, on => NewThings.Marked = on);
             OnOffRow(list, "settings.replay", "Replay", () => ReplayRecorder.Enabled, on => ReplayRecorder.Enabled = on);
 
             var vo = UIFactory.Row(list, Loc.Get("settings.volume"));
@@ -174,18 +176,12 @@ namespace LastEmber.UI
         }
 
         /// <summary>Main menu only, where the game updates itself: the version, a check now, and when to install.</summary>
-        public void AddUpdateRows(Action check)
+        public void AddUpdateRows(Action check, Action options)
         {
             var version = UIFactory.Row(listRoot, Loc.Format("update.version", Application.version));
             UIFactory.Button("CheckUpdates", version, Loc.Get("update.check"), check, 260f, 40f, 20f);
-            var when = UIFactory.Row(listRoot, Loc.Get("update.when"));
-            string Label() => Loc.Get(AutoUpdate.InstallOnQuit ? "update.when.quit" : "update.when.now");
-            Button button = null;
-            button = UIFactory.Button("UpdateWhen", when, Label(), () =>
-            {
-                AutoUpdate.InstallOnQuit = !AutoUpdate.InstallOnQuit;
-                button.SetLabel(Label());
-            }, 260f, 40f, 20f);
+            var when = UIFactory.Row(listRoot, Loc.Get("update.options"));
+            UIFactory.Button("UpdateOptions", when, Loc.Get("settings.configure"), options, 260f, 40f, 20f);
             version.parent.SetSiblingIndex(info.transform.GetSiblingIndex());
             when.parent.SetSiblingIndex(info.transform.GetSiblingIndex());
         }

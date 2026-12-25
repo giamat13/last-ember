@@ -199,7 +199,7 @@ namespace LastEmber.UI
                 var recipe = r;
                 var toggle = card.gameObject.AddComponent<Button>();
                 toggle.targetGraphic = card;
-                toggle.onClick.AddListener(() => { openId = openId == recipe.id ? null : recipe.id; crafting.Book.Unseen.Remove(recipe.id); Refresh(); });
+                toggle.onClick.AddListener(() => { openId = openId == recipe.id ? null : recipe.id; crafting.Book.Unseen.Remove(recipe.id); NewThings.Seen(recipe); Refresh(); });
 
                 var topLeft = new Vector2(0f, 1f);
                 var result = Slot("Result", cr, 48f, ok0 ? new Color(1f, 0.75f, 0.5f, 1f) : Color.white);
@@ -219,6 +219,7 @@ namespace LastEmber.UI
                     dot.raycastTarget = false;
                     dot.rectTransform.Anchor(topLeft, topLeft, topLeft, new Vector2(4f, -4f), new Vector2(14f, 14f));
                 }
+                if (NewThings.IsNew(r)) NewMark.Add(result.transform, new Vector2(1f, 0f));
                 var name = UIFactory.Text("Name", cr, r.Title, 24f, ok0 ? UIFactory.Ink : UIFactory.InkDim, TextAlignmentOptions.MidlineLeft);
                 name.fontStyle = FontStyles.SmallCaps;
                 name.characterSpacing = 2f;

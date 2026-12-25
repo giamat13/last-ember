@@ -31,6 +31,7 @@ namespace LastEmber.UI
         private readonly int block;
         private long copied, toCopy, received;
 
+        public static volatile int Limit;                // most bytes a second, 0 = as fast as it goes
         public volatile bool Cancelled;
         public long Size { get; private set; }           // bytes to download, 0 until known
         public float Fraction => toCopy == 0 ? 0f : Math.Min(1f, (float)Interlocked.Read(ref copied) / toCopy);
@@ -146,10 +147,20 @@ namespace LastEmber.UI
             if (response.StatusCode != HttpStatusCode.PartialContent) throw new IOException("The server ignored the range");
             using var body = response.GetResponseStream();
             var bytes = new MemoryStream();
-            body.CopyTo(bytes);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var buffer = new byte[16384];
+            int n;
+            while ((n = body.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                bytes.Write(buffer, 0, n);
+                Thread.Sleep(Wait(bytes.Length, Limit, clock.ElapsedMilliseconds));
+            }
             if (bytes.Length != to - from + 1) throw new IOException("Cut short");
             return bytes.ToArray();
         }
+
+        /// <summary>Milliseconds to wait so that this many bytes did not come faster than the limit.</summary>
+        public static int Wait(long bytes, int limit, long elapsed) => limit <= 0 ? 0 : (int)Math.Max(0, bytes * 1000 / limit - elapsed);
 
         /// <summary>The "sha256  path" lines of a release. Paths may only point inside the game folder.</summary>
         public static List<(string sha, string path)> Parse(string list)

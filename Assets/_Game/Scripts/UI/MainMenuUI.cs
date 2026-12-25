@@ -54,7 +54,7 @@ namespace LastEmber.UI
             loading.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(72f, 34f), new Vector2(1100f, 80f));
 
             settings = SettingsPanel.Create(root, HideSettings);
-            if (AutoUpdate.Supported) settings.AddUpdateRows(() => AutoUpdate.CheckNow(root));
+            if (AutoUpdate.Supported) settings.AddUpdateRows(() => AutoUpdate.CheckNow(root), () => UpdateOptions.Open(root));
             MenuConsole.Add(root); // debug: the christmas command works here too
             ShowMain();
 
@@ -600,7 +600,7 @@ namespace LastEmber.UI
             }
             catch (Exception e)
             {
-                loading.text = Loc.Format("coop.failed", e.Message);
+                loading.text = Failed(e);
                 await Coop.Leave();
             }
             finally { coopBusy = false; }
@@ -642,7 +642,7 @@ namespace LastEmber.UI
             {
                 Debug.LogWarning($"Opening always-open world {code} failed: {e}");
                 // Offline it may not be played at all: a copy played alone would split from everyone else's.
-                loading.text = e is CloudException c && c.Code == "offline" ? Loc.Get("coop.shared.offline") : Loc.Format("coop.failed", e.Message);
+                loading.text = e is CloudException c && c.Code == "offline" ? Loc.Get("coop.shared.offline") : Failed(e);
                 await Coop.Leave();
             }
             finally { coopBusy = false; }
@@ -656,7 +656,7 @@ namespace LastEmber.UI
             {
                 var doc = await Cloud.Get("worlds/" + code);
                 if (!CloudWorlds.IsShared(doc)) throw new Exception(Loc.Get("coop.shared.closed"));
-                if (CloudWorlds.NeedsUpdate(doc)) throw new Exception(Loc.Format("coop.shared.update", Cloud.Str(doc, "minVersion")));
+                if (CloudWorlds.NeedsUpdate(doc)) throw new LastEmber.Net.DifferentVersionException(Cloud.Str(doc, "minVersion"));
                 string session = Cloud.Str(doc, "hostSession");
                 if (!CloudWorlds.RunByOther(doc))
                 {
@@ -681,7 +681,7 @@ namespace LastEmber.UI
                         return;
                     }
                     // the runner may have just crashed: its heartbeat runs out soon, then we run it
-                    catch (Exception e) when (!(e is LastEmber.Net.RefusedException) && e.Message != Loc.Get("coop.version") && attempt < settings.joinRetries)
+                    catch (Exception e) when (!(e is LastEmber.Net.RefusedException) && !(e is LastEmber.Net.DifferentVersionException) && attempt < settings.joinRetries)
                     {
                         Debug.LogWarning("Joining the always-open world failed, trying again: " + e.Message);
                     }
@@ -690,6 +690,13 @@ namespace LastEmber.UI
                 loading.text = Loc.Get("coop.shared.waiting");
                 await Task.Delay(TimeSpan.FromSeconds(settings.joinRetrySeconds));
             }
+        }
+
+        /// <summary>What to say when going online failed; another version also offers the update.</summary>
+        private string Failed(Exception e)
+        {
+            if (e is LastEmber.Net.DifferentVersionException other) AutoUpdate.OtherVersion(root, other.Theirs);
+            return Loc.Format("coop.failed", e.Message);
         }
 
         private void EnterAsGuest(SaveData world)
@@ -866,7 +873,7 @@ namespace LastEmber.UI
             }
             catch (Exception e)
             {
-                if (modal == shownIn) status.text = Loc.Format("coop.failed", e.Message);
+                if (modal == shownIn) status.text = Failed(e);
             }
             finally { coopBusy = false; }
             if (modal == shownIn)
@@ -903,7 +910,7 @@ namespace LastEmber.UI
             }
             catch (Exception e)
             {
-                loading.text = Loc.Format("coop.failed", e.Message);
+                loading.text = Failed(e);
                 await Coop.Leave();
             }
             finally { coopBusy = false; }

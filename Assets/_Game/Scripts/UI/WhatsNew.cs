@@ -27,7 +27,8 @@ namespace LastEmber.UI
         [Serializable] private class Releases { public AutoUpdate.Release[] items; }
 
         private static bool checkedThisRun;
-        private readonly List<(Texture2D, string)> pictures = new List<(Texture2D, string)>();
+        public static bool Busy { get; private set; } // still finding out if there is something to show
+        private readonly List<NewsPicture> pictures = new List<NewsPicture>();
         private RectTransform root;
         private RectTransform overlay;
         private bool loading;
@@ -42,8 +43,11 @@ namespace LastEmber.UI
             if (PlayerPrefs.GetString(SeenKey) == Application.version) return;
             var news = host.AddComponent<WhatsNew>();
             news.root = root;
+            Busy = true;
             news.StartCoroutine(news.Load());
         }
+
+        private void OnDestroy() => Busy = false;
 
         /// <summary>The menu button: the latest releases, any time.</summary>
         public static void Open(GameObject host, RectTransform root)
@@ -64,13 +68,13 @@ namespace LastEmber.UI
         {
             yield return null; // every Awake has run
             // a first install has nothing to compare with
-            if (QualityManager.Instance != null && QualityManager.Instance.AutoPickedThisRun) { Seen(); yield break; }
+            if (QualityManager.Instance != null && QualityManager.Instance.AutoPickedThisRun) { Seen(); Busy = false; yield break; }
             loading = true;
             AutoUpdate.Release[] all = null;
             yield return Ask(found => all = found, false);
             var missed = Missed(all, PlayerPrefs.GetString(SeenKey), Application.version);
             if (missed.Count > 0) yield return Fetch(missed.SelectMany(r => PictureAssets(r.assets)).Take(MaxPictures), pictures);
-            loading = false;
+            loading = Busy = false;
             // nothing yet: try again next time. A newer version is being offered: its own news come after it.
             if (missed.Count == 0 || overlay || root.Find("UpdateOverlay") != null) yield break;
             Show(root, missed, pictures);
@@ -91,7 +95,7 @@ namespace LastEmber.UI
             Show(root, list, pictures);
         }
 
-        private static IEnumerator Ask(Action<AutoUpdate.Release[]> done, bool orCache)
+        public static IEnumerator Ask(Action<AutoUpdate.Release[]> done, bool orCache)
         {
             string json = null;
             using (var request = UnityWebRequest.Get(ReleasesUrl))
@@ -128,7 +132,7 @@ namespace LastEmber.UI
         }
 
         /// <summary>Downloads pictures with their captions; with a folder, keeps the files there as well.</summary>
-        public static IEnumerator Fetch(IEnumerable<AutoUpdate.Asset> assets, List<(Texture2D, string)> into, string keep = null)
+        public static IEnumerator Fetch(IEnumerable<AutoUpdate.Asset> assets, List<NewsPicture> into, string keep = null)
         {
             var captions = new List<string>();
             foreach (var asset in assets)
@@ -140,7 +144,7 @@ namespace LastEmber.UI
                     var picture = new Texture2D(2, 2);
                     if (!picture.LoadImage(request.downloadHandler.data, true)) { Destroy(picture); continue; }
                     string caption = string.IsNullOrEmpty(asset.label) || asset.label == asset.name ? "" : asset.label;
-                    into.Add((picture, caption));
+                    into.Add(new NewsPicture { picture = picture, caption = caption, video = asset.video });
                     captions.Add(caption);
                     if (keep == null) continue;
                     File.WriteAllBytes(Path.Combine(keep, $"news-{into.Count:00}{Path.GetExtension(asset.name)}"), request.downloadHandler.data);
@@ -152,10 +156,11 @@ namespace LastEmber.UI
         public static string ToPlain(string markdown) =>
             Regex.Replace(ToRichText(markdown).Replace("<noparse><</noparse>", "\u2039"), "<[^>]+>", "");
 
-        /// <summary>The release's news-1.jpg, news-2.png... in order.</summary>
+        /// <summary>The release's news-1.jpg, news-2.png... in order. A news-1.mp4 next to one is its video.</summary>
         public static IEnumerable<AutoUpdate.Asset> PictureAssets(AutoUpdate.Asset[] assets) =>
             (assets ?? Array.Empty<AutoUpdate.Asset>()).Where(a => Regex.IsMatch(a.name, @"^news-\d+\.(jpg|png)$"))
-                .OrderBy(a => a.name.Length).ThenBy(a => a.name, StringComparer.Ordinal).Take(MaxPictures);
+                .OrderBy(a => a.name.Length).ThenBy(a => a.name, StringComparer.Ordinal).Take(MaxPictures)
+                .Select(a => { a.video = assets.FirstOrDefault(v => v.name == Path.ChangeExtension(a.name, ".mp4"))?.browser_download_url; return a; });
 
         /// <summary>The notes in two parts: what is new, and the sections whose heading speaks of fixes.</summary>
         public static (string news, string fixes) Split(string markdown)
@@ -171,10 +176,14 @@ namespace LastEmber.UI
             return (string.Join("\n", news).Trim(), string.Join("\n", fixes).Trim());
         }
 
-        /// <summary>Release notes as rich text, without what only matters on the web page (downloads, links, issue numbers).</summary>
-        public static string ToRichText(string markdown)
+        /// <summary>
+        /// Release notes as rich text, without what only matters on the web page (downloads, links, issue numbers). With
+        /// <paramref name="open"/>, a line "Try it: how to get there" becomes a button; it says how once its number is in open.
+        /// </summary>
+        public static string ToRichText(string markdown, ICollection<int> open = null)
         {
             var lines = new List<string>();
+            int tries = 0;
             foreach (var raw in (markdown ?? "").Replace("\r", "").Split('\n'))
             {
                 if (Regex.IsMatch(raw, @"^\s*(Everything added since|\*\*(Windows|Mac|Android|All commits)\b|!\[|<img)")) continue;
@@ -182,6 +191,14 @@ namespace LastEmber.UI
                 line = Regex.Replace(line, @"\[([^\]]*)\]\([^)]*\)", "$1");
                 line = Regex.Replace(line, @"\s*\(#\d+(,\s*#\d+)*\)", "");
                 line = Regex.Replace(line, @"\*\*(.+?)\*\*", "<b>$1</b>");
+                var how = open == null ? Match.Empty : Regex.Match(line, @"^\s*(?:[-*]\s+)?Try it:\s*(.+)$");
+                if (how.Success)
+                {
+                    int at = tries++;
+                    lines.Add($"<link=\"{at}\"><mark=#FF9A4738 padding=\"14,14,6,6\"><color=#FF9A47><b>  {Loc.Get("news.try")}  </b></color></mark></link>"
+                        + (open.Contains(at) ? "\n<color=#FFD9A8>" + how.Groups[1].Value + "</color>" : ""));
+                    continue;
+                }
                 var heading = Regex.Match(line, @"^#+\s+(.*)");
                 line = heading.Success ? "<size=125%><b>" + heading.Groups[1].Value + "</b></size>"
                     : Regex.Replace(line, @"^(\s*)[-*]\s+", "$1•  ");
@@ -193,7 +210,7 @@ namespace LastEmber.UI
         /// <summary>The panel size that fits what Fill puts in it.</summary>
         public static Vector2 PanelSize(int pictureCount) => new Vector2(pictureCount > 0 ? 1760f : 900f, 940f);
 
-        public void Show(RectTransform parent, IReadOnlyList<AutoUpdate.Release> releases, List<(Texture2D, string)> images)
+        public void Show(RectTransform parent, IReadOnlyList<AutoUpdate.Release> releases, List<NewsPicture> images)
         {
             overlay = UIFactory.Rect("NewsOverlay", parent).Stretch();
             var shade = UIFactory.Image("Shade", overlay, new Color(0f, 0f, 0f, 0.85f));
@@ -210,7 +227,7 @@ namespace LastEmber.UI
         /// Pictures on the left, the scrolling notes on the right, inside a panel of PanelSize. Several releases get a
         /// line each with the date, the older ones folded; fixes are behind their own tab.
         /// </summary>
-        public static void Fill(RectTransform frame, IReadOnlyList<AutoUpdate.Release> releases, List<(Texture2D, string)> images, Action close)
+        public static void Fill(RectTransform frame, IReadOnlyList<AutoUpdate.Release> releases, List<NewsPicture> images, Action close)
         {
             NewsGallery.Create(frame, images, close);
             float width = images.Count > 0 ? 610f : 820f;
@@ -247,6 +264,7 @@ namespace LastEmber.UI
             var parts = releases.Select(r => Split(r.body)).ToList();
             var texts = new List<TextMeshProUGUI>();
             var open = releases.Select((_, i) => i == 0).ToList();
+            var tried = releases.Select(_ => new[] { new HashSet<int>(), new HashSet<int>() }).ToList(); // new, fixes
             var headers = new List<Button>();
             var tabs = new List<TextMeshProUGUI>();
             bool fixes = false;
@@ -256,7 +274,7 @@ namespace LastEmber.UI
                 for (int i = 0; i < tabs.Count; i++) tabs[i].color = i == 1 == fixes ? UIFactory.Ember : UIFactory.Ink;
                 for (int i = 0; i < releases.Count; i++)
                 {
-                    texts[i].text = ToRichText(fixes ? parts[i].fixes : parts[i].news);
+                    texts[i].text = ToRichText(fixes ? parts[i].fixes : parts[i].news, tried[i][fixes ? 1 : 0]);
                     bool any = texts[i].text.Length > 0;
                     texts[i].gameObject.SetActive(any && open[i]);
                     if (headers.Count == 0) continue;
@@ -275,6 +293,12 @@ namespace LastEmber.UI
                     headers.Add(header);
                 }
                 texts.Add(UIFactory.Text("Text", content, "", 22f, UIFactory.Ink, TextAlignmentOptions.TopLeft));
+                TextLinks.On(texts[i], link =>
+                {
+                    var set = tried[index][fixes ? 1 : 0];
+                    if (!set.Remove(int.Parse(link))) set.Add(int.Parse(link));
+                    Refresh();
+                });
             }
 
             if (parts.Any(p => p.fixes.Length > 0))

@@ -127,7 +127,7 @@ namespace LastEmber.Net
                 // the editor skips the check; an old host without one is a different version too
                 string hostBuild = session.Properties.TryGetValue(BuildKey, out var b) ? b.Value : "";
                 Debug.Log($"[Coop] Version check: mine '{GameVersion}', host '{hostBuild}'");
-                if (GameVersion != "" && hostBuild != GameVersion) throw new Exception(Loc.Get("coop.version"));
+                if (GameVersion != "" && hostBuild != GameVersion) throw new DifferentVersionException(hostBuild);
                 return await GetComponent<CoopWorld>().FetchWorld();
             }
             catch (Exception e)

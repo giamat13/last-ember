@@ -1127,10 +1127,6 @@ MonoBehaviour:
     m_Key: coop.shared.offline
     m_Metadata:
       m_Items: []
-  - m_Id: 4017008917
-    m_Key: coop.shared.update
-    m_Metadata:
-      m_Items: []
   - m_Id: 4017008918
     m_Key: coop.public.always
     m_Metadata:
@@ -6705,6 +6701,122 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 721467359539200
     m_Key: menu.last
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724215941476352
+    m_Key: coop.version.newer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779520
+    m_Key: coop.version.older
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779521
+    m_Key: mark.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779522
+    m_Key: settings.newmarks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779523
+    m_Key: news.try
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779524
+    m_Key: update.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779525
+    m_Key: update.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779526
+    m_Key: update.options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779527
+    m_Key: update.hours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779528
+    m_Key: update.hours.any
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779529
+    m_Key: update.hours.only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779530
+    m_Key: update.hours.between
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779531
+    m_Key: update.badge.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779532
+    m_Key: update.speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779533
+    m_Key: update.speed.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779534
+    m_Key: update.speed.max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779535
+    m_Key: update.sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779536
+    m_Key: update.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779537
+    m_Key: update.back.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779538
+    m_Key: update.back.ask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779539
+    m_Key: update.back.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779540
+    m_Key: update.back.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779541
+    m_Key: update.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779542
+    m_Key: update.move.ask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779543
+    m_Key: update.move.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779544
+    m_Key: update.move.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779545
+    m_Key: update.move.downloading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779546
+    m_Key: update.hint.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779547
+    m_Key: update.move.failed
     m_Metadata:
       m_Items: []
   m_Metadata:

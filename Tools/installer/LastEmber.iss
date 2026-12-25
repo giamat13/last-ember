@@ -168,6 +168,13 @@ begin
   if not GameClosed then Result := 'Last Ember is still open. Close the game and start again.';
 end;
 
+{ The game asks an old portable copy whether to install; this one was chosen, so it stays quiet. }
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and IsPortable then
+    SaveStringToFile(ExpandConstant('{app}\portable.txt'), 'Portable copy of Last Ember.', False);
+end;
+
 function InitializeUninstall: Boolean;
 begin
   Result := GameClosed;

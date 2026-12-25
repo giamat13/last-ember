@@ -1108,8 +1108,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4017008910
-    m_Localized: Your game version is different from the host's. Both players need
-      the same newest version.
+    m_Localized: This world needs another version of the game. All players need the
+      same one.
     m_Metadata:
       m_Items: []
   - m_Id: 4017008911
@@ -1137,9 +1137,11 @@ MonoBehaviour:
       keeps the same world.
     m_Metadata:
       m_Items: []
-  - m_Id: 4017008917
-    m_Localized: This world was saved by version {0} or later. Update the game to
-      play it.
+  - m_Id: 724215941476352
+    m_Localized: 'This world is played in version {0}, and you have {1}.
+
+      Update
+      the game and join again.'
     m_Metadata:
       m_Items: []
   - m_Id: 4017008918
@@ -7047,6 +7049,131 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 721467359539200
     m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779520
+    m_Localized: 'The other player has another version of the game, and yours ({0})
+      is newer.
+
+      Ask them to update: Settings, "Check for updates".'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779521
+    m_Localized: NEW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779522
+    m_Localized: Mark new items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779523
+    m_Localized: Try it now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779524
+    m_Localized: Update
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779525
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779526
+    m_Localized: Updates
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779527
+    m_Localized: Download updates
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779528
+    m_Localized: At any hour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779529
+    m_Localized: Only at these hours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779530
+    m_Localized: From, until
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779531
+    m_Localized: Update at {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779532
+    m_Localized: Download speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779533
+    m_Localized: No limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779534
+    m_Localized: Up to {0} MB/s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779535
+    m_Localized: Sound when it is ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779536
+    m_Localized: Problems after an update?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779537
+    m_Localized: Previous version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779538
+    m_Localized: 'Go back to version {0}?
+
+      It may not open worlds you already
+      played in {1}; the backup from before the update will. {1} will not be offered
+      again, only a newer version.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779539
+    m_Localized: Yes, go back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779540
+    m_Localized: There is no earlier version to go back to right now. Try again when
+      you are online.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779541
+    m_Localized: Playing from a folder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779542
+    m_Localized: 'Last Ember can now be installed like any other app, with a Start
+      menu entry and a desktop shortcut.
+
+      Install it now? ({0} MB) Your worlds
+      and settings stay, and you can delete the old folder afterwards.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779543
+    m_Localized: Install
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779544
+    m_Localized: Stay as it is
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779545
+    m_Localized: Downloading the installer for {0}... {1}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779546
+    m_Localized: The game closes, installs, and opens again by itself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 724216012779547
+    m_Localized: Could not install. The game stays where it is, and you can try again
+      in Settings, Updates.
     m_Metadata:
       m_Items: []
   references:

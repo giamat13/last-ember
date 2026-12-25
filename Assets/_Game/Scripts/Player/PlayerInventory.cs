@@ -22,6 +22,7 @@ namespace LastEmber.Player
             Inventory = new Inventory(settings.bagSlots, settings.maxCarryKg * GameSession.Human.carryMultiplier);
             Inventory.Changed += GameEvents.InventoryChanged;
             Inventory.Changed += FitSlots;
+            NewThings.Learn(database);
         }
 
         public int BaseSlots => Inventory.BaseSlots;

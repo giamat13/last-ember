@@ -17,6 +17,7 @@ namespace LastEmber.UI
         private class SlotView
         {
             public Image Frame, Icon;
+            public GameObject New;
             public TextMeshProUGUI Letters, Count;
         }
 
@@ -378,6 +379,8 @@ namespace LastEmber.UI
             v.Count.fontStyle = FontStyles.Bold;
             v.Count.rectTransform.Stretch(6f);
 
+            v.New = NewMark.Add(frame.rectTransform, Vector2.one);
+
             if (i < Inventory.HotbarSize)
             {
                 var key = UIFactory.Text("Key", frame.rectTransform, (i + 1).ToString(),
@@ -442,6 +445,8 @@ namespace LastEmber.UI
                 bool spoiled = has && s.item.IsFood && ctx.Bag.IsSpoiled(s);
                 Color baseIcon = pic ? Color.white : has ? s.item.iconColor : Color.clear;
 
+                if (has && i == picked && NewThings.IsNew(s.item)) NewThings.Seen(s.item);
+                v.New.SetActive(has && NewThings.IsNew(s.item));
                 v.Icon.sprite = pic ? s.item.icon : null;
                 v.Icon.preserveAspect = true;
                 v.Icon.color = spoiled ? Color.Lerp(baseIcon, RottenTint, 0.72f) : baseIcon;
