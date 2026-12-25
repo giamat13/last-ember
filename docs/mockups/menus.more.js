@@ -126,27 +126,97 @@ const INGPIC={"Amethyst deceiver": "amethyst_deceiver", "Reindeer antler": "antl
 const TCSS=`<style>.tf{position:absolute;width:336px;height:46px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:8px;background:#ffffff0d;font-size:19px;color:var(--ink);text-align:left}
 .tf img{width:36px;height:36px;object-fit:contain}.tf i{margin-left:auto;width:12px;height:12px;border-radius:50%;background:var(--moss)}.tf.k1 i{background:#ffc266}.tf.k0{color:var(--dim)}.tf.k0 i{background:#ffffff30}.tf.sel{background:#e8762e40;box-shadow:inset 0 0 0 3px var(--ember)}
 .ing{text-align:center;font-size:17px;width:100px;color:var(--ink)}.ing img{width:64px;height:64px;object-fit:contain;display:block;margin:auto}</style>`;
-let lane=-1,q='';
-window.tfind=v=>{q=v;let n=0;document.querySelectorAll('.tf').forEach(e=>{const ok=e.dataset.n.includes(v.toLowerCase());e.style.display=ok?'':'none';if(ok){e.style.left=48+(n%3)*348+'px';e.style.top=290+Math.floor(n/3)*50+'px';n++}})};
+let lane=-1,tq='';
+globalThis.tfind=v=>{tq=v;let n=0;document.querySelectorAll('.tf').forEach(e=>{const ok=e.dataset.n.includes(v.toLowerCase());e.style.display=ok?'':'none';if(ok){e.style.left=48+(n%3)*348+'px';e.style.top=290+Math.floor(n/3)*50+'px';n++}})};
 S['Technology'][2]=()=>{const x=TECH[te],nm=id=>TECH.find(r=>r.id==id).n,opens=TECH.filter(r=>r.p.includes(x.id));
  const list=(lane<0?[...TECH]:[...LANES[lane][1]]).sort((a,b)=>a.n.localeCompare(b.n));let n=0;
- const rows=list.map(r=>{const low=r.n.toLowerCase(),ok=low.includes(q.toLowerCase()),at=ok?n++:0;return `<button class="tf k${r.k}${TECH[te]==r?' sel':''}" data-te="${TECH.indexOf(r)}" data-n="${low}" style="left:${48+(at%3)*348}px;top:${290+Math.floor(at/3)*50}px;${ok?'':'display:none'}"><img src="${ICON[r.pic]}" alt="">${r.n}<i></i></button>`}).join('');
+ const rows=list.map(r=>{const low=r.n.toLowerCase(),ok=low.includes(tq.toLowerCase()),at=ok?n++:0;return `<button class="tf k${r.k}${TECH[te]==r?' sel':''}" data-te="${TECH.indexOf(r)}" data-n="${low}" style="left:${48+(at%3)*348}px;top:${290+Math.floor(at/3)*50}px;${ok?'':'display:none'}"><img src="${ICON[r.pic]}" alt="">${r.n}<i></i></button>`}).join('');
  const ings=x.need=='Nothing'?'<p>Nothing needed.</p>':x.need.split(', ').map(s=>{const m=s.match(/^(.*) (\d+)$/),p=INGPIC[m[1]];return `<div class="ing">${p&&ICON[p]?`<img src="${ICON[p]}" alt="">`:''}${m[2]} × ${m[1]}</div>`}).join('');
  return TCSS+head('What you have found out',TECH.filter(r=>r.k==2).length+' of '+TECH.length+' known')+close()
- +`<input placeholder="Search by name..." value="${q}" oninput="tfind(this.value)" style="position:absolute;left:48px;top:140px;width:1032px;height:56px;font-size:24px;padding:0 18px;background:#0006;color:var(--ink);border:0;border-bottom:3px solid var(--tan)">`
+ +`<input placeholder="Search by name..." value="${tq}" oninput="tfind(this.value)" style="position:absolute;left:48px;top:140px;width:1032px;height:56px;font-size:24px;padding:0 18px;background:#0006;color:var(--ink);border:0;border-bottom:3px solid var(--tan)">`
  +`<div class="tabs" style="position:absolute;left:48px;top:214px">${['All',...LANES.map(l=>l[0])].map((t,i)=>`<button class="${lane==i-1?'on':''}" data-lane="${i-1}">${t}</button>`).join('')}</div>`
  +rows
  +`<div style="position:absolute;left:1130px;top:140px;width:420px;text-align:center"><img src="${ICON[x.pic]}" alt="" style="width:150px;height:150px;object-fit:contain"><h2 style="font-size:40px;margin:0">${x.n}</h2><p style="font-size:20px;color:${['var(--dim)','#ffc266','var(--moss)'][x.k]}">${['Not found yet','You can work this out now','You know this'][x.k]}</p><p style="font-size:19px;color:var(--ink)">${x.idea}</p><div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:18px 0">${ings}</div>${x.p.length?line('First learn',`<b>${x.p.map(nm).join(', ')}</b>`):''}${opens.length?line('Opens',`<b>${opens.map(r=>r.n).join(', ')}</b>`):''}<div class="row" style="justify-content:center;margin-top:20px">${x.k==2?btn('Make','go'):x.k==1?btn('Try to work it out','bark'):''}</div></div>`};
-ACT['Technology']=(l,t)=>{if(t.dataset.lane){lane=+t.dataset.lane;q='';return show(cur),1}if(t.dataset.try){TECH[t.dataset.try].k=2;te=+t.dataset.try;return show(cur),1}if(t.dataset.tf){tf=+t.dataset.tf;return show(cur),1}const n=t.closest('[data-te]');if(n)te=+n.dataset.te;else if(l=='Try to work it out')TECH[te].k=2;else return;return show(cur),1};
+ACT['Technology']=(l,t)=>{if(t.dataset.lane){lane=+t.dataset.lane;tq='';return show(cur),1}if(t.dataset.try){TECH[t.dataset.try].k=2;te=+t.dataset.try;return show(cur),1}if(t.dataset.tf){tf=+t.dataset.tf;return show(cur),1}const n=t.closest('[data-te]');if(n)te=+n.dataset.te;else if(l=='Try to work it out')TECH[te].k=2;else return;return show(cur),1};
 
-// ---- tea
-const TEA={berries:['quenches thirst','#7a2d4a'],chanterelle:['a little food','#b08a3a'],birch_bark:['calms','#a9793f'],fat:['warming','#c9a45a'],morel:['a little food','#6e5232'],hazelnuts:['just taste','#8a5a30']};
-let cup=[], tea='';
-S['Tea'][2]=()=>{const col=cup.length?TEA[cup[cup.length-1]][1]:'#4a6a78';return head('Make tea','Pick up to three, in order.')+close('Cancel')
- +at(64,160,640,`<h2>In your bag</h2><div class="grid" style="--c:6">${Object.keys(TEA).map(k=>`<button class="cell" data-add="${k}"><img src="${ICON[k]}" alt="${k.replace('_',' ')}"></button>`).join('')}</div>`)
- +hide(64,300,640,500,`<div style="text-align:center"><h2>Into the hot water</h2><div class="row" style="justify-content:center;margin-top:12px">${[0,1,2].map(i=>cup[i]?`<button class="cell" data-out="${i}"><img src="${ICON[cup[i]]}" alt="take out"></button>`:'<span class="cell"></span>').join('')}</div><p style="margin-top:14px">${tea||(cup.length?'Warms you; '+[...new Set(cup.map(k=>TEA[k][0]))].join(', ')+'.':'Just hot water.')}</p><div class="row" style="justify-content:center;margin-top:16px">${btn('Brew','go')}</div></div>`)
- +at(980,330,360,`<svg width="360" height="300" viewBox="0 0 360 300" aria-label="Your cup"><g fill="none" stroke="#e6d8bb" stroke-width="5" stroke-linecap="round" opacity=".6"><path d="M130 70q-20-25 0-50M180 70q-20-25 0-50M230 70q-20-25 0-50"/></g><path d="M60 100h240q-10 170-80 180h-80q-70-10-80-180z" fill="#8a6a45" stroke="#3a2a1a" stroke-width="8"/><ellipse cx="180" cy="100" rx="120" ry="24" fill="${col}" stroke="#3a2a1a" stroke-width="8"/></svg>`)};
-ACT['Tea']=(l,t)=>{if(t.dataset.add){if(cup.length<3)cup.push(t.dataset.add);tea=''}else if(t.dataset.out){cup.splice(+t.dataset.out,1);tea=''}else if(l=='Brew'){tea='You drink it slowly. Warm again.';cup=[]}else return;return show(cur),1};
+// ---- tea: a real 3D cup, the things really drop into it
+const TEA={berries:['Berries','quenches thirst','#7a1f48'],chanterelle:['Chanterelle','a little food','#c98a1e'],birch_bark:['Birch bark','calms','#a9793f'],fat:['Fat','warming','#d9bd72'],morel:['Morel','a little food','#5a3d22'],hazelnuts:['Hazelnuts','just taste','#8a5226']};
+let cup=[], T3=null;
+function teaText(msg){const e=document.getElementById('teatxt');if(e)e.textContent=msg||(cup.length?'In the cup: '+cup.map(k=>TEA[k][0]).join(', ')+'. Warms you, '+[...new Set(cup.map(k=>TEA[k][1]))].join(', ')+'.':'Just hot water. Click a thing to drop it in.')}
+function teaBuild(){
+ const H=THREE, scene=new H.Scene(), cam=new H.PerspectiveCamera(38,1600/900,.1,60), ren=new H.WebGLRenderer({antialias:true,alpha:true});
+ ren.setSize(1600,900,false);ren.shadowMap.enabled=true;ren.shadowMap.type=H.PCFSoftShadowMap;
+ ren.domElement.style.cssText='position:absolute;left:0;top:0;width:1600px;height:900px;cursor:grab';
+ const M=(c,o={})=>new H.MeshStandardMaterial({color:c,roughness:.8,...o});
+ const mesh=(g,m,x=0,y=0,z=0,p)=>{const o=new H.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||scene).add(o);return o};
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ scene.add(new H.HemisphereLight('#8fa6c8','#2a1c12',.75));
+ const sun=new H.DirectionalLight('#ffe3bd',1.1);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7});scene.add(sun);
+ const fire=new H.PointLight('#ff7a2a',2.2,14,1.5);fire.position.set(-3.2,1.2,-2.6);scene.add(fire);
+ mesh(new H.CircleGeometry(7,64),M('#3a2b1e',{roughness:1})).rotation.x=-Math.PI/2;
+ // hearth behind the cup
+ for(let i=0;i<9;i++){const a=i/9*6.283;mesh(new H.DodecahedronGeometry(rnd(.25,.36)),M('#6d675f'),-3.2+Math.cos(a)*.9,.18,-2.6+Math.sin(a)*.9).rotation.set(rnd(0,3),rnd(0,3),0)}
+ const flames=[0,1,2,3,4].map(i=>mesh(new H.ConeGeometry(.28-i*.03,1.1-i*.1,8),new H.MeshBasicMaterial({color:['#ff5a14','#ff8a1e','#ffb02e','#ff7018','#ffd873'][i],transparent:true,opacity:.8}),-3.2+rnd(-.3,.3),.6,-2.6+rnd(-.3,.3)));
+ // the clay cup: outside and inside in one lathe profile
+ const pts=[[0,0],[.95,0],[1.25,.25],[1.5,.9],[1.62,1.75],[1.66,1.95],[1.5,1.97],[1.44,1.75],[1.3,.9],[1.05,.4],[0,.34]].map(p=>new H.Vector2(...p));
+ const cg=new H.LatheGeometry(pts,72);mesh(cg,M('#96633f',{side:H.DoubleSide,roughness:.9}));
+ for(const [y,r] of [[1.55,1.6],[1.38,1.56]])mesh(new H.TorusGeometry(r,.025,8,90),M('#4a2e1c'),0,y,0).rotation.x=Math.PI/2;
+ const WY=1.55, water=mesh(new H.CircleGeometry(1.4,64),new H.MeshStandardMaterial({color:'#7fa9b8',roughness:.12,metalness:.25,transparent:true,opacity:.78}),0,WY,0);water.rotation.x=-Math.PI/2;water.castShadow=false;
+ const rings=[0,1,2].map(()=>{const r=mesh(new H.RingGeometry(.92,1,48),new H.MeshBasicMaterial({color:'#fff',transparent:true,opacity:0,side:H.DoubleSide}),0,WY+.015,0);r.rotation.x=-Math.PI/2;r.castShadow=false;r.userData.t=1;return r});
+ const drops=[...Array(40)].map(()=>{const d=mesh(new H.SphereGeometry(.035,6,6),M('#bfe0ee',{roughness:.1}),0,-9,0);d.userData.v=new H.Vector3();return d});
+ const sc=document.createElement('canvas');sc.width=sc.height=64;const g=sc.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff8');gr.addColorStop(1,'#fff0');g.fillStyle=gr;g.fillRect(0,0,64,64);
+ const stex=new H.CanvasTexture(sc), steam=[...Array(26)].map((_,i)=>{const s=new H.Sprite(new H.SpriteMaterial({map:stex,transparent:true,depthWrite:false}));s.userData={t:i/26,x:rnd(-.8,.8),z:rnd(-.8,.8)};scene.add(s);return s});
+ const make={
+  berries(g){for(let i=0;i<8;i++)mesh(new H.SphereGeometry(.17,16,12),M(i%3?'#8d1f4e':'#5b1a45',{roughness:.35}),rnd(-.25,.25),rnd(-.1,.22),rnd(-.25,.25),g);mesh(new H.SphereGeometry(.3,12,8),M('#47702f'),.3,.1,0,g).scale.set(1,.12,.55)},
+  chanterelle(g){const p=[[0,-.45],[.13,-.42],[.14,-.05],[.3,.2],[.52,.34],[.45,.38],[.2,.28],[0,.24]].map(a=>new H.Vector2(...a));mesh(new H.LatheGeometry(p,28),M('#e8a524',{side:H.DoubleSide}),0,.05,0,g)},
+  birch_bark(g){for(const [r,c] of [[.3,'#e8e0d0'],[.285,'#a9793f']])mesh(new H.CylinderGeometry(r,r,.85,28,1,true,0,5),M(c,{side:H.DoubleSide}),0,0,0,g).rotation.z=1.57;for(let i=0;i<5;i++)mesh(new H.BoxGeometry(.03,.012,.14),M('#3b332b'),-.3+i*.15,.3,rnd(-.08,.08),g)},
+  fat(g){const s=new H.IcosahedronGeometry(.38,3),p=s.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.13*Math.sin(x*11)*Math.sin(y*13+2)*Math.sin(z*9+1);p.setXYZ(i,x*k*1.2,y*k*.75,z*k)}s.computeVertexNormals();mesh(s,M('#f0dfb0',{roughness:.3}),0,0,0,g)},
+  morel(g){mesh(new H.CylinderGeometry(.13,.17,.4,16),M('#e6d9bd'),0,-.25,0,g);const s=new H.SphereGeometry(.3,40,32),p=s.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1-.2*Math.abs(Math.sin(x*22)*Math.sin(y*16)*Math.sin(z*22))**.4;p.setXYZ(i,x*k,y*k*1.45,z*k)}s.computeVertexNormals();mesh(s,M('#6b4a2a'),0,.25,0,g)},
+  hazelnuts(g){for(const [x,z] of [[-.24,0],[.22,.1],[0,-.23]]){mesh(new H.SphereGeometry(.21,20,16),M('#9a5b28',{roughness:.45}),x,0,z,g).scale.y=1.12;mesh(new H.SphereGeometry(.14,12,8),M('#cdb184'),x,-.17,z,g).scale.y=.5}}};
+ const items=Object.keys(TEA).map((k,i)=>{const g=new H.Group();make[k](g);const a=(i+.5)/6*Math.PI, home=new H.Vector3(Math.cos(Math.PI-a)*3.5,.38,Math.sin(a)*2.6);
+  g.position.copy(home);g.userData={k,home,from:home.clone(),to:home.clone(),t:1,in:false};g.traverse(o=>o.userData.item=g);scene.add(g);
+  mesh(new H.CylinderGeometry(.62,.66,.07,24),M('#6b5236'),home.x,.035,home.z);return g});
+ const slot=i=>new H.Vector3(Math.cos(i*2.1+.4)*.65,WY+.02,Math.sin(i*2.1+.4)*.65);
+ const fly=(o,to)=>{o.userData.from.copy(o.position);o.userData.to.copy(to);o.userData.t=0};
+ const splash=p=>{rings.forEach((r,i)=>{r.userData.t=-i*.18;r.position.set(p.x,WY+.015,p.z)});drops.forEach(d=>{d.position.set(p.x,WY,p.z);d.userData.v.set(rnd(-1.4,1.4),rnd(1.5,4),rnd(-1.4,1.4))})};
+ let yaw=0,drag=null,moved=0,brew=0,hover=null;
+ const ray=new H.Raycaster(),mouse=new H.Vector2(),tag=document.createElement('div');
+ tag.style.cssText='position:absolute;pointer-events:none;font-size:26px;color:#efe4d0;text-shadow:0 2px 6px #000;display:none;white-space:nowrap';
+ const pick=e=>{const r=ren.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(mouse,cam);const h=ray.intersectObjects(items,true)[0];
+  tag.style.left=(e.clientX-r.left)/r.width*1600+18+'px';tag.style.top=(e.clientY-r.top)/r.height*900-10+'px';return h&&h.object.userData.item};
+ const el=ren.domElement;
+ el.onpointerdown=e=>{drag=e.clientX;moved=0;el.setPointerCapture(e.pointerId)};
+ el.onpointermove=e=>{if(drag!=null){const d=e.clientX-drag;yaw=Math.max(-1,Math.min(1,yaw-d*.004));moved+=Math.abs(d);drag=e.clientX}
+  hover=pick(e);el.style.cursor=hover?'pointer':'grab';tag.style.display=hover?'':'none';if(hover)tag.textContent=(hover.userData.in?'Take out: ':'')+TEA[hover.userData.k][0]};
+ el.onpointerup=e=>{drag=null;const o=pick(e);if(!o||moved>6)return;const u=o.userData;
+  if(u.in){u.in=false;cup.splice(cup.indexOf(u.k),1);fly(o,u.home);cup.forEach((k,i)=>fly(items.find(x=>x.userData.k==k),slot(i)))}
+  else if(cup.length<3){u.in=true;cup.push(u.k);fly(o,slot(cup.length-1))}else return teaText('The cup is full. Take something out first.');
+  brew=0;teaText()};
+ let last=performance.now(),run=false;
+ const plain=new H.Color('#7fa9b8'), want=new H.Color();
+ function frame(now){if(!el.isConnected){run=false;return}requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000),s=now/1000;last=now;
+  cam.position.set(Math.sin(yaw)*8.6,6,Math.cos(yaw)*8.6);cam.lookAt(0,.9,0);
+  want.copy(plain);cup.forEach((k,i)=>want.lerp(new H.Color(TEA[k][2]),(brew>0?.75:.45)/(i*.4+1)));water.material.color.lerp(want,dt*2);
+  items.forEach((o,i)=>{const u=o.userData;if(u.t<1){u.t=Math.min(1,u.t+dt*1.5);o.position.lerpVectors(u.from,u.to,u.t);o.position.y+=Math.sin(u.t*Math.PI)*2.6;o.rotation.x+=dt*5;if(u.t==1){o.rotation.x=0;if(u.in)splash(u.to)}}
+   else if(u.in){if(brew>0){const a=s*2.6+cup.indexOf(u.k)*2.1;o.position.set(Math.cos(a)*.7,WY,Math.sin(a)*.7)}else o.position.y=WY+Math.sin(s*2+i)*.05;o.rotation.y+=dt*.4}
+   const big=u.in?.85:o==hover?1.25:1;o.scale.lerp(new H.Vector3(big,big,big),dt*10)});
+  rings.forEach(r=>{const u=r.userData;if(u.t<1){u.t+=dt*1.1;const k=Math.max(.01,u.t)*1.0;r.scale.set(k,k,1);r.material.opacity=u.t>0?.5*(1-u.t):0}});
+  drops.forEach(d=>{if(d.position.y>-8){d.userData.v.y-=9*dt;d.position.addScaledVector(d.userData.v,dt);if(d.position.y<WY-.1&&Math.hypot(d.position.x,d.position.z)<1.4||d.position.y<0)d.position.y=-9}});
+  steam.forEach(p=>{const u=p.userData;u.t=(u.t+dt*(brew>0?.45:.22))%1;p.position.set(u.x*(1-u.t*.4)+Math.sin(s+u.z*5)*u.t*.4,WY+.2+u.t*2.6,u.z);const k=.3+u.t*1.1;p.scale.set(k,k,1);p.material.opacity=Math.sin(u.t*Math.PI)*(brew>0?.55:.22)});
+  flames.forEach((f,i)=>{f.scale.y=1+Math.sin(s*(9+i)+i*2)*.22;f.scale.x=f.scale.z=1+Math.sin(s*7+i)*.1});fire.intensity=2.2+Math.sin(s*13)*.25+Math.sin(s*7)*.2;
+  if(brew>0){brew-=dt;if(brew<=0){brew=0;cup.forEach(k=>{const o=items.find(x=>x.userData.k==k);o.userData.in=false;fly(o,o.userData.home)});cup=[];teaText('You drink it slowly. Warm again.')}}
+  ren.render(scene,cam)}
+ return {mount(box){box.append(el,tag);if(!run){run=true;last=performance.now();requestAnimationFrame(frame)}},brew(){brew=4;splash(new H.Vector3(0,WY,0));teaText('It steeps...')}};
+}
+function teaMount(){const box=document.getElementById('tea3d');if(!box)return;
+ if(globalThis.THREE){T3=T3||teaBuild();T3.mount(box);return}
+ if(document.getElementById('threejs'))return;const s=document.createElement('script');s.id='threejs';s.src='https://unpkg.com/three@0.149.0/build/three.min.js';s.onload=teaMount;
+ s.onerror=()=>{box.innerHTML='<p style="position:absolute;left:600px;top:420px">The 3D cup needs the internet.</p>';s.remove()};document.head.append(s)}
+S['Tea'][2]=()=>{setTimeout(()=>{teaMount();teaText()});return '<div id="tea3d" style="position:absolute;left:0;top:0;width:1600px;height:900px"></div>'
+ +head('Make tea','Click a thing to drop it in the cup. Click it again to take it out. Drag to look around.')+close('Cancel')
+ +'<p id="teatxt" style="position:absolute;left:300px;top:790px;width:1000px;text-align:center;font-size:24px;color:var(--ink)"></p>'
+ +`<div style="position:absolute;left:700px;top:830px;width:200px;text-align:center">${btn('Brew','go')}</div>`};
+ACT['Tea']=(l,t)=>{if(l!='Brew')return;if(T3)T3.brew();return 1};
 
 // ---- carving: really draws
 S['Carving'][2]=()=>head('Carve into the bark','Draw with your finger or the mouse.')+close('Cancel')
