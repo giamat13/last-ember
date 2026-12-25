@@ -93,8 +93,12 @@ const S={
 'New world':['rays','left',()=>{const d=DIFF[diff];return head('A new world','Nobody has walked it yet.')+close('Back')
  +at(64,160,640,`<div class="col" style="gap:28px"><label><p>World name</p><input class="input" id="wn" placeholder="Give this world a name" value="${wname}"></label><label><p>World seed</p><span class="row"><input class="input" id="ws" placeholder="random" value="${seed}" style="flex:1">${btn('Roll')}</span></label><div><p style="margin-bottom:10px">Difficulty</p><div class="row">${DIFF.map((x,i)=>`<button class="bark${i==diff?' sel':''}" data-d="${i}">${x[0]}</button>`).join('')}</div><p style="margin-top:12px;min-height:56px">${d[1]}</p></div><div>${btn('Create world','go')}</div></div>`)
  +hide(930,150,610,700,`<img class="pic" style="height:330px" src="${BG[d[2]]}" alt=""><h2>${wname||'A new land'}</h2><p>Seed ${seed||'random'}. ${d[0]}.</p>`)}],
-'Who may play':['friends','full',()=>head('Who may play?','Change it any time.')+close('Back')
- +at(360,190,880,`<div class="row" style="justify-content:center;gap:18px">${btn('Only me<small>works offline</small>','bark')}${btn('Friends<small>with your code</small>','bark sel')}${btn('Everyone<small>public list</small>','bark')}</div><div style="margin-top:40px">${line('Open while you are away',seg(['No','Yes'],0),'Friends can play it without you')}${line('Fighting between players',seg(['Off','On'],0))}${line("Players may take apart each other's buildings",seg(['No','Yes'],1))}${line('Code for friends','<span class="row"><b style="font-size:34px;letter-spacing:8px">K7QF2M</b>'+btn('Copy')+'</span>')}</div>`)],
+'Who may play':['friends','full',()=>{const k=KIND[who];return head('Who may play?',(W[pick]?.name||'Your world')+'. Change it any time.')+close('Back')
+ +at(64,160,780,`<div class="row" style="gap:18px">${KIND.map((x,i)=>`<button class="bark${i==who?' sel':''}" data-k="${i}">${x[0]}<small>${x[1]}</small></button>`).join('')}</div><p style="margin:16px 0 26px;min-height:30px">${k[2]}</p>`
+   +(who?sw('away','Open while you are away',['No','Yes'],'Friends can play it without you')+sw('pvp','Fighting between players',['Off','On'])+sw('apart',"Players may take apart each other's buildings",['No','Yes']):''))
+ +hide(950,140,600,720,`<img class="pic" style="height:250px" src="${BG[k[3]]}" alt="">`+(who==1?`<h2>Code for friends</h2><p style="font-size:52px;color:var(--ink);letter-spacing:10px;margin:8px 0">K7QF2M</p><div class="row">${btn('Copy','go')}<p>${copied?'Copied.':'Send it to a friend.'}</p></div>`
+   :who==2?`<h2>On the public list</h2><p>Anyone can find "${W[pick]?.name||'your world'}" and join.</p><div style="margin-top:18px">${sw('cap','Most players',['2','4','8'])}</div>`
+   :`<h2>Just you and the night</h2><p>Nobody else can come in. Works without the internet.</p>`))}],
 'Join online':['friends','left',()=>head('Join a game')+close('Back')
  +at(64,160,640,`<div class="row"><div class="input" style="flex:1">Friend's code</div>${btn('Join','go')}</div><h2 style="margin:44px 0 10px">Open worlds</h2>${[['The long winter','Tamar, 2 here'],['Mammoth valley','Noam, 4 here'],['Quiet river','Aru, 1 here']].map(w=>line(w[0],btn('Join'),w[1])).join('')}`)],
 'Character':['hunters','low',()=>head('Who are you?','Drag to turn.')+close('Back')
@@ -146,6 +150,10 @@ const W=[{name:'Winter camp',img:'tribe',sub:'Day 14, winter. Friends with the c
 let doom=null;
 const DIFF=[['Easy','Hunger, cold and injuries are gentler, and you heal faster.','river'],['Normal','The game as it is meant to be.','herd'],['Hard','You get hungry and cold sooner, injuries hurt more, and you heal slowly.','mammoths'],['True survival','As Hard, but you have one life: when you die, the world is gone for good.','storm']];
 let diff=1, wname='', seed='';
+const KIND=[['Only me','works offline','The world stays on this computer.','campfire'],['Friends','with your code','Only people you give the code to can join.','friends'],['Everyone','public list','Strangers may come to your fire.','tribe']];
+const SW={away:0,pvp:0,apart:1,cap:1};
+const sw=(id,t,a,note='')=>line(t,seg(a,SW[id]).replace('class="seg"',`class="seg" data-s="${id}"`),note);
+let who=1, copied=false;
 let pick=0, renaming=false, sure=false, note='', cur='', back=[];
 const names=Object.keys(S), $=id=>document.getElementById(id);
 function show(n){if(cur&&cur!=n)back.push(cur);cur=S[n]?n:names[0];const[bg,shade,html]=S[n]||S[n=names[0]];$('stage').style.backgroundImage=`url(${BG[bg]})`;$('shade').className=shade;$('screen').innerHTML=html();
@@ -174,9 +182,12 @@ $('screen').oninput=e=>{if(e.target.id=='wn')wname=e.target.value.replace(/[<>"&
 $('screen').onclick=e=>{
  const t=e.target.closest('button,.seg span,.cord');if(!t)return;
  if(t.matches('.cord')){const r=t.getBoundingClientRect();t.firstElementChild.style.width=Math.round((e.clientX-r.left)/r.width*100)+'%';return}
+ if(t.matches('.seg span')&&t.parentNode.dataset.s)SW[t.parentNode.dataset.s]=[...t.parentNode.children].indexOf(t);
  if(t.matches('.seg span'))return only(t,[...t.parentNode.children],'on');
  const label=(t.childNodes[0]?.textContent||'').trim()||t.textContent.trim();
  if(cur=='Worlds'&&worlds(label,t))return;
+ if(t.dataset.k){who=+t.dataset.k;copied=false;return show(cur)}
+ if(label=='Copy'){copied=true;navigator.clipboard?.writeText('K7QF2M');return show(cur)}
  if(t.dataset.d){diff=+t.dataset.d;return show(cur)}
  if(label=='Roll'){seed=String(Math.floor(Math.random()*9e5)+1e5);return show(cur)}
  if(label=='Create world'){W.unshift({name:wname||'New world',img:DIFF[diff][2],sub:'Day 1. Only you. Just created',info:'Health 100. Nothing built yet.'});pick=0;wname=seed=''}
