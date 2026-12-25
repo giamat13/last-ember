@@ -1,6 +1,9 @@
 name: Publish to itch.io
 
 # Every published GitHub release goes to itch.io. Run by hand (with a tag) to redo one.
+# The itch app installs a folder, so it gets the game folder (channels "windows" and "osx"). People on the website get
+# the installers. Their channels must not contain win, mac, osx or linux: without a platform the app skips them,
+# otherwise it would ask every player which of the two files to install.
 on:
   release:
     types: [published]
@@ -14,7 +17,17 @@ permissions:
   contents: read
 
 jobs:
+  dmg:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/mac-dmg.yml
+    with:
+      tag: ${{ github.event.release.tag_name || inputs.tag }}
+      attach: ${{ github.event_name == 'release' }}
+
   itch:
+    needs: dmg
+    if: ${{ !cancelled() }} # no Mac build, or a failed disk image, must not hold back the rest
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
@@ -31,6 +44,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*-android.apk' --output LastEmber.apk || true
+      - name: Download the Windows installer (older releases have none)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*-windows-setup.exe' --output LastEmber-setup.exe || true
+      - name: Get the Mac disk image
+        if: needs.dmg.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: mac-dmg
+      - run: if ls LastEmber-*-mac.dmg; then mv LastEmber-*-mac.dmg LastEmber.dmg; fi
       - name: Get butler
         run: |
           curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
@@ -50,3 +73,13 @@ jobs:
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: butler/butler push LastEmber.apk giamat13/last-ember:android --userversion "${TAG#v}"
+      - name: Push the Windows installer to itch.io
+        if: hashFiles('LastEmber-setup.exe') != ''
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: butler/butler push LastEmber-setup.exe giamat13/last-ember:installer --userversion "${TAG#v}"
+      - name: Push the Mac disk image to itch.io
+        if: hashFiles('LastEmber.dmg') != ''
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: butler/butler push LastEmber.dmg giamat13/last-ember:dmg --userversion "${TAG#v}"
