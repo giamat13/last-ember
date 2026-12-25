@@ -9,7 +9,7 @@ namespace LastEmber.World
     /// A plant you gather from with E (berry bush, dry ferns). Gives a few items, then regrows after some game days.
     /// Berries only grow in summer and autumn.
     /// </summary>
-    public class Harvestable : MonoBehaviour, IInteractable
+    public class Harvestable : MonoBehaviour, IInteractable, IKeepsProgress
     {
         public string displayName = "Bush";
         public ItemDefinition gives;
@@ -116,6 +116,8 @@ namespace LastEmber.World
         public string GetDisplayName(PlayerContext p) =>
             gives != null && !string.IsNullOrEmpty(gives.unknownName) ? ItemKnowledge.Name(gives) : Loc.Name("plant", displayName, displayName);
         public string GetActionLabel(PlayerContext p) => HasYield ? Loc.Get(Digging(p.HeldItem) ? "hud.dig" : "hud.gather") : null;
+        public float Progress { get; set; }
+
         public float GetHoldSeconds(PlayerContext p) => holdSeconds / (p.Skills.Model.GatherSpeed * (Digging(p.HeldItem) ? digSpeed : 1f));
 
         public void Interact(PlayerContext p) => Take(Taker.Of(p));

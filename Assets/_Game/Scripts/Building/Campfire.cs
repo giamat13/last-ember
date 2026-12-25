@@ -60,6 +60,12 @@ namespace LastEmber.Building
         private string firingItem;
         private float firingMinutes;
         private GameObject firingVisual;
+        // food left over the flames until it is ready: the raw item and the game minutes still needed
+        [Tooltip("Game minutes food needs over the flames (practised hands place it better: up to 30% less).")]
+        [SerializeField] private float cookGameMinutes = 10f;
+        private string cookingItem;
+        private float cookingLeft;
+        private GameObject cookingVisual;
         private bool lit;
         private static bool firstFireEver = true;
         private float flickerSeed;
@@ -135,6 +141,7 @@ namespace LastEmber.Building
             float gameMinutes = GameClock.ToGameHours(Time.deltaTime) * 60f;
             RainOn(gameMinutes);
             if (!lit && firingItem != null && firingVisual == null) ShowFiring(FiringDone);
+            if (cookingItem != null && cookingVisual == null) ShowCooking();
             if (lit)
             {
                 var stone = FireStone.Near(transform.position); // the New Year meteorite
@@ -156,6 +163,7 @@ namespace LastEmber.Building
                 LeanWithWind(embers, windOnSparks);
                 BurnThrownItems(Time.deltaTime);
                 FireCup(gameMinutes);
+                Cook(gameMinutes);
                 if (smokeMinutes > 0f) smokeMinutes = Mathf.Max(0f, smokeMinutes - gameMinutes);
                 ShowSmoke();
             }
@@ -336,6 +344,56 @@ namespace LastEmber.Building
             firingVisual.name = "FiringCup";
         }
 
+        // ---------- food over the fire ----------
+
+        private ItemDefinition Cooking => ItemById(cookingItem);
+        private bool CookDone => Cooking != null && cookingLeft <= 0f;
+
+        private void Cook(float gameMinutes)
+        {
+            if (Cooking == null || CookDone) return;
+            cookingLeft -= gameMinutes;
+            if (!CookDone) return;
+            ShowCooking();
+            GameEvents.Message(Loc.Get("msg.cook.ready"), MessageKind.Event);
+        }
+
+        private void ShowCooking()
+        {
+            if (cookingVisual != null) Destroy(cookingVisual);
+            var item = Cooking;
+            if (item == null) return;
+            var look = CookDone ? item.cookedResult : item;
+            if (look == null || look.worldPrefab == null) return;
+            cookingVisual = Instantiate(look.worldPrefab, transform.position + Vector3.up * 0.25f, transform.rotation, transform);
+            CraftVisual.Strip(cookingVisual);
+            cookingVisual.name = "CookingFood";
+        }
+
+        /// <summary>Takes ready food off, or puts the raw food in hand on the flames. True if one was done.</summary>
+        private bool CookAct(PlayerContext p)
+        {
+            if (CookDone)
+            {
+                var done = Cooking.cookedResult;
+                cookingItem = null;
+                if (cookingVisual != null) Destroy(cookingVisual);
+                if (done == null) return true;
+                p.Bag.Give(done, 1);
+                PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
+                GameEvents.Message(Loc.Get("msg.cooked"));
+                return true;
+            }
+            var held = p.HeldItem;
+            if (!lit || cookingItem != null || held == null || held.cookedResult == null || !p.Bag.Inventory.Remove(held, 1)) return false;
+            cookingItem = held.id;
+            cookingLeft = cookGameMinutes * (1f - 0.3f * p.Skills.Model.Level01(Skill.Hands));
+            ShowCooking();
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
+            GameEvents.Message(Loc.Get("msg.cook.on"));
+            return true;
+        }
+
         private string CupLabel(PlayerContext p)
         {
             if (FiringDone) return Loc.Get("hud.cup.takeout");
@@ -402,6 +460,8 @@ namespace LastEmber.Building
 
         public void Capture(StructureSave s)
         {
+            s.cookingItem = cookingItem;
+            s.cookingLeft = cookingLeft;
             s.firingItem = firingItem;
             s.firingMinutes = firingMinutes;
             s.lit = lit;
@@ -419,6 +479,9 @@ namespace LastEmber.Building
             SetLit(s.lit, true);
             smokeMinutes = s.lit ? Mathf.Clamp(s.smokeMinutes, 0f, maxSmokeMinutes) : 0f;
             ShowSmoke();
+            if (cookingVisual != null) Destroy(cookingVisual); // shown again next frame, raw or done
+            cookingItem = string.IsNullOrEmpty(s.cookingItem) ? null : s.cookingItem;
+            cookingLeft = s.cookingLeft;
             if (s.firingItem != firingItem && firingVisual != null) Destroy(firingVisual);
             firingItem = string.IsNullOrEmpty(s.firingItem) ? null : s.firingItem;
             firingMinutes = Mathf.Max(0f, s.firingMinutes);
@@ -504,6 +567,7 @@ namespace LastEmber.Building
             if (take != null) return take;
             var cupLabel = CupLabel(p);
             if (cupLabel != null) return cupLabel;
+            if (CookDone) return Loc.Get("hud.cook.takeout");
             if (!lit && !EmbersHot)
             {
                 var flame = Flame(p);
@@ -511,7 +575,7 @@ namespace LastEmber.Building
             }
             if (lit)
             {
-                if (held != null && held.cookedResult != null) return Loc.Get("hud.cook");
+                if (held != null && held.cookedResult != null && cookingItem == null) return Loc.Get("hud.cook");
                 if (FuelToAdd(p) != null) return Loc.Get("hud.addfuel");
                 return null;
             }
@@ -520,12 +584,7 @@ namespace LastEmber.Building
 
         public float GetHoldSeconds(PlayerContext p)
         {
-            if (FiringDone) return 0f;
-            if (lit)
-            {
-                var held = p.HeldItem;
-                return held != null && held.cookedResult != null ? cookSeconds : 0f;
-            }
+            if (FiringDone || CookDone || lit) return 0f;
             if (Flame(p) != null) return emberRelightSeconds;
             return EmbersHot ? emberRelightSeconds : drillSeconds;
         }
@@ -542,6 +601,7 @@ namespace LastEmber.Building
             var torch = Torch(p);
             if (lit && TakeFire(p, transform.position)) return;
             if (CupAct(p)) return;
+            if (CookAct(p)) return;
             var flameIn = lit ? null : Flame(p);
             if (flameIn != null)
             {
@@ -553,14 +613,6 @@ namespace LastEmber.Building
             }
             if (lit)
             {
-                var held = p.HeldItem;
-                if (held != null && held.cookedResult != null)
-                {
-                    inv.Remove(held, 1);
-                    p.Bag.Give(held.cookedResult, 1);
-                    GameEvents.Message(Loc.Get("msg.cooked"));
-                    return;
-                }
                 var fuel = FuelToAdd(p);
                 if (fuel != null && inv.Remove(fuel, 1)) AddFuel(fuel);
                 return;

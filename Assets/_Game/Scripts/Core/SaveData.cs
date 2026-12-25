@@ -272,6 +272,9 @@ namespace LastEmber.Core
         public double trapSince, trapChecked;
         public float trapQuality, trapHealth;
         // fire: a clay cup being fired in it (#28; empty in old saves)
+        // fire: raw food left over the flames and the game minutes it still needs (empty in old saves)
+        public string cookingItem;
+        public float cookingLeft;
         public string firingItem;
         public float firingMinutes;
         // fire: game hours it has burned without going out, and how many hearth stones it has earned (rare prizes; 0 in old saves)
@@ -332,6 +335,7 @@ namespace LastEmber.Core
         public bool dead;
         public double diedAtHour;
         public bool skinned; // (#53) old saves: not skinned yet
+        public float cut; // how far a stopped cut got, 0-1 (old saves: 0)
         public int arrows; // (#68) stuck in its body; old saves: none
         // the wolf pup (#78): days it was fed, the last of them, the day it was tamed, told to stay where it is
         public int fedDays, lastFedDay, tamedDay;

@@ -10,7 +10,7 @@ namespace LastEmber.World
     /// in late winter, grows over weeks and dies back slowly. Green leaves are gathered in spring to autumn,
     /// dry stems in autumn and winter. (The sting on bare hands is not built yet.)
     /// </summary>
-    public class NettlePatch : MonoBehaviour, IInteractable
+    public class NettlePatch : MonoBehaviour, IInteractable, IKeepsProgress
     {
         public ItemDefinition greenItem;
         public ItemDefinition dryItem;
@@ -85,6 +85,8 @@ namespace LastEmber.World
         public string GetDisplayName(PlayerContext p) => Loc.Get("name.nettle");
 
         public string GetActionLabel(PlayerContext p) => HasGreen || HasDry ? Loc.Get("hud.gather") : null;
+
+        public float Progress { get; set; }
 
         public float GetHoldSeconds(PlayerContext p) => holdSeconds / p.Skills.Model.GatherSpeed;
 

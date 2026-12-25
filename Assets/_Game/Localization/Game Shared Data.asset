@@ -7479,6 +7479,18 @@ MonoBehaviour:
     m_Key: person.ui.grateful
     m_Metadata:
       m_Items: []
+  - m_Id: 924499632369664
+    m_Key: hud.cook.takeout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 924499959525376
+    m_Key: msg.cook.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 924499959525377
+    m_Key: msg.cook.ready
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

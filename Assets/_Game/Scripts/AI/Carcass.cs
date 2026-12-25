@@ -7,7 +7,7 @@ using LastEmber.World;
 namespace LastEmber.AI
 {
     /// <summary>A dead animal. Butcher it with a sharp edge (hold E) for meat and other parts. Rots away after a while.</summary>
-    public class Carcass : MonoBehaviour, IInteractable
+    public class Carcass : MonoBehaviour, IInteractable, IKeepsProgress
     {
         [SerializeField] private float rotGameHours = 36f;
 
@@ -21,6 +21,9 @@ namespace LastEmber.AI
 
         /// <summary>Skinned already: the next cut butchers the rest.</summary>
         public bool Skinned { get; set; }
+
+        /// <summary>How far the current cut got before you stopped.</summary>
+        public float Progress { get; set; }
 
         private bool HasSkin => animal != null && System.Linq.Enumerable.Any(animal.Definition.DropsFor(GameClock.Season), d => d.item != null && d.item.isSkin && d.count > 0);
         private bool SkinNext => !Skinned && HasSkin;
@@ -104,6 +107,7 @@ namespace LastEmber.AI
         /// <summary>The skin first, then the rest. True while there is more to cut.</summary>
         public bool Cut(Taker p)
         {
+            Progress = 0f;
             if (SkinNext)
             {
                 GiveDrops(p, animal.Definition, transform.position, Part.SkinOnly);

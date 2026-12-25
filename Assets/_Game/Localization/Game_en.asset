@@ -1577,7 +1577,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4021202964
     m_Localized: 'Near the fire you get warm and dry. You cook on it too: hold raw
-      meat or fish, look at the fire and hold E. Never let your last ember die.'
+      meat or fish, look at the fire and press E. Leave it there and take it off
+      when it is ready. Never let your last ember die.'
     m_Metadata:
       m_Items: []
   - m_Id: 4021202965
@@ -1829,7 +1830,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4021203017
     m_Localized: Raw food is better cooked. Take it in your hand, look at a lit fire
-      and hold E. Food goes bad with time, so do not keep it too long.
+      and press E. Take it off when it is ready. Food goes bad with time, so do not
+      keep it too long.
     m_Metadata:
       m_Items: []
   - m_Id: 4021203018
@@ -2125,7 +2127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021203087
-    m_Localized: Cook
+    m_Localized: Put on the fire
     m_Metadata:
       m_Items: []
   - m_Id: 4021203088
@@ -3180,7 +3182,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021203346
-    m_Localized: It sizzles over the fire. Cooked.
+    m_Localized: Done just right. Cooked.
     m_Metadata:
       m_Items: []
   - m_Id: 4021203347
@@ -4673,7 +4675,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4021203705
     m_Localized: 'Near the fire you get warm and dry. You cook on it too: hold raw
-      meat or fish, look at the fire and hold X. Never let your last ember die.'
+      meat or fish, look at the fire and press X. Leave it there and take it off
+      when it is ready. Never let your last ember die.'
     m_Metadata:
       m_Items: []
   - m_Id: 4021203706
@@ -4791,7 +4794,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4021203728
     m_Localized: Raw food is better cooked. Take it in your hand, look at a lit fire
-      and hold X. Food goes bad with time, so do not keep it too long.
+      and press X. Take it off when it is ready. Food goes bad with time, so do not
+      keep it too long.
     m_Metadata:
       m_Items: []
   - m_Id: 4021203729
@@ -6416,7 +6420,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56811099959353
     m_Localized: 'Near the fire you get warm and dry. You cook on it too: hold raw
-      meat or fish, look at the fire and hold ACT. Never let your last ember die.'
+      meat or fish, look at the fire and press ACT. Leave it there and take it off
+      when it is ready. Never let your last ember die.'
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959354
@@ -6526,7 +6531,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56811099959374
     m_Localized: Raw food is better cooked. Take it in your hand, look at a lit fire
-      and hold ACT. Food goes bad with time, so do not keep it too long.
+      and press ACT. Take it off when it is ready. Food goes bad with time, so do
+      not keep it too long.
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959375
@@ -7867,6 +7873,18 @@ MonoBehaviour:
   - m_Id: 915466548588547
     m_Localized: You fed them when they were starving. They give you a lot for very
       little.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 924499632369664
+    m_Localized: Take off the fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 924499959525376
+    m_Localized: It sizzles over the fire. Leave it to cook.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 924499959525377
+    m_Localized: The food on the fire is ready.
     m_Metadata:
       m_Items: []
   references:

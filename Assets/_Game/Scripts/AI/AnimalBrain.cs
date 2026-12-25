@@ -501,6 +501,7 @@ namespace LastEmber.AI
             diedAtHour = IsDead && TryGetComponent<Carcass>(out var c) ? c.DiedAtHour : 0.0,
             skinned = IsDead && TryGetComponent<Carcass>(out var sk) && sk.Skinned,
             arrows = StuckArrows,
+            cut = IsDead && TryGetComponent<Carcass>(out var cc) ? cc.Progress : 0f,
         };
 
         /// <summary>Puts a freshly spawned animal back the way it was saved.</summary>
@@ -520,6 +521,7 @@ namespace LastEmber.AI
             var carcass = GetComponent<Carcass>();
             carcass.DiedAtHour = s.diedAtHour;
             carcass.Skinned = s.skinned;
+            carcass.Progress = Mathf.Clamp01(s.cut);
         }
 
         // ---------- Movement helpers ----------

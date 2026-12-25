@@ -16,6 +16,7 @@ namespace LastEmber.Player
         private PlayerContext ctx;
         private float holdTime;
         private IInteractable holding;
+        private IKeepsProgress keeps;
 
         public IInteractable Current { get; private set; }
         public Vector3 CurrentPoint { get; private set; }
@@ -63,9 +64,15 @@ namespace LastEmber.Player
 
             if (ctx.Controls.Interact.IsPressed())
             {
-                if (holding != Current) { holding = Current; holdTime = 0f; }
+                if (holding != Current)
+                {
+                    holding = Current;
+                    keeps = Current is Component on ? on.GetComponent<IKeepsProgress>() : null;
+                    holdTime = keeps != null ? keeps.Progress * hold : 0f;
+                }
                 holdTime += Time.deltaTime;
                 HoldProgress = Mathf.Clamp01(holdTime / hold);
+                if (keeps != null) keeps.Progress = holdTime < hold ? HoldProgress : 0f;
                 if (holdTime >= hold)
                 {
                     var target = Current;

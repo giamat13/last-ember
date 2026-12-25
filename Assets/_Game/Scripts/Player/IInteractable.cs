@@ -11,4 +11,11 @@ namespace LastEmber.Player
         float GetHoldSeconds(PlayerContext player);
         void Interact(PlayerContext player);
     }
+
+    /// <summary>Long work on it is kept when you let go: the next hold goes on from there.</summary>
+    public interface IKeepsProgress
+    {
+        /// <summary>0-1 of the current work already done.</summary>
+        float Progress { get; set; }
+    }
 }

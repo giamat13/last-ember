@@ -51,11 +51,18 @@ namespace LastEmber.Crafting
                 return;
             }
             current = r;
-            progress = 0f;
+            stopped.TryGetValue(r, out progress); // goes on from where you stopped
+            stopped.Remove(r);
             queued = Mathf.Max(0, amount - 1);
         }
 
-        public void Cancel() => current = null;
+        private readonly Dictionary<RecipeDefinition, float> stopped = new Dictionary<RecipeDefinition, float>();
+
+        public void Cancel()
+        {
+            if (current != null) stopped[current] = progress;
+            current = null;
+        }
 
         private void Update()
         {

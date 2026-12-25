@@ -11,6 +11,7 @@ namespace LastEmber.Building
     {
         private PlayerContext ctx;
         private float held;
+        private readonly System.Collections.Generic.Dictionary<GameObject, float> stopped = new System.Collections.Generic.Dictionary<GameObject, float>();
         private GameObject holding;
 
         /// <summary>HUD line while looking at something that can be taken apart, else null.</summary>
@@ -23,16 +24,24 @@ namespace LastEmber.Building
         private void Update()
         {
             Prompt = null; Progress = -1f;
-            if (ctx.InputBlocked || ctx.Vitals.IsDead || !Target(out var target, out var recipe)) { held = 0f; holding = null; return; }
+            if (ctx.InputBlocked || ctx.Vitals.IsDead || !Target(out var target, out var recipe)) { Stop(); return; }
             Prompt = Loc.Get(target.TryGetComponent<Trap>(out var pit) && pit.HoldsLiving ? "hud.letgo" : "hud.takeapart");
-            if (!ctx.Controls.Dismantle.IsPressed()) { held = 0f; holding = null; return; }
-            if (holding != target) { holding = target; held = 0f; }
+            if (!ctx.Controls.Dismantle.IsPressed()) { Stop(); return; }
+            if (holding != target) { Stop(); holding = target; stopped.TryGetValue(target, out held); }
             held += Time.deltaTime;
             float need = ctx.Bag.Database.Progress.dismantleSeconds;
             Progress = Mathf.Clamp01(held / need);
             if (held < need) return;
+            stopped.Remove(target);
             held = 0f; holding = null;
             TakeApart(target, recipe);
+        }
+
+        // let go or looked away: what was done stays
+        private void Stop()
+        {
+            if (holding != null) stopped[holding] = held;
+            holding = null; held = 0f;
         }
 
         private int mask;
