@@ -21,6 +21,11 @@ h1{font-size:40px;font-variant:small-caps;font-weight:400;letter-spacing:1px}
 .put img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 5px #0009)}
 .n{position:absolute;right:2px;bottom:0;font-size:20px;font-weight:700;text-shadow:0 0 4px #000,0 0 4px #000}
 @keyframes drop{from{transform:translateY(-18px) scale(1.12);opacity:0}}
+.ghost{width:104px;height:104px;border:2px dashed #f3d9ae;border-radius:18px;position:relative;font-size:15px;color:#fbeed7;line-height:1.2}
+.ghost img{width:100%;height:100%;object-fit:contain;padding:10px;opacity:.4}
+.ghost em{position:absolute;left:0;right:0;bottom:4px;font-style:normal;font-size:14px;text-shadow:0 0 4px #000,0 0 4px #000}
+.ghost.lore{display:block;width:232px;height:auto;padding:12px 14px 26px}
+.asked{box-shadow:inset 0 0 0 2px var(--ember)}
 .bark{background:#e6d8bb;color:#2c2016;padding:9px 14px;font-size:17px;line-height:1.3;text-align:left;width:232px;animation:drop .22s ease-out;clip-path:polygon(0 8%,4% 0,97% 4%,100% 90%,95% 100%,3% 95%)}
 .bark small{display:block;font-size:14px;color:#6d5234}
 #mid{left:658px;width:284px;top:150px;height:360px;text-align:center}
@@ -32,7 +37,7 @@ h1{font-size:40px;font-variant:small-caps;font-weight:400;letter-spacing:1px}
 #seal.holding circle{stroke-dashoffset:0;transition:stroke-dashoffset .8s linear}
 #seal:disabled{filter:grayscale(1);opacity:.45;cursor:default}
 .bag{top:530px;width:610px;height:310px}.bag.me{left:48px}.bag.them{right:48px}
-.tabs{display:flex;gap:26px;height:40px}.tabs button{font-size:22px;font-variant:small-caps;color:var(--dim);border-bottom:3px solid transparent}
+.tabs{display:flex;gap:26px;height:40px}.tabs span{font-size:22px;font-variant:small-caps;align-self:start;line-height:26px}.tabs button{font-size:22px;font-variant:small-caps;color:var(--dim);border-bottom:3px solid transparent}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ember)}
 .grid{display:grid;grid-template-columns:repeat(7,80px);gap:8px;margin-top:14px;max-height:256px;overflow:auto;padding:4px}
 .cell{width:80px;height:80px;position:relative;background:#e9d3ad33;border-radius:14px 18px 13px 17px}
@@ -79,9 +84,9 @@ const fresh=()=>({
   lore:[L('r1','Bone needle','Idea: how to make it',4),L('r2','Ember carrier','Idea: carry fire with you',5),L('m1','Death cap','Mushroom: it kills',5),L('m2','Chanterelle','Mushroom: good to eat',2,true),L('m3','Liberty cap','Mushroom: it brings visions',3),L('r3','Birch bark cup','Idea: drink something hot',2,true)],cap:30},
  them:{things:[T('p','fur_coat','Fur coat',1,3,9),T('q','fat','Fat',4,.3,2),T('r','arrow','Arrow',12,.05,.5),T('s','morel','Morel',3,.05,1),T('t','feather','Feather',6,.01,.5),T('u','basket','Basket',1,.8,4),T('v','birch_bark','Birch bark',5,.1,.5)],
   lore:[L('x1','Fishing rod','Idea: how to make it',5),L('x2','That white mushroom','Mushroom: you do not know it yet',5),L('x3','Bow','Idea: how to make it',8),L('x4','Fly agaric','Mushroom: it makes you sick',3,true)],cap:30}});
-let friend=false,data,give,take,tab,agreed=false,theyAgree=false,timer;
+let want={},theirs={},friend=false,data,give,take,tab,agreed=false,theyAgree=false,timer;
 const $=id=>document.getElementById(id), name=()=>friend?'Tamar':'Ulla';
-function reset(){data=fresh();give={};take={};tab={me:'things',them:'things'};agreed=theyAgree=false;draw()}
+function reset(){data=fresh();give={};take={};want={};theirs=friend?{b:4,r1:1}:{};tab={me:'things',them:'things'};agreed=theyAgree=false;draw()}
 const sum=(side,picked,f)=>[...data[side].things,...data[side].lore].reduce((s,x)=>s+(picked[x.id]||0)*f(x),0);
 const weight=side=>data[side].things.reduce((s,x)=>s+x.count*x.kg,0);
 const icon=x=>x.i?`<img src="${ICON[x.i]}" alt="${x.name}">`:`<span style="display:block;padding-top:28px;font-size:17px">${x.name}</span>`;
@@ -95,11 +100,23 @@ function laid(box,side,p){box.innerHTML='';
  for(const x of [...data[side].things,...data[side].lore]){const n=p[x.id];if(!n)continue;
   const e=x.count?el('button','put',icon(x)+(n>1?`<b class="n">${n}</b>`:'')):el('button','bark',`${x.name}<small>${x.about}</small>`);
   e.dataset.id=x.id;press(e,all=>back(side,x,all));hint(e,x.name+': take back');box.append(e)}
- if(!box.children.length)box.innerHTML=`<p class="none">${side==='me'?'Lay things or know-how here':friend?'Tamar has not laid anything yet':'Pick what you would like from Ulla'}</p>`}
+ const reqs=side==='me'?theirs:want,all=[...data[side].things,...data[side].lore,...(side==='them'?catalog():[])];
+ for(const id in reqs){const x=all.find(y=>y.id===id);if(!x||(p[id]||0)>=reqs[id])continue;
+  const lore=!('count' in x),left=reqs[id]-(p[id]||0),who=side==='me'?name()+' asks':'You ask';
+  const e=el('button','ghost'+(lore?' lore':''),(lore?x.name:icon(x))+`<em>${who}${left>1?' for '+left:''}</em>`);
+  hint(e,side==='me'?`Lay ${x.name} for ${name()}`:`${x.name}: stop asking`);
+  e.onclick=()=>{if(agreed)return;if(side==='them'){delete want[id];return draw()}if(lore)give[id]=1;else give[id]=Math.min(x.count,reqs[id]);theyAgree=false;draw()};box.append(e)}
+ if(!box.children.length)box.innerHTML=`<p class="none">${side==='me'?'Lay things or know-how here':friend?'Ask for something below, or wait for Tamar':'Pick what you would like from Ulla'}</p>`}
+const catalog=()=>{const f=fresh();return[...f.them.things,T('b','flint','Flint',0,.3,1),T('c','flint_blade','Flint blade',0,.1,2),T('d','hide','Hide',0,2,3),T('n','bone_needle','Bone needle',0,.05,3),...f.them.lore]};
+function ask(box){const list=el('div',tab.them==='things'?'grid':'lore','');
+ for(const x of catalog().filter(x=>('count' in x)===(tab.them==='things'))){const n=want[x.id]||0,thing='count' in x;
+  const e=el('button',(thing?'cell':'')+(n?' asked':''),thing?icon(x)+(n?`<b class="n">${n}</b>`:''):`${x.name}<small>${n?'Asked for':x.about}</small>`);
+  hint(e,`Ask ${name()} for ${x.name}`);e.onclick=()=>{if(agreed)return;thing?want[x.id]=Math.min(9,n+1):n?delete want[x.id]:want[x.id]=1;draw()};list.append(e)}
+ box.append(list)}
 function bag(side){const box=$(side==='me'?'bm':'bt'),p=side==='me'?give:take;const top=box.firstChild?box.querySelector('.grid,.lore').scrollTop:0;box.innerHTML='';
  const mineTurn=side==='me'||!friend;
  const tabs=el('div','tabs','');for(const [k,label] of [['things','Things'],['lore','Know-how']]){const b=el('button','',label);b.setAttribute('aria-selected',tab[side]===k);b.onclick=()=>{tab[side]=k;draw()};tabs.append(b)}box.append(tabs);
- if(!mineTurn){box.append(el('p','lore','Their bag is theirs: you see only what they lay on the hide.'));return}
+ if(!mineTurn){tabs.prepend(el('span','','Ask Tamar for:'));return ask(box)}
  const list=el('div',tab[side]==='things'?'grid':'lore','');
  for(const x of data[side][tab[side]]){const n=p[x.id]||0;let e;
   if(tab[side]==='things'){const left=x.count-n;e=el('button','cell'+(left?'':' out'),icon(x)+(left>1?`<b class="n">${left}</b>`:''));hint(e,`${x.name}: ${x.kg} kg each`);press(e,all=>add(side,x,all))}
@@ -131,9 +148,9 @@ function seal(){if(!friend)return swap();if(agreed){agreed=false;clearTimeout(ti
 let hold;const s=$('seal'),start=()=>{if(s.disabled||hold)return;if(friend&&agreed)return seal();s.classList.add('holding');hold=setTimeout(()=>{stop();seal()},800)},stop=()=>{clearTimeout(hold);hold=null;s.classList.remove('holding')};
 s.onpointerdown=start;s.onpointerup=s.onpointerleave=stop;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();start()}};s.onkeyup=stop;
 $('clear').onclick=()=>{if(agreed)return;give={};take={};draw()};$('askb').onclick=()=>$('ask').classList.toggle('open');
-function mode(f){friend=f;$('ask').classList.remove('open');clearTimeout(timer);reset();if(f){take={q:2};theyAgree=true;draw()}}
+function mode(f){friend=f;$('ask').classList.remove('open');clearTimeout(timer);reset();if(f){take={q:2};draw()}}
 $('dp').onclick=()=>mode(false);$('df').onclick=()=>mode(true);
 const fit=()=>$('stage').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1600,innerHeight/900)})`;onresize=fit;fit();reset();
 // for screenshots: ?demo lays a few things
-if(location.search==='?demo'){give={a:2,c:1,m1:1};take={q:2,x2:1};draw()}
+if(location.search==='?demo'){friend=true;reset();give={a:2};take={q:2};want={s:2,x3:1,p:1};draw()}
 </script></body></html>
