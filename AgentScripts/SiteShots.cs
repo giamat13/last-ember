@@ -506,6 +506,65 @@ public static class SiteShots
         return s + " window " + panel.Showing;
     }
 
+    /// <summary>A swap with someone of the tribe, filmed at 24 frames a second into site/trade/.</summary>
+    public static async Task<string> Trade()
+    {
+        SaveService.SavingDisabled = true;
+        await Ready(); // again: the character creator may have opened after the first call
+        var s = await Golden(1, -1835, -701, 70f, 5, 24f);
+        var p = Member("Suna", true, 1, 1.9f, 0f, PersonJob.Rest, PersonOrder.Wait);
+        p.transform.rotation = Quaternion.LookRotation(-Me.transform.forward);
+        await Task.Delay(1500);
+        var db = Me.Bag.Database;
+        var mine = new LastEmber.Player.TradeShow.Side { Root = Me.transform, Model = Me.GetComponentInChildren<CharacterModel>(true), Me = Me };
+        mine.Gives.Add((db.Get("stone_spear"), 1));
+        var theirs = new LastEmber.Player.TradeShow.Side { Root = p.transform, Model = p.Model };
+        theirs.Gives.Add((db.Get("raw_meat"), 2));
+        // right in front, close enough to step up to each other
+        var cc = p.GetComponent<CharacterController>(); if (cc != null) cc.enabled = false;
+        p.transform.SetPositionAndRotation(Spot(1.45f, 0f), Quaternion.LookRotation(-Me.transform.forward)); p.Data.post = p.transform.position;
+        if (cc != null) cc.enabled = true;
+        Physics.SyncTransforms();
+        p.Meet(Me.transform, 12f);
+        string dir = Dir + "trade/"; System.IO.Directory.CreateDirectory(dir);
+        foreach (var f in System.IO.Directory.GetFiles(dir)) System.IO.File.Delete(f);
+        var cam = Me.Camera; var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        var old = cam.targetTexture; var t = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+        cam.targetTexture = rt; Time.captureFramerate = 24;
+        var show = LastEmber.Player.TradeShow.Play(mine, theirs);
+        int n = 0, last = -1;
+        while (show != null && n < 240)
+        {
+            while (Time.frameCount == last) await Task.Yield();
+            await Task.Yield(); last = Time.frameCount;
+            RenderTexture.active = rt; t.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); RenderTexture.active = null;
+            System.IO.File.WriteAllBytes(dir + "f" + (n++).ToString("000") + ".jpg", t.EncodeToJPG(88));
+        }
+        Time.captureFramerate = 0; cam.targetTexture = old; rt.Release(); Object.Destroy(rt); Object.Destroy(t);
+        return s + " frames " + n;
+    }
+
+    /// <summary>The first of the tribe around a fire in the evening.</summary>
+    public static async Task<string> TribeCamp()
+    {
+        SaveService.SavingDisabled = true;
+        await Ready();
+        var s = await Golden(2, -1835, -701, 75f, 7, 7f);
+        Fire(4.2f, 0f);
+        Place(Structures + "PF_LeanTo.prefab", 6.6f, -3.0f, 150);
+        var a = Member("Aru", false, 2, 4.4f, -1.5f, PersonJob.Rest, PersonOrder.Wait, "stone_spear");
+        var b = Member("Suna", true, 1, 3.8f, 1.5f, PersonJob.Rest, PersonOrder.Wait);
+        var c = Member("Dov", false, 0, 6.0f, 0.9f, PersonJob.Rest, PersonOrder.Wait, "torch");
+        var fire = Spot(4.2f, 0f);
+        foreach (var p in new[] { a, b, c })
+        {
+            p.Data.post = p.transform.position;
+            var to = fire - p.transform.position; to.y = 0f; p.transform.rotation = Quaternion.LookRotation(to);
+        }
+        zoom = 50f;
+        return s + await Take("tribe_camp", 8f, false);
+    }
+
     // ---------- helpers ----------
 
     /// <summary>The afternoon hour when the sun stands this many degrees over the horizon.</summary>
