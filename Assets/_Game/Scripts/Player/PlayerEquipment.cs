@@ -181,7 +181,7 @@ namespace LastEmber.Player
                     var trees = item != null && item.toolType == ToolType.Axe ? hit.collider.GetComponent<TreeBranches>() : null;
                     // body type (how much one can carry) and Strength: how deep each blow bites
                     float power = GameSession.Human.carryMultiplier * ctx.Skills.Model.ChopPower;
-                    if (trees != null && trees.Chop(ctx, hit.point, power))
+                    if (trees != null && trees.Chop(Taker.Of(ctx), hit.point, power))
                     {
                         // #112: a heavy bite - the wood knocks, chips fly back at you, the arm stops and the view jolts
                         float blow = Mathf.Clamp(power, 0.6f, 1.6f);

@@ -57,6 +57,9 @@ namespace LastEmber.World
             if (life > 8f) Land(transform.position, null);
         }
 
+        // people throw too: what they learn and break is theirs, not yours
+        private bool Yours => thrower == null || !thrower.TryGetComponent<PersonBrain>(out _);
+
         private static bool Sweep(Vector3 start, Vector3 step, out RaycastHit hit) =>
             Physics.SphereCast(start, 0.05f, step.normalized, out hit, step.magnitude + 0.6f,
                 ~LayerMask.GetMask("Player", "FirstPerson", "Water"), QueryTriggerInteraction.Ignore);
@@ -84,7 +87,7 @@ namespace LastEmber.World
             if (LastEmber.AI.CompanionBrain.Spared(target)) { Land(hit.point - velocity.normalized * 0.4f, null); return; }
             if (stack.item.IsArrow) { OnArrowHit(hit, target); return; }
             // A miss teaches more than a hit.
-            GameEvents.SkillPractice(Skill.Throwing, "throw", 2f, target == null);
+            if (Yours) GameEvents.SkillPractice(Skill.Throwing, "throw", 2f, target == null);
             if (target != null)
             {
                 bool vital = hit.collider.CompareTag("VitalSpot");
@@ -109,7 +112,7 @@ namespace LastEmber.World
         {
             var item = stack.item;
             var dir = velocity.normalized;
-            GameEvents.SkillPractice(Skill.Throwing, "shoot", 2f, target == null);
+            if (Yours) GameEvents.SkillPractice(Skill.Throwing, "shoot", 2f, target == null);
             var animal = target as AnimalBrain;
             bool stone = target == null && OnStone(hit);
             bool broken = Random.value < (animal != null ? item.breakInAnimal : stone ? item.breakOnStone : item.breakInGround);
@@ -127,7 +130,7 @@ namespace LastEmber.World
             if (broken)
             {
                 landed = true;
-                GameEvents.Message(Loc.Format("msg.toolbroke", item.Title.ToLowerInvariant()));
+                if (Yours) GameEvents.Message(Loc.Format("msg.toolbroke", item.Title.ToLowerInvariant()));
                 Destroy(gameObject);
                 return;
             }
@@ -135,6 +138,7 @@ namespace LastEmber.World
             landed = true;
             Destroy(gameObject);
             var wi = WorldItem.Spawn(stack, hit.point - dir * (sticks ? ArrowNose - ArrowDepth : ArrowNose + 0.05f), Quaternion.LookRotation(dir));
+            if (wi != null) wi.thrownBy = thrower;
             if (wi == null || !sticks) return;
             wi.stuckInGround = true;
             if (wi.TryGetComponent<Rigidbody>(out var body)) body.isKinematic = true;
@@ -176,13 +180,14 @@ namespace LastEmber.World
                 stack.durabilityLeft--;
                 if (stack.durabilityLeft <= 0)
                 {
-                    GameEvents.Message(Loc.Format("msg.toolbroke", stack.item.Title.ToLowerInvariant()));
+                    if (Yours) GameEvents.Message(Loc.Format("msg.toolbroke", stack.item.Title.ToLowerInvariant()));
                     Destroy(gameObject);
                     return;
                 }
             }
             Destroy(gameObject);
             var wi = WorldItem.Spawn(stack, pos, transform.rotation);
+            if (wi != null) wi.thrownBy = thrower;
             if (wi != null && stuckIn != null && stuckIn is TerrainCollider)
             {
                 // Stuck in the ground: no physics, angled into the earth.

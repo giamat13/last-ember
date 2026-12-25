@@ -7289,8 +7289,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 784506188378139
-    m_Localized: 'Usage: person status | follow | wait | live | join | health set|add
-      <n> | hunger set|add <n>  (the nearest person)'
+    m_Localized: 'Usage: person status | follow | wait | live | job <any | wood |
+      cook | hunt | gather | fish | make | rest> | join | health set|add <n> | hunger
+      set|add <n>  (the nearest person)'
     m_Metadata:
       m_Items: []
   - m_Id: 784506188378140
@@ -7368,6 +7369,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 790770758889494
     m_Localized: '{0}, {1}. Health {2}%, fed {3}%, {4}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319511601152
+    m_Localized: What is needed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349888
+    m_Localized: Wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349889
+    m_Localized: Cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349890
+    m_Localized: Hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349891
+    m_Localized: Gather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349892
+    m_Localized: Fish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349893
+    m_Localized: Make, build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349894
+    m_Localized: Rest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349895
+    m_Localized: '{0} built this for your home: {1}.'
     m_Metadata:
       m_Items: []
   references:

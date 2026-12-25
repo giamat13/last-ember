@@ -42,8 +42,11 @@ namespace LastEmber.World
             return tree;
         }
 
+        /// <summary>Breaks a branch off the tree at a point of its trunk. False: no tree there, or no branch left in reach.</summary>
+        public bool Break(Taker p, Vector3 point) => At(point) is Tree tree && tree.Break(p);
+
         /// <summary>One axe blow at a world point. False if no trunk is there.</summary>
-        public bool Chop(PlayerContext p, Vector3 point, float power)
+        public bool Chop(Taker p, Vector3 point, float power)
         {
             if (data == null || point.y - data.HeightAt(point.x, point.z) < settings.trunkAimMinHeight) return false;
             int i = TreeTrunks.IndexAt(data.trees, data.origin, settings.chunkSize, radii, point, settings.trunkAimSlack, felled);
@@ -54,19 +57,19 @@ namespace LastEmber.World
             done += power;
             if (done < Mathf.Lerp(settings.chopHits.x, settings.chopHits.y, size)) { chopped[i] = done; return true; }
             chopped.Remove(i);
-            Fell(i, p.transform.position);
-            GameEvents.WorldChanged(new WorldChange { kind = "fell", position = p.transform.position, chunkX = data.cx, chunkY = data.cz, id = i });
+            Fell(i, p.Body.position);
+            GameEvents.WorldChanged(new WorldChange { kind = "fell", position = p.Body.position, chunkX = data.cx, chunkY = data.cz, id = i });
 
-            var log = p.Bag.Database.Get(LogId);
+            var log = p.Items.Get(LogId);
             if (log != null)
             {
                 int n = Mathf.RoundToInt(Mathf.Lerp(settings.logsPerTree.x, settings.logsPerTree.y, size));
-                if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
-                int left = n - p.Bag.Give(log, n);
-                var side = p.transform.right;
+                if (Random.value < p.Skills.ExtraYieldChance) n++;
+                int left = n - p.Give(log, n);
+                var side = p.Body.right;
                 for (; left > 0; left--)
                     WorldItem.Spawn(new ItemStack(log, 1, GameClock.TotalHours),
-                        p.transform.position + p.transform.forward + side * ((left % 3 - 1) * 0.3f) + Vector3.up * (0.5f + left * 0.2f), Quaternion.identity);
+                        p.Body.position + p.Body.forward + side * ((left % 3 - 1) * 0.3f) + Vector3.up * (0.5f + left * 0.2f), Quaternion.identity);
             }
             return true;
         }
@@ -109,35 +112,35 @@ namespace LastEmber.World
         }
 
         /// <summary>A branch comes with its leaves or needles; birch and willow are bare in winter. Gathering skill: one more now and then.</summary>
-        private static void GiveLeaves(PlayerContext p, WorldGenSettings s, int prototype)
+        private static void GiveLeaves(Taker p, WorldGenSettings s, int prototype)
         {
-            var leaves = p.Bag.Database.Get(LeavesId);
+            var leaves = p.Items.Get(LeavesId);
             if (leaves == null) return;
             if ((IsBirch(prototype) || IsWillow(prototype)) && GameClock.Season == Season.Winter) return;
             int n = Random.Range(s.leavesPerBranch.x, s.leavesPerBranch.y + 1);
-            if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
-            p.Bag.Give(leaves, n);
+            if (Random.value < p.Skills.ExtraYieldChance) n++;
+            p.Give(leaves, n);
         }
 
         private static bool IsBirch(int prototype) => !IsWillow(prototype) && prototype % 3 == 2; // Spruce, Pine, Birch, ... (WorldGenSettings.treePrefabs)
         private static bool IsWillow(int prototype) => prototype >= WorldChunkGenerator.FirstWillow;
 
         /// <summary>A birch also gives bark, now and then a tinder fungus off its trunk (ember carrier, #96). Gathering skill: one more bark now and then.</summary>
-        private static void GiveBirchBark(PlayerContext p, WorldGenSettings s, int prototype)
+        private static void GiveBirchBark(Taker p, WorldGenSettings s, int prototype)
         {
             if (!IsBirch(prototype)) return;
             GiveBark(p, BirchBarkId, s.birchBarkPerBranch);
-            var fungus = p.Bag.Database.Get(TinderFungusId);
-            if (fungus != null && Random.value < s.tinderFungusChance) p.Bag.Give(fungus, 1);
+            var fungus = p.Items.Get(TinderFungusId);
+            if (fungus != null && Random.value < s.tinderFungusChance) p.Give(fungus, 1);
         }
 
-        private static void GiveBark(PlayerContext p, string id, Vector2Int amount)
+        private static void GiveBark(Taker p, string id, Vector2Int amount)
         {
-            var bark = p.Bag.Database.Get(id);
+            var bark = p.Items.Get(id);
             if (bark == null) return;
             int n = Random.Range(amount.x, amount.y + 1);
-            if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
-            p.Bag.Give(bark, n);
+            if (Random.value < p.Skills.ExtraYieldChance) n++;
+            p.Give(bark, n);
         }
 
         private const string LogId = "log";
@@ -171,17 +174,24 @@ namespace LastEmber.World
                         owner.barks[t.prototypeIndex], treeBase, t.rotation, t.widthScale, t.heightScale);
                     return;
                 }
-                if (owner.BranchesLeft(index) <= 0) return;
+                Break(Taker.Of(p));
+            }
+
+            /// <summary>One branch off, if there is one left and room for it.</summary>
+            public bool Break(Taker p)
+            {
+                if (owner.BranchesLeft(index) <= 0) return false;
                 var stick = owner.settings.stickPrefab.GetComponent<WorldItem>();
-                if (p.Bag.Give(stick.item, 1) <= 0) return;
+                if (p.Give(stick.item, 1) <= 0) return false;
                 GiveLeaves(p, owner.settings, owner.data.trees[index].prototypeIndex);
                 GiveBirchBark(p, owner.settings, owner.data.trees[index].prototypeIndex);
                 if (IsWillow(owner.data.trees[index].prototypeIndex)) GiveBark(p, WillowBarkId, owner.settings.willowBarkPerBranch);
                 owner.broken.TryGetValue(index, out int gone);
                 owner.broken[index] = gone + 1;
                 GameEvents.WorldChanged(new WorldChange { kind = "branch", chunkX = owner.data.cx, chunkY = owner.data.cz, id = index, a = gone + 1 });
-                PlayerAudio.Play(PlayerAudio.Sfx.Pickup);
-                GameEvents.SkillPractice(Skill.Gathering, stick.item.id);
+                PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, p.Body.position);
+                p.Practice(Skill.Gathering, stick.item.id);
+                return true;
             }
         }
     }

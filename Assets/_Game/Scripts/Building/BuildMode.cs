@@ -222,22 +222,7 @@ namespace LastEmber.Building
 
             Vector3 flat = pos - ctx.transform.position; flat.y = 0f;
             if (flat.magnitude < minDistance) valid = false;
-            if (Vector3.Angle(normal, Vector3.up) > maxSlopeDegrees) valid = false;
-            if (RiverWater.BedDepthAt(pos) > 0.02f) valid = false;
-
-            if (valid)
-            {
-                // Nothing solid inside the footprint (trees, rocks, other structures).
-                Vector3 half = new Vector3(footprint.extents.x * 0.85f, 0.4f, footprint.extents.z * 0.85f);
-                var rot = Quaternion.Euler(0f, yaw, 0f);
-                var overlaps = Physics.OverlapBox(pos + Vector3.up * 0.5f, half, rot, mask, QueryTriggerInteraction.Ignore);
-                // a shelter may go up over a bed already there
-                bool roof = recipe.buildPrefab != null && recipe.buildPrefab.GetComponent<Shelter>() != null;
-                foreach (var col in overlaps)
-                    if (!(col is TerrainCollider) && !(roof && col.GetComponentInParent<FurBed>() != null)) { valid = false; break; }
-                var world = WorldStreamer.Instance;
-                if (world != null && world.TreeWithin(pos, Mathf.Max(half.x, half.z))) valid = false;
-            }
+            valid = valid && Fits(recipe, footprint, pos, normal, yaw, mask);
 
             placePos = pos;
             ghost.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
@@ -249,6 +234,47 @@ namespace LastEmber.Building
                 for (int i = 0; i < mats.Length; i++) mats[i] = m;
                 r.sharedMaterials = mats;
             }
+        }
+
+        private bool Fits(RecipeDefinition r, Bounds size, Vector3 pos, Vector3 normal, float heading, int mask)
+        {
+            if (Vector3.Angle(normal, Vector3.up) > maxSlopeDegrees || RiverWater.BedDepthAt(pos) > 0.02f) return false;
+            // Nothing solid inside the footprint (trees, rocks, other structures).
+            Vector3 half = new Vector3(size.extents.x * 0.85f, 0.4f, size.extents.z * 0.85f);
+            var overlaps = Physics.OverlapBox(pos + Vector3.up * 0.5f, half, Quaternion.Euler(0f, heading, 0f), mask, QueryTriggerInteraction.Ignore);
+            // a shelter may go up over a bed already there
+            bool roof = r.buildPrefab != null && r.buildPrefab.GetComponent<Shelter>() != null;
+            foreach (var col in overlaps)
+                if (!(col is TerrainCollider) && !(roof && col.GetComponentInParent<FurBed>() != null)) return false;
+            var world = WorldStreamer.Instance;
+            return world == null || !world.TreeWithin(pos, Mathf.Max(half.x, half.z));
+        }
+
+        /// <summary>A place near a spot where one of your people can build this, by the same rules as yours.</summary>
+        public bool FindSpot(RecipeDefinition r, Vector3 centre, Vector2 distance, out Vector3 pos, out float heading)
+        {
+            int mask = groundMask & ~LayerMask.GetMask("Player", "FirstPerson", "Animal");
+            var size = ComputeBounds(r.buildPrefab);
+            for (int i = 0; i < 12; i++)
+            {
+                heading = Random.value * 360f;
+                pos = centre + Quaternion.Euler(0f, Random.value * 360f, 0f) * Vector3.forward * Random.Range(distance.x, distance.y);
+                if (!Physics.Raycast(pos + Vector3.up * 8f, Vector3.down, out var ground, 20f, mask, QueryTriggerInteraction.Ignore)) continue;
+                pos = ground.point;
+                if ((pos - ctx.transform.position).sqrMagnitude > 9f && Fits(r, size, pos, ground.normal, heading, mask)) return true; // not on top of you
+            }
+            pos = centre; heading = 0f;
+            return false;
+        }
+
+        /// <summary>One of your people builds from their own bag.</summary>
+        public bool BuildFrom(Inventory bag, RecipeDefinition r, Vector3 pos, float heading)
+        {
+            if (!RecipeBook.ConsumeIngredients(r, bag)) return false;
+            Spawn(r, pos, heading);
+            GameEvents.StructureBuilt(new StructureSave { recipe = r.id, position = pos, yaw = heading });
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, pos);
+            return true;
         }
 
         private void Place()

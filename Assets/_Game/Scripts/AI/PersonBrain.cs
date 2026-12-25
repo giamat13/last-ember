@@ -16,7 +16,7 @@ namespace LastEmber.AI
     /// </summary>
     public partial class PersonBrain : MonoBehaviour, IDamageable, IInteractable
     {
-        public enum Act { Feed, Treat, Order, Tell, Trade }
+        public enum Act { Feed, Treat, Order, Tell, Trade, Job }
 
         /// <summary>Everyone shown now, proxies too.</summary>
         public static readonly List<PersonBrain> All = new List<PersonBrain>();
@@ -182,11 +182,23 @@ namespace LastEmber.AI
             if (threat != null) { Lying = Crouched = false; Face(threat); return; }
 
             if (Data.fed < S.eatsBelow && !EatFromBag() && Data.order != PersonOrder.Follow) EatFromBasket();
-            if (Follows) Follow();
+            if (Follows) { if (!Helps()) Follow(); }
             else Settle();
         }
 
         // ---------- Where they go ----------
+
+        /// <summary>On the way with you: joins your hunt, and does the work given to them close by.</summary>
+        private bool Helps()
+        {
+            var who = Leader;
+            if (who == null) return false;
+            float dist = Flat(who.position - transform.position);
+            JoinYourHunt();
+            bool hunts = prey != null || Data.job == PersonJob.Hunt;
+            if (dist > (hunts ? S.togetherRange * 2f : S.helpRadius * 1.5f)) { DropWork(); return false; }
+            return Work(who.position, hunts ? S.togetherRange : S.helpRadius);
+        }
 
         private void Follow()
         {
@@ -209,6 +221,7 @@ namespace LastEmber.AI
 
         private void Settle()
         {
+            if (AtHome && Work(Data.post, S.workRadius)) return;
             bool rests = GameClock.IsNight;
             var fire = rests || cold ? NearestFire(S.fireRange) : null;
             if (fire != null)
@@ -283,18 +296,7 @@ namespace LastEmber.AI
         private void Face(AnimalBrain threat)
         {
             Vector3 to = threat.transform.position - transform.position;
-            int slot = WeaponSlot;
-            var weapon = slot >= 0 ? Bag[slot].item : null;
-            bool inReach = Flat(to) <= (weapon != null ? Mathf.Max(S.hitReach, weapon.reach) : S.hitReach);
-            if (inReach && Time.time >= nextHit)
-            {
-                nextHit = Time.time + S.hitSeconds;
-                hands.Swing(weapon == null || weapon.toolType == ToolType.Spear, S.hitSeconds * 0.5f);
-                float damage = Mathf.Max(S.hitDamage, weapon != null ? weapon.damage : 0f) * (Data.talent == PersonTalent.Hunting ? S.hunterDamage : 1f);
-                if (slot >= 0) Bag.WearSlot(slot);
-                Practice(Skill.Strength, "hit");
-                threat.TakeHit(new HitInfo { Damage = damage, Point = threat.transform.position + Vector3.up * 0.5f, Direction = to.normalized, Source = gameObject });
-            }
+            bool inReach = Strikes(threat);
             if (Data.brave && Data.health > S.maxHealth * S.fleeHealth)
             {
                 if (!inReach) { Go(threat.transform.position, S.runSpeed); return; }
@@ -421,6 +423,8 @@ namespace LastEmber.AI
 
         public void Order(PersonOrder order) => Send(Act.Order, (int)order);
 
+        public void Employ(PersonJob job) => Send(Act.Job, (int)job);
+
         private void Send(Act act, float value, float perception01 = 0f, string text = null)
         {
             // shortcut: a guest's keen senses do not count towards joining; send them along if guests notice
@@ -450,6 +454,12 @@ namespace LastEmber.AI
                     Data.post = transform.position;
                     leader = who;
                     nextThink = nextStroll = 0f;
+                    DropWork();
+                    break;
+                case Act.Job when Data.joined:
+                    Data.job = (PersonJob)Mathf.Clamp((int)value, 0, Enum.GetValues(typeof(PersonJob)).Length - 1);
+                    nextThink = nextLook = restHunt = 0f;
+                    DropWork();
                     break;
                 case Act.Tell:
                     int learned = Knowledge.Hear(text, Book.Learn, LearnFood);

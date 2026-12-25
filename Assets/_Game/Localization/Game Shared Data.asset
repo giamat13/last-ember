@@ -7011,6 +7011,42 @@ MonoBehaviour:
     m_Key: person.ui.state
     m_Metadata:
       m_Items: []
+  - m_Id: 793319511601152
+    m_Key: person.job.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349888
+    m_Key: person.job.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349889
+    m_Key: person.job.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349890
+    m_Key: person.job.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349891
+    m_Key: person.job.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349892
+    m_Key: person.job.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349893
+    m_Key: person.job.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349894
+    m_Key: person.job.7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 793319549349895
+    m_Key: msg.person.built
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

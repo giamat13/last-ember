@@ -298,10 +298,8 @@ namespace LastEmber.Building
             {
                 if (!Has(p, definition.digTool, 1)) { Deny(Loc.Format("msg.needtool", definition.digTool.Title.ToLowerInvariant())); return; }
                 if (!p.Vitals.Model.TrySpendStamina(definition.digStamina)) return;
-                GameEvents.SkillPractice(Skill.Strength, "dig");
-                PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, transform.position);
+                Tend(Taker.Of(p));
                 GameEvents.Message(Loc.Get("msg.pitready"));
-                Change(State.Set);
             }
             else if (state == State.Sprung) SetAgain(p);
             else if (state == State.Caught && !definition.holdsAlive) Butcher(p);
@@ -309,14 +307,47 @@ namespace LastEmber.Building
 
         private void SetAgain(PlayerContext p)
         {
+            foreach (var c in ResetCost())
+                if (!Has(p, c.item, c.count)) { Deny(Loc.Format("msg.trapneeds", c.count, c.item.Title.ToLowerInvariant())); return; }
+            Tend(Taker.Of(p));
+            GameEvents.InventoryChanged();
+        }
+
+        private List<ItemAmount> ResetCost()
+        {
             var cost = new List<ItemAmount>(definition.resetCost);
             if (detail == "broken") cost.AddRange(definition.repairCost);
-            foreach (var c in cost)
-                if (!Has(p, c.item, c.count)) { Deny(Loc.Format("msg.trapneeds", c.count, c.item.Title.ToLowerInvariant())); return; }
-            foreach (var c in cost) p.Bag.Inventory.Remove(c.item, c.count);
-            if (cost.Count > 0) GameEvents.InventoryChanged();
-            quality = 1f + 0.5f * p.Skills.Model.Level01(Skill.Perception);
-            checkedAt = GameClock.TotalHours;
+            return cost;
+        }
+
+        /// <summary>It needs work that someone with this bag can do: digging, setting again, or taking a dead catch.</summary>
+        public bool CanTend(Inventory bag) =>
+            state == State.Dig ? definition.digTool != null && bag.Has(definition.digTool)
+            : state == State.Sprung ? ResetCost().TrueForAll(c => c.item != null && bag.Has(c.item, c.count))
+            : state == State.Caught && !definition.holdsAlive && Carcass.HasEdge(bag);
+
+        public float TendSeconds(SkillModel skills, float carry) =>
+            state == State.Dig ? definition.digSeconds / (carry * (1f + 0.5f * skills.Level01(Skill.Strength)))
+            : state == State.Caught && Catch != null ? Catch.butcherSeconds / skills.GatherSpeed : 2f;
+
+        /// <summary>The work itself, for whoever does it (ask <see cref="CanTend"/> first).</summary>
+        public void Tend(Taker t)
+        {
+            if (state == State.Caught)
+            {
+                var animal = Catch;
+                if (animal == null) return;
+                Carcass.GiveDrops(t, animal, transform.position);
+                Change(State.Sprung);
+                return;
+            }
+            if (state == State.Dig) t.Practice(Skill.Strength, "dig");
+            else
+            {
+                foreach (var c in ResetCost()) t.Bag.Remove(c.item, c.count);
+                quality = 1f + 0.5f * t.Skills.Level01(Skill.Perception);
+                checkedAt = GameClock.TotalHours;
+            }
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, transform.position);
             Change(State.Set);
         }
@@ -326,9 +357,8 @@ namespace LastEmber.Building
             if (!HasEdge(p)) { Deny(Loc.Get("msg.neededge")); return; }
             var animal = Catch;
             if (animal == null) return;
-            Carcass.GiveDrops(p, animal, transform.position);
+            Tend(Taker.Of(p));
             GameEvents.Message(Loc.Format("msg.butchered", animal.Title));
-            Change(State.Sprung);
         }
 
         private static void Deny(string message) => GameEvents.Message(message, MessageKind.Denied);

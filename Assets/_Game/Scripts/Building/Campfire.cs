@@ -562,13 +562,7 @@ namespace LastEmber.Building
                     return;
                 }
                 var fuel = FuelToAdd(p);
-                if (fuel != null && inv.Remove(fuel, 1))
-                {
-                    float add = fuel == stickItem ? Mathf.Max(20f, fuel.fuelMinutes) : fuel.fuelMinutes;
-                    fuelMinutes = Mathf.Min(maxFuelMinutes, fuelMinutes + add);
-                    PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
-                    AddSmoke(fuel, 1);
-                }
+                if (fuel != null && inv.Remove(fuel, 1)) AddFuel(fuel);
                 return;
             }
 
@@ -598,10 +592,43 @@ namespace LastEmber.Building
             Share();
         }
 
-        private void Ignite()
+        /// <summary>Real seconds to get it burning by hand, and to cook one thing over it.</summary>
+        public float LightSeconds => EmbersHot ? emberRelightSeconds : drillSeconds;
+        public float CookSeconds => cookSeconds;
+        public bool HasStick(Inventory bag) => bag.Has(stickItem);
+
+        /// <summary>One of your people lights it with a stick from their bag, as you would.</summary>
+        public bool LightFrom(Inventory bag)
+        {
+            if (lit || !bag.Remove(stickItem, 1)) return false;
+            fuelMinutes = Mathf.Max(fuelMinutes, EmbersHot ? stickItem.fuelMinutes + 20f : startFuelMinutes * 0.5f);
+            Ignite(false);
+            Share();
+            return true;
+        }
+
+        /// <summary>One of your people puts something on the fire.</summary>
+        public bool FeedFrom(Inventory bag, ItemDefinition fuel)
+        {
+            if (!lit || fuel == null || !bag.Remove(fuel, 1)) return false;
+            AddFuel(fuel);
+            Share();
+            return true;
+        }
+
+        private void AddFuel(ItemDefinition fuel)
+        {
+            float add = fuel == stickItem ? Mathf.Max(20f, fuel.fuelMinutes) : fuel.fuelMinutes;
+            fuelMinutes = Mathf.Min(maxFuelMinutes, fuelMinutes + add);
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
+            AddSmoke(fuel, 1);
+        }
+
+        private void Ignite(bool byYou = true)
         {
             SetLit(true, false);
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Ignite, transform.position);
+            if (!byYou) return; // not your deed: no message, no count
             GameEvents.Message(Loc.Get("msg.firelit"));
             GameEvents.FireLit(transform.position);
             if (firstFireEver)

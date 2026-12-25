@@ -28,7 +28,8 @@ namespace LastEmber.UI
         private Side mine, theirs;
         private TextMeshProUGUI title, state;
         private Button swap, amount;
-        private GameObject orders;
+        private GameObject orders, jobs;
+        private readonly Button[] jobButtons = new Button[8];
         private readonly Button[] orderButtons = new Button[3];
         private bool whole, dirty;
         private int shownVersion;
@@ -50,24 +51,32 @@ namespace LastEmber.UI
 
         private void Build(RectTransform root)
         {
-            var panel = UIFactory.Panel("Panel", root, new Vector2(1060f, 760f), " ");
+            var panel = UIFactory.Panel("Panel", root, new Vector2(1060f, 824f), " ");
             title = panel.Find("Title").GetComponent<TextMeshProUGUI>();
             state = UIFactory.Text("State", panel, "", 18f, UIFactory.InkDim);
             state.rectTransform.Anchor(new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(-80f, 28f));
             mine = MakeSide(panel, 0f, 40f);
             theirs = MakeSide(panel, 1f, -40f);
 
-            var row = MakeRow(panel, 156f);
+            var row = MakeRow(panel, 220f);
             swap = UIFactory.Button("Swap", row, "", Swap, 300f, 52f, 22f);
             amount = UIFactory.Button("Amount", row, "", () => { whole = !whole; dirty = true; }, 300f, 52f, 19f);
             UIFactory.Button("Clear", row, Loc.Get("person.ui.clear"), Clear, 200f, 52f, 19f);
 
-            row = MakeRow(panel, 92f);
+            row = MakeRow(panel, 156f);
             orders = row.gameObject;
             for (int i = 0; i < orderButtons.Length; i++)
             {
                 var order = (PersonOrder)i;
                 orderButtons[i] = UIFactory.Button("Order" + i, row, Loc.Get("person.ui.order." + i), () => { who.Order(order); nextState = 0f; }, 267f, 52f, 19f);
+            }
+
+            row = MakeRow(panel, 92f);
+            jobs = row.gameObject;
+            for (int i = 0; i < jobButtons.Length; i++)
+            {
+                var job = (PersonJob)i;
+                jobButtons[i] = UIFactory.Button("Job" + i, row, Loc.Get("person.job." + i), () => { who.Employ(job); nextState = 0f; }, i == 0 ? 158f : 105f, 52f, 16f);
             }
 
             row = MakeRow(panel, 28f);
@@ -146,6 +155,8 @@ namespace LastEmber.UI
                         Mathf.RoundToInt(d.health / TribeSettings.Instance.maxHealth * 100f), Mathf.RoundToInt(d.fed), Loc.Get("person.order." + (int)d.order))
                     : Loc.Get(d.hurt ? "person.ui.needherb" : "person.ui.needfood");
                 orders.SetActive(d.joined);
+                jobs.SetActive(d.joined);
+                for (int i = 0; i < jobButtons.Length; i++) jobButtons[i].interactable = (int)d.job != i;
                 for (int i = 0; i < orderButtons.Length; i++) orderButtons[i].interactable = (int)d.order != i;
             }
             if (!dirty) return;

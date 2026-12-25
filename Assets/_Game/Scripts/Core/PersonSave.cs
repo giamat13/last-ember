@@ -10,6 +10,9 @@ namespace LastEmber.Core
     /// <summary>What a person is good at. Saved by number: only add at the end.</summary>
     public enum PersonTalent { Hunting, Wood, Fire, Cooking }
 
+    /// <summary>What a person of your tribe spends the day on. Saved by number: only add at the end.</summary>
+    public enum PersonJob { Any, Wood, Cook, Hunt, Gather, Fish, Make, Rest }
+
     /// <summary>A person met in the world or living with you (#70, #81).</summary>
     [Serializable]
     public class PersonSave
@@ -22,6 +25,7 @@ namespace LastEmber.Core
         public bool hurt;           // not joined yet: a wound to treat (otherwise hungry)
         public double leavesAtHour; // not joined yet: gone after this hour
         public PersonOrder order;
+        public PersonJob job;       // old saves: whatever is needed
         public Vector3 position, post;
         public float yaw, health;
         public float fed;           // 100 full .. 0 starving

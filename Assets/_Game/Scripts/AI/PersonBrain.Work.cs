@@ -1,0 +1,598 @@
+using System;
+using System.Collections.Generic;
+using LastEmber.Building;
+using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.Player;
+using LastEmber.World;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace LastEmber.AI
+{
+    /// <summary>
+    /// What a person does with their day: the fire, cooking, gathering, making, building, traps and fishing. One chore at a
+    /// time, by the player's own rules: things come out of the world and the bag, and take as long as their hands need.
+    /// </summary>
+    public partial class PersonBrain
+    {
+        private class Chore
+        {
+            public Component On;          // gone: the chore is over
+            public bool Bound;
+            public Vector3 At;
+            public float Reach = 1.8f, Seconds = 1f, Left, GiveUpAt, StuckAt;
+            public bool Stands;           // otherwise crouched over it
+            public bool Search;           // walking about looking for something
+            public ItemDefinition Tool;   // in the hand meanwhile
+            public Func<bool> Do;         // true: once more
+        }
+
+        private Chore chore;
+        private float nextLook, nextStroke, nextScan;
+        private ItemDefinition inHand;
+        private Taker taker;
+        private readonly List<(Vector3 at, float until)> shunned = new List<(Vector3, float)>(); // could not get there, or nothing left
+
+        private Taker Me => taker ??= new Taker
+        {
+            Body = transform,
+            Give = (item, n) => Bag.Add(item, n, GameClock.TotalHours),
+            Practice = (skill, action) => Practice(skill, action),
+        };
+
+        private Taker Hands()
+        {
+            Me.Bag = Bag; Me.Skills = Skills; Me.Items = Items; Me.Held = inHand;
+            return taker;
+        }
+
+        private bool AtHome => Data.order == PersonOrder.Live;
+        private bool Does(PersonJob job) => Data.job == job || Data.job == PersonJob.Any;
+        private bool Daylight => !GameClock.IsNight && !cold;
+
+        private void DropWork()
+        {
+            chore = null;
+            prey = null;
+            inHand = null;
+        }
+
+        /// <summary>Works around a spot. False when there is nothing to do now.</summary>
+        private bool Work(Vector3 centre, float radius)
+        {
+            if (Data.job == PersonJob.Rest) { DropWork(); return false; }
+            if (prey != null && Hunt(centre)) return true;
+            if (chore == null)
+            {
+                if (Time.time < nextLook) return false;
+                nextLook = Time.time + S.lookSeconds;
+                chore = NextChore(centre, radius);
+                if (chore == null) return prey != null;
+                chore.Left = chore.Seconds;
+                chore.GiveUpAt = Time.time + S.choreSeconds;
+                chore.StuckAt = Time.time + 3f;
+                inHand = chore.Tool;
+            }
+            var c = chore;
+            if ((c.Bound && c.On == null) || Time.time > c.GiveUpAt) { EndChore(Time.time > c.GiveUpAt); return true; }
+            Lying = false;
+            if (Flat(c.At - transform.position) > c.Reach)
+            {
+                Crouched = false;
+                Go(c.At, S.walkSpeed * S.workPace);
+                if (agent.velocity.sqrMagnitude > 0.05f) c.StuckAt = Time.time + 3f;
+                else if (Time.time > c.StuckAt) { EndChore(true); return true; }
+                if (c.Search && Does(PersonJob.Hunt) && Time.time > nextScan)
+                {
+                    nextScan = Time.time + 2f;
+                    if (Seek(centre)) EndChore(false);
+                }
+                return true;
+            }
+            Stop();
+            Vector3 to = c.At - transform.position;
+            to.y = 0f;
+            if (to.sqrMagnitude > 0.04f) transform.rotation = Quaternion.LookRotation(to);
+            Crouched = !c.Stands;
+            if (Time.time >= nextStroke && !c.Search)
+            {
+                nextStroke = Time.time + S.strokeSeconds;
+                hands.Swing(!c.Stands, S.strokeSeconds * 0.6f);
+            }
+            c.Left -= ThinkSeconds;
+            if (c.Left > 0f) return true;
+            if (c.Do())
+            {
+                c.Left = c.Seconds;
+                c.GiveUpAt = Time.time + S.choreSeconds;
+            }
+            else EndChore(false);
+            return true;
+        }
+
+        private void EndChore(bool failed)
+        {
+            if (failed && chore != null) Shun(chore.At);
+            chore = null;
+            inHand = null;
+            Crouched = false;
+        }
+
+        private void Shun(Vector3 at)
+        {
+            shunned.RemoveAll(s => Time.time > s.until);
+            shunned.Add((at, Time.time + S.shunSeconds));
+        }
+
+        private bool Shunned(Vector3 at) => shunned.Exists(s => Time.time < s.until && Flat(s.at - at) < 0.5f);
+
+        // ---------- What next ----------
+
+        private Chore NextChore(Vector3 centre, float radius)
+        {
+            bool mine = Data.job == PersonJob.Any;
+            Chore c = null;
+            if (mine || Data.job == PersonJob.Wood || Data.job == PersonJob.Cook) c = TendFire(centre, radius);
+            if (c == null && Does(PersonJob.Cook)) c = Cook(centre, radius);
+            if (c != null) return c;
+
+            if (Daylight && (c = PickUpThrown()) != null) return c;
+            if ((mine && AtHome) || Data.job == PersonJob.Hunt || Data.job == PersonJob.Cook) c = CutUp(centre, radius) ?? TendTrap(centre, radius);
+            if (c == null && AtHome) c = Unload(centre);
+            if (c == null && Does(PersonJob.Make)) c = Make(centre) ?? (AtHome && Daylight ? Build(centre) : null);
+            if (c != null || !Daylight) return c;
+            if (mine && !AtHome) return null; // with you: they keep up rather than wander
+
+            var job = Data.job;
+            if (mine)
+            {
+                nextLook = Time.time + UnityEngine.Random.Range(S.idleSeconds.x, S.idleSeconds.y); // a rest between trips
+                job = UnityEngine.Random.value < S.talentShare ? TalentJob : S.anyJobs[UnityEngine.Random.Range(0, S.anyJobs.Length)];
+            }
+            bool full = Bag.Load01 > S.fullBag;
+            switch (job)
+            {
+                case PersonJob.Hunt: return Armed ? Seek(centre) ? null : Search(centre, AtHome ? S.huntRadius * 0.7f : radius) : full ? null : Wood(centre, radius);
+                case PersonJob.Fish: return full ? null : Fish(centre, Mathf.Max(radius, S.workRadius)) ?? Pick(centre, radius);
+                case PersonJob.Gather: case PersonJob.Cook: return full ? null : Pick(centre, radius);
+                case PersonJob.Make: return full ? null : UnityEngine.Random.value < 0.5f ? Pick(centre, radius) : Wood(centre, radius);
+                default: return full ? null : Wood(centre, radius);
+            }
+        }
+
+        private PersonJob TalentJob => Data.talent == PersonTalent.Hunting ? PersonJob.Hunt : Data.talent == PersonTalent.Cooking ? PersonJob.Gather : PersonJob.Wood;
+
+        /// <summary>A walk to look around: nothing was close enough to see.</summary>
+        private Chore Search(Vector3 centre, float radius)
+        {
+            var r = UnityEngine.Random.insideUnitCircle * radius;
+            return new Chore { At = centre + new Vector3(r.x, 0f, r.y), Reach = 3f, Seconds = 2f, Stands = true, Search = true, Do = () => false };
+        }
+
+        // ---------- The fire and the food ----------
+
+        private T Closest<T>(Vector3 centre, float radius, Func<T, bool> fits) where T : Component
+        {
+            T best = null;
+            float near = float.MaxValue;
+            foreach (var e in PlacedStructures.All)
+            {
+                if (!e.Instance.TryGetComponent<T>(out var it) || Flat(it.transform.position - centre) > radius || Shunned(it.transform.position) || !fits(it)) continue;
+                float d = Flat(it.transform.position - transform.position);
+                if (d < near) { near = d; best = it; }
+            }
+            return best;
+        }
+
+        private ItemDefinition Fuel => FindLeast(Bag, i => i.toolType == ToolType.None && i.shoots == null && i.fuelMinutes >= S.goodFuelMinutes ? i.fuelMinutes : 0f);
+
+        private static ItemDefinition FindLeast(Inventory from, Func<ItemDefinition, float> size)
+        {
+            ItemDefinition best = null;
+            float least = float.MaxValue;
+            foreach (var s in from.Slots)
+            {
+                float v = s != null && s.item != null ? size(s.item) : 0f;
+                if (v > 0f && v < least) { least = v; best = s.item; }
+            }
+            return best;
+        }
+
+        private bool Raw(ItemDefinition i) => i.cookedResult != null;
+
+        private Chore TendFire(Vector3 centre, float radius)
+        {
+            bool wanted = GameClock.IsNight || cold || FindItem(Bag, Raw) != null;
+            var fire = Closest<Campfire>(centre, radius, f => f.IsLit ? !f.Eternal && f.Fuel01 < S.feedBelow
+                : wanted && (WeatherSystemDry || LastEmber.Survival.Shelter.At(f.transform.position + Vector3.up * 0.3f) != null));
+            if (fire == null) return null;
+            if (fire.IsLit ? Fuel == null : !fire.HasStick(Bag))
+                return Fetch(centre, i => i.toolType == ToolType.None && i.shoots == null && i.fuelMinutes >= S.goodFuelMinutes, 3);
+            bool lights = !fire.IsLit;
+            return new Chore
+            {
+                On = fire, Bound = true, At = fire.transform.position, Seconds = lights ? fire.LightSeconds / Skills.DrillSpeed : 1f,
+                Do = () =>
+                {
+                    if (fire.IsLit) { fire.FeedFrom(Bag, Fuel); return fire.Fuel01 < S.feedBelow && Fuel != null; }
+                    if (fire.LightFrom(Bag)) Practice(Skill.Hands, "fire");
+                    return false;
+                },
+            };
+        }
+
+        private static bool WeatherSystemDry => Weather.Rain < 0.2f;
+
+        private Chore Cook(Vector3 centre, float radius)
+        {
+            var fire = Closest<Campfire>(centre, radius, f => f.IsLit);
+            if (fire == null) return null;
+            if (FindItem(Bag, Raw) == null)
+                return Data.job == PersonJob.Cook || Data.talent == PersonTalent.Cooking ? Fetch(centre, Raw, 5) : null;
+            return new Chore
+            {
+                On = fire, Bound = true, At = fire.transform.position, Seconds = fire.CookSeconds,
+                Do = () =>
+                {
+                    var raw = FindItem(Bag, Raw);
+                    if (raw == null || !fire.IsLit || !Bag.Remove(raw, 1)) return false;
+                    if (Bag.Add(raw.cookedResult, 1, GameClock.TotalHours) == 0) PutDown(new ItemStack(raw.cookedResult, 1, GameClock.TotalHours));
+                    PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position, 0.5f);
+                    Practice(Skill.Hands, raw.id);
+                    return FindItem(Bag, Raw) != null;
+                },
+            };
+        }
+
+        private Chore CutUp(Vector3 centre, float radius)
+        {
+            if (!Carcass.HasEdge(Bag)) return null;
+            Carcass body = null;
+            float near = float.MaxValue;
+            foreach (var a in AnimalsLying(centre, Mathf.Max(radius, Data.job == PersonJob.Hunt ? S.huntRadius : 0f)))
+            {
+                float d = Flat(a.transform.position - transform.position);
+                if (d < near && !Shunned(a.transform.position) && a.TryGetComponent<Carcass>(out var c) && c.enabled && c.CanCut) { near = d; body = c; }
+            }
+            if (body == null) return null;
+            return new Chore
+            {
+                On = body, Bound = true, At = body.transform.position, Reach = 2.4f, Seconds = body.CutSeconds(Bag, Skills),
+                Do = () =>
+                {
+                    if (!body.isActiveAndEnabled || !body.CanCut || !Carcass.HasEdge(Bag)) return false; // someone was faster
+                    Practice(Skill.Gathering, "butcher");
+                    return body.Cut(Hands());
+                },
+            };
+        }
+
+        private Chore TendTrap(Vector3 centre, float radius)
+        {
+            var trap = Closest<Trap>(centre, radius, t => t.CanTend(Bag));
+            if (trap == null) return null;
+            return new Chore
+            {
+                On = trap, Bound = true, At = trap.transform.position, Reach = 2f, Seconds = trap.TendSeconds(Skills, Human.carryMultiplier),
+                Do = () => { if (trap.CanTend(Bag)) trap.Tend(Hands()); return false; },
+            };
+        }
+
+        // ---------- Baskets ----------
+
+        private Basket BasketWith(Vector3 centre, Func<Inventory, bool> fits) => Closest<Basket>(centre, S.homeRadius * 2f, b => fits(b.Contents));
+
+        /// <summary>Takes some of a thing out of a basket at home.</summary>
+        private Chore Fetch(Vector3 centre, Func<ItemDefinition, bool> what, int most)
+        {
+            var basket = BasketWith(centre, inv => FindItem(inv, what) != null);
+            if (basket == null) return null;
+            return new Chore
+            {
+                On = basket, Bound = true, At = basket.transform.position,
+                Do = () =>
+                {
+                    for (int i = 0; i < basket.Contents.SlotCount && most > 0; i++)
+                    {
+                        var s = basket.Contents[i];
+                        if (s == null || !what(s.item) || s.IsSpoiled(GameClock.TotalHours)) continue;
+                        int n = Mathf.Min(most, s.count, Bag.SpaceFor(s.item));
+                        if (n > 0) most -= Bag.AddStack(basket.Contents.TakeSlot(i, n));
+                    }
+                    return false;
+                },
+            };
+        }
+
+        /// <summary>Theirs to keep: tools, clothes, and a little of everything they work with.</summary>
+        private int Keeps(ItemDefinition i) =>
+            i.toolType != ToolType.None || i.shoots != null || i.IsArrow || i.clothingSlot != ClothingSlot.None || i.burnMinutes > 0f || i.extraSlots > 0 ? 1000
+            : i.IsFood ? S.keepFood : S.keepEach;
+
+        /// <summary>A heavy bag goes into the baskets; without one, what lasts is put on a pile at home.</summary>
+        private Chore Unload(Vector3 centre)
+        {
+            if (Bag.Load01 < S.unloadAt) return null;
+            bool Spare(ItemStack s) => s != null && s.item != null && Bag.Count(s.item) > Keeps(s.item);
+            ItemStack first = null;
+            foreach (var s in Bag.Slots) if (Spare(s)) { first = s; break; }
+            if (first == null) return null;
+            var basket = BasketWith(centre, inv => inv.SpaceFor(first.item) > 0);
+            if (basket == null)
+            {
+                int lying = 0;
+                foreach (var w in WorldItem.Dropped) if (w != null && Flat(w.transform.position - centre) < 5f) lying++;
+                if (lying >= S.pileMost) return null;
+            }
+            var side = Quaternion.Euler(0f, Angle, 0f) * Vector3.forward * 2f;
+            return new Chore
+            {
+                On = basket, Bound = basket != null, At = basket != null ? basket.transform.position : centre + side,
+                Do = () =>
+                {
+                    for (int i = 0; i < Bag.BaseSlots; i++)
+                    {
+                        if (!Spare(Bag[i])) continue;
+                        var item = Bag[i].item;
+                        int n = Mathf.Min(Bag[i].count, Bag.Count(item) - Keeps(item));
+                        if (basket != null) n = Mathf.Min(n, basket.Contents.SpaceFor(item));
+                        else if (item.IsFood) continue; // it would only rot there
+                        if (n <= 0) continue;
+                        var s = Bag.TakeSlot(i, n);
+                        if (basket != null) basket.Contents.AddStack(s); else PutDown(s);
+                    }
+                    return false;
+                },
+            };
+        }
+
+        // ---------- Gathering ----------
+
+        private bool Useful(ItemDefinition i)
+        {
+            if (i == null || Bag.SpaceFor(i) <= 0) return false;
+            bool strange = !string.IsNullOrEmpty(i.unknownName) && !Data.foods.Contains(i.id); // they leave alone what they do not know
+            if (i.IsFood) return Edible(i) && !strange;
+            return Bag.Count(i) < S.gatherEach;
+        }
+
+        private static readonly Collider[] seen = new Collider[512];
+
+        private T Spot<T>(Vector3 centre, float radius, Func<T, bool> fits) where T : Component
+        {
+            int n = Physics.OverlapSphereNonAlloc(transform.position, S.seesThings * (1f + Skills.Perception01), seen, ~0, QueryTriggerInteraction.Collide);
+            T best = null;
+            float near = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                if (seen[i] is TerrainCollider) continue;
+                var it = seen[i].GetComponentInParent<T>();
+                if (it == null || Flat(it.transform.position - centre) > radius) continue;
+                float d = Flat(it.transform.position - transform.position);
+                if (d >= near || Shunned(it.transform.position) || !fits(it)) continue;
+                near = d; best = it;
+            }
+            return best;
+        }
+
+        /// <summary>Things the world made lie free for all; what somebody put down is left where it is.</summary>
+        private Chore Loose(Vector3 centre, float radius, Func<ItemDefinition, bool> what)
+        {
+            var it = Spot<WorldItem>(centre, radius, w => w.worldId >= 0 && w.item != null && what(w.item) && Useful(w.item));
+            if (it == null) return null;
+            return new Chore
+            {
+                On = it, Bound = true, At = it.transform.position, Seconds = 0.8f / Skills.GatherSpeed,
+                Do = () => { if (it.isActiveAndEnabled && it.TakeInto(Bag)) Practice(Skill.Gathering, "pickup"); return false; },
+            };
+        }
+
+        private Chore Pick(Vector3 centre, float radius)
+        {
+            var plant = Spot<Harvestable>(centre, radius, h => h.Ready && Useful(h.gives));
+            if (plant == null) return Loose(centre, radius, i => i.fuelMinutes < S.goodFuelMinutes) ?? Search(centre, radius);
+            return new Chore
+            {
+                On = plant, Bound = true, At = plant.transform.position, Reach = 2f, Seconds = Mathf.Max(0.5f, plant.holdSeconds) / Skills.GatherSpeed,
+                Do = () => { plant.Take(Hands()); return plant.Ready && Useful(plant.gives); },
+            };
+        }
+
+        private Chore Wood(Vector3 centre, float radius)
+        {
+            int axe = Data.job == PersonJob.Wood ? FindSlot(i => i.toolType == ToolType.Axe ? 1f : 0f) : -1;
+            if (axe < 0)
+            {
+                var loose = Loose(centre, radius, i => true);
+                if (loose != null) return loose;
+            }
+            var world = WorldStreamer.Instance;
+            var r = UnityEngine.Random.insideUnitCircle * radius;
+            if (world == null || !world.TryNearestTree(centre + new Vector3(r.x, 0f, r.y), 20f, out var foot, out float trunk, out _) || Shunned(foot)) return null;
+            var ground = world.TerrainAt(foot);
+            var tree = ground != null ? ground.GetComponent<TreeBranches>() : null;
+            if (tree == null) return null;
+            Vector3 Bark() => foot + Vector3.up * 1.3f + Vector3.ProjectOnPlane(transform.position - foot, Vector3.up).normalized * trunk;
+            var tool = axe >= 0 ? Bag[axe].item : null;
+            return new Chore
+            {
+                On = tree, Bound = true, At = foot, Reach = trunk + 1.3f, Stands = true, Tool = tool,
+                Seconds = tool != null ? S.strokeSeconds / Skills.SwingSpeed : world.Settings.branchHoldSeconds / Skills.GatherSpeed,
+                Do = () =>
+                {
+                    int slot = tool != null ? FindSlot(i => i == tool ? 1f : 0f) : -1;
+                    if (slot >= 0)
+                    {
+                        if (!tree.Chop(Hands(), Bark(), Human.carryMultiplier * Skills.ChopPower)) return false;
+                        PlayerAudio.PlayAt(PlayerAudio.Sfx.Chop, foot + Vector3.up);
+                        Practice(Skill.Strength, "chop");
+                        Bag.WearSlot(slot);
+                        return true;
+                    }
+                    if (tree.Break(Hands(), Bark())) return Bag.Load01 < S.fullBag;
+                    Shun(foot);
+                    return false;
+                },
+            };
+        }
+
+        // ---------- Fishing ----------
+
+        private FishSpawner river;
+
+        private Chore Fish(Vector3 centre, float radius)
+        {
+            int slot = FindSlot(i => i.toolType == ToolType.FishingRod ? 2f : i.toolType == ToolType.Spear ? 1f : 0f);
+            if (slot < 0 || !RiverWater.HasWater || RiverWater.Frozen) return null;
+            if (river == null) river = FindAnyObjectByType<FishSpawner>();
+            if (river == null) return null;
+            Fish fish = null;
+            Vector3 shore = default;
+            float near = float.MaxValue;
+            foreach (var f in river.Alive)
+            {
+                float d = f != null ? Flat(f.transform.position - transform.position) : float.MaxValue;
+                if (d >= near || Flat(f.transform.position - centre) > radius || Bag.SpaceFor(f.Definition.item) <= 0 || !Shore(f.transform.position, out var at) || Shunned(at)) continue;
+                near = d; fish = f; shore = at;
+            }
+            if (fish == null) return null;
+            var tool = Bag[slot].item;
+            bool rod = tool.toolType == ToolType.FishingRod;
+            return new Chore
+            {
+                On = fish, Bound = true, At = shore, Reach = 1f, Seconds = rod ? S.rodSeconds : S.spearFishSeconds, Stands = true, Tool = tool,
+                Do = () =>
+                {
+                    if (!fish.isActiveAndEnabled || Flat(fish.transform.position - transform.position) > S.fishReach) return false;
+                    Practice(rod ? Skill.Hands : Skill.Throwing, "fish");
+                    int used = FindSlot(i => i == tool ? 1f : 0f);
+                    if (used >= 0) Bag.WearSlot(used);
+                    float chance = S.fishChance * (0.5f + Skills.Level01(rod ? Skill.Hands : Skill.Throwing));
+                    if (UnityEngine.Random.value > chance || Bag.Add(fish.Definition.item, 1, GameClock.TotalHours) == 0)
+                    {
+                        if (!rod) fish.TakeHit(new HitInfo { Point = transform.position, Source = gameObject }); // it darts off
+                        return false;
+                    }
+                    PlayerAudio.PlayAt(PlayerAudio.Sfx.HitFlesh, transform.position, 0.5f);
+                    fish.Despawn();
+                    return false;
+                },
+            };
+        }
+
+        /// <summary>Dry ground within reach of a fish.</summary>
+        private static bool Shore(Vector3 fish, out Vector3 at)
+        {
+            for (int i = 0; i < 16; i++)
+            {
+                Vector3 p = fish + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * (i < 8 ? S.fishReach * 0.5f : S.fishReach * 0.9f);
+                p.y = RiverWater.Level;
+                if (NavMesh.SamplePosition(p, out var hit, 1.5f, NavMesh.AllAreas) && hit.position.y >= RiverWater.Level - 0.02f && Flat(hit.position - fish) < S.fishReach - 1f)
+                { at = hit.position; return true; }
+            }
+            at = default;
+            return false;
+        }
+
+        // ---------- Making and building ----------
+
+        private bool HasEnough(ItemDefinition made)
+        {
+            if (made.clothingSlot != ClothingSlot.None) return Best(made.clothingSlot) is ItemDefinition on && on.insulationC >= made.insulationC;
+            if (made.toolType == ToolType.Spear) return FindSlot(i => i.toolType == ToolType.Spear && i.damage >= made.damage ? 1f : 0f) >= 0;
+            return Bag.Count(made) >= (made.maxStack > 1 && made.toolType == ToolType.None ? S.keepMade : 1);
+        }
+
+        private Chore Make(Vector3 centre)
+        {
+            foreach (string id in S.makes)
+            {
+                var r = Book.FindRecipe(id);
+                if (r == null || r.output == null || !Book.IsKnown(r) || HasEnough(r.output)) continue;
+                if (!RecipeBook.CanCraft(r, Bag))
+                {
+                    var fetch = Data.job == PersonJob.Make && AtHome ? FetchFor(centre, r) : null;
+                    if (fetch != null) return fetch;
+                    continue;
+                }
+                return new Chore
+                {
+                    At = transform.position, Seconds = r.craftSeconds / Skills.CraftSpeed,
+                    Do = () =>
+                    {
+                        if (!RecipeBook.ConsumeIngredients(r, Bag)) return false;
+                        var made = new ItemStack(r.output, Mathf.Max(1, r.outputCount), GameClock.TotalHours);
+                        if (r.output.knapped) made.durabilityLeft = Mathf.RoundToInt(r.output.durability * Skills.KnapQuality);
+                        if (Bag.AddStack(made) == 0) PutDown(made);
+                        if (r.ingredients.Count > 0 && UnityEngine.Random.value < Skills.SaveIngredientChance) Bag.Add(r.ingredients[0].item, 1, GameClock.TotalHours);
+                        PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, transform.position);
+                        Practice(Skill.Hands, r.id, 3f);
+                        return false;
+                    },
+                };
+            }
+            return null;
+        }
+
+        /// <summary>One missing ingredient out of the baskets, when they hold enough of it.</summary>
+        private Chore FetchFor(Vector3 centre, RecipeDefinition r)
+        {
+            foreach (var need in r.ingredients)
+            {
+                int missing = need.count - need.Held(Bag);
+                if (missing <= 0 || need.anySkin) continue;
+                if (BasketWith(centre, inv => inv.Has(need.item, missing)) != null) return Fetch(centre, i => i == need.item, missing);
+            }
+            return null;
+        }
+
+        private Chore Build(Vector3 centre)
+        {
+            var builder = PlayerContext.Local.GetComponent<BuildMode>();
+            if (builder == null) return null;
+            foreach (var plan in S.builds)
+            {
+                var r = Book.FindRecipe(plan.recipe);
+                if (r == null || !r.IsStructure || !Book.IsKnown(r)) continue;
+                int there = 0;
+                foreach (var e in PlacedStructures.All) if (e.RecipeId == r.id && Flat(e.Instance.transform.position - centre) < S.workRadius) there++;
+                if (there >= plan.most) continue;
+                if (!RecipeBook.CanCraft(r, Bag))
+                {
+                    var fetch = Data.job == PersonJob.Make ? FetchFor(centre, r) : null;
+                    if (fetch != null) return fetch;
+                    continue;
+                }
+                if (!builder.FindSpot(r, centre, plan.distance, out var pos, out float heading)) continue;
+                return new Chore
+                {
+                    At = pos, Reach = 2.5f, Seconds = S.buildSeconds / Skills.CraftSpeed,
+                    Do = () =>
+                    {
+                        if (!builder.BuildFrom(Bag, r, pos, heading)) return false;
+                        Practice(Skill.Hands, r.id, 3f);
+                        Tribe.Say("msg.person.built", Data.name, "recipe:" + r.id);
+                        return false;
+                    },
+                };
+            }
+            return null;
+        }
+
+        /// <summary>You were far away: what they brought in meanwhile, in short.</summary>
+        // shortcut: only the common finds of each job, no fire, traps or building while away; simulate more if players miss it
+        public void WorkedAway(double hours)
+        {
+            if (!Data.joined || !AtHome || Data.job == PersonJob.Rest) return;
+            var job = Data.job == PersonJob.Any ? TalentJob : Data.job;
+            if (job == PersonJob.Hunt && !Armed) job = PersonJob.Wood;
+            float days = Mathf.Min((float)hours / 24f, S.awayMostDays) * (1f + Skills.ExtraYieldChance);
+            foreach (var find in S.awayFinds)
+            {
+                var item = find.job == job ? Items.Get(find.item) : null;
+                if (item != null) Bag.Add(item, Mathf.FloorToInt(find.perDay * days), GameClock.TotalHours);
+            }
+        }
+    }
+}

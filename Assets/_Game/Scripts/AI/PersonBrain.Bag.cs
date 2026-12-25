@@ -132,7 +132,8 @@ namespace LastEmber.AI
         {
             int torch = TorchSlot, weapon = WeaponSlot;
             bool lightIt = torch >= 0 && !Lying && GameClock.IsNight && !swimming;
-            int slot = lightIt && !(danger && weapon >= 0) ? torch : weapon;
+            int busy = inHand != null && !danger ? FindSlot(i => i == inHand ? 1f : 0f) : -1; // what the work needs
+            int slot = busy >= 0 ? busy : lightIt && !(danger && weapon >= 0) ? torch : weapon;
             if (torch >= 0)
             {
                 var t = Bag[torch];

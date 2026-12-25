@@ -21,6 +21,7 @@ namespace LastEmber.World
         public int year; // Christmas figurine: real year it was given
         [HideInInspector] public bool stuckInGround;
         [HideInInspector] public float secondsInFire;
+        [HideInInspector] public GameObject thrownBy; // it flew here from this one's hand
         [HideInInspector] public string netId;
         [HideInInspector] public Vector2Int worldChunk; // a stone/stick the world made: its chunk and id there
         [HideInInspector] public int worldId = -1; // the same item on every player's computer
@@ -87,6 +88,23 @@ namespace LastEmber.World
                     if (inv[i] != null && inv[i].item == item && inv[i].count == 1) { inv[i].durabilityLeft = durabilityLeft; break; }
             }
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position, 0.5f);
+            Took(added);
+        }
+
+        /// <summary>One of your people picks it up. False when it does not fit.</summary>
+        public bool TakeInto(Inventory bag)
+        {
+            var s = new ItemStack(item, count, collectedAtHour >= 0 ? collectedAtHour : GameClock.TotalHours) { burnedMinutes = burnedMinutes, year = year, cup = cup.Clone() };
+            if (durabilityLeft > 0) s.durabilityLeft = durabilityLeft;
+            int added = bag.AddStack(s);
+            if (added <= 0) return false;
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position, 0.5f);
+            Took(added);
+            return true;
+        }
+
+        private void Took(int added)
+        {
             count -= added;
             GameEvents.ItemTaken(netId, count);
             if (count <= 0 && worldId >= 0)

@@ -18,7 +18,7 @@ namespace LastEmber.AI
         public static Tribe Instance { get; private set; }
         /// <summary>Host: a message about a person, for the guests too.</summary>
         public static Action<string, string[]> Said;
-        public static readonly string[] Words = { "status", "follow", "wait", "live", "join", "health", "hunger" };
+        public static readonly string[] Words = { "status", "follow", "wait", "live", "job", "join", "health", "hunger" };
 
         private const float TickSeconds = 2f;
         private readonly List<PersonSave> away = new List<PersonSave>(); // far from you, or waiting for their ground
@@ -40,8 +40,16 @@ namespace LastEmber.AI
         public static void Show(string key, string[] args)
         {
             var texts = new object[args.Length];
-            for (int i = 0; i < args.Length; i++) texts[i] = args[i].StartsWith("person.") ? Loc.Get(args[i]) : args[i];
+            for (int i = 0; i < args.Length; i++) texts[i] = args[i].StartsWith("person.") ? Loc.Get(args[i])
+                : args[i].StartsWith("recipe:") ? RecipeTitle(args[i].Substring(7)) : args[i];
             GameEvents.Message(texts.Length == 0 ? Loc.Get(key) : Loc.Format(key, texts));
+        }
+
+        private static string RecipeTitle(string id)
+        {
+            var me = PlayerContext.Local;
+            var r = me != null ? me.Bag.Database.recipes.Find(x => x != null && x.id == id) : null;
+            return r != null ? r.Title : id;
         }
 
         private void Update()
@@ -70,7 +78,12 @@ namespace LastEmber.AI
                     continue; // followers catch up by themselves
                 }
                 bool goneOff = !p.Data.joined && GameClock.TotalHours > p.Data.leavesAtHour && !AnimalSpawner.Visible(ctx, p.transform.position);
-                if (dist > S.storeDistance && !goneOff) away.Add(p.Capture());
+                if (dist > S.storeDistance && !goneOff)
+                {
+                    var saved = p.Capture();
+                    if (saved.joined && saved.order == PersonOrder.Live) saved.position = saved.post; // out hunting: they find home by themselves
+                    away.Add(saved);
+                }
                 if (dist > S.storeDistance || goneOff) Destroy(p.gameObject);
             }
             away.RemoveAll(p => !p.joined && GameClock.TotalHours > p.leavesAtHour);
@@ -85,9 +98,10 @@ namespace LastEmber.AI
                 Vector3 at = p.joined && p.order == PersonOrder.Follow ? me.position - me.forward * 3f : p.position;
                 if ((at - me.position).sqrMagnitude > S.wakeDistance * S.wakeDistance) continue;
                 if (!NavMesh.SamplePosition(at, out var hit, 4f, NavMesh.AllAreas)) continue; // no ground there yet
+                double hours = GameClock.TotalHours - p.needsHour;
                 PersonNeeds.AdvanceAway(p, GameClock.TotalHours, S);
                 away.RemoveAt(i);
-                PersonBrain.Create(p, hit.position, false);
+                PersonBrain.Create(p, hit.position, false).WorkedAway(hours);
             }
         }
 
@@ -184,7 +198,7 @@ namespace LastEmber.AI
             return true;
         }
 
-        /// <summary>person status | follow | wait | live | join | health|hunger set|add &lt;n&gt;: the nearest person.</summary>
+        /// <summary>person status | follow | wait | live | job &lt;name&gt; | join | health|hunger set|add &lt;n&gt;: the nearest person.</summary>
         public static void Run(string[] parts)
         {
             var ctx = PlayerContext.Local;
@@ -202,6 +216,9 @@ namespace LastEmber.AI
                 case "follow": case "wait": case "live":
                     if (!p.Data.joined) { GameEvents.Message(Loc.Get("person.none"), MessageKind.Denied); return; }
                     p.Do(PersonBrain.Act.Order, word == "follow" ? 0 : word == "wait" ? 1 : 2, ctx.transform);
+                    return;
+                case "job" when p.Data.joined && parts.Length == 3 && Enum.TryParse(parts[2], true, out PersonJob job) && Enum.IsDefined(typeof(PersonJob), job):
+                    p.Do(PersonBrain.Act.Job, (int)job, ctx.transform);
                     return;
                 case "join":
                     if (Cheat(parts) && !p.Data.joined) p.Join(ctx.transform);

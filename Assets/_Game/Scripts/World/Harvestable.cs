@@ -74,7 +74,9 @@ namespace LastEmber.World
         }
 
         private bool HasYield => harvestsLeft > 0 && InSeason;
-        private bool Digging(PlayerContext p) => digTool != null && p.HeldItem == digTool;
+        /// <summary>There is something to gather now.</summary>
+        public bool Ready => HasYield;
+        private bool Digging(ItemDefinition held) => digTool != null && held == digTool;
 
         private void Update()
         {
@@ -113,21 +115,23 @@ namespace LastEmber.World
 
         public string GetDisplayName(PlayerContext p) =>
             gives != null && !string.IsNullOrEmpty(gives.unknownName) ? ItemKnowledge.Name(gives) : Loc.Name("plant", displayName, displayName);
-        public string GetActionLabel(PlayerContext p) => HasYield ? Loc.Get(Digging(p) ? "hud.dig" : "hud.gather") : null;
-        public float GetHoldSeconds(PlayerContext p) => holdSeconds / (p.Skills.Model.GatherSpeed * (Digging(p) ? digSpeed : 1f));
+        public string GetActionLabel(PlayerContext p) => HasYield ? Loc.Get(Digging(p.HeldItem) ? "hud.dig" : "hud.gather") : null;
+        public float GetHoldSeconds(PlayerContext p) => holdSeconds / (p.Skills.Model.GatherSpeed * (Digging(p.HeldItem) ? digSpeed : 1f));
 
-        public void Interact(PlayerContext p)
+        public void Interact(PlayerContext p) => Take(Taker.Of(p));
+
+        public void Take(Taker p)
         {
             if (!HasYield) return;
             int n = Random.Range(minAmount, maxAmount + 1);
-            if (Random.value < p.Skills.Model.ExtraYieldChance) n++;
-            if (Digging(p)) n += digExtra;
-            int added = p.Bag.Give(gives, n);
+            if (Random.value < p.Skills.ExtraYieldChance) n++;
+            if (Digging(p.Held)) n += digExtra;
+            int added = p.Give(gives, n);
             if (added <= 0) return;
-            GameEvents.SkillPractice(Skill.Gathering, gives.id);
+            p.Practice(Skill.Gathering, gives.id);
             // a better gatherer (Gathering skill) keeps the leaves more often
-            if (bonus != null && GameClock.Season != Season.Winter && Random.value < bonusChance + p.Skills.Model.ExtraYieldChance)
-                p.Bag.Give(bonus, Random.Range(1, bonusMax + 1));
+            if (bonus != null && GameClock.Season != Season.Winter && Random.value < bonusChance + p.Skills.ExtraYieldChance)
+                p.Give(bonus, Random.Range(1, bonusMax + 1));
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position, 0.6f);
             harvestsLeft--;
             if (harvestsLeft <= 0) emptySince = GameClock.TotalHours;

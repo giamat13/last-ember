@@ -97,6 +97,73 @@ namespace LastEmber.AI
         [Tooltip("Game hours between ideas (creative people sooner).")]
         public float ideaHours = 24f;
 
+        [Header("Work (their skills and body change how fast and how much)")]
+        [Tooltip("Living somewhere: how far from home they work (m). With you: how far from you.")]
+        public float workRadius = 45f;
+        public float helpRadius = 12f;
+        [Tooltip("Real seconds between looks for something to do, the longest one chore may take, and how long a spot that failed is left alone.")]
+        public float lookSeconds = 1.5f, choreSeconds = 60f, shunSeconds = 240f;
+        public float strokeSeconds = 1.2f;
+        [Tooltip("Pace on the way to work, times the walking speed.")]
+        public float workPace = 1.4f;
+        [Tooltip("How far they notice plants, sticks and stones (m); sharp senses see farther.")]
+        public float seesThings = 18f;
+        [Tooltip("Left to themselves: how often they do what they are good at, and what else they choose from.")]
+        [Range(0f, 1f)] public float talentShare = 0.5f;
+        public PersonJob[] anyJobs = { PersonJob.Wood, PersonJob.Gather, PersonJob.Hunt, PersonJob.Fish };
+        [Tooltip("The fire gets more wood below this share of its fuel, and only from things that burn at least this long.")]
+        [Range(0f, 1f)] public float feedBelow = 0.3f;
+        public float goodFuelMinutes = 60f;
+        [Tooltip("Share of what they can carry at which they put things away, and at which they stop gathering.")]
+        [Range(0f, 1f)] public float unloadAt = 0.6f, fullBag = 0.85f;
+        [Tooltip("What stays in their bag of each thing, and of food; how much of one thing they gather; most things on the pile at home.")]
+        public int keepEach = 10, keepFood = 3, gatherEach = 20, pileMost = 12;
+
+        [Header("Making and building")]
+        [Tooltip("What they make for themselves when they know how, the first first; how many of a thing that is used up.")]
+        public string[] makes = { "sharp_stone", "stone_spear", "spear", "string", "rope", "stone_knife", "torch", "bow", "arrow", "stone_axe", "digging_stick",
+            "bone_awl", "bone_needle", "fur_coat", "hide_tunic", "hide_hat", "basket" };
+        public int keepMade = 4;
+        public float buildSeconds = 8f;
+        [System.Serializable] public struct Plan { public string recipe; public int most; public Vector2 distance; }
+        [Tooltip("What they build around their home when they know how, how many, and how far from its middle (m).")]
+        public Plan[] builds =
+        {
+            new Plan { recipe = "campfire", most = 1, distance = new Vector2(3f, 7f) },
+            new Plan { recipe = "lean_to", most = 1, distance = new Vector2(5f, 11f) },
+            new Plan { recipe = "smoking_rack", most = 1, distance = new Vector2(4f, 9f) },
+            new Plan { recipe = "snare", most = 2, distance = new Vector2(18f, 38f) },
+        };
+
+        [Header("Hunting and fishing")]
+        [Tooltip("How far from home they hunt, and how far they see animals (m; sharp senses farther).")]
+        public float huntRadius = 80f;
+        public float seesPrey = 60f;
+        [Tooltip("Health of the strongest animal one hunter goes for; two hunters go for twice that.")]
+        public float preyHealth = 95f;
+        [Tooltip("Hunters this close to each other hunt together (m).")]
+        public float togetherRange = 25f;
+        [Tooltip("They join your hunt this long after your blow (s).")]
+        public float joinsHuntSeconds = 15f;
+        [Tooltip("Range (m) for a practised hand; beginners go closer.")]
+        public float bowRange = 28f, throwRange = 14f;
+        public float creepRange = 35f;
+        public float aimSeconds = 1.2f, shotSeconds = 2.5f, chaseSeconds = 45f, huntRestSeconds = 40f;
+        public float fishReach = 5f, spearFishSeconds = 5f, rodSeconds = 14f;
+        [Tooltip("Chance of one try, for a middling hand.")]
+        [Range(0f, 1f)] public float fishChance = 0.45f;
+
+        [Header("While you are far away")]
+        public float awayMostDays = 3f;
+        [System.Serializable] public struct Find { public PersonJob job; public string item; public float perDay; }
+        public Find[] awayFinds =
+        {
+            new Find { job = PersonJob.Wood, item = "stick", perDay = 14f }, new Find { job = PersonJob.Wood, item = "stone", perDay = 3f },
+            new Find { job = PersonJob.Gather, item = "grass", perDay = 12f }, new Find { job = PersonJob.Cook, item = "grass", perDay = 6f },
+            new Find { job = PersonJob.Hunt, item = "raw_meat", perDay = 2f }, new Find { job = PersonJob.Hunt, item = "hide", perDay = 0.4f },
+            new Find { job = PersonJob.Make, item = "string", perDay = 6f }, new Find { job = PersonJob.Make, item = "stick", perDay = 5f },
+        };
+
         [Header("Swapping with strangers")]
         [Tooltip("How much cheaper a master of Creativity gets things (0.2 = a fifth).")]
         [Range(0f, 0.9f)] public float bargain = 0.2f;

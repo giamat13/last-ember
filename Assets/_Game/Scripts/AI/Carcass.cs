@@ -42,32 +42,33 @@ namespace LastEmber.AI
             if (animal != null && GameClock.TotalHours - diedAt > rotGameHours) animal.Despawn();
         }
 
-        public static bool HasCuttingTool(PlayerContext p)
+        public static bool HasCuttingTool(PlayerContext p) => HasEdge(p.Bag.Inventory);
+
+        public static bool HasEdge(Inventory inv)
         {
-            var inv = p.Bag.Inventory;
             foreach (var s in inv.Slots)
                 if (s != null && s.item != null && (s.item.toolType == ToolType.SharpStone || s.item.toolType == ToolType.Knife))
                     return true;
             return false;
         }
 
-        private static bool HasKnife(PlayerContext p) =>
-            System.Linq.Enumerable.Any(p.Bag.Inventory.Slots, s => s != null && s.item != null && s.item.toolType == ToolType.Knife);
+        private static bool HasKnife(Inventory bag) =>
+            System.Linq.Enumerable.Any(bag.Slots, s => s != null && s.item != null && s.item.toolType == ToolType.Knife);
 
         // a plain sharp stone skins too, only slower than a knife
-        private float SkinToolFactor(PlayerContext p) => SkinNext && !HasKnife(p) ? animal.Definition.stoneSkinFactor : 1f;
+        private float SkinToolFactor(Inventory bag) => SkinNext && !HasKnife(bag) ? animal.Definition.stoneSkinFactor : 1f;
 
         /// <summary>What butchering this kind gives; what does not fit the bag is left on the ground.</summary>
-        public static void GiveDrops(PlayerContext p, AnimalDefinition kind, Vector3 at, Part part = Part.All)
+        public static void GiveDrops(Taker p, AnimalDefinition kind, Vector3 at, Part part = Part.All)
         {
             foreach (var d in kind.DropsFor(GameClock.Season))
                 if (d.item != null && d.count > 0 && (part == Part.All || (part == Part.SkinOnly) == d.item.isSkin))
                 {
-                    int given = p.Bag.Give(d.item, d.count);
+                    int given = p.Give(d.item, d.count);
                     if (given < d.count)
                         WorldItem.Spawn(new ItemStack(d.item, d.count - given, GameClock.TotalHours), at + Vector3.up * 0.4f, Quaternion.identity);
                 }
-            PlayerAudio.Play(PlayerAudio.Sfx.HitFlesh, 0.5f);
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.HitFlesh, at, 0.5f);
         }
 
         public string GetDisplayName(PlayerContext p) => animal != null ? Loc.Format("name.dead", animal.Definition.Title) : Loc.Get("name.carcass");
@@ -78,9 +79,14 @@ namespace LastEmber.AI
         public string GetActionLabel(PlayerContext p) => Loc.Get(DeadPup ? "hud.pup.pickup" : SkinNext ? "hud.skin" : "hud.butcher");
 
         public float GetHoldSeconds(PlayerContext p) =>
-            animal != null && !DeadPup && HasCuttingTool(p)
-                ? animal.Definition.butcherSeconds * (SkinNext ? animal.Definition.skinShare : HasSkin ? 1f - animal.Definition.skinShare : 1f) * SkinToolFactor(p) / p.Skills.Model.GatherSpeed // practised hands cut faster
-                : 0f;
+            animal != null && !DeadPup && HasCuttingTool(p) ? CutSeconds(p.Bag.Inventory, p.Skills.Model) : 0f;
+
+        /// <summary>One of your people can cut it up (a dead pup is yours to carry).</summary>
+        public bool CanCut => animal != null && animal.IsDead && !DeadPup;
+
+        /// <summary>Real seconds the next cut takes.</summary>
+        public float CutSeconds(Inventory bag, SkillModel skills) =>
+            animal.Definition.butcherSeconds * (SkinNext ? animal.Definition.skinShare : HasSkin ? 1f - animal.Definition.skinShare : 1f) * SkinToolFactor(bag) / skills.GatherSpeed; // practised hands cut faster
 
         public void Interact(PlayerContext p)
         {
@@ -92,23 +98,30 @@ namespace LastEmber.AI
                 return;
             }
             if (!HasCuttingTool(p)) { GameEvents.Message(Loc.Get("msg.neededge"), MessageKind.Denied); return; }
+            Cut(Taker.Of(p));
+        }
+
+        /// <summary>The skin first, then the rest. True while there is more to cut.</summary>
+        public bool Cut(Taker p)
+        {
             if (SkinNext)
             {
                 GiveDrops(p, animal.Definition, transform.position, Part.SkinOnly);
                 Skinned = true;
-                GameEvents.Message(Loc.Format("msg.skinned", animal.Definition.Title));
-                return;
+                if (p.You) GameEvents.Message(Loc.Format("msg.skinned", animal.Definition.Title));
+                return true;
             }
             GiveDrops(p, animal.Definition, transform.position, HasSkin ? Part.WithoutSkin : Part.All);
-            var arrow = animal.StuckArrows > 0 ? p.Bag.Database.Get(ArrowId) : null;
+            var arrow = animal.StuckArrows > 0 ? p.Items.Get(ArrowId) : null;
             if (arrow != null)
             {
-                int given = p.Bag.Give(arrow, animal.StuckArrows);
+                int given = p.Give(arrow, animal.StuckArrows);
                 if (given < animal.StuckArrows)
                     WorldItem.Spawn(new ItemStack(arrow, animal.StuckArrows - given, GameClock.TotalHours), transform.position + Vector3.up * 0.4f, Quaternion.identity);
             }
-            GameEvents.Message(arrow != null ? Loc.Format("msg.butchered.arrows", animal.Definition.Title, animal.StuckArrows) : Loc.Format("msg.butchered", animal.Definition.Title));
+            if (p.You) GameEvents.Message(arrow != null ? Loc.Format("msg.butchered.arrows", animal.Definition.Title, animal.StuckArrows) : Loc.Format("msg.butchered", animal.Definition.Title));
             animal.Despawn();
+            return false;
         }
     }
 }

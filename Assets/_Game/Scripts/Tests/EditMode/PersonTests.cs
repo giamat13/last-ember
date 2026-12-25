@@ -57,6 +57,25 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void TheirJobIsSaved_OldSavesDoWhatIsNeeded()
+        {
+            var back = JsonUtility.FromJson<PersonSave>(JsonUtility.ToJson(new PersonSave { id = "x", job = PersonJob.Hunt }));
+            Assert.AreEqual(PersonJob.Hunt, back.job);
+            Assert.AreEqual(PersonJob.Any, JsonUtility.FromJson<PersonSave>("{\"id\":\"x\"}").job);
+        }
+
+        [TestCase(12f, 0f, 24f)]
+        [TestCase(28f, -3f, 48f)]
+        [TestCase(20f, 5f, 24f)]
+        public void AThrowComesDownOnWhatTheyAimAt(float distance, float up, float speed)
+        {
+            Vector3 from = new Vector3(3f, 10f, -2f), to = from + new Vector3(distance * 0.6f, up, distance * 0.8f);
+            Vector3 v = PersonBrain.AimAt(from, to, speed) * speed;
+            float t = distance / new Vector2(v.x, v.z).magnitude;
+            Assert.Less(Vector3.Distance(to, from + v * t + Physics.gravity * (0.5f * t * t)), 0.05f);
+        }
+
+        [Test]
         public void StacksMoveBetweenBagsAsTheyAre()
         {
             var spear = ScriptableObject.CreateInstance<ItemDefinition>();
