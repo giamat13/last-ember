@@ -3,6 +3,7 @@
 Phase 2 – Prototype ("is it fun?"). Updated 2026-12-08.
 
 ## Done
+- **Installer (2026-12-25, from the next release):** `Tools/installer` makes the Windows setup (install or portable in Downloads); GitHub Actions makes the Mac dmg; itch.io and the website give the installers. Tested with the v0.4.1.3 build: both choices, reinstall, uninstall, game left open. Not tested: pushing the new files to itch.io (first real release).
 - **Next release (2026-12-24):** "What's new" screen after an update (all skipped versions, pictures from the GitHub release), update window with a progress bar, auto update out of BETA (user tested it), advanced shaders chosen by the computer's strength, flint from stony ground. The update downloads only changed files, continues a cut-off download, checks disk space, asks on metered connections, can skip a version or install when closing. World backups: automatic (each session, before an update, before going back) and by hand, from the world list and the pause menu.
 - **Flint (#104, 2026-12-23):** dark flint among the stones by water and in the mountains; 2 flint make a flint blade that works as a sharp stone (also in recipes) and lasts twice as long, full only in practised hands. Compiled, assets built, edit-mode tests passed. Not tried in game yet.
 - **Wild roots (#106, 2026-12-23):** digging open ground with a digging stick now and then brings up a wild root (hunger +8, keeps 10 days, goes into tea); fewer on mountains and tundra, rare in winter. Compiled, assets built, edit-mode tests run. Not tried in game yet.
