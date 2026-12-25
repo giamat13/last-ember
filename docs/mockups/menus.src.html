@@ -99,8 +99,10 @@ const S={
  +hide(950,140,600,720,`<img class="pic" style="height:250px" src="${BG[k[3]]}" alt="">`+(who==1?`<h2>Code for friends</h2><p style="font-size:52px;color:var(--ink);letter-spacing:10px;margin:8px 0">K7QF2M</p><div class="row">${btn('Copy','go')}<p>${copied?'Copied.':'Send it to a friend.'}</p></div>`
    :who==2?`<h2>On the public list</h2><p>Anyone can find "${W[pick]?.name||'your world'}" and join.</p><div style="margin-top:18px">${sw('cap','Most players',['2','4','8'])}</div>`
    :`<h2>Just you and the night</h2><p>Nobody else can come in. Works without the internet.</p>`))}],
-'Join online':['friends','left',()=>head('Join a game')+close('Back')
- +at(64,160,640,`<div class="row"><div class="input" style="flex:1">Friend's code</div>${btn('Join','go')}</div><h2 style="margin:44px 0 10px">Open worlds</h2>${[['The long winter','Tamar, 2 here'],['Mammoth valley','Noam, 4 here'],['Quiet river','Aru, 1 here']].map(w=>line(w[0],btn('Join'),w[1])).join('')}`)],
+'Join online':['friends','full',()=>{const w=OPEN[op];return head('Join a game',"Use a friend's code, or walk into an open world.")+close('Back')
+ +at(64,160,820,`<div class="row"><input class="input" id="code" maxlength="6" placeholder="Friend's code" value="${code}" style="flex:1;text-transform:uppercase;letter-spacing:6px">${btn('Join with code','go')}</div><p style="min-height:28px;margin:8px 0;color:var(--blood)">${joinMsg}</p><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Open worlds</h2>${btn('Refresh')}</div>`
+   +OPEN.map((w,i)=>`<button class="world${i==op?' on':''}" data-o="${i}"><img src="${BG[w.img]}" alt=""><span style="flex:1"><h2>${w.name}</h2><p>${w.host}'s world</p></span><p>${w.n} of ${w.max}</p></button>`).join(''))
+ +hide(950,140,600,720,`<img class="pic" style="height:280px" src="${BG[w.img]}" alt=""><h2>${w.name}</h2><p>${w.info}</p><p>${w.n} of ${w.max} players. Fighting: ${w.pvp}.</p><div class="row" style="margin-top:20px">${w.n<w.max?btn('Join this world','go'):'<p style="color:var(--blood)">This world is full.</p>'}</div>`)}],
 'Character':['hunters','low',()=>head('Who are you?','Drag to turn.')+close('Back')
  +hide(980,100,570,690,`${tabs(['Kind','Body','Face','Hair'])}<div class="col" style="margin-top:22px">${btn('Homo sapiens<small>learns fast, tires sooner</small>','bark sel')}${btn('Neanderthal<small>strong, bears cold</small>','bark')}${btn('Denisovan<small>at home in high places</small>','bark')}</div><div style="margin-top:16px">${line('Man or woman',seg(['Man','Woman'],1))}${line('Age',cord(30))}${line('Weight',cord(45))}</div>`)
  +at(980,810,570,`<div class="row" style="justify-content:flex-end">${btn('Random')}${btn('This is me','go')}</div>`)],
@@ -154,6 +156,10 @@ const KIND=[['Only me','works offline','The world stays on this computer.','camp
 const SW={away:0,pvp:0,apart:1,cap:1};
 const sw=(id,t,a,note='')=>line(t,seg(a,SW[id]).replace('class="seg"',`class="seg" data-s="${id}"`),note);
 let who=1, copied=false;
+const OPEN=[{name:'The long winter',host:'Tamar',img:'storm',n:2,max:4,pvp:'off',info:'Day 33, winter. Hard.'},
+ {name:'Mammoth valley',host:'Noam',img:'mammoths',n:4,max:4,pvp:'on',info:'Day 58, summer. Normal.'},
+ {name:'Quiet river',host:'Aru',img:'river',n:1,max:8,pvp:'off',info:'Day 9, spring. Easy.'}];
+let op=0, code='', joinMsg='';
 let pick=0, renaming=false, sure=false, note='', cur='', back=[];
 const names=Object.keys(S), $=id=>document.getElementById(id);
 function show(n){if(cur&&cur!=n)back.push(cur);cur=S[n]?n:names[0];const[bg,shade,html]=S[n]||S[n=names[0]];$('stage').style.backgroundImage=`url(${BG[bg]})`;$('shade').className=shade;$('screen').innerHTML=html();
@@ -178,7 +184,7 @@ function worlds(label,t){
  else if(label=='Play'){go('Loading');return true}
  else return false;
  show('Worlds');return true}
-$('screen').oninput=e=>{if(e.target.id=='wn')wname=e.target.value.replace(/[<>"&]/g,'');if(e.target.id=='ws')seed=e.target.value.replace(/[<>"&]/g,'')};
+$('screen').oninput=e=>{if(e.target.id=='code')code=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(e.target.id=='wn')wname=e.target.value.replace(/[<>"&]/g,'');if(e.target.id=='ws')seed=e.target.value.replace(/[<>"&]/g,'')};
 $('screen').onclick=e=>{
  const t=e.target.closest('button,.seg span,.cord');if(!t)return;
  if(t.matches('.cord')){const r=t.getBoundingClientRect();t.firstElementChild.style.width=Math.round((e.clientX-r.left)/r.width*100)+'%';return}
@@ -186,6 +192,10 @@ $('screen').onclick=e=>{
  if(t.matches('.seg span'))return only(t,[...t.parentNode.children],'on');
  const label=(t.childNodes[0]?.textContent||'').trim()||t.textContent.trim();
  if(cur=='Worlds'&&worlds(label,t))return;
+ if(t.dataset.o){op=+t.dataset.o;return show(cur)}
+ if(label=='Join with code'){if(code.length<6){joinMsg='A code has 6 letters and numbers.';return show(cur)}joinMsg='';return go('Loading')}
+ if(label=='Join this world')return go('Loading');
+ if(label=='Refresh'){OPEN.push(OPEN.shift());op=0;return show(cur)}
  if(t.dataset.k){who=+t.dataset.k;copied=false;return show(cur)}
  if(label=='Copy'){copied=true;navigator.clipboard?.writeText('K7QF2M');return show(cur)}
  if(t.dataset.d){diff=+t.dataset.d;return show(cur)}
