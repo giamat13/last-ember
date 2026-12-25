@@ -42,10 +42,11 @@ namespace LastEmber.Net
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Hook()
         {
-            AnimalBrain.OtherPlayers = () => CoopNet.IsHost ? CoopAvatar.OthersAlive() : Array.Empty<Transform>();
+            AnimalBrain.OtherPlayers = () => CoopNet.IsHost || PersonBrain.All.Count > 0 ? Others() : Array.Empty<Transform>();
             AnimalBrain.HurtOther = (target, damage, shake, attacker) =>
             {
                 if (target != null && target.TryGetComponent<CoopCombat>(out var combat)) combat.AnimalHit(damage, shake, attacker);
+                else if (target != null && target.TryGetComponent<PersonBrain>(out var person)) person.TakeHit(new HitInfo { Damage = damage, Point = target.position });
             };
             AnimalBrain.HitRemote = SendHit;
             CoopNet.Listen(SnapChannel, OnSnapshot);
@@ -56,6 +57,13 @@ namespace LastEmber.Net
             {
                 if (CoopNet.IsHost) CoopNet.SendToGuests(BloodChannel, JsonUtility.ToJson(new Blood { p = at, s = size }));
             };
+        }
+
+        /// <summary>Besides the local player: the guests (on the host) and the people of the tribe.</summary>
+        private static IEnumerable<Transform> Others()
+        {
+            if (CoopNet.IsHost) foreach (var t in CoopAvatar.OthersAlive()) yield return t;
+            foreach (var t in PersonBrain.Targets()) yield return t;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

@@ -442,7 +442,7 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "wound", "leg", "tea", "immortal", "area", "difficulty", "christmas", "rare", "revive" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "person", "wound", "leg", "tea", "immortal", "area", "difficulty", "christmas", "rare", "revive" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
@@ -450,6 +450,8 @@ namespace LastEmber.UI
                     options.Add("pup");
                 else if (command == "wolf")
                     options.AddRange(LastEmber.AI.CompanionOrders.Words);
+                else if (command == "person")
+                    options.AddRange(LastEmber.AI.Tribe.Words);
                 else if (command == "time")
                     options.AddRange(new[] { "morning", "day", "evening", "night" });
                 else if (command == "speed")
@@ -479,6 +481,7 @@ namespace LastEmber.UI
                     var fish = FindObjectOfType<FishSpawner>();
                     if (fish != null) options.AddRange(fish.DebugIds);
                     options.Add("bird");
+                    options.Add("person");
                 }
                 else if (command == "skill")
                     options.AddRange(new[] { "xp", "level" });
@@ -635,7 +638,7 @@ namespace LastEmber.UI
 
         // Commands about the whole world, or that already take a name of their own.
         private static readonly HashSet<string> NoTargetCommands = new HashSet<string>
-            { "wolf", "cheats", "cheat", "afk", "pvp", "op", "deop", "kick", "ban", "unban" };
+            { "wolf", "person", "cheats", "cheat", "afk", "pvp", "op", "deop", "kick", "ban", "unban" };
 
         private void RunCommandFrom(string who, string line)
         {
@@ -700,6 +703,12 @@ namespace LastEmber.UI
             if (commandName == "wolf")
             {
                 LastEmber.AI.CompanionOrders.Run(parts); // an order to your wolf, not a cheat
+                return;
+            }
+
+            if (commandName == "person")
+            {
+                LastEmber.AI.Tribe.Run(parts); // orders are free; it checks its own cheats
                 return;
             }
 
@@ -966,7 +975,7 @@ namespace LastEmber.UI
         }
 
         /// <summary>Special places in the world that "find" can look for (more places and ruins go here).</summary>
-        private static readonly string[] FindPlaces = { "hotspring", "cave", "cavepaint", "reindeer", "antler", "legend", "crater", "handprint" };
+        private static readonly string[] FindPlaces = { "hotspring", "cave", "cavepaint", "reindeer", "antler", "legend", "crater", "handprint", "person" };
 
         private static bool TryFindPlace(string place, Vector3 from, out Vector3 at)
         {
@@ -990,6 +999,8 @@ namespace LastEmber.UI
                     return Nearest(LastEmber.AI.ReindeerBrain.All, r => !r.IsDead ? r.transform.position : (Vector3?)null, from, out at);
                 case "antler":
                     return Nearest(LastEmber.World.WorldItem.Dropped, w => w != null && w.item != null && w.item.id == "antler" ? w.transform.position : (Vector3?)null, from, out at);
+                case "person":
+                    return Nearest(LastEmber.AI.PersonBrain.All, p => !p.IsDead ? p.transform.position : (Vector3?)null, from, out at);
                 case "legend":
                     // the home of the nearest legendary animal still alive (#79)
                     var animals = UnityEngine.Object.FindFirstObjectByType<LastEmber.AI.AnimalSpawner>();
@@ -1032,7 +1043,7 @@ namespace LastEmber.UI
             if (!TryFindPlace(place, here, out var at))
             {
                 // animals and dropped antlers exist only near you, unlike places the world generator can search far away
-                GameEvents.Message(place == "reindeer" || place == "antler" ? Loc.Format("debug.command.find.nonenear", place)
+                GameEvents.Message(place == "reindeer" || place == "antler" || place == "person" ? Loc.Format("debug.command.find.nonenear", place)
                     : Loc.Format("debug.command.biome.none", place, 7), MessageKind.Denied);
                 return;
             }
@@ -1645,6 +1656,13 @@ namespace LastEmber.UI
                 if (flocks == null || !flocks.TrySpawnDebug(target, out birdError))
                     GameEvents.Message(Loc.Format("debug.command.spawn.failed", birdError ?? "no bird flocks"), MessageKind.Denied);
                 else GameEvents.Message(Loc.Format("debug.command.spawned", "bird", target.x, target.y, target.z));
+                return;
+            }
+            if (kind == "person")
+            {
+                bool came = LastEmber.AI.Tribe.Instance != null && LastEmber.AI.Tribe.Instance.SpawnDebug(target);
+                GameEvents.Message(came ? Loc.Format("debug.command.spawned", kind, target.x, target.y, target.z)
+                    : Loc.Format("debug.command.spawn.failed", "no walkable ground there, or you are a guest"), came ? MessageKind.Event : MessageKind.Denied);
                 return;
             }
             var fishSpawner = FindObjectOfType<FishSpawner>();

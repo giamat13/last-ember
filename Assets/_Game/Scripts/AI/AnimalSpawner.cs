@@ -795,7 +795,7 @@ namespace LastEmber.AI
         }
 
         /// <summary>In front of the camera and not hidden behind anything.</summary>
-        private static bool Visible(PlayerContext ctx, Vector3 pos)
+        public static bool Visible(PlayerContext ctx, Vector3 pos)
         {
             var cam = ctx.Camera;
             if (cam == null) return false;

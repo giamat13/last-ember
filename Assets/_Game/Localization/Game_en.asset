@@ -3926,7 +3926,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021203528
-    m_Localized: 'No {0} near you right now (herds come by chance). Try: spawn reindeer'
+    m_Localized: No {0} near you right now (they come by chance). Try the spawn command.
     m_Metadata:
       m_Items: []
   - m_Id: 4021203529
@@ -4173,8 +4173,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021203587
-    m_Localized: 'Usage: spawn <animal or fish (TAB lists them)> [distance <1-100>
-      [direction <degrees>] | at <x> <y> <z>]'
+    m_Localized: 'Usage: spawn <animal, fish or person (TAB lists them)> [distance
+      <1-100> [direction <degrees>] | at <x> <y> <z>]'
     m_Metadata:
       m_Items: []
   - m_Id: 4021203588
@@ -7174,6 +7174,127 @@ MonoBehaviour:
   - m_Id: 724216012779547
     m_Localized: Could not install. The game stays where it is, and you can try again
       in Settings, Updates.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506150629376
+    m_Localized: '{0} ({3}): health {1}%, fed {2}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378112
+    m_Localized: Someone wounded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378113
+    m_Localized: Someone starving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378114
+    m_Localized: with you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378115
+    m_Localized: waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378116
+    m_Localized: lives here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378117
+    m_Localized: a good hunter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378118
+    m_Localized: good at finding wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378119
+    m_Localized: good with fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378120
+    m_Localized: a good cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378121
+    m_Localized: brave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378122
+    m_Localized: careful
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378123
+    m_Localized: Give food
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378124
+    m_Localized: Treat the wound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378125
+    m_Localized: Ask to come with you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378126
+    m_Localized: Ask to wait here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378127
+    m_Localized: Ask to live here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378128
+    m_Localized: '{0} joins you: {1}, {2}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378129
+    m_Localized: It helps, but they are still weak with hunger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378130
+    m_Localized: The wound needs a healing herb.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378131
+    m_Localized: They need food that is safe to eat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378132
+    m_Localized: '{0} is not hungry.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378133
+    m_Localized: '{0}: "I am hungry."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378134
+    m_Localized: '{0}: "I am freezing. We need a fire."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378135
+    m_Localized: '{0}: "I cannot live like this much longer."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378136
+    m_Localized: '{0} has had enough of hunger and cold, and walks away.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378137
+    m_Localized: '{0} is dead.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378138
+    m_Localized: Nobody of your people is near.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378139
+    m_Localized: 'Usage: person status | follow | wait | live | join | health set|add
+      <n> | hunger set|add <n>  (the nearest person)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378140
+    m_Localized: '{0}: health {1}, fed {2}, {3}, {4}, {5:0.#} hours of misery.'
     m_Metadata:
       m_Items: []
   references:

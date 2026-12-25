@@ -6819,6 +6819,126 @@ MonoBehaviour:
     m_Key: update.move.failed
     m_Metadata:
       m_Items: []
+  - m_Id: 784506150629376
+    m_Key: name.person
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378112
+    m_Key: name.person.hurt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378113
+    m_Key: name.person.hungry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378114
+    m_Key: person.order.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378115
+    m_Key: person.order.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378116
+    m_Key: person.order.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378117
+    m_Key: person.talent.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378118
+    m_Key: person.talent.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378119
+    m_Key: person.talent.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378120
+    m_Key: person.talent.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378121
+    m_Key: person.brave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378122
+    m_Key: person.careful
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378123
+    m_Key: hud.person.feed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378124
+    m_Key: hud.person.treat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378125
+    m_Key: hud.person.next.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378126
+    m_Key: hud.person.next.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378127
+    m_Key: hud.person.next.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378128
+    m_Key: msg.person.joined
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378129
+    m_Key: msg.person.more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378130
+    m_Key: msg.person.needherb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378131
+    m_Key: msg.person.needfood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378132
+    m_Key: msg.person.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378133
+    m_Key: msg.person.hungry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378134
+    m_Key: msg.person.cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378135
+    m_Key: msg.person.fedup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378136
+    m_Key: msg.person.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378137
+    m_Key: msg.person.died
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378138
+    m_Key: person.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378139
+    m_Key: person.usage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 784506188378140
+    m_Key: person.status
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

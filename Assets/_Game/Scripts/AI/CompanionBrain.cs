@@ -727,7 +727,7 @@ namespace LastEmber.AI
         private bool Usable => !IsDead && !IsProxy;
 
         /// <summary>Your own pup or wolf: your blows and throws do not land on it (a guest may still hit the host's).</summary>
-        public static bool Spared(IDamageable target) => target is CompanionBrain c && !c.IsDead && !c.IsProxy;
+        public static bool Spared(IDamageable target) => target is PersonBrain || target is CompanionBrain c && !c.IsDead && !c.IsProxy;
 
         private Carcass Body => IsDead && TryGetComponent<Carcass>(out var c) && c.enabled ? c : null;
 

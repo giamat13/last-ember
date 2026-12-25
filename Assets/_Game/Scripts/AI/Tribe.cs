@@ -1,0 +1,228 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using LastEmber.Core;
+using LastEmber.Net;
+using LastEmber.Player;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace LastEmber.AI
+{
+    /// <summary>
+    /// The people of this world (#70): brings someone in need now and then, puts people away when you are far
+    /// and back when you return, saves them, and answers the "person" command. Online only the host's runs.
+    /// </summary>
+    public class Tribe : MonoBehaviour, ISaveParticipant
+    {
+        public static Tribe Instance { get; private set; }
+        /// <summary>Host: a message about a person, for the guests too.</summary>
+        public static Action<string, string[]> Said;
+        public static readonly string[] Words = { "status", "follow", "wait", "live", "join", "health", "hunger" };
+
+        private const float TickSeconds = 2f;
+        private readonly List<PersonSave> away = new List<PersonSave>(); // far from you, or waiting for their ground
+        private double nextMeeting; // game hours; 0 = not planned yet
+        private float timer;
+
+        private static TribeSettings S => TribeSettings.Instance;
+
+        private void OnEnable() { Instance = this; SaveService.Register(this); }
+        private void OnDisable() { if (Instance == this) Instance = null; SaveService.Unregister(this); }
+
+        /// <summary>A message to every player. Arguments that are text keys are shown in each player's language.</summary>
+        public static void Say(string key, params string[] args)
+        {
+            Show(key, args);
+            Said?.Invoke(key, args);
+        }
+
+        public static void Show(string key, string[] args)
+        {
+            var texts = new object[args.Length];
+            for (int i = 0; i < args.Length; i++) texts[i] = args[i].StartsWith("person.") ? Loc.Get(args[i]) : args[i];
+            GameEvents.Message(texts.Length == 0 ? Loc.Get(key) : Loc.Format(key, texts));
+        }
+
+        private void Update()
+        {
+            timer -= Time.deltaTime;
+            if (timer > 0f) return;
+            timer = TickSeconds;
+            var ctx = PlayerContext.Local;
+            if (ctx == null || CoopNet.IsGuest) return;
+            PutAway(ctx);
+            BringBack(ctx);
+            TryMeet(ctx);
+        }
+
+        private void PutAway(PlayerContext ctx)
+        {
+            Vector3 me = ctx.transform.position;
+            for (int i = PersonBrain.All.Count - 1; i >= 0; i--)
+            {
+                var p = PersonBrain.All[i];
+                if (p.IsProxy) continue;
+                float dist = Vector3.Distance(p.transform.position, me);
+                if (p.IsDead || p.Follows)
+                {
+                    if (p.IsDead && dist > S.storeDistance) Destroy(p.gameObject);
+                    continue; // followers catch up by themselves
+                }
+                bool goneOff = !p.Data.joined && GameClock.TotalHours > p.Data.leavesAtHour && !AnimalSpawner.Visible(ctx, p.transform.position);
+                if (dist > S.storeDistance && !goneOff) away.Add(p.Capture());
+                if (dist > S.storeDistance || goneOff) Destroy(p.gameObject);
+            }
+            away.RemoveAll(p => !p.joined && GameClock.TotalHours > p.leavesAtHour);
+        }
+
+        private void BringBack(PlayerContext ctx)
+        {
+            var me = ctx.transform;
+            for (int i = away.Count - 1; i >= 0; i--)
+            {
+                var p = away[i];
+                Vector3 at = p.joined && p.order == PersonOrder.Follow ? me.position - me.forward * 3f : p.position;
+                if ((at - me.position).sqrMagnitude > S.wakeDistance * S.wakeDistance) continue;
+                if (!NavMesh.SamplePosition(at, out var hit, 4f, NavMesh.AllAreas)) continue; // no ground there yet
+                PersonNeeds.AdvanceAway(p, GameClock.TotalHours, S);
+                away.RemoveAt(i);
+                PersonBrain.Create(p, hit.position, false);
+            }
+        }
+
+        // ---------- Meeting ----------
+
+        private int Count(Predicate<PersonSave> which)
+        {
+            int n = away.FindAll(which).Count;
+            foreach (var p in PersonBrain.All) if (!p.IsProxy && !p.IsDead && which(p.Data)) n++;
+            return n;
+        }
+
+        private void TryMeet(PlayerContext ctx)
+        {
+            double now = GameClock.TotalHours;
+            if (nextMeeting <= 0.0) nextMeeting = now + S.firstMeetingHours;
+            if (now < nextMeeting || ctx.Vitals.IsDead || Count(p => !p.joined) > 0 || Count(p => true) >= S.maxPeople) return;
+            float angle = UnityEngine.Random.value * 360f, d = UnityEngine.Random.Range(S.meetingDistance.x, S.meetingDistance.y);
+            Vector3 at = ctx.transform.position + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * d;
+            if (!Physics.Raycast(at + Vector3.up * 200f, Vector3.down, out var ground, 400f, ~LayerMask.GetMask("Water"), QueryTriggerInteraction.Ignore)) return;
+            if (!NavMesh.SamplePosition(ground.point, out var hit, 4f, NavMesh.AllAreas) || AnimalSpawner.Visible(ctx, hit.position)) return;
+            if (LastEmber.World.RiverWater.HasWater && hit.position.y < LastEmber.World.RiverWater.Level) return;
+            PersonBrain.Create(Stranger(), hit.position, false);
+            nextMeeting = now + UnityEngine.Random.Range(S.meetingHours.x, S.meetingHours.y) / (1f + S.perceptionMeetingBonus * ctx.Skills.Model.Perception01);
+        }
+
+        private PersonSave Stranger()
+        {
+            var human = HumanTypes.All[UnityEngine.Random.Range(0, HumanTypes.All.Length)];
+            bool female = UnityEngine.Random.value < 0.5f, hurt = UnityEngine.Random.value < S.hurtChance;
+            var names = new List<string>(female ? S.femaleNames : S.maleNames);
+            var free = names.FindAll(n => Count(p => p.name == n) == 0);
+            if (free.Count > 0) names = free;
+            var look = RandomLook(female);
+            look.human = human.species.ToString();
+            return new PersonSave
+            {
+                id = Guid.NewGuid().ToString("N").Substring(0, 12),
+                name = names.Count > 0 ? names[UnityEngine.Random.Range(0, names.Count)] : "Aru",
+                species = look.human, look = look, hurt = hurt,
+                talent = (PersonTalent)UnityEngine.Random.Range(0, 4), brave = UnityEngine.Random.value < 0.5f,
+                health = hurt ? S.hurtHealth : S.maxHealth, fed = hurt ? S.eatsBelow : 0f,
+                yaw = UnityEngine.Random.value * 360f, needsHour = GameClock.TotalHours, leavesAtHour = GameClock.TotalHours + S.waitsForHelpHours,
+            };
+        }
+
+        private static CharacterLook RandomLook(bool female)
+        {
+            float R() => UnityEngine.Random.Range(0.12f, 0.88f);
+            var art = CharacterArt.Instance;
+            return new CharacterLook
+            {
+                female = female, weight = UnityEngine.Random.Range(0.1f, 0.6f), muscle = R(), age = UnityEngine.Random.Range(0f, 0.8f), skin = R(),
+                hair = art != null ? UnityEngine.Random.Range(1, art.HairOf(female).Length + 1) : 1, hairColor = UnityEngine.Random.value,
+                eyes = art != null && art.eyeColours != null ? UnityEngine.Random.Range(0, art.eyeColours.Length) : 0,
+                height = R(), neck = R(), noseSize = R(), noseWidth = R(), noseHump = R(), noseTip = R(), jaw = R(), chin = R(),
+                mouthWidth = R(), lips = R(), cheeks = R(), ears = R(), earShape = R(), clothes = R(), headSize = R(),
+            };
+        }
+
+        /// <summary>They have had enough of hunger or cold.</summary>
+        public void Leaves(PersonBrain p)
+        {
+            Say("msg.person.left", p.Data.name);
+            Destroy(p.gameObject);
+        }
+
+        // ---------- Saving ----------
+
+        public void Capture(SaveData data)
+        {
+            data.nextPersonHour = nextMeeting;
+            foreach (var p in away) data.people.Add(p.Clone());
+            foreach (var p in PersonBrain.All) if (!p.IsProxy && !p.IsDead) data.people.Add(p.Capture());
+        }
+
+        public void Restore(SaveData data)
+        {
+            away.Clear();
+            foreach (var p in PersonBrain.All) if (!p.IsProxy) Destroy(p.gameObject);
+            if (CoopNet.IsGuest) return; // the host's people are shown, none of our own
+            nextMeeting = data.nextPersonHour;
+            if (data.people != null) foreach (var p in data.people) if (p != null && !string.IsNullOrEmpty(p.id)) away.Add(p);
+        }
+
+        // ---------- Console ----------
+
+        /// <summary>spawn person: someone in need, right there.</summary>
+        public bool SpawnDebug(Vector3 at)
+        {
+            if (CoopNet.IsGuest || !NavMesh.SamplePosition(at, out var hit, 10f, NavMesh.AllAreas)) return false;
+            PersonBrain.Create(Stranger(), hit.position, false);
+            return true;
+        }
+
+        /// <summary>person status | follow | wait | live | join | health|hunger set|add &lt;n&gt;: the nearest person.</summary>
+        public static void Run(string[] parts)
+        {
+            var ctx = PlayerContext.Local;
+            PersonBrain p = null;
+            foreach (var a in PersonBrain.All)
+                if (ctx != null && !a.IsDead && !a.IsProxy && (p == null || (a.transform.position - ctx.transform.position).sqrMagnitude < (p.transform.position - ctx.transform.position).sqrMagnitude)) p = a;
+            if (p == null) { GameEvents.Message(Loc.Get("person.none"), MessageKind.Denied); return; }
+            string word = parts.Length > 1 ? parts[1].ToLowerInvariant() : "";
+            switch (word)
+            {
+                case "status":
+                    GameEvents.Message(Loc.Format("person.status", p.Data.name, Mathf.RoundToInt(p.Data.health), Mathf.RoundToInt(p.Data.fed),
+                        Loc.Get("person.talent." + (int)p.Data.talent), Loc.Get(p.Data.brave ? "person.brave" : "person.careful"), p.Data.miseryHours));
+                    return;
+                case "follow": case "wait": case "live":
+                    if (!p.Data.joined) { GameEvents.Message(Loc.Get("person.none"), MessageKind.Denied); return; }
+                    p.Do(PersonBrain.Act.Order, word == "follow" ? 0 : word == "wait" ? 1 : 2, ctx.transform);
+                    return;
+                case "join":
+                    if (Cheat(parts) && !p.Data.joined) p.Join(ctx.transform);
+                    return;
+                case "health" when parts.Length == 4:
+                case "hunger" when parts.Length == 4:
+                    if (!float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float n) || (parts[2] != "set" && parts[2] != "add")) break;
+                    if (!Cheat(parts)) return;
+                    bool add = parts[2] == "add";
+                    // like the player's: hunger here is how full they are
+                    if (word == "health") p.Data.health = Mathf.Clamp(add ? p.Data.health + n : n, 1f, S.maxHealth);
+                    else p.Data.fed = Mathf.Clamp(add ? p.Data.fed + n : n, 0f, 100f);
+                    return;
+            }
+            GameEvents.Message(Loc.Get("person.usage"), MessageKind.Denied);
+        }
+
+        private static bool Cheat(string[] parts)
+        {
+            if (!GameSession.CheatsAllowed()) { GameEvents.Message(Loc.Get("cheat.denied"), MessageKind.Denied); return false; }
+            GameManager.Instance?.RecordCheat(string.Join(" ", parts));
+            return true;
+        }
+    }
+}

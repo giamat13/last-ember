@@ -373,3 +373,5 @@ Menus festive Dec 20–31 (pine-green panels, gold rims, red buttons, twinkling 
 - 2026-12-25 (user): a news picture may have a video (`news-2.jpg` + `news-2.mp4`, no sound), and a line "Try it: ..." in the release notes becomes a "Try it now" button that says how to get there.
 - 2026-12-25 (user): old portable copies are asked once whether to become an installed game. Not asked: itch.io copies and the installer's own portable copies (`portable.txt`). The old folder is never deleted for the player.
 - 2026-12-25: joining a friend with another version says who has to update, with an update button when it is you.
+- 2026-12-25 (user): tribe work starts (phase 5) on its own branch `phase-5-tribe`, beginning small: one person who joins.
+- 2026-12-25: people of the tribe: no quests (they only say what is missing), death is for good, at most 8, the players' blows never hurt them, a stranger not helped yet is not attacked by animals. Far from you they feed themselves, so a trip never kills or loses them.

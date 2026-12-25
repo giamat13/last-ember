@@ -76,6 +76,7 @@ namespace LastEmber.Player
                 gameObject.AddComponent<TreeCarvings>();
                 gameObject.AddComponent<LastEmber.Building.Dismantler>();
                 gameObject.AddComponent<WorldHints>();
+                gameObject.AddComponent<LastEmber.AI.Tribe>();
             }
         }
 

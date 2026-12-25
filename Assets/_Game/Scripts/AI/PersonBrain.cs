@@ -1,0 +1,409 @@
+using System;
+using System.Collections.Generic;
+using LastEmber.Building;
+using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.Player;
+using LastEmber.Survival;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace LastEmber.AI
+{
+    /// <summary>
+    /// One person (#70, #81). In need when you meet them; helped, they join and follow, wait or live where you tell them.
+    /// Online the host runs them and guests see proxies, whose help and orders go to the host.
+    /// </summary>
+    public class PersonBrain : MonoBehaviour, IDamageable, IInteractable
+    {
+        public enum Act { Feed, Treat, Order }
+
+        /// <summary>Everyone shown now, proxies too.</summary>
+        public static readonly List<PersonBrain> All = new List<PersonBrain>();
+        /// <summary>Guest: what was done to a person shown from the host's game.</summary>
+        public static Action<string, Act, float> ActRemote;
+
+        private const float ThinkSeconds = 0.25f, BodyHeight = 1.7f, LieLift = 0.15f, NearFire = 2.2f, CrouchFire = 4f;
+
+        public PersonSave Data { get; private set; }
+        public bool IsProxy { get; private set; }
+        public bool IsDead { get; private set; }
+        public bool Lying { get; private set; }
+        public bool Crouched { get; private set; }
+
+        private static TribeSettings S => TribeSettings.Instance;
+        private NavMeshAgent agent;
+        private Transform body, leader;
+        private CharacterModel model;
+        private CharacterHands hands;
+        private float nextThink, nextHit, nextCall, nextStroll;
+        private double nextComplaint;
+        private bool cold;
+
+        public bool Follows => Data.joined && Data.order == PersonOrder.Follow;
+        private Transform Leader => leader != null ? leader : PlayerContext.Local != null ? PlayerContext.Local.transform : null;
+        private float Speed(float s) => s * HumanTypes.Get(HumanTypes.Parse(Data.species)).speedMultiplier;
+
+        public static PersonBrain Create(PersonSave data, Vector3 at, bool proxy)
+        {
+            var go = new GameObject("Person_" + data.name) { layer = LayerMask.NameToLayer("Animal") };
+            go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, data.yaw, 0f));
+            var col = go.AddComponent<CapsuleCollider>();
+            col.height = BodyHeight; col.radius = 0.3f; col.center = Vector3.up * (BodyHeight * 0.5f);
+            var rb = go.AddComponent<Rigidbody>();
+            rb.isKinematic = true; rb.useGravity = false;
+            var p = go.AddComponent<PersonBrain>();
+            p.Data = data;
+            p.IsProxy = proxy;
+            p.body = new GameObject("Body").transform;
+            p.body.SetParent(go.transform, false);
+            p.model = p.body.gameObject.AddComponent<CharacterModel>();
+            p.model.Apply(data.look);
+            p.hands = p.body.gameObject.AddComponent<CharacterHands>();
+            p.nextCall = Time.time + UnityEngine.Random.Range(2f, S.callSeconds);
+            if (!proxy)
+            {
+                p.agent = go.AddComponent<NavMeshAgent>();
+                p.agent.radius = 0.3f; p.agent.height = BodyHeight;
+                p.agent.acceleration = 12f; p.agent.angularSpeed = 360f; p.agent.stoppingDistance = 0.3f;
+                p.agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+            }
+            return p;
+        }
+
+        private void OnEnable() => All.Add(this);
+        private void OnDisable() => All.Remove(this);
+
+        /// <summary>Those the animals may go for: helpless strangers are left alone until you have helped them.</summary>
+        public static IEnumerable<Transform> Targets()
+        {
+            foreach (var p in All) if (p.Data.joined && !p.IsDead && !p.IsProxy) yield return p.transform;
+        }
+
+        public PersonSave Capture()
+        {
+            Data.position = transform.position;
+            Data.yaw = transform.eulerAngles.y;
+            return Data.Clone();
+        }
+
+        /// <summary>A guest's copy: how the host says they are now.</summary>
+        public void ShowState(PersonSave now, bool lying, bool crouched, bool dead)
+        {
+            now.look = Data.look;
+            Data = now;
+            Lying = lying || dead; Crouched = crouched; IsDead = dead;
+        }
+
+        private void Update()
+        {
+            model.Crouching = Crouched;
+            body.localRotation = Quaternion.Slerp(body.localRotation, Lying ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity, 6f * Time.deltaTime);
+            body.localPosition = Vector3.MoveTowards(body.localPosition, Lying ? Vector3.up * LieLift : Vector3.zero, Time.deltaTime);
+            if (IsDead) return;
+            if (!Data.joined) CallForHelp();
+            if (IsProxy || Time.time < nextThink) return;
+            nextThink = Time.time + ThinkSeconds;
+            Think();
+        }
+
+        // Heard by each player on their own computer, by their own ears.
+        private void CallForHelp()
+        {
+            var me = PlayerContext.Local;
+            if (me == null || Time.time < nextCall) return;
+            nextCall = Time.time + S.callSeconds;
+            float range = S.callRange * (1f + S.perceptionCallBonus * me.Skills.Model.Perception01);
+            if ((me.transform.position - transform.position).sqrMagnitude > range * range) return;
+            Vector3 mouth = transform.position + Vector3.up;
+            PlayerAudio.PlayNamedAt(PlayerCall.ClipName(PlayerCall.Shout), mouth, 0.5f, range);
+            GameEvents.CallDirection(mouth);
+        }
+
+        private void Think()
+        {
+            if (!agent.isOnNavMesh)
+            {
+                if (NavMesh.SamplePosition(transform.position, out var ground, 4f, NavMesh.AllAreas)) agent.Warp(ground.position);
+                return;
+            }
+            Vector3 here = transform.position;
+            float air = TemperatureService.AmbientAt(here, Shelter.At(here) != null) + HeatSource.TotalHeatAt(here);
+            cold = air < PersonNeeds.FreezesBelow(Data, S);
+            if (PersonNeeds.Advance(Data, GameClock.TotalHours, cold, S)) { Tribe.Instance?.Leaves(this); return; }
+
+            if (!Data.joined) { Lying = false; Crouched = true; Stop(); return; }
+            Complain();
+
+            var threat = NearestThreat();
+            if (threat != null) { Lying = Crouched = false; Face(threat); return; }
+
+            if (Data.fed < S.eatsBelow && Data.order != PersonOrder.Follow) EatFromBasket();
+            if (Follows) Follow();
+            else Settle();
+        }
+
+        // ---------- Where they go ----------
+
+        private void Follow()
+        {
+            Lying = Crouched = false;
+            var who = Leader;
+            if (who == null) { Stop(); return; }
+            float dist = Vector3.Distance(transform.position, who.position);
+            if (dist > S.catchUpDistance)
+            {
+                if (NavMesh.SamplePosition(who.position - who.forward * 8f, out var hit, 6f, NavMesh.AllAreas)) agent.Warp(hit.position);
+            }
+            else if (dist > S.followDistance)
+                Go(who.position + Side(who) * 2f, dist > S.followDistance * 2.5f ? S.runSpeed : S.walkSpeed * 1.5f);
+            else Stop();
+        }
+
+        /// <summary>Everyone keeps their own place around a person or a fire.</summary>
+        private float Angle => (Data.id.GetHashCode() & 0xffff) % 360;
+        private Vector3 Side(Transform who) => who.rotation * Quaternion.Euler(0f, 100f + Angle * 160f / 360f, 0f) * Vector3.forward;
+
+        private void Settle()
+        {
+            bool rests = GameClock.IsNight;
+            var fire = rests || cold ? NearestFire(S.fireRange) : null;
+            if (fire != null)
+            {
+                Vector3 seat = fire.transform.position + Quaternion.Euler(0f, Angle, 0f) * Vector3.forward * NearFire;
+                if (Flat(seat - transform.position) > 1f && Flat(fire.transform.position - transform.position) > CrouchFire) { Lying = Crouched = false; Go(seat, S.walkSpeed); return; }
+                if (!Arrived) return;
+                Vector3 to = fire.transform.position - transform.position;
+                to.y = 0f;
+                if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to); // feet to the fire when lying down
+                Lying = rests; Crouched = !rests;
+                return;
+            }
+            Vector3 post = Data.post;
+            if (Data.order == PersonOrder.Live && !rests)
+            {
+                Lying = Crouched = false;
+                if (!Arrived) { nextStroll = Time.time + UnityEngine.Random.Range(S.idleSeconds.x, S.idleSeconds.y); return; }
+                if (Time.time < nextStroll) return;
+                var r = UnityEngine.Random.insideUnitCircle * S.homeRadius;
+                Go(post + new Vector3(r.x, 0f, r.y), S.walkSpeed);
+                nextStroll = Time.time + S.idleSeconds.y;
+                return;
+            }
+            if (Flat(post - transform.position) > 1.5f && !Lying) { Crouched = false; Go(post, S.walkSpeed); return; }
+            if (!Arrived) return;
+            Lying = rests;
+            Crouched = false;
+        }
+
+        private static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
+
+        private HeatSource NearestFire(float range)
+        {
+            HeatSource best = null;
+            float bestD = range;
+            foreach (var h in HeatSource.All)
+            {
+                if (!h.IsActive || !h.burns || h.GetComponentInParent<Campfire>() == null) continue;
+                float d = Vector3.Distance(h.transform.position, transform.position);
+                if (d < bestD) { bestD = d; best = h; }
+            }
+            return best;
+        }
+
+        private bool Arrived => !agent.pathPending && (!agent.hasPath || agent.remainingDistance <= 0.6f);
+
+        private void Go(Vector3 to, float speed)
+        {
+            agent.speed = Speed(speed);
+            if (NavMesh.SamplePosition(to, out var hit, 5f, NavMesh.AllAreas) &&
+                (!LastEmber.World.RiverWater.HasWater || hit.position.y >= LastEmber.World.RiverWater.Level - 0.02f)) agent.SetDestination(hit.position);
+        }
+
+        private void Stop() { if (agent.hasPath) agent.ResetPath(); }
+
+        // ---------- Danger ----------
+
+        private AnimalBrain NearestThreat()
+        {
+            AnimalBrain best = null;
+            float bestSq = S.threatRange * S.threatRange;
+            foreach (var a in AnimalBrain.All)
+            {
+                if (a == null || !a.isActiveAndEnabled || a.IsDead || a.IsTrapped || a.IsProxy || a is CompanionBrain || !a.Definition.predator) continue;
+                float sq = (a.transform.position - transform.position).sqrMagnitude;
+                if (sq < bestSq) { bestSq = sq; best = a; }
+            }
+            return best;
+        }
+
+        private void Face(AnimalBrain threat)
+        {
+            Vector3 to = threat.transform.position - transform.position;
+            bool inReach = Flat(to) <= S.hitReach;
+            if (inReach && Time.time >= nextHit)
+            {
+                nextHit = Time.time + S.hitSeconds;
+                hands.Swing(true, S.hitSeconds * 0.5f);
+                float damage = S.hitDamage * (Data.talent == PersonTalent.Hunting ? S.hunterDamage : 1f);
+                threat.TakeHit(new HitInfo { Damage = damage, Point = threat.transform.position + Vector3.up * 0.5f, Direction = to.normalized, Source = gameObject });
+            }
+            if (Data.brave && Data.health > S.maxHealth * S.fleeHealth)
+            {
+                if (!inReach) { Go(threat.transform.position, S.runSpeed); return; }
+                Stop();
+                to.y = 0f;
+                if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to);
+                return;
+            }
+            // to a fire, or else to you, or else straight away from it
+            var fire = NearestFire(S.fireRange * 2f);
+            if (fire != null) Go(fire.transform.position - to.normalized * NearFire, S.runSpeed);
+            else if (Leader != null && Flat(Leader.position - transform.position) < S.catchUpDistance) Go(Leader.position - to.normalized * 2f, S.runSpeed);
+            else Go(transform.position - to.normalized * S.threatRange, S.runSpeed);
+        }
+
+        /// <summary>Animals hurt them. The players' own blows never do (<see cref="CompanionBrain.Spared"/>).</summary>
+        public void TakeHit(HitInfo hit)
+        {
+            if (IsDead || IsProxy) return;
+            Data.health -= hit.Damage * HumanTypes.Get(HumanTypes.Parse(Data.species)).damageTakenMultiplier;
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.HitFlesh, transform.position);
+            if (Data.health <= 0f) Die();
+        }
+
+        // shortcut: the body is not saved, it is gone after a load. Save it if burials are added.
+        private void Die()
+        {
+            IsDead = Lying = true;
+            Crouched = false;
+            agent.enabled = false;
+            Tribe.Say("msg.person.died", Data.name);
+            Destroy(gameObject, S.bodySeconds);
+        }
+
+        // ---------- Needs ----------
+
+        private void Complain()
+        {
+            var me = PlayerContext.Local;
+            bool hungry = Data.fed < S.hungryBelow;
+            if ((!hungry && !cold) || me == null || GameClock.TotalHours < nextComplaint || Flat(me.transform.position - transform.position) > S.threatRange * 2f) return;
+            nextComplaint = GameClock.TotalHours + S.complainHours;
+            GameEvents.Message(Loc.Format(Data.miseryHours > S.leaveAfterHours * 0.5f ? "msg.person.fedup" : hungry ? "msg.person.hungry" : "msg.person.cold", Data.name));
+        }
+
+        private void EatFromBasket()
+        {
+            foreach (var e in PlacedStructures.All)
+            {
+                if (!e.Instance.TryGetComponent<Basket>(out var basket) || Flat(basket.transform.position - transform.position) > S.basketRange) continue;
+                var food = FindItem(basket.Contents, Edible);
+                if (food == null || !basket.Contents.Remove(food, 1)) continue;
+                Eat(food.hungerRestore);
+                return;
+            }
+        }
+
+        private void Eat(float hunger)
+        {
+            Data.fed = Mathf.Clamp(Data.fed + hunger * S.foodFactor, 0f, 100f);
+            PlayerAudio.PlayNamedAt("eat", transform.position, 0.6f, 15f);
+        }
+
+        public static bool Edible(ItemDefinition i) => i.IsFood && i.hungerRestore > 0f && !i.Poisonous;
+        private static bool Heals(ItemDefinition i) => i.treatsWounds;
+
+        private static ItemDefinition FindItem(Inventory from, Func<ItemDefinition, bool> fits)
+        {
+            foreach (var s in from.Slots)
+                if (s != null && s.item != null && s.count > 0 && fits(s.item) && !s.IsSpoiled(GameClock.TotalHours)) return s.item;
+            return null;
+        }
+
+        /// <summary>What you would give: the thing in your hand if it fits; to a stranger in need also from the bag.</summary>
+        private ItemDefinition Gift(PlayerContext p, Func<ItemDefinition, bool> fits)
+        {
+            var held = p.Equipment.HeldStack;
+            if (held != null && held.item != null && fits(held.item) && !held.IsSpoiled(GameClock.TotalHours)) return held.item;
+            return Data.joined ? null : FindItem(p.Bag.Inventory, fits);
+        }
+
+        private bool Wounded => Data.joined ? Data.health < S.maxHealth * 0.9f : Data.hurt;
+
+        // ---------- Talking to them ----------
+
+        public string GetDisplayName(PlayerContext p) =>
+            IsDead ? Loc.Format("name.dead", Data.name)
+            : !Data.joined ? Loc.Get(Data.hurt ? "name.person.hurt" : "name.person.hungry")
+            : Loc.Format("name.person", Data.name, Mathf.RoundToInt(Data.health / S.maxHealth * 100f), Mathf.RoundToInt(Data.fed), Loc.Get("person.order." + (int)Data.order));
+
+        public string GetActionLabel(PlayerContext p)
+        {
+            if (IsDead) return null;
+            if (!Data.joined) return Loc.Get(Data.hurt ? "hud.person.treat" : "hud.person.feed");
+            if (Wounded && Gift(p, Heals) != null) return Loc.Get("hud.person.treat");
+            if (Gift(p, Edible) != null) return Loc.Get("hud.person.feed");
+            return Loc.Get("hud.person.next." + (int)PersonNeeds.Next(Data.order));
+        }
+
+        public float GetHoldSeconds(PlayerContext p) => 0f;
+
+        public void Interact(PlayerContext p)
+        {
+            if (IsDead) return;
+            var bag = p.Bag.Inventory;
+            ItemDefinition herb = Wounded ? Gift(p, Heals) : null, food = Data.joined || !Data.hurt ? Gift(p, Edible) : null;
+            if (herb != null && bag.Remove(herb, 1)) Send(Act.Treat, herb.healthChange);
+            else if (food != null)
+            {
+                if (Data.fed > 95f) GameEvents.Message(Loc.Format("msg.person.full", Data.name), MessageKind.Denied);
+                else if (bag.Remove(food, 1)) Send(Act.Feed, food.hungerRestore, p.Skills.Model.Perception01);
+            }
+            else if (!Data.joined) GameEvents.Message(Loc.Get(Data.hurt ? "msg.person.needherb" : "msg.person.needfood"), MessageKind.Denied);
+            else Send(Act.Order, (int)PersonNeeds.Next(Data.order));
+        }
+
+        private void Send(Act act, float value, float perception01 = 0f)
+        {
+            // shortcut: a guest's keen senses do not count towards joining; send them along if guests notice
+            if (IsProxy) ActRemote?.Invoke(Data.id, act, value);
+            else Do(act, value, PlayerContext.Local.transform, perception01);
+        }
+
+        /// <summary>Host: someone (you or a guest) helped this person or told them something.</summary>
+        public void Do(Act act, float value, Transform who, float perception01 = 0f)
+        {
+            if (IsDead) return;
+            switch (act)
+            {
+                case Act.Treat:
+                    Data.health = Mathf.Clamp(Data.health + Mathf.Clamp(value, 0f, 50f), 0f, S.maxHealth);
+                    if (!Data.joined && Data.hurt) Join(who);
+                    break;
+                case Act.Feed:
+                    Eat(Mathf.Clamp(value, 0f, 100f));
+                    if (Data.joined || Data.hurt) break;
+                    if (Data.fed >= PersonNeeds.FedToJoin(perception01, S)) Join(who);
+                    else Tribe.Say("msg.person.more");
+                    break;
+                case Act.Order when Data.joined:
+                    Data.order = (PersonOrder)Mathf.Clamp((int)value, 0, 2);
+                    Data.post = transform.position;
+                    leader = who;
+                    nextThink = nextStroll = 0f;
+                    break;
+            }
+        }
+
+        public void Join(Transform who)
+        {
+            Data.joined = true;
+            Data.hurt = false;
+            Data.order = PersonOrder.Follow;
+            Data.needsHour = GameClock.TotalHours;
+            leader = who;
+            Tribe.Say("msg.person.joined", Data.name, "person.talent." + (int)Data.talent, Data.brave ? "person.brave" : "person.careful");
+        }
+    }
+}
