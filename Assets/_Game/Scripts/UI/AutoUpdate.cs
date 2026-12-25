@@ -168,6 +168,7 @@ namespace LastEmber.UI
                 yield return Apply();
                 yield break;
             }
+            if (File.Exists(Zip + ".failed")) UnityEngine.Debug.LogWarning("[LastEmber] Update install failed: " + File.ReadAllText(Zip + ".failed"));
             if (gaveUp) { File.Delete(Zip); File.Delete(Zip + ".failed"); }
             PlayerPrefs.DeleteKey(PendingKey);
             PlayerPrefs.DeleteKey(AttemptsKey);
@@ -646,11 +647,12 @@ namespace LastEmber.UI
                 "Wait-Process -Id $env:LE_PID -ErrorAction SilentlyContinue; $s.Percent = 5; " +
                 "try { $new = Join-Path $env:LE_DIR '.update'; " +
                 "if (Test-Path -LiteralPath $new) { Remove-Item -LiteralPath $new -Recurse -Force }; [void][IO.Directory]::CreateDirectory($new); " +
-                // by full path: another tar on the PATH (Git's) cannot read a zip. One line comes out for each file
-                "$tar = Join-Path $env:SystemRoot 'System32\\tar.exe'; " +
-                "$n = [Math]::Max(1, @(& $tar -tf $env:LE_ZIP).Count); $i = 0; " +
-                "& $tar -xvf $env:LE_ZIP -C $new 2>&1 | ForEach-Object { $i++; $s.Percent = [Math]::Min(60, [int](5 + 55 * $i / $n)) }; " +
-                "if ($LASTEXITCODE -ne 0) { throw 'unpack' }; " +
+                // not tar.exe: it cannot open a folder with letters outside the system code page (a Hebrew "Documents")
+                "Add-Type -AssemblyName System.IO.Compression.FileSystem; $root = [IO.Path]::GetFullPath($new) + '\\'; $i = 0; " +
+                "$zip = [IO.Compression.ZipFile]::OpenRead($env:LE_ZIP); try { foreach ($e in $zip.Entries) { " +
+                "$to = [IO.Path]::GetFullPath($root + $e.FullName); if (!$to.StartsWith($root)) { throw 'unpack' }; " +
+                "if ($e.Name) { [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($to)); [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $to, $true) }; " +
+                "$i++; $s.Percent = [int](5 + 55 * $i / $zip.Entries.Count) } } finally { $zip.Dispose() }; " +
                 // really on the disk before they replace anything, so a power cut cannot leave empty files
                 "$files = @(Get-ChildItem -LiteralPath $new -Recurse -File -Force); $i = 0; " +
                 "foreach ($file in $files) { $h = [IO.File]::Open($file.FullName, 'Open', 'ReadWrite'); $h.Flush($true); $h.Close(); $i++; $s.Percent = [int](60 + 30 * $i / $files.Count) }; " +
