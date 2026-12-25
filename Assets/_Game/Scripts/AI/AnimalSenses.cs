@@ -75,7 +75,9 @@ namespace LastEmber.AI
             // Sight
             float range = def.sightRange * Mathf.Lerp(1f, def.nightSightMultiplier, Darkness());
             range = FogLimitedRange(range, GameClock.FogDensity, def.fogSightFactor);
-            if (target.TryGetComponent<Player.PlayerMotor>(out var motor) && motor.IsCrouching) range *= 0.6f;
+            bool creeps = target.TryGetComponent<Player.PlayerMotor>(out var motor) ? motor.IsCrouching
+                : target.TryGetComponent<PersonBrain>(out var person) && person.Crouched; // your people hunt like you
+            if (creeps) range *= 0.6f;
             if (dist < range && Vector3.Angle(self.forward, to) < def.sightAngle * 0.5f)
             {
                 if (sightMask == 0) sightMask = ~LayerMask.GetMask("Player", "Animal", "FirstPerson", "Water"); // GetMask allocates

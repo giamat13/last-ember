@@ -47,6 +47,8 @@ namespace LastEmber.AI
             return taker;
         }
 
+        /// <summary>In the middle of something: not stored away for being a little far from you.</summary>
+        public bool Busy => prey != null || chore != null;
         private bool AtHome => Data.order == PersonOrder.Live;
         private bool Does(PersonJob job) => Data.job == job || Data.job == PersonJob.Any;
         private bool Daylight => !GameClock.IsNight && !cold;
@@ -139,8 +141,8 @@ namespace LastEmber.AI
 
             if (Daylight && (c = PickUpThrown()) != null) return c;
             if ((mine && AtHome) || Data.job == PersonJob.Hunt || Data.job == PersonJob.Cook) c = CutUp(centre, radius) ?? TendTrap(centre, radius);
+            if (c == null && Does(PersonJob.Make)) c = (AtHome ? Build(centre) : null) ?? Make(centre); // a fire and a roof before tools
             if (c == null && AtHome) c = Unload(centre);
-            if (c == null && Does(PersonJob.Make)) c = Make(centre) ?? (AtHome && Daylight ? Build(centre) : null);
             if (c != null || !Daylight) return c;
             if (mine && !AtHome) return null; // with you: they keep up rather than wander
 
@@ -250,7 +252,7 @@ namespace LastEmber.AI
             if (!Carcass.HasEdge(Bag)) return null;
             Carcass body = null;
             float near = float.MaxValue;
-            foreach (var a in AnimalsLying(centre, Mathf.Max(radius, Data.job == PersonJob.Hunt ? S.huntRadius : 0f)))
+            foreach (var a in AnimalsLying(centre, Mathf.Max(radius, AtHome && Does(PersonJob.Hunt) ? S.huntFollow : 0f)))
             {
                 float d = Flat(a.transform.position - transform.position);
                 if (d < near && !Shunned(a.transform.position) && a.TryGetComponent<Carcass>(out var c) && c.enabled && c.CanCut) { near = d; body = c; }
@@ -554,7 +556,7 @@ namespace LastEmber.AI
             foreach (var plan in S.builds)
             {
                 var r = Book.FindRecipe(plan.recipe);
-                if (r == null || !r.IsStructure || !Book.IsKnown(r)) continue;
+                if (r == null || !r.IsStructure || !Book.IsKnown(r) || (!Daylight && plan.distance.y > S.homeRadius)) continue;
                 int there = 0;
                 foreach (var e in PlacedStructures.All) if (e.RecipeId == r.id && Flat(e.Instance.transform.position - centre) < S.workRadius) there++;
                 if (there >= plan.most) continue;

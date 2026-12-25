@@ -78,7 +78,7 @@ namespace LastEmber.AI
                     continue; // followers catch up by themselves
                 }
                 bool goneOff = !p.Data.joined && GameClock.TotalHours > p.Data.leavesAtHour && !AnimalSpawner.Visible(ctx, p.transform.position);
-                if (dist > S.storeDistance && !goneOff)
+                if (dist > (p.Busy ? Mathf.Max(S.storeDistance, S.huntFollow) : S.storeDistance) && !goneOff)
                 {
                     var saved = p.Capture();
                     if (saved.joined && saved.order == PersonOrder.Live) saved.position = saved.post; // out hunting: they find home by themselves

@@ -70,7 +70,7 @@ namespace LastEmber.AI
         /// <summary>True while busy with the prey.</summary>
         private bool Hunt(Vector3 centre)
         {
-            bool over = !Fair(prey) || Time.time > chaseUntil || Flat(prey.transform.position - centre) > S.huntRadius * 1.3f;
+            bool over = !Fair(prey) || Time.time > chaseUntil || Flat(prey.transform.position - centre) > S.huntFollow;
             if (over)
             {
                 bool got = prey != null && prey.IsDead;
@@ -169,7 +169,7 @@ namespace LastEmber.AI
         private WorldItem Thrown()
         {
             WorldItem best = null;
-            float near = S.huntRadius;
+            float near = S.huntFollow;
             foreach (var w in WorldItem.Dropped)
             {
                 float d = w != null && w.thrownBy == gameObject ? Flat(w.transform.position - transform.position) : float.MaxValue;

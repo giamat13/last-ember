@@ -139,6 +139,8 @@ namespace LastEmber.AI
         [Tooltip("How far from home they hunt, and how far they see animals (m; sharp senses farther).")]
         public float huntRadius = 80f;
         public float seesPrey = 60f;
+        [Tooltip("How far from home they follow what they hunt, and fetch it (m). Less than the ground that is ready to walk on.")]
+        public float huntFollow = 118f;
         [Tooltip("Health of the strongest animal one hunter goes for; two hunters go for twice that.")]
         public float preyHealth = 95f;
         [Tooltip("Hunters this close to each other hunt together (m).")]
@@ -147,8 +149,8 @@ namespace LastEmber.AI
         public float joinsHuntSeconds = 15f;
         [Tooltip("Range (m) for a practised hand; beginners go closer.")]
         public float bowRange = 28f, throwRange = 14f;
-        public float creepRange = 35f;
-        public float aimSeconds = 1.2f, shotSeconds = 2.5f, chaseSeconds = 45f, huntRestSeconds = 40f;
+        public float creepRange = 60f;
+        public float aimSeconds = 1.2f, shotSeconds = 2.5f, chaseSeconds = 90f, huntRestSeconds = 40f;
         public float fishReach = 5f, spearFishSeconds = 5f, rodSeconds = 14f;
         [Tooltip("Chance of one try, for a middling hand.")]
         [Range(0f, 1f)] public float fishChance = 0.45f;
