@@ -110,7 +110,9 @@ const S={
  +at(440,110,520,figure())
  +hide(980,100,570,700,`<h2>${sec[0]}</h2><div style="margin-top:8px">${sec[1].map(f=>field(...f)).join('')}</div>`)
  +at(980,815,570,`<div class="row" style="justify-content:flex-end">${btn('Random')}${btn('This is me','go')}</div>`)}],
-'Pause':['tribe','left',()=>head('Camp is quiet','Day 14, winter, night')+menu(230,[['Resume'],['Statistics'],['Settings'],['Backups'],['Save and leave']])+at(64,840,500,'<p>Esc: back to the fire</p>')],
+'Pause':['tribe','left',()=>{const w=W[pick]||{name:'Your world'};return head('Camp is quiet',w.name+'. Day 14, winter, night.')+menu(230,[['Resume'],['Statistics'],['Settings'],['Backups'],[saved?'Leave':'Save and leave',saved?'Saved just now':'']])
+ +hide(980,130,580,730,`<img class="pic" style="height:170px" src="${BG.campfire}" alt=""><h2>Right now</h2>${line('Fire','<b>burning, 3 hours left</b>')}${line('Air','<b style="color:#9cc4e8">freezing, -12°</b>')}${line('Your people','<b>3 at camp</b>')}${line('Food in the baskets','<b>4 days</b>')}<div class="row" style="margin-top:14px">${btn('Back up now')}<p>${backed?'Backed up.':''}</p></div>`)
+ +at(64,840,600,'<p>Esc: back to the fire. In a shared world the game keeps running.</p>')}],
 'Settings':['moon','full',()=>head('Settings')+close()
  +at(64,150,300,menu(0,[['Graphics'],['Controls'],['Sound'],['Guide'],['Learn Ember','beta'],['Updates']]).replace('class="menu"','class="menu" style="position:relative!important;left:0"').replace('style="top:0px"',''))
  +at(440,140,1000,line('Quality',seg(['Low','Medium','High','Ultra'],2),'Sets everything below at once')+line('Render scale',cord(80))+line('Auto resolution (keeps 30 FPS)',seg(['Off','On'],1))+line('Shadows',seg(['Off','Low','High'],2))+line('Water detail',seg(['Low','High'],1))+line('View distance',cord(65))+line('Grass',cord(50))+line('Advanced shaders (heavy)',seg(['Off','On'],0))+line('Show FPS',seg(['Off','On'],0)))],
@@ -194,6 +196,7 @@ function figure(){const n=k=>(L[k]-50)/50, skin=SKIN[L.skin], hc=L.age>75?'#c9c4
  <path d="M${cx} ${cy+2}l${-9-n('noseW')*7} ${22+n('nose')*9}q${9+n('noseW')*7} 8 ${18+n('noseW')*14} 0" stroke="#0005" stroke-width="3" fill="none"/>
  <path d="M${cx-17-n('mouth')*8} ${cy+44}q${17+n('mouth')*8} 8 ${34+n('mouth')*16} 0" stroke="#8a3f35" stroke-width="${5+n('lips')*3}" fill="none" stroke-linecap="round"/>
  <g fill="${hc}">${top}</g></g></svg>`}
+let saved=false, backed=false;
 let pick=0, renaming=false, sure=false, note='', cur='', back=[];
 const names=Object.keys(S), $=id=>document.getElementById(id);
 function show(n){if(cur&&cur!=n)back.push(cur);cur=S[n]?n:names[0];const[bg,shade,html]=S[n]||S[n=names[0]];$('stage').style.backgroundImage=`url(${BG[bg]})`;$('shade').className=shade;$('screen').innerHTML=html();
@@ -226,6 +229,7 @@ $('screen').onclick=e=>{
  if(t.matches('.seg span'))return only(t,[...t.parentNode.children],'on');
  const label=(t.childNodes[0]?.textContent||'').trim()||t.textContent.trim();
  if(cur=='Worlds'&&worlds(label,t))return;
+ if(cur=='Pause'){if(label=='Save and leave'){saved=true;return show(cur)}if(label=='Leave'){saved=backed=false;return go('Main menu')}if(label=='Back up now'){backed=true;return show(cur)}}
  if(t.dataset.p){part=+t.dataset.p;return show(cur)}
  if(t.dataset.set){L[t.dataset.set]=+t.dataset.v;return show(cur)}
  if(label=='Random'&&cur=='Character'){const r=m=>Math.floor(Math.random()*m);for(const k in L)L[k]=r(101);Object.assign(L,{kind:r(3),sex:r(2),style:r(7),hair:r(5),skin:r(5),eyes:r(4),clothes:r(4)});return show(cur)}
@@ -251,6 +255,7 @@ $('screen').onclick=e=>{
 names.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>show(n);$('nav').append(b)});
 const fit=()=>$('stage').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1600,innerHeight/900)})`;
 onresize=fit;fit();
+onkeydown=e=>{if(e.key=='Escape')cur=='Guide tip'?go('Pause'):goBack()};
 if(location.search=='?shot')document.body.className='shot';
 show(decodeURIComponent(location.hash.slice(1)));
 onhashchange=()=>{const n=decodeURIComponent(location.hash.slice(1));if(n!=cur)show(n)};
