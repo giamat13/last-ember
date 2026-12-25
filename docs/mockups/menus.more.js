@@ -102,7 +102,15 @@ ACT['Skills']=(l,t)=>{if(t.dataset.s2)sk=+t.dataset.s2;else if(l=='Practise (try
 // ---- statistics
 let st=0;
 const STATS=[[['Time alive','6 h 12 min'],['Distance walked','31 km'],['Animals hunted','9'],['Fires lit','23'],['Things made','57'],['Times wounded','4'],['People who joined you','3'],['Nights without fire','1']],[['Time played','41 h'],['Distance walked','212 km'],['Animals hunted','74'],['Fires lit','160'],['Things made','488'],['Times wounded','31'],['Worlds lived in','6'],['Longest life','58 days']]];
-S['Statistics'][2]=()=>head('Your story so far','14 days alive')+close('Back')+at(360,160,880,`<div class="tabs" style="margin-bottom:14px">${['This world','All worlds'].map((x,i)=>`<button class="${i==st?'on':''}" data-st="${i}">${x}</button>`).join('')}</div>`+STATS[st].map(s=>line(s[0],`<b style="font-size:28px">${s[1]}</b>`)).join(''));
+const MORE=[
+ [['Staying alive',[['Time played','6 h 12 min'],['Days survived now','14'],['Longest survival','31 days'],['Deaths','3'],['Damage taken','640'],['Nights without fire','1'],['Coldest you have been','-24°'],['Illnesses','2']]],
+  ['On the move',[['Walked','31 km'],['Run','6 km'],['Sneaked','2 km'],['Swum','800 m'],['Jumps','412'],['Farthest from camp','4.2 km'],['Nights slept','11'],['Highest climb','210 m']]],
+  ['Camp and people',[['Fires lit','23'],['Things built','19'],['Things made','57'],['Meals eaten','64'],['Drinks','120'],['Cups of tea','17'],['People who joined you','3'],['Swaps made','8']]]],
+ [['Staying alive',[['Time played','41 h 3 min'],['Days survived','212'],['Longest survival','88 days'],['Deaths','12'],['Damage taken','4,810'],['Nights without fire','9'],['Coldest you have been','-31°'],['Illnesses','14']]],
+  ['On the move',[['Walked','204 km'],['Run','47 km'],['Sneaked','12 km'],['Swum','5 km'],['Jumps','3,106'],['Farthest from camp','11 km'],['Nights slept','164'],['Highest climb','430 m']]],
+  ['Camp and people',[['Fires lit','190'],['Things built','143'],['Things made','612'],['Meals eaten','530'],['Drinks','1,040'],['Cups of tea','96'],['People who joined you','11'],['Swaps made','54']]]]];
+S['Statistics'][2]=()=>head('Your story so far','14 days alive')+close('Back')+at(64,160,1470,`<div class="tabs" style="margin-bottom:14px">${['This world','All worlds'].map((x,i)=>`<button class="${i==st?'on':''}" data-st="${i}">${x}</button>`).join('')}</div>`
+ +`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0 56px">${MORE[st].map(g=>`<div><h2>${g[0]}</h2>${g[1].map(x=>line(x[0],`<b style="font-size:22px">${x[1]}</b>`)).join('')}</div>`).join('')}</div>`);
 ACT['Statistics']=(l,t)=>{if(t.dataset.st){st=+t.dataset.st;return show(cur),1}};
 
 // ---- technology
