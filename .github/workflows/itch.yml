@@ -26,8 +26,6 @@ jobs:
       attach: ${{ github.event_name == 'release' }}
 
   itch:
-    needs: dmg
-    if: ${{ !cancelled() }} # no Mac build, or a failed disk image, must not hold back the rest
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
@@ -48,12 +46,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*-windows-setup.exe' --output LastEmber-setup.exe || true
-      - name: Get the Mac disk image
-        if: needs.dmg.result == 'success'
-        uses: actions/download-artifact@v4
-        with:
-          name: mac-dmg
-      - run: if ls LastEmber-*-mac.dmg; then mv LastEmber-*-mac.dmg LastEmber.dmg; fi
       - name: Get butler
         run: |
           curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
@@ -78,8 +70,25 @@ jobs:
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: butler/butler push LastEmber-setup.exe giamat13/last-ember:installer --userversion "${TAG#v}"
+
+  # Its own job: Mac runners can be slow to start, and the other files must not wait for it.
+  itch-dmg:
+    needs: dmg
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-dmg
+      - name: Get butler
+        run: |
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
       - name: Push the Mac disk image to itch.io
-        if: hashFiles('LastEmber.dmg') != ''
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: butler/butler push LastEmber.dmg giamat13/last-ember:dmg --userversion "${TAG#v}"
+        run: |
+          mv LastEmber-*-mac.dmg LastEmber.dmg
+          butler/butler push LastEmber.dmg giamat13/last-ember:dmg --userversion "${TAG#v}"
