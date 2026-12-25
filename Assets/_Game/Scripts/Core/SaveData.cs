@@ -348,5 +348,19 @@ namespace LastEmber.Core
         public string owner, firstOwner;
         public bool given;
         public double withFirstHour; // the last time it was near the one who raised it
+        public List<WolfBond> fedBy; // everyone who feeds it (older saves: worked out from the owner)
+        public string goesWith; // which of those it listens to it goes with now; empty with goesAlong false = its owner
+        public bool goesAlong;
+    }
+
+    /// <summary>What a wolf feels for one who feeds it.</summary>
+    [Serializable]
+    public class WolfBond
+    {
+        public string id; // empty = the one who runs the world, a player id, or "person:" + id
+        public int meals, days, lastDay; // pieces of meat, on how many days, the last of them
+        public bool trusts; // tame to them
+        public bool heard; // its head lets it listen to them
+        public double nearHour; // the last time it was near them
     }
 }

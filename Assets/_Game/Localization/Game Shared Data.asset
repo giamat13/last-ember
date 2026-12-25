@@ -7231,6 +7231,86 @@ MonoBehaviour:
     m_Key: person.noswap
     m_Metadata:
       m_Items: []
+  - m_Id: 836709750059008
+    m_Key: msg.wolf.greetsfriend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362176
+    m_Key: msg.wolf.eats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362177
+    m_Key: msg.wolf.trusts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362178
+    m_Key: msg.wolf.trustsalso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362179
+    m_Key: msg.wolf.head
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362180
+    m_Key: msg.wolf.nothead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362181
+    m_Key: msg.wolf.shared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362182
+    m_Key: msg.wolf.notshared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362183
+    m_Key: msg.wolf.heeds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362184
+    m_Key: msg.wolf.notheeds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362185
+    m_Key: msg.wolf.notrust
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362186
+    m_Key: msg.wolf.onlyhead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362187
+    m_Key: msg.pup.tamedhead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362188
+    m_Key: msg.pup.tamedtoo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362189
+    m_Key: name.wolf.trusts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362190
+    m_Key: name.wolf.shared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362191
+    m_Key: trade.ui.wolf.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362192
+    m_Key: trade.ui.wolf.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362193
+    m_Key: touch/msg.wolf.trustsalso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 836709821362194
+    m_Key: touch/msg.pup.tamedhead
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

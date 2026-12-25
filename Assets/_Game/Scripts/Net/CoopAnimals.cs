@@ -27,7 +27,7 @@ namespace LastEmber.Net
         [SerializeField] private float followSpeed = 10f;
 
         [Serializable] private class Animal { public int id; public string kind; public Vector3 p; public float y, s, h; public bool dead; public int arrows; }
-        [Serializable] private class Wolf { public int id; public AnimalSave s; public float breath; public string name; public ulong owner, first; public bool spared; }
+        [Serializable] private class Wolf { public int id; public AnimalSave s; public float breath; public string name; public ulong owner, first; public List<ulong> trusts = new List<ulong>(), heeds = new List<ulong>(); public bool spared; }
         [Serializable] private class Snapshot { public Vector3 host; public List<Animal> a = new List<Animal>(); public List<Wolf> w = new List<Wolf>(); }
         [Serializable] private class WolfDeed { public int id, act, animal; public float value; public ulong player; public bool atPlayer; public Vector3 at, way; }
         [Serializable] private class WolfWords { public string key; public int kind; public string[] args; public Vector3 at; }
@@ -138,7 +138,15 @@ namespace LastEmber.Net
             var w = new Wolf { id = id, s = s, breath = c.Stamina, name = c.Tamed ? WolfMaster.NameOf(c.Owner) : "", owner = WolfMaster.ClientOf(c.Owner),
                 first = c.Given ? WolfMaster.ClientOf(c.FirstOwner) : ulong.MaxValue, spared = !c.Tamed || !CoopPermissions.Pvp || WolfMaster.IsPerson(c.Owner) };
             if (WolfMaster.IsPerson(c.Owner)) w.owner = ulong.MaxValue; else s.owner = "";
-            s.firstOwner = "";
+            s.firstOwner = s.goesWith = "";
+            s.fedBy = null;
+            foreach (var one in c.TameTo)
+            {
+                ulong client = WolfMaster.IsPerson(one) ? ulong.MaxValue : WolfMaster.ClientOf(one);
+                if (client == ulong.MaxValue) continue;
+                w.trusts.Add(client);
+                if (c.Obeys(one)) w.heeds.Add(client);
+            }
             return w;
         }
 
@@ -183,10 +191,7 @@ namespace LastEmber.Net
                 var wolf = s.brain as CompanionBrain;
                 var w = wolf != null ? snap.w?.Find(x => x != null && x.id == a.id) : null;
                 if (w?.s != null)
-                {
-                    bool mine = w.owner == CoopNet.MyId, first = w.first == CoopNet.MyId;
-                    wolf.ShowState(w.s, w.breath, w.name, mine, first, mine || first || w.spared);
-                }
+                    wolf.ShowState(w.s, w.breath, w.name, CoopNet.MyId, w.owner, w.first, w.trusts, w.heeds, w.spared);
                 if (a.dead && !s.dead)
                 {
                     s.dead = true;
@@ -252,7 +257,7 @@ namespace LastEmber.Net
             if (byHand && (wolf.transform.position - who.transform.position).sqrMagnitude > HandRange * HandRange) return;
             if (act == CompanionBrain.Act.Throw && (d.at - who.transform.position).sqrMagnitude > HandRange * HandRange) return;
             Component target = null;
-            if (d.atPlayer) { var other = CoopAvatar.Of(d.player); if (other != null && CoopPermissions.Pvp) target = other.transform; else return; }
+            if (d.atPlayer) { var other = CoopAvatar.Of(d.player); if (other != null && (CoopPermissions.Pvp || act == CompanionBrain.Act.Share)) target = other.transform; else return; }
             else if (d.animal != 0 && instance.hostAnimals.TryGetValue(d.animal, out var animal)) target = animal;
             wolf.Do(act, d.value, IdOf(from), target, d.at, d.way);
         }

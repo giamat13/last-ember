@@ -34,7 +34,7 @@ namespace LastEmber.UI
         private AnimalSpawner spawner;
         private Side mine, theirs;
         private TextMeshProUGUI title, state;
-        private Button swap, amount, ask;
+        private Button swap, amount, ask, shareWolf;
         private GameObject orders, jobs;
         private readonly Button[] jobButtons = new Button[8];
         private readonly Button[] orderButtons = new Button[3];
@@ -89,6 +89,7 @@ namespace LastEmber.UI
             row = MakeRow(panel, 28f);
             UIFactory.Button("Tell", row, Loc.Get("person.ui.tell"), Tell, 300f, 52f, 19f);
             ask = UIFactory.Button("Ask", row, Loc.Get("person.ui.ask"), () => who.AskThem(), 300f, 52f, 19f);
+            shareWolf = UIFactory.Button("ShareWolf", row, "", ShareWolf, 420f, 52f, 17f);
             UIFactory.Button("Close", row, Loc.Get("ui.close"), Close, 200f, 52f, 19f);
         }
 
@@ -221,6 +222,7 @@ namespace LastEmber.UI
             {
                 nextState = Time.unscaledTime + 0.5f;
                 LookForWolves(me);
+                ShowShareWolf();
                 if (who != null) ShowPerson();
                 else state.text = !CoopTrade.Began ? Loc.Format("trade.ui.waits", friend.PlayerName) : CoopTrade.Agreed ? Loc.Format("trade.ui.agreed", friend.PlayerName)
                     : Loc.Format(CoopTrade.TheyAgree ? "trade.ui.theyagree" : "trade.ui.pick", friend.PlayerName);
@@ -257,11 +259,26 @@ namespace LastEmber.UI
             for (int i = 0; i < orderButtons.Length; i++) orderButtons[i].interactable = (int)d.order != i;
         }
 
+        /// <summary>My wolf is tame to this friend too: here I say whether it listens to them.</summary>
+        private void ShowShareWolf()
+        {
+            bool? heeds = friend != null && CompanionOrders.Head != null ? CompanionOrders.Head.Heeds(friend) : null;
+            shareWolf.gameObject.SetActive(heeds.HasValue);
+            if (heeds.HasValue) shareWolf.SetLabel(Loc.Format(heeds.Value ? "trade.ui.wolf.on" : "trade.ui.wolf.off", friend.PlayerName));
+        }
+
+        private void ShareWolf()
+        {
+            var wolf = CompanionOrders.Head;
+            if (friend != null && wolf != null && wolf.Heeds(friend) is bool heeds) wolf.Share(friend, !heeds);
+            nextState = 0f;
+        }
+
         /// <summary>A tame wolf close by can go along: mine unless it sits in my bag, where it has its own slot, and theirs.</summary>
         private void LookForWolves(PlayerContext me)
         {
             float near = TribeSettings.Instance.wolfNear;
-            bool my = !Carries && CompanionBrain.Closest(c => c.Mine, me.transform.position, near) != null;
+            bool my = !Carries && CompanionBrain.Closest(c => c.Decides, me.transform.position, near) != null;
             bool their = who != null ? CompanionBrain.Of(who, near) != null : CoopTrade.TheirWolf;
             if (my == mine.HasWolf && their == theirs.HasWolf) return;
             if (!my && !Carries) mine.Wolf = false;

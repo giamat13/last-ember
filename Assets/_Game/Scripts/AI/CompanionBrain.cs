@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using LastEmber.Core;
 using LastEmber.Crafting;
@@ -13,6 +14,7 @@ namespace LastEmber.AI
     /// A pup only follows or sits, calm, and is fed by hand. A grown wolf feeds itself from its own hunts: it follows or sits (calm or defending),
     /// or goes hunting and brings the meat back, less what it ate. Either can fetch a thrown stick.
     /// It can be given away in a swap: then it obeys its new owner, but it never turns on its first one and still greets them.
+    /// Fed by several, it is tame to all of them, and the one who feeds it most decides whom else it listens to (<see cref="WolfBonds"/>).
     /// </summary>
     public class CompanionBrain : AnimalBrain, IInteractable
     {
@@ -20,7 +22,7 @@ namespace LastEmber.AI
         public enum Mode { FollowCalm, FollowDefend, SitCalm, SitDefend, Hunt, Home }
 
         /// <summary>What someone does with it; a guest's go to the host, where it lives.</summary>
-        public enum Act { Mode, Feed, Stroke, Sic, Throw }
+        public enum Act { Mode, Feed, Stroke, Sic, Throw, Share }
 
         public const float PupScale = 0.5f;
         /// <summary>Old saves grew a tamed pup over this many days after taming; it is how their age is worked out.</summary>
@@ -79,8 +81,8 @@ namespace LastEmber.AI
         [SerializeField] private float pointForSeconds = 8f;
         [SerializeField] private float pointEvery = 40f;
 
-        [Header("Given away")]
-        [Tooltip("Its first owner this close (m), after this many game hours apart: it runs to greet them.")]
+        [Header("Those it loves")]
+        [Tooltip("One it is tame to but does not go with, this close (m), after this many game hours apart: it runs to greet them.")]
         [SerializeField] private float greetRange = 18f;
         [SerializeField] private float greetAfterHours = 3f;
 
@@ -241,6 +243,12 @@ namespace LastEmber.AI
         public void SetMode(Mode wanted, bool announce = true)
         {
             if (IsProxy) { ActRemote?.Invoke(this, Act.Mode, (int)wanted, null, default, default); return; }
+            if (announce) Heed(WolfMaster.Runner);
+            Turn(wanted, announce);
+        }
+
+        private void Turn(Mode wanted, bool announce)
+        {
             // a pup cannot hunt or defend: it keeps where it should be, calm
             if (!IsAdult) wanted = ForPup(wanted);
             if (wanted == Mode.Home && !hasHome)
@@ -359,6 +367,12 @@ namespace LastEmber.AI
         {
             if (!Tamed || IsDead) return;
             if (IsProxy) { ActRemote?.Invoke(this, Act.Sic, 0f, animal != null ? animal : (Component)other, default, default); return; }
+            Heed(WolfMaster.Runner);
+            GoFor(animal, other);
+        }
+
+        private void GoFor(AnimalBrain animal, Transform other)
+        {
             if (!IsAdult) { Tell("msg.wolf.toosmall", MessageKind.Denied); return; }
             if (animal == this) animal = null;
             if (other != null && !WouldAttack(WolfMaster.IdOf(other))) { Tell("msg.wolf.lovesthem", MessageKind.Denied); return; }
@@ -386,7 +400,7 @@ namespace LastEmber.AI
             fetchStick = null; carriedSticks = 0;
             nextWarn = nextScent = nextScout = 0f;
             hasHome = false; homeNights = 0; homeNightKey = -1; stillFor = 0f; pointUntil = nextPoint = 0f;
-            owner = firstOwner = WolfMaster.Runner; given = false; master = null; waits = false; greetUntil = 0f; withFirst = 0.0;
+            owner = firstOwner = WolfMaster.Runner; given = false; with = null; bonds.Clear(); master = null; loved = null; nextLoved = 0f; waits = false; greetUntil = 0f;
             Grow();
         }
 
@@ -402,6 +416,7 @@ namespace LastEmber.AI
                 return;
             }
             waits = false;
+            LookForLoved();
             if (swimming) return;
             TickHurt();
             // its owner lies dead: it stays by them
@@ -543,7 +558,7 @@ namespace LastEmber.AI
             var cam = p.Camera.transform;
             Vector3 from = cam.position + cam.forward * 0.8f;
             if (IsProxy) ActRemote?.Invoke(this, Act.Throw, 0f, null, from, cam.forward);
-            else Throw(from, cam.forward);
+            else { Heed(WolfMaster.Runner); Throw(from, cam.forward); }
             return true;
         }
 
@@ -705,16 +720,16 @@ namespace LastEmber.AI
             else if (dist > 3.5f) MoveTo(heel, dist > 12f ? SprintSpeed : dist > 6f ? RunSpeed * 0.65f : definition.walkSpeed * 2f);
         }
 
-        /// <summary>Game you have wounded, or a predator that came too close to its owner or to the one it loved first.</summary>
+        /// <summary>Game you have wounded, or a predator that came too close to the one it goes with or to another it loves.</summary>
         private AnimalBrain FindTarget(Vector3 home)
         {
             if (health < definition.health * 0.25f) return null; // too hurt to start a fight
-            var first = FirstMaster;
+            var other = loved != null && loved.Here ? loved : null;
             foreach (var a in living)
             {
                 if (a == this || a.IsDead || a is CompanionBrain) continue;
                 bool wounded = Time.time - a.PlayerHitAt < woundedMemory && Near(a, transform.position, helpRange);
-                if (wounded || a.Definition.predator && (Near(a, home, guardRange) || first != null && Near(a, transform.position, helpRange) && Near(a, first.transform.position, guardRange))) return a;
+                if (wounded || a.Definition.predator && (Near(a, home, guardRange) || other != null && Near(a, transform.position, helpRange) && Near(a, other.transform.position, guardRange))) return a;
             }
             return null;
         }
@@ -745,7 +760,7 @@ namespace LastEmber.AI
                 PlayerAudio.PlayNamedAt("growl", transform.position, 1f, 40f);
                 Tell("msg.pup.warn");
                 // wakes a sleeper, unless the fire already keeps the hunter off (a guest's own computer decides for them)
-                if (owner == WolfMaster.Runner && HeatSource.FearSourceAt(home) == null) GameEvents.Danger(transform.position);
+                if (With == WolfMaster.Runner && HeatSource.FearSourceAt(home) == null) GameEvents.Danger(transform.position);
                 return;
             }
         }
@@ -777,20 +792,57 @@ namespace LastEmber.AI
 
         private string owner = WolfMaster.Runner, firstOwner = WolfMaster.Runner;
         private bool given; // it has another owner than the one who tamed it
-        private bool shownMine, shownLovesMe, shownSpared; // a guest's copy: what the host said
+        private List<WolfBond> bonds = new List<WolfBond>(); // everyone who feeds it
+        private string with; // the one it goes with, when that is not its owner: the last of those it listens to who told it something
+        private ulong shownHead = ulong.MaxValue, shownFirst = ulong.MaxValue, shownMe; // a guest's copy: what the host said, by connection
+        private List<ulong> shownTrusts = new List<ulong>(), shownHeeds = new List<ulong>();
+        private bool shownSpared;
         private string shownOwner = "", shownOwnerName = "";
         private WolfMaster master;
-        private float nextLook, greetUntil;
-        private double withFirst; // the last game hour it was near its first owner
+        private WolfMaster loved; // the closest other one it loves
+        private WolfBond lovedBond;
+        private float nextLook, nextLoved, greetUntil;
         private bool waits;
 
         public string Owner => owner;
         public string FirstOwner => given ? firstOwner : owner;
         public bool Given => given;
         /// <summary>It obeys the player of this computer.</summary>
-        public bool Mine => IsProxy ? shownMine : owner == WolfMaster.Runner;
-        /// <summary>It has another owner now, but the player of this computer tamed it.</summary>
-        public bool LovesMe => IsProxy ? shownLovesMe : given && firstOwner == WolfMaster.Runner;
+        public bool Mine => Decides || (IsProxy ? shownHeeds.Contains(shownMe) : Obeys(WolfMaster.Runner));
+        /// <summary>The player of this computer is its head: they say whom else it listens to, and only they can give it away.</summary>
+        public bool Decides => IsProxy ? shownHead == shownMe : owner == WolfMaster.Runner;
+        /// <summary>It has another head, but it is tame to the player of this computer.</summary>
+        public bool LovesMe => !Decides && (IsProxy ? shownTrusts.Contains(shownMe) : Trusts(WolfMaster.Runner));
+        private bool RaisedByMe => IsProxy ? shownFirst == shownMe : given && firstOwner == WolfMaster.Runner;
+        /// <summary>Host: it goes with the player who runs the world.</summary>
+        public bool GoesWithMe => With == WolfMaster.Runner;
+
+        /// <summary>Host: it is tame to them.</summary>
+        public bool Trusts(string id) => id != null && (id == owner || id == FirstOwner || WolfBonds.Find(bonds, id)?.trusts == true);
+        /// <summary>Host: it does what they say.</summary>
+        public bool Obeys(string id) => id != null && (id == owner || Trusts(id) && WolfBonds.Find(bonds, id)?.heard == true);
+        public IEnumerable<string> TameTo { get { foreach (var b in bonds) if (b.trusts) yield return b.id; } }
+
+        /// <summary>Whether it listens to this other player; null when it is not tame to them.</summary>
+        public bool? Heeds(CoopAvatar friend)
+        {
+            if (IsProxy) return shownTrusts.Contains(friend.OwnerClientId) ? shownHeeds.Contains(friend.OwnerClientId) : (bool?)null;
+            string id = WolfMaster.IdOf(friend.transform);
+            return Trusts(id) ? Obeys(id) : (bool?)null;
+        }
+
+        /// <summary>Its head says whether it listens to this other player.</summary>
+        public void Share(CoopAvatar friend, bool listens) => Send(Act.Share, listens ? 1f : 0f, friend);
+
+        private string With => with != null && Obeys(with) ? with : owner;
+
+        /// <summary>It goes with the one who told it something.</summary>
+        private void Heed(string by)
+        {
+            if (!Obeys(by) || by == With) return;
+            with = by == owner ? null : by;
+            master = null;
+        }
 
         private WolfMaster Master
         {
@@ -798,14 +850,33 @@ namespace LastEmber.AI
             {
                 if (master != null && master.Here && Time.time < nextLook) return master;
                 nextLook = Time.time + 0.5f;
+                master = WolfMaster.Find(With);
+                if (master != null || with == null) return master;
+                with = null; // the friend it went with is gone: back to its owner
                 return master = WolfMaster.Find(owner);
             }
         }
 
-        private WolfMaster FirstMaster => given ? WolfMaster.Find(firstOwner) : null;
+        /// <summary>Now and then: who else it loves is close.</summary>
+        private void LookForLoved()
+        {
+            if (Time.time < nextLoved || Time.time < greetUntil && loved != null && loved.Here) return;
+            nextLoved = Time.time + 0.5f;
+            loved = null; lovedBond = null;
+            float bestSq = helpRange * helpRange;
+            foreach (var b in bonds)
+            {
+                if (!b.trusts) continue;
+                if (b.id == With) { b.nearHour = GameClock.TotalHours; continue; }
+                var m = WolfMaster.Find(b.id);
+                if (m == null || m.Dead) continue;
+                float sq = (m.transform.position - transform.position).sqrMagnitude;
+                if (sq < bestSq) { bestSq = sq; loved = m; lovedBond = b; }
+            }
+        }
 
-        /// <summary>It never goes for the one it obeys nor for the one who raised it.</summary>
-        public bool WouldAttack(string id) => id != owner && id != FirstOwner;
+        /// <summary>It never goes for anyone it is tame to.</summary>
+        public bool WouldAttack(string id) => id == null || !Trusts(id);
 
         /// <summary>Host: may the blows of this player land on it? Only another player's wolf, where players may fight.</summary>
         public bool HurtBy(string id) => Tamed && CoopPermissions.Pvp && WouldAttack(id) && !WolfMaster.IsPerson(owner);
@@ -838,26 +909,55 @@ namespace LastEmber.AI
             if (!given) firstOwner = owner;
             owner = to;
             given = owner != firstOwner;
-            master = null; waits = false;
+            WolfBonds.Pass(bonds, from, to);
+            with = null; master = null; loved = null; waits = false;
             hasHome = false; homeNights = 0; homeNightKey = -1; // the way home it knew was the other one's
-            withFirst = GameClock.TotalHours; greetUntil = 0f;
+            foreach (var b in bonds) b.nearHour = GameClock.TotalHours;
+            greetUntil = 0f;
             SetMode(IsAdult ? Mode.FollowDefend : Mode.FollowCalm, false);
             TellTo(from, "msg.wolf.given", MessageKind.Event, WolfMaster.NameOf(to));
             if (given) TellTo(to, "msg.wolf.got", MessageKind.Event, WolfMaster.NameOf(firstOwner));
             else TellTo(to, "msg.wolf.gotback", MessageKind.Event);
         }
 
-        /// <summary>Its first owner is near after a while: it runs over to greet them, then goes back to its owner.</summary>
+        /// <summary>Host: someone it is tame to feeds it more than its head did, so now they are its head. It keeps listening to the one before.</summary>
+        private void Lead(string head)
+        {
+            string was = owner;
+            var b = WolfBonds.Get(bonds, was);
+            b.trusts = b.heard = true;
+            if (with == null && !WolfMaster.IsPerson(was)) with = was; // it does not walk away from the one it is with
+            if (!given) firstOwner = was;
+            owner = head;
+            given = owner != firstOwner;
+            master = null;
+            TellTo(was, "msg.wolf.nothead", MessageKind.Event, WolfMaster.NameOf(head));
+            TellTo(head, "msg.wolf.head", MessageKind.Event, WolfMaster.NameOf(was));
+        }
+
+        private void Share(string id, bool listens)
+        {
+            if (id == owner) return;
+            if (!Trusts(id)) { TellTo(owner, "msg.wolf.notrust", MessageKind.Denied, WolfMaster.NameOf(id)); return; }
+            var b = WolfBonds.Get(bonds, id);
+            b.trusts = true;
+            b.heard = listens;
+            if (!listens && with == id) { with = null; master = null; }
+            TellTo(owner, listens ? "msg.wolf.shared" : "msg.wolf.notshared", MessageKind.Event, WolfMaster.NameOf(id));
+            TellTo(id, listens ? "msg.wolf.heeds" : "msg.wolf.notheeds", MessageKind.Event, WolfMaster.NameOf(owner));
+        }
+
+        /// <summary>Another one it loves is near after a while: it runs over to greet them, then goes back to the one it is with.</summary>
         private bool Greets(float dt)
         {
-            var first = FirstMaster;
-            if (first == null || first.Dead) return false;
+            var first = loved;
+            if (first == null || !first.Here || first.Dead) return false;
             Vector3 at = first.transform.position;
             float dist = Vector3.Distance(at, transform.position);
             if (dist < greetRange)
             {
-                if (GameClock.TotalHours - withFirst > greetAfterHours) greetUntil = Time.time + 12f;
-                withFirst = GameClock.TotalHours;
+                if (GameClock.TotalHours - lovedBond.nearHour > greetAfterHours) greetUntil = Time.time + 12f;
+                lovedBond.nearHour = GameClock.TotalHours;
             }
             if (Time.time > greetUntil) return false;
             if (dist > 2.2f) { MoveTo(at, RunSpeed * 0.65f); return true; }
@@ -866,11 +966,11 @@ namespace LastEmber.AI
             if (greetUntil < Time.time + 3f) return true; // it has greeted: a moment longer beside them
             greetUntil = Time.time + 2.9f;
             PlayerAudio.PlayNamedAt("squeak", transform.position, 0.6f, 20f);
-            TellTo(firstOwner, "msg.wolf.greets", MessageKind.Ambient);
+            TellTo(lovedBond.id, given && lovedBond.id == firstOwner ? "msg.wolf.greets" : "msg.wolf.greetsfriend", MessageKind.Ambient);
             return true;
         }
 
-        private void Tell(string key, MessageKind kind = MessageKind.Event) => TellTo(owner, key, kind);
+        private void Tell(string key, MessageKind kind = MessageKind.Event) => TellTo(With, key, kind);
 
         /// <summary>A message to a player, wherever they play; a person needs none.</summary>
         private void TellTo(string id, string key, MessageKind kind, params string[] args)
@@ -879,15 +979,17 @@ namespace LastEmber.AI
             else if (id != null && !WolfMaster.IsPerson(id)) SaidRemote?.Invoke(id, key, kind, args, transform.position);
         }
 
-        /// <summary>A guest's copy: how the host says it is now, and what this player is to it.</summary>
-        public void ShowState(AnimalSave s, float breath, string ownerName, bool mine, bool lovesMe, bool spared)
+        /// <summary>A guest's copy: how the host says it is now, and who is what to it, by connection.</summary>
+        public void ShowState(AnimalSave s, float breath, string ownerName, ulong me, ulong head, ulong first, List<ulong> trusts, List<ulong> heeds, bool spared)
         {
             fedDays = s.fedDays; lastFedDay = s.lastFedDay; tamedDay = s.tamedDay; birthHour = s.birthHour;
             appetite = s.appetite; runXp = s.runXp; huntXp = s.huntXp; scentXp = s.scentXp; hasHome = s.hasHome;
             mode = (Mode)Mathf.Clamp(s.mode1 - 1, 0, AdultCycle.Length - 1);
             post = s.position;
             shownOwner = s.owner ?? ""; shownOwnerName = ownerName ?? "";
-            shownMine = mine; shownLovesMe = lovesMe; shownSpared = spared; shownBreath = breath;
+            shownMe = me; shownHead = head; shownFirst = first;
+            shownTrusts = trusts ?? new List<ulong>(); shownHeeds = heeds ?? new List<ulong>();
+            shownSpared = spared || head == me || shownTrusts.Contains(me); shownBreath = breath;
             Grow();
         }
 
@@ -906,16 +1008,17 @@ namespace LastEmber.AI
         {
             if (IsDead) return Loc.Format("name.dead", definition.Title);
             if (!Tamed) return Loc.Get("name.pup");
-            string status = Loc.Format("name.tamewolf.status", Mathf.RoundToInt(Health01 * 100f), Mathf.RoundToInt(Fed), Mathf.RoundToInt(Stamina * 100f),
-                Loc.Get("wolf.modename." + (int)Effective));
-            return Mine ? status : Loc.Format(LovesMe ? "name.wolf.loves" : "name.wolf.other", IsProxy ? shownOwnerName : WolfMaster.NameOf(owner));
+            string head = IsProxy ? shownOwnerName : WolfMaster.NameOf(owner);
+            string status = Loc.Format(Decides ? "name.tamewolf.status" : "name.wolf.shared", Mathf.RoundToInt(Health01 * 100f), Mathf.RoundToInt(Fed), Mathf.RoundToInt(Stamina * 100f),
+                Loc.Get("wolf.modename." + (int)Effective), head);
+            return Mine ? status : Loc.Format(!LovesMe ? "name.wolf.other" : RaisedByMe ? "name.wolf.loves" : "name.wolf.trusts", head);
         }
 
         private bool HoldsMeat(PlayerContext p) => p.Equipment.HeldItem != null && definition.Eats(p.Equipment.HeldItem.id);
 
         private static bool Crouching(PlayerContext p) => p.Motor.IsCrouching;
 
-        private bool CanBePickedUp(PlayerContext p) => !IsProxy && Mine && !IsAdult && fedDays > 0 && Crouching(p);
+        private bool CanBePickedUp(PlayerContext p) => !IsProxy && Decides && !IsAdult && fedDays > 0 && Crouching(p);
 
         public string GetActionLabel(PlayerContext p) =>
             Body != null ? Body.GetActionLabel(p) : IsDead ? null : CanBePickedUp(p) ? Loc.Get("hud.pup.pickup") : !Tamed || HoldsMeat(p) ? Loc.Get("hud.pup.feed")
@@ -945,13 +1048,13 @@ namespace LastEmber.AI
             Send(Act.Feed, p.Skills.Model.Perception01);
         }
 
-        private void Send(Act act, float value)
+        private void Send(Act act, float value, Component target = null)
         {
-            if (IsProxy) ActRemote?.Invoke(this, act, value, null, default, default);
-            else Do(act, value, WolfMaster.Runner);
+            if (IsProxy) ActRemote?.Invoke(this, act, value, target, default, default);
+            else Do(act, value, WolfMaster.Runner, target);
         }
 
-        /// <summary>Host: a player (by id) feeds it, strokes it or orders it. Only its owner may order.</summary>
+        /// <summary>Host: a player (by id) feeds it, strokes it or orders it. Only those it listens to may order, and only its head shares it.</summary>
         public void Do(Act act, float value, string by, Component target = null, Vector3 from = default, Vector3 way = default)
         {
             if (IsDead || by == null) return;
@@ -959,6 +1062,7 @@ namespace LastEmber.AI
             {
                 case Act.Feed when Tamed:
                     EatPieces(1);
+                    FedBy(by, Mathf.Clamp01(value));
                     break;
                 case Act.Feed:
                     if (fedDays > 0 && lastFedDay == GameClock.Day) return;
@@ -967,27 +1071,61 @@ namespace LastEmber.AI
                     appetite = 0f;
                     lastFedDay = GameClock.Day;
                     fedDays++;
+                    WolfBonds.Meal(bonds, by, GameClock.Day).nearHour = GameClock.TotalHours;
                     if (fedDays >= DaysToTame(Mathf.Clamp01(value)))
                     {
                         tamedDay = Mathf.Max(1, GameClock.Day);
                         nextHunt = GameClock.TotalHours + definition.huntRestHours;
+                        TamedByAll(by);
                     }
-                    TellTo(by, Tamed ? "msg.pup.tamed" : "msg.pup.fed", MessageKind.Event);
+                    else TellTo(by, "msg.pup.fed", MessageKind.Event);
                     break;
-                case Act.Stroke when by == FirstOwner:
+                case Act.Stroke when Trusts(by):
                     PlayerAudio.PlayNamedAt("squeak", transform.position, 0.4f, 12f);
                     TellTo(by, "msg.wolf.stroked", MessageKind.Ambient);
                     break;
-                case Act.Mode when by == owner && Tamed && System.Enum.IsDefined(typeof(Mode), (int)value):
-                    SetMode((Mode)(int)value);
+                case Act.Mode when Obeys(by) && Tamed && System.Enum.IsDefined(typeof(Mode), (int)value):
+                    Heed(by);
+                    Turn((Mode)(int)value, true);
                     break;
-                case Act.Sic when by == owner:
-                    Sic(target as AnimalBrain, target as Transform);
+                case Act.Sic when Obeys(by) && Tamed:
+                    Heed(by);
+                    GoFor(target as AnimalBrain, target as Transform);
                     break;
-                case Act.Throw when by == owner && Tamed && way.sqrMagnitude > 0.01f:
+                case Act.Throw when Obeys(by) && Tamed && way.sqrMagnitude > 0.01f:
+                    Heed(by);
                     Throw(from, way.normalized);
                     break;
+                case Act.Share when by == owner && Tamed && target != null:
+                    Share(WolfMaster.IdOf(target.transform), value > 0.5f);
+                    break;
             }
+        }
+
+        /// <summary>The pup is tame, to everyone who fed it; who fed it most is its head.</summary>
+        private void TamedByAll(string last)
+        {
+            foreach (var b in bonds) b.trusts = b.heard = true;
+            string head = WolfBonds.Head(bonds, last);
+            if (head != owner) { owner = head; with = last; master = null; }
+            foreach (var b in bonds)
+                TellTo(b.id, bonds.Count == 1 ? "msg.pup.tamed" : b.id == owner ? "msg.pup.tamedhead" : "msg.pup.tamedtoo", MessageKind.Event, WolfMaster.NameOf(owner));
+        }
+
+        /// <summary>A meal from a hand: on enough days it is tame to them too, and who gives most of them leads.</summary>
+        private void FedBy(string by, float perception01)
+        {
+            var b = WolfBonds.Meal(bonds, by, GameClock.Day);
+            b.nearHour = GameClock.TotalHours;
+            if (!Trusts(by))
+            {
+                if (b.days < DaysToTame(perception01)) { TellTo(by, "msg.wolf.eats", MessageKind.Ambient); return; }
+                TellTo(by, "msg.wolf.trusts", MessageKind.Event, WolfMaster.NameOf(owner));
+                TellTo(owner, "msg.wolf.trustsalso", MessageKind.Event, WolfMaster.NameOf(by));
+            }
+            b.trusts = true;
+            string head = WolfBonds.Head(bonds, owner);
+            if (head != owner) Lead(head);
         }
 
         private ItemDefinition FindMeat(Inventory inv)
@@ -1007,7 +1145,8 @@ namespace LastEmber.AI
             s.mode1 = (int)mode + 1; s.birthHour = birthHour;
             s.nextHunt = nextHunt;
             s.hasHome = hasHome; s.homePos = homePos; s.homeNights = homeNights; s.homeNightKey1 = homeNightKey + 1;
-            s.owner = owner; s.firstOwner = firstOwner; s.given = given; s.withFirstHour = withFirst;
+            s.owner = owner; s.firstOwner = firstOwner; s.given = given; s.withFirstHour = given ? WolfBonds.Find(bonds, firstOwner)?.nearHour ?? 0.0 : 0.0;
+            s.fedBy = WolfBonds.Copy(bonds); s.goesAlong = with != null; s.goesWith = with;
             if (SitMode(mode)) s.position = post;
             return s;
         }
@@ -1028,7 +1167,8 @@ namespace LastEmber.AI
             }
             nextHunt = s.nextHunt;
             hasHome = s.hasHome; homePos = s.homePos; homeNights = s.homeNights; homeNightKey = s.homeNightKey1 - 1;
-            owner = s.owner ?? WolfMaster.Runner; firstOwner = s.firstOwner ?? WolfMaster.Runner; given = s.given; withFirst = s.withFirstHour; master = null;
+            owner = s.owner ?? WolfMaster.Runner; firstOwner = s.firstOwner ?? WolfMaster.Runner; given = s.given; master = null; loved = null;
+            bonds = WolfBonds.From(s); with = s.goesAlong ? s.goesWith ?? WolfMaster.Runner : null;
             appetite = s.appetite; runXp = s.runXp; huntXp = s.huntXp; scentXp = s.scentXp;
             needsHour = GameClock.TotalHours;
             post = s.position;

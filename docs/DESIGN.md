@@ -109,6 +109,7 @@ Built in stages (issues in brackets):
 2. **Roles** (#71, #131, #132), built 2026-12-25: jobs Any, Wood, Cook, Hunt, Gather, Fish, Make, Rest; people use the same recipes, tools, traps and butchering as the player, hunt alone or together, and trade in a window. Still to do: wood, fire, cooking; the work goes on by elapsed hours while you are away.
 3. **Village** (#75, #72, #74, #73): hide tent, shared store, dried meat.
 4. **Events** (#76, #146, #147, #142): mammoth hunt together, hungry wolf pack, passing tribe and trade, abandoned camp.
+5. **Swaps** (2026-12-25): person ↔ player, player ↔ player and person ↔ person, also a tame wolf; every agreed swap is shown from the side. **A shared wolf**: tame to everyone who fed it on enough days, led by who fed it most.
 5. **Bigger village** (#136, #194, #84, #135): mammoth-bone hut, winter store, hide working, jewellery.
 No quests: people only say what is missing (#135). At most 8 people.
 

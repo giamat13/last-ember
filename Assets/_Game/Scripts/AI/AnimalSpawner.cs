@@ -456,7 +456,12 @@ namespace LastEmber.AI
             {
                 var s = waiting[i];
                 if (s.kind != PupKind || s.dead || s.owner != id) continue;
-                if (died) { s.owner = s.firstOwner; s.given = false; }
+                if (died)
+                {
+                    s.owner = s.firstOwner; s.given = s.goesAlong = false;
+                    s.fedBy = WolfBonds.From(s);
+                    WolfBonds.Pass(s.fedBy, id, s.owner ?? WolfMaster.Runner);
+                }
                 else waiting.RemoveAt(i);
             }
         }
@@ -618,7 +623,7 @@ namespace LastEmber.AI
             {
                 var pup = pups[i] as CompanionBrain;
                 if (pup == null || (pup.transform.position - me).sqrMagnitude <= far || Visible(ctx, pup.transform.position)) continue;
-                bool stays = pup.Sits || pup.Tamed && !pup.IsDead && !pup.Mine; // another's wolf is out of reach of your ground
+                bool stays = pup.Sits || pup.Tamed && !pup.IsDead && !pup.GoesWithMe; // another's wolf is out of reach of your ground
                 if (stays) waiting.Add(pup.Capture(PupKind));
                 if (stays || (!pup.Follows && !debugSpawned.Contains(pup))) pup.Despawn();
             }

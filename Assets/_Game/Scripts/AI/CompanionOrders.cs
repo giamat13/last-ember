@@ -10,7 +10,7 @@ namespace LastEmber.AI
     {
         private const float SicRange = 60f;
 
-        public static readonly string[] Words = { "follow", "sit", "calm", "defend", "hunt", "home", "attack", "off", "status", "health", "hunger", "age" };
+        public static readonly string[] Words = { "follow", "sit", "calm", "defend", "hunt", "home", "attack", "off", "share", "status", "health", "hunger", "age" };
 
         /// <summary>Yours; with several, the closest.</summary>
         public static CompanionBrain Mine
@@ -50,7 +50,11 @@ namespace LastEmber.AI
             else wolf.Sic(null, other.transform);
         }
 
-        /// <summary>wolf follow | sit | calm | defend | hunt | attack &lt;player&gt; | off | status | health|hunger|age set|add &lt;n&gt;</summary>
+        /// <summary>The wolf whose head I am, the closest: only that one can I share or give away.</summary>
+        public static CompanionBrain Head =>
+            PlayerContext.Local == null ? null : CompanionBrain.Closest(c => c.Decides, PlayerContext.Local.transform.position, float.MaxValue);
+
+        /// <summary>wolf follow | sit | calm | defend | hunt | attack &lt;player&gt; | off | share &lt;player&gt; on|off | status | health|hunger|age set|add &lt;n&gt;</summary>
         public static void Run(string[] parts)
         {
             var wolf = Mine;
@@ -83,6 +87,12 @@ namespace LastEmber.AI
                     if (word == "health") wolf.SetHealth(add ? wolf.Health + n : n);
                     else if (word == "age") wolf.SetAge(add ? wolf.AgeDays + n : n); // in days
                     else wolf.SetFed(add ? wolf.Fed + n : n);
+                    return;
+                case "share" when parts.Length > 3 && (parts[parts.Length - 1] == "on" || parts[parts.Length - 1] == "off"):
+                    var friend = CoopAvatar.Named(string.Join(" ", parts, 2, parts.Length - 3));
+                    if (friend == null || friend.IsOwner) break;
+                    if (Head == null) GameEvents.Message(Loc.Get("msg.wolf.onlyhead"), MessageKind.Denied);
+                    else Head.Share(friend, parts[parts.Length - 1] == "on");
                     return;
                 case "attack" when parts.Length > 2:
                     var other = CoopAvatar.Named(string.Join(" ", parts, 2, parts.Length - 2));
