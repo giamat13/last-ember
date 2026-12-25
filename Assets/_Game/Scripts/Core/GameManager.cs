@@ -205,8 +205,10 @@ namespace LastEmber.Core
             }
         }
 
+        /// <summary>Stops the world, but never one other players can be in: there it goes on behind the menu.</summary>
         public void SetPaused(bool paused)
         {
+            paused &= !LastEmber.Net.CoopNet.Online;
             if (Paused == paused) return;
             Paused = paused;
             Time.timeScale = paused ? 0f : Speed;

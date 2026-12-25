@@ -85,6 +85,7 @@ namespace LastEmber.UI
 
         private void OnEnable()
         {
+            GameEvents.OnPlayerDied += OnDied;
             GameEvents.OnCue += OnLearnCue;
             GameEvents.OnFireLit += OnLearnFireLit;
             GameEvents.OnItemCrafted += OnLearnItemCrafted;
@@ -253,6 +254,7 @@ namespace LastEmber.UI
             if (!dead && !AnyPanel && !death.Showing)
                 learn.TryOpenPending();
 
+            GameSession.LocalAnswering = learn.Showing && LastEmber.Net.CoopNet.Online;
             bool free = AnyPanel || death.Showing;
             ctx.InputBlocked = free;
             hud.ForceShowVitals(inventory.gameObject.activeSelf);
@@ -1768,8 +1770,13 @@ namespace LastEmber.UI
             GameManager.Instance?.SetPaused(on);
         }
 
+        // the world of an online game goes on behind the menu: the death screen must not be under it
+        private void OnDied() => SetPause(false);
+
         private void OnDisable()
         {
+            GameSession.LocalAnswering = false;
+            GameEvents.OnPlayerDied -= OnDied;
             GameEvents.OnCue -= OnLearnCue;
             GameEvents.OnFireLit -= OnLearnFireLit;
             GameEvents.OnItemCrafted -= OnLearnItemCrafted;

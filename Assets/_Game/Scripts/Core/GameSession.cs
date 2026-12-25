@@ -20,6 +20,12 @@ namespace LastEmber.Core
         /// <summary>The host is away (/afk): their needs stop and animals ignore them.</summary>
         public static bool LocalAway { get; set; }
 
+        /// <summary>A question that must be answered covers the screen of an online world, which does not stop for it.</summary>
+        public static bool LocalAnswering { get; set; }
+
+        /// <summary>Needs stop and nothing hurts the player here.</summary>
+        public static bool LocalSafe => LocalAway || LocalAnswering;
+
         /// <summary>The in-game guide is running (for its first hours only): animals leave this player alone while they learn.</summary>
         public static bool LocalLearning { get; set; }
 
