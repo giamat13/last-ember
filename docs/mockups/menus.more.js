@@ -122,20 +122,22 @@ const LANES=[['Fire','campfire cooking smoking_rack ember_carrier torch fire_dri
  ['The camp','lean_to hide_cover fur_bed stone_seat cairn']].map(([n,a])=>[n,a.split(' ').map(id=>TECH.find(r=>r.id==id))]);
 TECH.forEach(r=>r.k=r.t<=1||(r.t==2&&r.p.length<2)?2:r.t<=3?1:0);
 let te=TECH.findIndex(r=>r.id=='bone_needle');
-const TCSS=`<style>.tr{position:absolute;width:218px;height:58px;display:flex;align-items:center;gap:10px;padding:0 8px;border-radius:8px;background:#ffffff0d;text-align:left;font-size:17px;line-height:1.15;color:var(--ink)}
-.tr img{width:40px;height:40px;object-fit:contain;flex:none}.tr small{display:block;font-size:14px;color:var(--moss)}.tr:hover{background:#ffffff1f}
-.tr.k1 small{color:#ffc266}.tr.k0 small,.tr.k0{color:var(--dim)}.tr.k0 img{filter:grayscale(1) brightness(.6)}.tr.sel{background:#e8762e40;box-shadow:inset 0 0 0 3px var(--ember)}</style>`;
-let tf=3;
-S['Technology'][2]=()=>{const x=TECH[te],nm=id=>(TECH.find(r=>r.id==id)||{}).n,opens=TECH.filter(r=>r.p.includes(x.id)),count=k=>TECH.filter(r=>r.k==k).length;
- return TCSS+head('What you have found out')+close()
- +`<div class="tabs" style="position:absolute;left:48px;top:118px">${[['Can work out',1],['Known',2],['Not found',0],['All',3]].map(([t,k])=>`<button class="${tf==k?'on':''}" data-tf="${k}">${t} (${k==3?TECH.length:count(k)})</button>`).join('')}</div>`
- +LANES.map(([lane,list],c)=>{const rows=[],add=(r,d)=>{rows.push([r,d]);list.filter(q=>q.p.includes(r.id)).forEach(q=>add(q,d+1))};
-  list.filter(r=>!r.p.some(id=>list.some(q=>q.id==id))).forEach(r=>add(r,0));
-  const shown=rows.filter(([r])=>tf==3||r.k==tf), X=48+c*236;
-  return `<h2 style="position:absolute;left:${X}px;top:180px;margin:0;font-size:24px">${lane}</h2>`+shown.map(([r,d],y)=>{const i=TECH.indexOf(r),dx=tf==3?Math.min(d,2)*18:0;
-   return `<button class="tr k${r.k}${i==te?' sel':''}" data-te="${i}" style="left:${X+dx}px;top:${224+y*66}px;width:${224-dx}px"><img src="${ICON[r.pic]}" alt=""><span>${r.n}<small>${['Not found','Can work out','Known'][r.k]}</small></span></button>`}).join('')}).join('')
- +`<div style="position:absolute;left:1244px;top:180px;width:310px"><div style="display:flex;gap:14px;align-items:center"><img src="${ICON[x.pic]}" alt="" style="width:80px;height:80px;object-fit:contain"><h2 style="margin:0">${x.n}</h2></div><p style="font-size:19px;color:var(--ink)">${x.idea}</p>${line('Needs',`<b>${x.need}</b>`)}${x.p.length?line('First learn',`<b>${x.p.map(nm).join(', ')}</b>`):''}${opens.length?line('Then you can learn',`<b>${opens.map(r=>r.n).join(', ')}</b>`):''}<div class="row" style="margin-top:22px">${x.k==2?btn('Make','go'):x.k==1?btn('Try to work it out','bark'):'<p>Not found yet.</p>'}</div></div>`};
-ACT['Technology']=(l,t)=>{if(t.dataset.tf){tf=+t.dataset.tf;return show(cur),1}const n=t.closest('[data-te]');if(n)te=+n.dataset.te;else if(l=='Try to work it out')TECH[te].k=2;else return;return show(cur),1};
+const TCSS=`<style>.nc{position:absolute;width:284px;height:300px;border-radius:14px;background:#e8762e1f;box-shadow:inset 0 0 0 3px var(--ember);text-align:center;padding:14px}
+.nc img{width:96px;height:96px;object-fit:contain}.nc h2{margin:4px 0;font-size:27px}.nc p{margin:0 0 12px;font-size:18px;color:var(--ink);height:54px}
+.kt{position:absolute;width:128px;height:96px;border-radius:10px;background:#ffffff10;text-align:center;font-size:15px;line-height:1.1;color:var(--ink)}
+.kt img{display:block;width:54px;height:54px;object-fit:contain;margin:2px auto}.kt:hover{background:#ffffff22}.kt.sel{box-shadow:inset 0 0 0 3px var(--ember)}
+.kt.hid{color:var(--dim);background:#ffffff08}.kt.hid img{filter:brightness(0) invert(.35)}</style>`;
+const ttl=(t,y,c)=>`<h2 style="position:absolute;left:48px;top:${y}px;margin:0;font-size:28px;color:${c}">${t}</h2>`;
+S['Technology'][2]=()=>{const x=TECH[te],of=k=>TECH.filter(r=>r.k==k),next=of(1),known=of(2),hid=of(0);
+ const tile=(r,X,Y)=>`<button class="kt${r.k==0?' hid':''}${TECH[te]==r?' sel':''}" data-te="${TECH.indexOf(r)}" style="left:${X}px;top:${Y}px"><img src="${ICON[r.pic]}" alt="">${r.n}</button>`;
+ return TCSS+head('What you have found out',known.length+' of '+TECH.length+' known')+close()
+ +ttl('Next: you can work these out now',132,'#ffc266')
+ +(next.length?next.slice(0,5).map((r,i)=>`<div class="nc" style="left:${48+i*302}px;top:178px"><img src="${ICON[r.pic]}" alt=""><h2>${r.n}</h2><p>${r.need}</p>${btn('Try to work it out','bark').replace('<button','<button data-try="'+TECH.indexOf(r)+'"')}</div>`).join(''):`<p style="position:absolute;left:48px;top:240px">Nothing new for now. Gather and watch the world.</p>`)
+ +ttl('You know',500,'var(--moss)')
+ +`<div style="position:absolute;left:260px;top:498px;width:1290px;display:flex;gap:16px;align-items:center;justify-content:flex-end;font-size:19px">${x.k==2?`<span><b>${x.n}</b>: ${x.need}</span>${btn('Make','go')}`:x.k==0?`<span><b>${x.n}</b>: not found yet</span>`:''}</div>`
+ +known.map((r,i)=>tile(r,48+(i%11)*137,556+Math.floor(i/11)*102)).join('')
+ +ttl('Not found yet',766,'var(--dim)')+hid.map((r,i)=>tile(r,48+(i%11)*137,802)).join('')};
+ACT['Technology']=(l,t)=>{if(t.dataset.try){TECH[t.dataset.try].k=2;te=+t.dataset.try;return show(cur),1}if(t.dataset.tf){tf=+t.dataset.tf;return show(cur),1}const n=t.closest('[data-te]');if(n)te=+n.dataset.te;else if(l=='Try to work it out')TECH[te].k=2;else return;return show(cur),1};
 
 // ---- tea
 const TEA={berries:['quenches thirst','#7a2d4a'],chanterelle:['a little food','#b08a3a'],birch_bark:['calms','#a9793f'],fat:['warming','#c9a45a'],morel:['a little food','#6e5232'],hazelnuts:['just taste','#8a5a30']};
