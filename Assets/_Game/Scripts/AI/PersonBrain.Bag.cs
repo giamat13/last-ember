@@ -16,6 +16,8 @@ namespace LastEmber.AI
 
         /// <summary>The window of this person is asked for (the UI opens it).</summary>
         public static event Action<PersonBrain> OnTalk;
+        /// <summary>Host: a swap went through; who it was with (as <see cref="WolfMaster"/> knows them), this person, and what the other one gave and took.</summary>
+        public static event Action<string, PersonBrain, Deal> Swapped;
 
         public Inventory Bag { get; private set; }
         public SkillModel Skills { get; private set; }
@@ -124,8 +126,8 @@ namespace LastEmber.AI
             return best;
         }
 
-        private int WeaponSlot => FindSlot(i => i.shoots == null && !i.IsArrow && i.extraSlots == 0 && i.toolType != ToolType.None ? i.damage : 0f);
-        private int TorchSlot => FindSlot(i => i.burnMinutes > 0f && !i.smoulders ? 1f : 0f);
+        private int WeaponSlot => FindSlot(i => Barter.Weapon(i) ? i.damage : 0f);
+        private int TorchSlot => FindSlot(i => Barter.Torch(i) ? 1f : 0f);
 
         /// <summary>A weapon in danger, a torch after dark (lit at a fire or from yours), else the weapon.</summary>
         private void ChooseHeld(bool danger)
@@ -316,6 +318,7 @@ namespace LastEmber.AI
             if (given != null) given.GiveTo(WolfMaster.IdOf(this));
             if (taken != null) taken.GiveTo(trader);
             nextThink = 0f;
+            Swapped?.Invoke(trader, this, deal);
             return back;
         }
     }

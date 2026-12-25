@@ -7290,8 +7290,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 784506188378139
     m_Localized: 'Usage: person status | follow | wait | live | job <any | wood |
-      cook | hunt | gather | fish | make | rest> | join | health set|add <n> | hunger
-      set|add <n>  (the nearest person)'
+      cook | hunt | gather | fish | make | rest> | join | swap | health set|add <n>
+      | hunger set|add <n>  (the nearest person)'
     m_Metadata:
       m_Items: []
   - m_Id: 784506188378140
@@ -7591,6 +7591,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 823904330231828
     m_Localized: '{0} wants to swap things with you. Walk up to them and tap ACT.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 826788899893248
+    m_Localized: '{0} and {1} swapped: {2} for {3}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 826788946030592
+    m_Localized: '{0} shared with {1}: {2}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 826788946030593
+    m_Localized: They have nothing to swap with each other now.
     m_Metadata:
       m_Items: []
   references:

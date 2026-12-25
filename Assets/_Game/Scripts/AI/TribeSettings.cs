@@ -173,6 +173,8 @@ namespace LastEmber.AI
         public float[] rarityWorth = { 1f, 5f, 15f, 40f };
         [Tooltip("What a tame wolf is worth to a stranger, and how close (m) it has to be to go along with a swap.")]
         public float wolfWorth = 60f, wolfNear = 15f;
+        [Tooltip("People of the tribe swap with each other: how far they look (m), game hours between looks and between swaps, and how long they walk to each other (s).")]
+        public float barterRange = 12f, barterLookHours = 0.25f, barterHours = 8f, barterWalkSeconds = 20f;
         public float worthPerHunger = 0.1f, worthPerDamage = 0.2f, worthPerWarmth = 1.5f, skinWorth = 4f;
 
         /// <summary>How much a thing is worth to someone; no numbers are ever shown.</summary>
@@ -186,6 +188,15 @@ namespace LastEmber.AI
 
         public string[] TalentKnows(PersonTalent t) =>
             t == PersonTalent.Hunting ? hunterKnows : t == PersonTalent.Wood ? woodKnows : t == PersonTalent.Fire ? fireKnows : cookKnows;
+
+        [Header("The handshake and handing things over")]
+        [Tooltip("How far apart they stand (m), how long they may take to come that close (s), and how close it must be for a handshake (m).")]
+        public float meetDistance = 0.95f, meetSeconds = 2.5f, shakeWithin = 1.35f;
+        [Tooltip("Seconds of the handshake, of one thing changing hands, of pointing the wolf to its new owner, and of the thanks.")]
+        public float shakeSeconds = 2.1f, handSeconds = 1.7f, wolfSeconds = 1.8f, thanksSeconds = 1.3f;
+        [Tooltip("Things of each side that are shown, and how far away the show is still played (m).")]
+        public int showsThings = 3;
+        public float showWithin = 45f;
 
         [Header("Names")]
         public string[] maleNames = { "Aru", "Tomak", "Beru", "Oden", "Karu", "Dagan", "Rohu", "Hakan", "Uldo", "Tarek", "Moru", "Yaro" };

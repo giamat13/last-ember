@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using LastEmber.Core;
+using LastEmber.Crafting;
 using LastEmber.Net;
 using LastEmber.Player;
 using UnityEngine;
@@ -18,7 +19,7 @@ namespace LastEmber.AI
         public static Tribe Instance { get; private set; }
         /// <summary>Host: a message about a person, for the guests too.</summary>
         public static Action<string, string[]> Said;
-        public static readonly string[] Words = { "status", "follow", "wait", "live", "job", "join", "health", "hunger" };
+        public static readonly string[] Words = { "status", "follow", "wait", "live", "job", "join", "swap", "health", "hunger" };
 
         private const float TickSeconds = 2f;
         private readonly List<PersonSave> away = new List<PersonSave>(); // far from you, or waiting for their ground
@@ -41,8 +42,14 @@ namespace LastEmber.AI
         {
             var texts = new object[args.Length];
             for (int i = 0; i < args.Length; i++) texts[i] = args[i].StartsWith("person.") ? Loc.Get(args[i])
-                : args[i].StartsWith("recipe:") ? RecipeTitle(args[i].Substring(7)) : args[i];
+                : args[i].StartsWith("recipe:") ? RecipeTitle(args[i].Substring(7)) : args[i].StartsWith("item:") ? ItemTitle(args[i].Substring(5)) : args[i];
             GameEvents.Message(texts.Length == 0 ? Loc.Get(key) : Loc.Format(key, texts));
+        }
+
+        private static string ItemTitle(string id)
+        {
+            var item = PlayerContext.Local != null ? PlayerContext.Local.Bag.Database.Get(id) : null;
+            return item != null ? ItemKnowledge.Name(item) : id;
         }
 
         private static string RecipeTitle(string id)
@@ -224,6 +231,12 @@ namespace LastEmber.AI
                     return;
                 case "join":
                     if (Cheat(parts) && !p.Data.joined) p.Join(ctx.transform);
+                    return;
+                case "swap": // with whoever stands closest to them
+                    PersonBrain q = null;
+                    foreach (var a in PersonBrain.All)
+                        if (a != p && !a.IsDead && !a.IsProxy && (q == null || (a.transform.position - p.transform.position).sqrMagnitude < (q.transform.position - p.transform.position).sqrMagnitude)) q = a;
+                    if (!p.BarterNow(q) && (q == null || !q.BarterNow(p))) GameEvents.Message(Loc.Get("person.noswap"), MessageKind.Denied);
                     return;
                 case "health" when parts.Length == 4:
                 case "hunger" when parts.Length == 4:

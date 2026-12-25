@@ -35,6 +35,7 @@ namespace LastEmber.AI
         private NavMeshAgent agent;
         private Transform body, leader;
         private CharacterModel model;
+        public CharacterModel Model => model;
         private CharacterHands hands;
         private float nextThink, nextHit, nextCall, nextStroll;
         private double nextComplaint;
@@ -107,6 +108,7 @@ namespace LastEmber.AI
             body.localPosition = Vector3.MoveTowards(body.localPosition, Lying ? Vector3.up * LieLift : Vector3.zero, Time.deltaTime);
             if (!IsDead && !Data.joined) CallForHelp();
             if (!IsDead && !IsProxy) Swim();
+            if (!IsDead && !IsProxy && Meeting) StandWith();
             if (Time.time < nextThink) return;
             nextThink = Time.time + ThinkSeconds;
             ShowThings();
@@ -172,6 +174,11 @@ namespace LastEmber.AI
             cold = air < PersonNeeds.FreezesBelow(Data, S, ClothesC);
             if (PersonNeeds.Advance(Data, GameClock.TotalHours, cold, S)) { Tribe.Instance?.Leaves(this); return; }
 
+            if (Meeting)
+            {
+                if (NearestThreat() == null) return;
+                facing = null;
+            }
             if (!Data.joined) { Lying = false; Crouched = true; Stop(); ChooseHeld(false); return; }
             Complain();
             ThinkOfSomething();
@@ -179,9 +186,10 @@ namespace LastEmber.AI
 
             var threat = NearestThreat();
             ChooseHeld(threat != null);
-            if (threat != null) { Lying = Crouched = false; Face(threat); return; }
+            if (threat != null) { Unpair(); Lying = Crouched = false; Face(threat); return; }
 
             if (Data.fed < S.eatsBelow && !EatFromBag() && Data.order != PersonOrder.Follow) EatFromBasket();
+            if (Barters()) return;
             if (Follows) { if (!Helps()) Follow(); }
             else Settle();
         }
@@ -324,6 +332,7 @@ namespace LastEmber.AI
         // shortcut: the body is not saved, it is gone after a load. Save it if burials are added.
         private void Die()
         {
+            Unpair();
             IsDead = Lying = true;
             Crouched = false;
             agent.enabled = false;

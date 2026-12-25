@@ -7219,6 +7219,18 @@ MonoBehaviour:
     m_Key: touch/msg.trade.asked
     m_Metadata:
       m_Items: []
+  - m_Id: 826788899893248
+    m_Key: msg.person.swapped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 826788946030592
+    m_Key: msg.person.shared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 826788946030593
+    m_Key: person.noswap
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
