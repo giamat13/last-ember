@@ -191,9 +191,9 @@ namespace LastEmber.AI
 
         [Header("The handshake and handing things over")]
         [Tooltip("How far apart they stand (m), how long they may take to come that close (s), and how close it must be for a handshake (m).")]
-        public float meetDistance = 0.95f, meetSeconds = 2.5f, shakeWithin = 1.35f;
+        public float meetDistance = 1.04f, meetSeconds = 2.5f, shakeWithin = 1.35f;
         [Tooltip("Seconds of the handshake, of one thing changing hands, of pointing the wolf to its new owner, and of the thanks.")]
-        public float shakeSeconds = 2.1f, handSeconds = 1.7f, wolfSeconds = 1.8f, thanksSeconds = 1.3f;
+        public float shakeSeconds = 1.67f, handSeconds = 2.2f, wolfSeconds = 1.9f, nodSeconds = 1f;
         [Tooltip("Things of each side that are shown, and how far away the show is still played (m).")]
         public int showsThings = 3;
         public float showWithin = 45f;

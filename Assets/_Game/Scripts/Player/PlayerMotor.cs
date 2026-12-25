@@ -54,6 +54,9 @@ namespace LastEmber.Player
             ApplyHeight();
         }
 
+        /// <summary>Steps taken for you while your hands are busy (a trade): world direction, length = share of the walking speed.</summary>
+        public Vector3 Guided { get; set; }
+
         private bool throughIce;
 
         public void Teleport(Vector3 pos)
@@ -70,6 +73,7 @@ namespace LastEmber.Player
             float dt = Time.deltaTime;
             bool blocked = ctx.InputBlocked || ctx.Vitals.IsDead;
             Vector2 move = blocked || ctx.Vitals.Seated ? Vector2.zero : ctx.Controls.Move.ReadValue<Vector2>();
+            if (Guided != Vector3.zero) move = new Vector2(Vector3.Dot(transform.right, Guided), Vector3.Dot(transform.forward, Guided));
             bool wantSprint = !blocked && ctx.Controls.Sprint.IsPressed();
             bool wantCrouch = !blocked && ctx.Controls.Crouch.IsPressed();
 

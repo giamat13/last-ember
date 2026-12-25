@@ -157,6 +157,12 @@ namespace LastEmber.Player
             }
         }
 
+        private void OnEnable()
+        {
+            lastPosition = transform.position; // hidden while you walked: that was no sprint
+            speed = 0f;
+        }
+
         private void OnDestroy()
         {
             if (baked != null) Destroy(baked);

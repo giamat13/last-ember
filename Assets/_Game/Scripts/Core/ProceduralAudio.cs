@@ -75,6 +75,7 @@ namespace LastEmber.Core
                 // tea (#28)
                 case "hiss": return Variants("hiss", 2, (i, r) => Hiss(r, 1.6f));
                 case "bubble": return Variants("bubble", 2, (i, r) => Bubbles(r, 2.2f));
+                case "clasp": return Variants("clasp", 3, (i, r) => Clasp(r)); // two hands meet
                 case "plop": return Variants("plop", 4, (i, r) => Plop(r));
                 case "stir": return Variants("stir", 3, (i, r) => Thud(r, 0.05f, 2200f + 400f * i, 0.4f));
                 case "sip": return Variants("sip", 2, (i, r) => Sip(r));
@@ -499,6 +500,15 @@ namespace LastEmber.Core
                 d[i] = (Mathf.Sin(i / (float)Rate * 2f * Mathf.PI * f) * 0.7f + lp * 0.6f) * env;
             }
             Normalize(d, gain);
+            return d;
+        }
+
+        // skin on skin: a soft slap over a low, short knock
+        private static float[] Clasp(System.Random r)
+        {
+            var d = Thud(r, 0.16f, 150f + 30f * (float)r.NextDouble(), 0.5f);
+            var slap = Step(r, 0.07f, 2000f, 0.4f);
+            for (int i = 0; i < slap.Length; i++) d[i] += slap[i];
             return d;
         }
 

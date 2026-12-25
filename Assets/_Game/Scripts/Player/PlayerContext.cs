@@ -25,13 +25,14 @@ namespace LastEmber.Player
         public FishingSystem Fishing { get; private set; }
         public PlayerSleep Sleep { get; private set; }
         public PlayerSeat Seat { get; private set; }
+        public ThirdPersonView View { get; private set; }
         /// <summary>Real year this player last got their Christmas figurine.</summary>
         public int ChristmasGiftYear { get; set; }
         private IdeaSystem ideas;
 
         /// <summary>True while a menu/panel owns the mouse, or while asleep.</summary>
         public bool InputBlocked { get => menuBlocked || Asleep || Brewing; set => menuBlocked = value; }
-        /// <summary>Making tea (#28): the hands are busy, the view holds still (E skips).</summary>
+        /// <summary>Making tea (#28) or trading: the hands are busy, the view holds still (E skips).</summary>
         public bool Brewing { get; set; }
         private bool menuBlocked;
         /// <summary>Lying asleep: no moving, looking or using things (set by <see cref="PlayerSleep"/>).</summary>
@@ -67,7 +68,7 @@ namespace LastEmber.Player
             body.transform.SetParent(transform, false);
             body.SetActive(false);
             body.AddComponent<CharacterModel>();
-            gameObject.AddComponent<ThirdPersonView>();
+            View = gameObject.AddComponent<ThirdPersonView>();
             gameObject.AddComponent<PlayerAppearance>();
             if (TryGetComponent<CraftingSystem>(out _))
             {

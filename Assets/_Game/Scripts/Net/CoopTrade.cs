@@ -165,7 +165,7 @@ namespace LastEmber.Net
 
         // ---------- The host ----------
 
-        private static TradeDesk Desk => desk ??= new TradeDesk((to, n) => CoopNet.Send(FromDesk, JsonUtility.ToJson(n), to), Near, PassWolves, DropBeside);
+        private static TradeDesk Desk => desk ??= new TradeDesk((to, n) => CoopNet.Send(FromDesk, JsonUtility.ToJson(n), to), Near, PassWolves, DropBeside) { Swapped = CoopTradeShow.BetweenPlayers };
 
         private static bool Near(ulong a, ulong b)
         {

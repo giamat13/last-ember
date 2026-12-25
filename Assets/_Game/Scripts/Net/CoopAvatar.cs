@@ -109,6 +109,8 @@ namespace LastEmber.Net
         private TimeOfDay clock;
         private bool placedGuest;
         private CharacterModel bodyModel;
+        /// <summary>The body others see.</summary>
+        public CharacterModel Model => body.GetComponent<CharacterModel>();
 
         public override void OnNetworkSpawn()
         {

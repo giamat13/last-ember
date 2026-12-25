@@ -58,7 +58,7 @@ namespace LastEmber.Player
 
         private void Update()
         {
-            if (puff == null || ctx.Vitals.IsDead || ctx.Motor.InWater) return;
+            if (puff == null || ctx.Vitals.IsDead || ctx.Motor.InWater || ctx.View.Active || ctx.View.Filming) return; // seen from outside it would come out of the camera
             var v = ctx.Vitals;
             if (v.AmbientTemperature >= s.breathBelowC || Time.time < nextBreath) return;
             float winded = 1f - v.Model.Stamina / VitalsModel.Max;

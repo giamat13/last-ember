@@ -27,13 +27,19 @@ namespace LastEmber.Player
         /// <summary>Camera in front of the player (character creator).</summary>
         public bool Portrait { get; set; }
         public bool Active { get => mode != 0; private set => mode = value ? 1 : 0; }
+        /// <summary>The camera leaves your eyes to show you from outside (a trade): where from, at what, and how far it is on its way there (0..1).</summary>
+        public void Shoot(Vector3 from, Vector3 at, float weight) { shotFrom = from; shotAt = at; shot = weight; }
+        public bool Filming => shot > 0f;
+        private Vector3 shotFrom, shotAt;
+        private float shot;
+        private const float OutOfHead = 0.15f; // from here on the camera is no longer inside your own head
         private int mode; // 0 your eyes, 1 behind, 2 in front
 
         private PlayerContext ctx;
         private Renderer[] hands;
         private NeckCharm charm;
         private readonly RaycastHit[] hits = new RaycastHit[8];
-        private bool wasAway;
+        private bool wasAway, wasBody;
         private float creatorTurn, creatorClose, closeNow;
 
         private void Awake()
@@ -56,8 +62,9 @@ namespace LastEmber.Player
             if (ctx == null || ctx.Camera == null) return;
             if (!ctx.InputBlocked && ctx.Controls.View.WasPressedThisFrame()) mode = (mode + 1) % 3;
             bool away = Active || Portrait;
-            if (model != null) model.gameObject.SetActive(away);
-            if (away && model != null) ShowCharm();
+            bool body = away || shot > OutOfHead;
+            if (model != null) model.gameObject.SetActive(body);
+            if (body && model != null) ShowCharm();
 
             var cam = ctx.Camera.transform;
             if (away)
@@ -82,8 +89,14 @@ namespace LastEmber.Player
                 cam.localPosition = Vector3.zero;
                 cam.localRotation = Quaternion.identity;
             }
-            if (away || wasAway) HideHands(away);
-            wasAway = away;
+            if (shot > 0f && !Portrait)
+            {
+                cam.position = Vector3.Lerp(cam.position, shotFrom, shot);
+                cam.rotation = Quaternion.Slerp(cam.rotation, Quaternion.LookRotation(shotAt - shotFrom), shot);
+            }
+            if (body || wasBody) HideHands(body);
+            wasAway = away || shot > 0f;
+            wasBody = body;
             if (!Portrait && closeNow != 0f) // the creator closed: face forward again
             {
                 closeNow = creatorTurn = creatorClose = 0f;
@@ -107,7 +120,7 @@ namespace LastEmber.Player
         }
 
         // Stops the camera before walls and ground instead of looking through them.
-        private Vector3 Clear(Vector3 from, Vector3 to)
+        public Vector3 Clear(Vector3 from, Vector3 to, Transform with = null)
         {
             Vector3 dir = to - from;
             float length = dir.magnitude;
@@ -115,7 +128,7 @@ namespace LastEmber.Player
             int n = Physics.SphereCastNonAlloc(from, cameraRadius, dir / length, hits, length, ~0, QueryTriggerInteraction.Ignore);
             float best = length;
             for (int i = 0; i < n; i++)
-                if (!hits[i].collider.transform.IsChildOf(transform) && hits[i].distance < best) best = hits[i].distance;
+                if (!hits[i].collider.transform.IsChildOf(transform) && !(with != null && hits[i].collider.transform.IsChildOf(with)) && hits[i].distance < best) best = hits[i].distance;
             return from + dir / length * Mathf.Max(0f, best - wallMargin);
         }
 

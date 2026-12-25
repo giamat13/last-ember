@@ -31,6 +31,19 @@ namespace LastEmber.Player
         private float swing = -1f, seconds;
         private bool thrust;
 
+        /// <summary>The hands are needed for something else: what they hold is out of sight (a torch still gives its light).</summary>
+        public bool Free
+        {
+            get => free;
+            set { free = value; ShowHeld(); }
+        }
+        private bool free;
+
+        private void ShowHeld()
+        {
+            if (held != null) foreach (var r in held.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = free;
+        }
+
         public void Hold(ItemDefinition now, bool burning)
         {
             if (now != item)
@@ -63,6 +76,7 @@ namespace LastEmber.Player
             }
             held = Instantiate(item.worldPrefab, holder);
             held.name = "Held_" + item.id;
+            ShowHeld();
             HeldItemPose.Apply(held.transform, item);
             foreach (var col in held.GetComponentsInChildren<Collider>()) Destroy(col);
             foreach (var rb in held.GetComponentsInChildren<Rigidbody>()) Destroy(rb);
@@ -80,7 +94,7 @@ namespace LastEmber.Player
             if (upper == null || lower == null || hand == null) return;
 
             bool torch = item != null && item.grip != HandGrip.Fist; // a bow is carried upright too
-            float shoulder = 0f, elbow = held == null ? 0f : torch ? torchElbow : holdElbow;
+            float shoulder = 0f, elbow = held == null || free ? 0f : torch ? torchElbow : holdElbow;
             if (swing >= 0f)
             {
                 swing += Time.deltaTime / seconds;

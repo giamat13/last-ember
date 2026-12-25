@@ -366,7 +366,8 @@ namespace LastEmber.UI
             health.Tint = heartFlash > 0f && Mathf.Repeat(heartFlash, 0.12f) > 0.06f ? new Color(2f, 2f, 2f) : Color.white;
             warmth.Tint = Color.Lerp(new Color(0.8f, 0.9f, 1.15f), Color.white, Mathf.InverseLerp(15f, 45f, m.Warmth));
             hunger.Tint = Time.time < hunger.SickUntil ? new Color(0.65f, 1.05f, 0.45f) : Color.white;
-            float shown = dead ? 0f : forceShowVitals ? 1f : 0.92f;
+            bool watching = ctx.View != null && ctx.View.Filming; // you look on from outside: a clear picture
+            float shown = dead || watching ? 0f : forceShowVitals ? 1f : 0.92f;
             UpdateRow(health, m.Health, dead, shown, dt);
             UpdateRow(warmth, m.Warmth, dead, shown, dt);
             UpdateRow(hunger, m.Hunger, dead, shown, dt);
@@ -377,7 +378,7 @@ namespace LastEmber.UI
             drowningHaze.color = new Color(0.18f, 0.42f, 0.5f, ctx.Vitals.DrowningBlur01 * 0.22f);
 
             // Hotbar
-            hotbarGroup.alpha = Mathf.MoveTowards(hotbarGroup.alpha, dead ? 0f : Time.time < hotbarShowUntil || panels ? 1f : 0.45f, dt * 2f);
+            hotbarGroup.alpha = Mathf.MoveTowards(hotbarGroup.alpha, dead || watching ? 0f : Time.time < hotbarShowUntil || panels ? 1f : 0.45f, dt * 2f);
             for (int i = 0; i < slots.Length; i++)
                 slots[i].Frame.color = i == ctx.Equipment.SelectedSlot ? new Color(1f, 0.62f, 0.3f, 1f) : new Color(1f, 1f, 1f, 0.75f);
             spoilRefreshTimer -= dt;

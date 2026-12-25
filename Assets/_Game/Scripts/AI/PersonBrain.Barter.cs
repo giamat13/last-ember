@@ -30,6 +30,7 @@ namespace LastEmber.AI
             Vector3 to = facing.position - transform.position;
             to.y = 0f;
             float dist = to.magnitude;
+            if (dist > 3f) { facing = null; return; } // the other one has walked off
             if (dist < 0.05f) return;
             to /= dist;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 300f * Time.deltaTime);
