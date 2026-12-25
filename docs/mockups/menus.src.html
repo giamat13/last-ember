@@ -18,6 +18,8 @@ p{color:var(--dim);font-size:19px;line-height:1.5}
 .world:hover{background:#ffffff1c}.world.on{background:#e8762e22;box-shadow:inset 4px 0 var(--ember)}
 .world img{width:170px;height:96px;object-fit:cover;border-radius:10px 14px 9px 13px}
 .pic{width:100%;height:170px;object-fit:cover;border-radius:14px 22px 12px 18px;margin-bottom:10px}
+.dot{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 2px #0006}.dot.on{box-shadow:0 0 0 3px var(--ember),0 0 12px var(--ember)}
+.cord{cursor:pointer}.cord:before{content:'';position:absolute;inset:-12px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .head{position:absolute!important;left:64px;top:44px}.head p{margin-top:4px}
 .x{position:absolute!important;right:56px;top:52px;background:#ffffff14;padding:11px 22px;font-size:18px;border-radius:10px}
@@ -103,9 +105,11 @@ const S={
  +at(64,160,820,`<div class="row"><input class="input" id="code" maxlength="6" placeholder="Friend's code" value="${code}" style="flex:1;text-transform:uppercase;letter-spacing:6px">${btn('Join with code','go')}</div><p style="min-height:28px;margin:8px 0;color:var(--blood)">${joinMsg}</p><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Open worlds</h2>${btn('Refresh')}</div>`
    +OPEN.map((w,i)=>`<button class="world${i==op?' on':''}" data-o="${i}"><img src="${BG[w.img]}" alt=""><span style="flex:1"><h2>${w.name}</h2><p>${w.host}'s world</p></span><p>${w.n} of ${w.max}</p></button>`).join(''))
  +hide(950,140,600,720,`<img class="pic" style="height:280px" src="${BG[w.img]}" alt=""><h2>${w.name}</h2><p>${w.info}</p><p>${w.n} of ${w.max} players. Fighting: ${w.pvp}.</p><div class="row" style="margin-top:20px">${w.n<w.max?btn('Join this world','go'):'<p style="color:var(--blood)">This world is full.</p>'}</div>`)}],
-'Character':['hunters','low',()=>head('Who are you?','Drag to turn.')+close('Back')
- +hide(980,100,570,690,`${tabs(['Kind','Body','Face','Hair'])}<div class="col" style="margin-top:22px">${btn('Homo sapiens<small>learns fast, tires sooner</small>','bark sel')}${btn('Neanderthal<small>strong, bears cold</small>','bark')}${btn('Denisovan<small>at home in high places</small>','bark')}</div><div style="margin-top:16px">${line('Man or woman',seg(['Man','Woman'],1))}${line('Age',cord(30))}${line('Weight',cord(45))}</div>`)
- +at(980,810,570,`<div class="row" style="justify-content:flex-end">${btn('Random')}${btn('This is me','go')}</div>`)],
+'Character':['hunters','left',()=>{const sec=SECT[part];return head('Who are you?','Pick a part, then change it.')+close('Back')
+ +`<div class="menu" style="top:160px">${SECT.map((x,i)=>`<button class="${i==part?'on':''}" data-p="${i}" style="font-size:28px">${x[0]}</button>`).join('')}</div>`
+ +at(440,110,520,figure())
+ +hide(980,100,570,700,`<h2>${sec[0]}</h2><div style="margin-top:8px">${sec[1].map(f=>field(...f)).join('')}</div>`)
+ +at(980,815,570,`<div class="row" style="justify-content:flex-end">${btn('Random')}${btn('This is me','go')}</div>`)}],
 'Pause':['tribe','left',()=>head('Camp is quiet','Day 14, winter, night')+menu(230,[['Resume'],['Statistics'],['Settings'],['Backups'],['Save and leave']])+at(64,840,500,'<p>Esc: back to the fire</p>')],
 'Settings':['moon','full',()=>head('Settings')+close()
  +at(64,150,300,menu(0,[['Graphics'],['Controls'],['Sound'],['Guide'],['Learn Ember','beta'],['Updates']]).replace('class="menu"','class="menu" style="position:relative!important;left:0"').replace('style="top:0px"',''))
@@ -160,6 +164,36 @@ const OPEN=[{name:'The long winter',host:'Tamar',img:'storm',n:2,max:4,pvp:'off'
  {name:'Mammoth valley',host:'Noam',img:'mammoths',n:4,max:4,pvp:'on',info:'Day 58, summer. Normal.'},
  {name:'Quiet river',host:'Aru',img:'river',n:1,max:8,pvp:'off',info:'Day 9, spring. Easy.'}];
 let op=0, code='', joinMsg='';
+const L={kind:0,sex:1,height:50,build:45,muscle:50,age:30,head:50,neck:50,jaw:50,chin:50,cheeks:50,nose:50,noseW:50,mouth:50,lips:50,ears:50,style:3,hair:1,skin:2,eyes:0,clothes:0};
+const SKIN=['#f0c9a4','#dba77d','#b97f56','#8d5a3a','#5e3a26'], HAIR=['#d9b36a','#7a4a26','#2a1a10','#9a3d1c','#c9c4bc'], EYES=['#4a2f1b','#4c6b8a','#5d7a4a','#8a6a2a'], CLOTH=['#6b4a2d','#8a6a45','#3f2d1f','#9a8a70'];
+const SECT=[['Kind',[['pick','kind','Where you come from',['Homo sapiens','Neanderthal','Denisovan']],['pick','sex','You are a',['Man','Woman']]]],
+ ['Body',[['cord','height','Height'],['cord','build','Build'],['cord','muscle','Strength'],['cord','age','Age'],['cord','head','Head size'],['cord','neck','Neck']]],
+ ['Face',[['cord','jaw','Jaw width'],['cord','chin','Chin'],['cord','cheeks','Cheekbones']]],
+ ['Nose',[['cord','nose','Nose size'],['cord','noseW','Nose width']]],
+ ['Mouth and ears',[['cord','mouth','Mouth width'],['cord','lips','Lips'],['cord','ears','Ear size']]],
+ ['Hair',[['pick','style','Style',['None','Short','Long','Braid','Ponytail','Bob','Curly']],['dots','hair','Hair colour',HAIR]]],
+ ['Skin and eyes',[['dots','skin','Skin colour',SKIN],['dots','eyes','Eye colour',EYES]]],
+ ['Clothes',[['dots','clothes','Hide colour',CLOTH]]]];
+let part=0;
+const field=(type,k,t,opts)=>type=='cord'?line(t,cord(L[k]).replace('class="cord"',`class="cord" data-l="${k}"`))
+ :type=='dots'?line(t,`<span class="row">${opts.map((c,i)=>`<button class="dot${L[k]==i?' on':''}" data-set="${k}" data-v="${i}" style="background:${c}" aria-label="${t} ${i+1}"></button>`).join('')}</span>`)
+ :`<p style="margin:14px 0 8px">${t}</p><div class="row">${opts.map((o,i)=>`<button class="bark${L[k]==i?' sel':''}" style="font-size:18px;padding:10px 14px" data-set="${k}" data-v="${i}">${o}</button>`).join('')}</div>`;
+// a stand-in for the real 3D body: it follows every choice
+function figure(){const n=k=>(L[k]-50)/50, skin=SKIN[L.skin], hc=L.age>75?'#c9c4bc':HAIR[L.hair], f=L.sex==1;
+ const bw=(f?78:92)+n('build')*26+(L.kind==1?12:0), arm=20+n('muscle')*9+n('build')*6, hr=(50+n('head')*7), jaw=hr*(.72+n('jaw')*.18+(L.kind==1?.08:0)), chin=hr*(1.08+n('chin')*.14), sy=232+n('neck')*14, k=1+n('height')*.09-(L.kind==1?.05:0), cx=260, cy=165;
+ const back={2:`<path d="M${cx-hr-8} ${cy}Q${cx-hr-30} ${cy+150} ${cx-20} ${cy+150}H${cx+20}Q${cx+hr+30} ${cy+150} ${cx+hr+8} ${cy}Z"/>`,3:`<path d="M${cx+hr-14} ${cy}q60 40 20 80q34 30 4 66q-4 30-22 40q-12-40 4-60q-30-30-6-66z"/>`,4:`<path d="M${cx+hr-10} ${cy-30}q70 0 46 130q-30-20-28-80z"/>`,5:`<path d="M${cx-hr-12} ${cy+50}Q${cx-hr-16} ${cy-70} ${cx} ${cy-hr-14}Q${cx+hr+16} ${cy-70} ${cx+hr+12} ${cy+50}Z"/>`,6:Array.from({length:11},(_,i)=>{const t=Math.PI*(.9+i*.12);return `<circle cx="${cx+Math.cos(t)*(hr+6)}" cy="${cy+Math.sin(t)*(hr+6)}" r="24"/>`}).join('')}[L.style]||'';
+ const top=L.style?`<path d="M${cx-hr} ${cy}Q${cx-hr} ${cy-hr-16} ${cx} ${cy-hr-12}Q${cx+hr} ${cy-hr-16} ${cx+hr} ${cy}Q${cx+hr*.5} ${cy-hr*.62} ${cx} ${cy-hr*.55}Q${cx-hr*.55} ${cy-hr*.62} ${cx-hr} ${cy}Z"/>`:'';
+ return `<svg width="520" height="760" viewBox="0 0 520 760" role="img" aria-label="Your person"><g transform="translate(260 740) scale(${k}) translate(-260 -740)">
+ <ellipse cx="260" cy="742" rx="150" ry="14" fill="#0008"/><g fill="${hc}">${back}</g>
+ <g stroke="${skin}" stroke-linecap="round" fill="none"><path d="M${cx-bw+10} ${sy+30}Q${cx-bw-34} ${sy+140} ${cx-bw-26} ${sy+240}M${cx+bw-10} ${sy+30}Q${cx+bw+34} ${sy+140} ${cx+bw+26} ${sy+240}" stroke-width="${arm}"/><path d="M${cx-38} 540L${cx-48} 726M${cx+38} 540L${cx+48} 726" stroke-width="${arm+20}"/></g>
+ <rect x="${cx-18-n('muscle')*6}" y="${cy+30}" width="${36+n('muscle')*12}" height="${sy-cy-10}" fill="${skin}"/>
+ <path d="M${cx-bw} ${sy+18}Q${cx} ${sy-22} ${cx+bw} ${sy+18}L${cx+bw*(f?.62:.7)} ${sy+170}L${cx+bw*(f?.96:.8)} 560Q${cx} 590 ${cx-bw*(f?.96:.8)} 560L${cx-bw*(f?.62:.7)} ${sy+170}Z" fill="${CLOTH[L.clothes]}" stroke="#c9a877" stroke-width="3" stroke-dasharray="10 12"/>
+ <g fill="${skin}"><circle cx="${cx-hr}" cy="${cy+8}" r="${13+n('ears')*7}"/><circle cx="${cx+hr}" cy="${cy+8}" r="${13+n('ears')*7}"/><path d="M${cx-hr} ${cy-6}C${cx-hr} ${cy-hr-20} ${cx+hr} ${cy-hr-20} ${cx+hr} ${cy-6}Q${cx+hr+n('cheeks')*9} ${cy+26} ${cx+jaw*.82} ${cy+38}Q${cx+jaw*.45} ${cy+chin} ${cx} ${cy+chin}Q${cx-jaw*.45} ${cy+chin} ${cx-jaw*.82} ${cy+38}Q${cx-hr-n('cheeks')*9} ${cy+26} ${cx-hr} ${cy-6}Z"/></g>
+ <g fill="${EYES[L.eyes]}"><circle cx="${cx-19}" cy="${cy}" r="6"/><circle cx="${cx+19}" cy="${cy}" r="6"/></g>
+ <path d="M${cx-32} ${cy-14}q13-7 26-1M${cx+6} ${cy-15}q13-6 26 1" stroke="${hc}" stroke-width="${L.kind==1?9:5}" fill="none" stroke-linecap="round"/>
+ <path d="M${cx} ${cy+2}l${-9-n('noseW')*7} ${22+n('nose')*9}q${9+n('noseW')*7} 8 ${18+n('noseW')*14} 0" stroke="#0005" stroke-width="3" fill="none"/>
+ <path d="M${cx-17-n('mouth')*8} ${cy+44}q${17+n('mouth')*8} 8 ${34+n('mouth')*16} 0" stroke="#8a3f35" stroke-width="${5+n('lips')*3}" fill="none" stroke-linecap="round"/>
+ <g fill="${hc}">${top}</g></g></svg>`}
 let pick=0, renaming=false, sure=false, note='', cur='', back=[];
 const names=Object.keys(S), $=id=>document.getElementById(id);
 function show(n){if(cur&&cur!=n)back.push(cur);cur=S[n]?n:names[0];const[bg,shade,html]=S[n]||S[n=names[0]];$('stage').style.backgroundImage=`url(${BG[bg]})`;$('shade').className=shade;$('screen').innerHTML=html();
@@ -187,11 +221,14 @@ function worlds(label,t){
 $('screen').oninput=e=>{if(e.target.id=='code')code=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(e.target.id=='wn')wname=e.target.value.replace(/[<>"&]/g,'');if(e.target.id=='ws')seed=e.target.value.replace(/[<>"&]/g,'')};
 $('screen').onclick=e=>{
  const t=e.target.closest('button,.seg span,.cord');if(!t)return;
- if(t.matches('.cord')){const r=t.getBoundingClientRect();t.firstElementChild.style.width=Math.round((e.clientX-r.left)/r.width*100)+'%';return}
+ if(t.matches('.cord')){const r=t.getBoundingClientRect(),v=Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*100)));t.firstElementChild.style.width=v+'%';if(t.dataset.l){L[t.dataset.l]=v;show(cur)}return}
  if(t.matches('.seg span')&&t.parentNode.dataset.s)SW[t.parentNode.dataset.s]=[...t.parentNode.children].indexOf(t);
  if(t.matches('.seg span'))return only(t,[...t.parentNode.children],'on');
  const label=(t.childNodes[0]?.textContent||'').trim()||t.textContent.trim();
  if(cur=='Worlds'&&worlds(label,t))return;
+ if(t.dataset.p){part=+t.dataset.p;return show(cur)}
+ if(t.dataset.set){L[t.dataset.set]=+t.dataset.v;return show(cur)}
+ if(label=='Random'&&cur=='Character'){const r=m=>Math.floor(Math.random()*m);for(const k in L)L[k]=r(101);Object.assign(L,{kind:r(3),sex:r(2),style:r(7),hair:r(5),skin:r(5),eyes:r(4),clothes:r(4)});return show(cur)}
  if(t.dataset.o){op=+t.dataset.o;return show(cur)}
  if(label=='Join with code'){if(code.length<6){joinMsg='A code has 6 letters and numbers.';return show(cur)}joinMsg='';return go('Loading')}
  if(label=='Join this world')return go('Loading');
