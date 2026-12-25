@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Last Ember – all menus, redesign</title><style>
+:root{--night:#17120e;--ink:#efe4d0;--dim:#b3a48c;--ember:#e8762e;--tan:#a98257;--hide:#5b4128;--moss:#9dbb6a;--blood:#d0614a;--bark:#e6d8bb;--barkink:#2c2016}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;overflow:hidden;font-family:Arial,'Liberation Sans',sans-serif;color:var(--ink);height:100vh}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;overflow:hidden;background:var(--night) center/cover}
+#shade,#screen{position:absolute;inset:0}
+.left{background:linear-gradient(90deg,#0c0907f5 0,#0c0907d9 38%,#0c090733 70%,#0c090700)}
+.full{background:linear-gradient(#0c0907c7,#0c0907ee 40%,#0c0907fa)}
+.low{background:linear-gradient(#0c0907cc,#0c090700 30%,#0c090700 45%,#0c0907ee)}
+#screen *{position:relative}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
+h1{font-size:44px;font-variant:small-caps;font-weight:400;letter-spacing:1px}
+h2{font-size:26px;font-variant:small-caps;font-weight:400;color:#fbeed7}
+p{color:var(--dim);font-size:19px;line-height:1.5}
+.abs{position:absolute!important}
+.head{position:absolute!important;left:64px;top:44px}.head p{margin-top:4px}
+.x{position:absolute!important;right:56px;top:52px;background:#ffffff14;padding:11px 22px;font-size:18px;border-radius:10px}
+/* the menu list: the chosen line glows like a coal */
+.menu{position:absolute!important;left:64px;display:flex;flex-direction:column;gap:6px}
+.menu button{font-size:34px;font-variant:small-caps;color:var(--dim);padding:6px 0 6px 40px;line-height:1.2}
+.menu button:before{content:'';position:absolute;left:4px;top:50%;width:14px;height:12px;margin-top:-6px;border-radius:55% 40% 60% 45%;background:#3a2d22}
+.menu button:hover,.menu button.on{color:var(--ink)}
+.menu button:hover:before,.menu button.on:before{background:radial-gradient(#ffd08a,var(--ember) 60%,#7a3a16);box-shadow:0 0 16px 5px #e8762e88}
+.menu small{display:block;font-size:17px;font-variant:normal;color:var(--dim)}
+/* choices are strips of birch bark */
+.bark{background:var(--bark);color:var(--barkink);padding:14px 22px;font-size:21px;font-variant:small-caps;clip-path:polygon(0 8%,3% 0,97% 4%,100% 90%,96% 100%,2% 95%);text-align:center}
+.bark small{display:block;font-size:15px;font-variant:normal;color:#6d5234}
+.bark.sel{background:#f3b877}
+.plain{background:#ffffff14;padding:11px 22px;font-size:18px;border-radius:10px;text-align:center}.plain:hover{background:#ffffff2b}
+.go{background:radial-gradient(#8a421a,#4a230f);padding:18px 44px;font-size:28px;font-variant:small-caps;border-radius:40px;box-shadow:0 0 0 3px var(--ember),0 0 30px #e8762e55;text-align:center}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px}
+/* a skin pegged out: where things you handle are laid */
+.hide{position:absolute!important;filter:drop-shadow(0 18px 20px #000a)}
+.hide>svg{position:absolute!important;inset:0;width:100%;height:100%}
+.hide>.in{position:absolute!important;inset:19% 11% 11%}
+.grid{display:grid;grid-template-columns:repeat(var(--c,6),84px);gap:9px;margin-top:14px}
+.cell{width:84px;height:84px;background:#e9d3ad33;border-radius:14px 18px 13px 17px}
+.cell img{width:100%;height:100%;padding:8px;object-fit:contain}
+.cell b{position:absolute!important;right:5px;bottom:2px;font-size:19px;text-shadow:0 0 4px #000,0 0 4px #000}
+.cell.on{box-shadow:inset 0 0 0 3px var(--ember)}
+.tabs{display:flex;gap:30px}.tabs button{font-size:24px;font-variant:small-caps;color:var(--dim);border-bottom:3px solid transparent;padding-bottom:4px}
+.tabs button.on{color:var(--ink);border-color:var(--ember)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:12px 0;border-bottom:2px dashed #c9a87733;font-size:20px}
+.line small{display:block;color:var(--dim);font-size:16px;margin-top:3px}
+.seg{display:flex;gap:4px}.seg span{padding:8px 16px;background:#ffffff0f;border-radius:8px;color:var(--dim);font-size:17px}.seg span.on{background:var(--ember);color:#1b0f06}
+/* a cord with a bead: sliders */
+.cord{width:260px;height:6px;background:#ffffff1f;border-radius:3px}.cord i{position:absolute!important;left:0;top:0;bottom:0;background:var(--tan);border-radius:3px}
+.cord i:after{content:'';position:absolute;right:-11px;top:-8px;width:22px;height:22px;border-radius:50%;background:var(--bark)}
+.input{background:#0007;border-bottom:3px solid var(--tan);padding:12px 4px;font-size:24px;color:var(--dim);width:100%}
+/* notches cut in a bone: skills and counts, like an Ice Age tally stick */
+.bone{width:520px;height:26px;background:linear-gradient(#efe3c6,#c3af88);border-radius:13px 16px 12px 18px}
+.bone i{position:absolute!important;top:3px;width:4px;height:20px;background:#4a3822;border-radius:2px;transform:rotate(6deg)}
+#nav{position:fixed;left:8px;bottom:8px;right:8px;z-index:9;display:flex;gap:4px;flex-wrap:wrap;font-size:12px}
+#nav button{background:#000c;padding:5px 9px;border-radius:4px;text-align:center}#nav button.on{background:var(--ember);color:#000}
+.shot #nav{display:none}
+</style></head><body>
+<main id="stage"><div id="shade"></div><div id="screen"></div></main>
+<nav id="nav" aria-label="Mockup screens"></nav>
+<script>
+const ICON=/*ICONS*/{}, BG=/*BGS*/{};
+const skin=`<svg viewBox="0 0 610 360" preserveAspectRatio="none"><path d="M38 40Q96 6 160 28Q300 4 446 24Q540 0 588 44Q566 100 592 170Q604 240 570 278Q594 330 548 348Q486 322 420 342Q300 356 180 338Q96 362 44 336Q52 292 24 256Q4 180 30 124Q6 80 38 40Z" fill="#6b4a2d" stroke="#2f2013" stroke-width="5"/><path d="M58 58Q180 36 305 42Q440 34 556 54Q546 160 562 240Q546 312 522 322Q340 334 88 318Q40 220 52 160Z" fill="#5b3f27" stroke="#c9a877" stroke-width="2" stroke-dasharray="9 11"/></svg>`;
+const hide=(x,y,w,h,inner)=>`<section class="hide" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${skin}<div class="in">${inner}</div></section>`;
+const at=(x,y,w,inner)=>`<div class="abs" style="left:${x}px;top:${y}px;width:${w}px">${inner}</div>`;
+const head=(t,s='')=>`<header class="head"><h1>${t}</h1>${s?`<p>${s}</p>`:''}</header>`;
+const close=(t='Close (Esc)')=>`<button class="x">${t}</button>`;
+const menu=(y,items,on=0)=>`<div class="menu" style="top:${y}px">${items.map((m,i)=>`<button class="${i==on?'on':''}">${m[0]}${m[1]?`<small>${m[1]}</small>`:''}</button>`).join('')}</div>`;
+const tabs=(a,on=0)=>`<div class="tabs">${a.map((t,i)=>`<button class="${i==on?'on':''}">${t}</button>`).join('')}</div>`;
+const grid=(items,c=6,on=-1)=>`<div class="grid" style="--c:${c}">${items.map((x,i)=>`<button class="cell${i==on?' on':''}">${x?`<img src="${ICON[x[0]]}" alt="${x[0].replace(/_/g,' ')}">${x[1]>1?`<b>${x[1]}</b>`:''}`:''}</button>`).join('')}</div>`;
+const line=(t,ctl,s='')=>`<div class="line"><span>${t}${s?`<small>${s}</small>`:''}</span>${ctl}</div>`;
+const seg=(a,on)=>`<span class="seg">${a.map((t,i)=>`<span class="${i==on?'on':''}">${t}</span>`).join('')}</span>`;
+const cord=v=>`<span class="cord"><i style="width:${v}%"></i></span>`;
+const btn=(t,c='plain')=>`<button class="${c}">${t}</button>`;
+const BAG=[['cooked_meat',4],['flint',7],['flint_blade',2],['hide',3],['berries',9],['bone',5],['antler',1],['bone_needle',1],['hazelnuts',8],['log',3],['chanterelle',5],['feather',6],null,null,null,null,null,null];
+
+// name: [background, shade, html]
+const S={
+'Main menu':['campfire','left',()=>`<div class="abs" style="left:64px;top:90px"><h1 style="font-size:92px;letter-spacing:6px">Last Ember</h1><p>The last ember is all that stands between you and the night.</p></div>`
+ +menu(300,[['Continue','Winter camp, day 14, night'],['Play'],['Play online'],['Settings'],["What's new"],['Quit']])
+ +at(1220,52,330,`<div class="row" style="justify-content:flex-end">${btn('Account: sign in')}</div>`)+at(64,850,400,'<p>Version 0.4.3.0</p>')],
+'Worlds':['river','full',()=>head('Your worlds','Every journey has its own world and its own save.')+close('Back')
+ +at(64,170,820,['Winter camp|Day 14, winter. Friends with the code. Saved 2 hours ago|1','River of herds|Day 41, summer. Only you. Saved yesterday','First night|Day 2, autumn. Only you. Saved last week'].map(w=>{const[n,s,on]=w.split('|');return `<div class="row" style="padding:20px 24px;margin-bottom:12px;border-radius:16px;background:${on?'#e8762e22;box-shadow:inset 4px 0 var(--ember)':'#ffffff0d'}"><div style="flex:1"><h2>${n}</h2><p>${s}</p></div></div>`}).join('')
+   +`<div class="row" style="margin-top:12px">${btn('New world','bark')}${btn('Import world')}${btn('Deleted worlds')}</div>`)
+ +hide(960,150,580,700,`<h2>Winter camp</h2><p>Health 82. 6 things built. 3 people with you.</p><div class="row" style="margin:14px 0">${btn('Play','go')}${btn('Online','plain')}</div><div class="col" style="max-width:300px;gap:6px">${btn('Who may play')}${btn('Backups')}${btn('Rename')}${btn('Export')}${btn('<span style="color:var(--blood)">Delete</span>')}</div>`)],
+'New world':['rays','left',()=>head('A new world','Nobody has walked it yet.')+close('Back')
+ +at(64,170,620,`<div class="col" style="gap:30px"><label><p>World name</p><div class="input">Give this world a name</div></label><label><p>World seed</p><div class="input">random</div></label><div><p style="margin-bottom:10px">Difficulty</p><div class="row">${btn('Gentle<small>more food, milder cold</small>','bark')}${btn('Normal<small>as the Ice Age was</small>','bark sel')}${btn('Hard<small>long winters</small>','bark')}${btn('True survival<small>one life</small>','bark')}</div></div><div>${btn('Create world','go')}</div></div>`)],
+'Who may play':['friends','full',()=>head('Who may play?','Change it any time.')+close('Back')
+ +at(360,190,880,`<div class="row" style="justify-content:center;gap:18px">${btn('Only me<small>works offline</small>','bark')}${btn('Friends<small>with your code</small>','bark sel')}${btn('Everyone<small>public list</small>','bark')}</div><div style="margin-top:40px">${line('Open while you are away',seg(['No','Yes'],0),'Friends can play it without you')}${line('Fighting between players',seg(['Off','On'],0))}${line("Players may take apart each other's buildings",seg(['No','Yes'],1))}${line('Code for friends','<span class="row"><b style="font-size:34px;letter-spacing:8px">K7QF2M</b>'+btn('Copy')+'</span>')}</div>`)],
+'Join online':['friends','left',()=>head('Join a game')+close('Back')
+ +at(64,160,640,`<div class="row"><div class="input" style="flex:1">Friend's code</div>${btn('Join','go')}</div><h2 style="margin:44px 0 10px">Open worlds</h2>${[['The long winter','Tamar, 2 here'],['Mammoth valley','Noam, 4 here'],['Quiet river','Aru, 1 here']].map(w=>line(w[0],btn('Join'),w[1])).join('')}`)],
+'Character':['hunters','low',()=>head('Who are you?','Drag to turn.')+close('Back')
+ +hide(980,100,570,690,`${tabs(['Kind','Body','Face','Hair'])}<div class="col" style="margin-top:22px">${btn('Homo sapiens<small>learns fast, tires sooner</small>','bark sel')}${btn('Neanderthal<small>strong, bears cold</small>','bark')}${btn('Denisovan<small>at home in high places</small>','bark')}</div><div style="margin-top:16px">${line('Man or woman',seg(['Man','Woman'],1))}${line('Age',cord(30))}${line('Weight',cord(45))}</div>`)
+ +at(980,810,570,`<div class="row" style="justify-content:flex-end">${btn('Random')}${btn('This is me','go')}</div>`)],
+'Pause':['tribe','left',()=>head('Camp is quiet','Day 14, winter, night')+menu(230,[['Resume'],['Statistics'],['Settings'],['Backups'],['Save and leave']])+at(64,840,500,'<p>Esc: back to the fire</p>')],
+'Settings':['moon','full',()=>head('Settings')+close()
+ +at(64,150,300,menu(0,[['Graphics'],['Controls'],['Sound'],['Guide'],['Learn Ember','beta'],['Updates']]).replace('class="menu"','class="menu" style="position:relative!important;left:0"').replace('style="top:0px"',''))
+ +at(440,140,1000,line('Quality',seg(['Low','Medium','High','Ultra'],2),'Sets everything below at once')+line('Render scale',cord(80))+line('Auto resolution (keeps 30 FPS)',seg(['Off','On'],1))+line('Shadows',seg(['Off','Low','High'],2))+line('Water detail',seg(['Low','High'],1))+line('View distance',cord(65))+line('Grass',cord(50))+line('Advanced shaders (heavy)',seg(['Off','On'],0))+line('Show FPS',seg(['Off','On'],0)))],
+'Backups':['storm','full',()=>head('Backups','Also made by themselves: every dawn and before danger.')+close('Back')
+ +at(360,180,880,[['Before the big hunt','Day 13. Health 90. 14 things in the bag'],['Dawn','Day 12. Health 64. 11 things'],['Dawn','Day 11. Health 88. 9 things']].map(b=>line(b[0],`<span class="row">${btn('Go back to it')}${btn('New world from it')}${btn('Save to file')}</span>`,b[1])).join('')+`<div class="row" style="margin-top:26px">${btn('Back up now','bark')}</div>`+line('Automatic: keep of each kind',seg(['3','5','10'],1),'12 MB on this computer'))],
+'Updates':['mammoths','full',()=>head('Version','0.4.3.0, playing now')+close('Back')
+ +at(64,180,700,[['0.4.3.0','Playing now',''],['0.4.2.0','On this computer','Play'],['0.4.1.0','214 MB','Download']].map(v=>line('Version '+v[0],v[2]?btn(v[2]):'<span style="color:var(--moss)">newest</span>',v[1])).join(''))
+ +at(880,180,620,`<h2>Updates</h2>${line('Download speed',seg(['No limit','Set'],0))}${line('Only between',seg(['Any time','Night'],0))}${line('Each version has its own worlds',seg(['No','Yes'],1))}<div class="row" style="margin-top:24px">${btn('Check for updates','bark')}${btn('Problems after an update? Previous version')}</div>`)],
+"What's new":['herd','full',()=>head("What's new in 0.4.4.0")+close('Continue')
+ +hide(64,450,900,360,`<h2>A new swap screen</h2><p>Lay things on the skins, watch the balance, hold to swap. Ideas and mushroom knowledge can be traded too.</p><div class="row" style="margin-top:26px">${btn('Try it now','go')}</div>`)
+ +at(1010,640,540,`<div class="row">${['friends','tribe','campfire'].map((k,i)=>`<img src="${BG[k]}" alt="" style="width:170px;height:100px;object-fit:cover;border-radius:10px;opacity:${i?0.5:1}">`).join('')}</div>`)],
+'Bag':['campfire','full',()=>head('Your bag','Carrying 12.4 of 30 kg')+close()
+ +at(64,160,620,`<h2>In hand</h2>${grid([['flint_blade'],['arrow',12],['log',3],['cooked_meat',4],['basket'],null],6,0)}<h2 style="margin-top:34px">In the bag</h2>${grid(BAG,6,3)}`)
+ +hide(720,150,500,700,`<div style="text-align:center"><img src="${ICON.cooked_meat}" alt="" style="width:140px;height:140px;object-fit:contain"><h2>Cooked meat</h2><p>Food. 0.4 kg</p></div>${line('Hunger','<b style="color:var(--moss)">+28</b>')}${line('Spoils in','<b>2.5 days</b>')}<div class="row" style="justify-content:center;margin-top:20px">${btn('Eat','go')}${btn('Drop')}</div>`)
+ +at(1270,190,280,`<h2>Body</h2>${line('Air','<b>cool</b>')}${line('Fur cloak','<b>+6°</b>')}${line('Hands','<b>bare</b>')}${line('Left leg','<b style="color:var(--blood)">cut</b>','heals in 2 days')}`)],
+'Crafting':['hunters','full',()=>head('Make','What your hands know.')+close()
+ +at(64,160,620,`${tabs(['Can make now','Tools','Clothing','Camp'])}<div class="input" style="margin:18px 0 8px">Search by name...</div>`+[['flint_blade','Flint blade','',1],['fur_coat','Fur coat'],['arrow','Arrows'],['basket','Basket'],['bone_needle','Bone needle']].map(r=>`<div class="row" style="padding:10px 14px;border-radius:12px;margin-bottom:6px;background:${r[3]?'#e8762e2e':'#ffffff0d'}"><img src="${ICON[r[0]]}" alt="" style="width:58px;height:58px;object-fit:contain"><h2>${r[1]}</h2></div>`).join(''))
+ +hide(760,180,760,560,`<h2>Flint blade</h2><p>A sharp edge for cutting meat and hide.</p><div class="row" style="margin-top:16px;justify-content:center;gap:40px">${[['flint','Flint','7 of 2'],['antler','Antler, to strike with','1 of 1'],['hide','Any hide','3 of 1']].map(n=>`<div style="text-align:center;width:150px"><img src="${ICON[n[0]]}" alt="" style="width:110px;height:110px;object-fit:contain"><p style="color:var(--ink)">${n[1]}</p><p style="color:var(--moss)">${n[2]}</p></div>`).join('')}</div><div class="row" style="justify-content:center;margin-top:18px">${btn('Hold to make','go')}</div>`)],
+'Skills':['rays_mist','full',()=>head('Skills','What you practise shapes what you become. Every cut is a level.')+close()
+ +at(64,160,1100,[['Creativity',4],['Perception',6],['Strength',3],['Stamina',5],['Swimming',1],['Hunting',7],['Fire',8],['Healing',2]].map(([n,l])=>`<div class="row" style="gap:40px;padding:17px 0"><h2 style="width:220px">${n}</h2><div class="bone">${Array.from({length:l},(_,i)=>`<i style="left:${34+i*46+(i>4?16:0)}px"></i>`).join('')}</div><p>Level ${l} of 10</p></div>`).join(''))
+ +at(1240,170,300,`<p>Swimming grows when you swim, fire when you tend it.</p><div class="row" style="margin-top:20px">${btn('Change look')}</div>`)],
+'Statistics':['moon','full',()=>head('Your story so far','14 days alive')+close('Back')
+ +at(360,180,880,[['Time alive','6 h 12 min'],['Distance walked','31 km'],['Animals hunted','9'],['Fires lit','23'],['Things made','57'],['Times wounded','4'],['People who joined you','3'],['Nights without fire','1']].map(s=>line(s[0],`<b style="font-size:28px">${s[1]}</b>`)).join(''))],
+'Technology':['cave','full',()=>head('What you have found out','Knowledge grows from what you discover. 9 of 24 found.')+close()
+ +at(64,160,1060,`<svg class="abs" width="1060" height="620" viewBox="0 0 1060 620" style="left:0;top:0" fill="none" stroke="#c96a3a" stroke-width="5" stroke-linecap="round" opacity=".6"><path d="M150 90Q260 80 320 170M150 90Q240 260 320 330M470 170Q560 150 640 100M470 170Q560 220 640 260M470 330Q560 340 640 420M790 260Q860 290 900 330"/></svg>`
+   +[[20,50,'Flint blade',2],[20,470,'Ember carrier',2],[320,140,'Spear',2],[320,300,'Bone needle',2],[640,60,'Bow',1],[640,220,'Fur coat',2],[640,400,'Snare',1],[900,300,'Tent',0]].map(([x,y,n,k])=>`<button class="abs bark${n=='Fur coat'?' sel':''}" style="left:${x}px;top:${y}px;width:150px;height:74px;${k==0?'opacity:.3':k==1?'opacity:.7':''}">${k?n:'?'}<small>${['not found','can learn','known'][k]}</small></button>`).join(''))
+ +hide(1150,170,400,560,`<h2>Fur coat</h2><p>Known. Keeps the cold off.</p>${line('Needed first','<b>Bone needle</b>')}${line('Hide','<b>3</b>')}${line('Bone needle','<b>1</b>')}<div class="row" style="margin-top:30px">${btn('Make','go')}</div>`)],
+'Tea':['hotspring','left',()=>head('Make tea','Pick up to three, in order.')+close('Cancel')
+ +at(64,160,640,`<h2>In your bag</h2>${grid([['berries',9],['chanterelle',5],['birch_bark',5],['fat',4],['morel',3],['hazelnuts',8]],6)}`)
+ +hide(64,330,640,380,`<div style="text-align:center"><h2>Into the hot water</h2><div class="row" style="justify-content:center">${grid([['berries'],['birch_bark'],null],3)}</div><p style="margin-top:22px">Warms you, quenches thirst, calms.</p><div class="row" style="justify-content:center;margin-top:20px">${btn('Brew','go')}</div></div>`)],
+'Carving':['cave','full',()=>head('Carve into the bark','Draw with your finger or the mouse.')+close('Cancel')
+ +at(500,160,600,`<div style="height:520px;background:#e6d8bb;border-radius:30px 44px 28px 50px"><svg viewBox="0 0 600 520" fill="none" stroke="#5a3d22" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M150 330Q160 210 270 200Q400 170 440 260Q480 270 490 330M190 330v80M250 340v70M380 335v75M440 320v80M150 290Q90 300 100 390"/></svg></div><div class="row" style="justify-content:center;margin-top:24px">${btn('Clear')}${btn('Carve','go')}</div>`)],
+'Loading':['mammoths','low',()=>at(64,700,900,`<h1>Winter camp</h1><p>A hide is warmer with the hair turned in.</p><div class="cord" style="width:900px;margin-top:24px"><i style="width:62%"></i></div><p style="margin-top:20px">Making the land...</p>`)+close('Back')],
+'Death':['storm','full',()=>`<div class="abs" style="left:0;right:0;top:210px;text-align:center"><div style="width:120px;height:60px;margin:0 auto 30px;border-radius:50%;background:radial-gradient(#7a6a5c,#2a231d 70%,transparent)"></div><h1 style="font-size:80px">The fire went out</h1><p style="font-size:24px">The cold took you on day 14.</p><p>Your things lie where you fell.</p><div class="row" style="justify-content:center;margin-top:60px">${btn('Wake up','go')}${btn('Main menu')}</div></div>`],
+'Learn Ember':['campfire','full',()=>head('Learn Ember','Fire level 3. 4 sparks to the next.')+close()
+ +hide(440,180,720,560,`<div style="text-align:center"><p>Streak 5, best 12</p><h1 style="font-size:88px;margin:26px 0">7 × 8 = ?</h1><div class="input" style="width:240px;margin:0 auto">Type a number</div><div class="row" style="justify-content:center;margin-top:44px">${btn('Show a hint')}${btn('Check answer','go')}</div></div>`)],
+'Guide tip':['river','low',()=>at(1010,90,540,`<div class="bark" style="text-align:left;font-variant:normal;padding:26px 30px"><small>Guide 3 of 12</small><h2 style="color:var(--barkink);margin:6px 0">Find water</h2>Walk down to the river and hold E to drink.<small style="margin-top:14px">Press Space: got it</small></div>`)],
+};
+const names=Object.keys(S), $=id=>document.getElementById(id);
+function show(n){const[bg,shade,html]=S[n]||S[n=names[0]];$('stage').style.backgroundImage=`url(${BG[bg]})`;$('shade').className=shade;$('screen').innerHTML=html();
+ [...$('nav').children].forEach(b=>b.classList.toggle('on',b.textContent==n))}
+names.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>show(n);$('nav').append(b)});
+const fit=()=>$('stage').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1600,innerHeight/900)})`;
+onresize=fit;fit();
+if(location.search=='?shot')document.body.className='shot';
+show(decodeURIComponent(location.hash.slice(1)));
+onhashchange=()=>show(decodeURIComponent(location.hash.slice(1)));
+</script></body></html>
