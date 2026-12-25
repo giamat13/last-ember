@@ -113,9 +113,23 @@ namespace LastEmber.Net
                 }
                 // only their own character goes to them
                 var mine = guestIds.TryGetValue(guest, out var id) ? GuestSave.Find(known, id) : null;
+                data.here = WhoIsHere(guest, data, known);
                 data.guests = mine != null ? new List<GuestSave> { mine } : new List<GuestSave>();
                 CoopNet.Send(WorldChannel, SaveStore.ToText(data), guest);
             }
+        }
+
+        // Host: the others in the world and their clothes, for the joining friend's loading screen.
+        private List<HereSave> WhoIsHere(ulong joining, SaveData data, List<GuestSave> known)
+        {
+            var here = new List<HereSave>();
+            foreach (var avatar in CoopAvatar.All)
+            {
+                if (avatar == null || !avatar.IsSpawned || avatar.OwnerClientId == joining) continue;
+                var body = avatar.IsOwner ? data.player : guestIds.TryGetValue(avatar.OwnerClientId, out var id) ? GuestSave.Find(known, id)?.player : null;
+                here.Add(new HereSave { name = avatar.PlayerName, body = body?.wornBody, head = body?.wornHead });
+            }
+            return here;
         }
 
         // Host: show them why, then cut the line even if their game ignores it.

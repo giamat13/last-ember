@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using LastEmber.Core;
 using LastEmber.Net;
@@ -26,6 +25,9 @@ namespace LastEmber.UI
         private SettingsPanel settings;
 
         private TextMeshProUGUI loading;
+        private MenuBackground background;
+        private Button continueButton;
+        private readonly List<Texture2D> rowPictures = new List<Texture2D>();
         private TextMeshProUGUI worldMessage;
         private TextMeshProUGUI createMessage;
         private TMP_InputField worldNameField;
@@ -43,6 +45,7 @@ namespace LastEmber.UI
             canvas.transform.SetParent(transform, false);
             root = (RectTransform)canvas.transform;
 
+            background = MenuBackground.Create(root);
             BuildMainScreen();
             BuildWorldsScreen();
             BuildCreateScreen();
@@ -112,7 +115,8 @@ namespace LastEmber.UI
                 UISnow.Add(root);
             }
 
-            UIFactory.Button("Play", main, Loc.Get("world.menu.play"), ShowWorlds, 390f, 66f, 30f);
+            continueButton = UIFactory.Button("Continue", main, "", Continue, 390f, 78f, 30f);
+            UIFactory.Button("Play", main, Loc.Get("world.menu.play"), ShowWorlds, 390f, 58f, 26f);
             UIFactory.Button("Online", main, Loc.Get("coop.join"), ShowOnline, 390f, 58f, 26f);
             accountButton = UIFactory.Button("Account", main, Loc.Get("account.button.out"), ShowAccount, 390f, 58f, 26f);
             UIFactory.Button("Settings", main, Loc.Get("menu.settings"), ShowSettings, 390f, 58f, 26f);
@@ -228,7 +232,26 @@ namespace LastEmber.UI
             createScreen.gameObject.SetActive(false);
             if (settings != null) settings.gameObject.SetActive(false);
             loading.text = "";
+
+            var last = WorldLibrary.GetWorlds().FirstOrDefault(); // the last one played is first
+            background.Show(last);
+            continueButton.gameObject.SetActive(last != null);
+            if (last != null) continueButton.SetLabel($"{Loc.Get("menu.last")}\n<size=60%><noparse>{last.name}</noparse>  ·  {DaysText(last)}</size>");
         }
+
+        /// <summary>Straight into the world played last. Signed in: a newer copy from another computer comes down first.</summary>
+        private async void Continue()
+        {
+            ShowWorlds(); // its messages are shown there
+            float giveUp = Time.unscaledTime + ContinueWaitSeconds;
+            while (downloading && Time.unscaledTime < giveUp) await Task.Yield();
+            if (this == null || worldsScreen == null || !worldsScreen.gameObject.activeSelf || modal != null) return; // went elsewhere meanwhile
+            var last = WorldLibrary.GetWorlds().FirstOrDefault();
+            if (last != null) StartWorld(last);
+        }
+
+        private const float ContinueWaitSeconds = 6f;
+        private bool downloading;
 
         private void ShowWorlds()
         {
@@ -252,7 +275,10 @@ namespace LastEmber.UI
             worldMessage.text = Loc.Get("cloud.syncing");
             try
             {
-                int changed = await LastEmber.Net.CloudWorlds.Sync();
+                downloading = true;
+                int changed;
+                try { changed = await LastEmber.Net.CloudWorlds.Sync(); }
+                finally { downloading = false; }
                 if (worldsScreen == null || !worldsScreen.gameObject.activeSelf) return;
                 worldMessage.text = Loc.Get("cloud.synced");
                 if (changed > 0 && modal == null) RefreshWorldList();
@@ -294,6 +320,7 @@ namespace LastEmber.UI
         private void RefreshWorldList()
         {
             foreach (Transform child in worldListContent) Destroy(child.gameObject);
+            ForgetRowPictures();
 
             var entries = WorldLibrary.GetWorlds();
             if (entries.Count == 0)
@@ -310,6 +337,12 @@ namespace LastEmber.UI
             foreach (var entry in entries) CreateWorldRow(entry);
         }
 
+        private void ForgetRowPictures()
+        {
+            foreach (var picture in rowPictures) Destroy(picture);
+            rowPictures.Clear();
+        }
+
         private void CreateWorldRow(WorldRecord world)
         {
             var rowImage = UIFactory.Image("World_" + world.id, worldListContent,
@@ -321,29 +354,38 @@ namespace LastEmber.UI
             le.preferredHeight = 124f;
             le.minHeight = 124f;
 
+            var frame = UIFactory.Image("PictureFrame", row, new Color(0f, 0f, 0f, 0.5f));
+            frame.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(12f, 0f), new Vector2(178f, 100f));
+            var picture = WorldPictures.Load(WorldLibrary.FolderOf(world.id), false);
+            if (picture != null)
+            {
+                rowPictures.Add(picture);
+                var raw = UIFactory.Rect("Picture", frame.transform).Stretch().gameObject.AddComponent<RawImage>();
+                raw.texture = picture;
+                raw.raycastTarget = false;
+            }
+
             var name = UIFactory.Text("WorldName", row, world.alwaysOpen ? $"{world.name}   <size=65%><color=#7FD36B>{Loc.Get("world.online")}</color></size>" : world.name, 29f, UIFactory.Ink, TextAlignmentOptions.Left);
             name.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
             name.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0.48f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(28f, 20f), new Vector2(0f, 42f));
+                new Vector2(208f, 20f), new Vector2(-250f, 42f));
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.overflowMode = TextOverflowModes.Ellipsis;
 
             var details = UIFactory.Text("WorldDetails", row, WorldDetails(world), 18f, UIFactory.InkDim, TextAlignmentOptions.Left);
             details.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0.48f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(30f, -22f), new Vector2(0f, 34f));
+                new Vector2(210f, -22f), new Vector2(-250f, 34f));
             details.textWrappingMode = TextWrappingModes.NoWrap;
+            details.enableAutoSizing = true;
+            details.fontSizeMax = 18f;
+            details.fontSizeMin = 12f;
 
             var actions = UIFactory.Rect("WorldActions", row);
             actions.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
                 new Vector2(-14f, 0f), new Vector2(704f, 60f));
             UIFactory.HorizontalList(actions, 7f, TextAnchor.MiddleRight);
             var privacy = WorldLibrary.PrivacyOf(world);
-            UIFactory.Button("Play", actions, Loc.Get("world.play"), () =>
-            {
-                if (privacy == WorldPrivacy.Solo) PlayWorld(world);
-                else if (world.alwaysOpen && !string.IsNullOrEmpty(world.cloudId)) WithName(() => OpenShared(world.cloudId));
-                else WithName(() => HostWorld(world, privacy == WorldPrivacy.Public));
-            }, 111f, 52f, 19f);
+            UIFactory.Button("Play", actions, Loc.Get("world.play"), () => StartWorld(world), 111f, 52f, 19f);
             UIFactory.Button("Backups", actions, Loc.Get("backup.button"), () => ShowBackups(world), 111f, 52f, 16f);
             UIFactory.Button("Privacy", actions, Loc.Get(PrivacyKey(privacy, world.alwaysOpen)), () => ShowPrivacy(world), 111f, 52f, 16f);
             UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 111f, 52f, 18f);
@@ -351,13 +393,22 @@ namespace LastEmber.UI
             UIFactory.Button("Delete", actions, Loc.Get("world.delete"), () => ShowDelete(world), 111f, 52f, 18f);
         }
 
+        private void StartWorld(WorldRecord world)
+        {
+            var privacy = WorldLibrary.PrivacyOf(world);
+            if (privacy == WorldPrivacy.Solo) PlayWorld(world);
+            else if (world.alwaysOpen && !string.IsNullOrEmpty(world.cloudId)) WithName(() => OpenShared(world.cloudId));
+            else WithName(() => HostWorld(world, privacy == WorldPrivacy.Public));
+        }
+
+        private static string DaysText(WorldRecord world) => string.IsNullOrEmpty(world.savedAtUtc)
+            ? Loc.Get("world.notstarted")
+            : Loc.Format("world.days", Math.Max(1, (int)Math.Floor(world.totalHours / 24.0) + 1));
+
         private static string WorldDetails(WorldRecord world)
         {
             string humanKey = "human." + HumanTypes.Parse(world.species).ToString().ToLowerInvariant() + ".name";
-            string progress = string.IsNullOrEmpty(world.savedAtUtc)
-                ? Loc.Get("world.notstarted")
-                : Loc.Format("world.days", Math.Max(1, (int)Math.Floor(world.totalHours / 24.0) + 1));
-            return Loc.Format("world.details", world.seed, Loc.Get(humanKey), progress);
+            return Loc.Format("world.details", world.seed, Loc.Get(humanKey), DaysText(world));
         }
 
         private void PlayWorld(WorldRecord world)
@@ -930,7 +981,11 @@ namespace LastEmber.UI
             WhatsNew.Place(UIFactory.Button("Back", panel, Loc.Get("menu.back"), CloseModal, 240f, 56f, 22f), 0.5f, 0f, 30f, 240f);
         }
 
-        private void OnDestroy() => LastEmber.Net.Cloud.Changed -= ShowAccountName;
+        private void OnDestroy()
+        {
+            LastEmber.Net.Cloud.Changed -= ShowAccountName;
+            ForgetRowPictures();
+        }
 
         private async void ResumeAccount()
         {
@@ -1035,18 +1090,16 @@ namespace LastEmber.UI
 
         private void ShowError(SaveResult result) => loading.text = Loc.Get("save.error." + result);
 
-        private const int TipCount = 11;   // tip.0 .. tip.10 in Loc.cs
-
         private void LoadWorld()
         {
-            loading.text = Loc.Get("world.loading") + "\n" + Loc.Get("tip." + UnityEngine.Random.Range(0, TipCount));
+            loading.text = "";
             main.gameObject.SetActive(false);
             worldsScreen.gameObject.SetActive(false);
             createScreen.gameObject.SetActive(false);
             if (settings != null) settings.gameObject.SetActive(false);
             CloseModal();
             GameEvents.ClearAll();
-            SceneManager.LoadSceneAsync(worldScene);
+            LoadingScreen.Show(SaveService.Pending, worldScene);
         }
     }
 }

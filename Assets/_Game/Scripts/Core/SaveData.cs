@@ -55,6 +55,15 @@ namespace LastEmber.Core
         public List<WornSave> worn = new List<WornSave>();
         public List<CarvingSave> carvings = new List<CarvingSave>();
         public List<HintSave> hints = new List<HintSave>(); // the player's world hints (old saves: empty)
+        public List<HereSave> here = new List<HereSave>(); // only in the copy sent to a friend who joins: always empty in files
+    }
+
+    /// <summary>Someone who is in the world right now, for the loading screen of a friend who joins.</summary>
+    [Serializable]
+    public class HereSave
+    {
+        public string name;
+        public string body, head; // item ids they wear
     }
 
     /// <summary>A co-op guest's character, kept in the host's world so it waits for them.</summary>

@@ -6960,6 +6960,95 @@ MonoBehaviour:
     m_Localized: Sure? Click again
     m_Metadata:
       m_Items: []
+  - m_Id: 720380716036096
+    m_Localized: A new world
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784832
+    m_Localized: Day {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784833
+    m_Localized: Joining your friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784834
+    m_Localized: 'In the world now:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784835
+    m_Localized: no warm clothes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784836
+    m_Localized: The fire is burning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784837
+    m_Localized: The fire is almost out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784838
+    m_Localized: Only embers are left of the fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784839
+    m_Localized: The fire is out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784840
+    m_Localized: Gather stones and sticks. You want a fire before the first night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784841
+    m_Localized: You are cold. Get to a fire before anything else.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784842
+    m_Localized: You are thirsty. Find water before you go far.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784843
+    m_Localized: You are hungry. Find food before the next hard work.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784844
+    m_Localized: You are wounded. Stay away from big animals until it heals.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784845
+    m_Localized: Your leg is broken. A splint of sticks and rope helps it mend.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784846
+    m_Localized: The fire is almost out. Put wood on it first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784847
+    m_Localized: There are still embers in the fire. Wood on them now brings it back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784848
+    m_Localized: It is winter and you wear nothing warm. Make clothes from hide or
+      fur.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784849
+    m_Localized: You are tired. Sleep in a bed before the next hunt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784850
+    m_Localized: Winter is close. Smoke meat and gather wood while you can.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784851
+    m_Localized: It is night. Stay near the fire and listen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721467359539200
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

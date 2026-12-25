@@ -368,6 +368,32 @@ public static class SiteShots
         return await Take(name, 1f, hands);
     }
 
+    /// <summary>The loading screen's pictures of one season: low sun, daylight and night. Room is left at the bottom and left for its texts.</summary>
+    public static async Task<string> Loading(int season, int time)
+    {
+        float snow = season == 3 ? 35 : 0.01f; // not 0: early spring still has its own snow
+        string animal = Animals + (season == 1 || season == 3 ? "PF_Mammoth.prefab" : "PF_Reindeer.prefab");
+        string name = "loading_" + ((Season)season).ToString().ToLowerInvariant() + "_" + new[] { "low", "day", "night" }[time], s;
+        zoom = 55f;
+        if (time == 0)
+        {
+            s = await Golden(season, 46, 60, 40f, 0, 7f); Weather.ForcedDepth = snow / 100f;
+            Place(animal, 16f, 5f, 110); Place(animal, 24f, 1f, 100); Place(animal, 30f, 9f, 80);
+        }
+        else if (time == 1)
+        {
+            s = await Begin(season, 10.5f, season == 3 ? "Snow" : season == 2 ? "Cloudy" : "Clear", snow, 0f, -1835, -701, 0, 1);
+            var sun = -RenderSettings.sun.transform.forward; Face(Mathf.Atan2(sun.x, sun.z) * Mathf.Rad2Deg + 110f, 1);
+            Place(animal, 18f, 4f, 90); Place(animal, 25f, 8f, 70);
+        }
+        else
+        {
+            s = await Begin(season, 23f, "Clear", snow, 0.9f, -1835, -701, 200, 1);
+            Place(Structures + "PF_LeanTo.prefab", 9.5f, 4.6f, 200); // no fire: the loading screen has its own
+        }
+        return s + await Take(name, 5f, false);
+    }
+
     // ---------- helpers ----------
 
     /// <summary>The afternoon hour when the sun stands this many degrees over the horizon.</summary>

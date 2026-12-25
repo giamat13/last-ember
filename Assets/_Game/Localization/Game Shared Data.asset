@@ -6619,6 +6619,94 @@ MonoBehaviour:
     m_Key: world.deleted.sure
     m_Metadata:
       m_Items: []
+  - m_Id: 720380716036096
+    m_Key: load.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784832
+    m_Key: load.day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784833
+    m_Key: load.joining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784834
+    m_Key: load.here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784835
+    m_Key: load.noclothes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784836
+    m_Key: load.fire.burning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784837
+    m_Key: load.fire.almostout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784838
+    m_Key: load.fire.embers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784839
+    m_Key: load.fire.out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784840
+    m_Key: tip.state.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784841
+    m_Key: tip.state.cold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784842
+    m_Key: tip.state.thirsty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784843
+    m_Key: tip.state.hungry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784844
+    m_Key: tip.state.wounded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784845
+    m_Key: tip.state.leg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784846
+    m_Key: tip.state.fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784847
+    m_Key: tip.state.embers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784848
+    m_Key: tip.state.winter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784849
+    m_Key: tip.state.tired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784850
+    m_Key: tip.state.autumn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 720380753784851
+    m_Key: tip.state.night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 721467359539200
+    m_Key: menu.last
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
