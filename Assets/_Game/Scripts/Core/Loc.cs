@@ -307,6 +307,8 @@ namespace LastEmber.Core
             {"cloud.error.NAME_TAKEN", "Someone already has this name."},
             {"cloud.error.SIGNED_OUT", "Sign in first (main menu, Account)."},
             {"cloud.error.PERMISSION_DENIED", "Not allowed."},
+            {"coop.joinfailed", "COULD NOT JOIN"},
+            {"coop.notfound", "This game could not be joined. The code may be wrong, or the game is closed or full.\nCheck your internet connection too."},
             {"coop.failed", "Could not go online: {0}"},
             {"coop.code", "Friends join with code: {0}   ({1} here)"},
             {"coop.version", "This world needs another version of the game. All players need the same one."},

@@ -3,6 +3,7 @@
 Phase 2 – Prototype ("is it fun?"). Updated 2026-12-08.
 
 ## Done
+- **Joining screen (2026-12-25, branch `phase-5-tribe`):** seen in the editor: the screen, Back, joining again, a wrong code. Not tested: a real join with a friend.
 - **People do everything (#70, 2026-12-25, branch `phase-5-tribe`):** jobs, work, cooking, crafting, building, traps, fishing, hunting, trade window. Seen in the editor: camp built, meat cooked, a reindeer killed by two hunters, a carcass cut up. Not checked: co-op, FPS, fishing.
 - **Versions, hand-over, menu navigation (2026-12-25, branch `phase-5-tribe`):** see DECISIONS. Seen in the editor: the version list, the question before playing, jumping between buttons. Not tested in a real build: downloading and opening a version, the old portable copy opening the installed game, a real gamepad.
 - **Tribe, stage 1 first part (#70, #81, 2026-12-25, branch `phase-5-tribe`):** people in need turn up, join when helped, follow / wait / live, eat, freeze, sleep, fight, die, leave; saved; shown to co-op guests. `spawn person`, `person ...`, `find person`. Compiled; not tried in game. Placeholders: no own animations yet (crouch and lying are the existing code poses), the call for help is the players' shout, talents other than hunting do nothing until stage 2. FPS cost not measured.

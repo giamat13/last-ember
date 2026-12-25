@@ -592,30 +592,71 @@ namespace LastEmber.UI
             finally { coopBusy = false; }
         }
 
-        private async void JoinFriend(string code)
+        private int joinRun; // the join on screen now; an older one was given up
+        private bool joinEnding; // given up, and not finished closing
+
+        /// <summary>Joining, on the loading screen until the world opens, it fails or the player goes back.
+        /// "still" throws when they did.</summary>
+        private async void StartJoin(Func<Action, Task> join)
         {
-            if (coopBusy || string.IsNullOrWhiteSpace(code)) return;
-            code = code.Trim().ToUpperInvariant();
-            if (await IsSharedWorld(code)) { OpenShared(code); return; }
-            if (coopBusy) return;
-            coopBusy = true;
+            if (coopBusy && !joinEnding) return;
             CloseModal();
-            loading.text = Loc.Get("coop.joining");
-            try
+            loading.text = "";
+            int run = ++joinRun;
+            LoadingScreen.Join(Loc.Get("coop.joining"), () =>
             {
+                joinRun++;
+                joinEnding = coopBusy;
+                LoadingScreen.StopJoining();
+            });
+            while (coopBusy) await Task.Delay(100);
+            if (run != joinRun) return;
+            coopBusy = true;
+            try { await join(() => { if (run != joinRun) throw new OperationCanceledException(); }); }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Joining failed or was given up: " + e);
+                if (run == joinRun)
+                {
+                    LoadingScreen.StopJoining();
+                    ShowJoinFailed(e);
+                }
+                await Coop.Leave();
+            }
+            finally { coopBusy = joinEnding = false; }
+        }
+
+        private void ShowJoinFailed(Exception e)
+        {
+            if (e is LastEmber.Net.DifferentVersionException other) { AutoUpdate.OtherVersion(root, other.Theirs); return; }
+            var panel = OpenModal("JoinFailed", Loc.Get("coop.joinfailed"), 360f);
+            // Offline it may not be played at all: a copy played alone would split from everyone else's.
+            // The online service's own words are technical, and most say only "Unknown": they stay in the log.
+            string reason = e is CloudException c && c.Code == "offline" ? Loc.Get("coop.shared.offline")
+                : e is Unity.Services.Multiplayer.SessionException ? Loc.Get("coop.notfound") : e.Message;
+            var why = UIFactory.Text("Why", panel, reason, 22f, UIFactory.Ink, TextAlignmentOptions.Center);
+            why.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(660f, 130f));
+            WhatsNew.Place(UIFactory.Button("Back", panel, Loc.Get("menu.back"), CloseModal, 240f, 56f, 22f), 0.5f, 0f, 30f, 240f);
+        }
+
+        private void JoinFriend(string code)
+        {
+            if (string.IsNullOrWhiteSpace(code)) return;
+            code = code.Trim().ToUpperInvariant();
+            StartJoin(async still =>
+            {
+                bool shared = await IsSharedWorld(code);
+                still();
+                if (shared) { await EnterShared(code, still); return; }
                 var data = await Coop.JoinByCode(code);
+                still();
                 // A temporary code into an always-open world: keep it in our list, as joining by its own code does.
                 if (Coop.CloudCode != null)
                     try { await CloudWorlds.Entered(await Cloud.Get("worlds/" + Coop.CloudCode)); }
                     catch (Exception e) { Debug.LogWarning("Could not keep the always-open world: " + e.Message); }
+                still();
                 EnterAsGuest(data);
-            }
-            catch (Exception e)
-            {
-                loading.text = Failed(e);
-                await Coop.Leave();
-            }
-            finally { coopBusy = false; }
+            });
         }
 
         // The code of an always-open world (in the cloud), or else of a game running now.
@@ -634,39 +675,29 @@ namespace LastEmber.UI
             }
         }
 
-        private async void RejoinShared(string code)
+        private void RejoinShared(string code)
         {
             CloudWorlds.Rejoin = null;
-            // Friends dropped together should not all try to run the world at the same moment: the strongest computer goes first.
-            await Task.Delay(CloudWorlds.TakeoverDelayMs(CloudWorlds.PerformanceScore) + UnityEngine.Random.Range(0, 300));
-            if (this != null) OpenShared(code);
+            StartJoin(async still =>
+            {
+                // Friends dropped together should not all try to run the world at the same moment: the strongest computer goes first.
+                await Task.Delay(CloudWorlds.TakeoverDelayMs(CloudWorlds.PerformanceScore) + UnityEngine.Random.Range(0, 300));
+                still();
+                await EnterShared(code, still);
+            });
         }
 
         /// <summary>An always-open world: join whoever runs it, or run it here when nobody does. No setup.</summary>
-        private async void OpenShared(string code)
-        {
-            CloseModal();
-            if (coopBusy) return;
-            coopBusy = true;
-            loading.text = Loc.Get("coop.joining");
-            try { await EnterShared(code); }
-            catch (Exception e)
-            {
-                Debug.LogWarning($"Opening always-open world {code} failed: {e}");
-                // Offline it may not be played at all: a copy played alone would split from everyone else's.
-                loading.text = e is CloudException c && c.Code == "offline" ? Loc.Get("coop.shared.offline") : Failed(e);
-                await Coop.Leave();
-            }
-            finally { coopBusy = false; }
-        }
+        private void OpenShared(string code) => StartJoin(still => EnterShared(code, still));
 
-        private async Task EnterShared(string code)
+        private async Task EnterShared(string code, Action still)
         {
             var settings = CloudSettings.Instance;
             await Cloud.SignInQuietly();
             for (int attempt = 0; ; attempt++)
             {
                 var doc = await Cloud.Get("worlds/" + code);
+                still();
                 if (!CloudWorlds.IsShared(doc)) throw new Exception(Loc.Get("coop.shared.closed"));
                 if (CloudWorlds.NeedsUpdate(doc)) throw new LastEmber.Net.DifferentVersionException(Cloud.Str(doc, "minVersion"));
                 string session = Cloud.Str(doc, "hostSession");
@@ -677,6 +708,7 @@ namespace LastEmber.UI
                     {
                         string gameCode = await Coop.Host(world.seed, world.name, CloudWorlds.PrivacyOf(doc) == WorldPrivacy.Public, code);
                         await CloudWorlds.Announce(gameCode);
+                        still();
                         if (!WorldLibrary.ActivateWorld(world.id)) throw new Exception(Loc.Get("save.error.Missing"));
                         SaveService.BeginLoad(data);
                         LoadWorld();
@@ -688,19 +720,22 @@ namespace LastEmber.UI
                     try
                     {
                         var data = await Coop.JoinByCode(session);
+                        still();
                         await CloudWorlds.Entered(doc);
+                        still();
                         EnterAsGuest(data);
                         return;
                     }
                     // the runner may have just crashed: its heartbeat runs out soon, then we run it
-                    catch (Exception e) when (!(e is LastEmber.Net.RefusedException) && !(e is LastEmber.Net.DifferentVersionException) && attempt < settings.joinRetries)
+                    catch (Exception e) when (!(e is OperationCanceledException) && !(e is LastEmber.Net.RefusedException) && !(e is LastEmber.Net.DifferentVersionException) && attempt < settings.joinRetries)
                     {
                         Debug.LogWarning("Joining the always-open world failed, trying again: " + e.Message);
                     }
                 }
                 if (attempt >= settings.joinRetries) throw new TimeoutException(Loc.Get("coop.shared.busy"));
-                loading.text = Loc.Get("coop.shared.waiting");
+                LoadingScreen.Say(Loc.Get("coop.shared.waiting"));
                 await Task.Delay(TimeSpan.FromSeconds(settings.joinRetrySeconds));
+                still();
             }
         }
 
@@ -910,23 +945,12 @@ namespace LastEmber.UI
             }
         }
 
-        private async void JoinPublic(string id)
+        private void JoinPublic(string id) => StartJoin(async still =>
         {
-            if (coopBusy) return;
-            coopBusy = true;
-            CloseModal();
-            loading.text = Loc.Get("coop.joining");
-            try
-            {
-                EnterAsGuest(await Coop.JoinById(id));
-            }
-            catch (Exception e)
-            {
-                loading.text = Failed(e);
-                await Coop.Leave();
-            }
-            finally { coopBusy = false; }
-        }
+            var data = await Coop.JoinById(id);
+            still();
+            EnterAsGuest(data);
+        });
 
         private void ShowDelete(WorldRecord world)
         {

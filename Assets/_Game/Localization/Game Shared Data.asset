@@ -7127,6 +7127,14 @@ MonoBehaviour:
     m_Key: world.newer.yes
     m_Metadata:
       m_Items: []
+  - m_Id: 818250240667648
+    m_Key: coop.joinfailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 818250274222080
+    m_Key: coop.notfound
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

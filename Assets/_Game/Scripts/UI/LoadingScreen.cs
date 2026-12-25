@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace LastEmber.UI
 {
     /// <summary>
-    /// Shown while a world loads: an ember that grows into a fire as the loading goes on, over a picture of the game in
+    /// Shown while joining a friend's game and while a world loads: an ember that grows into a fire as the loading goes on, over a picture of the game in
     /// the season and hour of that world, with cave paintings that paint themselves. Stays until the world can be played.
     /// The texts come from <see cref="LoadingInfo"/>, the art from Resources/Loading (Tools/make_loading_art.py).
     /// </summary>
@@ -50,16 +50,49 @@ namespace LastEmber.UI
         private RectTransform hearth;
         private AudioSource fire, wind;
         private Texture2D pictureTexture;
-        private float grown, target, shownFor;
+        private float grown, target, shownFor, pictureAge;
+        private const float JoiningShare = 0.25f, PictureFadeSeconds = 0.8f;
+        private static LoadingScreen joining;
+        private RectTransform texts;
+        private TextMeshProUGUI status;
+
+        /// <summary>While looking for a friend's game, before anything is known about the world. The world then loads on the same screen.</summary>
+        public static void Join(string text, System.Action back)
+        {
+            StopJoining();
+            joining = Create();
+            joining.target = JoiningShare;
+            joining.Fill(null, true);
+            joining.status.text = text;
+            WhatsNew.Place(UIFactory.Button("StopJoining", joining.texts, Loc.Get("menu.back"), () => back(), 220f, 56f, 22f), 1f, -170f, 48f, 220f);
+            NewsGallery.Create(joining.texts, System.Array.Empty<NewsPicture>(), back); // Esc
+        }
+
+        /// <summary>What is happening now, on the joining screen.</summary>
+        public static void Say(string text) { if (joining != null) joining.status.text = text; }
+
+        public static void StopJoining()
+        {
+            if (joining != null) Destroy(joining.gameObject);
+            joining = null;
+        }
 
         /// <summary>Loads the world scene behind the screen. <paramref name="data"/> is the save (null = a new world).</summary>
         public static void Show(SaveData data, string scene)
         {
+            var screen = joining != null ? joining : Create();
+            joining = null;
+            screen.Fill(data, false);
+            screen.StartCoroutine(screen.Load(scene));
+        }
+
+        private static LoadingScreen Create()
+        {
             var canvas = UIFactory.CreateCanvas("LoadingScreen", SortOrder);
             DontDestroyOnLoad(canvas.gameObject);
             var screen = canvas.gameObject.AddComponent<LoadingScreen>();
-            screen.Build((RectTransform)canvas.transform, data);
-            screen.StartCoroutine(screen.Load(scene));
+            screen.Build((RectTransform)canvas.transform);
+            return screen;
         }
 
         private IEnumerator Load(string scene)
@@ -69,7 +102,7 @@ namespace LastEmber.UI
             work.allowSceneActivation = false;
             while (work.progress < 0.9f || grown < EnterAt)
             {
-                target = work.progress / 0.9f * SceneShare;
+                target = Mathf.Max(target, work.progress / 0.9f * SceneShare);
                 yield return null;
             }
             work.allowSceneActivation = true;
@@ -105,30 +138,36 @@ namespace LastEmber.UI
 
         // ---------- the picture ----------
 
-        private void Build(RectTransform root, SaveData data)
+        private void Build(RectTransform root)
         {
-            bool isNew = data == null, guest = data != null && data.here != null && data.here.Count > 0;
             group = root.gameObject.AddComponent<CanvasGroup>();
             UIFactory.Image("Black", root, Color.black).rectTransform.Stretch();
             root.GetChild(0).GetComponent<Image>().raycastTarget = true; // nothing behind can be clicked
 
-            var season = isNew ? GameClock.SeasonAt(0.0, 0) : GameClock.SeasonAt(data.totalHours, data.seasonShiftDays);
-            float hour = isNew ? NewWorldHour : (float)(data.totalHours % 24.0);
-            pictureTexture = LoadingInfo.LoadPicture(season, hour);
-            if (pictureTexture != null)
-            {
-                picture = Raw("Picture", root, pictureTexture, new Color(0.78f, 0.78f, 0.78f, 1f));
-                picture.rectTransform.Stretch();
-                var fit = picture.gameObject.AddComponent<AspectRatioFitter>();
-                fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-                fit.aspectRatio = (float)pictureTexture.width / pictureTexture.height;
-            }
+            picture = Raw("Picture", root, null, Color.clear);
+            picture.rectTransform.Stretch();
+            picture.gameObject.AddComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             var shade = UIFactory.Image("Shade", root, new Color(0f, 0f, 0f, 0.9f), UIFactory.Vignette);
             shade.rectTransform.Stretch();
             BuildPaintings(root);
             BuildFire(root);
-            BuildTexts(root, data, isNew, guest);
+            texts = UIFactory.Rect("Texts", root).Stretch();
             BuildSound();
+        }
+
+        /// <summary>The picture and the texts for this world (null = a new one), or for a game that is still being joined.</summary>
+        private void Fill(SaveData data, bool joiningNow)
+        {
+            var season = data == null ? GameClock.SeasonAt(0.0, 0) : GameClock.SeasonAt(data.totalHours, data.seasonShiftDays);
+            float hour = data == null ? NewWorldHour : (float)(data.totalHours % 24.0);
+            if (joiningNow) { season = (Season)Random.Range(0, 4); hour = GameClock.SunsetHour; } // not known yet
+            if (pictureTexture != null) Destroy(pictureTexture);
+            pictureTexture = LoadingInfo.LoadPicture(season, hour);
+            picture.texture = pictureTexture;
+            if (pictureTexture != null) picture.GetComponent<AspectRatioFitter>().aspectRatio = (float)pictureTexture.width / pictureTexture.height;
+            pictureAge = 0f;
+            foreach (Transform old in texts) Destroy(old.gameObject);
+            status = BuildTexts(texts, data, data == null && !joiningNow, joiningNow || (data?.here != null && data.here.Count > 0));
             Update();
         }
 
@@ -175,7 +214,7 @@ namespace LastEmber.UI
             }
         }
 
-        private static void BuildTexts(RectTransform root, SaveData data, bool isNew, bool guest)
+        private static TextMeshProUGUI BuildTexts(RectTransform root, SaveData data, bool isNew, bool guest)
         {
             string world = WorldLibrary.ActiveWorldName;
             string title = guest ? Loc.Get("load.joining") : string.IsNullOrEmpty(world) ? Loc.Get("world.loading") : world;
@@ -185,15 +224,16 @@ namespace LastEmber.UI
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.overflowMode = TextOverflowModes.Ellipsis;
             name.rectTransform.Anchor(Vector2.up, Vector2.up, Vector2.up, new Vector2(72f, -60f), new Vector2(1100f, 70f));
-            var where = UIFactory.Text("Where", root, isNew ? Loc.Get("load.new") : LoadingInfo.WhereYouStopped(data), 28f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
+            var where = UIFactory.Text("Where", root, isNew ? Loc.Get("load.new") : data == null ? "" : LoadingInfo.WhereYouStopped(data), 28f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             where.rectTransform.Anchor(Vector2.up, Vector2.up, Vector2.up, new Vector2(74f, -132f), new Vector2(1100f, 40f));
-            if (guest)
+            if (guest && data != null)
             {
                 var people = UIFactory.Text("People", root, Loc.Get("load.here") + "\n" + LoadingInfo.People(data), 26f, UIFactory.Ink, TextAlignmentOptions.TopRight);
                 people.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-72f, -64f), new Vector2(700f, 300f));
             }
             var tip = UIFactory.Text("Tip", root, LoadingInfo.Tip(data, isNew), 28f, UIFactory.Ink);
             tip.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 48f), new Vector2(1300f, 72f));
+            return where;
         }
 
         private void BuildSound()
@@ -233,7 +273,10 @@ namespace LastEmber.UI
             grown = Mathf.MoveTowards(grown, target, GrowPerSecond * dt);
             float flicker = 0.85f + 0.3f * (Mathf.PerlinNoise(shownFor * 5f, 0.3f) - 0.5f);
 
-            if (picture != null) picture.rectTransform.localScale = Vector3.one * (1f + shownFor * ZoomPerSecond);
+            pictureAge += dt;
+            float lit = pictureTexture != null ? 0.78f * Mathf.Clamp01(pictureAge / PictureFadeSeconds) : 0f;
+            picture.color = new Color(lit, lit, lit, 1f);
+            picture.rectTransform.localScale = Vector3.one * (1f + shownFor * ZoomPerSecond);
             for (int i = 0; i < paintings.Length; i++)
                 if (paintings[i] != null) paintings[i].material.SetFloat("_Painted", Mathf.Clamp01(shownFor / PaintSeconds - i * 0.15f));
 

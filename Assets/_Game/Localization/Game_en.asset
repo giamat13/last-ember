@@ -7495,6 +7495,17 @@ MonoBehaviour:
     m_Localized: Play anyway
     m_Metadata:
       m_Items: []
+  - m_Id: 818250240667648
+    m_Localized: COULD NOT JOIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 818250274222080
+    m_Localized: 'This game could not be joined. The code may be wrong, or the game
+      is closed or full.
+
+      Check your internet connection too.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
