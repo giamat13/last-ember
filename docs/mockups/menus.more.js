@@ -30,7 +30,7 @@ let bsel=0;
 const BPIC=b=>b[2]||['mammoths','river','tribe'][b[1].length%3];
 S['Backups'][2]=()=>{const x=SAVES[bsel];return head('Backups','Also made by themselves: every dawn and before danger.')+close('Back')
  +at(64,160,820,SAVES.map((b,i)=>`<button class="world${i==bsel?' on':''}" data-i="${i}" data-b="pick"><img src="${BG[BPIC(b)]}" alt=""><span><h2>${b[0]}</h2><p>${b[1]}</p></span></button>`).join('')
- +`<div class="row" style="margin:6px 0 16px">${btn('Back up now','bark')}<p>${bnote}</p></div>`+sw('cap','Automatic: keep of each kind',['3','5','10','∞'],'12 MB on this computer. ∞ never deletes, so it keeps growing')+sw('every','Back up at every save',['Off','On'],'Also each time the game saves'))
+ +`<div class="row" style="margin:6px 0 16px">${btn('Back up now','bark')}<p>${bnote}</p></div>`+sw('cap','Automatic: keep of each kind',['3','5','10','∞'],'12 MB on this computer. ∞ never deletes, so it keeps growing')+sw('bsave','Back up at every save',['Off','On'],'Also each time the game saves'))
  +hide(950,140,600,720,`<img class="pic" style="height:250px" src="${BG[BPIC(x)]}" alt=""><h2>${x[0]}</h2><p>${x[1]}</p><div class="col" style="margin-top:18px;align-items:flex-start"><button class="go" data-b="back" data-i="${bsel}">${ask==bsel?'Sure? Press again':'Go back to it'}</button><div class="row"><button class="plain" data-b="new" data-i="${bsel}">New world from it</button><button class="plain" data-b="file" data-i="${bsel}">Save to file</button></div></div>`)};
 ACT['Backups']=(l,t)=>{const i=+t.dataset.i,b=SAVES[i];
  if(t.dataset.b=='pick'){bsel=i;ask=-1;bnote=''}
