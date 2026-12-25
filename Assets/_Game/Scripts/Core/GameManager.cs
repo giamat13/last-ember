@@ -128,6 +128,7 @@ namespace LastEmber.Core
             data.hostId = hostId;
             data.firstNightWarned = firstNightWarned;
             data.christmasGiftYear = christmasGiftYear;
+            data.giftPerPlayer = true;
             data.christmasWinterYear = christmasWinterYear;
             data.seasonShiftDays = GameClock.SeasonShiftDays;
             data.cheatsUsed = cheatsUsed;
@@ -250,9 +251,10 @@ namespace LastEmber.Core
         {
             var ctx = PlayerContext.Local;
             if (ctx != null && !ctx.Vitals.IsDead && GameClock.Day > StartDay) GameEvents.Message(Loc.Get("msg.dawn"), MessageKind.Ambient);
-            if (ctx != null && !ctx.Vitals.IsDead && !LastEmber.Net.CoopSession.IsGuest &&
-                Christmas.ShouldGive(Christmas.Today, christmasGiftYear, Christmas.Override))
-                GiveChristmasFigurine(ctx, Christmas.Today.Year);
+            if (ctx == null || ctx.Vitals.IsDead) return;
+            // every player's own game gives them theirs, guests too
+            int gift = Christmas.GiftYear(Christmas.Today, ctx.ChristmasGiftYear, christmasGiftYear, Christmas.Override);
+            if (gift > 0) GiveChristmasFigurine(ctx, gift);
         }
 
         private int christmasGiftYear, christmasWinterYear;
@@ -274,7 +276,7 @@ namespace LastEmber.Core
             }
         }
 
-        /// <summary>A carved figurine set down beside the player, its base carved with the year (once a year per world).</summary>
+        /// <summary>A carved figurine set down beside the player, its base carved with the year (once a year per player).</summary>
         public bool GiveChristmasFigurine(PlayerContext ctx, int year)
         {
             var item = ctx.Bag.Database != null ? ctx.Bag.Database.Get(Christmas.FigurineId) : null;
@@ -295,7 +297,8 @@ namespace LastEmber.Core
                     LastEmber.World.WorldItem.Spawn(new LastEmber.Crafting.ItemStack(extra, UnityEngine.Random.Range(g.min, g.max + 1), GameClock.TotalHours),
                         pos + t.right * -0.4f + Vector3.up * 0.15f, Quaternion.Euler(0f, UnityEngine.Random.value * 360f, 0f));
             }
-            christmasGiftYear = year;
+            christmasGiftYear = Mathf.Max(christmasGiftYear, year);
+            ctx.ChristmasGiftYear = year;
             GameEvents.Message(Loc.Get("msg.christmas.gift"), MessageKind.Ambient);
             GameEvents.ChristmasMorning(pos);
             Autosave();

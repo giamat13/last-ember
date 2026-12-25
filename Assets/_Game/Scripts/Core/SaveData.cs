@@ -25,7 +25,8 @@ namespace LastEmber.Core
         public string difficulty; // Difficulty name; empty in older saves = Normal
         public double totalHours;
         public int startDay;
-        public int christmasGiftYear; // real year this world last got its Christmas figurine (0 in old saves)
+        public int christmasGiftYear; // real year of the last Christmas gifts in this world (0 in old saves)
+        public bool giftPerPlayer; // every player has their own christmasGiftYear (old saves: only the runner of the world got one)
         public int christmasWinterYear; // real year Christmas Eve last brought winter here (0 in old saves)
         public int seasonShiftDays; // days the seasons were moved on by Christmas (0 in old saves)
         public RareSave rare = new RareSave(); // rare prizes (old saves: none given)
@@ -125,6 +126,7 @@ namespace LastEmber.Core
         public bool isCoveredWithHide;
         public string wornBody, wornHead; // clothes (#43); old saves: none
         public string wornNeck; // an amulet (rare prizes); old saves: none
+        public int christmasGiftYear; // real year they last got their Christmas figurine
         public float woundHoursLeft, infectionHoursLeft; // (#113) old saves: not wounded
         // sleep (added with beds; old saves: rested, no sleep spot = wake at the world's start after death)
         public float rest = 100f;

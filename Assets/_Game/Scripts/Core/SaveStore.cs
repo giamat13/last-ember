@@ -114,6 +114,9 @@ namespace LastEmber.Core
                 if (read.version > SaveData.CurrentVersion) return SaveResult.Newer;
                 if (read.seed == 0 || !IsFinite(read.totalHours) || read.totalHours < 0 || !IsFinite(read.player.position))
                     return SaveResult.Corrupt;
+                // The one gift of older saves was set down beside whoever ran the world: everyone else still gets theirs.
+                if (!read.giftPerPlayer) read.player.christmasGiftYear = read.christmasGiftYear;
+                read.giftPerPlayer = true;
                 data = read;
                 return SaveResult.Ok;
             }

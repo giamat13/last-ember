@@ -26,9 +26,14 @@ namespace LastEmber.Core
         public static bool IsSeason(DateTime d) => d.Month == Month && d.Day >= SeasonFirstDay && d.Day <= SeasonLastDay;
         public static bool IsGiftTime(DateTime d) => d.Month == Month && d.Day >= GiftFirstDay && d.Day <= GiftLastDay;
 
-        /// <summary>A world gets one figurine a year: the first game morning while it is Christmas Eve or Day.</summary>
+        /// <summary>Each player gets one figurine a year: the first game morning while it is Christmas Eve or Day.</summary>
         public static bool ShouldGive(DateTime now, int lastGiftYear, Mode mode = Mode.Auto) =>
             mode != Mode.Off && lastGiftYear != now.Year && (mode == Mode.On || IsGiftTime(now));
+
+        /// <summary>The year of the gift this player gets this morning (0 = none). Someone who missed a Christmas
+        /// the world already gave gifts for (a guest who was away, or a save from when only the host got one) still gets that one.</summary>
+        public static int GiftYear(DateTime now, int playerYear, int worldYear, Mode mode = Mode.Auto) =>
+            ShouldGive(now, playerYear, mode) ? now.Year : mode != Mode.Off && worldYear > playerYear ? worldYear : 0;
 
         private const string DateKey = "christmas.date";
 

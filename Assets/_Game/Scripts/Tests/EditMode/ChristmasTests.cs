@@ -31,6 +31,35 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void EveryPlayerGetsTheirOwnGift()
+        {
+            var day = new DateTime(2026, 12, 25);
+            var later = new DateTime(2027, 2, 1);
+            Assert.AreEqual(2026, Christmas.GiftYear(day, 0, 0));
+            Assert.AreEqual(2026, Christmas.GiftYear(day, 0, 2026), "the host has theirs, a guest does not");
+            Assert.AreEqual(0, Christmas.GiftYear(day, 2026, 2026), "one each");
+            Assert.AreEqual(2026, Christmas.GiftYear(later, 0, 2026), "was away: still gets it");
+            Assert.AreEqual(0, Christmas.GiftYear(later, 2026, 2026));
+            Assert.AreEqual(0, Christmas.GiftYear(later, 0, 0), "no Christmas here yet");
+            Assert.AreEqual(0, Christmas.GiftYear(day, 0, 2026, Christmas.Mode.Off));
+        }
+
+        [Test]
+        public void OldSavesOweEveryoneButTheRunnerAGift()
+        {
+            var old = new SaveData { seed = 5, christmasGiftYear = 2026, hostId = "a" };
+            old.guests.Add(new GuestSave { id = "b", player = new PlayerSave() });
+            Assert.AreEqual(SaveResult.Ok, SaveStore.Parse(SaveStore.ToText(old), out var data));
+            Assert.AreEqual(2026, data.player.christmasGiftYear);
+            Assert.AreEqual(0, data.guests[0].player.christmasGiftYear);
+            // the friend runs an always-open world next: they are still owed one, the first runner is not
+            GuestSave.TakeOver(data, "b", false);
+            Assert.AreEqual(SaveResult.Ok, SaveStore.Parse(SaveStore.ToText(data), out data));
+            Assert.AreEqual(0, data.player.christmasGiftYear);
+            Assert.AreEqual(2026, data.guests[0].player.christmasGiftYear);
+        }
+
+        [Test]
         public void OverrideForcesOrBlocks()
         {
             Assert.IsTrue(Christmas.ShouldGive(new DateTime(2026, 6, 1), 0, Christmas.Mode.On));

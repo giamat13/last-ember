@@ -25,6 +25,8 @@ namespace LastEmber.Player
         public FishingSystem Fishing { get; private set; }
         public PlayerSleep Sleep { get; private set; }
         public PlayerSeat Seat { get; private set; }
+        /// <summary>Real year this player last got their Christmas figurine.</summary>
+        public int ChristmasGiftYear { get; set; }
         private IdeaSystem ideas;
 
         /// <summary>True while a menu/panel owns the mouse, or while asleep.</summary>
@@ -99,6 +101,7 @@ namespace LastEmber.Player
             s.yaw = transform.eulerAngles.y;
             s.pitch = Look.Pitch;
             Vitals.Capture(s);
+            s.christmasGiftYear = ChristmasGiftYear;
             s.selectedSlot = Equipment.SelectedSlot;
             var inventory = Bag.Inventory;
             for (int i = 0; i < inventory.SlotCount; i++)
@@ -112,7 +115,13 @@ namespace LastEmber.Player
         public void Restore(SaveData data)
         {
             var s = data.player;
-            if (s == null) return; // joining someone else's world: a new person, not theirs
+            if (s == null) // joining someone else's world: a new person, not theirs
+            {
+                // not here at the world's last Christmas, so nothing is owed for it (unless it is Christmas now)
+                if (!Christmas.IsGiftTime(Christmas.Today)) ChristmasGiftYear = data.christmasGiftYear;
+                return;
+            }
+            ChristmasGiftYear = s.christmasGiftYear;
             // Recipes first, so putting the things back in the bag brings no "new idea" messages.
             Skills.Restore(s.skills);
             ItemKnowledge.Restore(s.tasted);
