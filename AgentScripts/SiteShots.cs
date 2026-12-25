@@ -506,6 +506,35 @@ public static class SiteShots
         return s + " window " + panel.Showing;
     }
 
+    /// <summary>The swap window with someone not yet of the tribe, with things and knowledge laid down.</summary>
+    public static async Task<string> SwapWindow()
+    {
+        SaveService.SavingDisabled = true;
+        await Ready();
+        var s = await Golden(1, -1835, -701, 60f, 5, 32f);
+        var p = Member("Ulla", true, 1, 2.5f, 0f, PersonJob.Rest, PersonOrder.Wait, "cooked_meat:3", "fur_coat", "arrow:12", "feather:6", "morel:3");
+        p.Data.joined = false;
+        foreach (var id in new[] { "flint:7", "flint_blade:2", "hide:3", "berries:9", "bone:5", "antler" }) { var kv = id.Split(':'); Me.Bag.Inventory.Add(Me.Bag.Database.Get(kv[0]), kv.Length > 1 ? int.Parse(kv[1]) : 1, GameClock.TotalHours); }
+        await Task.Delay(2000);
+        var panel = Object.FindAnyObjectByType<LastEmber.UI.PersonPanel>(FindObjectsInactive.Include);
+        panel.Open(p);
+        await Task.Delay(1000);
+        async Task Click(string start, int times)
+        {
+            for (int i = 0; i < times; i++)
+            {
+                foreach (var b in panel.GetComponentsInChildren<UnityEngine.UI.Button>())
+                    if (b.name.StartsWith(start) && b.interactable) { b.onClick.Invoke(); break; }
+                await Task.Delay(200);
+            }
+        }
+        await Click("m0", 2); await Click("m1", 3); await Click("m2", 2); await Click("t0", 1); await Click("t2", 4);
+        await Task.Delay(1500);
+        ScreenCapture.CaptureScreenshot(Dir + "swap.png");
+        await Task.Delay(1500);
+        return s + " window " + panel.Showing;
+    }
+
     /// <summary>A swap with someone of the tribe, filmed at 24 frames a second into site/trade/.</summary>
     public static async Task<string> Trade()
     {

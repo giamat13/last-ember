@@ -41,6 +41,7 @@ namespace LastEmber.Core
         public string ownerUid;  // account that created the world (empty = no account): has cheats, can op others
         public List<string> ops = new List<string>(); // lower-case user names the owner gave cheats
         public bool pvp; // players may hurt each other (old saves: off)
+        public bool protectBuilds; // players may not take apart what others built (off: they may)
         public List<KnownPlayer> players = new List<KnownPlayer>(); // who joined, and bans (old saves: empty)
         public CharacterLook look; // null in saves from before looks: the creator asks once
         public PlayerSave player = new PlayerSave();
@@ -252,6 +253,7 @@ namespace LastEmber.Core
         public string recipe;
         public Vector3 position;
         public float yaw;
+        public string by; // the player who built it; empty = who runs the world (and everything in older saves)
         public bool lit;
         public float fuelMinutes;
         public float emberMinutesLeft;

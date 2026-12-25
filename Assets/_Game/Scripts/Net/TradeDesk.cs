@@ -11,9 +11,10 @@ namespace LastEmber.Net
     public sealed class TradeDesk
     {
         public const int MaxStacks = 80; // more than a bag holds; lists from the network are not trusted beyond this
+        private const int MaxKnows = 20000;
 
         /// <summary>The first four come from a player, the rest go to one.</summary>
-        public enum Kind { Open, Offer, Agree, Leave, Asked, Began, Shown, Back, Done, Ended }
+        public enum Kind { Open, Offer, Agree, Leave, Asked, Began, Shown, Back, Done, Ended, Ask }
 
         [Serializable]
         public class Note
@@ -23,10 +24,12 @@ namespace LastEmber.Net
             public int version; // of an offer: which one is shown, or which one was agreed to
             public List<StackSave> things = new List<StackSave>();
             public bool wolf, agreed;
+            public List<StackSave> asks = new List<StackSave>(); // what they would like to get
+            public string knows; // all they know (with Open and Shown), so the other one sees what is new to them
             public string message;
         }
 
-        private class Side { public ulong id; public bool sat, wolf, agreed; public int version; public List<StackSave> things = new List<StackSave>(); }
+        private class Side { public ulong id; public bool sat, wolf, agreed; public int version; public List<StackSave> things = new List<StackSave>(), asks = new List<StackSave>(); public string knows; }
         private class Table
         {
             public Side a, b;
@@ -52,13 +55,19 @@ namespace LastEmber.Net
         {
             if (n == null) return;
             n.things ??= new List<StackSave>();
+            n.asks ??= new List<StackSave>();
             if (n.things.Count > MaxStacks || n.things.Exists(s => s == null || s.count <= 0)) return;
+            if (n.asks.Count > MaxStacks || n.asks.Exists(s => s == null || s.count <= 0) || n.knows?.Length > MaxKnows) return;
             var t = tables.Find(x => x.Of(from) is Side s && s.sat);
             var me = t?.Of(from);
             var other = t?.Other(me);
             switch ((Kind)n.kind)
             {
-                case Kind.Open: Open(from, n.with, t); break;
+                case Kind.Open: Open(from, n.with, t, n.knows); break;
+                case Kind.Ask when t != null:
+                    me.asks = n.asks;
+                    Show(me, other);
+                    break;
                 case Kind.Offer when t != null:
                     GiveBack(t, null);
                     me.things = n.things; me.wolf = n.wolf; me.version++;
@@ -90,7 +99,7 @@ namespace LastEmber.Net
             foreach (var t in tables) { yield return t.a.id; yield return t.b.id; }
         }
 
-        private void Open(ulong from, ulong with, Table now)
+        private void Open(ulong from, ulong with, Table now, string knows)
         {
             var t = tables.Find(x => x.Of(from) != null && x.Of(with) != null);
             if (now != null && now != t) End(now, from);
@@ -101,6 +110,7 @@ namespace LastEmber.Net
                 send(with, new Note { kind = (int)Kind.Asked, with = from });
             }
             t.Of(from).sat = true;
+            t.Of(from).knows = knows;
             if (!t.a.sat || !t.b.sat) return;
             send(t.a.id, new Note { kind = (int)Kind.Began, with = t.b.id });
             send(t.b.id, new Note { kind = (int)Kind.Began, with = t.a.id });
@@ -110,7 +120,7 @@ namespace LastEmber.Net
 
         private void Show(Side s, Side to)
         {
-            if (to.sat) send(to.id, new Note { kind = (int)Kind.Shown, with = s.id, version = s.version, things = s.things, wolf = s.wolf, agreed = s.agreed });
+            if (to.sat) send(to.id, new Note { kind = (int)Kind.Shown, with = s.id, version = s.version, things = s.things, wolf = s.wolf, agreed = s.agreed, asks = s.asks, knows = s.knows });
         }
 
         private void Back(ulong to, List<StackSave> things, string why) => send(to, new Note { kind = (int)Kind.Back, things = things, message = why });

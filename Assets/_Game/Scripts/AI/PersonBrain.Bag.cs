@@ -239,28 +239,48 @@ namespace LastEmber.AI
             if (me == null || back == null) return;
             foreach (var s in back.take)
             {
-                var stack = s.ToStack(me.Bag.Database);
+                var stack = Knowledge.Is(s) ? null : s.ToStack(me.Bag.Database);
                 if (stack == null) continue;
                 int left = stack.count - me.Bag.Inventory.AddStack(stack);
                 if (left <= 0) continue;
                 stack.count = left;
                 WorldItem.Spawn(stack, me.transform.position + me.transform.forward * 0.8f + Vector3.up, UnityEngine.Random.rotation);
             }
+            int learned = Knowledge.HearMyself(Knowledge.In(back.take));
+            if (learned > 0) GameEvents.Message(Loc.Format("msg.trade.learned", learned));
             if (!string.IsNullOrEmpty(back.message)) GameEvents.Message(Loc.Get(back.message), MessageKind.Denied);
         }
 
         /// <summary>Your own people share everything. A stranger wants at least the worth of what you take.</summary>
-        public bool Fair(Deal deal, float creativity01)
+        public bool Fair(Deal deal, float creativity01, bool grateful = false)
         {
             if (Data.joined) return true;
-            float got = deal.giveWolf ? S.wolfWorth : 0f, gone = deal.takeWolf ? S.wolfWorth : 0f;
-            foreach (var s in deal.give) got += Worth(s);
-            foreach (var s in deal.take) gone += Worth(s);
-            return got >= gone * (1f - S.bargain * Mathf.Clamp01(creativity01)) - 0.001f;
+            Weigh(deal, creativity01, grateful, out float got, out float wanted);
+            return got >= wanted - 0.001f;
+        }
+
+        /// <summary>What they would get and what they want for what is asked of them.</summary>
+        public void Weigh(Deal deal, float creativity01, bool grateful, out float got, out float wanted)
+        {
+            got = deal.giveWolf ? S.wolfWorth : 0f;
+            wanted = deal.takeWolf ? S.wolfWorth : 0f;
+            foreach (var s in deal.give) got += Knowledge.Is(s) && KnowsAlready(s) ? 0f : Worth(s);
+            foreach (var s in deal.take) wanted += Worth(s);
+            wanted *= 1f - S.bargain * Mathf.Clamp01(creativity01);
+            if (grateful) wanted *= 1f - S.gratefulDiscount;
+        }
+
+        public bool Grateful(string player) => player != null && Data.fedBy.Contains(player);
+
+        private bool KnowsAlready(StackSave s)
+        {
+            string line = s.item.Substring(Knowledge.Traded.Length);
+            return line.Length > 1 && (line[0] == 'r' ? Book.IsKnown(Book.FindRecipe(line.Substring(1))) : Data.foods.Contains(line.Substring(1)));
         }
 
         private static float Worth(StackSave s)
         {
+            if (Knowledge.Is(s)) return s.item.Length > Knowledge.Traded.Length && s.item[Knowledge.Traded.Length] == 'r' ? S.ideaWorth : S.foodWorth;
             var stack = s.ToStack(Items);
             return stack == null || stack.IsSpoiled(GameClock.TotalHours) ? 0f
                 : S.Worth(stack.item) * stack.count * (stack.item.durability > 0 ? stack.durabilityLeft / (float)stack.item.durability : 1f);
@@ -279,14 +299,19 @@ namespace LastEmber.AI
         {
             Deal Back(string why) => new Deal { take = deal.give, message = why };
             if (IsDead) return Back("msg.person.trade.gone");
-            if (!Fair(deal, creativity01)) return Back("msg.person.trade.unfair");
+            if (!Fair(deal, creativity01, Grateful(trader))) return Back("msg.person.trade.unfair");
             var given = deal.giveWolf ? CompanionBrain.Of(trader, transform.position, S.wolfNear) : null;
             var taken = deal.takeWolf ? CompanionBrain.Of(this, S.wolfNear) : null;
             if (deal.giveWolf && given == null || deal.takeWolf && (taken == null || trader == null)) return Back("msg.person.trade.gone");
             float weight = Bag.TotalWeight;
-            foreach (var s in deal.give) { var st = s.ToStack(Items); if (st != null) weight += st.Weight; }
+            foreach (var s in deal.give) { var st = Knowledge.Is(s) ? null : s.ToStack(Items); if (st != null) weight += st.Weight; }
             foreach (var s in deal.take)
             {
+                if (Knowledge.Is(s))
+                {
+                    if (!KnowsAlready(s)) return Back("msg.person.trade.gone");
+                    continue;
+                }
                 var item = Items.Get(s.item);
                 if (item == null || s.count <= 0 || Bag.Count(item) < s.count) return Back("msg.person.trade.gone");
                 weight -= item.weightKg * s.count;
@@ -296,6 +321,7 @@ namespace LastEmber.AI
             var back = new Deal();
             foreach (var want in deal.take)
             {
+                if (Knowledge.Is(want)) { back.take.Add(want); continue; }
                 int left = want.count;
                 for (int i = 0; i < Bag.SlotCount && left > 0; i++)
                 {
@@ -305,9 +331,10 @@ namespace LastEmber.AI
                     back.take.Add(part.ToSave());
                 }
             }
+            if (Knowledge.Hear(Knowledge.In(deal.give), Book.Learn, LearnFood) > 0) Version++;
             foreach (var s in deal.give)
             {
-                var stack = s.ToStack(Items);
+                var stack = Knowledge.Is(s) ? null : s.ToStack(Items);
                 if (stack == null) continue;
                 int over = stack.count - Bag.AddStack(stack);
                 if (over <= 0) continue;

@@ -18,6 +18,8 @@ namespace LastEmber.Net
 
         /// <summary>Players may hurt each other in this world (the host decides every hit).</summary>
         public static bool Pvp { get; private set; }
+        /// <summary>Players may not take apart what others built (off: they may).</summary>
+        public static bool ProtectBuilds { get; private set; }
         private static readonly HashSet<string> ops = new HashSet<string>();
         /// <summary>Everyone who joined this world, with who is banned.</summary>
         public static List<KnownPlayer> Players { get; private set; } = new List<KnownPlayer>();
@@ -27,6 +29,8 @@ namespace LastEmber.Net
         {
             SaveService.Register(instance);
             GameSession.CheatsAllowed = Allowed;
+            GameSession.BuildsProtected = () => CoopSession.IsGuest ? CoopAvatar.LocalProtect : ProtectBuilds;
+            GameSession.MyKey = () => CoopSession.IsGuest ? Unity.Services.Authentication.AuthenticationService.Instance.PlayerId : "";
             GameEvents.OnOpRequested -= Op;
             GameEvents.OnOpRequested += Op;
             GameEvents.OnPvpRequested -= SetPvp;
@@ -42,6 +46,7 @@ namespace LastEmber.Net
             ops.Clear();
             Players = new List<KnownPlayer>();
             Pvp = false;
+            ProtectBuilds = false;
         }
 
         /// <summary>True for the world's owner, given their account (or a world with no owner).</summary>
@@ -88,6 +93,7 @@ namespace LastEmber.Net
             if (string.IsNullOrEmpty(OwnerUid) && Cloud.SignedIn && !CoopSession.IsGuest) OwnerUid = Cloud.Uid;
             data.ownerUid = OwnerUid;
             data.pvp = Pvp;
+            data.protectBuilds = ProtectBuilds;
             data.ops = new List<string>(ops);
             data.players = Players;
         }
@@ -97,6 +103,7 @@ namespace LastEmber.Net
             OwnerUid = data.ownerUid ?? "";
             var world = WorldLibrary.ActiveRecord;
             Pvp = world != null ? world.pvp : data.pvp; // the menu setting wins on the owner's computer
+            ProtectBuilds = world != null ? world.protectBuilds : data.protectBuilds;
             Players = data.players ?? new List<KnownPlayer>();
             ops.Clear();
             if (data.ops != null) foreach (var n in data.ops) ops.Add(n);

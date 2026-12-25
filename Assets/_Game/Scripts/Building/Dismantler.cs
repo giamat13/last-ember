@@ -66,6 +66,13 @@ namespace LastEmber.Building
                 return;
             }
 
+            foreach (var e in PlacedStructures.All)
+                if (e.Instance == target && !PlacedStructures.MayTakeApart(GameSession.BuildsProtected(), e.By, GameSession.MyKey(), GameSession.CheatsAllowed()))
+                {
+                    GameEvents.Message(Loc.Get("msg.notyours"), MessageKind.Denied);
+                    return;
+                }
+
             var shape = target.GetComponent<StoneShape>();
             if (shape != null) Refund(recipe.ingredients[0].item, shape.Count, target.transform.position);
             else

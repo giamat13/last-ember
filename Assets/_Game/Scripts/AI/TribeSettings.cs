@@ -173,6 +173,10 @@ namespace LastEmber.AI
         public float[] rarityWorth = { 1f, 5f, 15f, 40f };
         [Tooltip("What a tame wolf is worth to a stranger, and how close (m) it has to be to go along with a swap.")]
         public float wolfWorth = 60f, wolfNear = 15f;
+        [Tooltip("What knowing something is worth in a swap: an idea, and what a food or mushroom is.")]
+        public float ideaWorth = 8f, foodWorth = 4f;
+        [Tooltip("How much cheaper a stranger lets the one who fed them have things (stacks with Creativity).")]
+        [Range(0f, 0.95f)] public float gratefulDiscount = 0.75f;
         [Tooltip("People of the tribe swap with each other: how far they look (m), game hours between looks and between swaps, and how long they walk to each other (s).")]
         public float barterRange = 12f, barterLookHours = 0.25f, barterHours = 8f, barterWalkSeconds = 20f;
         public float worthPerHunger = 0.1f, worthPerDamage = 0.2f, worthPerWarmth = 1.5f, skinWorth = 4f;

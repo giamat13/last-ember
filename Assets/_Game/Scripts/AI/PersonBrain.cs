@@ -55,6 +55,8 @@ namespace LastEmber.AI
             rb.isKinematic = true; rb.useGravity = false;
             var p = go.AddComponent<PersonBrain>();
             p.Data = data;
+            // saves from before fedBy: only a player feeds a stranger, so a fed one remembers who runs the world
+            if (!proxy && !data.joined && !data.hurt && data.fed > 0f && data.fedBy.Count == 0) data.fedBy.Add(WolfMaster.Runner);
             p.IsProxy = proxy;
             p.body = new GameObject("Body").transform;
             p.body.SetParent(go.transform, false);
@@ -462,7 +464,12 @@ namespace LastEmber.AI
                     break;
                 case Act.Feed:
                     Eat(Mathf.Clamp(value, 0f, 100f));
-                    if (Data.joined || Data.hurt) break;
+                    if (Data.joined) break;
+                    string fedBy = WolfMaster.IdOf(who);
+                    bool first = fedBy != null && !Data.fedBy.Contains(fedBy);
+                    if (first) Data.fedBy.Add(fedBy);
+                    if (first && (Data.hurt || Data.fed < PersonNeeds.FedToJoin(perception01, S))) Tribe.Say("msg.person.grateful");
+                    if (Data.hurt) break;
                     if (Data.fed >= PersonNeeds.FedToJoin(perception01, S)) Join(who);
                     else Tribe.Say("msg.person.more");
                     break;

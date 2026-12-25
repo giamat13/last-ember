@@ -51,7 +51,7 @@ namespace LastEmber.Building
             foreach (var e in PlacedStructures.All)
             {
                 var t = e.Instance.transform;
-                var s = new StructureSave { recipe = e.RecipeId, position = t.position, yaw = t.eulerAngles.y };
+                var s = new StructureSave { recipe = e.RecipeId, position = t.position, yaw = t.eulerAngles.y, by = e.By };
                 if (e.Instance.TryGetComponent<StoneShape>(out var stones)) { s.shape = stones.Packed; s.shapeSize = stones.Size; }
                 if (e.Instance.TryGetComponent<Campfire>(out var fire)) fire.Capture(s);
                 if (e.Instance.TryGetComponent<SmokingRack>(out var rack)) rack.Capture(s);
@@ -84,31 +84,31 @@ namespace LastEmber.Building
             if (r == null || r.buildPrefab == null) return;
             if (!string.IsNullOrEmpty(s.shape))
             {
-                SpawnShape(r, s.shape, s.shapeSize, s.position, s.yaw);
+                SpawnShape(r, s.shape, s.shapeSize, s.position, s.yaw, s.by);
                 return;
             }
-            var go = Spawn(r, s.position, s.yaw);
+            var go = Spawn(r, s.position, s.yaw, s.by);
             if (go.TryGetComponent<Campfire>(out var fire)) fire.Restore(s);
             if (go.TryGetComponent<SmokingRack>(out var rack)) rack.Restore(s, ctx.Bag.Database);
             // a guest's freshly placed trap arrives without a state: it starts like a new one
             if (go.TryGetComponent<Trap>(out var trap) && s.trapSince > 0.0) trap.Restore(s);
         }
 
-        private static GameObject Spawn(RecipeDefinition r, Vector3 position, float heading)
+        private static GameObject Spawn(RecipeDefinition r, Vector3 position, float heading, string by)
         {
             var go = Instantiate(r.buildPrefab, position, Quaternion.Euler(0f, heading, 0f));
             go.name = r.buildPrefab.name;
-            PlacedStructures.Register(go, r.id);
+            PlacedStructures.Register(go, r.id, by);
             return go;
         }
 
-        private GameObject SpawnShape(RecipeDefinition r, string packed, int size, Vector3 position, float heading)
+        private GameObject SpawnShape(RecipeDefinition r, string packed, int size, Vector3 position, float heading, string by)
         {
             var stones = StoneShape.Create(packed, size, r.ingredients[0].item, ctx.Bag.Database.Progress, true);
             if (stones == null) return null;
             stones.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, heading, 0f));
             stones.Settle();
-            PlacedStructures.Register(stones.gameObject, r.id);
+            PlacedStructures.Register(stones.gameObject, r.id, by);
             return stones.gameObject;
         }
 
@@ -271,7 +271,7 @@ namespace LastEmber.Building
         public bool BuildFrom(Inventory bag, RecipeDefinition r, Vector3 pos, float heading)
         {
             if (!RecipeBook.ConsumeIngredients(r, bag)) return false;
-            Spawn(r, pos, heading);
+            Spawn(r, pos, heading, null);
             GameEvents.StructureBuilt(new StructureSave { recipe = r.id, position = pos, yaw = heading });
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, pos);
             return true;
@@ -288,14 +288,14 @@ namespace LastEmber.Building
                 if (ctx.Bag.Inventory.Count(stone) < need) { GameEvents.Message(Loc.Get("msg.fewstones"), MessageKind.Denied); Cancel(); return; }
                 ctx.Bag.Inventory.Remove(stone, need);
                 GameEvents.InventoryChanged();
-                SpawnShape(r, shape, ctx.Bag.Database.Progress.shapeGrid, placePos, yaw);
-                GameEvents.StructureBuilt(new StructureSave { recipe = r.id, position = placePos, yaw = yaw, shape = shape, shapeSize = ctx.Bag.Database.Progress.shapeGrid });
+                SpawnShape(r, shape, ctx.Bag.Database.Progress.shapeGrid, placePos, yaw, GameSession.MyKey());
+                GameEvents.StructureBuilt(new StructureSave { recipe = r.id, position = placePos, yaw = yaw, by = GameSession.MyKey(), shape = shape, shapeSize = ctx.Bag.Database.Progress.shapeGrid });
             }
             else
             {
                 if (!crafting.ConsumeForStructure(r)) { Cancel(); return; }
-                Spawn(r, placePos, yaw);
-                GameEvents.StructureBuilt(new StructureSave { recipe = r.id, position = placePos, yaw = yaw });
+                Spawn(r, placePos, yaw, GameSession.MyKey());
+                GameEvents.StructureBuilt(new StructureSave { recipe = r.id, position = placePos, yaw = yaw, by = GameSession.MyKey() });
             }
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, placePos);
             GameEvents.Message(Loc.Format("msg.crafted", r.Title));

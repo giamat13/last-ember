@@ -45,6 +45,26 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void ProtectedBuildings_AreOnlyTheirBuildersOrAnAdmins()
+        {
+            Assert.IsTrue(LastEmber.Building.PlacedStructures.MayTakeApart(false, "a", "b", false));
+            Assert.IsFalse(LastEmber.Building.PlacedStructures.MayTakeApart(true, "a", "b", false));
+            Assert.IsTrue(LastEmber.Building.PlacedStructures.MayTakeApart(true, "a", "b", true));
+            Assert.IsTrue(LastEmber.Building.PlacedStructures.MayTakeApart(true, null, "", false));
+        }
+
+        [Test]
+        public void Asking_IsShown_AndKnowledgeIsNotAnItem()
+        {
+            BothOffer();
+            desk.Hear(A, new TradeDesk.Note { kind = (int)TradeDesk.Kind.Ask, asks = Things("rope", 3) });
+            Assert.AreEqual(3, Last(B, TradeDesk.Kind.Shown).asks[0].count);
+            var things = Things("flint", 1);
+            things.Add(LastEmber.Crafting.Knowledge.Thing("rbow"));
+            Assert.AreEqual("rbow\n", LastEmber.Crafting.Knowledge.In(things));
+        }
+
+        [Test]
         public void BothAgree_EachGetsWhatTheOtherGave()
         {
             BothOffer();

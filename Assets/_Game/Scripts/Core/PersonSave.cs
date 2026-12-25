@@ -37,6 +37,7 @@ namespace LastEmber.Core
         public bool heldLit;
         public List<SkillSave> skills = new List<SkillSave>();
         public List<string> recipes = new List<string>(), foods = new List<string>();
+        public List<string> fedBy = new List<string>(); // players who fed them while a stranger ("" = who runs the world)
         public double nextIdeaHour;
 
         public PersonSave Clone()

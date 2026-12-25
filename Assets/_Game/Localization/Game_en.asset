@@ -7698,6 +7698,177 @@ MonoBehaviour:
       you decide if it listens to the others: tap ACT on them.'
     m_Metadata:
       m_Items: []
+  - m_Id: 913546954059776
+    m_Localized: Things
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225600
+    m_Localized: Know-how
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225601
+    m_Localized: You give
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225602
+    m_Localized: '{0} gives'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225603
+    m_Localized: Ask of {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225604
+    m_Localized: 'Ask {0} for:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225605
+    m_Localized: Take all back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225606
+    m_Localized: 'Click: one. Right click or Shift: all. Click on a skin to take
+      back.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225607
+    m_Localized: You both agree, then it is swapped.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225608
+    m_Localized: Lay something on a skin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225609
+    m_Localized: Your own people share with you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225610
+    m_Localized: They want much more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225611
+    m_Localized: They want a little more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225612
+    m_Localized: They think it is fair.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225613
+    m_Localized: Very generous. They are glad.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225614
+    m_Localized: Both of you lay things down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225615
+    m_Localized: When it looks right, hold to agree.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225616
+    m_Localized: Hold to swap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225617
+    m_Localized: Hold to agree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225618
+    m_Localized: '{0}: {1:0.##} kg each'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225619
+    m_Localized: '{0}: take back'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225620
+    m_Localized: Carries {0:0.#} of {1:0} kg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225621
+    m_Localized: 'Idea: how to make it'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225622
+    m_Localized: 'Food: good to eat'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225623
+    m_Localized: 'Food: it harms'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225624
+    m_Localized: 'Food: you do not know it yet'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225625
+    m_Localized: '{0} already knows this'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225626
+    m_Localized: You already know this
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225627
+    m_Localized: Needs another idea first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225628
+    m_Localized: On the skin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225629
+    m_Localized: Asked for
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225630
+    m_Localized: 'Ask {0} for: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225631
+    m_Localized: 'They ask: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225632
+    m_Localized: 'They ask: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225633
+    m_Localized: 'You ask: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225634
+    m_Localized: 'You ask: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225635
+    m_Localized: You learned {0} new things.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 915466498256896
+    m_Localized: 'Players may take apart each other''s buildings: YES'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 915466548588544
+    m_Localized: 'Players may take apart each other''s buildings: NO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 915466548588545
+    m_Localized: Someone else built this. In this world only they can take it apart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 915466548588546
+    m_Localized: 'They will not forget that you fed them: they will swap with you
+      for very little.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 915466548588547
+    m_Localized: You fed them when they were starving. They give you a lot for very
+      little.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

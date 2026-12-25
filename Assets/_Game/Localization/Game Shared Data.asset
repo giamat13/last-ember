@@ -7311,6 +7311,174 @@ MonoBehaviour:
     m_Key: touch/msg.pup.tamedhead
     m_Metadata:
       m_Items: []
+  - m_Id: 913546954059776
+    m_Key: trade2.things
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225600
+    m_Key: trade2.lore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225601
+    m_Key: trade2.yougive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225602
+    m_Key: trade2.theygive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225603
+    m_Key: trade2.askof
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225604
+    m_Key: trade2.askfor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225605
+    m_Key: trade2.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225606
+    m_Key: trade2.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225607
+    m_Key: trade2.friend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225608
+    m_Key: trade2.lay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225609
+    m_Key: trade2.ours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225610
+    m_Key: trade2.muchmore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225611
+    m_Key: trade2.more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225612
+    m_Key: trade2.fair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225613
+    m_Key: trade2.generous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225614
+    m_Key: trade2.both
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225615
+    m_Key: trade2.whenright
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225616
+    m_Key: trade2.hold.swap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225617
+    m_Key: trade2.hold.agree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225618
+    m_Key: trade2.kg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225619
+    m_Key: trade2.takeback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225620
+    m_Key: trade2.carries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225621
+    m_Key: trade2.idea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225622
+    m_Key: trade2.food.good
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225623
+    m_Key: trade2.food.bad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225624
+    m_Key: trade2.food.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225625
+    m_Key: trade2.theyknow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225626
+    m_Key: trade2.youknow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225627
+    m_Key: trade2.early
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225628
+    m_Key: trade2.onhide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225629
+    m_Key: trade2.asked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225630
+    m_Key: trade2.askhint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225631
+    m_Key: trade2.theyask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225632
+    m_Key: trade2.theyask.n
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225633
+    m_Key: trade2.youask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225634
+    m_Key: trade2.youask.n
+    m_Metadata:
+      m_Items: []
+  - m_Id: 913546979225635
+    m_Key: msg.trade.learned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 915466498256896
+    m_Key: world.protect.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 915466548588544
+    m_Key: world.protect.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 915466548588545
+    m_Key: msg.notyours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 915466548588546
+    m_Key: msg.person.grateful
+    m_Metadata:
+      m_Items: []
+  - m_Id: 915466548588547
+    m_Key: person.ui.grateful
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

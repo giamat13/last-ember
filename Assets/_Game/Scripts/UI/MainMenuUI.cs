@@ -864,6 +864,13 @@ namespace LastEmber.UI
                 world.pvp = !world.pvp;
                 pvp.SetLabel(Loc.Get(world.pvp ? "world.pvp.on" : "world.pvp.off"));
             }, 640f, 54f, 20f);
+            Button protect = null;
+            protect = UIFactory.Button("Protect", list, Loc.Get(world.protectBuilds ? "world.protect.on" : "world.protect.off"), () =>
+            {
+                world.protectBuilds = !world.protectBuilds;
+                WorldLibrary.SetProtectBuilds(world.id, world.protectBuilds);
+                protect.SetLabel(Loc.Get(world.protectBuilds ? "world.protect.on" : "world.protect.off"));
+            }, 640f, 54f, 20f);
             UIFactory.Button("Back", list, Loc.Get("menu.back"), CloseModal, 640f, 54f, 20f);
         }
 

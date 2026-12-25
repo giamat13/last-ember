@@ -85,6 +85,8 @@ namespace LastEmber.Net
 
         // Written by the host: may this player use cheats (owner or op'ed, checked against their account).
         private readonly NetworkVariable<bool> mayCheat = new NetworkVariable<bool>();
+        private readonly NetworkVariable<bool> protect = new NetworkVariable<bool>(); // the host's "protect buildings"
+        public static bool LocalProtect { get; private set; }
 
         /// <summary>The host said this computer's player may use cheats.</summary>
         public static bool LocalMayCheat { get; private set; }
@@ -117,11 +119,14 @@ namespace LastEmber.Net
             DontDestroyOnLoad(gameObject); // a guest connects in the menu, then loads the world scene
             body.SetActive(!IsOwner);
             all.Add(this);
+            if (IsServer) protect.Value = CoopPermissions.ProtectBuilds;
             if (IsOwner)
             {
                 playerName.Value = new FixedString64Bytes(CoopModeration.LocalName());
                 PlayerAppearance.Changed += SendLook;
                 if (PlayerAppearance.Current != null) SendLook(PlayerAppearance.Current);
+                protect.OnValueChanged += OnProtect;
+                LocalProtect = protect.Value;
                 mayCheat.OnValueChanged += OnMayCheat;
                 LocalMayCheat = mayCheat.Value;
                 if (!IsServer && Cloud.SignedIn) Prove();
@@ -141,6 +146,7 @@ namespace LastEmber.Net
             PlayerAppearance.Changed -= SendLook;
             look.OnValueChanged -= ShowLook;
             mayCheat.OnValueChanged -= OnMayCheat;
+            protect.OnValueChanged -= OnProtect;
             GameEvents.OnAfkRequested -= SetAway;
             GameEvents.OnArmSwung -= SendSwing;
             GameEvents.OnCallMade -= SendCall;
@@ -189,6 +195,7 @@ namespace LastEmber.Net
         }
 
         private void OnMayCheat(bool _, bool now) => LocalMayCheat = now;
+        private void OnProtect(bool _, bool now) => LocalProtect = now;
 
         // A guest proves their account with a token the host checks with the cloud (a name alone could be faked).
         private async void Prove()

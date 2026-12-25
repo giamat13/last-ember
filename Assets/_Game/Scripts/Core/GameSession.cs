@@ -14,6 +14,12 @@ namespace LastEmber.Core
         /// <summary>May the player here use cheats (set by the online part: owner and op'ed players).</summary>
         public static System.Func<bool> CheatsAllowed = () => true;
 
+        /// <summary>This computer's player as saves know them: "" for who runs the world (set by the online part).</summary>
+        public static System.Func<string> MyKey = () => "";
+
+        /// <summary>True when players may not take apart what another player built.</summary>
+        public static System.Func<bool> BuildsProtected = () => false;
+
         /// <summary>Time runs fast only when this is true (online: every player not away is asleep).</summary>
         public static System.Func<bool> EveryoneAsleep = () => true;
 

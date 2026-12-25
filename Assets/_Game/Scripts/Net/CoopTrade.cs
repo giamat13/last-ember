@@ -28,6 +28,10 @@ namespace LastEmber.Net
         public static bool TheyAgree { get; private set; }
         public static bool TheirWolf { get; private set; }
         public static List<StackSave> Theirs { get; private set; } = new List<StackSave>();
+        /// <summary>What they would like from me, and what I asked of them.</summary>
+        public static List<StackSave> TheirAsks { get; private set; } = new List<StackSave>();
+        public static List<StackSave> Asks { get; private set; } = new List<StackSave>();
+        public static string TheirKnows { get; private set; } = "";
         /// <summary>Grows with everything the other side does.</summary>
         public static int Version { get; private set; }
 
@@ -70,8 +74,19 @@ namespace LastEmber.Net
             Forget();
             Friend = friend;
             OnOpen?.Invoke(friend);
-            Tell(TradeDesk.Kind.Open);
+            Send(new TradeDesk.Note { kind = (int)TradeDesk.Kind.Open, with = friend.OwnerClientId, knows = Knowledge.Mine() });
         }
+
+        /// <summary>Say what I would like from them.</summary>
+        public static void Ask(List<StackSave> things)
+        {
+            if (Friend == null) return;
+            Asks = things;
+            Version++;
+            Send(new TradeDesk.Note { kind = (int)TradeDesk.Kind.Ask, with = Friend.OwnerClientId, asks = things });
+        }
+
+        private static void Send(TradeDesk.Note n) => CoopNet.SendToHost(ToDesk, JsonUtility.ToJson(n));
 
         /// <summary>What I would give. Changing it takes back what either of us agreed to.</summary>
         public static void Offer(List<StackSave> things, bool wolf)
@@ -111,6 +126,9 @@ namespace LastEmber.Net
             Friend = null;
             Began = Agreed = TheyAgree = TheirWolf = false;
             Theirs = new List<StackSave>();
+            TheirAsks = new List<StackSave>();
+            Asks = new List<StackSave>();
+            TheirKnows = "";
             theirVersion = 0;
             shown = null;
             Version++;
@@ -129,7 +147,7 @@ namespace LastEmber.Net
                     return;
                 case TradeDesk.Kind.Began when other == Friend: Began = true; break;
                 case TradeDesk.Kind.Shown when other == Friend:
-                    Theirs = n.things; TheirWolf = n.wolf; TheyAgree = n.agreed; theirVersion = n.version;
+                    Theirs = n.things; TheirAsks = n.asks ?? new List<StackSave>(); TheirKnows = n.knows ?? ""; TheirWolf = n.wolf; TheyAgree = n.agreed; theirVersion = n.version;
                     break;
                 case TradeDesk.Kind.Back:
                     held = new List<StackSave>();

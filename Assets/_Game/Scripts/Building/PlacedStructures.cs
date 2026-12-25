@@ -12,6 +12,7 @@ namespace LastEmber.Building
         {
             public GameObject Instance;
             public string RecipeId;
+            public string By; // who built it, as GameSession.MyKey says it
         }
 
         private static readonly List<Entry> entries = new List<Entry>();
@@ -21,8 +22,12 @@ namespace LastEmber.Building
             get { entries.RemoveAll(e => e.Instance == null); return entries; }
         }
 
-        public static void Register(GameObject go, string recipeId) =>
-            entries.Add(new Entry { Instance = go, RecipeId = recipeId });
+        public static void Register(GameObject go, string recipeId, string by = null) =>
+            entries.Add(new Entry { Instance = go, RecipeId = recipeId, By = by ?? "" });
+
+        /// <summary>May this player take apart what that one built? Who may use cheats may always.</summary>
+        public static bool MayTakeApart(bool protectedWorld, string builtBy, string me, bool admin) =>
+            !protectedWorld || admin || (builtBy ?? "") == (me ?? "");
 
         /// <summary>Takes away what another player took apart: the same kind standing at that spot.</summary>
         public static void RemoveAt(string recipeId, Vector3 at, float tolerance = 0.5f)

@@ -22,6 +22,7 @@ namespace LastEmber.Core
         public string privacy;     // WorldPrivacy name; empty in older catalogs = Solo
         public bool alwaysOpen;    // friends may play it while the owner is away
         public bool pvp;           // players may hurt each other (off by default)
+        public bool protectBuilds; // players may not take apart what others built (off by default)
         public string gameVersion; // the latest game that saved it; empty in older catalogs
         public string deletedAtUtc; // only in the list of deleted worlds
     }
@@ -345,6 +346,15 @@ namespace LastEmber.Core
             Persist();
         }
 
+        public static void SetProtectBuilds(string id, bool on)
+        {
+            EnsureLoaded();
+            var entry = Find(id);
+            if (entry == null) return;
+            entry.protectBuilds = on;
+            Persist();
+        }
+
         public static void SetCloudId(string id, string cloudId)
         {
             EnsureLoaded();
@@ -551,6 +561,7 @@ namespace LastEmber.Core
             privacy = source.privacy,
             alwaysOpen = source.alwaysOpen,
             pvp = source.pvp,
+            protectBuilds = source.protectBuilds,
             gameVersion = source.gameVersion,
             deletedAtUtc = source.deletedAtUtc
         };

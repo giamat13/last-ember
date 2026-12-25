@@ -52,6 +52,7 @@ namespace LastEmber.Net
             var part = new Part { who = who, wolf = wolf };
             foreach (var s in things)
             {
+                if (Crafting.Knowledge.Is(s)) continue; // nothing to hold in the hand
                 int i = part.items.IndexOf(s.item);
                 if (i >= 0) part.counts[i] += s.count;
                 else if (part.items.Count < MaxThings) { part.items.Add(s.item); part.counts.Add(s.count); }

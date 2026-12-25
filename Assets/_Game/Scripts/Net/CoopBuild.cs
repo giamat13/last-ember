@@ -65,6 +65,8 @@ namespace LastEmber.Net
         {
             var s = Parse(text);
             if (s == null) return;
+            // the host says who built it, not the guest
+            if (CoopNet.IsHost && CoopModeration.ClientIds.TryGetValue(from, out var by)) { s.by = by; text = JsonUtility.ToJson(s); }
             GameEvents.RemoteStructureBuilt(s);
             if (CoopNet.IsHost) CoopNet.SendToGuests(BuiltChannel, text, from);
         }
