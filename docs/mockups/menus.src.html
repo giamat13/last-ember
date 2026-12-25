@@ -88,6 +88,8 @@ const S={
  +at(64,160,820,W.map((w,i)=>`<button class="world${i==pick?' on':''}" data-w="${i}"><img src="${BG[w.img]}" alt=""><span><h2>${w.name}</h2><p>${w.sub}</p></span></button>`).join('')+(W.length?'':'<p>No worlds yet. Create your first one.</p>')
    +`<div class="row" style="margin-top:12px">${btn('New world','bark')}${btn('Import world')}${btn('Deleted worlds ('+gone.length+')')}</div><p style="margin-top:14px">${note}</p>`)
  +(w?hide(950,130,600,720,`<img class="pic" src="${BG[w.img]}" alt="">${renaming?`<input class="input" id="nm" value="${w.name}" aria-label="World name">`:`<h2>${w.name}</h2>`}<p>${w.info}</p><div class="row" style="margin:12px 0">${btn('Play','go')}${btn('Online')}</div><div class="two">${btn('Who may play')}${btn('Backups')}${btn(renaming?'Save name':'Rename')}${btn('Export')}${btn(sure?'Really delete?':'<span style="color:var(--blood)">Delete</span>')}</div>`):'')}],
+'Deleted worlds':['storm','full',()=>head('Deleted worlds','Bring one back, or remove it for good.')+close('Back')
+ +at(360,170,880,(gone.length?gone.map((w,i)=>`<div class="world"><img src="${BG[w.img]}" alt=""><span style="flex:1"><h2>${w.name}</h2><p>${w.sub}</p></span><button class="plain" data-r="${i}">Restore</button><button class="plain" data-x="${i}" style="color:var(--blood)">${doom===i?'Really? No way back':'Delete forever'}</button></div>`).join(''):'<p style="text-align:center;margin-top:120px">Nothing was deleted.</p>')+`<p style="text-align:center;margin-top:20px">${note}</p>`)],
 'New world':['rays','left',()=>head('A new world','Nobody has walked it yet.')+close('Back')
  +at(64,170,620,`<div class="col" style="gap:30px"><label><p>World name</p><div class="input">Give this world a name</div></label><label><p>World seed</p><div class="input">random</div></label><div><p style="margin-bottom:10px">Difficulty</p><div class="row">${btn('Gentle<small>more food, milder cold</small>','bark')}${btn('Normal<small>as the Ice Age was</small>','bark sel')}${btn('Hard<small>long winters</small>','bark')}${btn('True survival<small>one life</small>','bark')}</div></div><div>${btn('Create world','go')}</div></div>`)],
 'Who may play':['friends','full',()=>head('Who may play?','Change it any time.')+close('Back')
@@ -138,7 +140,9 @@ const S={
 };
 const W=[{name:'Winter camp',img:'tribe',sub:'Day 14, winter. Friends with the code. Saved 2 hours ago',info:'Health 82. 6 things built. 3 people with you.'},
  {name:'River of herds',img:'river',sub:'Day 41, summer. Only you. Saved yesterday',info:'Health 95. 19 things built. 5 people with you.'},
- {name:'First night',img:'campfire',sub:'Day 2, autumn. Only you. Saved last week',info:'Health 60. 1 thing built. You are alone.'}], gone=[];
+ {name:'First night',img:'campfire',sub:'Day 2, autumn. Only you. Saved last week',info:'Health 60. 1 thing built. You are alone.'}],
+ gone=[{name:'Old cave',img:'moon',sub:'Day 23, winter. Deleted 3 days ago',info:'Health 40. 9 things built.'}];
+let doom=null;
 let pick=0, renaming=false, sure=false, note='', cur='', back=[];
 const names=Object.keys(S), $=id=>document.getElementById(id);
 function show(n){if(cur&&cur!=n)back.push(cur);cur=S[n]?n:names[0];const[bg,shade,html]=S[n]||S[n=names[0]];$('stage').style.backgroundImage=`url(${BG[bg]})`;$('shade').className=shade;$('screen').innerHTML=html();
@@ -157,8 +161,8 @@ function worlds(label,t){
  else if(label=='Save name'){w.name=$('nm').value.trim()||w.name;renaming=false}
  else if(label=='Export'){note=w.name+' was saved to a file.'}
  else if(label=='Delete'){sure=true}
- else if(label=='Really delete?'){gone.push(...W.splice(pick,1));pick=0;sure=false;note=''}
- else if(label.startsWith('Deleted worlds')){if(gone.length){W.push(gone.pop());pick=W.length-1;note='Brought back.'}else note='Nothing was deleted.'}
+ else if(label=='Really delete?'){W[pick].sub=W[pick].sub.split('. ')[0]+'. Deleted just now';gone.push(...W.splice(pick,1));pick=0;sure=false;note=''}
+ else if(label.startsWith('Deleted worlds')){note='';doom=null;go('Deleted worlds');return true}
  else if(label=='Import world'){W.push({name:'Imported world',img:'moon',sub:'Day 7, spring. Only you. Just imported',info:'Health 74. 3 things built.'});pick=W.length-1}
  else if(label=='Play'){go('Loading');return true}
  else return false;
@@ -171,6 +175,8 @@ $('screen').onclick=e=>{
  if(cur=='Worlds'&&worlds(label,t))return;
  if(t.matches('.tabs button'))return only(t,[...t.parentNode.children],'on');
  if(t.matches('.cell'))return only(t,[...$('screen').querySelectorAll('.cell')],'on');
+ if(t.dataset.r){const w=gone.splice(+t.dataset.r,1)[0];W.push(w);pick=W.length-1;doom=null;note=w.name+' is back in your worlds.';return show(cur)}
+ if(t.dataset.x){const i=+t.dataset.x;if(doom===i){note=gone.splice(i,1)[0].name+' is gone for good.';doom=null}else doom=i;return show(cur)}
  if(label=='Back'||label.startsWith('Close')||label=='Cancel'||(label=='Continue'&&cur=="What's new"))return goBack();
  if(label=='Play'&&cur=='Main menu')return go('Worlds');
  if(cur=='Settings'&&t.closest('.menu'))return label=='Updates'?go('Updates'):only(t,[...t.parentNode.children],'on');
