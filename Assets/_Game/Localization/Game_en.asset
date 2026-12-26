@@ -1559,8 +1559,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021202960
-    m_Localized: 'Look at the fire pit and hold E: you spin a stick in your palms
-      until the wood catches. It uses one stick.'
+    m_Localized: 'Take a stick in your hand, look at the fire pit and hold E: you
+      spin it in your palms until the wood catches.'
     m_Metadata:
       m_Items: []
   - m_Id: 4021202961
@@ -1568,8 +1568,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021202962
-    m_Localized: A fire eats its wood. Look at it and press E to add a stick. If
-      it goes out you must start again, so keep it fed.
+    m_Localized: A fire eats its wood. With a stick in your hand, look at it and
+      press E to add it. If it goes out you must start again, so keep it fed.
     m_Metadata:
       m_Items: []
   - m_Id: 4021202963
@@ -2795,7 +2795,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021203251
-    m_Localized: You need a stick to spin.
+    m_Localized: Hold a stick in your hand.
     m_Metadata:
       m_Items: []
   - m_Id: 4021203252
@@ -4661,13 +4661,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021203703
-    m_Localized: 'Look at the fire pit and hold X: you spin a stick in your palms
-      until the wood catches. It uses one stick.'
+    m_Localized: 'Take a stick in your hand, look at the fire pit and hold X: you
+      spin it in your palms until the wood catches.'
     m_Metadata:
       m_Items: []
   - m_Id: 4021203704
-    m_Localized: A fire eats its wood. Look at it and press X to add a stick. If
-      it goes out you must start again, so keep it fed.
+    m_Localized: A fire eats its wood. With a stick in your hand, look at it and
+      press X to add it. If it goes out you must start again, so keep it fed.
     m_Metadata:
       m_Items: []
   - m_Id: 4021203705
@@ -6405,13 +6405,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959351
-    m_Localized: 'Look at the fire pit and hold ACT: you spin a stick in your palms
-      until the wood catches. It uses one stick.'
+    m_Localized: 'Take a stick in your hand, look at the fire pit and hold ACT: you
+      spin it in your palms until the wood catches.'
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959352
-    m_Localized: A fire eats its wood. Look at it and press ACT to add a stick. If
-      it goes out you must start again, so keep it fed.
+    m_Localized: A fire eats its wood. With a stick in your hand, look at it and
+      press ACT to add it. If it goes out you must start again, so keep it fed.
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959353
@@ -8470,6 +8470,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1186365956861990
     m_Localized: 'Smoke not far off: a passing tribe has made a fire.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1189712046764032
+    m_Localized: Talk and swap (not hungry now)
     m_Metadata:
       m_Items: []
   references:

@@ -274,11 +274,13 @@ namespace LastEmber.AI
         {
             // far from home: there first, a stretch at a time, as the ground ahead may not be ready yet
             Vector3 homeward = Data.post - transform.position;
-            if (AtHome && Flat(homeward) > S.workRadius * 1.5f)
+            // in the evening everyone who lives here comes back to the camp
+            if (AtHome && Flat(homeward) > (GameClock.IsNight ? S.homeRadius * 1.5f : S.workRadius * 1.5f))
             {
                 Lying = Crouched = false;
                 Go(transform.position + Vector3.ClampMagnitude(homeward, 30f), S.walkSpeed);
                 Data.doing = "home";
+                DropWork();
                 return;
             }
             if (KeepsDry()) return;
