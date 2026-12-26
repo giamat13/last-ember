@@ -231,7 +231,7 @@ namespace LastEmber.AI
         public void Offer(Deal deal, float creativity01)
         {
             if (IsProxy) ActRemote?.Invoke(Data.id, Act.Trade, creativity01, JsonUtility.ToJson(deal));
-            else Receive(Swap(deal, creativity01, WolfMaster.Runner));
+            else Receive(Do(Act.Trade, creativity01, PlayerContext.Local.transform, PlayerContext.Local.Skills.Model.Perception01, JsonUtility.ToJson(deal)));
         }
 
         /// <summary>What comes back to the player, onto the ground when the bag is full.</summary>

@@ -572,8 +572,7 @@ namespace LastEmber.AI
         {
             if (IsDead) return null;
             if (Wounded && Gift(p, Heals) != null) return Loc.Get("hud.person.treat");
-            if (TakesFood && Gift(p, Edible) != null) return Loc.Get("hud.person.feed");
-            return Loc.Get(!TakesFood && !Data.hurt && Gift(p, Edible) != null ? "hud.person.full" : "hud.person.talk");
+            return Loc.Get("hud.person.talk");
         }
 
         public float GetHoldSeconds(PlayerContext p) => 0f;
@@ -581,14 +580,9 @@ namespace LastEmber.AI
         public void Interact(PlayerContext p)
         {
             if (IsDead) return;
-            var bag = p.Bag.Inventory;
-            ItemDefinition herb = Wounded ? Gift(p, Heals) : null, food = TakesFood ? Gift(p, Edible) : null;
-            if (herb != null && bag.Remove(herb, 1)) Send(Act.Treat, herb.healthChange);
-            else if (food != null)
-            {
-                if (bag.Remove(food, 1)) Send(Act.Feed, food.hungerRestore, p.Skills.Model.Perception01);
-            }
-            else OnTalk?.Invoke(this);
+            var herb = Wounded ? Gift(p, Heals) : null;
+            if (herb != null && p.Bag.Inventory.Remove(herb, 1)) Send(Act.Treat, herb.healthChange);
+            else OnTalk?.Invoke(this); // food is given in the swap: they eat it there
         }
 
         private bool TakesFood => Data.fed <= 95f && (Data.joined || !Data.hurt);
@@ -651,9 +645,23 @@ namespace LastEmber.AI
                     Tribe.Say(learned > 0 ? "msg.person.learned" : "msg.person.knewall", Data.name);
                     break;
                 case Act.Trade:
-                    return Swap(JsonUtility.FromJson<Deal>(text), value, WolfMaster.IdOf(who));
+                    var deal = JsonUtility.FromJson<Deal>(text);
+                    var back = Swap(deal, value, WolfMaster.IdOf(who));
+                    if (back.done) EatGift(deal, who, perception01);
+                    return back;
             }
             return null;
+        }
+
+        /// <summary>Food in a swap is feeding them: a hungry one eats it on the spot, the rest stays in their bag.</summary>
+        private void EatGift(Deal deal, Transform who, float perception01)
+        {
+            foreach (var s in deal.give)
+            {
+                var stack = Knowledge.Is(s) ? null : s.ToStack(Items);
+                if (stack == null || !Edible(stack.item) || stack.IsSpoiled(GameClock.TotalHours)) continue;
+                for (int i = 0; i < stack.count && TakesFood && Bag.Remove(stack.item, 1); i++) Do(Act.Feed, stack.item.hungerRestore, who, perception01);
+            }
         }
 
         public void Join(Transform who)
