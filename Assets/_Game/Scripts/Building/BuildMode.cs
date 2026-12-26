@@ -294,8 +294,9 @@ namespace LastEmber.Building
             else
             {
                 if (!crafting.ConsumeForStructure(r)) { Cancel(); return; }
-                Spawn(r, placePos, yaw, GameSession.MyKey());
+                var built = Spawn(r, placePos, yaw, GameSession.MyKey());
                 GameEvents.StructureBuilt(new StructureSave { recipe = r.id, position = placePos, yaw = yaw, by = GameSession.MyKey() });
+                if (built.TryGetComponent<TribeFire>(out var tribeFire)) tribeFire.Join(GameSession.MyKey());
             }
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, placePos);
             GameEvents.Message(Loc.Format("msg.crafted", r.Title));

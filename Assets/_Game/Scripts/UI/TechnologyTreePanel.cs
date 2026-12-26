@@ -22,7 +22,7 @@ namespace LastEmber.UI
             ("tree.lane.stone", "sharp_stone flint_blade stone_knife stone_axe string rope digging_stick antler_pick basket"),
             ("tree.lane.hunt", "spear stone_spear bow arrow snare pit_trap bone_hook fishing_rod"),
             ("tree.lane.body", "bone_awl bone_needle fur_coat double_fur_coat hide_tunic hide_hat splint"),
-            ("tree.lane.camp", "lean_to hide_cover fur_bed stone_seat cairn"),
+            ("tree.lane.camp", "lean_to hide_cover fur_bed stone_seat cairn tribe_store tribe_fire"),
         };
         private static readonly Color Ready = new Color(1f, 0.76f, 0.4f), Unknown = new Color(1f, 1f, 1f, 0.19f);
 

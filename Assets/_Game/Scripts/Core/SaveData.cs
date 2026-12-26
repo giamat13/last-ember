@@ -280,6 +280,8 @@ namespace LastEmber.Core
         // fire: game hours it has burned without going out, and how many hearth stones it has earned (rare prizes; 0 in old saves)
         public float hearthStreakHours;
         public int hearthLevel;
+        // tribe fire: the players of its tribe (empty in old saves)
+        public List<string> members = new List<string>();
     }
 
     /// <summary>Rare prizes given in this world (all empty in old saves).</summary>

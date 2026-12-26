@@ -99,11 +99,11 @@ namespace LastEmber.Building
             ApplyQuality();
         }
 
-        private void OnEnable() => GameEvents.OnQualityChanged += ApplyQuality;
-        private void OnDisable() => GameEvents.OnQualityChanged -= ApplyQuality;
+        protected virtual void OnEnable() => GameEvents.OnQualityChanged += ApplyQuality;
+        protected virtual void OnDisable() => GameEvents.OnQualityChanged -= ApplyQuality;
 
         // Online: tells the others how this fire is now (lit, fuel, embers) after someone touched it.
-        private void Share()
+        protected void Share()
         {
             var s = new StructureSave { recipe = "fire", position = transform.position };
             Capture(s);
@@ -458,7 +458,7 @@ namespace LastEmber.Building
             return false;
         }
 
-        public void Capture(StructureSave s)
+        public virtual void Capture(StructureSave s)
         {
             s.cookingItem = cookingItem;
             s.cookingLeft = cookingLeft;
@@ -471,7 +471,7 @@ namespace LastEmber.Building
             if (TryGetComponent<HearthStones>(out var hearth)) hearth.Capture(s);
         }
 
-        public void Restore(StructureSave s)
+        public virtual void Restore(StructureSave s)
         {
             fuelMinutes = Mathf.Clamp(s.fuelMinutes, 0f, maxFuelMinutes);
             emberMinutesLeft = Mathf.Clamp(s.emberMinutesLeft, 0f, emberMinutes);
@@ -490,7 +490,7 @@ namespace LastEmber.Building
 
         private bool EmbersHot => !lit && emberMinutesLeft > 0f;
 
-        public string GetDisplayName(PlayerContext p)
+        public virtual string GetDisplayName(PlayerContext p)
         {
             string name = lit ? Loc.Get("name.campfire") : EmbersHot ? Loc.Get("name.embers") : Loc.Get("name.firepit");
             return TryGetComponent<HearthStones>(out var h) && h.Level > 0
@@ -559,7 +559,7 @@ namespace LastEmber.Building
             return false;
         }
 
-        public string GetActionLabel(PlayerContext p)
+        public virtual string GetActionLabel(PlayerContext p)
         {
             var held = p.HeldItem;
             var torch = Torch(p);
@@ -582,14 +582,14 @@ namespace LastEmber.Building
             return Loc.Get("hud.light");
         }
 
-        public float GetHoldSeconds(PlayerContext p)
+        public virtual float GetHoldSeconds(PlayerContext p)
         {
             if (FiringDone || CookDone || lit) return 0f;
             if (Flame(p) != null) return emberRelightSeconds;
             return EmbersHot ? emberRelightSeconds : drillSeconds;
         }
 
-        public void Interact(PlayerContext p)
+        public virtual void Interact(PlayerContext p)
         {
             Act(p);
             Share();

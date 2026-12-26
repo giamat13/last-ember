@@ -8238,6 +8238,76 @@ MonoBehaviour:
     m_Localized: Lighting the fire...
     m_Metadata:
       m_Items: []
+  - m_Id: 1100524634943488
+    m_Localized: Tribe store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023872
+    m_Localized: Tribe {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023873
+    m_Localized: Open the store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023874
+    m_Localized: Another tribe's store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023875
+    m_Localized: Join this tribe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023876
+    m_Localized: You are of this tribe now. Its store is open to you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023877
+    m_Localized: This belongs to another tribe. Join at their fire first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023878
+    m_Localized: '{0}: the tribe fire is out again. Light it, or I will not stay.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023879
+    m_Localized: Tribe store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023880
+    m_Localized: Click a thing to move it across.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023881
+    m_Localized: Your bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023882
+    m_Localized: The store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023883
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524727218176
+    m_Localized: Tribe fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524727218177
+    m_Localized: 'One great fire, ringed with stones and places to sit: where a tribe
+      gathers.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524727218178
+    m_Localized: Tribe store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524727218179
+    m_Localized: Posts, a roof of hides, and one place for everything the camp brings
+      in.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

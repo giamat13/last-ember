@@ -30,6 +30,7 @@ namespace LastEmber.Core
         public float yaw, health;
         public float fed;           // 100 full .. 0 starving
         public float miseryHours;   // starving or freezing; too much of it and they leave
+        public int coldNights;       // nights running the tribe fire was out (0 in old saves)
         public double needsHour;    // needs are worked out up to here
         // what they carry and know (old saves: empty, filled the first time they are shown)
         public List<StackSave> bag = new List<StackSave>();

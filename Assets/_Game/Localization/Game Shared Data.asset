@@ -7847,6 +7847,74 @@ MonoBehaviour:
     m_Key: load.fire
     m_Metadata:
       m_Items: []
+  - m_Id: 1100524634943488
+    m_Key: name.tribestore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023872
+    m_Key: name.tribefire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023873
+    m_Key: hud.store.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023874
+    m_Key: hud.store.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023875
+    m_Key: hud.tribe.join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023876
+    m_Key: msg.tribe.joined
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023877
+    m_Key: msg.store.notyours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023878
+    m_Key: msg.person.coldhearth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023879
+    m_Key: store.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023880
+    m_Key: store.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023881
+    m_Key: store.bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023882
+    m_Key: store.kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524723023883
+    m_Key: store.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524727218176
+    m_Key: recipe/tribe_fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524727218177
+    m_Key: recipe.idea/tribe_fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524727218178
+    m_Key: recipe/tribe_store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100524727218179
+    m_Key: recipe.idea/tribe_store
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

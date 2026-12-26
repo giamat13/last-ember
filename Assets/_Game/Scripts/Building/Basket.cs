@@ -20,11 +20,16 @@ namespace LastEmber.Building
 
         public Inventory Contents { get; private set; }
 
+        protected virtual int Slots => item.extraSlots;
+        protected virtual string Kind => item.id;
+
+        // registered here, not by BuildMode: a basket is set down from the bag, not built
+        protected virtual void Setup() => PlacedStructures.Register(gameObject, item.id);
+
         private void Awake()
         {
-            Contents = new Inventory(item.extraSlots, float.MaxValue);
-            // registered here, not by BuildMode: a basket is set down from the bag, not built
-            PlacedStructures.Register(gameObject, item.id);
+            Contents = new Inventory(Slots, float.MaxValue);
+            Setup();
             Contents.Changed += ShowContents;
             Contents.Changed += () => dirty = !PlacedStructures.ApplyingRemote;
         }
@@ -36,7 +41,7 @@ namespace LastEmber.Building
         {
             if (!dirty) return;
             dirty = false;
-            var s = new StructureSave { recipe = item.id, position = transform.position };
+            var s = new StructureSave { recipe = Kind, position = transform.position };
             Capture(s);
             GameEvents.StructureChanged(s);
         }
@@ -52,7 +57,7 @@ namespace LastEmber.Building
         private readonly List<GameObject> views = new List<GameObject>();
 
         /// <summary>One look per stack, heaped in the basket; long things stand leaning out of it.</summary>
-        private void ShowContents()
+        protected virtual void ShowContents()
         {
             foreach (var v in views) Destroy(v);
             views.Clear();
@@ -81,17 +86,17 @@ namespace LastEmber.Building
             return n;
         }
 
-        public string GetDisplayName(PlayerContext p)
+        public virtual string GetDisplayName(PlayerContext p)
         {
             int n = Count();
             return n == 0 ? ItemKnowledge.Name(item) : $"{ItemKnowledge.Name(item)} ({n})";
         }
 
-        public string GetActionLabel(PlayerContext p) => Loc.Get("hud.pickup");
+        public virtual string GetActionLabel(PlayerContext p) => Loc.Get("hud.pickup");
 
         public float GetHoldSeconds(PlayerContext p) => 0f;
 
-        public void Interact(PlayerContext p)
+        public virtual void Interact(PlayerContext p)
         {
             var bag = p.Bag.Inventory;
             // it goes in a bag slot, so it brings its own slots for what is in it

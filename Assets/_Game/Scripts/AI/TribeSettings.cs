@@ -60,6 +60,11 @@ namespace LastEmber.AI
         public float fireRange = 20f;
         [Tooltip("They take food out of a basket this close (m).")]
         public float basketRange = 12f;
+        [Header("Tribe fire")]
+        public float mealRange = 5f;
+        public float tribeMealBonus = 1.3f;
+        public int coldNightsToLeave = 3;
+        public float coldHearthHour = 22f;
         [Tooltip("Farther than this from you they are put away; closer than the second they are back.")]
         public float storeDistance = 120f, wakeDistance = 85f; // stored beyond huntFollow
 

@@ -135,7 +135,8 @@ namespace LastEmber.Crafting
         {
             if (item == null) return 0;
             float freeWeight = MaxWeightKg - TotalWeight;
-            int byWeight = item.weightKg <= 0f ? int.MaxValue : Mathf.FloorToInt(freeWeight / item.weightKg + 0.0001f);
+            // a store or basket has no weight limit (float.MaxValue), which does not fit in an int
+            int byWeight = item.weightKg <= 0f || freeWeight / item.weightKg >= 1e9f ? int.MaxValue : Mathf.FloorToInt(freeWeight / item.weightKg + 0.0001f);
             int bySlots = 0;
             foreach (var s in slots)
             {

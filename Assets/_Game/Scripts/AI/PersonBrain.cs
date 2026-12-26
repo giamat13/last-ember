@@ -191,6 +191,7 @@ namespace LastEmber.AI
             if (threat != null) { Unpair(); Lying = Crouched = false; Face(threat); return; }
 
             if (Data.fed < S.eatsBelow && !EatFromBag() && Data.order != PersonOrder.Follow) EatFromBasket();
+            TribeNight();
             if (Barters()) return;
             if (Follows) { if (!Helps()) Follow(); }
             else Settle();
@@ -266,6 +267,8 @@ namespace LastEmber.AI
 
         private HeatSource NearestFire(float range)
         {
+            var home = TribeFire.Near(transform.position, range);
+            if (home != null && home.IsLit) return home.GetComponentInChildren<HeatSource>();
             HeatSource best = null;
             float bestD = range;
             foreach (var h in HeatSource.All)
@@ -370,14 +373,47 @@ namespace LastEmber.AI
             return true;
         }
 
-        private void EatFromBasket()
+        private int tribeNight = -1;
+
+        /// <summary>Once a night at home: a meal together at a lit tribe fire; a tribe fire left cold night after night drives them off.</summary>
+        private void TribeNight()
+        {
+            if (!Data.joined || !AtHome || !GameClock.IsNight) return;
+            int night = (int)((GameClock.TotalHours - 12.0) / 24.0);
+            if (night == tribeNight) return;
+            var fire = TribeFire.Near(Data.post);
+            if (fire == null) return;
+            if (!fire.IsLit)
+            {
+                // wait until late in the night before calling it cold
+                if (GameClock.Hour >= S.coldHearthHour || GameClock.Hour < GameClock.SunriseHour) ColdNight(night);
+                return;
+            }
+            if ((fire.transform.position - transform.position).sqrMagnitude > S.mealRange * S.mealRange) return;
+            tribeNight = night;
+            Data.coldNights = 0;
+            var food = FindItem(Bag, Edible);
+            if (food != null && Bag.Remove(food, 1)) Eat(food.hungerRestore * S.tribeMealBonus);
+            else EatFromBasket(S.tribeMealBonus);
+            Data.miseryHours = 0f;
+        }
+
+        private void ColdNight(int night)
+        {
+            tribeNight = night;
+            // the brave put up with it a night longer
+            if (++Data.coldNights >= S.coldNightsToLeave + (Data.brave ? 1 : 0)) Data.miseryHours = S.leaveAfterHours;
+            else GameEvents.Message(Loc.Format("msg.person.coldhearth", Data.name));
+        }
+
+        private void EatFromBasket(float worth = 1f)
         {
             foreach (var e in PlacedStructures.All)
             {
                 if (!e.Instance.TryGetComponent<Basket>(out var basket) || Flat(basket.transform.position - transform.position) > S.basketRange) continue;
                 var food = FindItem(basket.Contents, Edible);
                 if (food == null || !basket.Contents.Remove(food, 1)) continue;
-                Eat(food.hungerRestore);
+                Eat(food.hungerRestore * worth);
                 return;
             }
         }

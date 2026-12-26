@@ -82,6 +82,16 @@ namespace LastEmber.Building
                     return;
                 }
 
+            // a tribe's fire and store are its own; what the store holds is set down beside it
+            if ((fire is TribeFire || target.GetComponent<TribeStore>() != null) && !TribeFire.Allows(target.transform.position, GameSession.MyKey()))
+            {
+                GameEvents.Message(Loc.Get("msg.store.notyours"), MessageKind.Denied);
+                return;
+            }
+            if (target.TryGetComponent<TribeStore>(out var store))
+                for (int i = 0; i < store.Contents.SlotCount; i++)
+                    if (store.Contents[i] != null) WorldItem.Spawn(store.Contents.TakeSlot(i, store.Contents[i].count), target.transform.position + Vector3.up, Random.rotation);
+
             var shape = target.GetComponent<StoneShape>();
             if (shape != null) Refund(recipe.ingredients[0].item, shape.Count, target.transform.position);
             else

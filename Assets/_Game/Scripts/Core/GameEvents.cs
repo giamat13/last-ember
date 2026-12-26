@@ -66,6 +66,10 @@ namespace LastEmber.Core
 
         public static void CarvingRequested(int size, Action<bool[]> done) => OnCarvingRequested?.Invoke(size, done);
         /// <summary>Tea (#28): pick up to max ingredients from these item ids; called with the chosen ids in order (not on cancel).</summary>
+        /// <summary>A tribe store was opened; the object is its inventory.</summary>
+        public static event Action<object> OnStoreRequested;
+        public static void StoreRequested(object contents) => OnStoreRequested?.Invoke(contents);
+
         public static event Action<System.Collections.Generic.List<string>, int, Action<System.Collections.Generic.List<string>>> OnTeaRequested;
         public static void TeaRequested(System.Collections.Generic.List<string> available, int max, Action<System.Collections.Generic.List<string>> done) =>
             OnTeaRequested?.Invoke(available, max, done);
@@ -155,7 +159,7 @@ namespace LastEmber.Core
             OnFireLit = null; OnPlayerIll = null; OnTeaDrunk = null; OnPersonJoined = null; OnTraded = null; // the online events (OnStructureChanged, OnItemDropped...) are not cleared: the network part listens to them for good
             OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
             OnItemGained = null; OnDamageDealt = null; OnAnimalKilled = null;
-            OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnTeaRequested = null; OnStoneShapeRequested = null;
+            OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnTeaRequested = null; OnStoreRequested = null; OnStoneShapeRequested = null;
         }
     }
 }

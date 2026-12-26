@@ -3,6 +3,7 @@
 Phase 2 – Prototype ("is it fun?"). Updated 2026-12-08.
 
 ## Done
+- **Tribe camp (#74, #75, 2026-12-26):** tribe fire and tribe store, player tribes, store window. Seen in the editor: both built, fire lit, store window filled. Not tried: joining from a second computer, people using the store and eating at the fire, saving and loading them. Fixed on the way: baskets and stores refused everything a person tried to put in them.
 - **Test round of the tribe branch (2026-12-25, branch `phase-5-tribe`):** 394/394 edit-mode tests. Seen in running games, two of them connected on one computer:
   - Joining a friend with the joining screen; one Christmas gift per player (a guest who joined later got theirs, the host no second one).
   - Swaps: player with player (a tame wolf for a rope: the new owner commands it, the first one is still loved), guest with a person, two people by themselves. The Blender handshake film on both screens.
