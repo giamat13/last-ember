@@ -175,27 +175,41 @@ namespace LastEmber.AI
         }
 
         /// <summary>
-        /// Never only one thing: every kind of trip can come up, so there is some of everything for when it is needed,
-        /// and what the store is short of comes up more often.
+        /// They weigh it up: what the store is short of (more in winter), and how many are already after it. One thing badly
+        /// short draws several of them; otherwise they spread out, so there is some of everything for when it is needed.
         /// </summary>
         private PersonJob NextTrip(Vector3 centre)
         {
             if (Fuel == null) return PersonJob.Wood; // never without something for the fire
-            var trips = new List<PersonJob>(S.anyJobs) { TalentJob };
+            float foodShort = 0f, woodShort = 0f;
             if (BasketWith(centre, _ => true) != null)
             {
                 int mouths = 0;
-                foreach (var p in All) if (p.Data.joined && !p.IsDead && Flat(p.Data.post - Data.post) < S.workRadius) mouths++;
-                int food = Stored(centre, Edible), wood = Stored(centre, IsFuel);
-                if (wood < S.storedFuel * S.urgentBelow && !Taken(PersonJob.Wood)) return PersonJob.Wood; // one on it is enough to start
-                if (food < S.storedFoodEach * mouths * S.urgentBelow) return Armed && UnityEngine.Random.value < 0.5f ? PersonJob.Hunt : PersonJob.Gather;
-                if (food < S.storedFoodEach * mouths) { trips.Add(PersonJob.Hunt); trips.Add(PersonJob.Gather); trips.Add(PersonJob.Fish); }
-                if (wood < S.storedFuel) { trips.Add(PersonJob.Wood); trips.Add(PersonJob.Wood); }
+                foreach (var p in All) if (SameCamp(p)) mouths++;
+                float winter = GameClock.Season == Season.Winter || GameClock.Season == Season.Autumn ? S.winterStock : 1f;
+                foodShort = Mathf.Clamp01(1f - Stored(centre, Edible) / (S.storedFoodEach * Mathf.Max(1, mouths) * winter));
+                woodShort = Mathf.Clamp01(1f - Stored(centre, IsFuel) / (S.storedFuel * winter));
             }
-            if (!Armed) trips.RemoveAll(t => t == PersonJob.Hunt); // nothing to hunt with
-            if (trips.Exists(t => !Taken(t))) trips.RemoveAll(Taken); // something the others are not doing
-            return trips[UnityEngine.Random.Range(0, trips.Count)];
+            int food = 0;
+            foreach (var p in All) if (p != this && SameCamp(p) && IsFoodTrip(p.trip)) food++;
+            var best = PersonJob.Wood;
+            float top = 0f;
+            foreach (var kind in S.anyJobs)
+            {
+                if (kind == PersonJob.Hunt && !Armed) continue; // nothing to hunt with
+                bool feeds = IsFoodTrip(kind);
+                int on = 0;
+                foreach (var p in All) if (p != this && SameCamp(p) && p.trip == kind) on++;
+                // the others after food count half: hunting and picking fill the same store
+                float crowd = 1f + on + (feeds ? 0.5f * (food - on) : 0f);
+                float want = S.idleWant + S.shortWant * (feeds ? foodShort : kind == PersonJob.Wood ? woodShort : 0f);
+                float score = want / crowd * (kind == TalentJob ? S.talentWant : 1f) * UnityEngine.Random.Range(0.7f, 1.3f);
+                if (score > top) { top = score; best = kind; }
+            }
+            return best;
         }
+
+        private static bool IsFoodTrip(PersonJob kind) => kind == PersonJob.Hunt || kind == PersonJob.Gather || kind == PersonJob.Fish;
 
         private int Stored(Vector3 centre, Func<ItemDefinition, bool> what)
         {
