@@ -28,8 +28,37 @@ namespace LastEmber.AI
 
         private static TribeSettings S => TribeSettings.Instance;
 
-        private void OnEnable() { Instance = this; SaveService.Register(this); }
-        private void OnDisable() { if (Instance == this) Instance = null; SaveService.Unregister(this); }
+        private void OnEnable() { Instance = this; SaveService.Register(this); GameEvents.OnCallMade += Called; }
+        private void OnDisable() { if (Instance == this) Instance = null; SaveService.Unregister(this); GameEvents.OnCallMade -= Called; }
+
+        private void Called(int kind)
+        {
+            if (kind == PlayerCall.Whistle && !CoopNet.IsGuest && PlayerContext.Local != null) Whistled(PlayerContext.Local.transform);
+        }
+
+        /// <summary>Your people who hear a whistle come along with whoever whistled; a sharp ear hears it further.</summary>
+        public void Whistled(Transform who)
+        {
+            var call = PlayerContext.Local != null ? PlayerContext.Local.GetComponent<PlayerCall>() : null;
+            if (call == null) return;
+            float range = call.Range(PlayerCall.Whistle);
+            int heard = 0;
+            foreach (var p in PersonBrain.All)
+            {
+                if (!p.Data.joined || p.IsDead || p.IsProxy || Vector3.Distance(p.transform.position, who.position) > range * (1f + S.whistleHearingBonus * p.Skills.Perception01)) continue;
+                p.Do(PersonBrain.Act.Order, (float)PersonOrder.Follow, who);
+                heard++;
+            }
+            // shortcut: those put away far off only hear the local player's whistle; track their leader if guests need it
+            if (who == PlayerContext.Local.transform)
+                foreach (var p in away)
+                {
+                    if (!p.joined || Vector3.Distance(p.position, who.position) > range) continue;
+                    p.order = PersonOrder.Follow;
+                    heard++;
+                }
+            if (heard > 0 && who == PlayerContext.Local.transform) GameEvents.Message(Loc.Get("msg.person.whistle"));
+        }
 
         /// <summary>A message to every player. Arguments that are text keys are shown in each player's language.</summary>
         public static void Say(string key, params string[] args)

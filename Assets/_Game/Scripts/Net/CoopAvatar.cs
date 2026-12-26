@@ -1,4 +1,5 @@
 using System;
+using LastEmber.AI;
 using LastEmber.Core;
 using LastEmber.Player;
 using Unity.Collections;
@@ -177,6 +178,7 @@ namespace LastEmber.Net
             if (kind != PlayerCall.Shout && kind != PlayerCall.Whistle) return; // a guest's number is not trusted
             if (Time.time - lastCallTime < MinSecondsBetweenCalls) return;
             lastCallTime = Time.time;
+            if (kind == PlayerCall.Whistle && !IsOwner && Tribe.Instance != null) Tribe.Instance.Whistled(transform); // the host's own: Tribe hears it itself
             HeardRpc(kind);
         }
 

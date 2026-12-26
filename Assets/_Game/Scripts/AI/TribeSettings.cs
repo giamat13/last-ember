@@ -150,6 +150,8 @@ namespace LastEmber.AI
         public float preyHealth = 95f;
         [Tooltip("Hunters this close to each other hunt together (m).")]
         public float togetherRange = 25f;
+        [Tooltip("Your people hear your whistle this much further at full Perception (0.3 = +30%).")]
+        public float whistleHearingBonus = 0.3f;
         [Tooltip("They join your hunt this long after your blow (s).")]
         public float joinsHuntSeconds = 15f;
         [Tooltip("Range (m) for a practised hand; beginners go closer.")]
