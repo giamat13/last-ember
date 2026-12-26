@@ -6799,10 +6799,6 @@ MonoBehaviour:
     m_Key: person.careful
     m_Metadata:
       m_Items: []
-  - m_Id: 784506188378123
-    m_Key: hud.person.feed
-    m_Metadata:
-      m_Items: []
   - m_Id: 784506188378124
     m_Key: hud.person.treat
     m_Metadata:
@@ -8071,8 +8067,36 @@ MonoBehaviour:
     m_Key: msg.tribe.visit
     m_Metadata:
       m_Items: []
-  - m_Id: 1189712046764032
-    m_Key: hud.person.full
+  - m_Id: 1223481222934528
+    m_Key: person.doing.tame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683264
+    m_Key: msg.person.straypup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683265
+    m_Key: msg.person.tamed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683266
+    m_Key: person.ui.invite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683267
+    m_Key: msg.tribe.council
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683268
+    m_Key: msg.tribe.united
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683269
+    m_Key: msg.tribe.declined
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683270
+    m_Key: msg.tribe.toomany
     m_Metadata:
       m_Items: []
   m_Metadata:

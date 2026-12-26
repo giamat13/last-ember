@@ -7227,8 +7227,9 @@ MonoBehaviour:
     m_Localized: careful
     m_Metadata:
       m_Items: []
-  - m_Id: 784506188378123
-    m_Localized: Give food
+  - m_Id: 1223481260683264
+    m_Localized: A stray wolf pup is sniffing around your camp. Someone of your tribe
+      may take it in.
     m_Metadata:
       m_Items: []
   - m_Id: 784506188378124
@@ -8464,8 +8465,32 @@ MonoBehaviour:
     m_Localized: 'Smoke not far off: a passing tribe has made a fire.'
     m_Metadata:
       m_Items: []
-  - m_Id: 1189712046764032
-    m_Localized: Talk and swap (not hungry now)
+  - m_Id: 1223481222934528
+    m_Localized: feeding a wolf pup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683265
+    m_Localized: '{0} has tamed a wolf.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683266
+    m_Localized: Join our tribe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683267
+    m_Localized: '{0} goes to talk it over with the others.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683268
+    m_Localized: They agree. Your tribes are one now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683269
+    m_Localized: They talk it over, and would rather go their own way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1223481260683270
+    m_Localized: 'There are too many of them: your camp cannot take so many.'
     m_Metadata:
       m_Items: []
   references:
