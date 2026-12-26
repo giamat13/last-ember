@@ -16,7 +16,7 @@ namespace LastEmber.AI
     /// </summary>
     public partial class PersonBrain : MonoBehaviour, IDamageable, IInteractable
     {
-        public enum Act { Feed, Treat, Order, Tell, Trade, Job, Ask, Invite }
+        public enum Act { Feed, Treat, Order, Tell, Trade, Job, Ask, Invite, Hold }
 
         /// <summary>Everyone shown now, proxies too.</summary>
         public static readonly List<PersonBrain> All = new List<PersonBrain>();
@@ -112,10 +112,19 @@ namespace LastEmber.AI
             Gestures();
             if (!IsDead && !IsProxy) Swim();
             if (!IsDead && !IsProxy && Meeting) StandWith();
+            if (!IsDead && !IsProxy && Held && !swimming) StayFor(heldBy);
             if (Time.time < nextThink) return;
             nextThink = Time.time + ThinkSeconds;
             ShowThings();
             if (!IsDead && !IsProxy) Think();
+        }
+
+        private void StayFor(Transform who)
+        {
+            Stop();
+            Vector3 to = who.position - transform.position;
+            to.y = 0f;
+            if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 300f * Time.deltaTime);
         }
 
         // ---------- Swimming ----------
@@ -191,10 +200,10 @@ namespace LastEmber.AI
             cold = air < PersonNeeds.FreezesBelow(Data, S, ClothesC);
             if (PersonNeeds.Advance(Data, GameClock.TotalHours, cold, S)) { Tribe.Instance?.Leaves(this); return; }
 
-            if (Meeting)
+            if (Meeting || Held)
             {
                 if (NearestThreat() == null) return;
-                facing = null;
+                facing = heldBy = null; // danger comes before talk
             }
             if (Data.visitor && !Data.joined) { Camp(); return; }
             if (!Data.joined) { Lying = false; Crouched = true; Stop(); ChooseHeld(false); return; }
@@ -587,6 +596,13 @@ namespace LastEmber.AI
 
         private bool TakesFood => Data.fed <= 95f && (Data.joined || !Data.hurt);
 
+        private Transform heldBy;
+        private float heldUntil;
+        private bool Held => heldBy != null && Time.time < heldUntil;
+
+        /// <summary>Someone has their swap window open with them: they stay and look at that one. Send again while it is open.</summary>
+        public void Hold() => Send(Act.Hold, 0f);
+
         public void Order(PersonOrder order) => Send(Act.Order, (int)order);
 
         /// <summary>Ask a passing tribe to become one with yours.</summary>
@@ -606,6 +622,10 @@ namespace LastEmber.AI
             if (IsDead && act != Act.Trade) return null;
             switch (act)
             {
+                case Act.Hold:
+                    heldBy = who;
+                    heldUntil = Time.time + 1.5f;
+                    break;
                 case Act.Treat:
                     Data.health = Mathf.Clamp(Data.health + Mathf.Clamp(value, 0f, 50f), 0f, S.maxHealth);
                     if (Data.joined) Bond(S.trustTreat * (1f + S.perceptionTrustBonus * perception01));

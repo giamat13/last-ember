@@ -386,12 +386,15 @@ namespace LastEmber.UI
             }
         }
 
+        private float nextHold;
+
         private void Update()
         {
             var me = PlayerContext.Local;
             var other = who != null ? who.transform : friend != null ? friend.transform : null;
             if (me == null || other == null || me.Brewing || (who != null ? who.IsDead : CoopTrade.Friend != friend) ||
                 (other.position - me.transform.position).sqrMagnitude > MaxDistance * MaxDistance) { Close(); return; }
+            if (who != null && Time.unscaledTime >= nextHold) { nextHold = Time.unscaledTime + 0.5f; who.Hold(); }
             angle = Mathf.Lerp(angle, wantedAngle, 1f - Mathf.Exp(-8f * Time.unscaledDeltaTime));
             tilt.localRotation = Quaternion.Euler(0f, 0f, angle);
             int version = who != null ? who.Version : CoopTrade.Version;
