@@ -155,9 +155,7 @@ namespace LastEmber.AI
                 // a short breath between trips, shorter the stronger they are
                 nextLook = Time.time + UnityEngine.Random.Range(S.busyRestSeconds.x, S.busyRestSeconds.y) / (1f + Skills.Level01(Skill.Strength));
                 if (!AtHome) return full ? null : UnityEngine.Random.value < 0.5f ? Pick(centre, radius) : Wood(centre, radius); // with you: what is close by
-                PersonJob? lacking = full ? null : Lacking(centre);
-                if (lacking.HasValue) job = lacking.Value;
-                else job = UnityEngine.Random.value < S.talentShare ? TalentJob : S.anyJobs[UnityEngine.Random.Range(0, S.anyJobs.Length)];
+                job = NextTrip(centre);
             }
             switch (job)
             {
@@ -169,16 +167,23 @@ namespace LastEmber.AI
             }
         }
 
-        /// <summary>The store is to hold food and fuel for everyone at home: what it is short of comes first.</summary>
-        private PersonJob? Lacking(Vector3 centre)
+        /// <summary>
+        /// Never only one thing: every kind of trip can come up, so there is some of everything for when it is needed,
+        /// and what the store is short of comes up more often.
+        /// </summary>
+        private PersonJob NextTrip(Vector3 centre)
         {
-            if (Fuel == null) return PersonJob.Wood;
-            if (BasketWith(centre, _ => true) == null) return null; // nowhere to put it by
-            int mouths = 0;
-            foreach (var p in All) if (p.Data.joined && !p.IsDead && Flat(p.Data.post - Data.post) < S.workRadius) mouths++;
-            if (Stored(centre, Edible) < S.storedFoodEach * mouths)
-                return Armed && Data.talent == PersonTalent.Hunting ? PersonJob.Hunt : UnityEngine.Random.value < 0.5f ? PersonJob.Gather : PersonJob.Fish;
-            return Stored(centre, IsFuel) < S.storedFuel ? PersonJob.Wood : (PersonJob?)null;
+            if (Fuel == null) return PersonJob.Wood; // never without something for the fire
+            var trips = new List<PersonJob>(S.anyJobs) { TalentJob };
+            if (BasketWith(centre, _ => true) != null)
+            {
+                int mouths = 0;
+                foreach (var p in All) if (p.Data.joined && !p.IsDead && Flat(p.Data.post - Data.post) < S.workRadius) mouths++;
+                if (Stored(centre, Edible) < S.storedFoodEach * mouths) { trips.Add(PersonJob.Hunt); trips.Add(PersonJob.Gather); trips.Add(PersonJob.Fish); }
+                if (Stored(centre, IsFuel) < S.storedFuel) { trips.Add(PersonJob.Wood); trips.Add(PersonJob.Wood); }
+            }
+            if (!Armed) trips.RemoveAll(t => t == PersonJob.Hunt); // nothing to hunt with
+            return trips[UnityEngine.Random.Range(0, trips.Count)];
         }
 
         private int Stored(Vector3 centre, Func<ItemDefinition, bool> what)
