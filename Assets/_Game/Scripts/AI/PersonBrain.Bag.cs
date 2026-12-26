@@ -12,7 +12,7 @@ namespace LastEmber.AI
     public partial class PersonBrain
     {
         [Serializable]
-        public class Deal { public List<StackSave> give = new List<StackSave>(), take = new List<StackSave>(); public bool giveWolf, takeWolf; public string message; }
+        public class Deal { public List<StackSave> give = new List<StackSave>(), take = new List<StackSave>(); public bool giveWolf, takeWolf, done; public string message; }
 
         /// <summary>The window of this person is asked for (the UI opens it).</summary>
         public static event Action<PersonBrain> OnTalk;
@@ -237,6 +237,7 @@ namespace LastEmber.AI
         {
             var me = PlayerContext.Local;
             if (me == null || back == null) return;
+            if (back.done) GameEvents.Traded();
             foreach (var s in back.take)
             {
                 var stack = Knowledge.Is(s) ? null : s.ToStack(me.Bag.Database);
@@ -346,6 +347,7 @@ namespace LastEmber.AI
             if (taken != null) taken.GiveTo(trader);
             nextThink = 0f;
             Swapped?.Invoke(trader, this, deal);
+            back.done = true;
             return back;
         }
     }

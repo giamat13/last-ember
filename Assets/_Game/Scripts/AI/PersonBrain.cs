@@ -503,6 +503,7 @@ namespace LastEmber.AI
             Data.order = PersonOrder.Follow;
             Data.needsHour = GameClock.TotalHours;
             leader = who;
+            if (PlayerContext.Local != null && who == PlayerContext.Local.transform) GameEvents.PersonJoined();
             Tribe.Say("msg.person.joined", Data.name, "person.talent." + (int)Data.talent, Data.brave ? "person.brave" : "person.careful");
         }
     }

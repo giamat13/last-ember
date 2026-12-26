@@ -133,6 +133,7 @@ namespace LastEmber.Player
             m.Rest = Mathf.Clamp(m.Rest + e.rest, 0f, VitalsModel.Max);
             m.Stamina = Mathf.Clamp(m.Stamina + e.stamina, 0f, VitalsModel.Max);
             GameEvents.PlayerDrank();
+            if (c.HasTea) GameEvents.TeaDrunk();
             bool wound = e.treatsWounds && m.IsWounded, infection = e.curesInfection && m.IsInfected;
             m.Treat(e.treatsWounds, e.curesInfection);
             bool settled = e.stomachHours > 0f && m.IsPoisoned;

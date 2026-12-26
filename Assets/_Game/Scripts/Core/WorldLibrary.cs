@@ -57,7 +57,7 @@ namespace LastEmber.Core
             Application.isEditor ? "SavesEditor" : "Saves");
         private static string WorldsFolder => Path.Combine(SaveRoot, "Worlds");
         private static string CatalogPath => Path.Combine(SaveRoot, "worlds.json");
-        private static string ActiveId => activeWorldId;
+        public static string ActiveId => activeWorldId;
 
         /// <summary>The save used by SaveService in the world currently being played.</summary>
         public static SaveStore ActiveStore

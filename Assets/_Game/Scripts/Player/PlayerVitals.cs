@@ -262,9 +262,10 @@ namespace LastEmber.Player
                 var item = ctx.Bag.Database != null ? ctx.Bag.Database.Get(pendingPoisonItem) : null;
                 ItemKnowledge.Learn(pendingPoisonItem);
                 pendingPoisonItem = null;
+                GameEvents.PlayerIll();
                 GameEvents.Message(Loc.Format("msg.deadlysick", item != null ? item.Title.ToLowerInvariant() : Loc.Get("name.mushroom")), MessageKind.WarnSick);
             }
-            if (res.InfectionStarted) GameEvents.Message(Loc.Get("msg.infected"), MessageKind.WarnSick);
+            if (res.InfectionStarted) { GameEvents.PlayerIll(); GameEvents.Message(Loc.Get("msg.infected"), MessageKind.WarnSick); }
             if (res.InfectionPassed) GameEvents.Message(Loc.Get("msg.infectionpassed"), MessageKind.Event);
             if (res.Total > 0f)
             {
@@ -453,6 +454,7 @@ namespace LastEmber.Player
             if (poisonChance > 0f && Random.value < poisonChance)
             {
                 Model.Poison();
+                GameEvents.PlayerIll();
                 GameEvents.Message(Loc.Get("msg.sick"), MessageKind.WarnSick);
             }
         }
@@ -471,6 +473,7 @@ namespace LastEmber.Player
             if (Random.value < settings.riverWaterSicknessChance)
             {
                 Model.Poison();
+                GameEvents.PlayerIll();
                 GameEvents.Message(Loc.Get("msg.sick"), MessageKind.WarnSick);
             }
         }

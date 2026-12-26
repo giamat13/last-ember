@@ -39,6 +39,7 @@ namespace LastEmber.Core
         public static event Action<string> OnItemCrafted;              // item id
         public static event Action<Vector3> OnFireLit;
         public static event Action OnPlayerAte, OnPlayerDrank;
+        public static event Action OnPlayerIll, OnTeaDrunk, OnPersonJoined, OnTraded; // this player, for the statistics
         /// <summary>Someone here changed a built thing (fire lit, basket filled, meat hung): its state, for the other players.</summary>
         public static event Action<StructureSave> OnStructureChanged;
         /// <summary>An item was dropped / thrown here (for the other players).</summary>
@@ -125,6 +126,10 @@ namespace LastEmber.Core
         public static void RecipeLearned(string recipeId) => OnRecipeLearned?.Invoke(recipeId);
         public static void ItemCrafted(string itemId) => OnItemCrafted?.Invoke(itemId);
         public static void FireLit(Vector3 position) => OnFireLit?.Invoke(position);
+        public static void PlayerIll() => OnPlayerIll?.Invoke();
+        public static void TeaDrunk() => OnTeaDrunk?.Invoke();
+        public static void PersonJoined() => OnPersonJoined?.Invoke();
+        public static void Traded() => OnTraded?.Invoke();
         public static void PlayerAte() => OnPlayerAte?.Invoke();
         public static void PlayerDrank() => OnPlayerDrank?.Invoke();
         public static void StructureChanged(StructureSave s) => OnStructureChanged?.Invoke(s);
@@ -147,7 +152,7 @@ namespace LastEmber.Core
             OnTimeOfDayChanged = null; OnNewDay = null; OnNightStarted = null; OnDayStarted = null; OnChristmasMorning = null; OnTrailLaid = null;
             OnPlayerDamaged = null; OnPlayerDied = null; OnPlayerRespawned = null;
             OnInventoryChanged = null; OnItemCollected = null; OnRecipeLearned = null; OnItemCrafted = null;
-            OnFireLit = null; // the online events (OnStructureChanged, OnItemDropped...) are not cleared: the network part listens to them for good
+            OnFireLit = null; OnPlayerIll = null; OnTeaDrunk = null; OnPersonJoined = null; OnTraded = null; // the online events (OnStructureChanged, OnItemDropped...) are not cleared: the network part listens to them for good
             OnMessage = null; OnNoise = null; OnPauseChanged = null; OnDanger = null; OnQualityChanged = null; OnWorldAreaChanged = null;
             OnItemGained = null; OnDamageDealt = null; OnAnimalKilled = null;
             OnCue = null; OnSkillPractice = null; OnCarvingRequested = null; OnTeaRequested = null; OnStoneShapeRequested = null;

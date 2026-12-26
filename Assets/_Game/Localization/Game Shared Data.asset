@@ -2379,14 +2379,6 @@ MonoBehaviour:
     m_Key: tree.title
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203177
-    m_Key: tree.subtitle
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4021203178
-    m_Key: tree.hint
-    m_Metadata:
-      m_Items: []
   - m_Id: 4021203179
     m_Key: tree.known
     m_Metadata:
@@ -2399,52 +2391,8 @@ MonoBehaviour:
     m_Key: tree.locked
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203182
-    m_Key: tree.detail.none
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4021203183
-    m_Key: tree.requirements
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4021203184
-    m_Key: tree.noRequirements
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4021203185
-    m_Key: tree.discovery
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4021203186
-    m_Key: tree.noClues
-    m_Metadata:
-      m_Items: []
   - m_Id: 4021203187
     m_Key: tree.progress
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4021203188
-    m_Key: tree.center
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4021203189
-    m_Key: tree.tier
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4021203190
-    m_Key: tree.detail.about
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4021203191
-    m_Key: tree.detail.requirements
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4021203192
-    m_Key: tree.detail.discovery
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4021203193
-    m_Key: tree.detail.select
     m_Metadata:
       m_Items: []
   - m_Id: 4021203194
@@ -2457,10 +2405,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4021203196
     m_Key: tree.description.recipe
-    m_Metadata:
-      m_Items: []
-  - m_Id: 4021203197
-    m_Key: tree.clue.materials
     m_Metadata:
       m_Items: []
   - m_Id: 4021203198
@@ -4411,10 +4355,6 @@ MonoBehaviour:
     m_Key: pad/carving.hint
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203686
-    m_Key: pad/tree.hint
-    m_Metadata:
-      m_Items: []
   - m_Id: 4021203687
     m_Key: pad/hud.hint.start
     m_Metadata:
@@ -5961,10 +5901,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56811099959314
     m_Key: touch/look.hints
-    m_Metadata:
-      m_Items: []
-  - m_Id: 56811099959315
-    m_Key: touch/tree.hint
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959316
@@ -7789,6 +7725,114 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1084038218428428
     m_Key: skill.about.Creativity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209116446720
+    m_Key: stats.story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209212915712
+    m_Key: stats.alive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209212915713
+    m_Key: stats.world
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209212915714
+    m_Key: stats.allworlds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110016
+    m_Key: stats.group.alive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110017
+    m_Key: stats.group.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110018
+    m_Key: stats.group.camp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110019
+    m_Key: stats.dayssurvived
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110020
+    m_Key: stats.nofire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110021
+    m_Key: stats.coldest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110022
+    m_Key: stats.illnesses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110023
+    m_Key: stats.farthest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110024
+    m_Key: stats.highest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110025
+    m_Key: stats.things
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110026
+    m_Key: stats.teas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110027
+    m_Key: stats.joined
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110028
+    m_Key: stats.swaps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110029
+    m_Key: tree.search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110030
+    m_Key: tree.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110031
+    m_Key: tree.lane.fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110032
+    m_Key: tree.lane.stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110033
+    m_Key: tree.lane.hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110034
+    m_Key: tree.lane.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110035
+    m_Key: tree.lane.camp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110036
+    m_Key: tree.first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110037
+    m_Key: tree.opens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110038
+    m_Key: tree.clues
     m_Metadata:
       m_Items: []
   m_Metadata:

@@ -158,7 +158,7 @@ namespace LastEmber.Net
                 case TradeDesk.Kind.Done:
                     held = new List<StackSave>();
                     Forget();
-                    PersonBrain.Receive(new PersonBrain.Deal { take = n.things });
+                    PersonBrain.Receive(new PersonBrain.Deal { take = n.things, done = true });
                     return;
                 case TradeDesk.Kind.Ended when other == Friend:
                     if (Friend != null) GameEvents.Message(Loc.Format("msg.trade.ended", Friend.PlayerName));

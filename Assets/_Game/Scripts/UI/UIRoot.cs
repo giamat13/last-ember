@@ -236,7 +236,7 @@ namespace LastEmber.UI
                 else if (build != null && build.Active) build.Cancel();
                 else SetPause(true);
             }
-            else if (!dead && !pause.gameObject.activeSelf && !crafting.Typing)
+            else if (!dead && !pause.gameObject.activeSelf && !crafting.Typing && !technologyTree.Typing)
             {
                 if (c.Inventory.WasPressedThisFrame()) Toggle(inventory.gameObject);
                 else if (c.Crafting.WasPressedThisFrame()) Toggle(crafting.gameObject);

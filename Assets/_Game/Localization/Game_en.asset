@@ -2490,78 +2490,75 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021203176
-    m_Localized: Technology Tree
+    m_Localized: What you have found out
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203177
-    m_Localized: Knowledge grows from what you discover. Every branch has its own
-      path.
+  - m_Id: 1087209217110027
+    m_Localized: People who joined you
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203178
-    m_Localized: "Drag to move  \xB7  Scroll to zoom  \xB7  Select a node to inspect
-      it  \xB7  T to close"
+  - m_Id: 1087209217110026
+    m_Localized: Cups of tea
     m_Metadata:
       m_Items: []
   - m_Id: 4021203179
-    m_Localized: DISCOVERED
+    m_Localized: You know this
     m_Metadata:
       m_Items: []
   - m_Id: 4021203180
-    m_Localized: AVAILABLE
+    m_Localized: You can work this out now
     m_Metadata:
       m_Items: []
   - m_Id: 4021203181
-    m_Localized: LOCKED
+    m_Localized: Not found yet
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203182
-    m_Localized: Select a technology to see its details.
+  - m_Id: 1087209217110025
+    m_Localized: Things made
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203183
-    m_Localized: Prerequisites
+  - m_Id: 1087209217110024
+    m_Localized: Highest climb
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203184
-    m_Localized: "No prerequisites \u2014 this is a basic technology."
+  - m_Id: 1087209217110023
+    m_Localized: Farthest from camp
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203185
-    m_Localized: Discovery clues
+  - m_Id: 1087209217110022
+    m_Localized: Illnesses
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203186
-    m_Localized: No specific clues.
+  - m_Id: 1087209217110021
+    m_Localized: Coldest you have been
     m_Metadata:
       m_Items: []
   - m_Id: 4021203187
-    m_Localized: '{0} / {1} DISCOVERED'
+    m_Localized: '{0} of {1} known'
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203188
-    m_Localized: RESET VIEW
+  - m_Id: 1087209217110020
+    m_Localized: Nights without fire
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203189
-    m_Localized: TIER {0}
+  - m_Id: 1087209217110019
+    m_Localized: Days survived
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203190
-    m_Localized: ABOUT
+  - m_Id: 1087209217110018
+    m_Localized: Camp and people
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203191
-    m_Localized: PREREQUISITES
+  - m_Id: 1087209217110017
+    m_Localized: On the move
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203192
-    m_Localized: DISCOVERY
+  - m_Id: 1087209217110016
+    m_Localized: Staying alive
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203193
-    m_Localized: Choose a technology on the left to inspect its path, requirements
-      and discovery clues.
+  - m_Id: 1087209212915714
+    m_Localized: All worlds
     m_Metadata:
       m_Items: []
   - m_Id: 4021203194
@@ -2576,8 +2573,8 @@ MonoBehaviour:
     m_Localized: A survival technique that can be made with the right materials.
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203197
-    m_Localized: requires materials
+  - m_Id: 1087209212915713
+    m_Localized: This world
     m_Metadata:
       m_Items: []
   - m_Id: 4021203198
@@ -4579,9 +4576,8 @@ MonoBehaviour:
     m_Localized: 'Draw: left stick, hold A'
     m_Metadata:
       m_Items: []
-  - m_Id: 4021203686
-    m_Localized: "Right stick to move  \xB7  LT/RT to zoom  \xB7  A to inspect  \xB7 
-      B to close"
+  - m_Id: 1087209212915712
+    m_Localized: '{0} days alive'
     m_Metadata:
       m_Items: []
   - m_Id: 4021203687
@@ -6238,9 +6234,8 @@ MonoBehaviour:
     m_Localized: Drag beside the menu to turn
     m_Metadata:
       m_Items: []
-  - m_Id: 56811099959315
-    m_Localized: "Drag to move  \xB7  Two fingers to zoom  \xB7  Tap a node to inspect
-      it"
+  - m_Id: 1087209116446720
+    m_Localized: Your story so far
     m_Metadata:
       m_Items: []
   - m_Id: 56811099959316
@@ -8185,6 +8180,50 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1084038218428428
     m_Localized: Grows when you try new things.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110028
+    m_Localized: Swaps made
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110029
+    m_Localized: Search by name...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110030
+    m_Localized: All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110031
+    m_Localized: Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110032
+    m_Localized: Stone and cord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110033
+    m_Localized: The hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110034
+    m_Localized: The body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110035
+    m_Localized: The camp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110036
+    m_Localized: 'First learn: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110037
+    m_Localized: 'Opens: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1087209217110038
+    m_Localized: 'Ideas come from: {0}'
     m_Metadata:
       m_Items: []
   references:
