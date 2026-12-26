@@ -37,11 +37,21 @@ namespace LastEmber.AI
             {
                 if (!Fair(a) || a.Definition.predator || a.Definition.health > S.preyHealth * hunters || Flat(a.transform.position - centre) > S.huntRadius) continue;
                 float d = Flat(a.transform.position - transform.position);
+                // they know a hare outruns them: only worth it from where they can already reach it
+                if (a == outran && Time.time < outranUntil || a.Definition.runSpeed > Sprint * S.outrunsBy && d > Range) continue;
                 if (d < near) { near = d; best = a; }
             }
             if (best != null) Chase(best);
             return best != null;
         }
+
+        private AnimalBrain outran;
+        private float outranUntil;
+
+        private float Sprint => S.runSpeed * Skills.SprintFactor;
+
+        /// <summary>How far they can throw or shoot; 0 with neither.</summary>
+        private float Range => (BowSlot >= 0 ? S.bowRange : SpearSlot >= 0 ? S.throwRange : 0f) * (0.7f + 0.5f * Skills.Level01(Skill.Throwing));
 
         private static bool Fair(AnimalBrain a) => a != null && a.isActiveAndEnabled && !a.IsDead && !a.IsProxy && !a.IsTrapped && !(a is CompanionBrain);
 
@@ -108,7 +118,15 @@ namespace LastEmber.AI
                     return true;
                 }
             }
-            float range = (bow >= 0 ? S.bowRange : spear >= 0 ? S.throwRange : 0f) * (0.7f + 0.5f * Skills.Level01(Skill.Throwing));
+            float range = Range;
+            // it is pulling away and out of reach: let it go
+            if (prey.CurrentSpeed > Sprint && dist > range)
+            {
+                outran = prey;
+                outranUntil = Time.time + S.outranSeconds;
+                chaseUntil = 0f;
+                return true;
+            }
             Vector3 eye = transform.position + Vector3.up * 1.5f, heart = Middle(prey);
             bool clear = dist <= range && !Physics.Linecast(eye, heart, ~LayerMask.GetMask("Player", "FirstPerson", "Animal", "Water"), QueryTriggerInteraction.Ignore);
             if (clear)

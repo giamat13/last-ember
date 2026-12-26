@@ -179,6 +179,9 @@ namespace LastEmber.AI
         public int spareEach = 5;
         public float spareTripShare = 0.3f;
 
+        [Tooltip("An animal this many times faster than they can sprint is not chased, only taken from within reach; one that got away is left alone this long (s).")]
+        public float outrunsBy = 1.05f, outranSeconds = 120f;
+
         [Header("Asking for things")]
         [Tooltip("What you can ask them to bring (\"food\": anything good to eat).")]
         public string[] asks = { "food", "stick", "stone", "flint", "grass", "yarrow", "plantain", "birch_bark", "tinder_fungus", "willow_bark", "hide", "sinew", "bone" };

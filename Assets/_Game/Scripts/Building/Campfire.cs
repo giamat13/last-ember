@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using LastEmber.Core;
 using LastEmber.Crafting;
@@ -63,9 +64,8 @@ namespace LastEmber.Building
         // food left over the flames until it is ready: the raw item and the game minutes still needed
         [Tooltip("Game minutes food needs over the flames (practised hands place it better: up to 30% less).")]
         [SerializeField] private float cookGameMinutes = 10f;
-        private string cookingItem;
-        private float cookingLeft;
-        private GameObject cookingVisual;
+        private class Dish { public string item; public float left; public GameObject visual; }
+        private readonly List<Dish> dishes = new List<Dish>();
         private bool lit;
         private static bool firstFireEver = true;
         private float flickerSeed;
@@ -141,7 +141,7 @@ namespace LastEmber.Building
             float gameMinutes = GameClock.ToGameHours(Time.deltaTime) * 60f;
             RainOn(gameMinutes);
             if (!lit && firingItem != null && firingVisual == null) ShowFiring(FiringDone);
-            if (cookingItem != null && cookingVisual == null) ShowCooking();
+            foreach (var d in dishes) if (d.visual == null) ShowCooking(d);
             if (lit)
             {
                 var stone = FireStone.Near(transform.position); // the New Year meteorite
@@ -346,49 +346,65 @@ namespace LastEmber.Building
 
         // ---------- food over the fire ----------
 
-        private ItemDefinition Cooking => ItemById(cookingItem);
-        private bool CookDone => Cooking != null && cookingLeft <= 0f;
+        private bool Done(Dish d) => d.left <= 0f && ItemById(d.item) != null;
+        private bool CookDone => dishes.Exists(Done);
 
         private void Cook(float gameMinutes)
         {
-            if (Cooking == null || CookDone) return;
-            cookingLeft -= gameMinutes;
-            if (!CookDone) return;
-            ShowCooking();
-            GameEvents.Message(Loc.Get("msg.cook.ready"), MessageKind.Event);
+            foreach (var d in dishes)
+            {
+                if (d.left <= 0f || ItemById(d.item) == null) continue;
+                d.left -= gameMinutes;
+                if (d.left > 0f) continue;
+                ShowCooking(d);
+                GameEvents.Message(Loc.Get("msg.cook.ready"), MessageKind.Event);
+            }
         }
 
-        private void ShowCooking()
+        private void ShowCooking(Dish d)
         {
-            if (cookingVisual != null) Destroy(cookingVisual);
-            var item = Cooking;
+            if (d.visual != null) Destroy(d.visual);
+            var item = ItemById(d.item);
             if (item == null) return;
-            var look = CookDone ? item.cookedResult : item;
+            var look = Done(d) ? item.cookedResult : item;
             if (look == null || look.worldPrefab == null) return;
-            cookingVisual = Instantiate(look.worldPrefab, transform.position + Vector3.up * 0.25f, transform.rotation, transform);
-            CraftVisual.Strip(cookingVisual);
-            cookingVisual.name = "CookingFood";
+            // the first in the middle, the rest spiralling out round it
+            int i = dishes.IndexOf(d);
+            var out_ = Quaternion.Euler(0f, i * 137.5f, 0f) * transform.forward * (0.13f * Mathf.Sqrt(i));
+            d.visual = Instantiate(look.worldPrefab, transform.position + Vector3.up * 0.25f + out_, transform.rotation, transform);
+            CraftVisual.Strip(d.visual);
+            d.visual.name = "CookingFood";
         }
 
-        /// <summary>Takes ready food off, or puts the raw food in hand on the flames. True if one was done.</summary>
+        private void ClearDishes()
+        {
+            foreach (var d in dishes) if (d.visual != null) Destroy(d.visual);
+            dishes.Clear();
+        }
+
+        /// <summary>Takes all the ready food off, or puts the raw food in hand on the flames. True if one was done.</summary>
         private bool CookAct(PlayerContext p)
         {
             if (CookDone)
             {
-                var done = Cooking.cookedResult;
-                cookingItem = null;
-                if (cookingVisual != null) Destroy(cookingVisual);
-                if (done == null) return true;
-                p.Bag.Give(done, 1);
+                for (int i = dishes.Count - 1; i >= 0; i--)
+                {
+                    var d = dishes[i];
+                    if (!Done(d)) continue;
+                    var done = ItemById(d.item).cookedResult;
+                    if (d.visual != null) Destroy(d.visual);
+                    dishes.RemoveAt(i);
+                    if (done != null) p.Bag.Give(done, 1);
+                }
                 PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
                 GameEvents.Message(Loc.Get("msg.cooked"));
                 return true;
             }
             var held = p.HeldItem;
-            if (!lit || cookingItem != null || held == null || held.cookedResult == null || !p.Bag.Inventory.Remove(held, 1)) return false;
-            cookingItem = held.id;
-            cookingLeft = cookGameMinutes * (1f - 0.3f * p.Skills.Model.Level01(Skill.Hands));
-            ShowCooking();
+            if (!lit || held == null || held.cookedResult == null || !p.Bag.Inventory.Remove(held, 1)) return false;
+            var dish = new Dish { item = held.id, left = cookGameMinutes * (1f - 0.3f * p.Skills.Model.Level01(Skill.Hands)) };
+            dishes.Add(dish);
+            ShowCooking(dish);
             PlayerAudio.PlayAt(PlayerAudio.Sfx.Pickup, transform.position);
             GameEvents.Message(Loc.Get("msg.cook.on"));
             return true;
@@ -460,8 +476,10 @@ namespace LastEmber.Building
 
         public virtual void Capture(StructureSave s)
         {
-            s.cookingItem = cookingItem;
-            s.cookingLeft = cookingLeft;
+            s.cookingItem = dishes.Count > 0 ? dishes[0].item : null;
+            s.cookingLeft = dishes.Count > 0 ? dishes[0].left : 0f;
+            s.alsoCooking = new List<CookSave>();
+            for (int i = 1; i < dishes.Count; i++) s.alsoCooking.Add(new CookSave { item = dishes[i].item, left = dishes[i].left });
             s.firingItem = firingItem;
             s.firingMinutes = firingMinutes;
             s.lit = lit;
@@ -479,9 +497,9 @@ namespace LastEmber.Building
             SetLit(s.lit, true);
             smokeMinutes = s.lit ? Mathf.Clamp(s.smokeMinutes, 0f, maxSmokeMinutes) : 0f;
             ShowSmoke();
-            if (cookingVisual != null) Destroy(cookingVisual); // shown again next frame, raw or done
-            cookingItem = string.IsNullOrEmpty(s.cookingItem) ? null : s.cookingItem;
-            cookingLeft = s.cookingLeft;
+            ClearDishes(); // shown again next frame, raw or done
+            if (!string.IsNullOrEmpty(s.cookingItem)) dishes.Add(new Dish { item = s.cookingItem, left = s.cookingLeft });
+            if (s.alsoCooking != null) foreach (var c in s.alsoCooking) if (!string.IsNullOrEmpty(c.item)) dishes.Add(new Dish { item = c.item, left = c.left });
             if (s.firingItem != firingItem && firingVisual != null) Destroy(firingVisual);
             firingItem = string.IsNullOrEmpty(s.firingItem) ? null : s.firingItem;
             firingMinutes = Mathf.Max(0f, s.firingMinutes);
@@ -575,7 +593,7 @@ namespace LastEmber.Building
             }
             if (lit)
             {
-                if (held != null && held.cookedResult != null && cookingItem == null) return Loc.Get("hud.cook");
+                if (held != null && held.cookedResult != null) return Loc.Get("hud.cook");
                 if (FuelToAdd(p) != null) return Loc.Get("hud.addfuel");
                 return null;
             }

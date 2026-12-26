@@ -249,6 +249,13 @@ namespace LastEmber.Core
     }
 
     [Serializable]
+    public class CookSave
+    {
+        public string item;
+        public float left;
+    }
+
+    [Serializable]
     public class StructureSave
     {
         public string recipe;
@@ -276,6 +283,8 @@ namespace LastEmber.Core
         // fire: raw food left over the flames and the game minutes it still needs (empty in old saves)
         public string cookingItem;
         public float cookingLeft;
+        // fire: whatever else is over the flames beside that one (empty in old saves)
+        public List<CookSave> alsoCooking = new List<CookSave>();
         public string firingItem;
         public float firingMinutes;
         // fire: game hours it has burned without going out, and how many hearth stones it has earned (rare prizes; 0 in old saves)
