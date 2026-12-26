@@ -143,11 +143,14 @@ namespace LastEmber.AI
             if (c == null && Does(PersonJob.Cook)) c = Cook(centre, radius);
             if (c != null) return c;
 
+            if (AtHome && Daylight && (c = SetBasket(centre)) != null) return c;
+            // no room left: put it by at home first, so nothing they kill or find is left behind
+            if (AtHome && Bag.Load01 > S.fullBag && (c = Unload(centre)) != null) return c;
             if (Daylight && (c = PickUpThrown()) != null) return c;
             if ((mine && AtHome) || Data.job == PersonJob.Hunt || Data.job == PersonJob.Cook) c = CutUp(centre, radius) ?? TendTrap(centre, radius);
             if (c == null && AtHome && Daylight) c = TamePup(centre);
             if (c == null && AtHome && Data.talent == PersonTalent.Hunting) c = Build(centre, "snare");
-            if (c == null && Does(PersonJob.Make)) c = (AtHome ? Build(centre) : null) ?? Make(centre); // a fire and a roof before tools
+            if (c == null && Does(PersonJob.Make)) c = (AtHome ? Build(centre) ?? MakeBasket(centre) : null) ?? Make(centre); // a fire and a roof before tools
             if (c == null && AtHome) c = Unload(centre);
             if (c != null || !Daylight) return c;
             bool full = Bag.Load01 > S.fullBag;
@@ -335,7 +338,7 @@ namespace LastEmber.AI
                 {
                     if (!body.isActiveAndEnabled || !body.CanCut || !Carcass.HasEdge(Bag)) return false; // someone was faster
                     Practice(Skill.Gathering, "butcher");
-                    return body.Cut(Hands());
+                    return body.Cut(Hands()) && Bag.Load01 <= S.fullBag; // full: to camp, then back for the rest
                 },
             };
         }
@@ -454,7 +457,7 @@ namespace LastEmber.AI
                         var item = Bag[i].item;
                         int n = Mathf.Min(Bag[i].count, Bag.Count(item) - Keep(item));
                         if (basket != null) n = Mathf.Min(n, basket.Contents.SpaceFor(item));
-                        else if (item.IsFood) continue; // it would only rot there
+                        else if (item.IsFood && Bag.Load01 <= S.fullBag) continue; // it would only rot there
                         if (n <= 0) continue;
                         var s = Bag.TakeSlot(i, n);
                         if (basket != null) basket.Contents.AddStack(s); else PutDown(s);
@@ -625,15 +628,65 @@ namespace LastEmber.AI
             return Bag.Count(made) >= (made.maxStack > 1 && made.toolType == ToolType.None ? S.keepMade : 1);
         }
 
-        private Chore Make(Vector3 centre)
+        private const string BasketId = "basket";
+
+        private int BasketsAt(Vector3 centre)
+        {
+            int n = 0;
+            foreach (var e in PlacedStructures.All) if (e.RecipeId == BasketId && Flat(e.Instance.transform.position - centre) < S.homeRadius * 2f) n++;
+            return n;
+        }
+
+        private int BasketSlot()
+        {
+            for (int i = 0; i < Bag.BaseSlots; i++) if (Bag[i] != null && Bag[i].item.id == BasketId) return i;
+            return -1;
+        }
+
+        private Chore MakeBasket(Vector3 centre) =>
+            BasketsAt(centre) < S.homeBaskets && BasketSlot() < 0 ? Make(centre, BasketId) : null;
+
+        /// <summary>A basket in the bag goes down by home, for everyone to fill.</summary>
+        private Chore SetBasket(Vector3 centre)
+        {
+            if (BasketSlot() < 0 || BasketsAt(centre) >= S.homeBaskets) return null;
+            var at = centre + Quaternion.Euler(0f, Angle, 0f) * Vector3.forward * UnityEngine.Random.Range(2.5f, 5f);
+            if (!NavMesh.SamplePosition(at, out var spot, 1.5f, NavMesh.AllAreas)) return null;
+            foreach (var e in PlacedStructures.All) if (Flat(e.Instance.transform.position - spot.position) < 1.5f) return null;
+            return new Chore
+            {
+                What = "build",
+                At = spot.position, Reach = 1.5f, Seconds = 2f,
+                Do = () =>
+                {
+                    int i = BasketSlot();
+                    if (i < 0 || BasketsAt(centre) >= S.homeBaskets) return false;
+                    var item = Bag[i].item;
+                    var go = Instantiate(item.placedPrefab, spot.position, Quaternion.Euler(0f, Angle, 0f));
+                    var box = go.GetComponent<Basket>().Contents;
+                    if (Bag.TryGetGroup(i, out int start, out int count))
+                        for (int k = 0; k < count && k < box.SlotCount; k++)
+                            if (Bag[start + k] != null) box.PutInSlot(k, Bag.TakeSlot(start + k, Bag[start + k].count));
+                    Bag.TakeSlot(i, 1);
+                    var s = new StructureSave { recipe = item.id, position = spot.position, yaw = go.transform.eulerAngles.y };
+                    for (int k = 0; k < box.SlotCount; k++)
+                        if (box[k] != null) s.contents.Add(new SlotSave { slot = k, stack = box[k].ToSave() });
+                    GameEvents.StructureBuilt(s);
+                    Tribe.Say("msg.person.built", Data.name, "recipe:" + BasketId);
+                    return false;
+                },
+            };
+        }
+
+        private Chore Make(Vector3 centre, string only = null)
         {
             foreach (string id in S.makes)
             {
                 var r = Book.FindRecipe(id);
-                if (r == null || r.output == null || !Book.IsKnown(r) || HasEnough(r.output)) continue;
+                if (only != null && id != only || r == null || r.output == null || !Book.IsKnown(r) || only == null && HasEnough(r.output)) continue;
                 if (!RecipeBook.CanCraft(r, Bag))
                 {
-                    var fetch = AtHome ? FetchFor(centre, r) : null;
+                    var fetch = AtHome ? FetchFor(centre, r) ?? (only != null ? GatherFor(centre, r) : null) : null;
                     if (fetch != null) return fetch;
                     continue;
                 }

@@ -129,6 +129,8 @@ namespace LastEmber.AI
         public string[] makes = { "sharp_stone", "stone_spear", "spear", "string", "rope", "stone_knife", "torch", "bow", "arrow", "stone_axe", "digging_stick",
             "bone_awl", "bone_needle", "fur_coat", "hide_tunic", "hide_hat", "basket" };
         public int keepMade = 4;
+        [Tooltip("Baskets they make and set down by their home.")]
+        public int homeBaskets = 3;
         public float buildSeconds = 8f;
         [System.Serializable] public struct Plan { public string recipe; public int most; public Vector2 distance; }
         [Tooltip("What they build around their home when they know how, how many, and how far from its middle (m).")]
