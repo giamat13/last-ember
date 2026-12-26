@@ -401,3 +401,4 @@ Menus festive Dec 20–31 (pine-green panels, gold rims, red buttons, twinkling 
 - 2026-12-26 (user): wolves attack only at night, unless you struck one first.
 - 2026-12-26 (user): tribes (#74, #75). Each tribe fire is a group: a player who uses it joins (one tribe at a time) and only members open the tribe store within 30 m. A store with no tribe fire near is open to all. People of the camp use the store like a basket, eat at the lit tribe fire at night (x1.3), and leave after 3 cold nights (4 if brave). Both are structures that come as ideas by a fire.
 - 2026-12-26 (user): in a world open to others, the pause menu makes you away like /afk (hosts and guests): body hidden, needs stop, animals ignore you, the world runs on.
+- 2026-12-26 (user): a host who is alone in their world pauses it with the pause menu; it runs again as soon as someone joins.

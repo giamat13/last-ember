@@ -196,6 +196,7 @@ namespace LastEmber.Core
 
         private void Update()
         {
+            if (wantsPause) ApplyPause(); // a friend may join or leave behind the open menu
             TickAutosave();
 
             // An hour before sunset on the first day: a nudge, the only tutorial there is.
@@ -206,10 +207,18 @@ namespace LastEmber.Core
             }
         }
 
-        /// <summary>Stops the world, but never one other players can be in: there it goes on behind the menu.</summary>
+        private bool wantsPause;
+
+        /// <summary>Stops the world, but not while other players are in it: there it goes on behind the menu.</summary>
         public void SetPaused(bool paused)
         {
-            paused &= !LastEmber.Net.CoopNet.Online;
+            wantsPause = paused;
+            ApplyPause();
+        }
+
+        private void ApplyPause()
+        {
+            bool paused = wantsPause && (!LastEmber.Net.CoopNet.Online || LastEmber.Net.CoopAvatar.AloneAsHost);
             if (Paused == paused) return;
             Paused = paused;
             Time.timeScale = paused ? 0f : Speed;

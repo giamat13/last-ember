@@ -8493,6 +8493,21 @@ MonoBehaviour:
     m_Localized: 'There are too many of them: your camp cannot take so many.'
     m_Metadata:
       m_Items: []
+  - m_Id: 1224358738440192
+    m_Localized: '"{0}" was last played in version {1}. You are on {2}.
+
+      Play
+      it here, or go back to version {1}?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1224358788771840
+    m_Localized: Go back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1224358788771841
+    m_Localized: Play here
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

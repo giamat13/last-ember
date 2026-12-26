@@ -106,6 +106,8 @@ namespace LastEmber.Net
         public string LookJson => look.Value.ToString();
         /// <summary>Everyone's avatar, this computer's own included.</summary>
         public static System.Collections.Generic.IReadOnlyList<CoopAvatar> All => all;
+        /// <summary>This player runs the world and nobody else is in it.</summary>
+        public static bool AloneAsHost => all.Count == 1 && all[0].IsServer && all[0].IsOwner;
         private GUIStyle nameStyle;
 
         private float sendTimer;
