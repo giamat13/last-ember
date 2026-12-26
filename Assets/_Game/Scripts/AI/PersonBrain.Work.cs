@@ -27,6 +27,7 @@ namespace LastEmber.AI
             public ItemDefinition Tool;   // in the hand meanwhile
             public Func<bool> Do;         // true: once more
             public string What;           // person.doing.*
+            public string Plan;           // what is being built
         }
 
         private Chore chore;
@@ -143,7 +144,7 @@ namespace LastEmber.AI
 
             if (Daylight && (c = PickUpThrown()) != null) return c;
             if ((mine && AtHome) || Data.job == PersonJob.Hunt || Data.job == PersonJob.Cook) c = CutUp(centre, radius) ?? TendTrap(centre, radius);
-            if (c == null && AtHome && Data.job == PersonJob.Hunt) c = Build(centre, "snare");
+            if (c == null && AtHome && Data.talent == PersonTalent.Hunting) c = Build(centre, "snare");
             if (c == null && Does(PersonJob.Make)) c = (AtHome ? Build(centre) : null) ?? Make(centre); // a fire and a roof before tools
             if (c == null && AtHome) c = Unload(centre);
             if (c != null || !Daylight) return c;
@@ -161,7 +162,7 @@ namespace LastEmber.AI
                 nextLook = Time.time + UnityEngine.Random.Range(S.busyRestSeconds.x, S.busyRestSeconds.y) / (1f + Skills.Level01(Skill.Strength));
                 if (!AtHome) return full ? null : UnityEngine.Random.value < 0.5f ? Pick(centre, radius) : Wood(centre, radius); // with you: what is close by
                 if (UnityEngine.Random.value < S.spareTripShare && (c = Spare(centre)) != null) return c;
-                job = NextTrip(centre);
+                job = trip = NextTrip(centre);
             }
             switch (job)
             {
@@ -186,12 +187,13 @@ namespace LastEmber.AI
                 int mouths = 0;
                 foreach (var p in All) if (p.Data.joined && !p.IsDead && Flat(p.Data.post - Data.post) < S.workRadius) mouths++;
                 int food = Stored(centre, Edible), wood = Stored(centre, IsFuel);
-                if (wood < S.storedFuel * S.urgentBelow) return PersonJob.Wood;
+                if (wood < S.storedFuel * S.urgentBelow && !Taken(PersonJob.Wood)) return PersonJob.Wood; // one on it is enough to start
                 if (food < S.storedFoodEach * mouths * S.urgentBelow) return Armed && UnityEngine.Random.value < 0.5f ? PersonJob.Hunt : PersonJob.Gather;
                 if (food < S.storedFoodEach * mouths) { trips.Add(PersonJob.Hunt); trips.Add(PersonJob.Gather); trips.Add(PersonJob.Fish); }
                 if (wood < S.storedFuel) { trips.Add(PersonJob.Wood); trips.Add(PersonJob.Wood); }
             }
             if (!Armed) trips.RemoveAll(t => t == PersonJob.Hunt); // nothing to hunt with
+            if (trips.Exists(t => !Taken(t))) trips.RemoveAll(Taken); // something the others are not doing
             return trips[UnityEngine.Random.Range(0, trips.Count)];
         }
 
@@ -224,7 +226,7 @@ namespace LastEmber.AI
             float near = float.MaxValue;
             foreach (var e in PlacedStructures.All)
             {
-                if (!e.Instance.TryGetComponent<T>(out var it) || Flat(it.transform.position - centre) > radius || Shunned(it.transform.position) || !fits(it)) continue;
+                if (!e.Instance.TryGetComponent<T>(out var it) || Flat(it.transform.position - centre) > radius || Shunned(it.transform.position) || Claimed(it) || !fits(it)) continue;
                 float d = Flat(it.transform.position - transform.position);
                 if (d < near) { near = d; best = it; }
             }
@@ -429,7 +431,7 @@ namespace LastEmber.AI
                 var it = seen[i].GetComponentInParent<T>();
                 if (it == null || Flat(it.transform.position - centre) > radius) continue;
                 float d = Flat(it.transform.position - transform.position);
-                if (d >= near || Shunned(it.transform.position) || !fits(it)) continue;
+                if (d >= near || Shunned(it.transform.position) || Claimed(it) || !fits(it)) continue;
                 near = d; best = it;
             }
             return best;
@@ -462,7 +464,7 @@ namespace LastEmber.AI
 
         private Chore Wood(Vector3 centre, float radius)
         {
-            int axe = Data.job == PersonJob.Wood ? FindSlot(i => i.toolType == ToolType.Axe ? 1f : 0f) : -1;
+            int axe = FindSlot(i => i.toolType == ToolType.Axe ? 1f : 0f);
             if (axe < 0)
             {
                 var loose = Loose(centre, radius, i => true);
@@ -575,7 +577,7 @@ namespace LastEmber.AI
                 if (r == null || r.output == null || !Book.IsKnown(r) || HasEnough(r.output)) continue;
                 if (!RecipeBook.CanCraft(r, Bag))
                 {
-                    var fetch = Data.job == PersonJob.Make && AtHome ? FetchFor(centre, r) : null;
+                    var fetch = AtHome ? FetchFor(centre, r) : null;
                     if (fetch != null) return fetch;
                     continue;
                 }
@@ -648,7 +650,7 @@ namespace LastEmber.AI
                 if (only != null && plan.recipe != only || r == null || !r.IsStructure || !Book.IsKnown(r) || (!Daylight && plan.distance.y > S.homeRadius)) continue;
                 int there = 0;
                 foreach (var e in PlacedStructures.All) if (e.RecipeId == r.id && Flat(e.Instance.transform.position - centre) < S.workRadius) there++;
-                if (there >= plan.most) continue;
+                if (there >= plan.most || All.Exists(p => p != this && p != null && p.chore != null && p.chore.Plan == plan.recipe)) continue;
                 if (!RecipeBook.CanCraft(r, Bag))
                 {
                     var fetch = only != null || Does(PersonJob.Make) ? FetchFor(centre, r) ?? GatherFor(centre, r) : null;
@@ -658,7 +660,7 @@ namespace LastEmber.AI
                 if (!builder.FindSpot(r, centre, plan.distance, out var pos, out float heading)) continue;
                 return new Chore
                 {
-                    What = "build",
+                    What = "build", Plan = plan.recipe,
                     At = pos, Reach = 2.5f, Seconds = S.buildSeconds / Skills.CraftSpeed,
                     Do = () =>
                     {

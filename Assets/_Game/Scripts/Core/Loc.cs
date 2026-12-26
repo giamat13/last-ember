@@ -827,7 +827,7 @@ namespace LastEmber.Core
             {"person.job.7", "Rest"},
             {"msg.person.built", "{0} built this for your home: {1}."},
             {"person.none", "Nobody of your people is near."},
-            {"person.usage", "Usage: person status | follow | wait | live | job <any | wood | cook | hunt | gather | fish | make | rest> | join | swap | visit | trust <0-100> | health set|add <n> | hunger set|add <n>  (the nearest person)"},
+            {"person.usage", "Usage: person status | follow | wait | live | join | swap | visit | trust <0-100> | health set|add <n> | hunger set|add <n>  (the nearest person)"},
             {"person.status", "{0}: health {1}, fed {2}, {3}, {4}, {5:0.#} hours of misery."},
             {"wolf.none", "You have no tamed wolf with you."},
             {"wolf.usage", "Usage: wolf follow | sit | calm | defend | hunt | home | attack <player> | off | share <player> on|off | status | health set|add <n> | hunger set|add <n> | age set|add <days>  (G: attack what you look at, or throw the stick you hold)"},

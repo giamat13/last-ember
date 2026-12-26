@@ -575,8 +575,6 @@ namespace LastEmber.UI
             {
                 foreach (var ing in TeaSettings.Current.ingredients) if (ing.item != null) options.Add(ing.item.id);
             }
-            else if (tokens.Length == 2 && tokens[0].Equals("person", StringComparison.OrdinalIgnoreCase) && tokens[1].Equals("job", StringComparison.OrdinalIgnoreCase))
-                options.AddRange(Array.ConvertAll(Enum.GetNames(typeof(LastEmber.Core.PersonJob)), n => n.ToLowerInvariant()));
             else if (tokens.Length == 2 && tokens[0].Equals("tea", StringComparison.OrdinalIgnoreCase))
                 options.AddRange(new[] { "set", "add" });
             else if (tokens.Length == 2)

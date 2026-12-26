@@ -49,12 +49,11 @@ namespace LastEmber.UI
         private Side mine, theirs;
         private RectTransform stage, tilt;
         private TextMeshProUGUI status, verdict, tip;
-        private GameObject beam, drawer, orders, jobs, asks;
+        private GameObject beam, drawer, orders, asks;
         private Button askFor;
         private Button swap, amount, askDrawer, tell, askThem, shareWolf;
         private HoldButton hold;
         private Image swapDisc;
-        private readonly Button[] jobButtons = new Button[8];
         private readonly Button[] orderButtons = new Button[3];
         private bool whole, dirty;
         private int shownVersion;
@@ -259,15 +258,7 @@ namespace LastEmber.UI
                 var order = (PersonOrder)i;
                 orderButtons[i] = UIFactory.Button("Order" + i, row, Loc.Get("person.ui.order." + i), () => { who.Order(order); nextState = 0f; }, 236f, 48f, 18f);
             }
-            var top = Row(back.rectTransform, 76f);
-            var bottom = Row(back.rectTransform, 134f);
-            jobs = UIFactory.Rect("Jobs", back.rectTransform).gameObject;
-            for (int i = 0; i < jobButtons.Length; i++)
-            {
-                var job = (PersonJob)i;
-                jobButtons[i] = UIFactory.Button("Job" + i, i < 4 ? top : bottom, Loc.Get("person.job." + i), () => { who.Employ(job); nextState = 0f; }, 175f, 48f, 16f);
-            }
-            row = Row(back.rectTransform, 206f);
+            row = Row(back.rectTransform, 76f);
             UIFactory.Button("Tell", row, Loc.Get("person.ui.tell"), Tell, 270f, 48f, 17f);
             askThem = UIFactory.Button("AskThem", row, Loc.Get("person.ui.ask"), () => who.AskThem(), 270f, 48f, 17f);
             askFor = UIFactory.Button("AskFor", row, Loc.Get("person.ask.open"), () => asks.SetActive(true), 170f, 48f, 17f);
@@ -433,11 +424,6 @@ namespace LastEmber.UI
                 : d.visitor ? Loc.Get("person.ui.visitor") : Loc.Get(who.Grateful(GameSession.MyKey()) ? "person.ui.grateful" : d.hurt ? "person.ui.needherb" : "person.ui.needfood");
             orders.SetActive(d.joined);
             askFor.gameObject.SetActive(d.joined);
-            for (int i = 0; i < jobButtons.Length; i++)
-            {
-                jobButtons[i].gameObject.SetActive(d.joined);
-                jobButtons[i].interactable = (int)d.job != i;
-            }
             for (int i = 0; i < orderButtons.Length; i++) orderButtons[i].interactable = (int)d.order != i;
         }
 

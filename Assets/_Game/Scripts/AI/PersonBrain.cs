@@ -234,19 +234,8 @@ namespace LastEmber.AI
             Tribe.Say("msg.person.gohome", Data.name);
         }
 
-        /// <summary>A given job holds for a while, longer when it is their talent; then they see to what is needed again.</summary>
-        private void KeepJob()
-        {
-            if (Data.job == PersonJob.Any) return;
-            if (Data.jobUntil <= 0.0) Data.jobUntil = GameClock.TotalHours + S.jobHours * (Data.job == TalentJob ? S.talentJobTime : 1f);
-            else if (GameClock.TotalHours >= Data.jobUntil)
-            {
-                Data.job = PersonJob.Any;
-                Data.jobUntil = 0.0;
-                DropWork();
-                Tribe.Say("msg.person.jobdone", Data.name);
-            }
-        }
+        // no fixed jobs for now: everyone does what is needed (old saves with a job: dropped)
+        private void KeepJob() => Data.job = PersonJob.Any;
 
         // ---------- Where they go ----------
 
@@ -257,7 +246,7 @@ namespace LastEmber.AI
             if (who == null) return false;
             float dist = Flat(who.position - transform.position);
             JoinYourHunt();
-            bool hunts = prey != null || Data.job == PersonJob.Hunt;
+            bool hunts = prey != null;
             if (dist > (hunts ? S.togetherRange * 2f : S.helpRadius * 1.5f)) { DropWork(); return false; }
             return Work(who.position, hunts ? S.togetherRange : S.helpRadius);
         }
@@ -544,8 +533,6 @@ namespace LastEmber.AI
 
         public void Order(PersonOrder order) => Send(Act.Order, (int)order);
 
-        public void Employ(PersonJob job) => Send(Act.Job, (int)job);
-
         private void Send(Act act, float value, float perception01 = 0f, string text = null)
         {
             // shortcut: a guest's keen senses do not count towards joining; send them along if guests notice
@@ -585,13 +572,6 @@ namespace LastEmber.AI
                     Data.post = transform.position;
                     leader = who;
                     nextThink = nextStroll = 0f;
-                    DropWork();
-                    break;
-                case Act.Job when Data.joined:
-                    Data.job = (PersonJob)Mathf.Clamp((int)value, 0, Enum.GetValues(typeof(PersonJob)).Length - 1);
-                    Data.jobUntil = 0.0;
-                    Data.asked = null;
-                    nextThink = nextLook = restHunt = 0f;
                     DropWork();
                     break;
                 case Act.Ask when Data.joined:

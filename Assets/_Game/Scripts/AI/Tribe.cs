@@ -19,7 +19,7 @@ namespace LastEmber.AI
         public static Tribe Instance { get; private set; }
         /// <summary>Host: a message about a person, for the guests too.</summary>
         public static Action<string, string[]> Said;
-        public static readonly string[] Words = { "status", "follow", "wait", "live", "job", "join", "swap", "visit", "trust", "health", "hunger" };
+        public static readonly string[] Words = { "status", "follow", "wait", "live", "join", "swap", "visit", "trust", "health", "hunger" };
 
         private const float TickSeconds = 2f;
         private readonly List<PersonSave> away = new List<PersonSave>(); // far from you, or waiting for their ground
@@ -258,9 +258,6 @@ namespace LastEmber.AI
                 case "follow": case "wait": case "live":
                     if (!p.Data.joined) { GameEvents.Message(Loc.Get("person.none"), MessageKind.Denied); return; }
                     p.Do(PersonBrain.Act.Order, word == "follow" ? 0 : word == "wait" ? 1 : 2, ctx.transform);
-                    return;
-                case "job" when p.Data.joined && parts.Length == 3 && Enum.TryParse(parts[2], true, out PersonJob job) && Enum.IsDefined(typeof(PersonJob), job):
-                    p.Do(PersonBrain.Act.Job, (int)job, ctx.transform);
                     return;
                 case "visit":
                     if (Cheat(parts) && Instance != null) Instance.Visit(ctx, ctx.transform.position + ctx.transform.forward * 12f, true);

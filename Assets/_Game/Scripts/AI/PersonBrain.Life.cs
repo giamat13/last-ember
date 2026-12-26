@@ -123,6 +123,13 @@ namespace LastEmber.AI
             return null;
         }
 
+        private PersonJob trip; // the kind of trip they are on
+
+        /// <summary>Somebody else is already at it (a store takes any number of hands).</summary>
+        private bool Claimed(Component it) => !(it is Basket) && All.Any(p => p != this && p != null && p.chore != null && p.chore.On == it);
+
+        private bool Taken(PersonJob kind) => All.Any(p => p != this && SameCamp(p) && p.trip == kind);
+
         /// <summary>"with you", and what they are busy with.</summary>
         public string Activity => Loc.Get("person.order." + (int)Data.order) + (string.IsNullOrEmpty(Data.doing) ? "" : ", " + Loc.Get("person.doing." + Data.doing));
     }

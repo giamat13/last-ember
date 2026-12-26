@@ -30,7 +30,7 @@ namespace LastEmber.AI
             if (Time.time < restHunt || !Armed) return false;
             int hunters = 0;
             foreach (var p in All)
-                if (p.Data.joined && !p.IsDead && !p.IsProxy && p.Armed && (p == this || p.Data.job == PersonJob.Hunt) && Flat(p.transform.position - transform.position) < S.togetherRange) hunters++;
+                if (p.Data.joined && !p.IsDead && !p.IsProxy && p.Armed && (p == this || p.Data.talent == PersonTalent.Hunting) && Flat(p.transform.position - transform.position) < S.togetherRange) hunters++;
             AnimalBrain best = null;
             float near = S.seesPrey * (1f + 0.5f * Skills.Perception01);
             foreach (var a in AnimalBrain.All)
