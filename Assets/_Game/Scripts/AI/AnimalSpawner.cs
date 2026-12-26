@@ -160,7 +160,7 @@ namespace LastEmber.AI
         {
             Clear();
             lostPup = data.lostPup != null && data.lostPup.Count > 0 ? data.lostPup[0] : null; // after Clear: it is this world's
-            foreach (var s in data.animals)
+            foreach (var s in Unique(data.animals))
                 if (s.carried) carried = s;
                 else waiting.Add(s);
             packSentTonight = data.packSentTonight;
@@ -175,6 +175,20 @@ namespace LastEmber.AI
                     var f = t.Split(',');
                     if (f.Length == 3 && int.TryParse(f[0], out var x) && int.TryParse(f[1], out var z) && int.TryParse(f[2], out var d)) areaKills.Add(new Vector3Int(x, d, z));
                 }
+        }
+
+        /// <summary>Saves from before 0.4.4.0 can hold one animal thousands of times (it was respawned while still listed): keep one.</summary>
+        public static List<AnimalSave> Unique(List<AnimalSave> animals)
+        {
+            var seen = new HashSet<(string, double, Vector3, string, string)>();
+            var one = new List<AnimalSave>();
+            foreach (var s in animals)
+            {
+                // a wolf is known by its age and owners; anything else by where it stands
+                bool wolf = s.kind == PupKind && s.birthHour > 0.0;
+                if (seen.Add((s.kind, wolf ? s.birthHour : 0.0, wolf ? default : s.position, s.owner ?? "", s.firstOwner ?? ""))) one.Add(s);
+            }
+            return one;
         }
 
         private void SpawnWaiting()
@@ -888,6 +902,7 @@ namespace LastEmber.AI
 
         private void Recycle(AnimalBrain a)
         {
+            if (!a.gameObject.activeSelf) return; // already put away: twice in the pool would be one animal spawned twice
             if (a is CompanionBrain && a.IsDead)
             {
                 var body = a.Capture(PupKind);
@@ -895,6 +910,8 @@ namespace LastEmber.AI
             }
             debugSpawned.Remove(a);
             a.gameObject.SetActive(false);
+            // off its list at once: it can be spawned again from the pool before the next tidy up
+            foreach (var list in new[] { hares, wolves, bears, cats, mammoths, reindeer, pups, legends }) list.Remove(a);
             if (prefabOf.TryGetValue(a, out var prefab)) pools[prefab].Push(a);
             else Destroy(a.gameObject);
         }
@@ -967,14 +984,14 @@ namespace LastEmber.AI
         /// <summary>Removes every animal (used on respawn / load).</summary>
         public void Clear()
         {
-            foreach (var h in hares) if (h != null && h.gameObject.activeSelf) Recycle(h);
-            foreach (var w in wolves) if (w != null && w.gameObject.activeSelf) Recycle(w);
-            foreach (var w in bears) if (w != null && w.gameObject.activeSelf) Recycle(w);
-            foreach (var w in cats) if (w != null && w.gameObject.activeSelf) Recycle(w);
-            foreach (var m in mammoths) if (m != null && m.gameObject.activeSelf) Recycle(m);
-            foreach (var r in reindeer) if (r != null && r.gameObject.activeSelf) Recycle(r);
-            foreach (var p in pups) if (p != null && p.gameObject.activeSelf) Recycle(p);
-            foreach (var l in legends) if (l != null && l.gameObject.activeSelf) Recycle(l);
+            foreach (var h in hares.ToArray()) if (h != null && h.gameObject.activeSelf) Recycle(h);
+            foreach (var w in wolves.ToArray()) if (w != null && w.gameObject.activeSelf) Recycle(w);
+            foreach (var w in bears.ToArray()) if (w != null && w.gameObject.activeSelf) Recycle(w);
+            foreach (var w in cats.ToArray()) if (w != null && w.gameObject.activeSelf) Recycle(w);
+            foreach (var m in mammoths.ToArray()) if (m != null && m.gameObject.activeSelf) Recycle(m);
+            foreach (var r in reindeer.ToArray()) if (r != null && r.gameObject.activeSelf) Recycle(r);
+            foreach (var p in pups.ToArray()) if (p != null && p.gameObject.activeSelf) Recycle(p);
+            foreach (var l in legends.ToArray()) if (l != null && l.gameObject.activeSelf) Recycle(l);
             pups.Clear(); legends.Clear();
             hares.Clear(); areaKills.Clear(); wolves.Clear(); bears.Clear(); cats.Clear(); mammoths.Clear(); reindeer.Clear(); waiting.Clear();
             carried = null;
