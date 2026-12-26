@@ -55,6 +55,7 @@ namespace LastEmber.UI
         private HoldButton hold;
         private Image swapDisc;
         private Button liveHere;
+        private Button invite;
         private bool whole, dirty;
         private int shownVersion;
         private float nextState, angle, wantedAngle;
@@ -137,6 +138,7 @@ namespace LastEmber.UI
             shareWolf = UIFactory.Button("ShareWolf", foot, "", ShareWolf, 250f, 44f, 14f);
             askDrawer = UIFactory.Button("AskOf", foot, "", () => drawer.SetActive(!drawer.activeSelf), 190f, 44f, 17f);
             tell = UIFactory.Button("TellFriend", foot, Loc.Get("person.ui.tell"), Tell, 210f, 44f, 17f);
+            invite = UIFactory.Button("Invite", foot, Loc.Get("person.ui.invite"), () => { who.Invite(); Close(); }, 250f, 44f, 17f);
             UIFactory.Button("Close", foot, Loc.Get("ui.close"), Close, 120f, 44f, 17f);
             MakeDrawer();
         }
@@ -317,6 +319,7 @@ namespace LastEmber.UI
             askDrawer.gameObject.SetActive(who != null);
             askDrawer.SetLabel(Loc.Format("trade2.askof", theirs.Name.text));
             tell.gameObject.SetActive(friend != null);
+            invite.gameObject.SetActive(false); // ShowPerson brings it up for a passing tribe
             beam.SetActive(who != null);
             mine.Name.text = Loc.Get("person.ui.mine");
             mine.Heading.text = Loc.Get("trade2.yougive");
@@ -421,6 +424,7 @@ namespace LastEmber.UI
                 : d.visitor ? Loc.Get("person.ui.visitor") : Loc.Get(who.Grateful(GameSession.MyKey()) ? "person.ui.grateful" : d.hurt ? "person.ui.needherb" : "person.ui.needfood");
             orders.SetActive(d.joined);
             askFor.gameObject.SetActive(d.joined);
+            invite.gameObject.SetActive(d.visitor && !d.joined && !d.declined);
             liveHere.interactable = d.order != PersonOrder.Live;
         }
 

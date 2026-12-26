@@ -16,7 +16,7 @@ namespace LastEmber.AI
     /// </summary>
     public partial class PersonBrain : MonoBehaviour, IDamageable, IInteractable
     {
-        public enum Act { Feed, Treat, Order, Tell, Trade, Job, Ask }
+        public enum Act { Feed, Treat, Order, Tell, Trade, Job, Ask, Invite }
 
         /// <summary>Everyone shown now, proxies too.</summary>
         public static readonly List<PersonBrain> All = new List<PersonBrain>();
@@ -224,12 +224,59 @@ namespace LastEmber.AI
             ChooseHeld(threat != null);
             if (threat != null) { Lying = Crouched = false; Face(threat); return; }
             Lying = false;
+            if (councilFor != null) { Council(); return; }
             Vector3 to = Data.post - transform.position;
             if (Flat(to) > 3f) { Crouched = false; Go(Data.post, S.walkSpeed); return; }
             Stop();
             Crouched = true;
             to.y = 0f;
             if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to);
+        }
+
+        // ---------- Joining as a tribe ----------
+
+        private Transform councilFor;
+        private readonly List<PersonBrain> toAsk = new List<PersonBrain>();
+        private float talkUntil, askerPerception;
+
+        private List<PersonBrain> Band() => All.FindAll(p => p != null && !p.IsDead && p.Data.visitor && !p.Data.joined && (p.Data.post - Data.post).sqrMagnitude < 1f);
+
+        private void Invited(Transform who, float perception01)
+        {
+            var band = Band();
+            if (All.FindAll(p => p != null && !p.IsDead && p.Data.joined).Count + band.Count > S.maxPeople) { Tribe.Say("msg.tribe.toomany"); return; }
+            councilFor = who;
+            askerPerception = perception01;
+            talkUntil = 0f;
+            toAsk.Clear();
+            toAsk.AddRange(band);
+            toAsk.Remove(this);
+            Tribe.Say("msg.tribe.council", Data.name);
+        }
+
+        /// <summary>From one of theirs to the next, a few words with each; then they all answer together.</summary>
+        private void Council()
+        {
+            if (toAsk.Count > 0)
+            {
+                var friend = toAsk[0];
+                if (friend == null || friend.IsDead || friend.Data.joined) { toAsk.RemoveAt(0); talkUntil = 0f; return; }
+                Crouched = false;
+                if (Flat(friend.transform.position - transform.position) > 1.8f) { Go(friend.transform.position, S.walkSpeed); return; }
+                Stop();
+                { var look = friend.transform.position - transform.position; look.y = 0f; if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(look); }
+                if (talkUntil <= 0f) { talkUntil = Time.time + S.councilSeconds; hands.Swing(true, 0.8f); }
+                else if (Time.time >= talkUntil) { toAsk.RemoveAt(0); talkUntil = 0f; }
+                return;
+            }
+            var who = councilFor;
+            councilFor = null;
+            var band = Band();
+            bool yes = Data.fedBy.Contains(WolfMaster.IdOf(who)) || UnityEngine.Random.value < S.visitorJoinChance * (1f + S.perceptionTrustBonus * askerPerception);
+            foreach (var p in band)
+                if (yes) p.Join(who);
+                else p.Data.declined = true;
+            Tribe.Say(yes ? "msg.tribe.united" : "msg.tribe.declined");
         }
 
         /// <summary>Home is where you last told them to live. Away from it with you for long enough, or left far behind, they go back by themselves.</summary>
@@ -548,6 +595,9 @@ namespace LastEmber.AI
 
         public void Order(PersonOrder order) => Send(Act.Order, (int)order);
 
+        /// <summary>Ask a passing tribe to become one with yours.</summary>
+        public void Invite() => Send(Act.Invite, 0f, PlayerContext.Local.Skills.Model.Perception01);
+
         private void Send(Act act, float value, float perception01 = 0f, string text = null)
         {
             // shortcut: a guest's keen senses do not count towards joining; send them along if guests notice
@@ -579,6 +629,9 @@ namespace LastEmber.AI
                     if (Data.hurt) break;
                     if (Data.fed >= PersonNeeds.FedToJoin(perception01, S)) Join(who);
                     else Tribe.Say("msg.person.more");
+                    break;
+                case Act.Invite when Data.visitor && !Data.joined && !Data.declined && councilFor == null:
+                    Invited(who, perception01);
                     break;
                 case Act.Order when Data.joined:
                     Data.followUntil = 0.0;

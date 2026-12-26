@@ -233,6 +233,8 @@ namespace LastEmber.AI
         public Vector2Int visitorCount = new Vector2Int(2, 4);
         public float visitHours = 24f, visitorFed = 70f, visitorStaysChance = 0.5f;
         public int visitorCarries = 4;
+        [Tooltip("Asked to join your tribe: how often a passing tribe says yes (keen senses read them better; one you fed always does), and how long each talk among them takes (s).")]
+        public float visitorJoinChance = 0.8f, councilSeconds = 3f;
         public string[] visitorGoods = { "flint_blade", "bone_needle", "bone_awl", "ivory", "antler", "bear_fur", "fat", "hide", "feather", "bone_hook" };
         [Tooltip("They join your hunt this long after your blow (s).")]
         public float joinsHuntSeconds = 15f;

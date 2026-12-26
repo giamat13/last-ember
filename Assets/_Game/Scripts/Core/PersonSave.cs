@@ -38,6 +38,7 @@ namespace LastEmber.Core
         public float trust;         // 0..100, how close to you (old saves: 0)
         public double trustHour, giftHour; // next swap that counts, next gift
         public bool visitor;        // passing through with their tribe, gone at leavesAtHour
+        public bool declined;       // their tribe was asked to join ours and said no
         public string doing;         // what they are busy with now (person.doing.*)
         public string asked;          // item id or "food" you asked for (null: nothing)
         public double askedUntil;     // game hour they give up and bring what they have
