@@ -25,23 +25,25 @@ namespace LastEmber.UI
             d.group = root.gameObject.AddComponent<CanvasGroup>();
             d.group.alpha = 0f;
             d.group.blocksRaycasts = false;
-            var bg = UIFactory.Image("Black", root, new Color(0f, 0f, 0f, 0.92f));
+            var bg = UIFactory.Image("Black", root, new Color(0f, 0f, 0f, 0.6f));
             bg.rectTransform.Stretch();
             bg.raycastTarget = true;
+            UIStyle.ShadeFull(root);
 
-            var col = UIFactory.Rect("Column", root);
-            col.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 420f));
-            UIFactory.VerticalList(col, 16f);
-            var title = UIFactory.Text("Title", col, Loc.Get("hud.dead"), 64f, new Color(0.85f, 0.3f, 0.25f));
-            title.rectTransform.sizeDelta = new Vector2(900f, 90f);
-            d.cause = UIFactory.Text("Cause", col, "", 28f, UIFactory.Ink);
-            d.cause.rectTransform.sizeDelta = new Vector2(900f, 40f);
-            d.days = UIFactory.Text("Days", col, "", 22f, UIFactory.InkDim);
-            d.days.rectTransform.sizeDelta = new Vector2(900f, 34f);
-            d.sub = UIFactory.Text("Sub", col, Loc.Get("hud.dead.sub"), 22f, UIFactory.InkDim);
-            d.sub.rectTransform.sizeDelta = new Vector2(900f, 34f);
-            d.wake = UIFactory.Button("Wake", col, Loc.Get("hud.respawn"), () => GameManager.Instance?.Respawn());
-            d.menu = UIFactory.Button("Menu", col, Loc.Get("menu.mainmenu"), () => GameManager.Instance?.QuitToMenu());
+            var stage = UIStyle.Stage(root);
+            // the dead ash of a fire
+            UIFactory.Image("Ash", stage, new Color(0.48f, 0.42f, 0.36f, 0.8f), UIFactory.Glow).At(710f, 200f, 180f, 90f);
+            UIStyle.Heading(stage, Loc.Get("hud.dead"), 80f, TextAlignmentOptions.Center).At(100f, 300f, 1400f, 100f);
+            d.cause = UIStyle.Words(stage, "", 24f, UIStyle.Ink, TextAlignmentOptions.Center);
+            d.cause.At(100f, 420f, 1400f, 36f);
+            d.days = UIStyle.Words(stage, "", 19f, UIStyle.Dim, TextAlignmentOptions.Center);
+            d.days.At(100f, 466f, 1400f, 30f);
+            d.sub = UIStyle.Words(stage, Loc.Get("hud.dead.sub"), 19f, UIStyle.Dim, TextAlignmentOptions.Center);
+            d.sub.At(100f, 500f, 1400f, 30f);
+            var row = UIStyle.Box("Buttons", stage, 100f, 590f, 1400f, 70f);
+            UIFactory.HorizontalList(row, 20f * UIStyle.K, TextAnchor.MiddleCenter);
+            d.wake = UIStyle.Go(row, "Wake", Loc.Get("hud.respawn"), () => GameManager.Instance?.Respawn(), 240f);
+            d.menu = UIStyle.Plain(row, "Menu", Loc.Get("menu.mainmenu"), () => GameManager.Instance?.QuitToMenu(), 200f, 52f, 20f);
             root.gameObject.SetActive(true);
             return d;
         }
@@ -91,8 +93,8 @@ namespace LastEmber.UI
             group.blocksRaycasts = true;
             if (t > 1.2f)
             {
-                var button = GameSession.Level.oneLife ? menu : wake;
-                if (!button.gameObject.activeSelf) button.gameObject.SetActive(true);
+                // one life: there is no waking up, only the menu
+                if (!menu.gameObject.activeSelf) { wake.gameObject.SetActive(!GameSession.Level.oneLife); menu.gameObject.SetActive(true); }
             }
         }
     }

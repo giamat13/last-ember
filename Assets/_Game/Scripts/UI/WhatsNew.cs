@@ -216,14 +216,13 @@ namespace LastEmber.UI
         public void Show(RectTransform parent, IReadOnlyList<AutoUpdate.Release> releases, List<NewsPicture> images)
         {
             overlay = UIFactory.Rect("NewsOverlay", parent).Stretch();
-            var shade = UIFactory.Image("Shade", overlay, new Color(0f, 0f, 0f, 0.85f));
-            shade.rectTransform.Stretch();
-            shade.raycastTarget = true;
-            var frame = UIFactory.Panel("NewsFrame", overlay, PanelSize(images.Count),
-                string.Format(Loc.Get("news.title"), releases[0].tag_name.TrimStart('v')));
+            UIStyle.ShadeFull(overlay);
+            UIStyle.Head(UIStyle.Stage(overlay), string.Format(Loc.Get("news.title"), releases[0].tag_name.TrimStart('v')));
+            var frame = UIFactory.Rect("NewsFrame", overlay).Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), new Vector2(0f, -40f), PanelSize(images.Count));
             var closing = overlay.gameObject;
             Fill(frame, releases, images, () => Destroy(closing));
-            Place(UIFactory.Button("Close", frame, Loc.Get("news.close"), () => Destroy(closing), 260f, 56f, 22f), 0.5f, 0f, 30f, 260f);
+            Place(UIStyle.Go(frame, "Close", Loc.Get("news.close"), () => Destroy(closing), 220f), 0.5f, 0f, 30f, 264f);
         }
 
         /// <summary>

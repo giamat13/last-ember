@@ -147,7 +147,7 @@ namespace LastEmber.UI
         private static Sprite barkSprite, plainSprite, goSprite;
 
         /// <summary>A strip of birch bark with a ragged edge.</summary>
-        private static Sprite BarkSprite => barkSprite != null ? barkSprite : barkSprite = Shape(256, 64, new[]
+        public static Sprite BarkSprite => barkSprite != null ? barkSprite : barkSprite = Shape(256, 64, new[]
             { new Vector2(0f, .08f), new Vector2(.03f, 0f), new Vector2(.97f, .04f), new Vector2(1f, .9f), new Vector2(.96f, 1f), new Vector2(.02f, .95f) });
 
         private static Sprite Shape(int w, int h, Vector2[] unit)

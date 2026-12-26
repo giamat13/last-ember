@@ -46,6 +46,7 @@ namespace LastEmber.UI
         private RecipeDefinition fireRecipe;
         private int stonesNeeded, sticksNeeded;
 
+        private static readonly Color Accent = new Color(0.6f, 0.29f, 0.07f); // ember that reads on pale bark
         private CanvasGroup group;
         private TextMeshProUGUI header, title, body, count, footer;
         private Image bar;
@@ -80,14 +81,14 @@ namespace LastEmber.UI
 
         private void Build(RectTransform root)
         {
-            var box = UIFactory.Image("Box", root, UIFactory.PanelBg, UIFactory.PanelFrame);
+            var box = UIFactory.Image("Box", root, UIStyle.Bark, UIStyle.BarkSprite);
             box.raycastTarget = false;
-            box.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -28f), new Vector2(560f, 0f));
+            box.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-40f, -108f), new Vector2(620f, 0f));
             group = box.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             group.interactable = false;
             var list = box.gameObject.AddComponent<VerticalLayoutGroup>();
-            list.padding = new RectOffset(26, 26, 18, 20);
+            list.padding = new RectOffset(36, 36, 30, 34);
             list.spacing = 8f;
             list.childAlignment = TextAnchor.UpperLeft;
             list.childControlWidth = list.childControlHeight = true;
@@ -95,24 +96,24 @@ namespace LastEmber.UI
             list.childForceExpandHeight = false;
             box.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            header = Line("Header", box.transform, 17f, UIFactory.Ember);
+            header = Line("Header", box.transform, 17f, Accent);
             header.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
             header.characterSpacing = 4f;
-            var track = UIFactory.Image("Track", box.transform, new Color(1f, 1f, 1f, 0.12f));
+            var track = UIFactory.Image("Track", box.transform, new Color(0f, 0f, 0f, 0.15f));
             track.raycastTarget = false;
             track.gameObject.AddComponent<LayoutElement>().preferredHeight = 3f;
-            bar = UIFactory.Image("Bar", track.transform, UIFactory.Ember);
+            bar = UIFactory.Image("Bar", track.transform, Accent);
             bar.raycastTarget = false;
             bar.rectTransform.Stretch();
             bar.type = Image.Type.Filled;
             bar.fillMethod = Image.FillMethod.Horizontal;
-            title = Line("Title", box.transform, 30f, UIFactory.Ink);
+            title = Line("Title", box.transform, 30f, UIStyle.BarkInk);
             title.fontStyle = FontStyles.Bold;
-            body = Line("Body", box.transform, 21f, UIFactory.Ink);
+            body = Line("Body", box.transform, 21f, UIStyle.BarkInk);
             body.lineSpacing = 6f;
-            count = Line("Count", box.transform, 22f, UIFactory.Ember);
+            count = Line("Count", box.transform, 22f, Accent);
             count.fontStyle = FontStyles.Bold;
-            footer = Line("Footer", box.transform, 17f, UIFactory.InkDim);
+            footer = Line("Footer", box.transform, 17f, new Color(0.43f, 0.32f, 0.2f));
             group.alpha = 0f;
         }
 
@@ -299,7 +300,7 @@ namespace LastEmber.UI
             header.text = Loc.Get("tutorial.tip.header");
             bar.fillAmount = 1f;
             title.text = Loc.Format($"tutorial.tip.{tip}.title", name);
-            title.color = UIFactory.Ink;
+            title.color = UIStyle.BarkInk;
             body.text = Loc.Format($"tutorial.tip.{tip}.text", name);
             body.alpha = 1f;
             count.gameObject.SetActive(false);
@@ -491,11 +492,11 @@ namespace LastEmber.UI
             header.text = Loc.Format("tutorial.header", model.Step + 1, model.Count);
             bar.fillAmount = (model.Step + (done ? 1f : 0f)) / model.Count;
             title.text = done ? Loc.Get("tutorial.done") : Loc.Get($"tutorial.{id}.title");
-            title.color = done ? UIFactory.Ember : UIFactory.Ink;
+            title.color = done ? Accent : UIStyle.BarkInk;
             int needed = goal == Goal.Stones ? stonesNeeded : sticksNeeded;
             body.text = need != null ? Loc.Format(need, needArg) : Loc.Format($"tutorial.{id}.text", needed);
             body.alpha = done ? 0.5f : 1f;
-            body.color = need != null ? UIFactory.Ember : UIFactory.Ink;
+            body.color = need != null ? Accent : UIStyle.BarkInk;
 
             var item = goal == Goal.Stones ? progress.stone : progress.stick;
             count.gameObject.SetActive(have >= 0 && item != null);
