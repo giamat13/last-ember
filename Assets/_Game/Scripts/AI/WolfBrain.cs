@@ -7,7 +7,7 @@ using LastEmber.Survival;
 namespace LastEmber.AI
 {
     /// <summary>
-    /// Wolves go about in packs and mostly only watch. They come for a player who struck first, is bleeding, carries meat, or
+    /// Wolves go about in packs and mostly only watch. They come for a player who struck first, or, at night only, one who is bleeding, carries meat, or
     /// in a hungry winter; even then they warn first and back off from one who stands firm, and after a bite they break away.
     /// They steal meat left lying or hung to smoke. Never steps into the light of a fire: by a fire you only see their eyes at the edge of the dark.
     /// Breaks off and runs when badly hurt; the spawner changes packs at dusk.
@@ -50,9 +50,9 @@ namespace LastEmber.AI
 
         private bool Provoked => Time.time < provokedUntil;
 
-        /// <summary>Has a wolf a reason to come for this player?</summary>
-        public static bool Motivated(bool provoked, bool calm, bool hungryWinter, bool bleeding, bool meat) =>
-            provoked || (!calm && (hungryWinter || bleeding || meat));
+        /// <summary>Has a wolf a reason to come for this player? By day only one who struck first.</summary>
+        public static bool Motivated(bool night, bool provoked, bool calm, bool hungryWinter, bool bleeding, bool meat) =>
+            provoked || (night && !calm && (hungryWinter || bleeding || meat));
 
         public static bool IsMeat(string id) => id == "raw_meat" || id == "cooked_meat" || (id.StartsWith("fish_"));
 
@@ -68,7 +68,7 @@ namespace LastEmber.AI
                 bleeding = local.Vitals.Model.IsWounded;
                 meat = local.Bag.Inventory.Count("raw_meat") + local.Bag.Inventory.Count("cooked_meat") > 0;
             }
-            return Motivated(Provoked, Time.time < calmUntil, HungryWinter, bleeding, meat);
+            return Motivated(GameClock.IsNight, Provoked, Time.time < calmUntil, HungryWinter, bleeding, meat);
         }
 
         private PlayerContext LocalTarget() =>

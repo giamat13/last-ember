@@ -451,7 +451,7 @@ namespace LastEmber.Core
             {"tutorial.walk.title", "Walk"},
             {"tutorial.walk.text", "Walk with W A S D. Hold Shift to run, Ctrl to sneak (animals notice you later, and your feet press deeper prints). Space jumps. V switches from your own eyes to a view from behind, then from in front (to see what you wear). H shouts and Shift+H whistles, so the others can find you; green leaves on a burning fire make thick smoke they can see from afar."},
             {"tutorial.wolves.title", "Wolves"},
-            {"tutorial.wolves.text", "Wolves go about in packs and mostly only watch. They come for you if you strike one, if you are bleeding or carry meat, or in a hungry winter. A growl and a false charge are a warning: stand firm or throw a stone and they give up, run and they chase. Meat left out or hung away from the fire gets stolen. They will not step into the light of a fire."},
+            {"tutorial.wolves.text", "Wolves go about in packs and mostly only watch. They come for you if you strike one. At night they also come if you are bleeding or carry meat, or in a hungry winter. A growl and a false charge are a warning: stand firm or throw a stone and they give up, run and they chase. Meat left out or hung away from the fire gets stolen. They will not step into the light of a fire."},
             {"tutorial.stones.title", "Gather stones"},
             {"tutorial.stones.text", "Small stones lie on the ground. Put the dot in the middle of the screen on one: the words under the dot say what you can do there. Press E to take it. Take {0} stones."},
             {"tutorial.sticks.title", "Gather sticks"},

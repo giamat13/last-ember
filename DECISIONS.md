@@ -398,3 +398,4 @@ Menus festive Dec 20–31 (pine-green panels, gold rims, red buttons, twinkling 
 - World setting "players may take apart each other's buildings", default yes. When off, only the builder and those with cheats can; older buildings and the tribe's count as the world runner's. Placed baskets are not covered.
 
 - 2026-12-26: Wolves only watch unless there is a reason (struck first, bleeding, carried meat, hungry winter); they warn first, give up when stood up to (sooner for the strong), break off after one bite, flee when a mate dies, and steal meat from the ground and the smoking rack.
+- 2026-12-26 (user): wolves attack only at night, unless you struck one first.

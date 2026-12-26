@@ -6583,10 +6583,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 459470013378560
     m_Localized: 'Wolves go about in packs and mostly only watch. They come for you
-      if you strike one, if you are bleeding or carry meat, or in a hungry winter.
-      A growl and a false charge are a warning: stand firm or throw a stone and they
-      give up, run and they chase. Meat left out or hung away from the fire gets
-      stolen. They will not step into the light of a fire.'
+      if you strike one. At night they also come if you are bleeding or carry meat,
+      or in a hungry winter. A growl and a false charge are a warning: stand firm
+      or throw a stone and they give up, run and they chase. Meat left out or hung
+      away from the fire gets stolen. They will not step into the light of a fire.'
     m_Metadata:
       m_Items: []
   - m_Id: 560218839625730
