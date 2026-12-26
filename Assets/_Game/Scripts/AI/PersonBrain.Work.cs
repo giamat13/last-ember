@@ -155,7 +155,8 @@ namespace LastEmber.AI
                 // a short breath between trips, shorter the stronger they are
                 nextLook = Time.time + UnityEngine.Random.Range(S.busyRestSeconds.x, S.busyRestSeconds.y) / (1f + Skills.Level01(Skill.Strength));
                 if (!AtHome) return full ? null : UnityEngine.Random.value < 0.5f ? Pick(centre, radius) : Wood(centre, radius); // with you: what is close by
-                if (Fuel == null && !full) job = PersonJob.Wood; // never without something for the fire
+                PersonJob? lacking = full ? null : Lacking(centre);
+                if (lacking.HasValue) job = lacking.Value;
                 else job = UnityEngine.Random.value < S.talentShare ? TalentJob : S.anyJobs[UnityEngine.Random.Range(0, S.anyJobs.Length)];
             }
             switch (job)
@@ -166,6 +167,30 @@ namespace LastEmber.AI
                 case PersonJob.Make: return full ? null : UnityEngine.Random.value < 0.5f ? Pick(centre, radius) : Wood(centre, radius);
                 default: return full ? null : Wood(centre, radius) ?? Search(centre, radius);
             }
+        }
+
+        /// <summary>The store is to hold food and fuel for everyone at home: what it is short of comes first.</summary>
+        private PersonJob? Lacking(Vector3 centre)
+        {
+            if (Fuel == null) return PersonJob.Wood;
+            if (BasketWith(centre, _ => true) == null) return null; // nowhere to put it by
+            int mouths = 0;
+            foreach (var p in All) if (p.Data.joined && !p.IsDead && Flat(p.Data.post - Data.post) < S.workRadius) mouths++;
+            if (Stored(centre, Edible) < S.storedFoodEach * mouths)
+                return Armed && Data.talent == PersonTalent.Hunting ? PersonJob.Hunt : UnityEngine.Random.value < 0.5f ? PersonJob.Gather : PersonJob.Fish;
+            return Stored(centre, IsFuel) < S.storedFuel ? PersonJob.Wood : (PersonJob?)null;
+        }
+
+        private int Stored(Vector3 centre, Func<ItemDefinition, bool> what)
+        {
+            int count = 0;
+            foreach (var e in PlacedStructures.All)
+            {
+                if (!e.Instance.TryGetComponent<Basket>(out var basket) || Flat(basket.transform.position - centre) > S.homeRadius * 2f) continue;
+                foreach (var s in basket.Contents.Slots)
+                    if (s != null && s.item != null && what(s.item) && !s.IsSpoiled(GameClock.TotalHours)) count += s.count;
+            }
+            return count;
         }
 
         private PersonJob TalentJob => Data.talent == PersonTalent.Hunting ? PersonJob.Hunt : Data.talent == PersonTalent.Cooking ? PersonJob.Gather : PersonJob.Wood;
@@ -325,14 +350,16 @@ namespace LastEmber.AI
         /// <summary>A heavy bag goes into the baskets; without one, what lasts is put on a pile at home.</summary>
         private Chore Unload(Vector3 centre)
         {
-            if (Bag.Load01 < S.unloadAt) return null;
-            bool Spare(ItemStack s) => s != null && s.item != null && Bag.Count(s.item) > Keeps(s.item);
+            // into a store as soon as there is something to put by; onto a pile only when the bag weighs on them
+            int Keep(ItemDefinition i) => i.IsFood || i.toolType != ToolType.None ? Keeps(i) : Mathf.Min(Keeps(i), S.keepAtHome);
+            bool Spare(ItemStack s) => s != null && s.item != null && Bag.Count(s.item) > Keep(s.item);
             ItemStack first = null;
             foreach (var s in Bag.Slots) if (Spare(s)) { first = s; break; }
             if (first == null) return null;
             var basket = BasketWith(centre, inv => inv.SpaceFor(first.item) > 0);
             if (basket == null)
             {
+                if (Bag.Load01 < S.unloadAt) return null;
                 int lying = 0;
                 foreach (var w in WorldItem.Dropped) if (w != null && Flat(w.transform.position - centre) < 5f) lying++;
                 if (lying >= S.pileMost) return null;
@@ -347,7 +374,7 @@ namespace LastEmber.AI
                     {
                         if (!Spare(Bag[i])) continue;
                         var item = Bag[i].item;
-                        int n = Mathf.Min(Bag[i].count, Bag.Count(item) - Keeps(item));
+                        int n = Mathf.Min(Bag[i].count, Bag.Count(item) - Keep(item));
                         if (basket != null) n = Mathf.Min(n, basket.Contents.SpaceFor(item));
                         else if (item.IsFood) continue; // it would only rot there
                         if (n <= 0) continue;
