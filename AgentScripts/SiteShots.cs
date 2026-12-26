@@ -622,23 +622,23 @@ public static class SiteShots
         var s = await Env(1, GoldenHour(1, 12f), "Clear", 0, 0f);
         var f = -RenderSettings.sun.transform.forward; f.y = 0; f.Normalize();
         var n = W.Noise; float water = W.Settings.waterLevel;
-        for (float r = 0; r < 900; r += 12) for (int a = 0; a < 24; a++)
+        for (float r = 0; r < 2500; r += 8) for (int a = 0; a < 48; a++)
+        foreach (float turn in new[] { 40f, -40f, 80f, -80f, 0f, 130f, -130f, 180f })
         {
-            float x = r * Mathf.Cos(a * .262f), z = 32 + r * Mathf.Sin(a * .262f), h = n.Height(x, z) - water;
-            if (h < .15f || h > .8f) continue;
-            var d = Quaternion.Euler(0, 40f, 0) * f;
+            float x = r * Mathf.Cos(a * .131f), z = 32 + r * Mathf.Sin(a * .131f), h = n.Height(x, z) - water;
+            if (h < .05f || h > 1.5f) continue;
+            var d = Quaternion.Euler(0, turn, 0) * f;
             bool ok = true;
-            for (int k = 4; k <= 16 && ok; k += 2) ok = n.Height(x + d.x * k, z + d.z * k) < water - 1.8f;
+            for (int k = 5; k <= 11 && ok; k += 2) ok = n.Height(x + d.x * k, z + d.z * k) < water - 1.2f;
             if (!ok) continue;
             Clear();
             await Go(x, z, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 9);
             var p = Member("Suna", true, 1, 3f, 0f, PersonJob.Rest, PersonOrder.Wait);
             p.enabled = false; p.GetComponent<UnityEngine.AI.NavMeshAgent>().enabled = false;
             var right = Me.transform.right;
-            var start = new Vector3(x, water - LastEmber.AI.TribeSettings.Instance.swimDepth, z) + d * 7f - right * 3.6f;
+            var start = new Vector3(x, water - LastEmber.AI.TribeSettings.Instance.swimDepth, z) + d * 7f - right * 2.1f;
             p.transform.SetPositionAndRotation(start, Quaternion.LookRotation(right));
-            zoom = 38f;
-            Time.captureFramerate = 24;
+            zoom = 24f; Time.captureFramerate = 24;
             var cam = Me.Camera; float wide = cam.fieldOfView; cam.fieldOfView = zoom; int mask = cam.cullingMask;
             cam.cullingMask &= ~(1 << LayerMask.NameToLayer("FirstPerson"));
             var rt = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
@@ -648,7 +648,7 @@ public static class SiteShots
             for (int i = -48; i < 144; i++)
             {
                 if (i == 0) p.transform.position = start;
-                p.transform.position += right * (1.2f / 24f);
+                p.transform.position += right * (.75f / 24f);
                 await Task.Yield();
                 if (i < 0) continue;
                 RenderTexture.active = rt; t.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); t.Apply(); RenderTexture.active = null;
@@ -656,8 +656,8 @@ public static class SiteShots
             }
             cam.targetTexture = old; cam.cullingMask = mask; cam.fieldOfView = wide; rt.Release(); Object.Destroy(rt); Object.Destroy(t);
             Time.captureFramerate = 0;
-            follow = () => p.transform.position += right * 1.2f * Time.deltaTime;
-            p.transform.position = start + right * 2.5f;
+            follow = () => p.transform.position += right * .75f * Time.deltaTime;
+            p.transform.position = start + right * 1.8f;
             var res = await Take("tribe_swim", 0.1f, false);
             follow = null; zoom = 0f;
             return s + res;
@@ -669,7 +669,7 @@ public static class SiteShots
     {
         SaveService.SavingDisabled = true;
         await Ready();
-        var s = await Golden(2, -1835, -701, 65f, 14, 9f);
+        var s = await Golden(2, -1835, -701, 55f, 14, 9f);
         Fire(5.2f, 0.4f);
         Place(Structures + "PF_LeanTo.prefab", 7.4f, -2.8f, 150);
         int at = 0;
@@ -679,11 +679,10 @@ public static class SiteShots
             foreach (var l in load.Split(',')) { var kv = l.Split(':'); box.Add(Me.Bag.Database.Get(kv[0]), int.Parse(kv[1]), GameClock.TotalHours); }
             at++;
         }
-        var a = Member("Aru", false, 2, 3.9f, 1.8f, PersonJob.Rest, PersonOrder.Wait, "stone_spear");
+        var a = Member("Aru", false, 2, 3.9f, 1.8f, PersonJob.Rest, PersonOrder.Wait);
         var b = Member("Dov", false, 0, 5.8f, -1.2f, PersonJob.Rest, PersonOrder.Wait);
         foreach (var p in new[] { a, b }) { p.Data.post = p.transform.position; var to = Spot(3.3f, -0.3f) - p.transform.position; to.y = 0f; p.transform.rotation = Quaternion.LookRotation(to); }
-        zoom = 48f;
-        var res = await Take("tribe_baskets", 6f, false);
+        zoom = 40f; var res = await Take("tribe_baskets", 6f, false);
         zoom = 0f;
         return s + res;
     }
