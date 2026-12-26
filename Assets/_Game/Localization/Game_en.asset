@@ -8131,6 +8131,62 @@ MonoBehaviour:
     m_Localized: Sure? Press again
     m_Metadata:
       m_Items: []
+  - m_Id: 1084038172291072
+    m_Localized: Make
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428416
+    m_Localized: What your hands know.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428417
+    m_Localized: '{0} of {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428418
+    m_Localized: tool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428419
+    m_Localized: Hold to make
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428420
+    m_Localized: Something is missing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428421
+    m_Localized: Grows when you run.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428422
+    m_Localized: Grows when you chop, dig and carry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428423
+    m_Localized: Grows when you swim.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428424
+    m_Localized: Grows when you throw and shoot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428425
+    m_Localized: Grows when you make things.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428426
+    m_Localized: Grows when you gather what the land gives.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428427
+    m_Localized: Grows when you notice animals and plants.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428428
+    m_Localized: Grows when you try new things.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -7735,6 +7735,62 @@ MonoBehaviour:
     m_Key: backup.sure
     m_Metadata:
       m_Items: []
+  - m_Id: 1084038172291072
+    m_Key: craft.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428416
+    m_Key: craft.sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428417
+    m_Key: craft.have
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428418
+    m_Key: craft.tool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428419
+    m_Key: craft.hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428420
+    m_Key: craft.missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428421
+    m_Key: skill.about.Running
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428422
+    m_Key: skill.about.Strength
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428423
+    m_Key: skill.about.Swimming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428424
+    m_Key: skill.about.Throwing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428425
+    m_Key: skill.about.Hands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428426
+    m_Key: skill.about.Gathering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428427
+    m_Key: skill.about.Perception
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1084038218428428
+    m_Key: skill.about.Creativity
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

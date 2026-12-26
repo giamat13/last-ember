@@ -11,13 +11,11 @@ namespace LastEmber.UI
     {
         private sealed class SkillRow
         {
-            public TextMeshProUGUI Label;
+            public Button Line;
+            public RectTransform Bone;
             public TextMeshProUGUI Level;
-            public TextMeshProUGUI Progress;
-            public Image Fill;
             public int LastLevel = -1;
             public int LastMaxLevel = -1;
-            public int LastProgress = -1;
         }
 
         private static readonly Skill[] AllSkills = (Skill[])System.Enum.GetValues(typeof(Skill));
@@ -31,10 +29,14 @@ namespace LastEmber.UI
 
         private readonly SkillRow[] rows = new SkillRow[AllSkills.Length];
         private PlayerContext ctx;
+        private TextMeshProUGUI name, about, next;
+        private RectTransform fill;
+        private int picked;
 
         public static SkillsPanel Create(Transform parent)
         {
-            var root = UIFactory.Rect("SkillsPanel", parent);
+            var root = UIFactory.Rect("SkillsPanel", parent).Stretch();
+            UIStyle.ShadeFull(root);
             var panel = root.gameObject.AddComponent<SkillsPanel>();
             panel.Build(root);
             root.gameObject.SetActive(false);
@@ -43,102 +45,54 @@ namespace LastEmber.UI
 
         private void Build(RectTransform root)
         {
-            var panel = UIFactory.Panel("SkillsFrame", root, new Vector2(1040f, 760f), Loc.Get("skills.title"));
-            UIFactory.Button("Close", panel, Loc.Get("ui.close"),
-                () => gameObject.SetActive(false), 116f, 36f, 16f)
-                .GetComponent<RectTransform>().Anchor(
-                    Vector2.one, Vector2.one, Vector2.one,
-                    new Vector2(-24f, -22f), new Vector2(116f, 36f));
+            var stage = UIStyle.Stage(root);
+            UIStyle.Head(stage, Loc.Get("skills.title"), Loc.Get("skills.motto"));
+            UIStyle.Plain(stage, "Close", Loc.Get("ui.close"), () => gameObject.SetActive(false), 140f).At(1396f, 48f, 140f, 44f);
 
-            UIFactory.Button("Look", panel, Loc.Get("menu.look"), () =>
-                {
-                    var player = PlayerContext.Local;
-                    if (player == null || !player.TryGetComponent<PlayerAppearance>(out var look)) return;
-                    gameObject.SetActive(false);
-                    look.OpenCreator(PlayerAppearance.Current ?? new CharacterLook());
-                }, 180f, 36f, 16f)
-                .GetComponent<RectTransform>().Anchor(
-                    new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(24f, -22f), new Vector2(180f, 36f));
-
-            var hint = UIFactory.Text("Hint", panel,
-                Loc.Get("skills.motto"), 15f, UIFactory.InkDim,
-                TextAlignmentOptions.Center);
-            hint.fontStyle = FontStyles.SmallCaps;
-            hint.characterSpacing = 2.2f;
-            hint.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(-100f, 26f));
-
-            var summary = UIFactory.Text("Summary", panel, Loc.Get("skills.summary"),
-                14f, new Color(1f, 0.68f, 0.39f, 0.9f), TextAlignmentOptions.Center);
-            summary.fontStyle = FontStyles.SmallCaps;
-            summary.characterSpacing = 2f;
-            summary.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0f, -111f), new Vector2(-100f, 24f));
-
-            const float cardWidth = 470f;
-            const float cardHeight = 116f;
-            const float leftX = 40f;
-            const float rightX = 530f;
-            const float firstY = -150f;
-            const float rowStep = 140f;
-
+            var list = UIStyle.Stack(UIStyle.Box("Skills", stage, 64f, 160f, 1100f, 690f), 8f);
             for (int i = 0; i < rows.Length; i++)
             {
-                int column = i % 2;
-                int row = i / 2;
-                float x = column == 0 ? leftX : rightX;
-                float y = firstY - row * rowStep;
-                Color accent = Accents[i % Accents.Length];
-
-                var card = UIFactory.Image("SkillCard" + i, panel,
-                    new Color(0.12f, 0.105f, 0.09f, 0.94f), UIFactory.SlotFrame);
-                card.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(0f, 1f), new Vector2(x, y), new Vector2(cardWidth, cardHeight));
-
-                var marker = UIFactory.Image("Accent" + i, card.rectTransform, accent, UIFactory.White);
-                marker.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(0f, 1f),
-                    new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(4f, -30f));
-
-                var label = UIFactory.Text("SkillName" + i, card.rectTransform,
-                    "", 25f, UIFactory.Ink, TextAlignmentOptions.Left);
-                label.fontStyle = FontStyles.SmallCaps;
-                label.characterSpacing = 1.5f;
-                label.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0.65f, 1f),
-                    new Vector2(0f, 1f), new Vector2(28f, -17f), new Vector2(0f, 34f));
-
-                var level = UIFactory.Text("SkillLevel" + i, card.rectTransform,
-                    "", 19f, accent, TextAlignmentOptions.Right);
-                level.fontStyle = FontStyles.Bold;
-                level.rectTransform.Anchor(new Vector2(0.65f, 1f), new Vector2(1f, 1f),
-                    new Vector2(1f, 1f), new Vector2(-22f, -18f), new Vector2(0f, 30f));
-
-                var track = UIFactory.Image("Track" + i, card.rectTransform,
-                    new Color(1f, 1f, 1f, 0.11f), UIFactory.SlotFrame);
-                track.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                    new Vector2(0.5f, 1f), new Vector2(0f, -68f), new Vector2(-54f, 9f));
-
-                var fill = UIFactory.Image("Progress" + i, track.rectTransform, accent);
-                fill.type = Image.Type.Filled;
-                fill.fillMethod = Image.FillMethod.Horizontal;
-                fill.fillOrigin = (int)Image.OriginHorizontal.Left;
-                fill.rectTransform.Stretch();
-
-                var progress = UIFactory.Text("ProgressText" + i, card.rectTransform,
-                    "", 13f, UIFactory.InkDim, TextAlignmentOptions.Right);
-                progress.fontStyle = FontStyles.SmallCaps;
-                progress.characterSpacing = 1.2f;
-                progress.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f),
-                    new Vector2(1f, 0f), new Vector2(-22f, 12f), new Vector2(-54f, 22f));
-
-                rows[i] = new SkillRow
-                {
-                    Label = label,
-                    Level = level,
-                    Progress = progress,
-                    Fill = fill
-                };
+                int index = i;
+                var line = UIStyle.Plain(list, "Skill" + i, "", () => Pick(index), 1100f, 76f);
+                var label = UIStyle.Heading(line.transform, Loc.Get("skill." + AllSkills[i]), 26f, TextAlignmentOptions.MidlineLeft);
+                label.At(24f, 8f, 250f, 60f);
+                var bone = UIFactory.Image("Bone", line.transform, UIStyle.Bark, UIFactory.SlotFrame);
+                bone.At(290f, 30f, 560f, 16f);
+                var level = UIStyle.Words(line.transform, "", 18f, UIStyle.Dim, TextAlignmentOptions.MidlineRight);
+                level.At(870f, 8f, 206f, 60f);
+                rows[i] = new SkillRow { Line = line, Bone = bone.rectTransform, Level = level };
             }
+
+            var side = UIStyle.Stack(UIStyle.Box("Chosen", stage, 1220f, 170f, 316f, 660f), 16f);
+            name = UIStyle.Heading(side, "", 30f);
+            name.Size(316f, 42f);
+            about = UIStyle.Words(side, "", 19f, UIStyle.Dim);
+            about.Size(316f, 90f);
+            var track = UIFactory.Image("Track", side, new Color(1f, 1f, 1f, 0.12f));
+            track.Size(316f, 10f);
+            var done = UIFactory.Image("Fill", track.transform, UIStyle.Chosen);
+            fill = done.rectTransform;
+            fill.anchorMin = Vector2.zero;
+            fill.offsetMin = fill.offsetMax = Vector2.zero;
+            next = UIStyle.Words(side, "", 17f, UIStyle.Dim);
+            next.Size(316f, 30f);
+            UIStyle.BarkButton(side, "Look", Loc.Get("menu.look"), () =>
+            {
+                var player = PlayerContext.Local;
+                if (player == null || !player.TryGetComponent<PlayerAppearance>(out var look)) return;
+                gameObject.SetActive(false);
+                look.OpenCreator(PlayerAppearance.Current ?? new CharacterLook());
+            }, 260f);
+            Pick(0);
+        }
+
+        private void Pick(int index)
+        {
+            picked = index;
+            for (int i = 0; i < rows.Length; i++)
+                if (rows[i] != null) rows[i].Line.targetGraphic.color = new Color(1f, 1f, 1f, i == index ? 0.35f : 0.05f);
+            name.text = Loc.Get("skill." + AllSkills[index]);
+            about.text = Loc.Get("skill.about." + AllSkills[index]);
         }
 
         private void Update()
@@ -153,25 +107,22 @@ namespace LastEmber.UI
                 SkillRow row = rows[i];
                 int level = model.Level(skill);
                 int maxLevel = model.MaxLevel(skill);
-                int percent = Mathf.RoundToInt(model.Progress01(skill) * 100f);
-
-                if (row.LastLevel != level || row.LastMaxLevel != maxLevel)
-                {
-                    row.Label.text = Loc.Get("skill." + skill);
-                    row.Level.text = Loc.Format("skills.level", level, maxLevel);
-                    row.LastLevel = level;
-                    row.LastMaxLevel = maxLevel;
-                }
-
-                if (row.LastProgress != percent)
-                {
-                    bool maxed = level >= maxLevel;
-                    row.Fill.fillAmount = maxed ? 1f : percent / 100f;
-                    row.Progress.text = maxed ? Loc.Get("skills.max") : Loc.Format("skills.tonext", percent);
-                    row.Progress.color = maxed ? new Color(1f, 0.72f, 0.4f, 1f) : UIFactory.InkDim;
-                    row.LastProgress = percent;
-                }
+                if (row.LastLevel == level && row.LastMaxLevel == maxLevel) continue;
+                row.Level.text = Loc.Format("skills.level", level, maxLevel);
+                // one cut in the bone for every level
+                foreach (Transform old in row.Bone) Destroy(old.gameObject);
+                float step = 530f / Mathf.Max(1, maxLevel);
+                for (int n = 0; n < level; n++)
+                    UIFactory.Image("Cut", row.Bone, UIStyle.BarkInk).At(18f + n * step, -6f, 6f, 28f);
+                row.LastLevel = level;
+                row.LastMaxLevel = maxLevel;
             }
+
+            var chosen = AllSkills[picked];
+            bool maxed = model.Level(chosen) >= model.MaxLevel(chosen);
+            float progress = maxed ? 1f : model.Progress01(chosen);
+            fill.anchorMax = new Vector2(progress, 1f);
+            next.text = maxed ? Loc.Get("skills.max") : Loc.Format("skills.tonext", Mathf.RoundToInt(progress * 100f));
         }
     }
 }
