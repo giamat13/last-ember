@@ -526,7 +526,7 @@ namespace LastEmber.AI
             if (IsDead) return null;
             if (Wounded && Gift(p, Heals) != null) return Loc.Get("hud.person.treat");
             if (TakesFood && Gift(p, Edible) != null) return Loc.Get("hud.person.feed");
-            return Loc.Get(!TakesFood && Data.joined && Gift(p, Edible) != null ? "hud.person.full" : "hud.person.talk");
+            return Loc.Get(!TakesFood && !Data.hurt && Gift(p, Edible) != null ? "hud.person.full" : "hud.person.talk");
         }
 
         public float GetHoldSeconds(PlayerContext p) => 0f;

@@ -143,7 +143,7 @@ namespace LastEmber.Player
 
                 if (candidate != null)
                 {
-                    if (plant != null && !(candidate is WorldItem)) break;
+                    if (plant != null && !(candidate is WorldItem || candidate is LastEmber.AI.PersonBrain || candidate is LastEmber.AI.AnimalBrain)) break;
                     // Do not select an interactable on the far bank through the water surface.
                     if (waterTarget != null && hit.point.y > RiverWater.Level)
                         break;
