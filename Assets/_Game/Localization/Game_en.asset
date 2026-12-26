@@ -8308,6 +8308,10 @@ MonoBehaviour:
       in.
     m_Metadata:
       m_Items: []
+  - m_Id: 1126235076734976
+    m_Localized: A swap offer
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
