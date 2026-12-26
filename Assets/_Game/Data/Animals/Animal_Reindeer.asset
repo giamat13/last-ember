@@ -36,7 +36,7 @@ MonoBehaviour:
   smellRange: 45
   suspicionSeconds: 0.5
   wanderRadius: 18
-  fleeDistance: 90
+  fleeDistance: 50
   fleeHealthFraction: 1
   predator: 0
   attackDamage: 0

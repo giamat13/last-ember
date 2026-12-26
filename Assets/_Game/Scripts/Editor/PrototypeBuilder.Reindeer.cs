@@ -46,7 +46,7 @@ namespace LastEmber.EditorTools
             d.foodIds = new[] { "wild_apple", "wild_pear", "wild_cherries", "rowan_berries" };
             d.sightRange = 35f; d.sightAngle = 300f; d.nightSightMultiplier = 0.6f; d.fogSightFactor = 0.5f;
             d.hearing = 1.4f; d.smellRange = 45f; d.suspicionSeconds = 0.5f;
-            d.wanderRadius = 18f; d.fleeDistance = 90f; d.fleeHealthFraction = 1f;
+            d.wanderRadius = 18f; d.fleeDistance = 50f; d.fleeHealthFraction = 1f;
             d.predator = false; d.attackDamage = 0f; d.fearsFire = true;
             d.drops = new[]
             {

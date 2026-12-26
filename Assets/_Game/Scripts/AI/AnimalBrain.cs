@@ -36,6 +36,10 @@ namespace LastEmber.AI
         private float bleedLeft, bleedSeverity;
         private Vector3 lastBlood;
         protected bool IsBleeding => bleedLeft > 0f;
+        private float woundSkill = 1f;
+        /// <summary>Speed share and endurance drain of a bleeding animal; 1 while it is not.</summary>
+        protected float WoundSpeed => IsBleeding ? Mathf.Max(0.2f, 1f - (1f - definition.woundSpeedFactor) * woundSkill) : 1f;
+        protected float WoundTire => IsBleeding ? 1f + (definition.woundTireFactor - 1f) * woundSkill : 1f;
         /// <summary>Host: a drop of blood was laid here (position, size). The network part sends it to guests.</summary>
         public static System.Action<Vector3, float> BloodLaid;
 
@@ -93,6 +97,7 @@ namespace LastEmber.AI
             IsTrapped = false;
             Douse();
             bleedLeft = 0f;
+            woundSkill = 1f;
             StuckArrows = 0;
             foreach (var a in arrowModels) if (a != null) Destroy(a);
             arrowModels.Clear();
@@ -226,6 +231,7 @@ namespace LastEmber.AI
             if (IsDead) return;
             var local = PlayerContext.Local;
             bool mine = local != null && hit.Source != null && hit.Source.transform.IsChildOf(local.transform);
+            if (mine) woundSkill = 1f + definition.hunterSkillWoundBonus * local.Skills.Model.Level01(Skill.Throwing);
             if (mine) { PlayerHitAt = Time.time; GameEvents.DamageDealt(Mathf.Min(hit.Damage, health)); }
             // shortcut: a co-op guest's kills are decided by the host and not counted; send them back if guests ask
             if (IsProxy) { HitRemote?.Invoke(this, hit); return; }

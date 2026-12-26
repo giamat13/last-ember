@@ -16,7 +16,7 @@ namespace LastEmber.AI
     /// </summary>
     public class ReindeerBrain : AnimalBrain
     {
-        private enum State { Graze, Watch, Flee, Bait }
+        private enum State { Graze, Watch, Flee, Bait, LookBack }
 
         [Header("Christmas")]
         [Tooltip("Christmas Eve: how much calmer the herd is (0 = as always, 1 = never notices). They let you come closer.")]
@@ -101,14 +101,15 @@ namespace LastEmber.AI
             // the red moon: the herd stands frozen, heads up, until it passes
             if (RareEvents.AnimalsUneasy && state != State.Flee) { if (agent.enabled) agent.ResetPath(); return; }
             if (IsBleeding && state == State.Flee && agent.enabled) agent.speed = FleeSpeed();
-            // only a predator's chase wears it down
+            // a predator's chase wears it down, and running with a wound, much faster
             bool chased = Time.time < chasedUntil;
-            endurance.Tick(dt, chased);
+            bool drained = chased || (IsBleeding && state == State.Flee);
+            endurance.Tick(drained ? dt * WoundTire : dt, drained);
             if (chased && agent.enabled) agent.speed = FleeSpeed();
 
             float notice = state == State.Watch ? watcherNotice : state == State.Bait ? eatingNotice : grazerNotice;
             if (Christmas.EveCached) notice = Mathf.Lerp(notice, 1f, christmasEveCalm);
-            if (state != State.Flee && !PlayerDead && senses.Awareness >= notice)
+            if (state != State.Flee && state != State.LookBack && !PlayerDead && senses.Awareness >= notice)
             {
                 Snort();
                 AlarmHerd(player.position);
@@ -138,13 +139,20 @@ namespace LastEmber.AI
                 case State.Flee:
                     Vector3 away = transform.position - fleeFrom; away.y = 0f;
                     if (Arrived(3f)) MoveAwayFrom(fleeFrom, 30f, FleeSpeed());
-                    if (away.magnitude > definition.fleeDistance && senses.Awareness < 0.3f) SetState(State.Graze);
+                    if (away.magnitude > definition.fleeDistance) { Stop(); SetState(State.LookBack); }
+                    break;
+
+                case State.LookBack:
+                    FaceTowards(fleeFrom, dt);
+                    if (!PlayerDead && distToPlayer < definition.fleeDistance * definition.lookBackRunFraction && senses.Awareness >= watcherNotice)
+                    { Snort(); AlarmHerd(player.position); break; }
+                    if (stateTime > definition.lookBackSeconds) SetState(State.Graze);
                     break;
             }
         }
 
         private float FleeSpeed() =>
-            (IsTired ? definition.tiredRunSpeed : definition.runSpeed) * Mathf.Lerp(weakSpeedFactor, 1f, Health01);
+            (IsTired ? definition.tiredRunSpeed : definition.runSpeed) * Mathf.Lerp(weakSpeedFactor, 1f, Health01) * WoundSpeed;
 
         // ---------- Herd ----------
 

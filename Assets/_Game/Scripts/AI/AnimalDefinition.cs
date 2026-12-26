@@ -28,6 +28,13 @@ namespace LastEmber.AI
         [Tooltip("Size of its drops (a big animal leaves bigger ones).")]
         public float bloodScale = 1f;
 
+        [Tooltip("While it bleeds it runs this share of its speed (it limps).")]
+        [Range(0f, 1f)] public float woundSpeedFactor = 0.75f;
+        [Tooltip("While it bleeds, running drains its endurance this many times faster.")]
+        public float woundTireFactor = 3f;
+        [Tooltip("A master thrower's wound weighs this much more (share added at full Throwing).")]
+        public float hunterSkillWoundBonus = 0.5f;
+
         [Header("Speeds (m/s)")]
         public float walkSpeed = 1.2f;
         public float runSpeed = 9f;
@@ -60,6 +67,10 @@ namespace LastEmber.AI
         [Header("Behaviour")]
         public float wanderRadius = 15f;
         public float fleeDistance = 35f;
+        [Tooltip("Reindeer: after running that far it stands and looks back this long (real seconds).")]
+        public float lookBackSeconds = 9f;
+        [Tooltip("Reindeer: while looking back, it runs again if it notices you closer than this share of fleeDistance.")]
+        [Range(0f, 1f)] public float lookBackRunFraction = 0.6f;
         [Tooltip("Flee when health falls below this fraction (predators).")]
         [Range(0, 1)] public float fleeHealthFraction = 0.35f;
 
