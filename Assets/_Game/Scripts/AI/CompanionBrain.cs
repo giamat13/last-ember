@@ -648,12 +648,25 @@ namespace LastEmber.AI
                     swimming = true;
                     agent.enabled = false;
                 }
+                // in deep water any other way (a bug, a bad spawn or save): swim out
+                else if (RiverWater.HasWater && !IsTrapped && !RiverWater.FrozenAt(at) && at.y < RiverWater.Level - swimDepth * transform.localScale.x - 0.2f)
+                {
+                    swimming = true;
+                    agent.enabled = false;
+                }
                 return;
             }
 
             Vector3 to = ctx != null ? ctx.transform.position - at : Vector3.zero; to.y = 0f;
             paddle = 0f;
-            if (Follows && to.magnitude > 2.5f)
+            // nobody to paddle after: make for the nearest bank
+            if (!(Follows && ctx != null && (ctx.Swims || to.magnitude > 2.5f)))
+            {
+                if (bank == null) bank = NearestBank(at);
+                to = bank != null ? bank.Value - at : Vector3.zero; to.y = 0f;
+            }
+            else bank = null;
+            if (to.magnitude > (Follows && bank == null ? 2.5f : 0.2f))
             {
                 paddle = swimSpeed;
                 at += to.normalized * (swimSpeed * Time.deltaTime);
@@ -665,11 +678,29 @@ namespace LastEmber.AI
             transform.position = at;
 
             // back on its feet once it is on dry land again
-            if (ctx != null && ctx.Swims || ground < RiverWater.Level - 0.1f ||
+            if (Follows && ctx != null && ctx.Swims || ground < RiverWater.Level - 0.1f ||
                 !UnityEngine.AI.NavMesh.SamplePosition(at, out var land, 2f, UnityEngine.AI.NavMesh.AllAreas)) return;
             swimming = false;
+            bank = null;
             agent.enabled = true;
             agent.Warp(land.position);
+            if (post.y < RiverWater.Level - 0.1f) post = land.position; // don't walk back in to sit
+        }
+
+        private Vector3? bank;
+
+        private static Vector3? NearestBank(Vector3 from)
+        {
+            for (float r = 2f; r <= 60f; r += 2f)
+                for (int i = 0; i < 16; i++)
+                {
+                    var p = from + Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward * r;
+                    if (Physics.Raycast(p + Vector3.up * 20f, Vector3.down, out var hit, 60f,
+                            ~LayerMask.GetMask("Water", "Animal", "Player"), QueryTriggerInteraction.Ignore) && hit.point.y >= RiverWater.Level &&
+                        UnityEngine.AI.NavMesh.SamplePosition(hit.point, out var land, 2f, UnityEngine.AI.NavMesh.AllAreas))
+                        return land.position;
+                }
+            return null;
         }
 
         // ---------- Sitting ----------
