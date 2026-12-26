@@ -197,8 +197,9 @@ namespace LastEmber.UI
         {
             var t = UIStyle.Words(detail, text, 18f, color, TextAlignmentOptions.Center);
             t.textWrappingMode = TextWrappingModes.Normal;
-            var le = t.gameObject.AddComponent<LayoutElement>();
-            le.preferredWidth = 420f * UIStyle.K;
+            // the column does not size its children, so a wrapped text needs its own height
+            float wide = 420f * UIStyle.K;
+            t.rectTransform.sizeDelta = new Vector2(wide, t.GetPreferredValues(text, wide, 0f).y);
         }
 
         /// <summary>"StoneInHand" as "stone in hand".</summary>
