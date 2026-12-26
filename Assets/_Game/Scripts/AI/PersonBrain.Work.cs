@@ -133,7 +133,7 @@ namespace LastEmber.AI
         {
             bool mine = Data.job == PersonJob.Any;
             Chore c = null;
-            if (mine || Data.job == PersonJob.Wood || Data.job == PersonJob.Cook) c = TendFire(centre, radius);
+            c = TendFire(centre, radius); // the fire is everyone's business, whatever their job
             if (c == null && Does(PersonJob.Cook)) c = Cook(centre, radius);
             if (c != null) return c;
 
@@ -142,22 +142,23 @@ namespace LastEmber.AI
             if (c == null && Does(PersonJob.Make)) c = (AtHome ? Build(centre) : null) ?? Make(centre); // a fire and a roof before tools
             if (c == null && AtHome) c = Unload(centre);
             if (c != null || !Daylight) return c;
-            if (mine && !AtHome) return null; // with you: they keep up rather than wander
-
+            bool full = Bag.Load01 > S.fullBag;
             var job = Data.job;
             if (mine)
             {
-                nextLook = Time.time + UnityEngine.Random.Range(S.idleSeconds.x, S.idleSeconds.y); // a rest between trips
-                job = UnityEngine.Random.value < S.talentShare ? TalentJob : S.anyJobs[UnityEngine.Random.Range(0, S.anyJobs.Length)];
+                // a short breath between trips, shorter the stronger they are
+                nextLook = Time.time + UnityEngine.Random.Range(S.busyRestSeconds.x, S.busyRestSeconds.y) / (1f + Skills.Level01(Skill.Strength));
+                if (!AtHome) return full ? null : Pick(centre, radius); // with you: what grows close by
+                if (Fuel == null && !full) job = PersonJob.Wood; // never without something for the fire
+                else job = UnityEngine.Random.value < S.talentShare ? TalentJob : S.anyJobs[UnityEngine.Random.Range(0, S.anyJobs.Length)];
             }
-            bool full = Bag.Load01 > S.fullBag;
             switch (job)
             {
                 case PersonJob.Hunt: return Armed ? Seek(centre) ? null : Search(centre, AtHome ? S.huntRadius * 0.7f : radius) : full ? null : Wood(centre, radius);
                 case PersonJob.Fish: return full ? null : Fish(centre, Mathf.Max(radius, S.workRadius)) ?? Pick(centre, radius);
                 case PersonJob.Gather: case PersonJob.Cook: return full ? null : Pick(centre, radius);
                 case PersonJob.Make: return full ? null : UnityEngine.Random.value < 0.5f ? Pick(centre, radius) : Wood(centre, radius);
-                default: return full ? null : Wood(centre, radius);
+                default: return full ? null : Wood(centre, radius) ?? Search(centre, radius);
             }
         }
 
@@ -185,7 +186,11 @@ namespace LastEmber.AI
             return best;
         }
 
-        private ItemDefinition Fuel => FindLeast(Bag, i => i.toolType == ToolType.None && i.shoots == null && i.fuelMinutes >= S.goodFuelMinutes ? i.fuelMinutes : 0f);
+        /// <summary>Good wood first; small stuff rather than letting the fire die.</summary>
+        private ItemDefinition Fuel => FindLeast(Bag, i => IsFuel(i) && i.fuelMinutes >= S.goodFuelMinutes ? i.fuelMinutes : 0f)
+            ?? FindLeast(Bag, i => IsFuel(i) ? i.fuelMinutes : 0f);
+
+        private static bool IsFuel(ItemDefinition i) => i.toolType == ToolType.None && i.shoots == null && i.fuelMinutes > 0f;
 
         private static ItemDefinition FindLeast(Inventory from, Func<ItemDefinition, float> size)
         {
@@ -208,7 +213,8 @@ namespace LastEmber.AI
                 : wanted && (WeatherSystemDry || LastEmber.Survival.Shelter.At(f.transform.position + Vector3.up * 0.3f) != null));
             if (fire == null) return null;
             if (fire.IsLit ? Fuel == null : !fire.HasStick(Bag))
-                return Fetch(centre, i => i.toolType == ToolType.None && i.shoots == null && i.fuelMinutes >= S.goodFuelMinutes, 3);
+                // from a basket, or else off the ground and the trees
+                return Fetch(centre, IsFuel, 3) ?? (Daylight ? Loose(centre, radius, IsFuel) ?? Wood(centre, radius) : null);
             bool lights = !fire.IsLit;
             return new Chore
             {

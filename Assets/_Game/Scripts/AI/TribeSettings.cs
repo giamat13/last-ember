@@ -156,6 +156,8 @@ namespace LastEmber.AI
         public float jobHours = 24f, talentJobTime = 2f;
         [Tooltip("Game hours away from home (following or waiting) before they go back by themselves; longer the closer they are to you.")]
         public float followHours = 24f;
+        [Tooltip("Real seconds of rest between one piece of work and the next.")]
+        public Vector2 busyRestSeconds = new Vector2(1f, 4f);
         [Tooltip("Left waiting and you are this far (m): they go home.")]
         public float leftBehindRange = 100f;
         public string[] campKnows = { "campfire", "lean_to" };

@@ -111,7 +111,7 @@ Built in stages (issues in brackets):
 4. **Events** (#76, #146, #147, #142): mammoth hunt together, hungry wolf pack, passing tribe and trade, abandoned camp.
 5. **Swaps** (2026-12-25): person ↔ player, player ↔ player and person ↔ person, also a tame wolf; every agreed swap is shown from the side. **A shared wolf**: tame to everyone who fed it on enough days, led by who fed it most.
 5. **Bigger village** (#136, #194, #84, #135): mammoth-bone hut, winter store, hide working, jewellery.
-Built 2026-12-26: gestures (whistle answer, warning and pointing, wave), trust (Newcomer, Friend, Kin: food, care, shared hunts, swaps; close ones hold out longer, stand by you, leave you food), a passing tribe with a fire and goods for a day. A given job ends after a day; a whistle calls your people. They remember home and go back after a day with you or when left far behind, and gather for and build the camp (fire, lean-to) themselves.
+Built 2026-12-26: gestures (whistle answer, warning and pointing, wave), trust (Newcomer, Friend, Kin: food, care, shared hunts, swaps; close ones hold out longer, stand by you, leave you food), a passing tribe with a fire and goods for a day. A given job ends after a day; a whistle calls your people. They remember home and go back after a day with you or when left far behind, and gather for and build the camp (fire, lean-to) themselves. Everyone looks after the fire, fetching wood for it, and they keep busy between short rests.
 No quests: people only say what is missing (#135). At most 8 people.
 
 ## Death & save (default)
