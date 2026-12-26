@@ -16,7 +16,7 @@ namespace LastEmber.UI
     /// one thing at a time (look, walk, gather, make fire, drink, eat...) and moves on by itself once it is done.
     /// It never asks for what cannot be done yet: while something is missing (the idea, the materials, a fire close
     /// by) the box says what to do first. After the steps, one-time tips (<see cref="TutorialLessons"/>) teach the
-    /// rest when it comes up. It starts in every new world, can be ended at any moment (F1 twice or the pause menu)
+    /// rest when it comes up. It starts only in your first world, can be ended at any moment (F1 twice or the pause menu)
     /// and started again there.
     /// </summary>
     public class TutorialPanel : MonoBehaviour, ISaveParticipant
@@ -127,10 +127,24 @@ namespace LastEmber.UI
 
         private void Awake()
         {
-            model.Begin(); // a new world starts the guide; a loaded save puts back its own step (or off)
+            // only the first world starts the guide and its tips; a loaded save puts back its own step (or off)
+            if (FirstWorld()) model.Begin();
+            else tips = false;
             SaveService.Register(this);
             GameEvents.OnPlayerAte += OnAte;
             GameEvents.OnPlayerDrank += OnDrank;
+        }
+
+        private const string FirstWorldKey = "tutorial.firstworld";
+
+        private static bool FirstWorld()
+        {
+            string here = WorldLibrary.ActiveId ?? "";
+            if (PlayerPrefs.HasKey(FirstWorldKey)) return PlayerPrefs.GetString(FirstWorldKey) == here;
+            // someone who had worlds before this update is no beginner
+            bool first = WorldLibrary.GetWorlds().Count <= 1;
+            PlayerPrefs.SetString(FirstWorldKey, first ? here : "-");
+            return first;
         }
 
         private void OnDestroy()
