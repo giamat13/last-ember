@@ -285,10 +285,24 @@ footer{border-top:1px solid var(--seam);padding-block:28px;color:var(--ash);font
 
 <script>
 // Point the buttons straight at the newest installers (older releases only have zips); without the API they stay on the releases page.
-fetch("https://api.github.com/repos/giamat13/last-ember/releases/latest")
+// A release can go out for Windows first: Mac and Android then get the newest release that has their file.
+fetch("https://api.github.com/repos/giamat13/last-ember/releases?per_page=10")
   .then(r => r.ok ? r.json() : Promise.reject())
-  .then(rel => {
+  .then(list => {
+    const all = list.filter(r => !r.draft && !r.prerelease), rel = all[0];
+    if (!rel) return;
     const asset = end => rel.assets.find(a => a.name.endsWith(end));
+    const newest = (selector, ...ends) => {
+      for (const r of all) for (const end of ends) {
+        const file = r.assets.find(a => a.name.endsWith(end));
+        if (!file) continue;
+        document.querySelectorAll(selector).forEach(a => {
+          a.href = file.browser_download_url;
+          if (r !== rel) a.textContent += `, ${r.tag_name}`;
+        });
+        return file;
+      }
+    };
     const setup = asset("-windows-setup.exe"), win = setup || asset("-windows.zip");
     if (!win) return;
     document.querySelectorAll(".download").forEach(a => a.href = win.browser_download_url);
@@ -297,15 +311,11 @@ fetch("https://api.github.com/repos/giamat13/last-ember/releases/latest")
     document.querySelector(".how-win").innerHTML = setup
       ? "On Windows, open the downloaded file and choose: install, or a portable folder in your Downloads."
       : "On Windows, unzip the downloaded file and run <b>Last Ember.exe</b>.";
-    const dmg = asset("-mac.dmg"), mac = dmg || asset("-mac.zip");
-    if (mac) {
-      document.querySelectorAll(".download-mac").forEach(a => a.href = mac.browser_download_url);
-      document.querySelector(".how-mac").innerHTML = dmg
-        ? "On Mac, open the downloaded file and drag <b>Last Ember</b> to Applications."
-        : "On Mac, unzip the downloaded file and open <b>Last Ember</b>.";
-    }
-    const apk = asset("-android.apk");
-    document.querySelectorAll(".download-android").forEach(a => { if (apk) a.href = apk.browser_download_url; });
+    const mac = newest(".download-mac", "-mac.dmg", "-mac.zip");
+    if (mac) document.querySelector(".how-mac").innerHTML = mac.name.endsWith(".dmg")
+      ? "On Mac, open the downloaded file and drag <b>Last Ember</b> to Applications."
+      : "On Mac, unzip the downloaded file and open <b>Last Ember</b>.";
+    newest(".download-android", "-android.apk");
   })
   .catch(() => {});
 
