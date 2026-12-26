@@ -233,6 +233,7 @@ namespace LastEmber.Core
             {"trade.ui.theyagree", "{0} agrees. Look at both sides and agree too."},
             {"trade.ui.agreed", "You agreed. Waiting for {0}."},
             {"trade.ui.theirs", "{0} gives you"},
+            {"trade.popup.title", "A swap offer"},
             {"trade.ui.agree", "Agree"},
             {"trade.ui.takeback", "Take it back"},
             {"coop.told", "You told {0} all you know"},

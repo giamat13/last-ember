@@ -53,9 +53,8 @@ namespace LastEmber.UI
         private float grown, target, shownFor, pictureAge;
         private const float JoiningShare = 0.25f, PictureFadeSeconds = 0.8f;
         private static LoadingScreen joining;
-        private RectTransform texts, page;
-        private TextMeshProUGUI status, stageLine;
-        private RectTransform cord;
+        private RectTransform texts;
+        private TextMeshProUGUI status;
 
         /// <summary>While looking for a friend's game, before anything is known about the world. The world then loads on the same screen.</summary>
         public static void Join(string text, System.Action back)
@@ -65,7 +64,7 @@ namespace LastEmber.UI
             joining.target = JoiningShare;
             joining.Fill(null, true);
             joining.status.text = text;
-            UIStyle.Plain(joining.page, "StopJoining", Loc.Get("menu.back"), () => back(), 140f).At(1396f, 48f, 140f, 44f);
+            WhatsNew.Place(UIFactory.Button("StopJoining", joining.texts, Loc.Get("menu.back"), () => back(), 220f, 56f, 22f), 1f, -170f, 48f, 220f);
             NewsGallery.Create(joining.texts, System.Array.Empty<NewsPicture>(), back); // Esc
         }
 
@@ -168,15 +167,7 @@ namespace LastEmber.UI
             if (pictureTexture != null) picture.GetComponent<AspectRatioFitter>().aspectRatio = (float)pictureTexture.width / pictureTexture.height;
             pictureAge = 0f;
             foreach (Transform old in texts) Destroy(old.gameObject);
-            page = UIStyle.Stage(texts);
-            status = BuildTexts(page, data, data == null && !joiningNow, joiningNow || (data?.here != null && data.here.Count > 0));
-            var track = UIFactory.Image("Cord", page, new Color(1f, 1f, 1f, 0.15f));
-            track.At(64f, 806f, 900f, 8f);
-            var fill = UIFactory.Image("Fill", track.transform, UIFactory.Ember);
-            cord = fill.rectTransform;
-            cord.anchorMin = cord.offsetMin = cord.offsetMax = Vector2.zero;
-            stageLine = UIStyle.Words(page, "", 19f, UIStyle.Dim);
-            stageLine.At(64f, 830f, 900f, 30f);
+            status = BuildTexts(texts, data, data == null && !joiningNow, joiningNow || (data?.here != null && data.here.Count > 0));
             Update();
         }
 
@@ -199,7 +190,7 @@ namespace LastEmber.UI
         private void BuildFire(RectTransform root)
         {
             hearth = UIFactory.Rect("Hearth", root);
-            hearth.Anchor(new Vector2(0.76f, 0f), new Vector2(0.76f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(760f, 380f));
+            hearth.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(760f, 380f));
             glow = UIFactory.Image("Glow", hearth, UIFactory.Ember, UIFactory.Glow);
             glow.rectTransform.Anchor(new Vector2(0.5f, 0.35f), new Vector2(0.5f, 0.35f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500f, 1100f));
             var shadow = UIFactory.Image("Shadow", hearth, new Color(0f, 0f, 0f, 0.8f), UIFactory.Glow); // it stands on the ground
@@ -227,18 +218,21 @@ namespace LastEmber.UI
         {
             string world = WorldLibrary.ActiveWorldName;
             string title = guest ? Loc.Get("load.joining") : string.IsNullOrEmpty(world) ? Loc.Get("world.loading") : world;
-            var name = UIStyle.Heading(root, "", 56f);
-            name.At(64f, 620f, 900f, 70f);
+            var name = UIFactory.Text("World", root, "", 54f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
             name.richText = false; // the player typed it
             name.text = title;
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.overflowMode = TextOverflowModes.Ellipsis;
-            var where = UIStyle.Words(root, isNew ? Loc.Get("load.new") : data == null ? "" : LoadingInfo.WhereYouStopped(data), 22f, UIStyle.Ink);
-            where.At(64f, 696f, 900f, 32f);
+            name.rectTransform.Anchor(Vector2.up, Vector2.up, Vector2.up, new Vector2(72f, -60f), new Vector2(1100f, 70f));
+            var where = UIFactory.Text("Where", root, isNew ? Loc.Get("load.new") : data == null ? "" : LoadingInfo.WhereYouStopped(data), 28f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
+            where.rectTransform.Anchor(Vector2.up, Vector2.up, Vector2.up, new Vector2(74f, -132f), new Vector2(1100f, 40f));
             if (guest && data != null)
-                UIStyle.Words(root, Loc.Get("load.here") + "\n" + LoadingInfo.People(data), 20f, UIStyle.Ink, TextAlignmentOptions.TopRight)
-                    .At(980f, 120f, 556f, 300f);
-            UIStyle.Words(root, LoadingInfo.Tip(data, isNew), 21f, UIStyle.Ink).At(64f, 732f, 900f, 64f);
+            {
+                var people = UIFactory.Text("People", root, Loc.Get("load.here") + "\n" + LoadingInfo.People(data), 26f, UIFactory.Ink, TextAlignmentOptions.TopRight);
+                people.rectTransform.Anchor(Vector2.one, Vector2.one, Vector2.one, new Vector2(-72f, -64f), new Vector2(700f, 300f));
+            }
+            var tip = UIFactory.Text("Tip", root, LoadingInfo.Tip(data, isNew), 28f, UIFactory.Ink);
+            tip.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 48f), new Vector2(1300f, 72f));
             return where;
         }
 
@@ -292,8 +286,6 @@ namespace LastEmber.UI
             ember.color = new Color(1f, 0.32f, 0.06f, Mathf.Lerp(0.35f, 0.8f, grown) * (0.75f + 0.25f * Mathf.Sin(shownFor * 3f)));
             for (int i = 0; i < flames.Length; i++) Burn(flames[i], FlameSpots[i]);
             for (int i = 0; i < sparks.Length; i++) Fly(ref sparks[i], dt);
-            if (cord != null) cord.anchorMax = new Vector2(grown, 1f);
-            if (stageLine != null) stageLine.text = Loc.Get(grown < 0.4f ? "load.land" : grown < 0.8f ? "load.animals" : "load.fire");
 
             fire.volume = Mathf.Lerp(0.15f, 1f, grown) * FireVolume * SoundSettings.Effects * group.alpha;
             wind.volume = WindVolume * SoundSettings.Ambience * Mathf.Clamp01(shownFor) * group.alpha;

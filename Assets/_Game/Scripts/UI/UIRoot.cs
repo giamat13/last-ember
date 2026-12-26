@@ -78,6 +78,7 @@ namespace LastEmber.UI
             GameEvents.OnCommandFromPlayer += RunCommandFrom;
             GameEvents.OnStoneShapeRequested += OpenStoneShape;
             tutorial = TutorialPanel.Create(canvas.transform); // over the bag and crafting, under the menus
+            TradePopup.Create(canvas.transform);
             death = DeathScreen.Create(canvas.transform);
             creator = CharacterCreator.Create(canvas.transform);
             pause = PauseMenu.Create(canvas.transform, () => SetPause(false), tutorial);

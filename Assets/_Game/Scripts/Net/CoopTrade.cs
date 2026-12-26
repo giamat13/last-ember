@@ -143,7 +143,7 @@ namespace LastEmber.Net
                 case TradeDesk.Kind.Asked:
                     if (other == null || Friend != null || asked.TryGetValue(n.with, out float until) && Time.unscaledTime < until) return;
                     asked[n.with] = Time.unscaledTime + AskAgainSeconds;
-                    GameEvents.Message(Loc.Format("msg.trade.asked", other.PlayerName));
+                    GameEvents.TradeAsked(other.PlayerName);
                     return;
                 case TradeDesk.Kind.Began when other == Friend: Began = true; break;
                 case TradeDesk.Kind.Shown when other == Friend:

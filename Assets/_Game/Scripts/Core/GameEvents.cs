@@ -143,6 +143,10 @@ namespace LastEmber.Core
         public static void WorldChanged(WorldChange c) => OnWorldChanged?.Invoke(c);
         public static void RemoteWorldChanged(WorldChange c) => OnRemoteWorldChanged?.Invoke(c);
         public static void Message(string text, MessageKind kind = MessageKind.Event) => OnMessage?.Invoke(text, kind);
+
+        /// <summary>Another player wants to swap with this one.</summary>
+        public static event Action<string> OnTradeAsked;
+        public static void TradeAsked(string who) => OnTradeAsked?.Invoke(who);
         public static void Noise(Vector3 position, float radius) => OnNoise?.Invoke(position, radius);
         public static void ItemGained(string itemId, int count) => OnItemGained?.Invoke(itemId, count);
         public static void DamageDealt(float amount) => OnDamageDealt?.Invoke(amount);
