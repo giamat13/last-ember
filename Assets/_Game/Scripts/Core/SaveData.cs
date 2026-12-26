@@ -369,6 +369,7 @@ namespace LastEmber.Core
         public List<WolfBond> fedBy; // everyone who feeds it (older saves: worked out from the owner)
         public string goesWith; // which of those it listens to it goes with now; empty with goesAlong false = its owner
         public bool goesAlong;
+        public bool stray; // a pup by a camp, for the tribe to raise
     }
 
     /// <summary>What a wolf feels for one who feeds it.</summary>

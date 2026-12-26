@@ -319,8 +319,8 @@ namespace LastEmber.AI
             if (id == HareKind && ctx != null && !ShowingHostAnimals) RecordHareKill(ctx.transform.position);
             if (id != WolfKind || pupPrefab == null || ctx == null || ShowingHostAnimals) return;
             // one at a time; a wolf that has gone to another owner does not count
-            foreach (var p in pups) if (p is CompanionBrain c && c.gameObject.activeSelf && !c.Given) return;
-            foreach (var s in waiting) if (s.kind == PupKind && !s.dead && !s.given) return;
+            foreach (var p in pups) if (p is CompanionBrain c && c.gameObject.activeSelf && !c.Given && !c.Stray && !WolfMaster.IsPerson(c.Owner)) return;
+            foreach (var s in waiting) if (s.kind == PupKind && !s.dead && !s.given && !s.stray && !WolfMaster.IsPerson(s.owner)) return;
             if (carried != null) return;
             if (Random.value >= orphanChance + orphanPerceptionBonus * ctx.Skills.Model.Perception01) return;
             Vector2 o = Random.insideUnitCircle.normalized * 8f;
@@ -328,6 +328,20 @@ namespace LastEmber.AI
             pups.Add(Spawn(pupPrefab, hit.position));
             PlayerAudio.PlayNamedAt("squeak", hit.position, 1f, 40f);
             GameEvents.Message(Loc.Get("msg.pup.orphan"));
+        }
+
+        /// <summary>A stray pup turns up by a camp, for someone of the tribe to raise. One unfed stray at a time.</summary>
+        public bool StrayPup(Vector3 camp, float range)
+        {
+            if (pupPrefab == null || ShowingHostAnimals) return false;
+            foreach (var p in pups) if (p is CompanionBrain c && c.gameObject.activeSelf && c.Stray && c.Unfed) return false;
+            Vector2 o = Random.insideUnitCircle.normalized * range;
+            if (!NavMesh.SamplePosition(camp + new Vector3(o.x, 0f, o.y), out var hit, 5f, NavMesh.AllAreas)) return false;
+            var pup = Spawn(pupPrefab, hit.position);
+            ((CompanionBrain)pup).Stray = true;
+            pups.Add(pup);
+            PlayerAudio.PlayNamedAt("squeak", hit.position, 1f, 40f);
+            return true;
         }
 
         public void PickUp(CompanionBrain pup, PlayerContext p)

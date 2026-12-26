@@ -399,7 +399,7 @@ namespace LastEmber.AI
             carrying = false; carriedMeat = 0;
             fetchStick = null; carriedSticks = 0;
             nextWarn = nextScent = nextScout = 0f;
-            hasHome = false; homeNights = 0; homeNightKey = -1; stillFor = 0f; pointUntil = nextPoint = 0f;
+            Stray = false; hasHome = false; homeNights = 0; homeNightKey = -1; stillFor = 0f; pointUntil = nextPoint = 0f;
             owner = firstOwner = WolfMaster.Runner; given = false; with = null; bonds.Clear(); master = null; loved = null; nextLoved = 0f; waits = false; greetUntil = 0f;
             Grow();
         }
@@ -807,6 +807,11 @@ namespace LastEmber.AI
         public string Owner => owner;
         public string FirstOwner => given ? firstOwner : owner;
         public bool Given => given;
+        /// <summary>A pup that wandered to a camp: the tribe's to raise, unless you feed it first.</summary>
+        public bool Stray { get; set; }
+        public bool Unfed => !Tamed && fedDays == 0;
+        public bool FedToday => fedDays > 0 && lastFedDay == GameClock.Day;
+        public AnimalDefinition Kind => definition;
         /// <summary>It obeys the player of this computer.</summary>
         public bool Mine => Decides || (IsProxy ? shownHeeds.Contains(shownMe) : Obeys(WolfMaster.Runner));
         /// <summary>The player of this computer is its head: they say whom else it listens to, and only they can give it away.</summary>
@@ -1067,6 +1072,8 @@ namespace LastEmber.AI
                 case Act.Feed:
                     if (fedDays > 0 && lastFedDay == GameClock.Day) return;
                     PlayerAudio.PlayNamedAt("eat", transform.position, 0.6f, 15f);
+                    if (fedDays == 0 && WolfMaster.IsPerson(by)) firstOwner = by; // raised by one of the tribe, not by you
+                    if (!WolfMaster.IsPerson(by)) Stray = false;
                     if (fedDays == 0 || owner != by) { owner = by; master = null; } // it goes with the hand that feeds it
                     appetite = 0f;
                     lastFedDay = GameClock.Day;
@@ -1138,7 +1145,7 @@ namespace LastEmber.AI
             s.mode1 = (int)mode + 1; s.birthHour = birthHour;
             s.nextHunt = nextHunt;
             s.hasHome = hasHome; s.homePos = homePos; s.homeNights = homeNights; s.homeNightKey1 = homeNightKey + 1;
-            s.owner = owner; s.firstOwner = firstOwner; s.given = given; s.withFirstHour = given ? WolfBonds.Find(bonds, firstOwner)?.nearHour ?? 0.0 : 0.0;
+            s.stray = Stray; s.owner = owner; s.firstOwner = firstOwner; s.given = given; s.withFirstHour = given ? WolfBonds.Find(bonds, firstOwner)?.nearHour ?? 0.0 : 0.0;
             s.fedBy = WolfBonds.Copy(bonds); s.goesAlong = with != null; s.goesWith = with;
             if (SitMode(mode)) s.position = post;
             return s;
@@ -1160,7 +1167,7 @@ namespace LastEmber.AI
             }
             nextHunt = s.nextHunt;
             hasHome = s.hasHome; homePos = s.homePos; homeNights = s.homeNights; homeNightKey = s.homeNightKey1 - 1;
-            owner = s.owner ?? WolfMaster.Runner; firstOwner = s.firstOwner ?? WolfMaster.Runner; given = s.given; master = null; loved = null;
+            Stray = s.stray; owner = s.owner ?? WolfMaster.Runner; firstOwner = s.firstOwner ?? WolfMaster.Runner; given = s.given; master = null; loved = null;
             bonds = WolfBonds.From(s); with = s.goesAlong ? s.goesWith ?? WolfMaster.Runner : null;
             appetite = s.appetite; runXp = s.runXp; huntXp = s.huntXp; scentXp = s.scentXp;
             needsHour = GameClock.TotalHours;

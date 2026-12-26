@@ -145,6 +145,7 @@ namespace LastEmber.AI
 
             if (Daylight && (c = PickUpThrown()) != null) return c;
             if ((mine && AtHome) || Data.job == PersonJob.Hunt || Data.job == PersonJob.Cook) c = CutUp(centre, radius) ?? TendTrap(centre, radius);
+            if (c == null && AtHome && Daylight) c = TamePup(centre);
             if (c == null && AtHome && Data.talent == PersonTalent.Hunting) c = Build(centre, "snare");
             if (c == null && Does(PersonJob.Make)) c = (AtHome ? Build(centre) : null) ?? Make(centre); // a fire and a roof before tools
             if (c == null && AtHome) c = Unload(centre);
@@ -348,6 +349,46 @@ namespace LastEmber.AI
                 What = "trap",
                 On = trap, Bound = true, At = trap.transform.position, Reach = 2f, Seconds = trap.TendSeconds(Skills, Human.carryMultiplier),
                 Do = () => { if (trap.CanTend(Bag)) trap.Tend(Hands()); return false; },
+            };
+        }
+
+        // ---------- A wolf of their own ----------
+
+        private static int strayDay = -1;
+
+        /// <summary>Someone with no wolf feeds a stray pup, a meal a day, until it is tame to them.</summary>
+        private Chore TamePup(Vector3 centre)
+        {
+            string id = WolfMaster.IdOf(this);
+            CompanionBrain pup = null;
+            foreach (var a in AnimalBrain.All)
+            {
+                if (!(a is CompanionBrain w) || w.IsDead || !w.gameObject.activeInHierarchy) continue;
+                if (w.Owner == id) { if (w.Tamed || w.FedToday) return null; pup = w; break; }
+                if (w.Stray && w.Unfed && Flat(w.transform.position - centre) <= S.homeRadius * 2f && !Claimed(w)) pup = w;
+            }
+            if (pup == null)
+            {
+                if (strayDay == GameClock.Day) return null;
+                strayDay = GameClock.Day; // one look a day for the whole tribe
+                var spawner = FindAnyObjectByType<AnimalSpawner>();
+                if (spawner != null && UnityEngine.Random.value < S.strayPupChance * (1f + S.strayPerceptionBonus * Skills.Perception01) && spawner.StrayPup(centre, S.strayPupRange))
+                    Tribe.Say("msg.person.straypup");
+                return null;
+            }
+            var meat = FindItem(Bag, i => pup.Kind.Eats(i.id));
+            if (meat == null) return Fetch(centre, i => pup.Kind.Eats(i.id), 1);
+            return new Chore
+            {
+                What = "tame",
+                On = pup, Bound = true, At = pup.transform.position, Reach = 1.8f, Seconds = 3f,
+                Do = () =>
+                {
+                    if (!pup.Unfed && pup.Owner != id || pup.FedToday || !Bag.Remove(meat, 1)) return false;
+                    pup.Do(CompanionBrain.Act.Feed, Skills.Perception01, id);
+                    if (pup.Tamed) GameEvents.Message(Loc.Format("msg.person.tamed", Data.name), MessageKind.Event);
+                    return false;
+                },
             };
         }
 
