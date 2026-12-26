@@ -35,6 +35,18 @@ namespace LastEmber.Player
         [SerializeField] private float crouchDrop = 0.38f;
         [SerializeField] private float crouchSpeed = 8f;
 
+        [Header("Swimming (lies on the water and strokes, no extra clip)")]
+        [SerializeField] private float swimFromDepth = 1f;   // feet this far under the surface: swimming
+        [SerializeField] private float swimHips = 0.15f;     // hips this far under the surface
+        [SerializeField] private float treadLean = 30f, strokeLean = 75f;
+        [SerializeField] private float strokesPerSecond = 0.7f;
+        [SerializeField] private float kickAngle = 22f;
+        private float swim, stroke;
+
+        private bool Swims => motor != null ? motor.IsSwimming :
+            LastEmber.World.RiverWater.HasWater && !LastEmber.World.RiverWater.FrozenAt(transform.position) &&
+            transform.position.y < LastEmber.World.RiverWater.Level - swimFromDepth;
+
         /// <summary>Another player's crouch, as their computer said (the own player reads its motor).</summary>
         public bool Crouching { get; set; }
 
@@ -177,8 +189,9 @@ namespace LastEmber.Player
             moved.y = 0f;
             float now = Mathf.Min(moved.magnitude / Time.deltaTime, 20f); // a teleport is not a sprint
             speed = Mathf.Lerp(speed, now, 1f - Mathf.Exp(-art.speedSmoothing * Time.deltaTime));
-            animator.SetFloat(SpeedId, Mathf.Min(speed, art.walkClipSpeed));
-            animator.speed = speed > art.walkClipSpeed ? speed / art.walkClipSpeed : 1f;
+            swim = Mathf.MoveTowards(swim, Swims ? 1f : 0f, 3f * Time.deltaTime);
+            animator.SetFloat(SpeedId, swim > 0f ? 0f : Mathf.Min(speed, art.walkClipSpeed)); // no walking in the water
+            animator.speed = swim <= 0f && speed > art.walkClipSpeed ? speed / art.walkClipSpeed : 1f;
         }
     
         private void LateUpdate()
@@ -191,6 +204,7 @@ namespace LastEmber.Player
                 if (worn == null && !TryGetComponent(out worn)) worn = gameObject.AddComponent<WornClothes>();
                 worn.Show(vitals.WornItem(ClothingSlot.Head), vitals.WornItem(ClothingSlot.Body));
             }
+            if (swim > 0f) { PoseSwimming(); return; }
             bool want = motor != null ? motor.IsCrouching : Crouching;
             crouch = Mathf.MoveTowards(crouch, want ? 1f : 0f, crouchSpeed * Time.deltaTime);
             if (crouch <= 0f) return;
@@ -205,6 +219,31 @@ namespace LastEmber.Player
                 Bend(side.Item2, crouchKnee, right);
                 Bend(side.Item3, crouchThigh - crouchKnee, right); // keeps the foot flat
             }
+        }
+
+        private void PoseSwimming()
+        {
+            float go = Mathf.Clamp01(speed); // treading water when still, a crawl when moving
+            stroke = Mathf.Repeat(stroke + Time.deltaTime * strokesPerSecond * Mathf.Lerp(0.6f, 1f, go), 1f);
+            Vector3 right = transform.right;
+            var hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+            float lean = Mathf.Lerp(treadLean, strokeLean, go) * swim;
+            var at = hips.position;
+            at.y = Mathf.Lerp(at.y, LastEmber.World.RiverWater.Level - swimHips, swim);
+            hips.position = at;
+            hips.rotation = Quaternion.AngleAxis(lean, right) * hips.rotation;
+            Turn(HumanBodyBones.Head, -lean * 0.8f, right); // face out of the water
+            float kick = Mathf.Sin(stroke * Mathf.PI * 4f) * kickAngle * swim;
+            Turn(HumanBodyBones.LeftUpperLeg, kick, right);
+            Turn(HumanBodyBones.RightUpperLeg, -kick, right);
+            Turn(HumanBodyBones.LeftUpperArm, -stroke * 360f * swim, right);
+            Turn(HumanBodyBones.RightUpperArm, -(stroke + 0.5f) * 360f * swim, right);
+        }
+
+        private void Turn(HumanBodyBones bone, float degrees, Vector3 axis)
+        {
+            var t = animator.GetBoneTransform(bone);
+            if (t != null) t.rotation = Quaternion.AngleAxis(degrees, axis) * t.rotation;
         }
 
         private void Bend(HumanBodyBones bone, float degrees, Vector3 axis)
