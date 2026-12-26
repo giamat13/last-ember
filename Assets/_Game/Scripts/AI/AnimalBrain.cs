@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.AI;
 using LastEmber.Core;
 using LastEmber.Player;
@@ -490,8 +490,12 @@ namespace LastEmber.AI
             GameEvents.ItemTaken(food.netId, food.count);
             if (food.count <= 0) Destroy(food.gameObject);
             food = null;
+            OnAte();
             return true;
         }
+
+        /// <summary>It has just eaten something off the ground.</summary>
+        protected virtual void OnAte() { }
 
         // ---------- Saving ----------
 

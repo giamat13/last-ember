@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using LastEmber.Core;
 using LastEmber.Crafting;
@@ -32,6 +32,24 @@ namespace LastEmber.Building
         private bool smoking;
 
         private static bool Smoked(ItemDefinition item) => item.smokedResult == null;
+
+        public static readonly List<SmokingRack> All = new List<SmokingRack>();
+        private void OnEnable() => All.Add(this);
+        private void OnDisable() => All.Remove(this);
+
+        public bool HasMeat => slots.Count > 0;
+
+        /// <summary>A wolf makes off with the last thing hung here.</summary>
+        public bool StealMeat()
+        {
+            if (slots.Count == 0) return false;
+            var last = slots[slots.Count - 1];
+            if (last.view != null) Destroy(last.view);
+            slots.RemoveAt(slots.Count - 1);
+            GameEvents.Message(Loc.Get("msg.wolf.stole"), MessageKind.Ambient);
+            Share();
+            return true;
+        }
 
         private void Update()
         {

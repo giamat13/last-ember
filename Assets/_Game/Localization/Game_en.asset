@@ -6587,10 +6587,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 459470013378560
-    m_Localized: 'Wolves hunt in packs, above all when it gets dark, and from now
-      on they will come for you. They will not step into the light of a fire: once
-      yours burns, stay close to it. Until then keep far from them. Sneak, and they
-      notice you later.'
+    m_Localized: 'Wolves go about in packs and mostly only watch. They come for you
+      if you strike one, if you are bleeding or carry meat, or in a hungry winter.
+      A growl and a false charge are a warning: stand firm or throw a stone and they
+      give up, run and they chase. Meat left out or hung away from the fire gets
+      stolen. They will not step into the light of a fire.'
     m_Metadata:
       m_Items: []
   - m_Id: 560218839625730
@@ -8025,6 +8026,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1079114805981217
     m_Localized: This world is full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1080849238765568
+    m_Localized: A wolf made off with something from your smoking rack.
     m_Metadata:
       m_Items: []
   references:

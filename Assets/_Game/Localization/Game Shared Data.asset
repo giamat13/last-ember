@@ -7631,6 +7631,10 @@ MonoBehaviour:
     m_Key: coop.public.full
     m_Metadata:
       m_Items: []
+  - m_Id: 1080849238765568
+    m_Key: msg.wolf.stole
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

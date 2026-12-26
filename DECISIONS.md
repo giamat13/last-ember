@@ -396,3 +396,5 @@ Menus festive Dec 20–31 (pine-green panels, gold rims, red buttons, twinkling 
 - New swap screen with strangers and friends (mockup docs/mockups/trade.html, approved); the screen with your own people is unchanged. Know-how (ideas, mushroom knowledge) can be swapped: an idea is worth 8, a food 4; friends can ask for a thing.
 - Whoever fed a stranger while they were not yet one of the tribe gets 75% off what they ask (on top of Creativity).
 - World setting "players may take apart each other's buildings", default yes. When off, only the builder and those with cheats can; older buildings and the tribe's count as the world runner's. Placed baskets are not covered.
+
+- 2026-12-26: Wolves only watch unless there is a reason (struck first, bleeding, carried meat, hungry winter); they warn first, give up when stood up to (sooner for the strong), break off after one bite, flee when a mate dies, and steal meat from the ground and the smoking rack.
