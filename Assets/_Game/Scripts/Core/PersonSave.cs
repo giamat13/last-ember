@@ -32,6 +32,9 @@ namespace LastEmber.Core
         public float miseryHours;   // starving or freezing; too much of it and they leave
         public int coldNights;       // nights running the tribe fire was out (0 in old saves)
         public double needsHour;    // needs are worked out up to here
+        public float trust;         // 0..100, how close to you (old saves: 0)
+        public double trustHour, giftHour; // next swap that counts, next gift
+        public bool visitor;        // passing through with their tribe, gone at leavesAtHour
         public double jobUntil;     // game hour they go back to whatever is needed; old saves: set when first seen
         // what they carry and know (old saves: empty, filled the first time they are shown)
         public List<StackSave> bag = new List<StackSave>();

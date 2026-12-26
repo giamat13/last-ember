@@ -15,8 +15,11 @@ namespace LastEmber.AI
             Tick(p, hours, 0f, s);
             if (p.fed <= 0f || cold) p.miseryHours += hours;
             else p.miseryHours = Mathf.Max(0f, p.miseryHours - hours * 2f);
-            return p.miseryHours >= s.leaveAfterHours;
+            return p.miseryHours >= Patience(p, s);
         }
+
+        /// <summary>Hours of hunger or cold they stand before leaving: a close one holds on longer.</summary>
+        public static float Patience(PersonSave p, TribeSettings s) => s.leaveAfterHours * (1f + p.trust / 100f * s.trustPatience);
 
         /// <summary>Time spent far from you: they feed and warm themselves, just well enough.</summary>
         public static void AdvanceAway(PersonSave p, double now, TribeSettings s)

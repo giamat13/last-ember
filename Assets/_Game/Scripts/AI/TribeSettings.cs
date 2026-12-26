@@ -154,6 +154,34 @@ namespace LastEmber.AI
         public float whistleHearingBonus = 0.3f;
         [Tooltip("Game hours a given job holds before they go back to whatever is needed; longer for the work they are good at.")]
         public float jobHours = 24f, talentJobTime = 2f;
+
+        [Header("Gestures")]
+        [Tooltip("They answer a whistle from this far (m), after this long (s).")]
+        public float whistleAnswerRange = 120f;
+        public Vector2 answerSeconds = new Vector2(0.5f, 1.8f);
+        [Tooltip("They wave when you come this close again after being this far (m).")]
+        public float welcomeRange = 12f, welcomeAwayRange = 60f;
+        [Tooltip("They warn of a predator this close (m); the careful and the keen-sensed from further.")]
+        public float warnRange = 30f, carefulWarnRange = 1.3f, perceptionWarnBonus = 0.5f;
+        [Tooltip("Real seconds between warnings, and between quiet points at game.")]
+        public float warnSeconds = 30f, pointSeconds = 40f;
+
+        [Header("Trust (0..100)")]
+        public float friendAt = 35f;
+        public float kinAt = 70f, trustJoin = 20f, trustPerFood = 0.2f, trustTreat = 10f, trustHunt = 4f, trustMeal = 1f, trustSwap = 3f;
+        public float trustSwapHours = 12f, trustMiseryPerHour = 1f;
+        [Tooltip("A keen eye for people: more trust from the same care.")]
+        public float perceptionTrustBonus = 0.5f;
+        [Tooltip("At full trust they stand hunger and cold this much longer (1 = twice).")]
+        public float trustPatience = 1f;
+        public float giftHours = 36f, giftRange = 6f;
+
+        [Header("Passing tribe")]
+        public Vector2 visitEveryHours = new Vector2(96f, 168f);
+        public Vector2Int visitorCount = new Vector2Int(2, 4);
+        public float visitHours = 24f, visitorFed = 70f, visitorStaysChance = 0.5f;
+        public int visitorCarries = 4;
+        public string[] visitorGoods = { "flint_blade", "bone_needle", "bone_awl", "ivory", "antler", "bear_fur", "fat", "hide", "feather", "bone_hook" };
         [Tooltip("They join your hunt this long after your blow (s).")]
         public float joinsHuntSeconds = 15f;
         [Tooltip("Range (m) for a practised hand; beginners go closer.")]

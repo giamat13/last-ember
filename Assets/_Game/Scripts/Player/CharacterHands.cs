@@ -67,6 +67,19 @@ namespace LastEmber.Player
             seconds = Mathf.Clamp(duration, 0.1f, 3f); // came over the network
         }
 
+        private Vector3 aimAt;
+        private float aimTime, aimFor;
+        private bool waves;
+
+        /// <summary>The arm goes up towards a point for a while: pointing, or a wave.</summary>
+        public void Aim(Vector3 point, float duration, bool wave)
+        {
+            aimAt = point;
+            aimFor = duration;
+            aimTime = 0f;
+            waves = wave;
+        }
+
         private void Spawn()
         {
             if (holder == null)
@@ -107,6 +120,14 @@ namespace LastEmber.Player
             Vector3 right = transform.right;
             upper.rotation = Quaternion.AngleAxis(shoulder, right) * upper.rotation;
             lower.rotation = Quaternion.AngleAxis(-elbow, right) * lower.rotation;
+            if (aimTime < aimFor && swing < 0f)
+            {
+                aimTime += Time.deltaTime;
+                Vector3 to = aimAt - upper.position;
+                if (waves) to = Quaternion.AngleAxis(Mathf.Sin(aimTime * 9f) * 25f, transform.forward) * to;
+                var turn = Quaternion.FromToRotation(hand.position - upper.position, to);
+                upper.rotation = Quaternion.Slerp(Quaternion.identity, turn, Mathf.Min(1f, aimTime * 4f, (aimFor - aimTime) * 4f)) * upper.rotation;
+            }
 
             if (held == null) return;
             // the middle of the palm, turned with the body and with the blow

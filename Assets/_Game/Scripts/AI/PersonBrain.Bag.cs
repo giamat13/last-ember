@@ -345,6 +345,11 @@ namespace LastEmber.AI
             }
             if (given != null) given.GiveTo(WolfMaster.IdOf(this));
             if (taken != null) taken.GiveTo(trader);
+            if (Data.joined && trader != null && !WolfMaster.IsPerson(trader) && GameClock.TotalHours >= Data.trustHour)
+            {
+                Data.trustHour = GameClock.TotalHours + S.trustSwapHours;
+                Bond(S.trustSwap);
+            }
             nextThink = 0f;
             Swapped?.Invoke(trader, this, deal);
             back.done = true;

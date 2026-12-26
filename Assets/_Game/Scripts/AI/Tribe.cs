@@ -14,12 +14,12 @@ namespace LastEmber.AI
     /// The people of this world (#70): brings someone in need now and then, puts people away when you are far
     /// and back when you return, saves them, and answers the "person" command. Online only the host's runs.
     /// </summary>
-    public class Tribe : MonoBehaviour, ISaveParticipant
+    public partial class Tribe : MonoBehaviour, ISaveParticipant
     {
         public static Tribe Instance { get; private set; }
         /// <summary>Host: a message about a person, for the guests too.</summary>
         public static Action<string, string[]> Said;
-        public static readonly string[] Words = { "status", "follow", "wait", "live", "job", "join", "swap", "health", "hunger" };
+        public static readonly string[] Words = { "status", "follow", "wait", "live", "job", "join", "swap", "visit", "trust", "health", "hunger" };
 
         private const float TickSeconds = 2f;
         private readonly List<PersonSave> away = new List<PersonSave>(); // far from you, or waiting for their ground
@@ -98,6 +98,7 @@ namespace LastEmber.AI
             PutAway(ctx);
             BringBack(ctx);
             TryMeet(ctx);
+            TryVisit(ctx);
         }
 
         private void PutAway(PlayerContext ctx)
@@ -114,6 +115,7 @@ namespace LastEmber.AI
                     continue; // followers catch up by themselves
                 }
                 bool goneOff = !p.Data.joined && GameClock.TotalHours > p.Data.leavesAtHour && !AnimalSpawner.Visible(ctx, p.transform.position);
+                if (goneOff && Stays(p)) continue;
                 if (dist > S.storeDistance && !goneOff)
                 {
                     var saved = p.Capture();
@@ -155,7 +157,7 @@ namespace LastEmber.AI
         {
             double now = GameClock.TotalHours;
             if (nextMeeting <= 0.0) nextMeeting = now + S.firstMeetingHours;
-            if (now < nextMeeting || ctx.Vitals.IsDead || Count(p => !p.joined) > 0 || Count(p => true) >= S.maxPeople) return;
+            if (now < nextMeeting || ctx.Vitals.IsDead || Count(p => !p.joined && !p.visitor) > 0 || Count(p => !p.visitor) >= S.maxPeople) return;
             float angle = UnityEngine.Random.value * 360f, d = UnityEngine.Random.Range(S.meetingDistance.x, S.meetingDistance.y);
             Vector3 at = ctx.transform.position + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * d;
             if (!Physics.Raycast(at + Vector3.up * 200f, Vector3.down, out var ground, 400f, ~LayerMask.GetMask("Water"), QueryTriggerInteraction.Ignore)) return;
@@ -213,6 +215,7 @@ namespace LastEmber.AI
         public void Capture(SaveData data)
         {
             data.nextPersonHour = nextMeeting;
+            data.nextVisitHour = nextVisit;
             foreach (var p in away) data.people.Add(p.Clone());
             foreach (var p in PersonBrain.All) if (!p.IsProxy && !p.IsDead) data.people.Add(p.Capture());
         }
@@ -223,6 +226,7 @@ namespace LastEmber.AI
             foreach (var p in PersonBrain.All) if (!p.IsProxy) Destroy(p.gameObject);
             if (CoopNet.IsGuest) return; // the host's people are shown, none of our own
             nextMeeting = data.nextPersonHour;
+            nextVisit = data.nextVisitHour;
             if (data.people != null) foreach (var p in data.people) if (p != null && !string.IsNullOrEmpty(p.id)) away.Add(p);
         }
 
@@ -243,7 +247,7 @@ namespace LastEmber.AI
             PersonBrain p = null;
             foreach (var a in PersonBrain.All)
                 if (ctx != null && !a.IsDead && !a.IsProxy && (p == null || (a.transform.position - ctx.transform.position).sqrMagnitude < (p.transform.position - ctx.transform.position).sqrMagnitude)) p = a;
-            if (p == null) { GameEvents.Message(Loc.Get("person.none"), MessageKind.Denied); return; }
+            if (p == null && !(parts.Length > 1 && parts[1].ToLowerInvariant() == "visit")) { GameEvents.Message(Loc.Get("person.none"), MessageKind.Denied); return; }
             string word = parts.Length > 1 ? parts[1].ToLowerInvariant() : "";
             switch (word)
             {
@@ -257,6 +261,12 @@ namespace LastEmber.AI
                     return;
                 case "job" when p.Data.joined && parts.Length == 3 && Enum.TryParse(parts[2], true, out PersonJob job) && Enum.IsDefined(typeof(PersonJob), job):
                     p.Do(PersonBrain.Act.Job, (int)job, ctx.transform);
+                    return;
+                case "visit":
+                    if (Cheat(parts) && Instance != null) Instance.Visit(ctx, ctx.transform.position + ctx.transform.forward * 12f, true);
+                    return;
+                case "trust" when parts.Length == 3 && float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float trust):
+                    if (Cheat(parts)) p.Data.trust = Mathf.Clamp(trust, 0f, 100f);
                     return;
                 case "join":
                     if (Cheat(parts) && !p.Data.joined) p.Join(ctx.transform);

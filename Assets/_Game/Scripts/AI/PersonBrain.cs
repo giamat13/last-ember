@@ -75,8 +75,8 @@ namespace LastEmber.AI
             return p;
         }
 
-        private void OnEnable() => All.Add(this);
-        private void OnDisable() => All.Remove(this);
+        private void OnEnable() { All.Add(this); GameEvents.OnCallMade += Called; GameEvents.OnCallHeard += Heard; }
+        private void OnDisable() { All.Remove(this); GameEvents.OnCallMade -= Called; GameEvents.OnCallHeard -= Heard; }
 
         /// <summary>Those the animals may go for: helpless strangers are left alone until you have helped them.</summary>
         public static IEnumerable<Transform> Targets()
@@ -108,7 +108,8 @@ namespace LastEmber.AI
             model.Crouching = Crouched;
             body.localRotation = Quaternion.Slerp(body.localRotation, Lying ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity, 6f * Time.deltaTime);
             body.localPosition = Vector3.MoveTowards(body.localPosition, Lying ? Vector3.up * LieLift : Vector3.zero, Time.deltaTime);
-            if (!IsDead && !Data.joined) CallForHelp();
+            if (!IsDead && !Data.joined && !Data.visitor) CallForHelp();
+            Gestures();
             if (!IsDead && !IsProxy) Swim();
             if (!IsDead && !IsProxy && Meeting) StandWith();
             if (Time.time < nextThink) return;
@@ -181,8 +182,10 @@ namespace LastEmber.AI
                 if (NearestThreat() == null) return;
                 facing = null;
             }
+            if (Data.visitor && !Data.joined) { Camp(); return; }
             if (!Data.joined) { Lying = false; Crouched = true; Stop(); ChooseHeld(false); return; }
             KeepJob();
+            GrowTrust();
             Complain();
             ThinkOfSomething();
             if (swimming) { ChooseHeld(false); Practice(Skill.Swimming, "swim", 0.02f); return; }
@@ -196,6 +199,21 @@ namespace LastEmber.AI
             if (Barters()) return;
             if (Follows) { if (!Helps()) Follow(); }
             else Settle();
+        }
+
+        /// <summary>A visitor keeps to their own fire, and stands up to what comes too close.</summary>
+        private void Camp()
+        {
+            var threat = NearestThreat();
+            ChooseHeld(threat != null);
+            if (threat != null) { Lying = Crouched = false; Face(threat); return; }
+            Lying = false;
+            Vector3 to = Data.post - transform.position;
+            if (Flat(to) > 3f) { Crouched = false; Go(Data.post, S.walkSpeed); return; }
+            Stop();
+            Crouched = true;
+            to.y = 0f;
+            if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to);
         }
 
         /// <summary>A given job holds for a while, longer when it is their talent; then they see to what is needed again.</summary>
@@ -325,7 +343,7 @@ namespace LastEmber.AI
         {
             Vector3 to = threat.transform.position - transform.position;
             bool inReach = Strikes(threat);
-            if (Data.brave && Data.health > S.maxHealth * S.fleeHealth)
+            if (Stands && Data.health > S.maxHealth * S.fleeHealth)
             {
                 if (!inReach) { Go(threat.transform.position, S.runSpeed); return; }
                 Stop();
@@ -407,6 +425,7 @@ namespace LastEmber.AI
             if ((fire.transform.position - transform.position).sqrMagnitude > S.mealRange * S.mealRange) return;
             tribeNight = night;
             Data.coldNights = 0;
+            Bond(S.trustMeal);
             var food = FindItem(Bag, Edible);
             if (food != null && Bag.Remove(food, 1)) Eat(food.hungerRestore * S.tribeMealBonus);
             else EatFromBasket(S.tribeMealBonus);
@@ -417,7 +436,7 @@ namespace LastEmber.AI
         {
             tribeNight = night;
             // the brave put up with it a night longer
-            if (++Data.coldNights >= S.coldNightsToLeave + (Data.brave ? 1 : 0)) Data.miseryHours = S.leaveAfterHours;
+            if (++Data.coldNights >= S.coldNightsToLeave + (Data.brave ? 1 : 0)) Data.miseryHours = PersonNeeds.Patience(Data, S);
             else GameEvents.Message(Loc.Format("msg.person.coldhearth", Data.name));
         }
 
@@ -454,7 +473,7 @@ namespace LastEmber.AI
         {
             var held = p.Equipment.HeldStack;
             if (held != null && held.item != null && fits(held.item) && !held.IsSpoiled(GameClock.TotalHours)) return held.item;
-            return Data.joined ? null : FindItem(p.Bag.Inventory, fits);
+            return Data.joined || Data.visitor ? null : FindItem(p.Bag.Inventory, fits); // a visitor gets only what you hold out: the window is for swapping
         }
 
         private bool Wounded => Data.joined ? Data.health < S.maxHealth * 0.9f : Data.hurt;
@@ -463,6 +482,7 @@ namespace LastEmber.AI
 
         public string GetDisplayName(PlayerContext p) =>
             IsDead ? Loc.Format("name.dead", Data.name)
+            : Data.visitor && !Data.joined ? Loc.Format("name.person.visitor", Data.name)
             : !Data.joined ? Loc.Get(Data.hurt ? "name.person.hurt" : "name.person.hungry")
             : Loc.Format("name.person", Data.name, Mathf.RoundToInt(Data.health / S.maxHealth * 100f), Mathf.RoundToInt(Data.fed), Loc.Get("person.order." + (int)Data.order));
 
@@ -511,14 +531,17 @@ namespace LastEmber.AI
             {
                 case Act.Treat:
                     Data.health = Mathf.Clamp(Data.health + Mathf.Clamp(value, 0f, 50f), 0f, S.maxHealth);
+                    if (Data.joined) Bond(S.trustTreat * (1f + S.perceptionTrustBonus * perception01));
                     if (!Data.joined && Data.hurt) Join(who);
                     break;
                 case Act.Feed:
+                    float before = Data.fed;
                     Eat(Mathf.Clamp(value, 0f, 100f));
-                    if (Data.joined) break;
+                    if (Data.joined) { Bond((Data.fed - before) * S.trustPerFood * (1f + S.perceptionTrustBonus * perception01)); break; }
                     string fedBy = WolfMaster.IdOf(who);
                     bool first = fedBy != null && !Data.fedBy.Contains(fedBy);
                     if (first) Data.fedBy.Add(fedBy);
+                    if (Data.visitor) { Tribe.Say("msg.person.grateful"); break; }
                     if (first && (Data.hurt || Data.fed < PersonNeeds.FedToJoin(perception01, S))) Tribe.Say("msg.person.grateful");
                     if (Data.hurt) break;
                     if (Data.fed >= PersonNeeds.FedToJoin(perception01, S)) Join(who);
@@ -551,6 +574,8 @@ namespace LastEmber.AI
         public void Join(Transform who)
         {
             Data.joined = true;
+            Data.visitor = false;
+            Bond(S.trustJoin);
             Data.hurt = false;
             Data.order = PersonOrder.Follow;
             Data.needsHour = GameClock.TotalHours;

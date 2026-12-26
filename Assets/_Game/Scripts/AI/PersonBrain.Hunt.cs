@@ -50,7 +50,7 @@ namespace LastEmber.AI
         {
             if (prey != null || Data.job == PersonJob.Rest || WeaponSlot < 0 && !Armed) return;
             foreach (var a in AnimalBrain.All)
-                if (Fair(a) && Time.time - a.PlayerHitAt < S.joinsHuntSeconds && (Data.brave || !a.Definition.predator) && Flat(a.transform.position - transform.position) < S.togetherRange * 1.5f)
+                if (Fair(a) && Time.time - a.PlayerHitAt < S.joinsHuntSeconds && (Stands || !a.Definition.predator) && Flat(a.transform.position - transform.position) < S.togetherRange * 1.5f)
                 {
                     Chase(a);
                     return;
@@ -72,6 +72,7 @@ namespace LastEmber.AI
             if (over)
             {
                 bool got = prey != null && prey.IsDead;
+                if (got && Leader != null && Flat(Leader.position - transform.position) < S.togetherRange) Bond(S.trustHunt);
                 prey = null;
                 inHand = null;
                 Crouched = false;

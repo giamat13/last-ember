@@ -54,6 +54,7 @@ namespace LastEmber.Core
         public List<AnimalSave> animals = new List<AnimalSave>();
         public List<AnimalSave> lostPup = new List<AnimalSave>(); // your pup whose body is gone, at most one: "revive pup" brings it back
         public List<PersonSave> people = new List<PersonSave>(); // the tribe, and someone in need (#70; old saves: empty)
+        public double nextVisitHour; // game hour the next passing tribe may come (old saves: 0 = planned on loading)
         public double nextPersonHour; // game hour someone new may turn up (old saves: 0 = planned on loading)
         public List<ScratchSave> scratches = new List<ScratchSave>();
         public List<WornSave> worn = new List<WornSave>();
