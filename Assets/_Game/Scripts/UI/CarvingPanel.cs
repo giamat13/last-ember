@@ -15,8 +15,6 @@ namespace LastEmber.UI
     /// </summary>
     public class CarvingPanel : MonoBehaviour, IPointerDownHandler, IDragHandler
     {
-        private const float BoardSide = 512f;
-
         private RawImage board;
         private Texture2D texture;
         private bool[] pixels;
@@ -39,25 +37,27 @@ namespace LastEmber.UI
 
         private void Build(RectTransform root)
         {
-            var frame = UIFactory.Panel("CarvingFrame", root, new Vector2(640f, 780f), Loc.Get("carving.title"));
-            title = frame.Find("Title").GetComponent<TextMeshProUGUI>();
-            hint = UIFactory.Text("Hint", frame, Loc.Get("carving.hint"), 16f, UIFactory.InkDim, TextAlignmentOptions.Center);
-            hint.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(0f, 26f));
+            var black = UIFactory.Image("Black", root, new Color(0.035f, 0.025f, 0.018f, 1f));
+            black.rectTransform.Stretch();
+            black.raycastTarget = true;
+            var page = UIStyle.Stage(root);
+            title = UIStyle.Heading(page, "", 44f).At(64f, 40f, 1200f, 58f);
+            hint = UIStyle.Words(page, "", 19f, UIStyle.Dim).At(64f, 100f, 1300f, 30f);
+            UIStyle.Plain(page, "Cancel", Loc.Get("carving.cancel"), () => Close(false), 140f).At(1396f, 44f, 140f, 44f);
 
+            var slab = UIFactory.Image("Bark", page, UIStyle.Bark, UIStyle.BarkSprite);
+            slab.At(480f, 140f, 640f, 590f);
             board = new GameObject("Board", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
-            board.transform.SetParent(frame, false);
-            board.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -118f), Vector2.one * BoardSide);
+            board.transform.SetParent(page, false);
+            board.At(530f, 165f, 540f, 540f);
 
-            count = UIFactory.Text("Count", frame, "", 20f, UIFactory.Ink, TextAlignmentOptions.Center);
-            count.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 100f), new Vector2(0f, 28f));
-
-            var buttons = UIFactory.Rect("Buttons", frame);
-            buttons.Anchor(new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 36f), new Vector2(0f, 56f));
-            UIFactory.HorizontalList(buttons, 20f);
-            confirm = UIFactory.Button("Carve", buttons, Loc.Get("carving.carve"), () => Close(true), 170f, 52f, 24f);
+            var buttons = UIStyle.Box("Buttons", page, 500f, 745f, 600f, 70f);
+            UIFactory.HorizontalList(buttons, 20f * UIStyle.K, TextAnchor.MiddleCenter);
+            UIStyle.Plain(buttons, "Clear", Loc.Get("carving.clear"), Clear, 180f, 56f, 22f);
+            confirm = UIStyle.Go(buttons, "Carve", Loc.Get("carving.carve"), () => Close(true), 220f);
             confirmLabel = confirm.GetComponentInChildren<TextMeshProUGUI>();
-            UIFactory.Button("Clear", buttons, Loc.Get("carving.clear"), Clear, 170f, 52f, 24f);
-            UIFactory.Button("Cancel", buttons, Loc.Get("carving.cancel"), () => Close(false), 170f, 52f, 24f);
+
+            count = UIStyle.Words(page, "", 20f, UIStyle.Ink, TextAlignmentOptions.Center).At(500f, 830f, 600f, 32f);
         }
 
         public bool Showing => gameObject.activeSelf;

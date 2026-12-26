@@ -165,7 +165,7 @@ namespace LastEmber.UI
             var keyboard = Keyboard.current;
             bool console = (debugCommandPanel != null && debugCommandPanel.gameObject.activeSelf)
                            || (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf);
-            tutorial.Tick(ctx, console || pause.gameObject.activeSelf || death.Showing || creator.Showing || learn.Showing || carving.Showing ||
+            tutorial.Tick(ctx, console || pause.gameObject.activeSelf || death.Showing || creator.Showing || learn.Showing || carving.Showing || brew.Showing ||
                 person.Showing || (ctx.View != null && ctx.View.Filming),
                 inventory.gameObject.activeSelf, technologyTree.gameObject.activeSelf, skills.gameObject.activeSelf);
             if (cheatHistoryPanel != null && cheatHistoryPanel.gameObject.activeSelf)
