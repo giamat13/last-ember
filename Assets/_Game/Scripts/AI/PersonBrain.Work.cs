@@ -142,7 +142,7 @@ namespace LastEmber.AI
             c = TendFire(centre, radius); // the fire is everyone's business, whatever their job
             if (c == null && Does(PersonJob.Cook)) c = Cook(centre, radius);
             if (c != null) return c;
-
+            if ((c = FindFood(centre, radius)) != null || prey != null) return c; // nobody goes hungry
             if (AtHome && Daylight && (c = SetBasket(centre)) != null) return c;
             // no room left: put it by at home first, so nothing they kill or find is left behind
             if (AtHome && Bag.Load01 > S.fullBag && (c = Unload(centre)) != null) return c;
@@ -317,6 +317,26 @@ namespace LastEmber.AI
                     return FindItem(Bag, Raw) != null;
                 },
             };
+        }
+
+        /// <summary>Food for themself or a hungry one of theirs: out of a basket, else off the land, the hunt or the river.</summary>
+        private Chore FindFood(Vector3 centre, float radius)
+        {
+            bool Starves(PersonBrain p) => p.Data.fed < S.eatsBelow && FindItem(p.Bag, Edible) == null;
+            bool need = Starves(this) || FindItem(Bag, i => Edible(i) && Bag.Count(i) > 1) == null && All.Exists(p => p != this && SameCamp(p) && Starves(p));
+            if (!need) return null;
+            var c = Fetch(centre, Edible, 3);
+            if (c != null || !Daylight) return c;
+            float range = AtHome ? Mathf.Max(radius, S.workRadius) : radius;
+            var plant = Spot<Harvestable>(centre, range, h => h.Ready && h.gives != null && h.gives.IsFood && Useful(h.gives));
+            if (plant != null) return new Chore
+            {
+                What = "gather",
+                On = plant, Bound = true, At = plant.transform.position, Reach = 2f, Seconds = Mathf.Max(0.5f, plant.holdSeconds) / Skills.GatherSpeed,
+                Do = () => { plant.Take(Hands()); return plant.Ready && Useful(plant.gives); },
+            };
+            if (Armed && Seek(centre)) return null; // the hunt is on
+            return Fish(centre, range);
         }
 
         private Chore CutUp(Vector3 centre, float radius)
