@@ -499,13 +499,14 @@ public static class SiteShots
         foreach (var id in new[] { "stone_spear", "torch", "grass", "stone" }) Me.Bag.Inventory.Add(Me.Bag.Database.Get(id), 1, GameClock.TotalHours);
         await Task.Delay(3000);
         var panel = Object.FindAnyObjectByType<LastEmber.UI.PersonPanel>(FindObjectsInactive.Include);
+        p.enabled = false; p.transform.position = Spot(2.5f, 0f); // the window closes beyond 6 m
         panel.Open(p);
         await Task.Delay(1000);
         foreach (var n in new[] { "drawer", "asks" }) ((GameObject)panel.GetType().GetField(n, Any).GetValue(panel)).SetActive(true);
         await Task.Delay(1500);
         ScreenCapture.CaptureScreenshot(Dir + "tribe_window.png");
         await Task.Delay(1500);
-        return s + " window " + panel.Showing;
+        return s + " window " + panel.Showing + " dist " + Vector3.Distance(p.transform.position, Me.transform.position) + " shown " + panel.gameObject.activeInHierarchy;
     }
 
     /// <summary>The swap window with someone not yet of the tribe, with things and knowledge laid down.</summary>
