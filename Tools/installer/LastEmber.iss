@@ -25,7 +25,6 @@ CloseApplications=no
 Compression=lzma2/max
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
-LZMANumBlockThreads=2
 WizardStyle=modern
 SetupIconFile={#Art}\LastEmber.ico
 WizardSmallImageFile={#Art}\LastEmber.png
