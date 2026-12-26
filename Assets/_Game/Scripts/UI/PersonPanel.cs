@@ -54,7 +54,7 @@ namespace LastEmber.UI
         private Button swap, amount, askDrawer, tell, askThem, shareWolf;
         private HoldButton hold;
         private Image swapDisc;
-        private readonly Button[] orderButtons = new Button[3];
+        private Button liveHere;
         private bool whole, dirty;
         private int shownVersion;
         private float nextState, angle, wantedAngle;
@@ -253,11 +253,8 @@ namespace LastEmber.UI
             drawer = back.gameObject;
             var row = Row(back.rectTransform, 14f);
             orders = row.gameObject;
-            for (int i = 0; i < orderButtons.Length; i++)
-            {
-                var order = (PersonOrder)i;
-                orderButtons[i] = UIFactory.Button("Order" + i, row, Loc.Get("person.ui.order." + i), () => { who.Order(order); nextState = 0f; }, 236f, 48f, 18f);
-            }
+            // only "live here": they come when you whistle, and go home by themselves
+            liveHere = UIFactory.Button("LiveHere", row, Loc.Get("person.ui.order.2"), () => { who.Order(PersonOrder.Live); nextState = 0f; }, 236f, 48f, 18f);
             row = Row(back.rectTransform, 76f);
             UIFactory.Button("Tell", row, Loc.Get("person.ui.tell"), Tell, 270f, 48f, 17f);
             askThem = UIFactory.Button("AskThem", row, Loc.Get("person.ui.ask"), () => who.AskThem(), 270f, 48f, 17f);
@@ -424,7 +421,7 @@ namespace LastEmber.UI
                 : d.visitor ? Loc.Get("person.ui.visitor") : Loc.Get(who.Grateful(GameSession.MyKey()) ? "person.ui.grateful" : d.hurt ? "person.ui.needherb" : "person.ui.needfood");
             orders.SetActive(d.joined);
             askFor.gameObject.SetActive(d.joined);
-            for (int i = 0; i < orderButtons.Length; i++) orderButtons[i].interactable = (int)d.order != i;
+            liveHere.interactable = d.order != PersonOrder.Live;
         }
 
         /// <summary>My wolf is tame to this friend too: here I say whether it listens to them.</summary>

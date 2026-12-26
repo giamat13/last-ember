@@ -814,8 +814,6 @@ namespace LastEmber.Core
             {"msg.person.gift", "{0} leaves you something: {1}."},
             {"msg.tribe.visit", "Smoke not far off: a passing tribe has made a fire."},
             {"person.ui.needfood", "They need food that is safe to eat. Pick things on both sides to swap."},
-            {"person.ui.order.0", "Come with me"},
-            {"person.ui.order.1", "Wait here"},
             {"person.ui.order.2", "Live here"},
             {"person.ui.state", "{0}, {1}. Health {2}%, fed {3}%, {4}."},
             {"person.job.0", "What is needed"},
