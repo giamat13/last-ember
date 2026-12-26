@@ -182,6 +182,7 @@ namespace LastEmber.AI
                 facing = null;
             }
             if (!Data.joined) { Lying = false; Crouched = true; Stop(); ChooseHeld(false); return; }
+            KeepJob();
             Complain();
             ThinkOfSomething();
             if (swimming) { ChooseHeld(false); Practice(Skill.Swimming, "swim", 0.02f); return; }
@@ -195,6 +196,20 @@ namespace LastEmber.AI
             if (Barters()) return;
             if (Follows) { if (!Helps()) Follow(); }
             else Settle();
+        }
+
+        /// <summary>A given job holds for a while, longer when it is their talent; then they see to what is needed again.</summary>
+        private void KeepJob()
+        {
+            if (Data.job == PersonJob.Any) return;
+            if (Data.jobUntil <= 0.0) Data.jobUntil = GameClock.TotalHours + S.jobHours * (Data.job == TalentJob ? S.talentJobTime : 1f);
+            else if (GameClock.TotalHours >= Data.jobUntil)
+            {
+                Data.job = PersonJob.Any;
+                Data.jobUntil = 0.0;
+                DropWork();
+                Tribe.Say("msg.person.jobdone", Data.name);
+            }
         }
 
         // ---------- Where they go ----------
@@ -518,6 +533,7 @@ namespace LastEmber.AI
                     break;
                 case Act.Job when Data.joined:
                     Data.job = (PersonJob)Mathf.Clamp((int)value, 0, Enum.GetValues(typeof(PersonJob)).Length - 1);
+                    Data.jobUntil = 0.0;
                     nextThink = nextLook = restHunt = 0f;
                     DropWork();
                     break;

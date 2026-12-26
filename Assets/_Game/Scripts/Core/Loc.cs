@@ -715,6 +715,7 @@ namespace LastEmber.Core
             {"hud.person.talk", "Talk and swap"},
             {"msg.person.idea", "{0} has a new idea. Ask what they know."},
             {"msg.person.learned", "{0} listened and learned from you."},
+            {"msg.person.jobdone", "{0} goes back to what is needed."},
             {"msg.person.knewall", "{0} already knew all that."},
             {"msg.person.swapped", "{0} and {1} swapped: {2} for {3}."},
             {"msg.person.shared", "{0} shared with {1}: {2}."},
