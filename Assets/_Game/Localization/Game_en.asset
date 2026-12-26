@@ -7357,14 +7357,6 @@ MonoBehaviour:
       swap.
     m_Metadata:
       m_Items: []
-  - m_Id: 790770758889491
-    m_Localized: Come with me
-    m_Metadata:
-      m_Items: []
-  - m_Id: 790770758889492
-    m_Localized: Wait here
-    m_Metadata:
-      m_Items: []
   - m_Id: 790770758889493
     m_Localized: Live here
     m_Metadata:
