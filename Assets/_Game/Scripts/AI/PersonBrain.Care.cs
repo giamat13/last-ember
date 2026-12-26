@@ -10,7 +10,31 @@ namespace LastEmber.AI
     // shortcut: only the player at the host's computer is looked after; guests need their vitals sent to the host
     public partial class PersonBrain
     {
-        private float nextCare, nextHandOver;
+        private float nextCare, nextHandOver, nextWatch, wantedUntil;
+        private ItemDefinition wanted;
+        private readonly System.Collections.Generic.Dictionary<ItemDefinition, int> yours = new System.Collections.Generic.Dictionary<ItemDefinition, int>();
+
+        private ItemDefinition Wanted => Time.time < wantedUntil ? wanted : null;
+
+        /// <summary>Whatever grows in your bag while they are beside you is what you are after.</summary>
+        private void Watch(PlayerContext me)
+        {
+            if (Time.time < nextWatch) return;
+            bool fresh = Time.time > nextWatch + S.watchSeconds * 2f; // just arrived: only look, nothing is new yet
+            nextWatch = Time.time + S.watchSeconds;
+            var now = new System.Collections.Generic.Dictionary<ItemDefinition, int>();
+            foreach (var s in me.Bag.Inventory.Slots)
+                if (s != null && s.item != null) now[s.item] = (now.TryGetValue(s.item, out int n) ? n : 0) + s.count;
+            if (!fresh)
+                foreach (var pair in now)
+                    if (pair.Key.toolType == ToolType.None && pair.Value > (yours.TryGetValue(pair.Key, out int before) ? before : 0))
+                    {
+                        wanted = pair.Key;
+                        wantedUntil = Time.time + S.wantedSeconds;
+                    }
+            yours.Clear();
+            foreach (var pair in now) yours[pair.Key] = pair.Value;
+        }
 
         /// <summary>True while they are on their way to you with something.</summary>
         private bool Cares()
@@ -19,6 +43,7 @@ namespace LastEmber.AI
             if (me == null || me.Vitals.IsDead || prey != null) return false;
             float dist = Flat(me.transform.position - transform.position);
             if (dist > S.careRange) return false;
+            if (Follows) Watch(me);
             var vitals = me.Vitals.Model;
             ItemStack give = null;
             int count = 1;
@@ -28,7 +53,9 @@ namespace LastEmber.AI
                 if (give == null && vitals.Hunger < S.playerHungryBelow) give = Carried(i => Edible(i) && i.cookedResult == null) ?? Carried(Edible);
             }
             bool care = give != null;
-            if (!care && Follows && Time.time >= nextHandOver)
+            if (!care && Follows && Time.time >= nextHandOver && Wanted != null && (give = Carried(i => i == Wanted)) != null)
+                count = Bag.Count(give.item);
+            else if (!care && Follows && Time.time >= nextHandOver)
             {
                 // materials only: their tools, clothes, fire wood and meals stay with them
                 give = Carried(i => i.toolType == ToolType.None && i.shoots == null && !i.IsArrow && !i.IsFood && !Heals(i)
@@ -75,6 +102,7 @@ namespace LastEmber.AI
             }
             if (given == 0) return;
             GameEvents.InventoryChanged();
+            nextWatch = 0f; // what they hand you is not something you went looking for
             hands.Swing(true, 0.6f);
             Tribe.Say("msg.person.brings", Data.name, "item:" + item.id);
         }

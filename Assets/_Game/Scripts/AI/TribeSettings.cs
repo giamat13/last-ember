@@ -162,6 +162,8 @@ namespace LastEmber.AI
         public float playerHungryBelow = 40f, careSeconds = 60f, handOverSeconds = 45f;
         [Tooltip("A predator this close to you (m) is met by those at your side.")]
         public float guardRange = 10f;
+        [Tooltip("How often they notice what you pick up, and how long they go on looking for it (real seconds).")]
+        public float watchSeconds = 3f, wantedSeconds = 120f;
         [Tooltip("Real seconds of rest between one piece of work and the next.")]
         public Vector2 busyRestSeconds = new Vector2(1f, 4f);
         [Tooltip("Left waiting and you are this far (m): they go home.")]

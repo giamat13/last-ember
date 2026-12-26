@@ -143,6 +143,12 @@ namespace LastEmber.AI
             if (c == null && AtHome) c = Unload(centre);
             if (c != null || !Daylight) return c;
             bool full = Bag.Load01 > S.fullBag;
+            // at your side they look for more of what you are picking up
+            if (!AtHome && !full && Wanted != null && (mine || Data.job == PersonJob.Gather || Data.job == PersonJob.Wood))
+            {
+                c = TakeFromLand(centre, radius, Wanted) ?? (IsFuel(Wanted) ? Wood(centre, radius) : null);
+                if (c != null) return c;
+            }
             var job = Data.job;
             if (mine)
             {
@@ -560,17 +566,23 @@ namespace LastEmber.AI
             foreach (var need in r.ingredients)
             {
                 if (need.anySkin || need.Held(Bag) >= need.count || Bag.SpaceFor(need.item) <= 0) continue;
-                var it = Spot<WorldItem>(centre, S.workRadius, w => w.worldId >= 0 && w.item == need.item);
-                if (it != null) return new Chore { On = it, Bound = true, At = it.transform.position, Seconds = 0.8f / Skills.GatherSpeed, Do = () => { it.TakeInto(Bag); return false; } };
-                var plant = Spot<Harvestable>(centre, S.workRadius, h => h.Ready && h.gives == need.item);
-                if (plant != null)
-                    return new Chore
-                    {
-                        On = plant, Bound = true, At = plant.transform.position, Reach = 2f, Seconds = Mathf.Max(0.5f, plant.holdSeconds) / Skills.GatherSpeed,
-                        Do = () => { plant.Take(Hands()); return false; },
-                    };
+                var chore = TakeFromLand(centre, S.workRadius, need.item);
+                if (chore != null) return chore;
             }
             return null;
+        }
+
+        private Chore TakeFromLand(Vector3 centre, float radius, ItemDefinition item)
+        {
+            var it = Spot<WorldItem>(centre, radius, w => w.worldId >= 0 && w.item == item);
+            if (it != null) return new Chore { On = it, Bound = true, At = it.transform.position, Seconds = 0.8f / Skills.GatherSpeed, Do = () => { it.TakeInto(Bag); return false; } };
+            var plant = Spot<Harvestable>(centre, radius, h => h.Ready && h.gives == item);
+            if (plant == null) return null;
+            return new Chore
+            {
+                On = plant, Bound = true, At = plant.transform.position, Reach = 2f, Seconds = Mathf.Max(0.5f, plant.holdSeconds) / Skills.GatherSpeed,
+                Do = () => { plant.Take(Hands()); return false; },
+            };
         }
 
         private Chore Build(Vector3 centre)
