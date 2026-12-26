@@ -1,7 +1,11 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using LastEmber.AI;
+using LastEmber.Building;
 using LastEmber.Core;
+using LastEmber.Player;
+using LastEmber.Survival;
 
 namespace LastEmber.UI
 {
@@ -14,6 +18,8 @@ namespace LastEmber.UI
         private TextMeshProUGUI status;
         private StatsPanel stats;
         private BackupsWindow backups;
+        private TextMeshProUGUI fire, air, people, food, backedUp;
+        private RawImage picture;
 
         /// <summary>Settings, statistics or backups is open over the menu.</summary>
         public bool SettingsOpen => (settings != null && settings.gameObject.activeSelf) || (stats != null && stats.gameObject.activeSelf) || backups;
@@ -21,41 +27,26 @@ namespace LastEmber.UI
         public static PauseMenu Create(Transform parent, System.Action resume, TutorialPanel tutorial)
         {
             var root = UIFactory.Rect("Pause", parent).Stretch();
-            var dim = UIFactory.Image("Dim", root, new Color(0f, 0f, 0f, 0.35f));
-            dim.rectTransform.Stretch();
-            dim.raycastTarget = true;
             var p = root.gameObject.AddComponent<PauseMenu>();
+            p.main = UIFactory.Rect("Main", root).Stretch();
+            UIStyle.ShadeLeft(p.main);
             if (UIFactory.FestiveEve) UISnow.Add(root); // Christmas Eve: snow over the pause screen too
+            var stage = UIStyle.Stage(p.main);
+            UIStyle.Head(stage, Loc.Get("pause.title"));
+            p.status = UIStyle.Words(stage, "", 19f, UIStyle.Dim);
+            p.status.At(64f, 100f, 800f, 30f);
 
-            p.main = UIFactory.Rect("Main", root);
-            p.main.Anchor(Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(900f, 0f));
-            UIFactory.Image("Shade", p.main, Color.white, UIFactory.SideShade).rectTransform.Stretch();
-
-            // Title block, upper left third
-            var title = UIFactory.Text("Title", p.main, Loc.Get("game.title"), 76f, new Color(0.96f, 0.9f, 0.8f), TextAlignmentOptions.Left);
-            title.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
-            title.characterSpacing = 14f;
-            title.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Vector2(120f, 210f), new Vector2(760f, 90f));
-            var glow = UIFactory.Image("Ember", p.main, UIFactory.Ember, UIFactory.Divider);
-            glow.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(110f, 200f), new Vector2(420f, 3f));
-            p.status = UIFactory.Text("Status", p.main, "", 24f, UIFactory.InkDim, TextAlignmentOptions.Left);
-            p.status.fontStyle = FontStyles.SmallCaps;
-            p.status.characterSpacing = 4f;
-            p.status.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 1f), new Vector2(122f, 186f), new Vector2(700f, 34f));
-
-            // Choices
-            var list = UIFactory.Rect("Buttons", p.main);
-            list.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 1f), new Vector2(116f, 140f), new Vector2(480f, 570f));
-            UIFactory.VerticalList(list, 6f, TextAnchor.UpperLeft);
-            MenuItem(list, Loc.Get("menu.continue"), resume, true);
-            MenuItem(list, Loc.Get("menu.statistics"), p.ShowStats, false);
-            MenuItem(list, Loc.Get("menu.settings"), p.ShowSettings, false);
+            var list = UIStyle.Stack(UIStyle.Box("Buttons", stage, 64f, 230f, 520f, 520f), 8f);
+            UIStyle.MenuLine(list, "Continue", Loc.Get("menu.continue"), resume);
+            UIStyle.MenuLine(list, "Statistics", Loc.Get("menu.statistics"), p.ShowStats);
+            UIStyle.MenuLine(list, "Settings", Loc.Get("menu.settings"), p.ShowSettings);
             // someone else's world is theirs to back up
-            if (!SaveService.SavingDisabled && WorldLibrary.ActiveRecord != null) MenuItem(list, Loc.Get("backup.button"), p.ShowBackups, false);
-            MenuItem(list, Loc.Get("menu.leave"), () => GameManager.Instance?.QuitToMenu(), false); // saves first
+            bool mine = !SaveService.SavingDisabled && WorldLibrary.ActiveRecord != null;
+            if (mine) UIStyle.MenuLine(list, "Backups", Loc.Get("backup.button"), p.ShowBackups);
+            UIStyle.MenuLine(list, "Leave", Loc.Get("menu.leave"), () => GameManager.Instance?.QuitToMenu()); // saves first
 
-            var hint = UIFactory.Text("Hint", p.main, Loc.Get("menu.pause.hint"), 20f, new Color(1f, 1f, 1f, 0.4f), TextAlignmentOptions.Left);
-            hint.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(122f, 34f), new Vector2(700f, 30f));
+            p.BuildNow(stage, mine);
+            UIStyle.Words(stage, Loc.Get("menu.pause.hint"), 17f, UIStyle.Dim).At(64f, 840f, 800f, 30f);
 
             p.settings = SettingsPanel.Create(root, p.HideSettings);
             p.settings.AddGuideRow(tutorial, resume);
@@ -64,32 +55,74 @@ namespace LastEmber.UI
             return p;
         }
 
-        /// <summary>A text-only choice: warm white, glows ember and slides right a little when the mouse is on it.</summary>
-        private static void MenuItem(Transform parent, string label, System.Action onClick, bool first)
+        // The skin on the right: how the camp is doing this moment.
+        private void BuildNow(RectTransform stage, bool mine)
         {
-            var go = new GameObject(label, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement), typeof(MenuItemHover));
-            go.transform.SetParent(parent, false);
-            var le = go.GetComponent<LayoutElement>();
-            le.preferredHeight = 56f;
-            le.preferredWidth = 480f;
-            ((RectTransform)go.transform).sizeDelta = new Vector2(480f, 56f);
-            var img = go.GetComponent<Image>();
-            img.color = Color.clear;
-            var btn = go.GetComponent<Button>();
-            btn.transition = Selectable.Transition.None;
-            btn.onClick.AddListener(() => onClick?.Invoke());
-            var marker = UIFactory.Image("Marker", go.transform, UIFactory.Ember);
-            marker.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(4f, 34f));
-            marker.raycastTarget = false;
-            var t = UIFactory.Text("Label", go.transform, label, first ? 44f : 38f, new Color(0.88f, 0.84f, 0.77f), TextAlignmentOptions.Left);
-            t.fontStyle = FontStyles.SmallCaps;
-            t.characterSpacing = 5f;
-            t.textWrappingMode = TextWrappingModes.NoWrap;
-            t.rectTransform.Stretch();
-            t.rectTransform.offsetMin = new Vector2(0f, 0f);
-            t.rectTransform.offsetMax = new Vector2(0f, 0f);
-            t.raycastTarget = false;
-            go.GetComponent<MenuItemHover>().Init(t, marker);
+            var hide = UIStyle.Hide(stage, 980f, 130f, 580f, 730f);
+            picture = UIStyle.Picture(hide, LoadingInfo.LoadPicture(GameClock.Season, GameClock.Hour), 452f, 170f);
+            UIStyle.Heading(hide, Loc.Get("pause.now")).Size(452f, 36f);
+            fire = NowLine(hide, "pause.fire");
+            air = NowLine(hide, "pause.air");
+            people = NowLine(hide, "pause.people");
+            food = NowLine(hide, "pause.food");
+            if (!mine) return;
+            var row = UIStyle.Row(hide, 452f, 52f);
+            TextMeshProUGUI done = null;
+            UIStyle.Plain(row, "BackUpNow", Loc.Get("backup.now"),
+                () => done.text = GameManager.Instance.Autosave(BackupKind.Manual) ? Loc.Get("backup.done") : "", 220f);
+            done = UIStyle.Words(row, "", 18f, UIStyle.Moss, TextAlignmentOptions.MidlineLeft);
+            done.Size(200f, 44f);
+            backedUp = done;
+        }
+
+        private static TextMeshProUGUI NowLine(Transform hide, string key)
+        {
+            var row = UIStyle.Row(hide, 452f, 38f);
+            UIStyle.Words(row, Loc.Get(key), 19f, UIStyle.Dim, TextAlignmentOptions.MidlineLeft).Size(200f, 38f);
+            var value = UIStyle.Words(row, "", 19f, UIStyle.Ink, TextAlignmentOptions.MidlineRight);
+            value.Size(240f, 38f);
+            value.enableAutoSizing = true;
+            value.fontSizeMax = 19f * UIStyle.K;
+            value.fontSizeMin = 12f;
+            return value;
+        }
+
+        // Read once as the menu opens: nothing here moves fast enough to watch.
+        private void RefreshNow()
+        {
+            var me = PlayerContext.Local;
+            if (fire == null || me == null) return;
+            var at = me.transform.position;
+            if (backedUp != null) backedUp.text = "";
+            var raw = picture.texture = LoadingInfo.LoadPicture(GameClock.Season, GameClock.Hour);
+            picture.enabled = raw != null;
+
+            Campfire near = null;
+            foreach (var f in FindObjectsByType<Campfire>(FindObjectsSortMode.None))
+                if (near == null || (f.transform.position - at).sqrMagnitude < (near.transform.position - at).sqrMagnitude) near = f;
+            fire.text = near == null ? Loc.Get("pause.fire.none")
+                : near.IsLit && near.Eternal ? Loc.Get("pause.fire.eternal")
+                : near.IsLit && near.FuelMinutes >= 60f ? Loc.Format("pause.fire.hours", Mathf.RoundToInt(near.FuelMinutes / 60f))
+                : near.IsLit ? Loc.Get("pause.fire.soon")
+                : Loc.Get(near.IsHot ? "pause.fire.embers" : "pause.fire.out");
+
+            float c = TemperatureService.AmbientAt(at);
+            air.text = $"{InventoryPanel.Feel(c)}, {Mathf.RoundToInt(c)}°";
+
+            int camp = 0;
+            foreach (var person in PersonBrain.All) if (person.Data.joined && !person.IsDead) camp++;
+            people.text = Loc.Format("pause.people.count", camp);
+
+            float meals = 0f;
+            foreach (var basket in FindObjectsByType<Basket>(FindObjectsSortMode.None))
+                for (int i = 0; i < basket.Contents.SlotCount; i++)
+                {
+                    var stack = basket.Contents[i];
+                    if (stack != null && stack.item != null) meals += Mathf.Max(0f, stack.item.hungerRestore) * stack.count;
+                }
+            // shortcut: days for one person resting; take the body and the work into account if players count on it
+            float perDay = me.Vitals.Settings.hungerDrainPerHour * 24f;
+            food.text = Loc.Format("pause.food.days", (meals / perDay).ToString("0.#"));
         }
 
         private void Update() => RefreshStatus();
@@ -99,7 +132,8 @@ namespace LastEmber.UI
             if (status == null) return;
             var gm = GameManager.Instance;
             int days = gm != null ? gm.DaysSurvived + 1 : GameClock.Day + 1;
-            status.text = Loc.Format("menu.pause.status", days, Loc.Get("season." + GameClock.Season.ToString().ToLowerInvariant()), TimeWord(GameClock.Hour));
+            var world = WorldLibrary.ActiveRecord;
+            status.text = (world != null ? world.name + "  ·  " : "") + Loc.Format("menu.pause.status", days, Loc.Get("season." + GameClock.Season.ToString().ToLowerInvariant()), TimeWord(GameClock.Hour));
         }
 
         private static string TimeWord(float h) =>
@@ -142,6 +176,7 @@ namespace LastEmber.UI
         {
             if (main != null) HideSettings();
             RefreshStatus();
+            RefreshNow();
         }
     }
 }

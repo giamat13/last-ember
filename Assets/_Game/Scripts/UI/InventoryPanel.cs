@@ -323,7 +323,7 @@ namespace LastEmber.UI
             Refresh();
         }
 
-        private static string Feel(float c) =>
+        internal static string Feel(float c) =>
             c < -10f ? Loc.Get("air.bitter") : c < 0f ? Loc.Get("air.freezing") : c < 8f ? Loc.Get("air.cold") :
             c < 14f ? Loc.Get("air.cool") : c < 22f ? Loc.Get("air.mild") : c < 30f ? Loc.Get("air.warm") : Loc.Get("air.hot");
 

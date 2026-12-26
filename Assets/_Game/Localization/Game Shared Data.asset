@@ -7635,6 +7635,82 @@ MonoBehaviour:
     m_Key: msg.wolf.stole
     m_Metadata:
       m_Items: []
+  - m_Id: 1082403702353920
+    m_Key: look.sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685568
+    m_Key: settings.tab.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685569
+    m_Key: settings.tab.sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685570
+    m_Key: settings.tab.game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685571
+    m_Key: settings.tab.updates
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685572
+    m_Key: pause.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685573
+    m_Key: pause.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685574
+    m_Key: pause.fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685575
+    m_Key: pause.fire.eternal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685576
+    m_Key: pause.fire.hours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685577
+    m_Key: pause.fire.soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685578
+    m_Key: pause.fire.embers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685579
+    m_Key: pause.fire.out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685580
+    m_Key: pause.fire.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685581
+    m_Key: pause.air
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685582
+    m_Key: pause.people
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685583
+    m_Key: pause.people.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685584
+    m_Key: pause.food
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685585
+    m_Key: pause.food.days
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

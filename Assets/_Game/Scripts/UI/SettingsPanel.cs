@@ -17,19 +17,19 @@ namespace LastEmber.UI
     {
         private readonly List<Button> levelButtons = new List<Button>();
         private Slider renderScale, viewDistance, grass;
-        private Button shadows, water, adaptive, fps, invert, advanced;
         private LearnEmberSettingsPanel learnSettings;
-        private RectTransform listRoot;
         private TextMeshProUGUI renderScaleValue, viewDistanceValue, grassValue, info;
         private Action onBack;
+
+        private readonly List<(Button button, Func<bool> on)> choices = new List<(Button, Func<bool>)>();
+        private readonly List<(RectTransform page, Button tab)> pages = new List<(RectTransform, Button)>();
+        private RectTransform stage, gamePage, tabs;
+        private const float PageWidth = 1000f, RowHeight = 54f;
 
         public static SettingsPanel Create(Transform parent, Action onBack)
         {
             var root = UIFactory.Rect("Settings", parent).Stretch();
-            var bg = UIFactory.Image("Bg", root, new Color(0f, 0f, 0f, 0.6f));
-            bg.rectTransform.Stretch();
-            bg.raycastTarget = true;
-            UIFactory.Panel("Frame", root, new Vector2(880f, 980f), null);
+            UIStyle.ShadeFull(root);
             var panel = root.gameObject.AddComponent<SettingsPanel>();
             panel.onBack = onBack;
             panel.Build(root);
@@ -39,126 +39,109 @@ namespace LastEmber.UI
 
         private void Build(RectTransform root)
         {
-            var frame = root.Find("Frame").GetComponent<RectTransform>();
-            UIFactory.Button("Close", frame, Loc.Get("ui.close"),
-                () => { PlayerPrefs.Save(); onBack?.Invoke(); }, 116f, 36f, 16f)
-                .GetComponent<RectTransform>().Anchor(
-                    Vector2.one, Vector2.one, Vector2.one,
-                    new Vector2(-24f, -22f), new Vector2(116f, 36f));
+            stage = UIStyle.Stage(root);
+            UIStyle.Head(stage, Loc.Get("menu.settings"));
+            UIStyle.Plain(stage, "Back", Loc.Get("menu.back"), () => { PlayerPrefs.Save(); onBack?.Invoke(); }, 140f).At(1396f, 48f, 140f, 44f);
+            tabs = UIStyle.Stack(UIStyle.Box("Tabs", stage, 64f, 150f, 340f, 600f), 8f);
 
-            var viewport = UIFactory.Rect("ListViewport", root);
-            viewport.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 900f));
-            viewport.gameObject.AddComponent<RectMask2D>();
-
-            var list = UIFactory.Rect("List", viewport);
-            listRoot = list;
-            list.anchorMin = new Vector2(0.5f, 1f);
-            list.anchorMax = new Vector2(0.5f, 1f);
-            list.pivot = new Vector2(0.5f, 1f);
-            list.anchoredPosition = Vector2.zero;
-            list.sizeDelta = new Vector2(800f, 900f);
-            UIFactory.VerticalList(list, 10f, TextAnchor.UpperCenter);
-            var contentSize = list.gameObject.AddComponent<ContentSizeFitter>();
-            contentSize.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            contentSize.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
-            scroll.viewport = viewport;
-            scroll.content = list;
-            scroll.horizontal = false;
-            scroll.vertical = true;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 36f;
-            scroll.verticalNormalizedPosition = 1f;
-
-            var title = UIFactory.Text("Title", list, Loc.Get("menu.settings"), 40f, UIFactory.Ink);
-            title.fontStyle = FontStyles.SmallCaps;
-            title.characterSpacing = 6f;
-            title.rectTransform.sizeDelta = new Vector2(760f, 64f);
-            var line = UIFactory.Image("Divider", list, new Color(1f, 0.6f, 0.28f, 0.8f), UIFactory.Divider);
-            line.rectTransform.sizeDelta = new Vector2(480f, 3f);
-
-            var levels = UIFactory.Row(list, Loc.Get("settings.graphics"));
+            var graphics = Page("settings.graphics");
+            var levels = Line(graphics, "settings.graphics");
             for (int i = 0; i < 4; i++)
             {
                 int level = i;
-                var b = UIFactory.Button("Level" + i, levels, Loc.Get("quality." + QualityManager.LevelNames[i]), () => SetLevel(level), 98f, 40f, 20f);
+                var b = UIStyle.Plain(levels, "Level" + i, Loc.Get("quality." + QualityManager.LevelNames[i]), () => SetLevel(level), 110f);
                 levelButtons.Add(b);
+                choices.Add((b, () => Q.Level == level));
             }
-
-            var rs = UIFactory.Row(list, Loc.Get("settings.renderscale"));
-            renderScale = UIFactory.Slider("RenderScale", rs, 0.5f, 1f, 1f, v => { Q.RenderScaleOverride = v; Refresh(); }, 300f);
+            var rs = Line(graphics, "settings.renderscale");
+            renderScale = UIFactory.Slider("RenderScale", rs, 0.5f, 1f, 1f, v => { Q.RenderScaleOverride = v; Refresh(); }, 360f);
             renderScaleValue = ValueLabel(rs);
-
-            var sh = UIFactory.Row(list, Loc.Get("settings.shadows"));
-            shadows = UIFactory.Button("Shadows", sh, "", () => { Q.ShadowsOverride = Q.ShadowsOn ? 0 : 1; Refresh(); }, 140f, 40f, 22f);
-
-            var wd = UIFactory.Row(list, Loc.Get("settings.water"));
-            water = UIFactory.Button("WaterDetail", wd, "", () => { Q.WaterDetailOverride = Q.WaterDetailOn ? 0 : 1; Refresh(); }, 140f, 40f, 22f);
-
-            var av = UIFactory.Row(list, Loc.Get("settings.advanced"));
-            advanced = UIFactory.Button("AdvancedShaders", av, "", () => { Q.AdvancedOn = !Q.AdvancedOn; Refresh(); }, 140f, 40f, 22f);
-
-            var vd = UIFactory.Row(list, Loc.Get("settings.viewdistance"));
-            viewDistance = UIFactory.Slider("ViewDistance", vd, 120f, 600f, 250f, v => { Q.ViewDistanceOverride = Mathf.Round(v / 10f) * 10f; Refresh(); }, 300f);
+            OnOff(graphics, "settings.adaptive", "Adaptive", () => Q.Adaptive, on => Q.Adaptive = on);
+            OnOff(graphics, "settings.shadows", "Shadows", () => Q.ShadowsOn, on => Q.ShadowsOverride = on ? 1 : 0);
+            OnOff(graphics, "settings.water", "WaterDetail", () => Q.WaterDetailOn, on => Q.WaterDetailOverride = on ? 1 : 0);
+            var vd = Line(graphics, "settings.viewdistance");
+            viewDistance = UIFactory.Slider("ViewDistance", vd, 120f, 600f, 250f, v => { Q.ViewDistanceOverride = Mathf.Round(v / 10f) * 10f; Refresh(); }, 360f);
             viewDistanceValue = ValueLabel(vd);
-
-            var gr = UIFactory.Row(list, Loc.Get("settings.grass"));
-            grass = UIFactory.Slider("Grass", gr, 0f, 1f, 0.5f, v => { Q.GrassOverride = v; Refresh(); }, 300f);
+            var gr = Line(graphics, "settings.grass");
+            grass = UIFactory.Slider("Grass", gr, 0f, 1f, 0.5f, v => { Q.GrassOverride = v; Refresh(); }, 360f);
             grassValue = ValueLabel(gr);
+            OnOff(graphics, "settings.advanced", "AdvancedShaders", () => Q.AdvancedOn, on => Q.AdvancedOn = on);
+            OnOff(graphics, "settings.fps", "Fps", () => Q.ShowFps, on => Q.ShowFps = on);
+            info = UIStyle.Words(graphics, "", 17f, UIStyle.Dim);
+            info.Size(PageWidth, 30f);
 
-            var ad = UIFactory.Row(list, Loc.Get("settings.adaptive"));
-            adaptive = UIFactory.Button("Adaptive", ad, "", () => { Q.Adaptive = !Q.Adaptive; Refresh(); }, 140f, 40f, 22f);
-
-            var fp = UIFactory.Row(list, Loc.Get("settings.fps"));
-            fps = UIFactory.Button("Fps", fp, "", () => { Q.ShowFps = !Q.ShowFps; Refresh(); }, 140f, 40f, 22f);
-
-            var se = UIFactory.Row(list, Loc.Get("settings.sensitivity"));
-            UIFactory.Slider("Sensitivity", se, 0.2f, 3f, PlayerPrefs.GetFloat("le.sensitivity", 1f), v =>
+            var controls = Page("settings.tab.controls");
+            UIFactory.Slider("Sensitivity", Line(controls, "settings.sensitivity"), 0.2f, 3f, PlayerPrefs.GetFloat("le.sensitivity", 1f), v =>
             {
                 PlayerLook.SensitivityScale = v;
                 PlayerPrefs.SetFloat("le.sensitivity", v);
-            }, 300f);
-
-            var inv = UIFactory.Row(list, Loc.Get("settings.invert"));
-            invert = UIFactory.Button("Invert", inv, "", () =>
+            }, 360f);
+            OnOff(controls, "settings.invert", "Invert", () => PlayerLook.InvertY, on =>
             {
-                PlayerLook.InvertY = !PlayerLook.InvertY;
-                PlayerPrefs.SetInt("le.invertY", PlayerLook.InvertY ? 1 : 0);
-                Refresh();
-            }, 140f, 40f, 22f);
+                PlayerLook.InvertY = on;
+                PlayerPrefs.SetInt("le.invertY", on ? 1 : 0);
+            });
 
-            OnOffRow(list, "settings.stats", "Stats", () => Analytics.Allowed, Analytics.Choose);
-            OnOffRow(list, "settings.newmarks", "NewMarks", () => NewThings.Marked, on => NewThings.Marked = on);
-            OnOffRow(list, "settings.replay", "Replay", () => ReplayRecorder.Enabled, on => ReplayRecorder.Enabled = on);
-
-            var vo = UIFactory.Row(list, Loc.Get("settings.volume"));
-            UIFactory.Slider("Volume", vo, 0f, 1f, PlayerPrefs.GetFloat("le.volume", 0.9f), v =>
+            var sound = Page("settings.tab.sound");
+            UIFactory.Slider("Volume", Line(sound, "settings.volume"), 0f, 1f, PlayerPrefs.GetFloat("le.volume", 0.9f), v =>
             {
                 AudioListener.volume = v;
                 PlayerPrefs.SetFloat("le.volume", v);
-            }, 300f);
+            }, 360f);
+            UIFactory.Slider("Effects", Line(sound, "settings.effects"), 0f, 1f, SoundSettings.Effects, v => SoundSettings.SetEffects(v), 360f);
+            UIFactory.Slider("Ambience", Line(sound, "settings.ambience"), 0f, 1f, SoundSettings.Ambience, v => SoundSettings.SetAmbience(v), 360f);
+            UIFactory.Slider("Music", Line(sound, "settings.music"), 0f, 1f, SoundSettings.Music, v => SoundSettings.SetMusic(v), 360f);
 
-            var fx = UIFactory.Row(list, Loc.Get("settings.effects"));
-            UIFactory.Slider("Effects", fx, 0f, 1f, SoundSettings.Effects, v => SoundSettings.SetEffects(v), 300f);
+            gamePage = Page("settings.tab.game");
+            OnOff(gamePage, "settings.newmarks", "NewMarks", () => NewThings.Marked, on => NewThings.Marked = on);
+            OnOff(gamePage, "settings.stats", "Stats", () => Analytics.Allowed, Analytics.Choose);
+            OnOff(gamePage, "settings.replay", "Replay", () => ReplayRecorder.Enabled, on => ReplayRecorder.Enabled = on);
 
-            var amb = UIFactory.Row(list, Loc.Get("settings.ambience"));
-            UIFactory.Slider("Ambience", amb, 0f, 1f, SoundSettings.Ambience, v => SoundSettings.SetAmbience(v), 300f);
+            var learn = Page("settings.learn.ember");
+            UIStyle.BarkButton(Line(learn, "settings.learn.ember"), "LearnEmberSettings", Loc.Get("settings.configure"),
+                () => { stage.gameObject.SetActive(false); learnSettings.Open(); }, 240f);
+            learnSettings = LearnEmberSettingsPanel.Create(root, () => stage.gameObject.SetActive(true));
 
-            var mus = UIFactory.Row(list, Loc.Get("settings.music"));
-            UIFactory.Slider("Music", mus, 0f, 1f, SoundSettings.Music, v => SoundSettings.SetMusic(v), 300f);
+            Show(0);
+        }
 
-            var le = UIFactory.Row(list, Loc.Get("settings.learn.ember"));
-            UIFactory.Button("LearnEmberSettings", le, Loc.Get("settings.configure"),
-                () => { list.gameObject.SetActive(false); learnSettings.Open(); }, 190f, 40f, 18f);
+        /// <summary>A kind of settings: its line on the left and its column on the right.</summary>
+        private RectTransform Page(string key)
+        {
+            var page = UIStyle.Stack(UIStyle.Box("Page " + key, stage, 440f, 150f, PageWidth, 700f), 4f);
+            int index = pages.Count;
+            var tab = UIStyle.MenuLine(tabs, key, Loc.Get(key), () => Show(index), 340f, 50f, 30f);
+            pages.Add((page, tab));
+            return page;
+        }
 
-            learnSettings = LearnEmberSettingsPanel.Create(root, () => list.gameObject.SetActive(true));
+        private void Show(int index)
+        {
+            for (int i = 0; i < pages.Count; i++)
+            {
+                pages[i].page.gameObject.SetActive(i == index);
+                pages[i].tab.GetComponent<UICoal>().Keep(i == index);
+            }
+        }
 
-            info = UIFactory.Text("Info", list, "", 20f, UIFactory.InkDim);
-            info.rectTransform.sizeDelta = new Vector2(760f, 60f);
+        /// <summary>A setting: its name, then what changes it.</summary>
+        private static RectTransform Line(RectTransform page, string key)
+        {
+            var row = UIStyle.Row(page, PageWidth, RowHeight, 8f);
+            var label = UIStyle.Words(row, Loc.Get(key), 21f, UIStyle.Ink, TextAlignmentOptions.MidlineLeft);
+            label.Size(480f, RowHeight);
+            return row;
+        }
 
-            UIFactory.Button("Back", list, Loc.Get("menu.back"), () => { PlayerPrefs.Save(); onBack?.Invoke(); });
+        private void OnOff(RectTransform page, string key, string name, Func<bool> get, Action<bool> set)
+        {
+            var row = Line(page, key);
+            foreach (bool value in new[] { false, true })
+            {
+                bool v = value;
+                var b = UIStyle.Plain(row, name + (v ? "On" : "Off"), Loc.Get(v ? "settings.on" : "settings.off"), () => { set(v); Refresh(); }, 110f);
+                choices.Add((b, () => get() == v));
+            }
         }
 
         private TutorialPanel guide;
@@ -168,45 +151,32 @@ namespace LastEmber.UI
         public void AddGuideRow(TutorialPanel tutorial, Action done)
         {
             guide = tutorial;
-            var row = UIFactory.Row(listRoot, Loc.Get("settings.guide"));
-            guideStart = UIFactory.Button("GuideStart", row, Loc.Get("settings.guide.start"), () => { guide.Begin(); done?.Invoke(); }, 140f, 40f, 20f);
-            guideNext = UIFactory.Button("GuideNext", row, Loc.Get("settings.guide.next"), () => { guide.SkipStep(); done?.Invoke(); }, 140f, 40f, 20f);
-            guideEnd = UIFactory.Button("GuideEnd", row, Loc.Get("settings.guide.end"), () => { guide.End(); done?.Invoke(); }, 140f, 40f, 20f);
-            row.parent.SetSiblingIndex(info.transform.GetSiblingIndex());
+            var row = Line(gamePage, "settings.guide");
+            guideStart = UIStyle.Plain(row, "GuideStart", Loc.Get("settings.guide.start"), () => { guide.Begin(); done?.Invoke(); }, 160f);
+            guideNext = UIStyle.Plain(row, "GuideNext", Loc.Get("settings.guide.next"), () => { guide.SkipStep(); done?.Invoke(); }, 160f);
+            guideEnd = UIStyle.Plain(row, "GuideEnd", Loc.Get("settings.guide.end"), () => { guide.End(); done?.Invoke(); }, 160f);
+            row.SetAsFirstSibling();
         }
 
         /// <summary>Main menu only, where the game updates itself: the version, a check now, and when to install.</summary>
         public void AddUpdateRows(Action check, Action options, Action choose)
         {
-            var version = UIFactory.Row(listRoot, Loc.Format("update.version", Application.version));
-            UIFactory.Button("ChooseVersion", version, Loc.Get("version.change"), choose, 200f, 40f, 20f);
-            if (check == null) // a version kept as it is
+            var page = Page("settings.tab.updates");
+            var version = UIStyle.Row(page, PageWidth, RowHeight, 8f);
+            UIStyle.Words(version, Loc.Format("update.version", Application.version), 21f, UIStyle.Ink, TextAlignmentOptions.MidlineLeft).Size(480f, RowHeight);
+            UIStyle.Plain(version, "ChooseVersion", Loc.Get("version.change"), choose, 240f);
+            if (check != null) // not a version kept as it is
             {
-                version.parent.SetSiblingIndex(info.transform.GetSiblingIndex());
-                return;
+                UIStyle.Plain(version, "CheckUpdates", Loc.Get("update.check"), check, 260f);
+                UIStyle.Plain(Line(page, "update.options"), "UpdateOptions", Loc.Get("settings.configure"), options, 240f);
             }
-            UIFactory.Button("CheckUpdates", version, Loc.Get("update.check"), check, 260f, 40f, 20f);
-            var when = UIFactory.Row(listRoot, Loc.Get("update.options"));
-            UIFactory.Button("UpdateOptions", when, Loc.Get("settings.configure"), options, 260f, 40f, 20f);
-            version.parent.SetSiblingIndex(info.transform.GetSiblingIndex());
-            when.parent.SetSiblingIndex(info.transform.GetSiblingIndex());
-        }
-
-        private static void OnOffRow(Transform list, string labelKey, string name, Func<bool> get, Action<bool> set)
-        {
-            var row = UIFactory.Row(list, Loc.Get(labelKey));
-            Button button = null;
-            button = UIFactory.Button(name, row, Loc.Get(get() ? "settings.on" : "settings.off"), () =>
-            {
-                set(!get());
-                button.GetComponentInChildren<TextMeshProUGUI>().text = Loc.Get(get() ? "settings.on" : "settings.off");
-            }, 140f, 40f, 22f);
+            Show(0);
         }
 
         private static TextMeshProUGUI ValueLabel(Transform row)
         {
-            var t = UIFactory.Text("Value", row, "", 22f, UIFactory.InkDim, TextAlignmentOptions.MidlineLeft);
-            t.rectTransform.sizeDelta = new Vector2(90f, 40f);
+            var t = UIStyle.Words(row, "", 19f, UIStyle.Dim, TextAlignmentOptions.MidlineLeft);
+            t.Size(90f, 40f);
             return t;
         }
 
@@ -222,7 +192,7 @@ namespace LastEmber.UI
         {
             if (learnSettings != null && learnSettings.gameObject.activeSelf)
                 learnSettings.ReturnToSettings();
-            if (listRoot != null) listRoot.gameObject.SetActive(true);
+            if (stage != null) stage.gameObject.SetActive(true);
             Refresh();
         }
 
@@ -240,10 +210,15 @@ namespace LastEmber.UI
         public void Refresh()
         {
             if (Q == null || renderScale == null) return;
-            for (int i = 0; i < levelButtons.Count; i++)
+            foreach (var (button, on) in choices)
             {
-                var img = levelButtons[i].targetGraphic as Image;
-                if (img != null) img.color = i == Q.Level ? new Color(1f, 0.62f, 0.32f, 1f) : Color.white;
+                bool chosen = on();
+                button.targetGraphic.color = chosen ? UIStyle.Chosen : new Color(1f, 1f, 1f, 0.2f);
+                var tint = button.colors;
+                tint.normalColor = chosen ? Color.white : new Color(1f, 1f, 1f, 0.45f);
+                button.colors = tint;
+                var label = button.GetComponentInChildren<TextMeshProUGUI>();
+                label.color = chosen ? UIStyle.BarkInk : UIStyle.Ink;
             }
             float rsv = Q.RenderScaleOverride > 0f ? Q.RenderScaleOverride : Q.Profile.renderScale;
             renderScale.SetValueWithoutNotify(rsv);
@@ -252,12 +227,6 @@ namespace LastEmber.UI
             viewDistanceValue.text = Mathf.RoundToInt(Q.ViewDistance) + " m";
             grass.SetValueWithoutNotify(Q.GrassDensity);
             grassValue.text = Mathf.RoundToInt(Q.GrassDensity * 100f) + "%";
-            shadows.SetLabel(Loc.Get(Q.ShadowsOn ? "settings.on" : "settings.off"));
-            water.SetLabel(Loc.Get(Q.WaterDetailOn ? "settings.on" : "settings.off"));
-            advanced.SetLabel(Loc.Get(Q.AdvancedOn ? "settings.on" : "settings.off"));
-            adaptive.SetLabel(Loc.Get(Q.Adaptive ? "settings.on" : "settings.off"));
-            fps.SetLabel(Loc.Get(Q.ShowFps ? "settings.on" : "settings.off"));
-            invert.SetLabel(Loc.Get(PlayerLook.InvertY ? "settings.on" : "settings.off"));
             UpdateInfo();
         }
 

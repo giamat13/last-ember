@@ -8032,6 +8032,82 @@ MonoBehaviour:
     m_Localized: A wolf made off with something from your smoking rack.
     m_Metadata:
       m_Items: []
+  - m_Id: 1082403702353920
+    m_Localized: Pick a part, then change it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685568
+    m_Localized: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685569
+    m_Localized: Sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685570
+    m_Localized: Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685571
+    m_Localized: Updates
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685572
+    m_Localized: Camp is quiet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685573
+    m_Localized: Right now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685574
+    m_Localized: Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685575
+    m_Localized: burning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685576
+    m_Localized: burning, {0} hours left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685577
+    m_Localized: burning, under an hour left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685578
+    m_Localized: only embers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685579
+    m_Localized: out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685580
+    m_Localized: no fire near
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685581
+    m_Localized: Air
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685582
+    m_Localized: Your people
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685583
+    m_Localized: '{0} at camp'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685584
+    m_Localized: Food in the baskets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1082403752685585
+    m_Localized: '{0} days'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
