@@ -142,6 +142,7 @@ namespace LastEmber.AI
             c = TendFire(centre, radius); // the fire is everyone's business, whatever their job
             if (c == null && Does(PersonJob.Cook)) c = Cook(centre, radius);
             if (c != null) return c;
+            if (Daylight && (c = Arm(centre)) != null) return c;
             if ((c = FindFood(centre, radius)) != null || prey != null) return c; // nobody goes hungry
             if (AtHome && Daylight && (c = SetBasket(centre)) != null) return c;
             // no room left: put it by at home first, so nothing they kill or find is left behind
@@ -319,6 +320,31 @@ namespace LastEmber.AI
             };
         }
 
+        private static bool Spear(ItemDefinition i) => i.throwable && i.toolType == ToolType.Spear;
+
+        /// <summary>No weapon: a spear out of a basket, else one they make. Armed at home: a spare for the basket (Unload takes it there).</summary>
+        private Chore Arm(Vector3 centre)
+        {
+            if (!Armed)
+            {
+                if (!AtHome) return MakeSpear(centre);
+                return Fetch(centre, Spear, 1) ?? MakeSpear(centre);
+            }
+            int carried = 0;
+            foreach (var s in Bag.Slots) if (s != null && s.item != null && Spear(s.item)) carried += s.count;
+            return AtHome && carried == 1 && Stored(centre, Spear) == 0 && BasketWith(centre, _ => true) != null ? MakeSpear(centre) : null;
+        }
+
+        private Chore MakeSpear(Vector3 centre)
+        {
+            foreach (string id in S.makes)
+            {
+                var r = Book.FindRecipe(id);
+                if (r != null && r.output != null && Spear(r.output) && Make(centre, id) is Chore c) return c;
+            }
+            return null;
+        }
+
         /// <summary>Food for themself or a hungry one of theirs: out of a basket, else off the land, the hunt or the river.</summary>
         private Chore FindFood(Vector3 centre, float radius)
         {
@@ -451,7 +477,7 @@ namespace LastEmber.AI
         private Chore Unload(Vector3 centre)
         {
             // into a store as soon as there is something to put by; onto a pile only when the bag weighs on them
-            int Keep(ItemDefinition i) => i.IsFood || i.toolType != ToolType.None ? Keeps(i) : SpareShort(centre, i) ? 1 : Mathf.Min(Keeps(i), S.keepAtHome);
+            int Keep(ItemDefinition i) => Spear(i) ? (Bag[SpearSlot]?.item == i ? 1 : 0) : i.IsFood || i.toolType != ToolType.None ? Keeps(i) : SpareShort(centre, i) ? 1 : Mathf.Min(Keeps(i), S.keepAtHome);
             bool Spare(ItemStack s) => s != null && s.item != null && Bag.Count(s.item) > Keep(s.item);
             ItemStack first = null;
             foreach (var s in Bag.Slots) if (Spare(s)) { first = s; break; }
