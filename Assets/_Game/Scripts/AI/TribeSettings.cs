@@ -169,7 +169,7 @@ namespace LastEmber.AI
         public Vector2 busyRestSeconds = new Vector2(1f, 4f);
         [Tooltip("Left waiting and you are this far (m): they go home.")]
         public float leftBehindRange = 100f;
-        public string[] campKnows = { "campfire", "lean_to", "tribe_store" };
+        public string[] campKnows = { "campfire", "lean_to", "tribe_store", "snare" };
         [Tooltip("What they want in the store: food for each mouth at home, and pieces of fuel. Of each material they keep this much on them.")]
         public int storedFoodEach = 8, storedFuel = 30, keepAtHome = 4;
         [Tooltip("Below this share of the store they drop everything else and fill it.")]
@@ -181,6 +181,8 @@ namespace LastEmber.AI
 
         [Tooltip("An animal this many times faster than they can sprint is not chased, only taken from within reach; one that got away is left alone this long (s).")]
         public float outrunsBy = 1.05f, outranSeconds = 120f;
+        [Tooltip("A faster animal this close (m) is still worth a dash.")]
+        public float closeChase = 7f;
 
         [Header("Asking for things")]
         [Tooltip("What you can ask them to bring (\"food\": anything good to eat).")]

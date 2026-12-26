@@ -7919,6 +7919,166 @@ MonoBehaviour:
     m_Key: trade.popup.title
     m_Metadata:
       m_Items: []
+  - m_Id: 1186365898141696
+    m_Key: name.person.visitor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861952
+    m_Key: person.doing.fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861953
+    m_Key: person.doing.cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861954
+    m_Key: person.doing.butcher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861955
+    m_Key: person.doing.trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861956
+    m_Key: person.doing.store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861957
+    m_Key: person.doing.gather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861958
+    m_Key: person.doing.wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861959
+    m_Key: person.doing.fish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861960
+    m_Key: person.doing.make
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861961
+    m_Key: person.doing.build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861962
+    m_Key: person.doing.look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861963
+    m_Key: person.doing.hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861964
+    m_Key: person.doing.care
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861965
+    m_Key: person.doing.watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861966
+    m_Key: person.doing.shelter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861967
+    m_Key: person.doing.sleep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861968
+    m_Key: person.doing.warm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861969
+    m_Key: person.doing.home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861970
+    m_Key: person.doing.danger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861971
+    m_Key: msg.person.cares
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861972
+    m_Key: msg.person.willbring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861973
+    m_Key: msg.person.nothing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861974
+    m_Key: person.ask.food
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861975
+    m_Key: person.ask.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861976
+    m_Key: person.ask.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861977
+    m_Key: person.doing.fetch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861978
+    m_Key: person.doing.bring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861979
+    m_Key: msg.person.teaches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861980
+    m_Key: msg.person.whistle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861981
+    m_Key: msg.person.brings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861982
+    m_Key: msg.person.gohome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861983
+    m_Key: msg.person.jobdone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861984
+    m_Key: person.ui.visitor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861985
+    m_Key: person.trust.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861986
+    m_Key: person.trust.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861987
+    m_Key: person.trust.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861988
+    m_Key: msg.person.warns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861989
+    m_Key: msg.person.gift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861990
+    m_Key: msg.tribe.visit
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

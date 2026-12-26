@@ -143,6 +143,7 @@ namespace LastEmber.AI
 
             if (Daylight && (c = PickUpThrown()) != null) return c;
             if ((mine && AtHome) || Data.job == PersonJob.Hunt || Data.job == PersonJob.Cook) c = CutUp(centre, radius) ?? TendTrap(centre, radius);
+            if (c == null && AtHome && Data.job == PersonJob.Hunt) c = Build(centre, "snare");
             if (c == null && Does(PersonJob.Make)) c = (AtHome ? Build(centre) : null) ?? Make(centre); // a fire and a roof before tools
             if (c == null && AtHome) c = Unload(centre);
             if (c != null || !Daylight) return c;
@@ -637,20 +638,20 @@ namespace LastEmber.AI
             };
         }
 
-        private Chore Build(Vector3 centre)
+        private Chore Build(Vector3 centre, string only = null)
         {
             var builder = PlayerContext.Local.GetComponent<BuildMode>();
             if (builder == null) return null;
             foreach (var plan in S.builds)
             {
                 var r = Book.FindRecipe(plan.recipe);
-                if (r == null || !r.IsStructure || !Book.IsKnown(r) || (!Daylight && plan.distance.y > S.homeRadius)) continue;
+                if (only != null && plan.recipe != only || r == null || !r.IsStructure || !Book.IsKnown(r) || (!Daylight && plan.distance.y > S.homeRadius)) continue;
                 int there = 0;
                 foreach (var e in PlacedStructures.All) if (e.RecipeId == r.id && Flat(e.Instance.transform.position - centre) < S.workRadius) there++;
                 if (there >= plan.most) continue;
                 if (!RecipeBook.CanCraft(r, Bag))
                 {
-                    var fetch = Does(PersonJob.Make) ? FetchFor(centre, r) ?? GatherFor(centre, r) : null;
+                    var fetch = only != null || Does(PersonJob.Make) ? FetchFor(centre, r) ?? GatherFor(centre, r) : null;
                     if (fetch != null) return fetch;
                     continue;
                 }

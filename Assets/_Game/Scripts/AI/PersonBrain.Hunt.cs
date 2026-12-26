@@ -38,7 +38,7 @@ namespace LastEmber.AI
                 if (!Fair(a) || a.Definition.predator || a.Definition.health > S.preyHealth * hunters || Flat(a.transform.position - centre) > S.huntRadius) continue;
                 float d = Flat(a.transform.position - transform.position);
                 // they know a hare outruns them: only worth it from where they can already reach it
-                if (a == outran && Time.time < outranUntil || a.Definition.runSpeed > Sprint * S.outrunsBy && d > Range) continue;
+                if (a == outran && Time.time < outranUntil || a.Definition.runSpeed > Sprint * S.outrunsBy && d > Mathf.Max(Range, S.closeChase)) continue;
                 if (d < near) { near = d; best = a; }
             }
             if (best != null) Chase(best);
@@ -120,7 +120,7 @@ namespace LastEmber.AI
             }
             float range = Range;
             // it is pulling away and out of reach: let it go
-            if (prey.CurrentSpeed > Sprint && dist > range)
+            if (prey.CurrentSpeed > Sprint && dist > Mathf.Max(range, S.closeChase))
             {
                 outran = prey;
                 outranUntil = Time.time + S.outranSeconds;

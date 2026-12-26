@@ -1480,8 +1480,9 @@ MonoBehaviour:
     m_Localized: Walk with W A S D. Hold Shift to run, Ctrl to sneak (animals notice
       you later, and your feet press deeper prints). Space jumps. V switches from
       your own eyes to a view from behind, then from in front (to see what you wear).
-      H shouts and Shift+H whistles, so the others can find you; green leaves on
-      a burning fire make thick smoke they can see from afar.
+      H shouts and Shift+H whistles, so the others can find you, and your people
+      come to your whistle; green leaves on a burning fire make thick smoke they
+      can see from afar.
     m_Metadata:
       m_Items: []
   - m_Id: 4021202945
@@ -7292,8 +7293,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 784506188378139
     m_Localized: 'Usage: person status | follow | wait | live | job <any | wood |
-      cook | hunt | gather | fish | make | rest> | join | swap | health set|add <n>
-      | hunger set|add <n>  (the nearest person)'
+      cook | hunt | gather | fish | make | rest> | join | swap | visit | trust <0-100>
+      | health set|add <n> | hunger set|add <n>  (the nearest person)'
     m_Metadata:
       m_Items: []
   - m_Id: 784506188378140
@@ -8310,6 +8311,166 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1126235076734976
     m_Localized: A swap offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365898141696
+    m_Localized: '{0}, of a passing tribe'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861952
+    m_Localized: tending the fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861953
+    m_Localized: cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861954
+    m_Localized: cutting up a kill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861955
+    m_Localized: at the trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861956
+    m_Localized: at the store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861957
+    m_Localized: gathering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861958
+    m_Localized: getting wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861959
+    m_Localized: fishing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861960
+    m_Localized: making something
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861961
+    m_Localized: building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861962
+    m_Localized: looking around
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861963
+    m_Localized: hunting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861964
+    m_Localized: looking after someone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861965
+    m_Localized: keeping watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861966
+    m_Localized: out of the rain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861967
+    m_Localized: asleep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861968
+    m_Localized: warming up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861969
+    m_Localized: heading home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861970
+    m_Localized: facing danger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861971
+    m_Localized: '{0} looks after {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861972
+    m_Localized: '{0} goes to get: {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861973
+    m_Localized: '{0} could not find: {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861974
+    m_Localized: Food
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861975
+    m_Localized: Bring me...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861976
+    m_Localized: Never mind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861977
+    m_Localized: getting what you asked for
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861978
+    m_Localized: bringing it to you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861979
+    m_Localized: '{0} teaches {1} something new.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861980
+    m_Localized: Your people heard your whistle and are coming.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861981
+    m_Localized: '{0} hands you: {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861982
+    m_Localized: '{0} heads home.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861983
+    m_Localized: '{0} goes back to what is needed.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861984
+    m_Localized: Passing through for a day. Pick things on both sides to swap.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861985
+    m_Localized: Newcomer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861986
+    m_Localized: Friend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861987
+    m_Localized: Kin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861988
+    m_Localized: '{0} shouts a warning and points.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861989
+    m_Localized: '{0} leaves you something: {1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186365956861990
+    m_Localized: 'Smoke not far off: a passing tribe has made a fire.'
     m_Metadata:
       m_Items: []
   references:
