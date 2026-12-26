@@ -177,9 +177,11 @@ namespace LastEmber.AI
         [Tooltip("Choosing a trip: how much they want to go anyway, how much more when the store is empty, and the pull of their talent.")]
         public float idleWant = 0.3f, shortWant = 3f, talentWant = 1.3f;
         [Tooltip("Things off the land they like to have a few of spare, how many of each, and how often a trip is for that.")]
-        public string[] spares = { "stick", "stone", "flint", "grass", "yarrow", "plantain", "birch_bark", "tinder_fungus", "willow_bark" };
-        public int spareEach = 5;
-        public float spareTripShare = 0.3f;
+        public string[] spares = { "stick", "stone", "flint", "grass", "yarrow", "plantain", "birch_bark", "tinder_fungus", "willow_bark", "leaves" };
+        public int spareEach = 8;
+        public float spareTripShare = 0.4f;
+        [Tooltip("What lies this close (m) as they walk past goes in the bag; keen eyes reach further.")]
+        public float grabReach = 2f;
 
         [Tooltip("An animal this many times faster than they can sprint is not chased, only taken from within reach; one that got away is left alone this long (s).")]
         public float outrunsBy = 1.05f, outranSeconds = 120f;

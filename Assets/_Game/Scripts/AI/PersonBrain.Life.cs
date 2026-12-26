@@ -112,15 +112,26 @@ namespace LastEmber.AI
         /// <summary>A trip for something the camp has too little of by: a little of everything, for the day it is needed.</summary>
         private Chore Spare(Vector3 centre)
         {
-            int from = UnityEngine.Random.Range(0, S.spares.Length);
-            for (int k = 0; k < S.spares.Length; k++)
+            foreach (var item in S.spares.Select(id => Items.Get(id)).Where(i => i != null).OrderBy(i => Has(centre, i) + UnityEngine.Random.value))
             {
-                var item = Items.Get(S.spares[(from + k) % S.spares.Length]);
-                if (item == null || Bag.SpaceFor(item) <= 0 || Has(centre, item) >= S.spareEach) continue;
+                if (Bag.SpaceFor(item) <= 0 || Has(centre, item) >= S.spareEach) continue;
                 var c = TakeFromLand(centre, S.workRadius, item);
                 if (c != null) return c;
             }
             return null;
+        }
+
+        private float nextGrab;
+
+        /// <summary>Something useful right by their feet goes in the bag without stopping; keen eyes notice more of it.</summary>
+        private void Grab()
+        {
+            if (Time.time < nextGrab || Bag.Load01 > S.fullBag) return;
+            nextGrab = Time.time + 1f;
+            var it = Spot<World.WorldItem>(transform.position, S.grabReach * (1f + Skills.Perception01), w => w.worldId >= 0 && w.item != null && Useful(w.item));
+            if (it == null || !it.TakeInto(Bag)) return;
+            hands.Swing(true, 0.5f);
+            Practice(Skill.Gathering, "pickup");
         }
 
         private PersonJob trip; // the kind of trip they are on

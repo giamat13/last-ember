@@ -87,7 +87,8 @@ namespace LastEmber.AI
                 Go(c.At, S.walkSpeed * S.workPace);
                 if (agent.velocity.sqrMagnitude > 0.05f) c.StuckAt = Time.time + 3f;
                 else if (Time.time > c.StuckAt) { EndChore(true); return true; }
-                if (c.Search && Does(PersonJob.Hunt) && Time.time > nextScan)
+                Grab();
+                if ((c.Search || c.What == "gather" || c.What == "wood") && Data.asked == null && Time.time > nextScan)
                 {
                     nextScan = Time.time + 2f;
                     if (Seek(centre)) EndChore(false);
