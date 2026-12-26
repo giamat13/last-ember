@@ -495,11 +495,13 @@ public static class SiteShots
     {
         SaveService.SavingDisabled = true;
         var s = await Golden(1, -1835, -701, 60f, 5, 32f);
-        var p = Member("Suna", true, 1, 2.5f, 0f, PersonJob.Rest, PersonOrder.Wait, "raw_meat:3", "stick:6", "stone_knife", "hide_tunic");
+        var p = Member("Suna", true, 1, 2.5f, 0f, PersonJob.Rest, PersonOrder.Follow, "raw_meat:3", "stick:6", "stone_knife", "hide_tunic");
         foreach (var id in new[] { "stone_spear", "torch", "grass", "stone" }) Me.Bag.Inventory.Add(Me.Bag.Database.Get(id), 1, GameClock.TotalHours);
         await Task.Delay(3000);
         var panel = Object.FindAnyObjectByType<LastEmber.UI.PersonPanel>(FindObjectsInactive.Include);
         panel.Open(p);
+        await Task.Delay(1000);
+        foreach (var n in new[] { "drawer", "asks" }) ((GameObject)panel.GetType().GetField(n, Any).GetValue(panel)).SetActive(true);
         await Task.Delay(1500);
         ScreenCapture.CaptureScreenshot(Dir + "tribe_window.png");
         await Task.Delay(1500);
