@@ -82,6 +82,8 @@ namespace LastEmber.Core
         public static void RemoteStructureBuilt(StructureSave s) => OnRemoteStructureBuilt?.Invoke(s);
         public static event Action<bool> OnAfkRequested;                    // host hides / shows their body
         public static void AfkRequested(bool on) => OnAfkRequested?.Invoke(on);
+        public static event Action<bool> OnMenuAway;                        // the pause menu opened / closed (online: away as /afk)
+        public static void MenuAway(bool on) => OnMenuAway?.Invoke(on);
         public static event Action<bool> OnPvpRequested; // owner turns fighting between players on/off
         public static void PvpRequested(bool on) => OnPvpRequested?.Invoke(on);
         public static event Action<int> OnCallMade; // the own player shouted (0) or whistled (1) to find the others (#97)

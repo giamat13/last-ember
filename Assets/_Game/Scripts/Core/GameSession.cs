@@ -23,7 +23,7 @@ namespace LastEmber.Core
         /// <summary>Time runs fast only when this is true (online: every player not away is asleep).</summary>
         public static System.Func<bool> EveryoneAsleep = () => true;
 
-        /// <summary>The host is away (/afk): their needs stop and animals ignore them.</summary>
+        /// <summary>Away (/afk, or in the pause menu online): needs stop and animals ignore this player.</summary>
         public static bool LocalAway { get; set; }
 
         /// <summary>A question that must be answered covers the screen of an online world, which does not stop for it.</summary>

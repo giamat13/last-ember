@@ -38,7 +38,7 @@ namespace LastEmber.Net
         private readonly NetworkVariable<FixedString4096Bytes> look = new NetworkVariable<FixedString4096Bytes>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
-        // Written by its own player: crouching, and away (host only: body hidden, world keeps running).
+        // Written by its own player: crouching, and away (/afk or the pause menu: body hidden, world keeps running).
         private readonly NetworkVariable<bool> crouching = new NetworkVariable<bool>(
             default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         private readonly NetworkVariable<bool> covered = new NetworkVariable<bool>(
@@ -132,6 +132,7 @@ namespace LastEmber.Net
                 LocalMayCheat = mayCheat.Value;
                 if (!IsServer && Cloud.SignedIn) Prove();
                 if (IsServer) GameEvents.OnAfkRequested += SetAway;
+                GameEvents.OnMenuAway += SetMenuAway;
                 GameEvents.OnArmSwung += SendSwing;
                 GameEvents.OnCallMade += SendCall;
             }
@@ -149,6 +150,7 @@ namespace LastEmber.Net
             mayCheat.OnValueChanged -= OnMayCheat;
             protect.OnValueChanged -= OnProtect;
             GameEvents.OnAfkRequested -= SetAway;
+            GameEvents.OnMenuAway -= SetMenuAway;
             GameEvents.OnArmSwung -= SendSwing;
             GameEvents.OnCallMade -= SendCall;
             all.Remove(this);
@@ -189,10 +191,20 @@ namespace LastEmber.Net
             GameEvents.CallHeard(transform.position + Vector3.up * 1.6f, kind);
         }
 
+        private bool afk, inMenu;
+
+        private void SetMenuAway(bool on)
+        {
+            inMenu = on;
+            ApplyAway();
+        }
+
+        private void ApplyAway() => GameSession.LocalAway = away.Value = afk || inMenu;
+
         private void SetAway(bool on)
         {
-            away.Value = on;
-            GameSession.LocalAway = on;
+            afk = on;
+            ApplyAway();
             GameEvents.Message(Loc.Get(on ? "afk.on" : "afk.off"), MessageKind.Event);
         }
 

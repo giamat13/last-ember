@@ -1778,6 +1778,7 @@ namespace LastEmber.UI
             pause.gameObject.SetActive(on);
             if (on) CloseAll();
             GameManager.Instance?.SetPaused(on);
+            GameEvents.MenuAway(on);
         }
 
         // the world of an online game goes on behind the menu: the death screen must not be under it
