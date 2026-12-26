@@ -494,6 +494,7 @@ public static class SiteShots
     public static async Task<string> TribeWindow()
     {
         SaveService.SavingDisabled = true;
+        QualityManager.Instance.AdvancedOn = false; QualityManager.Instance.SetLevel(0); // the window hides the world: spare the memory
         var s = await Golden(1, -1835, -701, 60f, 5, 32f);
         var p = Member("Suna", true, 1, 2.5f, 0f, PersonJob.Rest, PersonOrder.Follow, "raw_meat:3", "stick:6", "stone_knife", "hide_tunic");
         foreach (var id in new[] { "stone_spear", "torch", "grass", "stone" }) Me.Bag.Inventory.Add(Me.Bag.Database.Get(id), 1, GameClock.TotalHours);
