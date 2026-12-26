@@ -574,6 +574,21 @@ public static class SiteShots
     }
 
     /// <summary>The first of the tribe around a fire in the evening.</summary>
+    /// <summary>The tribe fire and the tribe store at dusk.</summary>
+    public static async Task<string> TribeFire()
+    {
+        SaveService.SavingDisabled = true;
+        await Ready();
+        var s = await Golden(2, -1835, -701, 70f, 8, 3f);
+        Place(Structures + "PF_TribeFire.prefab", 4.4f, 0f, 0).GetComponent<LastEmber.Building.Campfire>().Catch();
+        Place(Structures + "PF_TribeStore.prefab", 6.8f, -3.0f, 150);
+        Person(4.4f, -1.6f, false, 2, 0.1f, true);
+        Person(5.6f, 1.3f, true, 1, 0.3f, false);
+        Person(3.7f, 1.6f, false, 1, 0.6f, true);
+        zoom = 50f;
+        return s + await Take("tribefire", 8f, false);
+    }
+
     public static async Task<string> TribeCamp()
     {
         SaveService.SavingDisabled = true;
