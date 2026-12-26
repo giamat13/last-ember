@@ -49,7 +49,8 @@ namespace LastEmber.UI
         private Side mine, theirs;
         private RectTransform stage, tilt;
         private TextMeshProUGUI status, verdict, tip;
-        private GameObject beam, drawer, orders, jobs;
+        private GameObject beam, drawer, orders, jobs, asks;
+        private Button askFor;
         private Button swap, amount, askDrawer, tell, askThem, shareWolf;
         private HoldButton hold;
         private Image swapDisc;
@@ -269,6 +270,28 @@ namespace LastEmber.UI
             row = Row(back.rectTransform, 206f);
             UIFactory.Button("Tell", row, Loc.Get("person.ui.tell"), Tell, 270f, 48f, 17f);
             askThem = UIFactory.Button("AskThem", row, Loc.Get("person.ui.ask"), () => who.AskThem(), 270f, 48f, 17f);
+            askFor = UIFactory.Button("AskFor", row, Loc.Get("person.ask.open"), () => asks.SetActive(true), 170f, 48f, 17f);
+            MakeAsks(back.rectTransform);
+        }
+
+        /// <summary>The things you can ask them to bring, over the drawer.</summary>
+        private void MakeAsks(RectTransform over)
+        {
+            var sheet = UIFactory.Image("Asks", over, new Color(0.13f, 0.1f, 0.08f, 1f), UIFactory.White);
+            sheet.raycastTarget = true;
+            sheet.rectTransform.Stretch();
+            asks = sheet.gameObject;
+            var list = TribeSettings.Instance.asks;
+            RectTransform row = null;
+            for (int i = 0; i <= list.Length; i++)
+            {
+                if (i % 4 == 0) row = Row(sheet.rectTransform, 14f + i / 4 * 60f);
+                string what = i < list.Length ? list[i] : null;
+                var item = what != null && what != PersonBrain.AskFood && PlayerContext.Local != null ? PlayerContext.Local.Bag.Database.Get(what) : null;
+                string label = what == null ? Loc.Get("person.ask.none") : item != null ? item.Title : Loc.Get("person.ask.food");
+                UIFactory.Button("Ask" + i, row, label, () => { who.Ask(what); asks.SetActive(false); drawer.SetActive(false); }, 175f, 48f, 16f);
+            }
+            asks.SetActive(false);
         }
 
         private static RectTransform Row(RectTransform parent, float y)
@@ -302,6 +325,7 @@ namespace LastEmber.UI
             gameObject.SetActive(true);
             if (spawner == null) spawner = FindAnyObjectByType<AnimalSpawner>();
             drawer.SetActive(false);
+            asks.SetActive(false);
             askDrawer.gameObject.SetActive(who != null);
             askDrawer.SetLabel(Loc.Format("trade2.askof", theirs.Name.text));
             tell.gameObject.SetActive(friend != null);
@@ -408,6 +432,7 @@ namespace LastEmber.UI
                     Mathf.RoundToInt(d.health / TribeSettings.Instance.maxHealth * 100f), Mathf.RoundToInt(d.fed), who.Activity) + " " + Loc.Get(PersonBrain.TrustKey(d.trust)) + "."
                 : d.visitor ? Loc.Get("person.ui.visitor") : Loc.Get(who.Grateful(GameSession.MyKey()) ? "person.ui.grateful" : d.hurt ? "person.ui.needherb" : "person.ui.needfood");
             orders.SetActive(d.joined);
+            askFor.gameObject.SetActive(d.joined);
             for (int i = 0; i < jobButtons.Length; i++)
             {
                 jobButtons[i].gameObject.SetActive(d.joined);

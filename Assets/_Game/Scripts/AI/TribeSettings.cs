@@ -179,6 +179,15 @@ namespace LastEmber.AI
         public int spareEach = 5;
         public float spareTripShare = 0.3f;
 
+        [Header("Asking for things")]
+        [Tooltip("What you can ask them to bring (\"food\": anything good to eat).")]
+        public string[] asks = { "food", "stick", "stone", "flint", "grass", "yarrow", "plantain", "birch_bark", "tinder_fungus", "willow_bark", "hide", "sinew", "bone" };
+        [Tooltip("Of those, what only comes from a kill.")]
+        public string[] huntAsks = { "hide", "sinew", "bone" };
+        [Tooltip("How many they bring with no Strength (double at full), and game hours they try for.")]
+        public int askAmount = 6, askFoods = 3;
+        public float askHours = 6f;
+
         [Header("Living together")]
         [Tooltip("How far from the middle of the camp the one on watch walks (m), and how much further they see danger.")]
         public float watchRadius = 9f, watchWarnBonus = 1.5f;

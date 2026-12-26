@@ -16,7 +16,7 @@ namespace LastEmber.AI
     /// </summary>
     public partial class PersonBrain : MonoBehaviour, IDamageable, IInteractable
     {
-        public enum Act { Feed, Treat, Order, Tell, Trade, Job }
+        public enum Act { Feed, Treat, Order, Tell, Trade, Job, Ask }
 
         /// <summary>Everyone shown now, proxies too.</summary>
         public static readonly List<PersonBrain> All = new List<PersonBrain>();
@@ -198,7 +198,7 @@ namespace LastEmber.AI
             if (Data.fed < S.eatsBelow && !EatFromBag() && Data.order != PersonOrder.Follow) EatFromBasket();
             TribeNight();
             if (Cares()) { Data.doing = "care"; return; }
-            if (Barters() || CaresForTribe()) return;
+            if (Fetches() || Barters() || CaresForTribe()) return;
             if (Follows) { if (!Helps()) { Data.doing = null; Follow(); } }
             else Settle();
         }
@@ -580,6 +580,7 @@ namespace LastEmber.AI
                     break;
                 case Act.Order when Data.joined:
                     Data.followUntil = 0.0;
+                    Data.asked = null;
                     Data.order = (PersonOrder)Mathf.Clamp((int)value, 0, 2);
                     Data.post = transform.position;
                     leader = who;
@@ -589,8 +590,12 @@ namespace LastEmber.AI
                 case Act.Job when Data.joined:
                     Data.job = (PersonJob)Mathf.Clamp((int)value, 0, Enum.GetValues(typeof(PersonJob)).Length - 1);
                     Data.jobUntil = 0.0;
+                    Data.asked = null;
                     nextThink = nextLook = restHunt = 0f;
                     DropWork();
+                    break;
+                case Act.Ask when Data.joined:
+                    Asked(text, who);
                     break;
                 case Act.Tell:
                     int learned = Knowledge.Hear(text, Book.Learn, LearnFood);

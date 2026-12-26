@@ -39,6 +39,8 @@ namespace LastEmber.Core
         public double trustHour, giftHour; // next swap that counts, next gift
         public bool visitor;        // passing through with their tribe, gone at leavesAtHour
         public string doing;         // what they are busy with now (person.doing.*)
+        public string asked;          // item id or "food" you asked for (null: nothing)
+        public double askedUntil;     // game hour they give up and bring what they have
         public double jobUntil;     // game hour they go back to whatever is needed; old saves: set when first seen
         // what they carry and know (old saves: empty, filled the first time they are shown)
         public List<StackSave> bag = new List<StackSave>();

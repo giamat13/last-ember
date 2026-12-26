@@ -62,7 +62,7 @@ namespace LastEmber.AI
         /// <summary>Works around a spot. False when there is nothing to do now.</summary>
         private bool Work(Vector3 centre, float radius)
         {
-            if (Data.job == PersonJob.Rest) { DropWork(); return false; }
+            if (Data.job == PersonJob.Rest && Data.asked == null) { DropWork(); return false; }
             if (prey != null && Hunt(centre)) return true;
             if (chore == null)
             {
@@ -77,7 +77,7 @@ namespace LastEmber.AI
                 inHand = chore.Tool;
             }
             var c = chore;
-            Data.doing = c.What;
+            Data.doing = Data.asked != null ? "fetch" : c.What;
             if ((c.Bound && c.On == null) || Time.time > c.GiveUpAt) { EndChore(Time.time > c.GiveUpAt); return true; }
             Lying = false;
             if (Flat(c.At - transform.position) > c.Reach)
@@ -135,6 +135,7 @@ namespace LastEmber.AI
         private Chore NextChore(Vector3 centre, float radius)
         {
             bool mine = Data.job == PersonJob.Any;
+            if (Data.asked != null) return AskChore(centre, radius); // what you asked for comes first
             Chore c = null;
             c = TendFire(centre, radius); // the fire is everyone's business, whatever their job
             if (c == null && Does(PersonJob.Cook)) c = Cook(centre, radius);
