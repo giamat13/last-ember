@@ -49,6 +49,13 @@ namespace LastEmber.AI
         private void JoinYourHunt()
         {
             if (prey != null || Data.job == PersonJob.Rest || WeaponSlot < 0 && !Armed) return;
+            // a predator that comes close to you is theirs to meet, before it strikes; the careful throw from where they stand
+            foreach (var a in AnimalBrain.All)
+                if (Leader != null && Fair(a) && a.Definition.predator && (Stands || Armed) && Flat(a.transform.position - Leader.position) < S.guardRange)
+                {
+                    Chase(a);
+                    return;
+                }
             foreach (var a in AnimalBrain.All)
                 if (Fair(a) && Time.time - a.PlayerHitAt < S.joinsHuntSeconds && (Stands || !a.Definition.predator) && Flat(a.transform.position - transform.position) < S.togetherRange * 1.5f)
                 {

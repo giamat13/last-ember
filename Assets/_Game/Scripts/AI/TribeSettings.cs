@@ -156,6 +156,12 @@ namespace LastEmber.AI
         public float jobHours = 24f, talentJobTime = 2f;
         [Tooltip("Game hours away from home (following or waiting) before they go back by themselves; longer the closer they are to you.")]
         public float followHours = 24f;
+        [Header("Looking after you")]
+        [Tooltip("This close (m) they see that you are hurt or hungry, and bring what they gathered.")]
+        public float careRange = 15f;
+        public float playerHungryBelow = 40f, careSeconds = 60f, handOverSeconds = 45f;
+        [Tooltip("A predator this close to you (m) is met by those at your side.")]
+        public float guardRange = 10f;
         [Tooltip("Real seconds of rest between one piece of work and the next.")]
         public Vector2 busyRestSeconds = new Vector2(1f, 4f);
         [Tooltip("Left waiting and you are this far (m): they go home.")]

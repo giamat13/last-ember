@@ -148,7 +148,7 @@ namespace LastEmber.AI
             {
                 // a short breath between trips, shorter the stronger they are
                 nextLook = Time.time + UnityEngine.Random.Range(S.busyRestSeconds.x, S.busyRestSeconds.y) / (1f + Skills.Level01(Skill.Strength));
-                if (!AtHome) return full ? null : Pick(centre, radius); // with you: what grows close by
+                if (!AtHome) return full ? null : UnityEngine.Random.value < 0.5f ? Pick(centre, radius) : Wood(centre, radius); // with you: what is close by
                 if (Fuel == null && !full) job = PersonJob.Wood; // never without something for the fire
                 else job = UnityEngine.Random.value < S.talentShare ? TalentJob : S.anyJobs[UnityEngine.Random.Range(0, S.anyJobs.Length)];
             }

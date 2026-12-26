@@ -197,7 +197,7 @@ namespace LastEmber.AI
 
             if (Data.fed < S.eatsBelow && !EatFromBag() && Data.order != PersonOrder.Follow) EatFromBasket();
             TribeNight();
-            if (Barters()) return;
+            if (Cares() || Barters()) return;
             if (Follows) { if (!Helps()) Follow(); }
             else Settle();
         }
