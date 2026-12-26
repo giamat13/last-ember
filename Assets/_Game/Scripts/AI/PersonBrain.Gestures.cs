@@ -54,7 +54,7 @@ namespace LastEmber.AI
             }
 
             // the careful look out further, keen senses further still
-            float warns = S.warnRange * (1f + S.perceptionWarnBonus * Skills.Perception01) * (Data.brave ? 1f : S.carefulWarnRange);
+            float warns = S.warnRange * (1f + S.perceptionWarnBonus * Skills.Perception01) * (Data.brave ? 1f : S.carefulWarnRange) * (OnWatch() ? S.watchWarnBonus : 1f);
             foreach (var a in AnimalBrain.All)
             {
                 if (a == null || !a.isActiveAndEnabled || a.IsDead || a.IsTrapped || a is CompanionBrain) continue;

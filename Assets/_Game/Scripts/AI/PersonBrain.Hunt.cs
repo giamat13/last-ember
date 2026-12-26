@@ -75,6 +75,7 @@ namespace LastEmber.AI
         /// <summary>True while busy with the prey.</summary>
         private bool Hunt(Vector3 centre)
         {
+            Data.doing = "hunt";
             bool over = !Fair(prey) || Time.time > chaseUntil || Flat(prey.transform.position - centre) > S.huntFollow;
             if (over)
             {
@@ -187,7 +188,7 @@ namespace LastEmber.AI
         private Chore PickUpThrown()
         {
             var it = Thrown();
-            return it == null ? null : new Chore { On = it, Bound = true, At = it.transform.position, Seconds = 0.5f, Do = () => { it.TakeInto(Bag); return false; } };
+            return it == null ? null : new Chore { What = "gather", On = it, Bound = true, At = it.transform.position, Seconds = 0.5f, Do = () => { it.TakeInto(Bag); return false; } };
         }
 
         /// <summary>A blow by hand at an animal in reach.</summary>

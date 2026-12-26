@@ -172,6 +172,20 @@ namespace LastEmber.AI
         public string[] campKnows = { "campfire", "lean_to", "tribe_store" };
         [Tooltip("What they want in the store: food for each mouth at home, and pieces of fuel. Of each material they keep this much on them.")]
         public int storedFoodEach = 8, storedFuel = 30, keepAtHome = 4;
+        [Tooltip("Below this share of the store they drop everything else and fill it.")]
+        public float urgentBelow = 0.25f;
+        [Tooltip("Things off the land they like to have a few of spare, how many of each, and how often a trip is for that.")]
+        public string[] spares = { "stick", "stone", "flint", "grass", "yarrow", "plantain", "birch_bark", "tinder_fungus", "willow_bark" };
+        public int spareEach = 5;
+        public float spareTripShare = 0.3f;
+
+        [Header("Living together")]
+        [Tooltip("How far from the middle of the camp the one on watch walks (m), and how much further they see danger.")]
+        public float watchRadius = 9f, watchWarnBonus = 1.5f;
+        [Tooltip("Rain this heavy (0..1) sends the careful under a roof.")]
+        public float shelterRain = 0.4f;
+        [Tooltip("Share of health below which another of them brings a herb, and the share it heals at half Hands skill.")]
+        public float tribeHurtBelow = 0.7f, tribeHerbHeals = 0.25f;
 
         [Header("Gestures")]
         [Tooltip("They answer a whistle from this far (m), after this long (s).")]

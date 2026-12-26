@@ -26,6 +26,7 @@ namespace LastEmber.AI
             public bool Search;           // walking about looking for something
             public ItemDefinition Tool;   // in the hand meanwhile
             public Func<bool> Do;         // true: once more
+            public string What;           // person.doing.*
         }
 
         private Chore chore;
@@ -68,6 +69,7 @@ namespace LastEmber.AI
                 if (Time.time < nextLook) return false;
                 nextLook = Time.time + S.lookSeconds;
                 chore = NextChore(centre, radius);
+                if (chore == null && prey == null && AtHome && Daylight) chore = Search(centre, radius);
                 if (chore == null) return prey != null;
                 chore.Left = chore.Seconds;
                 chore.GiveUpAt = Time.time + S.choreSeconds;
@@ -75,6 +77,7 @@ namespace LastEmber.AI
                 inHand = chore.Tool;
             }
             var c = chore;
+            Data.doing = c.What;
             if ((c.Bound && c.On == null) || Time.time > c.GiveUpAt) { EndChore(Time.time > c.GiveUpAt); return true; }
             Lying = false;
             if (Flat(c.At - transform.position) > c.Reach)
@@ -155,6 +158,7 @@ namespace LastEmber.AI
                 // a short breath between trips, shorter the stronger they are
                 nextLook = Time.time + UnityEngine.Random.Range(S.busyRestSeconds.x, S.busyRestSeconds.y) / (1f + Skills.Level01(Skill.Strength));
                 if (!AtHome) return full ? null : UnityEngine.Random.value < 0.5f ? Pick(centre, radius) : Wood(centre, radius); // with you: what is close by
+                if (UnityEngine.Random.value < S.spareTripShare && (c = Spare(centre)) != null) return c;
                 job = NextTrip(centre);
             }
             switch (job)
@@ -179,8 +183,11 @@ namespace LastEmber.AI
             {
                 int mouths = 0;
                 foreach (var p in All) if (p.Data.joined && !p.IsDead && Flat(p.Data.post - Data.post) < S.workRadius) mouths++;
-                if (Stored(centre, Edible) < S.storedFoodEach * mouths) { trips.Add(PersonJob.Hunt); trips.Add(PersonJob.Gather); trips.Add(PersonJob.Fish); }
-                if (Stored(centre, IsFuel) < S.storedFuel) { trips.Add(PersonJob.Wood); trips.Add(PersonJob.Wood); }
+                int food = Stored(centre, Edible), wood = Stored(centre, IsFuel);
+                if (wood < S.storedFuel * S.urgentBelow) return PersonJob.Wood;
+                if (food < S.storedFoodEach * mouths * S.urgentBelow) return Armed && UnityEngine.Random.value < 0.5f ? PersonJob.Hunt : PersonJob.Gather;
+                if (food < S.storedFoodEach * mouths) { trips.Add(PersonJob.Hunt); trips.Add(PersonJob.Gather); trips.Add(PersonJob.Fish); }
+                if (wood < S.storedFuel) { trips.Add(PersonJob.Wood); trips.Add(PersonJob.Wood); }
             }
             if (!Armed) trips.RemoveAll(t => t == PersonJob.Hunt); // nothing to hunt with
             return trips[UnityEngine.Random.Range(0, trips.Count)];
@@ -204,7 +211,7 @@ namespace LastEmber.AI
         private Chore Search(Vector3 centre, float radius)
         {
             var r = UnityEngine.Random.insideUnitCircle * radius;
-            return new Chore { At = centre + new Vector3(r.x, 0f, r.y), Reach = 3f, Seconds = 2f, Stands = true, Search = true, Do = () => false };
+            return new Chore { What = "look", At = centre + new Vector3(r.x, 0f, r.y), Reach = 3f, Seconds = 2f, Stands = true, Search = true, Do = () => false };
         }
 
         // ---------- The fire and the food ----------
@@ -254,6 +261,7 @@ namespace LastEmber.AI
             bool lights = !fire.IsLit;
             return new Chore
             {
+                What = "fire",
                 On = fire, Bound = true, At = fire.transform.position, Seconds = lights ? fire.LightSeconds / Skills.DrillSpeed : 1f,
                 Do = () =>
                 {
@@ -274,6 +282,7 @@ namespace LastEmber.AI
                 return Data.job == PersonJob.Cook || Data.talent == PersonTalent.Cooking ? Fetch(centre, Raw, 5) : null;
             return new Chore
             {
+                What = "cook",
                 On = fire, Bound = true, At = fire.transform.position, Seconds = fire.CookSeconds,
                 Do = () =>
                 {
@@ -300,6 +309,7 @@ namespace LastEmber.AI
             if (body == null) return null;
             return new Chore
             {
+                What = "butcher",
                 On = body, Bound = true, At = body.transform.position, Reach = 2.4f, Seconds = body.CutSeconds(Bag, Skills),
                 Do = () =>
                 {
@@ -316,6 +326,7 @@ namespace LastEmber.AI
             if (trap == null) return null;
             return new Chore
             {
+                What = "trap",
                 On = trap, Bound = true, At = trap.transform.position, Reach = 2f, Seconds = trap.TendSeconds(Skills, Human.carryMultiplier),
                 Do = () => { if (trap.CanTend(Bag)) trap.Tend(Hands()); return false; },
             };
@@ -332,6 +343,7 @@ namespace LastEmber.AI
             if (basket == null) return null;
             return new Chore
             {
+                What = "store",
                 On = basket, Bound = true, At = basket.transform.position,
                 Do = () =>
                 {
@@ -356,7 +368,7 @@ namespace LastEmber.AI
         private Chore Unload(Vector3 centre)
         {
             // into a store as soon as there is something to put by; onto a pile only when the bag weighs on them
-            int Keep(ItemDefinition i) => i.IsFood || i.toolType != ToolType.None ? Keeps(i) : Mathf.Min(Keeps(i), S.keepAtHome);
+            int Keep(ItemDefinition i) => i.IsFood || i.toolType != ToolType.None ? Keeps(i) : SpareShort(centre, i) ? 1 : Mathf.Min(Keeps(i), S.keepAtHome);
             bool Spare(ItemStack s) => s != null && s.item != null && Bag.Count(s.item) > Keep(s.item);
             ItemStack first = null;
             foreach (var s in Bag.Slots) if (Spare(s)) { first = s; break; }
@@ -372,6 +384,7 @@ namespace LastEmber.AI
             var side = Quaternion.Euler(0f, Angle, 0f) * Vector3.forward * 2f;
             return new Chore
             {
+                What = "store",
                 On = basket, Bound = basket != null, At = basket != null ? basket.transform.position : centre + side,
                 Do = () =>
                 {
@@ -427,6 +440,7 @@ namespace LastEmber.AI
             if (it == null) return null;
             return new Chore
             {
+                What = "gather",
                 On = it, Bound = true, At = it.transform.position, Seconds = 0.8f / Skills.GatherSpeed,
                 Do = () => { if (it.isActiveAndEnabled && it.TakeInto(Bag)) Practice(Skill.Gathering, "pickup"); return false; },
             };
@@ -438,6 +452,7 @@ namespace LastEmber.AI
             if (plant == null) return Loose(centre, radius, i => i.fuelMinutes < S.goodFuelMinutes) ?? Search(centre, radius);
             return new Chore
             {
+                What = "gather",
                 On = plant, Bound = true, At = plant.transform.position, Reach = 2f, Seconds = Mathf.Max(0.5f, plant.holdSeconds) / Skills.GatherSpeed,
                 Do = () => { plant.Take(Hands()); return plant.Ready && Useful(plant.gives); },
             };
@@ -461,6 +476,7 @@ namespace LastEmber.AI
             var tool = axe >= 0 ? Bag[axe].item : null;
             return new Chore
             {
+                What = "wood",
                 On = tree, Bound = true, At = foot, Reach = trunk + 1.3f, Stands = true, Tool = tool,
                 Seconds = tool != null ? S.strokeSeconds / Skills.SwingSpeed : world.Settings.branchHoldSeconds / Skills.GatherSpeed,
                 Do = () =>
@@ -505,6 +521,7 @@ namespace LastEmber.AI
             bool rod = tool.toolType == ToolType.FishingRod;
             return new Chore
             {
+                What = "fish",
                 On = fish, Bound = true, At = shore, Reach = 1f, Seconds = rod ? S.rodSeconds : S.spearFishSeconds, Stands = true, Tool = tool,
                 Do = () =>
                 {
@@ -562,6 +579,7 @@ namespace LastEmber.AI
                 }
                 return new Chore
                 {
+                    What = "make",
                     At = transform.position, Seconds = r.craftSeconds / Skills.CraftSpeed,
                     Do = () =>
                     {
@@ -607,11 +625,12 @@ namespace LastEmber.AI
         private Chore TakeFromLand(Vector3 centre, float radius, ItemDefinition item)
         {
             var it = Spot<WorldItem>(centre, radius, w => w.worldId >= 0 && w.item == item);
-            if (it != null) return new Chore { On = it, Bound = true, At = it.transform.position, Seconds = 0.8f / Skills.GatherSpeed, Do = () => { it.TakeInto(Bag); return false; } };
+            if (it != null) return new Chore { What = "gather", On = it, Bound = true, At = it.transform.position, Seconds = 0.8f / Skills.GatherSpeed, Do = () => { it.TakeInto(Bag); return false; } };
             var plant = Spot<Harvestable>(centre, radius, h => h.Ready && h.gives == item);
             if (plant == null) return null;
             return new Chore
             {
+                What = "gather",
                 On = plant, Bound = true, At = plant.transform.position, Reach = 2f, Seconds = Mathf.Max(0.5f, plant.holdSeconds) / Skills.GatherSpeed,
                 Do = () => { plant.Take(Hands()); return false; },
             };
@@ -637,6 +656,7 @@ namespace LastEmber.AI
                 if (!builder.FindSpot(r, centre, plan.distance, out var pos, out float heading)) continue;
                 return new Chore
                 {
+                    What = "build",
                     At = pos, Reach = 2.5f, Seconds = S.buildSeconds / Skills.CraftSpeed,
                     Do = () =>
                     {

@@ -1,0 +1,129 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LastEmber.Building;
+using LastEmber.Core;
+using LastEmber.Crafting;
+using LastEmber.Survival;
+using UnityEngine;
+
+namespace LastEmber.AI
+{
+    /// <summary>Living together: they watch over the camp by turns, look after each other, pass on what they know,
+    /// get out of the rain and keep a little of everything spare.</summary>
+    public partial class PersonBrain
+    {
+        private float nextTribeCare;
+
+        private static int Night => (int)((GameClock.TotalHours - 12.0) / 24.0);
+
+        private bool SameCamp(PersonBrain p) => p != null && p.Data.joined && !p.IsDead && p.AtHome && Flat(p.Data.post - Data.post) < S.workRadius;
+
+        /// <summary>One of them stays up each night, a different one every night. Somebody alone sleeps.</summary>
+        private bool OnWatch()
+        {
+            if (!AtHome || !GameClock.IsNight) return false;
+            var camp = All.Where(SameCamp).Select(p => p.Data.id).OrderBy(id => id, StringComparer.Ordinal).ToList();
+            return camp.Count > 1 && camp[Mathf.Abs(Night) % camp.Count] == Data.id;
+        }
+
+        /// <summary>Round the camp, stopping to look out.</summary>
+        private void Patrol()
+        {
+            Data.doing = "watch";
+            Lying = Crouched = false;
+            if (!Arrived) { nextStroll = Time.time + UnityEngine.Random.Range(S.idleSeconds.x, S.idleSeconds.y); return; }
+            if (Time.time < nextStroll) return;
+            var r = UnityEngine.Random.insideUnitCircle.normalized * S.watchRadius;
+            Go(Data.post + new Vector3(r.x, 0f, r.y), S.walkSpeed);
+            nextStroll = Time.time + S.idleSeconds.y;
+        }
+
+        /// <summary>The careful sit the rain out under a roof; the brave work on in it.</summary>
+        private bool KeepsDry()
+        {
+            if (!AtHome || Data.brave || Weather.Rain < S.shelterRain) return false;
+            var roof = Closest<Shelter>(Data.post, S.homeRadius * 2f, _ => true);
+            if (roof == null) return false;
+            Vector3 inside = roof.transform.TransformPoint(roof.insideCenter);
+            Data.doing = "shelter";
+            Lying = false;
+            if (Flat(inside - transform.position) > 1.2f) { Crouched = false; Go(inside, S.runSpeed); return true; }
+            Stop();
+            Crouched = true;
+            return true;
+        }
+
+        /// <summary>A herb for one of theirs who is hurt, food for one who is hungry.</summary>
+        private bool CaresForTribe()
+        {
+            if (Time.time < nextTribeCare || prey != null) return false;
+            foreach (var p in All)
+            {
+                if (p == this || p == null || !p.Data.joined || p.IsDead || Flat(p.transform.position - transform.position) > S.careRange) continue;
+                ItemStack give = null;
+                bool herb = p.Data.health < S.maxHealth * S.tribeHurtBelow && (give = Carried(Heals)) != null;
+                // the last bite stays theirs
+                if (!herb && p.Data.fed < S.eatsBelow) give = Carried(i => Edible(i) && Bag.Count(i) > 1);
+                if (give == null) continue;
+                Data.doing = "care";
+                if (Flat(p.transform.position - transform.position) > 2f)
+                {
+                    Lying = Crouched = false;
+                    Go(p.transform.position, S.walkSpeed * 1.5f);
+                    return true;
+                }
+                Stop();
+                var item = give.item;
+                if (!Bag.Remove(item, 1)) return false;
+                nextTribeCare = Time.time + S.careSeconds;
+                if (herb) p.Data.health = Mathf.Min(S.maxHealth, p.Data.health + S.maxHealth * S.tribeHerbHeals * (0.5f + Skills.Level01(Skill.Hands)));
+                else p.Eat(item.hungerRestore);
+                hands.Swing(true, 0.6f);
+                Tribe.Say("msg.person.cares", Data.name, p.Data.name);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Over the evening meal they show each other one thing: a recipe or a food the other does not know.</summary>
+        private void Teach()
+        {
+            foreach (var p in All)
+            {
+                if (p == this || !SameCamp(p) || Flat(p.transform.position - transform.position) > S.mealRange) continue;
+                bool learned = false;
+                foreach (var id in Book.KnownIds)
+                    if (p.Book != null && p.Book.Learn(id)) { learned = true; break; }
+                if (!learned)
+                    foreach (var id in Data.foods)
+                        if (p.LearnFood(id)) { learned = true; break; }
+                if (!learned) continue;
+                p.Version++;
+                Tribe.Say("msg.person.teaches", Data.name, p.Data.name);
+                return;
+            }
+        }
+
+        private int Has(Vector3 centre, ItemDefinition item) => Bag.Count(item) + Stored(centre, i => i == item);
+
+        private bool SpareShort(Vector3 centre, ItemDefinition item) => S.spares.Contains(item.id) && Stored(centre, i => i == item) < S.spareEach;
+
+        /// <summary>A trip for something the camp has too little of by: a little of everything, for the day it is needed.</summary>
+        private Chore Spare(Vector3 centre)
+        {
+            int from = UnityEngine.Random.Range(0, S.spares.Length);
+            for (int k = 0; k < S.spares.Length; k++)
+            {
+                var item = Items.Get(S.spares[(from + k) % S.spares.Length]);
+                if (item == null || Bag.SpaceFor(item) <= 0 || Has(centre, item) >= S.spareEach) continue;
+                var c = TakeFromLand(centre, S.workRadius, item);
+                if (c != null) return c;
+            }
+            return null;
+        }
+
+        /// <summary>"with you", and what they are busy with.</summary>
+        public string Activity => Loc.Get("person.order." + (int)Data.order) + (string.IsNullOrEmpty(Data.doing) ? "" : ", " + Loc.Get("person.doing." + Data.doing));
+    }
+}

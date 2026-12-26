@@ -193,12 +193,13 @@ namespace LastEmber.AI
 
             var threat = NearestThreat();
             ChooseHeld(threat != null);
-            if (threat != null) { Unpair(); Lying = Crouched = false; Face(threat); return; }
+            if (threat != null) { Data.doing = "danger"; Unpair(); Lying = Crouched = false; Face(threat); return; }
 
             if (Data.fed < S.eatsBelow && !EatFromBag() && Data.order != PersonOrder.Follow) EatFromBasket();
             TribeNight();
-            if (Cares() || Barters()) return;
-            if (Follows) { if (!Helps()) Follow(); }
+            if (Cares()) { Data.doing = "care"; return; }
+            if (Barters() || CaresForTribe()) return;
+            if (Follows) { if (!Helps()) { Data.doing = null; Follow(); } }
             else Settle();
         }
 
@@ -288,10 +289,14 @@ namespace LastEmber.AI
             {
                 Lying = Crouched = false;
                 Go(transform.position + Vector3.ClampMagnitude(homeward, 30f), S.walkSpeed);
+                Data.doing = "home";
                 return;
             }
+            if (KeepsDry()) return;
             if (AtHome && Work(Data.post, S.workRadius)) return;
+            if (OnWatch()) { Patrol(); return; }
             bool rests = GameClock.IsNight;
+            Data.doing = rests ? "sleep" : cold ? "warm" : null;
             var fire = rests || cold ? NearestFire(S.fireRange) : null;
             if (fire != null)
             {
@@ -455,6 +460,7 @@ namespace LastEmber.AI
             if (food != null && Bag.Remove(food, 1)) Eat(food.hungerRestore * S.tribeMealBonus);
             else EatFromBasket(S.tribeMealBonus);
             Data.miseryHours = 0f;
+            Teach();
         }
 
         private void ColdNight(int night)
@@ -509,7 +515,7 @@ namespace LastEmber.AI
             IsDead ? Loc.Format("name.dead", Data.name)
             : Data.visitor && !Data.joined ? Loc.Format("name.person.visitor", Data.name)
             : !Data.joined ? Loc.Get(Data.hurt ? "name.person.hurt" : "name.person.hungry")
-            : Loc.Format("name.person", Data.name, Mathf.RoundToInt(Data.health / S.maxHealth * 100f), Mathf.RoundToInt(Data.fed), Loc.Get("person.order." + (int)Data.order));
+            : Loc.Format("name.person", Data.name, Mathf.RoundToInt(Data.health / S.maxHealth * 100f), Mathf.RoundToInt(Data.fed), Activity);
 
         public string GetActionLabel(PlayerContext p)
         {

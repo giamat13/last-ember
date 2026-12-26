@@ -405,7 +405,7 @@ namespace LastEmber.UI
             var d = who.Data;
             status.text = d.joined
                 ? Loc.Format("person.ui.state", Loc.Get("person.talent." + (int)d.talent), Loc.Get(d.brave ? "person.brave" : "person.careful"),
-                    Mathf.RoundToInt(d.health / TribeSettings.Instance.maxHealth * 100f), Mathf.RoundToInt(d.fed), Loc.Get("person.order." + (int)d.order)) + " " + Loc.Get(PersonBrain.TrustKey(d.trust)) + "."
+                    Mathf.RoundToInt(d.health / TribeSettings.Instance.maxHealth * 100f), Mathf.RoundToInt(d.fed), who.Activity) + " " + Loc.Get(PersonBrain.TrustKey(d.trust)) + "."
                 : d.visitor ? Loc.Get("person.ui.visitor") : Loc.Get(who.Grateful(GameSession.MyKey()) ? "person.ui.grateful" : d.hurt ? "person.ui.needherb" : "person.ui.needfood");
             orders.SetActive(d.joined);
             for (int i = 0; i < jobButtons.Length; i++)
