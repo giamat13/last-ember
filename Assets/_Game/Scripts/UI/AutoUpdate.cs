@@ -178,7 +178,13 @@ namespace LastEmber.UI
             var update = Host(root);
             if (update.installing) return;
             if (!IsNewer(theirs, Application.version))
-                update.Message(Loc.Format("coop.version.older", Application.version), ("menu.back", update.Hide));
+            {
+                // a friend's older game: this one can go back to it
+                if (Supported && IsNewer("v" + Application.version, theirs))
+                    update.Message(Loc.Format("coop.version.older", Application.version, theirs),
+                        ("coop.version.back", () => { update.Hide(); ChooseVersion(root, "v" + theirs); }), ("menu.back", update.Hide));
+                else update.Message(Loc.Format("coop.version.older", Application.version, theirs), ("menu.back", update.Hide));
+            }
             else
                 update.Message(Loc.Format("coop.version.newer", theirs, Application.version),
                     ("update.now", () => { if (Supported) CheckNow(root); else { update.Hide(); Application.OpenURL(Site); } }), ("menu.back", update.Hide));
