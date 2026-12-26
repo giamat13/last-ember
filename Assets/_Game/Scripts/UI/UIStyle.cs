@@ -233,6 +233,33 @@ namespace LastEmber.UI
             return b.Size(w, h);
         }
 
+        /// <summary>
+        /// One of a few, side by side; the chosen one is lit. Returns what repaints it, for when the value changes elsewhere.
+        /// </summary>
+        public static Action Choice(Transform row, string name, string[] labels, Func<int> get, Action<int> set, float w, float h = 44f)
+        {
+            var buttons = new Button[labels.Length];
+            void Paint()
+            {
+                for (int i = 0; i < buttons.Length; i++)
+                {
+                    bool chosen = get() == i;
+                    buttons[i].targetGraphic.color = chosen ? Chosen : new Color(1f, 1f, 1f, 0.2f);
+                    var tint = buttons[i].colors;
+                    tint.normalColor = chosen ? Color.white : new Color(1f, 1f, 1f, 0.45f);
+                    buttons[i].colors = tint;
+                    buttons[i].GetComponentInChildren<TextMeshProUGUI>().color = chosen ? BarkInk : Ink;
+                }
+            }
+            for (int i = 0; i < labels.Length; i++)
+            {
+                int index = i;
+                buttons[i] = Plain(row, name + i, labels[i], () => { set(index); Paint(); }, w, h);
+            }
+            Paint();
+            return Paint;
+        }
+
         /// <summary>The one thing to do here: an ember in a ring.</summary>
         public static Button Go(Transform parent, string name, string label, Action onClick, float w, float h = 68f)
         {

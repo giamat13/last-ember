@@ -6803,8 +6803,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 581783245467648
-    m_Localized: 'Backups are also made by themselves: at every save, every hour
-      of play, when a predator attacks, before an update and before you go back.'
+    m_Localized: 'Also made by themselves: when you start playing, every hour, before
+      danger and before an update.'
     m_Metadata:
       m_Items: []
   - m_Id: 580583896821792
@@ -6889,12 +6889,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 717171456913413
-    m_Localized: 'Automatic: keep {0} of each kind'
+    m_Localized: 'Automatic: keep of each kind'
     m_Metadata:
       m_Items: []
   - m_Id: 717171456913414
-    m_Localized: Older automatic backups are thrown away. The ones you made or named
-      always stay.
+    m_Localized: "\u221E never deletes. Yours and named ones always stay."
     m_Metadata:
       m_Items: []
   - m_Id: 717171456913415
@@ -8106,6 +8105,30 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1082403752685585
     m_Localized: '{0} days'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1083239945908224
+    m_Localized: Limited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1083239996239872
+    m_Localized: Up to, MB a second
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1083239996239873
+    m_Localized: Only at night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1083239996239874
+    m_Localized: Each version has its own worlds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1083239996239875
+    m_Localized: Back up at every save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1083239996239876
+    m_Localized: Sure? Press again
     m_Metadata:
       m_Items: []
   references:

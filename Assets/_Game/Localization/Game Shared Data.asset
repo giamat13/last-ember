@@ -7711,6 +7711,30 @@ MonoBehaviour:
     m_Key: pause.food.days
     m_Metadata:
       m_Items: []
+  - m_Id: 1083239945908224
+    m_Key: update.speed.limited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1083239996239872
+    m_Key: update.speed.upto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1083239996239873
+    m_Key: update.night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1083239996239874
+    m_Key: version.worlds.own
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1083239996239875
+    m_Key: backup.everysave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1083239996239876
+    m_Key: backup.sure
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

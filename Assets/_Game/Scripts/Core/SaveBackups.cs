@@ -36,7 +36,7 @@ namespace LastEmber.Core
     {
         public const int KeptUpdates = 3;
         public const string PictureExtension = ".jpg", NameExtension = ".txt";
-        public static readonly int[] KeepChoices = { 3, 5, 10, 20, 50 };
+        public static readonly int[] KeepChoices = { 3, 5, 10, int.MaxValue }; // the last: never throw any away
         private const string KeepKey = "le.backup.keep";
 
         /// <summary>How many automatic backups of each kind a world keeps (apart, so saving a lot does not push out the older ones).</summary>
@@ -44,6 +44,15 @@ namespace LastEmber.Core
         {
             get => Mathf.Max(1, PlayerPrefs.GetInt(KeepKey, 10));
             set => PlayerPrefs.SetInt(KeepKey, value);
+        }
+
+        private const string EverySaveKey = "le.backup.everysave";
+
+        /// <summary>Also back up each time the game saves (off: at the start, every hour, before danger, updates and going back).</summary>
+        public static bool EverySave
+        {
+            get => PlayerPrefs.GetInt(EverySaveKey, 0) == 1;
+            set => PlayerPrefs.SetInt(EverySaveKey, value ? 1 : 0);
         }
 
         private const string Stamp = "yyyyMMdd-HHmmss-fff";

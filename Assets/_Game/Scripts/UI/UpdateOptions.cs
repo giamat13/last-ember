@@ -16,10 +16,10 @@ namespace LastEmber.UI
         private const string SpeedKey = "le.update.speed";
         private const string SoundKey = "le.update.sound";
         private const int DefaultFrom = 22, DefaultUntil = 7;
-        private const float RowWidth = 820f, ButtonWidth = 260f;
+        private const float RowWidth = 600f, RowHeight = 52f;
 
         /// <summary>Most kilobytes a second; 0 = no limit.</summary>
-        public static readonly int[] Speeds = { 0, 5000, 2000, 1000, 500 };
+        public static readonly int[] Speeds = { 1000, 2000, 5000, 10000 };
 
         public static bool InstallOnQuit { get => Get(OnQuitKey, 0) == 1; set => Set(OnQuitKey, value ? 1 : 0); }
         public static bool OnlyInHours { get => Get(HoursKey, 0) == 1; set => Set(HoursKey, value ? 1 : 0); }
@@ -39,53 +39,55 @@ namespace LastEmber.UI
         private static int Get(string key, int usual) => PlayerPrefs.GetInt(key, usual);
         private static void Set(string key, int value) { PlayerPrefs.SetInt(key, value); PlayerPrefs.Save(); }
 
-        public static void Open(RectTransform root)
+        /// <summary>The choices, as a column of the versions page.</summary>
+        public static void Fill(RectTransform column, RectTransform root, Action close)
         {
-            var overlay = UIFactory.Rect("UpdateOptions", root).Stretch();
-            var shade = UIFactory.Image("Shade", overlay, new Color(0f, 0f, 0f, 0.85f));
-            shade.rectTransform.Stretch();
-            shade.raycastTarget = true;
-            var frame = UIFactory.Panel("Frame", overlay, new Vector2(900f, 640f), Loc.Get("update.options"));
-            void Close() => UnityEngine.Object.Destroy(overlay.gameObject);
-
-            var list = UIFactory.Rect("List", frame);
-            list.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(RowWidth, 420f));
-            UIFactory.VerticalList(list, 14f, TextAnchor.UpperCenter);
-
-            Cycle(list, "update.when", () => Loc.Get(InstallOnQuit ? "update.when.quit" : "update.when.now"), () => InstallOnQuit = !InstallOnQuit);
-
-            GameObject hours = null;
-            Cycle(list, "update.hours", () => Loc.Get(OnlyInHours ? "update.hours.only" : "update.hours.any"),
-                () => { OnlyInHours = !OnlyInHours; hours.SetActive(OnlyInHours); });
-            var row = UIFactory.Row(list, Loc.Get("update.hours.between"), RowWidth);
-            hours = row.parent.gameObject;
-            Clicker(row, () => Clock(From), () => From++, 126f);
-            Clicker(row, () => Clock(Until), () => Until++, 126f);
-            hours.SetActive(OnlyInHours);
-
-            Cycle(list, "update.speed", () => Speed == 0 ? Loc.Get("update.speed.none") : Loc.Format("update.speed.max", (Speed / 1000f).ToString("0.#")),
-                () => Speed = Speeds[(Array.IndexOf(Speeds, Speed) + 1) % Speeds.Length]);
-            Cycle(list, "update.sound", () => Loc.Get(Sound ? "settings.on" : "settings.off"), () => Sound = !Sound);
-
-            var back = UIFactory.Row(list, Loc.Get("update.back"), RowWidth);
-            UIFactory.Button("GoBack", back, Loc.Get("update.back.button"), () => { Close(); AutoUpdate.GoBack(root); }, ButtonWidth, 40f, 20f);
-            if (AutoUpdate.Portable)
+            UIStyle.Heading(column, Loc.Get("update.options")).Size(RowWidth, 40f);
+            string[] offOn = { Loc.Get("settings.off"), Loc.Get("settings.on") };
+            if (!GameVersions.Pinned) // a version kept as it is does not update
             {
-                var move = UIFactory.Row(list, Loc.Get("update.move"), RowWidth);
-                UIFactory.Button("Move", move, Loc.Get("update.move.yes"), () => { Close(); AutoUpdate.OfferInstalled(root); }, ButtonWidth, 40f, 20f);
-            }
+                GameObject much = null;
+                UIStyle.Choice(Line(column, "update.speed"), "Limit", new[] { Loc.Get("update.speed.none"), Loc.Get("update.speed.limited") },
+                    () => Speed == 0 ? 0 : 1, i => { Speed = i == 0 ? 0 : Speed == 0 ? Speeds[1] : Speed; much.SetActive(i == 1); }, 140f);
+                var row = Line(column, "update.speed.upto");
+                much = row.gameObject;
+                UIStyle.Choice(row, "Speed", Array.ConvertAll(Speeds, v => (v / 1000).ToString()), () => Array.IndexOf(Speeds, Speed), i => Speed = Speeds[i], 68f);
+                much.SetActive(Speed != 0);
 
-            WhatsNew.Place(UIFactory.Button("Close", frame, Loc.Get("menu.back"), Close, 260f, 56f, 22f), 0.5f, 0f, 30f, 260f);
-            NewsGallery.Create(frame, Array.Empty<NewsPicture>(), Close); // Esc
+                GameObject hours = null;
+                UIStyle.Choice(Line(column, "update.night"), "Night", offOn, () => OnlyInHours ? 1 : 0, i => { OnlyInHours = i == 1; hours.SetActive(i == 1); }, 90f);
+                var between = Line(column, "update.hours.between");
+                hours = between.gameObject;
+                Clicker(between, () => Clock(From), () => From++);
+                Clicker(between, () => Clock(Until), () => Until++);
+                hours.SetActive(OnlyInHours);
+
+                UIStyle.Choice(Line(column, "update.when"), "When", new[] { Loc.Get("update.when.now"), Loc.Get("update.when.quit") },
+                    () => InstallOnQuit ? 1 : 0, i => InstallOnQuit = i == 1, 140f);
+                UIStyle.Choice(Line(column, "update.sound"), "Sound", offOn, () => Sound ? 1 : 0, i => Sound = i == 1, 90f);
+            }
+            UIStyle.Choice(Line(column, "version.worlds.own"), "Own", offOn, () => GameVersions.OwnWorlds ? 1 : 0, i => GameVersions.OwnWorlds = i == 1, 90f);
+            if (GameVersions.Pinned) return;
+            var buttons = UIStyle.Row(column, RowWidth, 60f);
+            UIStyle.BarkButton(buttons, "CheckUpdates", Loc.Get("update.check"), () => { close(); AutoUpdate.CheckNow(root); }, 260f);
+            UIStyle.Plain(buttons, "GoBack", Loc.Get("update.back.button"), () => { close(); AutoUpdate.GoBack(root); }, 220f);
+            if (AutoUpdate.Portable)
+                UIStyle.Plain(column, "Move", Loc.Get("update.move.yes"), () => { close(); AutoUpdate.OfferInstalled(root); }, 220f);
         }
 
-        private static void Cycle(Transform list, string labelKey, Func<string> text, Action next) =>
-            Clicker(UIFactory.Row(list, Loc.Get(labelKey), RowWidth), text, next, ButtonWidth);
+        private static RectTransform Line(RectTransform column, string key)
+        {
+            var row = UIStyle.Row(column, RowWidth, RowHeight, 6f);
+            var label = UIStyle.Words(row, Loc.Get(key), 18f, UIStyle.Ink, TextAlignmentOptions.MidlineLeft);
+            label.Size(270f, RowHeight);
+            label.textWrappingMode = TextWrappingModes.Normal;
+            return row;
+        }
 
-        private static void Clicker(Transform row, Func<string> text, Action next, float width)
+        private static void Clicker(Transform row, Func<string> text, Action next)
         {
             Button button = null;
-            button = UIFactory.Button("Choice", row, text(), () => { next(); button.SetLabel(text()); }, width, 40f, 20f);
+            button = UIStyle.Plain(row, "Hour", text(), () => { next(); button.SetLabel(text()); }, 110f);
         }
     }
 }

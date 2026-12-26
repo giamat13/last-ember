@@ -88,6 +88,7 @@ namespace LastEmber.Core
             if (kind == BackupKind.Save && sinceHourly > hourlyBackupMinutes * 60f) kind = BackupKind.Hourly;
             if (kind == BackupKind.Hourly) sinceHourly = 0f;
             WorldPictures.Take(WorldLibrary.FolderOf(world.id), player, kind == BackupKind.Danger);
+            if (kind == BackupKind.Save && !SaveBackups.EverySave) return true; // the picture is still wanted by the world list
             var backup = WorldLibrary.BackUp(world.id, kind);
             return kind != BackupKind.Manual || backup == SaveResult.Ok;
         }

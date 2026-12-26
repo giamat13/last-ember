@@ -53,7 +53,7 @@ namespace LastEmber.UI
             loading.rectTransform.Anchor(Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(72f, 34f), new Vector2(1100f, 80f));
 
             settings = SettingsPanel.Create(root, HideSettings);
-            if (AutoUpdate.Supported) settings.AddUpdateRows(GameVersions.Pinned ? null : () => AutoUpdate.CheckNow(root), GameVersions.Pinned ? null : () => UpdateOptions.Open(root), () => AutoUpdate.ChooseVersion(root));
+            if (AutoUpdate.Supported) settings.AddUpdateRows(() => AutoUpdate.ChooseVersion(root));
             MenuConsole.Add(root); // debug: the christmas command works here too
             ShowMain();
 

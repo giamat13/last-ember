@@ -22,15 +22,12 @@ namespace LastEmber.UI
         private Func<SaveResult> backUp;
         private Action<string> restore;
         private Action worldAdded;
-        private RectTransform panel;
         private readonly List<Texture2D> pictures = new List<Texture2D>();
 
         public static BackupsWindow Open(Transform parent, WorldRecord world, Func<SaveResult> backUp, Action<string> restore, string message = "", Action worldAdded = null)
         {
             var root = UIFactory.Rect("BackupsWindow", parent).Stretch();
-            var shade = UIFactory.Image("Shade", root, new Color(0f, 0f, 0f, 0.72f));
-            shade.rectTransform.Stretch();
-            shade.raycastTarget = true;
+            UIStyle.ShadeFull(root);
             var window = root.gameObject.AddComponent<BackupsWindow>();
             window.worldId = world.id;
             window.worldName = world.name;
@@ -39,13 +36,6 @@ namespace LastEmber.UI
             window.worldAdded = worldAdded;
             window.ShowList(message);
             return window;
-        }
-
-        private void NewPanel(string title, Vector2 size)
-        {
-            if (panel) Destroy(panel.gameObject);
-            ForgetPictures();
-            panel = UIFactory.Panel("BackupsPanel", transform, size, title);
         }
 
         private void ForgetPictures()
@@ -58,81 +48,123 @@ namespace LastEmber.UI
 
         private void Close() => Destroy(gameObject);
 
-        private const float ListWidth = 1420f, RowHeight = 118f;
-        private const int BagShown = 6; // kinds of items named in a row
+        private const int BagShown = 6; // kinds of items named
+        private RectTransform stage;
+        private string chosen;          // the backup on the skin, by its file
+        private string asking;          // "restore" or "delete": the next press of that button does it
+        private bool naming;
 
         private void ShowList(string message)
         {
-            NewPanel(Loc.Get("backup.title"), new Vector2(1500f, 940f));
-            Line(worldName, 24f, UIFactory.Ink, -86f, 34f);
-            Line(message != "" ? message : Loc.Get("backup.help"), 18f, message != "" ? UIFactory.Ember : UIFactory.InkDim, -120f, 48f);
-
-            var image = UIFactory.Image("Viewport", panel, new Color(0f, 0f, 0f, 0.2f));
-            image.raycastTarget = true; // catches the wheel
-            var viewport = image.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 108f), new Vector2(ListWidth + 20f, 654f));
-            viewport.gameObject.AddComponent<RectMask2D>();
-            var list = UIFactory.Rect("List", viewport).Anchor(new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
-            UIFactory.VerticalList(list, 6f, TextAnchor.UpperCenter);
-            list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
-            scroll.viewport = viewport;
-            scroll.content = list;
-            scroll.horizontal = false;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 45f;
+            if (stage) { stage.gameObject.SetActive(false); Destroy(stage.gameObject); }
+            ForgetPictures();
+            stage = UIStyle.Stage(transform);
+            UIStyle.Head(stage, Loc.Get("backup.button"), worldName + "  ·  " + Loc.Get("backup.help"));
+            UIStyle.Plain(stage, "Back", Loc.Get("menu.back"), Close, 140f).At(1396f, 48f, 140f, 44f);
 
             var backups = WorldLibrary.Backups(worldId);
-            if (backups.Count == 0) Sized(UIFactory.Text("None", list, Loc.Get("backup.none"), 22f, UIFactory.InkDim).rectTransform, 80f);
+            if (backups.All(b => b.path != chosen)) chosen = backups.Count > 0 ? backups[0].path : null;
+            var list = UIStyle.Scroll(stage, 64f, 160f, 830f, 500f, 8f);
+            if (backups.Count == 0) UIStyle.Words(list, Loc.Get("backup.none"), 22f, UIStyle.Dim).Size(800f, 80f);
             foreach (var backup in backups) Row(list, backup);
 
-            var footer = UIFactory.Rect("Footer", panel).Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(ListWidth, 58f));
-            UIFactory.HorizontalList(footer, 14f, TextAnchor.MiddleCenter);
-            UIFactory.Button("BackUpNow", footer, Loc.Get("backup.now"), () =>
-                ShowList(Loc.Get(backUp() == SaveResult.Ok ? "backup.done" : "backup.failed")), 300f, 56f, 22f);
-            UIFactory.Button("Keep", footer, Loc.Format("backup.keep", SaveBackups.Kept), CycleKept, 420f, 56f, 20f);
-            UIFactory.Button("Back", footer, Loc.Get("menu.back"), Close, 220f, 56f, 22f);
+            var foot = UIStyle.Stack(UIStyle.Box("Foot", stage, 64f, 675f, 830f, 200f), 6f);
+            var now = UIStyle.Row(foot, 830f, 60f);
+            UIStyle.BarkButton(now, "BackUpNow", Loc.Get("backup.now"), () =>
+                ShowList(Loc.Get(backUp() == SaveResult.Ok ? "backup.done" : "backup.failed")), 260f);
+            UIStyle.Words(now, message, 18f, UIStyle.Moss, TextAlignmentOptions.MidlineLeft).Size(550f, 60f);
+
+            var keep = Setting(foot, "backup.keep");
+            UIStyle.Choice(keep, "Keep", SaveBackups.KeepChoices.Select(n => n == int.MaxValue ? "∞" : n.ToString()).ToArray(),
+                () => Array.IndexOf(SaveBackups.KeepChoices, SaveBackups.Kept), i => SaveBackups.Kept = SaveBackups.KeepChoices[i], 70f);
+            UIStyle.Choice(Setting(foot, "backup.everysave"), "EverySave", new[] { Loc.Get("settings.off"), Loc.Get("settings.on") },
+                () => SaveBackups.EverySave ? 1 : 0, i => SaveBackups.EverySave = i == 1, 90f);
             float megabytes = SaveBackups.Size(WorldLibrary.BackupFolder(worldId)) / 1048576f;
-            var size = UIFactory.Text("Size", footer, Loc.Format("backup.size", megabytes.ToString("0.0", CultureInfo.InvariantCulture)), 19f, UIFactory.InkDim, TextAlignmentOptions.Center);
-            size.rectTransform.sizeDelta = new Vector2(300f, 56f);
+            UIStyle.Words(foot, Loc.Format("backup.size", megabytes.ToString("0.0", CultureInfo.InvariantCulture)) + "  ·  " + Loc.Get("backup.keep.help"), 16f, UIStyle.Dim).Size(830f, 44f);
+
+            foreach (var backup in backups)
+                if (backup.path == chosen) Detail(backup);
         }
 
-        /// <summary>The next choice of how many to keep. Fewer only takes effect (throws old ones away) at the next backup.</summary>
-        private void CycleKept()
+        private static RectTransform Setting(RectTransform foot, string key)
         {
-            int next = Array.FindIndex(SaveBackups.KeepChoices, n => n > SaveBackups.Kept);
-            SaveBackups.Kept = SaveBackups.KeepChoices[Mathf.Max(0, next)];
-            ShowList(Loc.Get("backup.keep.help"));
+            var row = UIStyle.Row(foot, 830f, 46f, 6f);
+            UIStyle.Words(row, Loc.Get(key), 19f, UIStyle.Ink, TextAlignmentOptions.MidlineLeft).Size(430f, 46f);
+            return row;
+        }
+
+        private static string When(SaveBackup backup) =>
+            Loc.Format("backup.row", backup.atUtc.ToLocalTime().ToString("d MMM yyyy  HH:mm", CultureInfo.InvariantCulture), backup.day);
+
+        private static string Title(SaveBackup backup) =>
+            backup.name == "" ? When(backup) : $"<noparse>{backup.name.Replace("</noparse>", "")}</noparse>";
+
+        private static string Details(SaveBackup backup)
+        {
+            string kind = Loc.Get(backup.kind == BackupKind.Restore ? "backup.undo" : "backup." + backup.kind.ToString().ToLowerInvariant());
+            return Loc.Format("backup.details", Loc.Get("season." + backup.season.ToString().ToLowerInvariant()), Mathf.RoundToInt(backup.health), kind);
         }
 
         private void Row(RectTransform list, SaveBackup backup)
         {
-            string when = backup.atUtc.ToLocalTime().ToString("d MMM yyyy  HH:mm", CultureInfo.InvariantCulture);
-            string label = Loc.Format("backup.row", when, backup.day);
-            string title = backup.name == "" ? label : $"<noparse>{backup.name.Replace("</noparse>", "")}</noparse>  <size=80%><color=#EDE3D18C>{label}</color></size>";
-            var row = Sized(UIFactory.Image("Backup", list, new Color(1f, 1f, 1f, 0.05f)).rectTransform, RowHeight);
-
-            var frame = UIFactory.Image("PictureFrame", row, new Color(0f, 0f, 0f, 0.35f)).rectTransform
-                .Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(181f, 102f));
+            var button = UIStyle.Plain(list, "Backup", "", () => { chosen = backup.path; asking = null; naming = false; ShowList(""); }, 810f, 108f);
+            if (backup.path == chosen) button.targetGraphic.color = new Color(UIStyle.Chosen.r, UIStyle.Chosen.g, UIStyle.Chosen.b, 0.45f);
             var picture = WorldPictures.LoadFile(backup.PicturePath);
-            if (picture)
-            {
-                pictures.Add(picture);
-                var shown = UIFactory.Rect("Picture", frame).Stretch().gameObject.AddComponent<RawImage>();
-                shown.texture = picture;
-                shown.raycastTarget = false;
-            }
-
-            string kind = Loc.Get(backup.kind == BackupKind.Restore ? "backup.undo" : "backup." + backup.kind.ToString().ToLowerInvariant());
-            string details = Loc.Format("backup.details", Loc.Get("season." + backup.season.ToString().ToLowerInvariant()), Mathf.RoundToInt(backup.health), kind);
-            var text = UIFactory.Text("Details", row, $"{title}\n<size=80%>{details}\n<color=#EDE3D18C>{BagText(backup)}</color></size>", 21f, UIFactory.Ink, TextAlignmentOptions.MidlineLeft);
-            text.rectTransform.Anchor(Vector2.zero, Vector2.one, new Vector2(0f, 0.5f), new Vector2(206f, 0f), new Vector2(-206f - 590f, 0f));
+            if (picture) pictures.Add(picture);
+            UIStyle.Picture(button.transform, picture, 160f, 90f).transform.parent.GetComponent<RectTransform>().At(10f, 9f, 160f, 90f);
+            var text = UIStyle.Words(button.transform, $"{Title(backup)}\n<size=80%><color=#b3a48c>{(backup.name == "" ? Details(backup) : When(backup))}</color></size>", 21f, UIStyle.Ink, TextAlignmentOptions.MidlineLeft);
+            text.At(190f, 10f, 600f, 88f);
             text.overflowMode = TextOverflowModes.Ellipsis;
+        }
 
-            RowButton(row, "Restore", "backup.restore", -396f, 26f, () => Confirm(label, "backup.confirm", "backup.restore", () => { Close(); restore(backup.path); }));
-            RowButton(row, "AsNew", "backup.asnew", -396f, -26f, () => OpenAsNew(backup));
-            RowButton(row, "Name", "backup.name", -202f, 26f, () => AskName(backup, label));
-            RowButton(row, "Export", "backup.export", -202f, -26f, () => Export(backup));
-            RowButton(row, "Delete", "backup.delete", -8f, 0f, () => Confirm(label, "backup.delete.confirm", "backup.delete", () => Delete(backup)));
+        // The skin on the right: the chosen backup and what can be done with it.
+        private void Detail(SaveBackup backup)
+        {
+            var hide = UIStyle.Hide(stage, 950f, 140f, 600f, 720f, 8f);
+            UIStyle.Picture(hide, WorldPictureOf(backup), 468f, 220f);
+            if (naming)
+            {
+                var input = UIStyle.Input(hide, "Name", Loc.Get("backup.name.placeholder"), 468f);
+                input.characterLimit = 60;
+                input.text = backup.name;
+                input.Size(468f, 52f);
+                input.ActivateInputField();
+                var buttons = UIStyle.Row(hide, 468f, 52f);
+                UIStyle.Plain(buttons, "Yes", Loc.Get("menu.save"), () =>
+                {
+                    naming = false;
+                    ShowList(SaveBackups.Rename(backup.path, input.text) ? "" : Loc.Get("backup.failed"));
+                }, 200f);
+                UIStyle.Plain(buttons, "No", Loc.Get("menu.back"), () => { naming = false; ShowList(""); }, 160f);
+                return;
+            }
+            UIStyle.Heading(hide, Title(backup)).Size(468f, 36f);
+            UIStyle.Words(hide, $"{When(backup)}\n{Details(backup)}\n{BagText(backup)}", 17f, UIStyle.Dim).Size(468f, 92f);
+            UIStyle.Go(hide, "Restore", Loc.Get(asking == "restore" ? "backup.sure" : "backup.restore"), () =>
+            {
+                if (asking != "restore") { asking = "restore"; ShowList(Loc.Get("backup.confirm")); return; }
+                Close();
+                restore(backup.path);
+            }, 340f, 60f);
+            var row = UIStyle.Row(hide, 468f, 44f, 8f);
+            UIStyle.Plain(row, "AsNew", Loc.Get("backup.asnew"), () => OpenAsNew(backup), 230f);
+            UIStyle.Plain(row, "Export", Loc.Get("backup.export"), () => Export(backup), 230f);
+            var other = UIStyle.Row(hide, 468f, 44f, 8f);
+            UIStyle.Plain(other, "Name", Loc.Get("backup.name"), () => { naming = true; asking = null; ShowList(""); }, 230f);
+            var delete = UIStyle.Plain(other, "Delete", Loc.Get(asking == "delete" ? "backup.sure" : "backup.delete"), () =>
+            {
+                if (asking != "delete") { asking = "delete"; ShowList(Loc.Get("backup.delete.confirm")); return; }
+                asking = null;
+                Delete(backup);
+            }, 230f);
+            delete.GetComponentInChildren<TextMeshProUGUI>().color = UIStyle.Blood;
+        }
+
+        private Texture2D WorldPictureOf(SaveBackup backup)
+        {
+            var picture = WorldPictures.LoadFile(backup.PicturePath);
+            if (picture) pictures.Add(picture);
+            return picture;
         }
 
         private static string BagText(SaveBackup backup)
@@ -171,46 +203,6 @@ namespace LastEmber.UI
             if (!gone || world == null) return;
             try { await CloudBackups.Delete(world, backup.path); }
             catch (CloudException e) { Debug.LogWarning("The cloud keeps the deleted backup: " + e.Message); }
-        }
-
-        private void AskName(SaveBackup backup, string label)
-        {
-            NewPanel(Loc.Get("backup.name.title"), new Vector2(820f, 380f));
-            Line(label, 20f, UIFactory.InkDim, -90f, 34f);
-            var input = UIFactory.InputField("Name", panel, Loc.Get("backup.name.placeholder"), 640f, 58f, 24f);
-            input.characterLimit = 60;
-            input.text = backup.name;
-            input.GetComponent<RectTransform>().Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(640f, 58f));
-            WhatsNew.Place(UIFactory.Button("Yes", panel, Loc.Get("menu.save"), () =>
-                ShowList(SaveBackups.Rename(backup.path, input.text) ? "" : Loc.Get("backup.failed")), 240f, 56f, 22f), 0.5f, -130f, 30f, 240f);
-            WhatsNew.Place(UIFactory.Button("No", panel, Loc.Get("menu.back"), () => ShowList(""), 240f, 56f, 22f), 0.5f, 130f, 30f, 240f);
-            input.ActivateInputField();
-        }
-
-        private static void RowButton(RectTransform row, string name, string key, float x, float y, Action click) =>
-            UIFactory.Button(name, row, Loc.Get(key), click, 186f, 46f, 18f).GetComponent<RectTransform>()
-                .Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(x, y), new Vector2(186f, 46f));
-
-        private void Confirm(string label, string questionKey, string yesKey, Action yes)
-        {
-            NewPanel(Loc.Get(yesKey), new Vector2(820f, 380f));
-            var text = UIFactory.Text("Question", panel, label + "\n\n" + Loc.Get(questionKey), 22f, UIFactory.Ink, TextAlignmentOptions.Center);
-            text.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 8f), new Vector2(740f, 160f));
-            WhatsNew.Place(UIFactory.Button("Yes", panel, Loc.Get(yesKey), yes, 240f, 56f, 22f), 0.5f, -130f, 30f, 240f);
-            WhatsNew.Place(UIFactory.Button("No", panel, Loc.Get("menu.back"), () => ShowList(""), 240f, 56f, 22f), 0.5f, 130f, 30f, 240f);
-        }
-
-        private void Line(string text, float size, Color color, float y, float height) =>
-            UIFactory.Text("Line", panel, text, size, color, TextAlignmentOptions.Center).rectTransform
-                .Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(1300f, height));
-
-        private static RectTransform Sized(RectTransform rect, float height)
-        {
-            rect.sizeDelta = new Vector2(ListWidth, height);
-            var size = rect.gameObject.AddComponent<LayoutElement>();
-            size.preferredWidth = ListWidth;
-            size.preferredHeight = height;
-            return rect;
         }
     }
 }

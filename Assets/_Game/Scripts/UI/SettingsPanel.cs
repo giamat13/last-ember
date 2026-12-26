@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,13 +16,12 @@ namespace LastEmber.UI
     /// </summary>
     public class SettingsPanel : MonoBehaviour
     {
-        private readonly List<Button> levelButtons = new List<Button>();
         private Slider renderScale, viewDistance, grass;
         private LearnEmberSettingsPanel learnSettings;
         private TextMeshProUGUI renderScaleValue, viewDistanceValue, grassValue, info;
         private Action onBack;
 
-        private readonly List<(Button button, Func<bool> on)> choices = new List<(Button, Func<bool>)>();
+        private readonly List<Action> repaint = new List<Action>();
         private readonly List<(RectTransform page, Button tab)> pages = new List<(RectTransform, Button)>();
         private RectTransform stage, gamePage, tabs;
         private const float PageWidth = 1000f, RowHeight = 54f;
@@ -46,13 +46,7 @@ namespace LastEmber.UI
 
             var graphics = Page("settings.graphics");
             var levels = Line(graphics, "settings.graphics");
-            for (int i = 0; i < 4; i++)
-            {
-                int level = i;
-                var b = UIStyle.Plain(levels, "Level" + i, Loc.Get("quality." + QualityManager.LevelNames[i]), () => SetLevel(level), 110f);
-                levelButtons.Add(b);
-                choices.Add((b, () => Q.Level == level));
-            }
+            repaint.Add(UIStyle.Choice(levels, "Level", QualityManager.LevelNames.Select(n => Loc.Get("quality." + n)).ToArray(), () => Q != null ? Q.Level : -1, SetLevel, 110f));
             var rs = Line(graphics, "settings.renderscale");
             renderScale = UIFactory.Slider("RenderScale", rs, 0.5f, 1f, 1f, v => { Q.RenderScaleOverride = v; Refresh(); }, 360f);
             renderScaleValue = ValueLabel(rs);
@@ -135,13 +129,8 @@ namespace LastEmber.UI
 
         private void OnOff(RectTransform page, string key, string name, Func<bool> get, Action<bool> set)
         {
-            var row = Line(page, key);
-            foreach (bool value in new[] { false, true })
-            {
-                bool v = value;
-                var b = UIStyle.Plain(row, name + (v ? "On" : "Off"), Loc.Get(v ? "settings.on" : "settings.off"), () => { set(v); Refresh(); }, 110f);
-                choices.Add((b, () => get() == v));
-            }
+            repaint.Add(UIStyle.Choice(Line(page, key), name, new[] { Loc.Get("settings.off"), Loc.Get("settings.on") },
+                () => Q != null && get() ? 1 : 0, i => { set(i == 1); Refresh(); }, 110f));
         }
 
         private TutorialPanel guide;
@@ -158,20 +147,9 @@ namespace LastEmber.UI
             row.SetAsFirstSibling();
         }
 
-        /// <summary>Main menu only, where the game updates itself: the version, a check now, and when to install.</summary>
-        public void AddUpdateRows(Action check, Action options, Action choose)
-        {
-            var page = Page("settings.tab.updates");
-            var version = UIStyle.Row(page, PageWidth, RowHeight, 8f);
-            UIStyle.Words(version, Loc.Format("update.version", Application.version), 21f, UIStyle.Ink, TextAlignmentOptions.MidlineLeft).Size(480f, RowHeight);
-            UIStyle.Plain(version, "ChooseVersion", Loc.Get("version.change"), choose, 240f);
-            if (check != null) // not a version kept as it is
-            {
-                UIStyle.Plain(version, "CheckUpdates", Loc.Get("update.check"), check, 260f);
-                UIStyle.Plain(Line(page, "update.options"), "UpdateOptions", Loc.Get("settings.configure"), options, 240f);
-            }
-            Show(0);
-        }
+        /// <summary>Main menu only, where the game updates itself: a line that opens the page of versions.</summary>
+        public void AddUpdateRows(Action choose) =>
+            UIStyle.MenuLine(tabs, "Updates", Loc.Get("settings.tab.updates"), choose, 340f, 50f, 30f);
 
         private static TextMeshProUGUI ValueLabel(Transform row)
         {
@@ -210,16 +188,7 @@ namespace LastEmber.UI
         public void Refresh()
         {
             if (Q == null || renderScale == null) return;
-            foreach (var (button, on) in choices)
-            {
-                bool chosen = on();
-                button.targetGraphic.color = chosen ? UIStyle.Chosen : new Color(1f, 1f, 1f, 0.2f);
-                var tint = button.colors;
-                tint.normalColor = chosen ? Color.white : new Color(1f, 1f, 1f, 0.45f);
-                button.colors = tint;
-                var label = button.GetComponentInChildren<TextMeshProUGUI>();
-                label.color = chosen ? UIStyle.BarkInk : UIStyle.Ink;
-            }
+            foreach (var paint in repaint) paint();
             float rsv = Q.RenderScaleOverride > 0f ? Q.RenderScaleOverride : Q.Profile.renderScale;
             renderScale.SetValueWithoutNotify(rsv);
             renderScaleValue.text = Mathf.RoundToInt(rsv * 100f) + "%";

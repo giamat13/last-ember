@@ -24,7 +24,6 @@ namespace LastEmber.UI
         private const string PinFile = "pinned.txt";      // in a version's folder: it stays that version. Holds the main game's exe
         private const string Company = "GIAMAT13", Product = "Last Ember", Exe = "Last Ember.exe";
         private const string UninstallKey = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{2C4E0B0D-7F0B-4B0C-9C57-3B1E6A0F15E4}_is1"; // AppId in LastEmber.iss
-        private const float RowWidth = 900f, ButtonWidth = 230f;
 
         private static string Local => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         private static string Root => Path.Combine(Local, "Last Ember Versions");
@@ -187,49 +186,24 @@ namespace LastEmber.UI
         public static IEnumerator Choose(RectTransform root)
         {
             var overlay = UIFactory.Rect("GameVersions", root).Stretch();
-            var shade = UIFactory.Image("Shade", overlay, new Color(0f, 0f, 0f, 0.85f));
-            shade.rectTransform.Stretch();
-            shade.raycastTarget = true;
-            var frame = UIFactory.Panel("Frame", overlay, new Vector2(1000f, 860f), Loc.Get("version.title"));
+            UIStyle.ShadeFull(overlay);
+            var stage = UIStyle.Stage(overlay);
             void Close() => UnityEngine.Object.Destroy(overlay.gameObject);
-
-            var top = UIFactory.Rect("Top", frame).Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -86f), new Vector2(RowWidth, 50f));
-            var message = UIFactory.Text("Message", frame, Loc.Get("update.checking"), 19f, UIFactory.InkDim);
-            message.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(RowWidth, 56f));
-            string Help() => Loc.Get(OwnWorlds ? "version.own.help" : "version.shared.help");
-            var share = UIFactory.Row(top, Loc.Get("version.worlds"), RowWidth);
-            Button shared = null;
-            shared = UIFactory.Button("Own", share, Loc.Get(OwnWorlds ? "version.own" : "version.shared"), () =>
-            {
-                OwnWorlds = !OwnWorlds;
-                shared.SetLabel(Loc.Get(OwnWorlds ? "version.own" : "version.shared"));
-                message.text = Help();
-            }, 330f, 40f, 19f);
-
-            var image = UIFactory.Image("Viewport", frame, new Color(0f, 0f, 0f, 0.2f));
-            image.raycastTarget = true; // catches the wheel
-            var viewport = image.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 108f), new Vector2(RowWidth + 20f, 548f));
-            viewport.gameObject.AddComponent<RectMask2D>();
-            var list = UIFactory.Rect("List", viewport).Anchor(new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
-            UIFactory.VerticalList(list, 8f, TextAnchor.UpperCenter);
-            list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
-            scroll.viewport = viewport;
-            scroll.content = list;
-            scroll.horizontal = false;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 45f;
-            WhatsNew.Place(UIFactory.Button("Close", frame, Loc.Get("menu.back"), Close, 260f, 56f, 22f), 0.5f, 0f, 30f, 260f);
-            NewsGallery.Create(frame, Array.Empty<NewsPicture>(), Close); // Esc
+            UIStyle.Head(stage, Loc.Get("version.title"), Loc.Format("version.now", Application.version));
+            UIStyle.Plain(stage, "Close", Loc.Get("menu.back"), Close, 140f).At(1396f, 48f, 140f, 44f);
+            NewsGallery.Create(overlay, Array.Empty<NewsPicture>(), Close); // Esc
+            var message = UIStyle.Words(stage, Loc.Get("update.checking"), 18f, UIStyle.Dim);
+            message.At(64f, 150f, 720f, 30f);
+            var list = UIStyle.Scroll(stage, 64f, 190f, 720f, 650f, 8f);
+            UpdateOptions.Fill(UIStyle.Stack(UIStyle.Box("Options", stage, 900f, 180f, 600f, 660f), 6f), root, Close);
 
             AutoUpdate.Release[] all = null;
             yield return WhatsNew.Ask(found => all = found, true);
             if (!overlay) yield break;
-            message.text = all == null ? Loc.Get("update.offline") : Help();
+            message.text = all == null ? Loc.Get("update.offline") : "";
 
-            var now = UIFactory.Row(list, Loc.Format("version.now", Application.version), RowWidth);
             if (Pinned && MainExe() is string main)
-                UIFactory.Button("Main", now, Loc.Get("version.main"), () => Open(main, ""), 330f, 40f, 19f);
+                UIStyle.BarkButton(list, "Main", Loc.Get("version.main"), () => Open(main, ""), 420f);
 
             var tags = WhatsNew.UpTo(all, "9999.0").ToDictionary(r => r.tag_name, r => r);
             var here = Directory.Exists(Root) ? Directory.GetDirectories(Root).Select(Path.GetFileName).Where(IsHere) : Enumerable.Empty<string>();
@@ -239,9 +213,10 @@ namespace LastEmber.UI
                 tags.TryGetValue(tag, out var release);
                 var zip = release != null ? AutoUpdate.ZipOf(release) : null;
                 if (!IsHere(tag) && zip == null) continue;
-                var row = UIFactory.Row(list, Loc.Format("update.version", tag.TrimStart('v')), RowWidth);
-                if (IsHere(tag)) UIFactory.Button("Play", row, Loc.Get("version.play"), () => { Close(); Ask(root, tag); }, ButtonWidth, 40f, 19f);
-                else UIFactory.Button("Get", row, Loc.Format("version.get", zip.size / 1000000), () => { Close(); AutoUpdate.Get(root, release); }, ButtonWidth, 40f, 19f);
+                var row = UIStyle.Row(list, 700f, 52f);
+                UIStyle.Words(row, Loc.Format("update.version", tag.TrimStart('v')), 21f, UIStyle.Ink, TextAlignmentOptions.MidlineLeft).Size(420f, 52f);
+                if (IsHere(tag)) UIStyle.Plain(row, "Play", Loc.Get("version.play"), () => { Close(); Ask(root, tag); }, 260f);
+                else UIStyle.Plain(row, "Get", Loc.Format("version.get", zip.size / 1000000), () => { Close(); AutoUpdate.Get(root, release); }, 260f);
             }
         }
 
