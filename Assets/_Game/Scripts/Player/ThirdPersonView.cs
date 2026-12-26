@@ -1,4 +1,4 @@
-using LastEmber.Core;
+﻿using LastEmber.Core;
 using UnityEngine;
 
 namespace LastEmber.Player
@@ -17,8 +17,8 @@ namespace LastEmber.Player
         [Header("Character creator: whole body .. face")]
         [SerializeField] private float bodyAimHeight = 0.95f;
         [SerializeField] private Vector2 bodyDistance = new Vector2(2.15f, 0.48f);
-        [Tooltip("Sideways shift of the camera, so the character stands right of the menus.")]
-        [SerializeField] private Vector2 sideShift = new Vector2(0.62f, 0.14f);
+        [Tooltip("Sideways shift of the camera, so the character stands between the menus.")]
+        [SerializeField] private Vector2 creatorShift = new Vector2(-0.2f, -0.04f);
         [SerializeField] private float faceAimUp = -0.04f;
         [SerializeField, Min(0.1f)] private float zoomSpeed = 6f;
         [SerializeField, Min(0f)] private float wallMargin = 0.2f;
@@ -113,7 +113,7 @@ namespace LastEmber.Player
             Vector3 aim = transform.position + Vector3.up * bodyAimHeight;
             if (model != null && model.Head != null) aim = Vector3.Lerp(aim, model.FacePoint + Vector3.up * faceAimUp, closeNow);
             if (model != null) model.transform.localRotation = Quaternion.Euler(0f, creatorTurn, 0f);
-            Vector3 side = facing * Vector3.right * Mathf.Lerp(sideShift.x, sideShift.y, closeNow);
+            Vector3 side = facing * Vector3.right * Mathf.Lerp(creatorShift.x, creatorShift.y, closeNow);
             Vector3 want = aim + side + facing * Vector3.forward * Mathf.Lerp(bodyDistance.x, bodyDistance.y, closeNow);
             cam.position = Clear(aim + side, want);
             cam.rotation = Quaternion.LookRotation(facing * Vector3.back);

@@ -238,7 +238,7 @@ namespace LastEmber.Core
             {"coop.told", "You told {0} all you know"},
             {"coop.heard", "{0} told you {1} new things"},
             {"coop.heard.none", "{0} told you nothing you did not know"},
-            {"look.title", "Who are you?"},
+            {"look.title", "Who are you?"}, {"look.sub", "Pick a part, then change it."},
             {"look.section.body", "Body"},
             {"look.section.face", "Face"},
             {"look.section.nose", "Nose"},

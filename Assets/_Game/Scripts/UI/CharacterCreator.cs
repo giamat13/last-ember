@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using LastEmber.Core;
@@ -12,16 +12,17 @@ using UnityEngine.UI;
 namespace LastEmber.UI
 {
     /// <summary>
-    /// Choose how you look at the start of a world: sections on the left, the character on the right.
+    /// Choose how you look at the start of a world: sections on the left, the character in the middle, the
+    /// chosen section on a skin to the right.
     /// Each section moves the camera (face sections close up); drag or A/D turns the character, the wheel zooms.
     /// </summary>
     public class CharacterCreator : MonoBehaviour
     {
-        private const float TabWidth = 250f, PanelWidth = 520f, PanelHeight = 700f, RowWidth = 460f, Top = -130f;
+        private const float RowWidth = 530f;
         private const int SwatchCount = 8;
         private const float DragTurn = 0.35f, KeyTurn = 140f, ZoomStep = 0.12f, RandomLow = 0.12f, RandomHigh = 0.88f;
 
-        private class Section { public string key; public float close; public RectTransform page; public Button tab; public Image tabMark; }
+        private class Section { public string key; public float close; public RectTransform page; public Button tab; }
 
         private CharacterLook look;
         private Action<CharacterLook> preview, done;
@@ -40,25 +41,18 @@ namespace LastEmber.UI
         {
             var root = UIFactory.Rect("CharacterCreator", parent).Stretch();
             var c = root.gameObject.AddComponent<CharacterCreator>();
-            UIFactory.Image("Shade", root, Color.white, UIFactory.SideShade).rectTransform
-                .Anchor(Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(1200f, 0f));
+            var dark = UIFactory.Image("Shade", root, Color.white, UIFactory.SideShade).rectTransform;
+            dark.Anchor(Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(900f, 0f));
+            var stage = UIStyle.Stage(root);
+            UIStyle.Head(stage, Loc.Get("look.title"), Loc.Get("look.sub"));
 
-            var title = UIFactory.Text("Title", root, Loc.Get("look.title"), 46f, UIFactory.Ink, TextAlignmentOptions.TopLeft);
-            title.fontStyle = FontStyles.SmallCaps;
-            title.characterSpacing = 6f;
-            title.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(48f, -36f), new Vector2(800f, 60f));
-            UIFactory.Image("TitleLine", root, new Color(1f, 0.6f, 0.28f, 0.8f), UIFactory.Divider).rectTransform
-                .Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -96f), new Vector2(TabWidth + PanelWidth + 16f, 3f));
-
-            var tabs = UIFactory.Rect("Sections", root).Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, Top), new Vector2(TabWidth, PanelHeight));
-            UIFactory.VerticalList(tabs, 6f, TextAnchor.UpperLeft);
-            var p = UIFactory.Image("Panel", root, Color.white, UIFactory.PanelFrame);
-            p.raycastTarget = true; // dragging on the panel does not turn the character
-            c.panel = p.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(56f + TabWidth, Top), new Vector2(PanelWidth, PanelHeight));
-            c.heading = UIFactory.Text("Heading", c.panel, "", 32f, UIFactory.Ember, TextAlignmentOptions.TopLeft);
-            c.heading.fontStyle = FontStyles.SmallCaps;
-            c.heading.characterSpacing = 4f;
-            c.heading.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(30f, -22f), new Vector2(-60f, 44f));
+            var tabs = UIStyle.Stack(UIStyle.Box("Sections", stage, 64f, 170f, 320f, 560f), 6f);
+            var inner = UIStyle.Hide(stage, 980f, 80f, 580f, 750f);
+            inner.parent.GetComponent<Image>().raycastTarget = true; // dragging on the skin does not turn the character
+            c.panel = inner;
+            UIFactory.Rect("Heading", inner).Size(RowWidth / UIStyle.K, 38f);
+            c.heading = UIStyle.Heading(inner.Find("Heading"), "");
+            c.heading.rectTransform.Stretch();
 
             var art = CharacterArt.Instance;
             c.AddSection(tabs, "body", 0f, page =>
@@ -128,12 +122,9 @@ namespace LastEmber.UI
                 c.Swatches(page, i => art.clothesTint.Evaluate(i / (SwatchCount - 1f)) * art.clothesBase, l => l.clothes, (l, v) => l.clothes = v);
             });
 
-            var hints = UIFactory.Text("Hints", root, Loc.Get("look.hints"), 22f, UIFactory.InkDim, TextAlignmentOptions.BottomRight);
-            hints.rectTransform.Anchor(new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-48f, 112f), new Vector2(1000f, 34f));
-            var buttons = UIFactory.Rect("Buttons", root).Anchor(new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-48f, 40f), new Vector2(620f, 60f));
-            UIFactory.HorizontalList(buttons, 14f, TextAnchor.MiddleRight);
-            UIFactory.Button("Random", buttons, Loc.Get("look.random"), c.Randomize, 230f, 56f, 24f);
-            UIFactory.Button("Done", buttons, Loc.Get("look.done"), c.Finish, 300f, 56f, 26f);
+            UIStyle.Words(stage, Loc.Get("look.hints"), 17f, UIStyle.Dim).At(64f, 856f, 900f, 30f);
+            UIStyle.Plain(stage, "Random", Loc.Get("look.random"), c.Randomize, 180f, 52f, 20f).At(1140f, 836f, 180f, 52f);
+            UIStyle.Go(stage, "Done", Loc.Get("look.done"), c.Finish, 210f, 60f).At(1336f, 832f, 210f, 60f);
 
             GameEvents.OnCharacterCreatorRequested += c.Open;
             root.gameObject.SetActive(false);
@@ -147,13 +138,12 @@ namespace LastEmber.UI
         private void AddSection(Transform tabs, string key, float close, Action<RectTransform> fill)
         {
             int index = sections.Count;
-            var tab = UIFactory.Button("Tab_" + key, tabs, Loc.Get("look.section." + key), () => Select(index), TabWidth, 52f, 24f);
-            var mark = UIFactory.Image("Mark", tab.transform, UIFactory.Ember);
-            mark.rectTransform.Anchor(new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(4f, 0f), new Vector2(5f, -14f));
-            var page = UIFactory.Rect("Page_" + key, panel).Anchor(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(30f, -84f), new Vector2(RowWidth, PanelHeight - 110f));
+            var tab = UIStyle.MenuLine(tabs, "Tab_" + key, Loc.Get("look.section." + key), () => Select(index), 320f, 48f, 28f);
+            var page = UIFactory.Rect("Page_" + key, panel);
+            page.sizeDelta = new Vector2(RowWidth, 570f);
             UIFactory.VerticalList(page, 10f, TextAnchor.UpperLeft);
             fill(page);
-            sections.Add(new Section { key = key, close = close, page = page, tab = tab, tabMark = mark });
+            sections.Add(new Section { key = key, close = close, page = page, tab = tab });
         }
 
         private void Label(Transform page, string key)
@@ -201,7 +191,8 @@ namespace LastEmber.UI
             for (int i = 0; i < count; i++)
             {
                 int n = i;
-                var tile = UIFactory.Button("Choice" + i, grid, "", () => Change(l => set(l, n)), cell.x, cell.y, 22f);
+                var tile = label != null ? UIStyle.BarkButton(grid, "Choice" + i, "", () => Change(l => set(l, n)), cell.x / UIStyle.K, cell.y / UIStyle.K)
+                    : UIFactory.Button("Choice" + i, grid, "", () => Change(l => set(l, n)), cell.x, cell.y, 22f);
                 if (label == null)
                 {
                     var img = (Image)tile.targetGraphic;
@@ -214,16 +205,11 @@ namespace LastEmber.UI
                     tile.colors = colours;
                     Destroy(tile.GetComponentInChildren<TextMeshProUGUI>().gameObject);
                 }
-                else
+                if (label == null)
                 {
-                    var text = tile.GetComponentInChildren<TextMeshProUGUI>();
-                    text.enableAutoSizing = true; // "Neanderthal" shrinks instead of breaking in the middle
-                    text.fontSizeMin = 12f;
-                    text.fontSizeMax = 22f;
+                    marks[i] = UIFactory.Image("Mark", tile.transform, UIFactory.Ember, UIFactory.Ring);
+                    marks[i].rectTransform.Stretch(-5f);
                 }
-                marks[i] = UIFactory.Image("Mark", tile.transform, UIFactory.Ember, label != null ? UIFactory.ButtonFrame : UIFactory.Ring);
-                marks[i].rectTransform.Stretch(label != null ? 0f : -5f);
-                if (label != null) { marks[i].color = new Color(1f, 0.5f, 0.2f, 0.55f); marks[i].transform.SetSiblingIndex(0); }
                 tiles[i] = tile;
             }
             refresh.Add(() =>
@@ -233,7 +219,8 @@ namespace LastEmber.UI
                 {
                     tiles[i].gameObject.SetActive(shown == null || shown(i));
                     if (label != null) tiles[i].SetLabel(label(i));
-                    marks[i].enabled = i == chosen;
+                    if (label != null) tiles[i].image.color = i == chosen ? UIFactory.Ember : UIStyle.Bark;
+                    else marks[i].enabled = i == chosen;
                 }
             });
             if (random) randomizers.Add(l => { int pick; do pick = UnityEngine.Random.Range(0, count); while (shown != null && !shown(pick)); set(l, pick); });
@@ -258,8 +245,7 @@ namespace LastEmber.UI
             {
                 bool on = i == current;
                 sections[i].page.gameObject.SetActive(on);
-                sections[i].tabMark.enabled = on;
-                sections[i].tab.GetComponentInChildren<TextMeshProUGUI>().color = on ? UIFactory.Ember : UIFactory.Ink;
+                sections[i].tab.GetComponent<UICoal>().Keep(on);
             }
             heading.text = Loc.Get("look.section." + sections[current].key);
             Refresh();
