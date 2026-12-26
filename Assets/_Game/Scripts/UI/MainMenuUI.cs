@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 namespace LastEmber.UI
 {
     /// <summary>Title, world list and world creation screens. Worlds are independent save slots.</summary>
-    public class MainMenuUI : MonoBehaviour
+    public partial class MainMenuUI : MonoBehaviour
     {
         [SerializeField] private string worldScene = "World";
         [SerializeField] private LastEmber.Net.CoopSession coopPrefab;
@@ -32,7 +32,6 @@ namespace LastEmber.UI
         private TextMeshProUGUI createMessage;
         private TMP_InputField worldNameField;
         private Difficulty newDifficulty = Difficulty.Normal;
-        private TextMeshProUGUI difficultyLabel, difficultyHint;
         private TMP_InputField seedField;
         private TMP_InputField modalInput;
         private string modalWorldId;
@@ -90,139 +89,6 @@ namespace LastEmber.UI
             AudioListener.volume = PlayerPrefs.GetFloat("le.volume", 0.9f);
         }
 
-        private void BuildMainScreen()
-        {
-            main = UIFactory.Rect("MainScreen", root);
-            main.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(115f, 0f), new Vector2(760f, 823f));
-            UIFactory.VerticalList(main, 15f, TextAnchor.MiddleLeft);
-
-            var title = UIFactory.Text("Title", main, Loc.Get("game.title"), 88f, UIFactory.Ink, TextAlignmentOptions.Left);
-            title.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
-            title.characterSpacing = 16f;
-            title.textWrappingMode = TextWrappingModes.NoWrap;
-            title.rectTransform.sizeDelta = new Vector2(740f, 112f);
-
-            string beta = Application.isMobilePlatform ? "\n" + Loc.Get("menu.android.beta") : ""; // taken out once it was tried on real phones
-            var tagline = UIFactory.Text("Tagline", main, Loc.Get("game.tagline") + beta, 23f, UIFactory.InkDim, TextAlignmentOptions.Left);
-            tagline.rectTransform.sizeDelta = new Vector2(730f, 72f);
-            if (UIFactory.Festive)
-            {
-                var wish = UIFactory.Text("ChristmasWish", main, Loc.Get(UIFactory.FestiveEve && Christmas.Today.Day != Christmas.GiftLastDay ? "christmas.wish.eve" : "christmas.wish"),
-                    UIFactory.FestiveEve ? 36f : 30f, UIFactory.Ember, TextAlignmentOptions.Left);
-                wish.fontStyle = FontStyles.Italic;
-                wish.rectTransform.sizeDelta = new Vector2(730f, 42f);
-                UISnow.Add(root);
-            }
-
-            continueButton = UIFactory.Button("Continue", main, "", Continue, 390f, 78f, 30f);
-            UIFactory.Button("Play", main, Loc.Get("world.menu.play"), ShowWorlds, 390f, 58f, 26f);
-            UIFactory.Button("Online", main, Loc.Get("coop.join"), ShowOnline, 390f, 58f, 26f);
-            accountButton = UIFactory.Button("Account", main, Loc.Get("account.button.out"), ShowAccount, 390f, 58f, 26f);
-            UIFactory.Button("Settings", main, Loc.Get("menu.settings"), ShowSettings, 390f, 58f, 26f);
-            UIFactory.Button("News", main, Loc.Get("news.button"), () => WhatsNew.Open(gameObject, root), 390f, 58f, 26f);
-            UIFactory.Button("Quit", main, Loc.Get("menu.quit"), GameManager.QuitGame, 390f, 58f, 26f);
-        }
-
-        private void BuildWorldsScreen()
-        {
-            worldsScreen = UIFactory.Rect("WorldsScreen", root).Stretch();
-            var panel = UIFactory.Panel("WorldsPanel", worldsScreen, new Vector2(1510f, 850f), Loc.Get("world.menu.title"));
-
-            var subtitle = UIFactory.Text("Subtitle", panel, Loc.Get("world.menu.subtitle"), 20f, UIFactory.InkDim, TextAlignmentOptions.Center);
-            subtitle.rectTransform.Anchor(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -82f), new Vector2(-100f, 34f));
-
-            var viewportImage = UIFactory.Image("WorldViewport", panel, new Color(0f, 0f, 0f, 0.12f));
-            var viewport = viewportImage.rectTransform;
-            viewport.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -12f), new Vector2(1370f, 590f));
-            viewportImage.raycastTarget = true;
-            viewport.gameObject.AddComponent<RectMask2D>();
-
-            var content = UIFactory.Rect("WorldList", viewport);
-            content.anchorMin = new Vector2(0f, 1f);
-            content.anchorMax = new Vector2(1f, 1f);
-            content.pivot = new Vector2(0.5f, 1f);
-            content.anchoredPosition = Vector2.zero;
-            content.sizeDelta = new Vector2(0f, 0f);
-            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 10f;
-            layout.padding = new RectOffset(8, 8, 8, 8);
-            layout.childAlignment = TextAnchor.UpperCenter;
-            layout.childControlWidth = true;
-            layout.childControlHeight = false;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
-            var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
-            scroll.content = content;
-            scroll.viewport = viewport;
-            scroll.horizontal = false;
-            scroll.vertical = true;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.inertia = true;
-            scroll.scrollSensitivity = 45f;
-            worldListContent = content;
-
-            var footer = UIFactory.Rect("WorldActions", panel);
-            footer.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 55f), new Vector2(1000f, 62f));
-            UIFactory.HorizontalList(footer, 12f, TextAnchor.MiddleCenter);
-            UIFactory.Button("CreateWorld", footer, Loc.Get("world.create"), ShowCreate, 245f, 58f, 22f);
-            UIFactory.Button("ImportWorld", footer, Loc.Get("world.import"), ImportWorld, 245f, 58f, 22f);
-            UIFactory.Button("DeletedWorlds", footer, Loc.Get("world.deleted.button"), () => ShowDeleted(), 245f, 58f, 22f);
-            UIFactory.Button("Back", footer, Loc.Get("menu.back"), ShowMain, 190f, 58f, 22f);
-
-            worldMessage = UIFactory.Text("WorldMessage", panel, "", 18f, UIFactory.Ember, TextAlignmentOptions.Center);
-            worldMessage.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 16f), new Vector2(900f, 30f));
-        }
-
-        private RectTransform worldListContent;
-
-        private void BuildCreateScreen()
-        {
-            createScreen = UIFactory.Rect("CreateWorldScreen", root).Stretch();
-            var panel = UIFactory.Panel("CreateWorldPanel", createScreen, new Vector2(1120f, 820f), Loc.Get("world.create.title"));
-
-            var form = UIFactory.Rect("CreateWorldForm", panel);
-            form.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -12f), new Vector2(900f, 640f));
-            UIFactory.VerticalList(form, 20f, TextAnchor.MiddleCenter);
-
-            var nameRow = UIFactory.Row(form, Loc.Get("world.name"), 860f, 58f);
-            worldNameField = UIFactory.InputField("WorldName", nameRow, Loc.Get("world.name.placeholder"), 475f, 54f, 26f);
-            worldNameField.characterLimit = 48;
-
-            var seedRow = UIFactory.Row(form, Loc.Get("menu.seed"), 860f, 58f);
-            seedField = UIFactory.InputField("WorldSeed", seedRow, Loc.Get("menu.seed.placeholder"), 475f, 54f, 26f);
-
-            var difficultyRow = UIFactory.Row(form, Loc.Get("difficulty.title"), 860f, 58f);
-            var difficultyButton = UIFactory.Button("Difficulty", difficultyRow, "", CycleDifficulty, 475f, 54f, 26f);
-            difficultyLabel = difficultyButton.GetComponentInChildren<TextMeshProUGUI>();
-            difficultyHint = UIFactory.Text("DifficultyHint", form, "", 20f, UIFactory.InkDim, TextAlignmentOptions.Center);
-            difficultyHint.rectTransform.sizeDelta = new Vector2(860f, 60f);
-            difficultyHint.gameObject.AddComponent<LayoutElement>().preferredHeight = 60f;
-            ShowDifficulty();
-
-            var actions = UIFactory.Rect("CreateActions", form);
-            actions.sizeDelta = new Vector2(680f, 62f);
-            var actionLayout = actions.gameObject.AddComponent<LayoutElement>();
-            actionLayout.preferredWidth = 680f;
-            actionLayout.preferredHeight = 62f;
-            UIFactory.HorizontalList(actions, 14f, TextAnchor.MiddleCenter);
-            UIFactory.Button("Create", actions, Loc.Get("world.create.action"), CreateWorld, 290f, 60f, 25f);
-            UIFactory.Button("Cancel", actions, Loc.Get("menu.back"), ShowWorlds, 220f, 60f, 24f);
-
-            createMessage = UIFactory.Text("CreateMessage", panel, "", 18f, UIFactory.Ember, TextAlignmentOptions.Center);
-            createMessage.rectTransform.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 20f), new Vector2(900f, 32f));
-
-        }
 
         private void ShowMain()
         {
@@ -302,9 +168,9 @@ namespace LastEmber.UI
             worldsScreen.gameObject.SetActive(false);
             createScreen.gameObject.SetActive(true);
             if (settings != null) settings.gameObject.SetActive(false);
-            worldNameField.text = Loc.Get("world.name.default");
-            seedField.text = "";
-            createMessage.text = "";
+            newWorldName = Loc.Get("world.name.default");
+            newSeed = "";
+            DrawCreate();
         }
 
         private void ShowSettings()
@@ -321,80 +187,10 @@ namespace LastEmber.UI
             ShowMain();
         }
 
-        private void RefreshWorldList()
-        {
-            foreach (Transform child in worldListContent) Destroy(child.gameObject);
-            ForgetRowPictures();
-
-            var entries = WorldLibrary.GetWorlds();
-            if (entries.Count == 0)
-            {
-                var empty = UIFactory.Text("NoWorlds", worldListContent, Loc.Get("world.empty"), 30f,
-                    UIFactory.InkDim, TextAlignmentOptions.Center);
-                empty.rectTransform.sizeDelta = new Vector2(1200f, 150f);
-                var le = empty.gameObject.AddComponent<LayoutElement>();
-                le.preferredWidth = 1200f;
-                le.preferredHeight = 150f;
-                return;
-            }
-
-            foreach (var entry in entries) CreateWorldRow(entry);
-        }
-
         private void ForgetRowPictures()
         {
             foreach (var picture in rowPictures) Destroy(picture);
             rowPictures.Clear();
-        }
-
-        private void CreateWorldRow(WorldRecord world)
-        {
-            var rowImage = UIFactory.Image("World_" + world.id, worldListContent,
-                new Color(0.08f, 0.07f, 0.06f, 0.88f), UIFactory.SlotFrame);
-            var row = rowImage.rectTransform;
-            row.sizeDelta = new Vector2(1320f, 124f);
-            var le = row.gameObject.AddComponent<LayoutElement>();
-            le.preferredWidth = 1320f;
-            le.preferredHeight = 124f;
-            le.minHeight = 124f;
-
-            var frame = UIFactory.Image("PictureFrame", row, new Color(0f, 0f, 0f, 0.5f));
-            frame.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(12f, 0f), new Vector2(178f, 100f));
-            var picture = WorldPictures.Load(WorldLibrary.FolderOf(world.id), false);
-            if (picture != null)
-            {
-                rowPictures.Add(picture);
-                var raw = UIFactory.Rect("Picture", frame.transform).Stretch().gameObject.AddComponent<RawImage>();
-                raw.texture = picture;
-                raw.raycastTarget = false;
-            }
-
-            var name = UIFactory.Text("WorldName", row, world.alwaysOpen ? $"{world.name}   <size=65%><color=#7FD36B>{Loc.Get("world.online")}</color></size>" : world.name, 29f, UIFactory.Ink, TextAlignmentOptions.Left);
-            name.fontStyle = FontStyles.SmallCaps | FontStyles.Bold;
-            name.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0.48f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(208f, 20f), new Vector2(-250f, 42f));
-            name.textWrappingMode = TextWrappingModes.NoWrap;
-            name.overflowMode = TextOverflowModes.Ellipsis;
-
-            var details = UIFactory.Text("WorldDetails", row, WorldDetails(world), 18f, UIFactory.InkDim, TextAlignmentOptions.Left);
-            details.rectTransform.Anchor(new Vector2(0f, 0.5f), new Vector2(0.48f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(210f, -22f), new Vector2(-250f, 34f));
-            details.textWrappingMode = TextWrappingModes.NoWrap;
-            details.enableAutoSizing = true;
-            details.fontSizeMax = 18f;
-            details.fontSizeMin = 12f;
-
-            var actions = UIFactory.Rect("WorldActions", row);
-            actions.Anchor(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-14f, 0f), new Vector2(704f, 60f));
-            UIFactory.HorizontalList(actions, 7f, TextAnchor.MiddleRight);
-            var privacy = WorldLibrary.PrivacyOf(world);
-            UIFactory.Button("Play", actions, Loc.Get("world.play"), () => StartWorld(world), 111f, 52f, 19f);
-            UIFactory.Button("Backups", actions, Loc.Get("backup.button"), () => ShowBackups(world), 111f, 52f, 16f);
-            UIFactory.Button("Privacy", actions, Loc.Get(PrivacyKey(privacy, world.alwaysOpen)), () => ShowPrivacy(world), 111f, 52f, 16f);
-            UIFactory.Button("Rename", actions, Loc.Get("world.rename"), () => ShowRename(world), 111f, 52f, 18f);
-            UIFactory.Button("Export", actions, Loc.Get("world.export"), () => ExportWorld(world), 111f, 52f, 18f);
-            UIFactory.Button("Delete", actions, Loc.Get("world.delete"), () => ShowDelete(world), 111f, 52f, 18f);
         }
 
         private string warnedWorld; // the player knows this one was played in a newer version
@@ -451,19 +247,6 @@ namespace LastEmber.UI
             worldMessage.text = Loc.Get("save.error." + result);
         }
 
-        private void CycleDifficulty()
-        {
-            newDifficulty = (Difficulty)(((int)newDifficulty + 1) % Difficulties.All.Length);
-            ShowDifficulty();
-        }
-
-        private void ShowDifficulty()
-        {
-            var level = Difficulties.Get(newDifficulty);
-            difficultyLabel.text = Loc.Get(level.LocKey);
-            difficultyHint.text = Loc.Get(level.LocKey + ".hint");
-        }
-
         private void CreateWorld()
         {
             string name = worldNameField.text.Trim();
@@ -502,39 +285,6 @@ namespace LastEmber.UI
             var result = await FileDialog.Save(Loc.Get("world.export.title"), SaveStore.Extension, fileName, path => WorldLibrary.ExportWorld(world.id, path));
             if (result == null) return;
             worldMessage.text = Loc.Get(result == SaveResult.Ok ? "save.exported" : "save.error." + result);
-        }
-
-        private void ShowRename(WorldRecord world)
-        {
-            CloseModal();
-            modalWorldId = world.id;
-            modal = UIFactory.Rect("RenameModal", root).Stretch();
-            var shade = UIFactory.Image("Shade", modal, new Color(0f, 0f, 0f, 0.72f));
-            shade.rectTransform.Stretch();
-            shade.raycastTarget = true;
-
-            var panel = UIFactory.Panel("RenamePanel", modal, new Vector2(700f, 350f), Loc.Get("world.rename.title"));
-            modalInput = UIFactory.InputField("RenameInput", panel, Loc.Get("world.name.placeholder"), 520f, 58f, 26f);
-            modalInput.text = world.name;
-            modalInput.characterLimit = 48;
-            modalInput.GetComponent<RectTransform>().Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 12f), new Vector2(520f, 58f));
-
-            var buttons = UIFactory.Rect("RenameButtons", panel);
-            buttons.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 42f), new Vector2(500f, 58f));
-            UIFactory.HorizontalList(buttons, 12f, TextAnchor.MiddleCenter);
-            UIFactory.Button("SaveRename", buttons, Loc.Get("menu.save"), () =>
-            {
-                if (!WorldLibrary.RenameWorld(modalWorldId, modalInput.text))
-                {
-                    worldMessage.text = Loc.Get("world.name.required");
-                    return;
-                }
-                CloseModal();
-                RefreshWorldList();
-            }, 220f, 56f, 22f);
-            UIFactory.Button("CancelRename", buttons, Loc.Get("menu.back"), CloseModal, 180f, 56f, 22f);
         }
 
         private LastEmber.Net.CoopSession Coop =>
@@ -579,7 +329,7 @@ namespace LastEmber.UI
             worldMessage.text = Loc.Get("coop.starting");
             try
             {
-                await Coop.Host(world.seed, world.name, isPublic);
+                await Coop.Host(world.seed, world.name, isPublic, players: WorldLibrary.MaxPlayersOf(world));
                 worldMessage.text = "";
                 PlayWorld(world); // writes worldMessage only when the world cannot be opened
                 if (!string.IsNullOrEmpty(worldMessage.text)) await Coop.Leave();
@@ -706,7 +456,7 @@ namespace LastEmber.UI
                     var (world, data) = await CloudWorlds.Claim(doc, await CoopSession.PlayerId());
                     if (world != null)
                     {
-                        string gameCode = await Coop.Host(world.seed, world.name, CloudWorlds.PrivacyOf(doc) == WorldPrivacy.Public, code);
+                        string gameCode = await Coop.Host(world.seed, world.name, CloudWorlds.PrivacyOf(doc) == WorldPrivacy.Public, code, WorldLibrary.MaxPlayersOf(world));
                         await CloudWorlds.Announce(gameCode);
                         still();
                         if (!WorldLibrary.ActivateWorld(world.id)) throw new Exception(Loc.Get("save.error.Missing"));
@@ -841,102 +591,6 @@ namespace LastEmber.UI
         private static string PrivacyKey(WorldPrivacy privacy, bool alwaysOpen) =>
             "world.privacy." + privacy.ToString().ToLowerInvariant() + (alwaysOpen && privacy != WorldPrivacy.Solo ? ".always" : "");
 
-        /// <summary>Any world can be changed to any kind: only me, friends with the code, or everyone; always open or not.</summary>
-        private void ShowPrivacy(WorldRecord world)
-        {
-            var list = ModalList(OpenModal("PrivacyModal", Loc.Get("world.privacy.title"), 740f), 100f);
-            var status = UIFactory.Text("Status", list, Loc.Get("world.privacy.help"), 20f, UIFactory.InkDim, TextAlignmentOptions.Center);
-            status.rectTransform.sizeDelta = new Vector2(660f, 50f);
-            void Option(WorldPrivacy privacy, bool always)
-            {
-                string key = PrivacyKey(privacy, always);
-                UIFactory.Button(key, list, Loc.Get(key + ".long"), () => SetPrivacy(world, privacy, always, status), 640f, 54f, 20f);
-            }
-            Option(WorldPrivacy.Solo, false);
-            Option(WorldPrivacy.Private, false);
-            Option(WorldPrivacy.Private, true);
-            Option(WorldPrivacy.Public, false);
-            Option(WorldPrivacy.Public, true);
-            Button pvp = null;
-            pvp = UIFactory.Button("Pvp", list, Loc.Get(world.pvp ? "world.pvp.on" : "world.pvp.off"), () =>
-            {
-                WorldLibrary.SetPvp(world.id, !world.pvp);
-                world.pvp = !world.pvp;
-                pvp.SetLabel(Loc.Get(world.pvp ? "world.pvp.on" : "world.pvp.off"));
-            }, 640f, 54f, 20f);
-            Button protect = null;
-            protect = UIFactory.Button("Protect", list, Loc.Get(world.protectBuilds ? "world.protect.on" : "world.protect.off"), () =>
-            {
-                world.protectBuilds = !world.protectBuilds;
-                WorldLibrary.SetProtectBuilds(world.id, world.protectBuilds);
-                protect.SetLabel(Loc.Get(world.protectBuilds ? "world.protect.on" : "world.protect.off"));
-            }, 640f, 54f, 20f);
-            UIFactory.Button("Back", list, Loc.Get("menu.back"), CloseModal, 640f, 54f, 20f);
-        }
-
-        private async void SetPrivacy(WorldRecord world, WorldPrivacy privacy, bool always, TextMeshProUGUI status)
-        {
-            CloseModal();
-            try
-            {
-                if (always) await Cloud.SignInQuietly(); // the world lives in the cloud; no account needed
-                await LastEmber.Net.CloudWorlds.SetSharing(world, privacy, always);
-                if (always) await LastEmber.Net.CloudWorlds.Upload(WorldLibrary.GetWorlds().First(w => w.id == world.id));
-            }
-            catch (LastEmber.Net.CloudException e) { worldMessage.text = Loc.Format("cloud.syncfailed", e.Message); }
-            if (modal == null) RefreshWorldList();
-        }
-
-        /// <summary>One screen to join: type a friend's code, or pick an open public world.</summary>
-        private async void ShowOnline()
-        {
-            if (coopBusy) return;
-            var list = ModalList(OpenModal("OnlineModal", Loc.Get("coop.join.title"), 860f), 100f);
-
-            var codeRow = UIFactory.Rect("CodeRow", list);
-            codeRow.sizeDelta = new Vector2(660f, 58f);
-            UIFactory.HorizontalList(codeRow, 12f, TextAnchor.MiddleCenter);
-            modalInput = UIFactory.InputField("JoinCode", codeRow, Loc.Get("coop.join.placeholder"), 440f, 56f, 24f);
-            modalInput.characterLimit = 12;
-            UIFactory.Button("ConfirmJoin", codeRow, Loc.Get("coop.join.action"), () => { string typed = modalInput.text; WithName(() => JoinFriend(typed)); }, 200f, 56f, 22f);
-
-            var heading = UIFactory.Text("PublicHeading", list, Loc.Get("coop.public.title"), 24f, UIFactory.Ink, TextAlignmentOptions.Center);
-            heading.rectTransform.sizeDelta = new Vector2(660f, 44f);
-            var status = UIFactory.Text("Status", list, Loc.Get("coop.public.searching"), 22f, UIFactory.InkDim, TextAlignmentOptions.Center);
-            status.rectTransform.sizeDelta = new Vector2(660f, 40f);
-            var shownIn = modal;
-            coopBusy = true;
-            try
-            {
-                var found = await Coop.FindPublic();
-                var shared = await PublicSharedWorlds();
-                if (modal != shownIn) return; // closed while searching
-                status.text = found.Count + shared.Count == 0 ? Loc.Get("coop.public.none") : "";
-                foreach (var doc in shared)
-                {
-                    string code = Cloud.IdOf(doc);
-                    UIFactory.Button("World_" + code, list, Loc.Format("coop.public.always", Cloud.Str(doc, "name")), () => WithName(() => OpenShared(code)), 660f, 54f, 20f);
-                }
-                foreach (var game in found)
-                {
-                    string id = game.Id;
-                    string label = Loc.Format("coop.public.row", game.Name, game.MaxPlayers - game.AvailableSlots, game.MaxPlayers);
-                    var b = UIFactory.Button("Game_" + id, list, label, () => WithName(() => JoinPublic(id)), 660f, 54f, 20f);
-                    b.interactable = game.AvailableSlots > 0;
-                }
-            }
-            catch (Exception e)
-            {
-                if (modal == shownIn) status.text = Failed(e);
-            }
-            finally { coopBusy = false; }
-            if (modal == shownIn)
-            {
-                UIFactory.Button("Refresh", list, Loc.Get("coop.public.refresh"), ShowOnline, 660f, 54f, 20f);
-                UIFactory.Button("Back", list, Loc.Get("menu.back"), CloseModal, 660f, 54f, 20f);
-            }
-        }
-
         private static async Task<List<Newtonsoft.Json.Linq.JObject>> PublicSharedWorlds()
         {
             try
@@ -958,78 +612,6 @@ namespace LastEmber.UI
             still();
             EnterAsGuest(data);
         });
-
-        private void ShowDelete(WorldRecord world)
-        {
-            CloseModal();
-            modalWorldId = world.id;
-            modal = UIFactory.Rect("DeleteModal", root).Stretch();
-            var shade = UIFactory.Image("Shade", modal, new Color(0f, 0f, 0f, 0.72f));
-            shade.rectTransform.Stretch();
-            shade.raycastTarget = true;
-
-            var panel = UIFactory.Panel("DeletePanel", modal, new Vector2(720f, 340f), Loc.Get("world.delete.title"));
-            var warning = UIFactory.Text("DeleteWarning", panel, Loc.Format("world.delete.warning", world.name),
-                22f, UIFactory.Ink, TextAlignmentOptions.Center);
-            warning.rectTransform.Anchor(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 18f), new Vector2(620f, 78f));
-
-            var buttons = UIFactory.Rect("DeleteButtons", panel);
-            buttons.Anchor(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 42f), new Vector2(520f, 58f));
-            UIFactory.HorizontalList(buttons, 12f, TextAnchor.MiddleCenter);
-            UIFactory.Button("ConfirmDelete", buttons, Loc.Get("world.delete.confirm"), async () =>
-            {
-                try { await LastEmber.Net.CloudWorlds.Delete(world); }
-                catch (LastEmber.Net.CloudException e) { worldMessage.text = Loc.Format("cloud.syncfailed", e.Message); }
-                if (!WorldLibrary.DeleteWorld(world.id))
-                {
-                    worldMessage.text = Loc.Get("save.error.Failed");
-                    CloseModal();
-                    return;
-                }
-                CloseModal();
-                RefreshWorldList();
-            }, 250f, 56f, 21f);
-            UIFactory.Button("CancelDelete", buttons, Loc.Get("menu.back"), CloseModal, 190f, 56f, 22f);
-        }
-
-        /// <summary>Deleted worlds that can still be brought back.</summary>
-        private void ShowDeleted()
-        {
-            var worlds = WorldLibrary.DeletedWorlds();
-            var panel = OpenModal("DeletedModal", Loc.Get("world.deleted.title"), 780f);
-            var help = UIFactory.Text("Help", panel, Loc.Get(worlds.Count == 0 ? "world.deleted.none" : "world.deleted.help"), 20f, UIFactory.InkDim, TextAlignmentOptions.Center);
-            help.rectTransform.Anchor(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(680f, 50f));
-            var list = ModalList(panel, 160f);
-            // shortcut: shows the newest that fit, the rest appear as these go; a scroll list if people delete more than that in a month
-            foreach (var world in worlds.Take(7))
-            {
-                var row = UIFactory.Rect("Deleted", list);
-                row.sizeDelta = new Vector2(680f, 58f);
-                UIFactory.HorizontalList(row, 8f, TextAnchor.MiddleRight);
-                var name = UIFactory.Text("Name", row, "", 21f, UIFactory.Ink, TextAlignmentOptions.Left);
-                name.text = $"{world.name}\n<size=75%><color=#EDE3D18C>{Loc.Format("world.deleted.left", WorldLibrary.DaysUntilGone(world))}</color></size>";
-                name.rectTransform.sizeDelta = new Vector2(330f, 56f);
-                name.textWrappingMode = TextWrappingModes.NoWrap;
-                name.overflowMode = TextOverflowModes.Ellipsis;
-                UIFactory.Button("BringBack", row, Loc.Get("world.deleted.back"), () =>
-                {
-                    WorldLibrary.RestoreDeleted(world.id);
-                    RefreshWorldList();
-                    ShowDeleted();
-                }, 170f, 50f, 19f);
-                Button forget = null;
-                bool sure = false;
-                forget = UIFactory.Button("Forget", row, Loc.Get("world.deleted.forget"), () =>
-                {
-                    if (!sure) { sure = true; forget.SetLabel(Loc.Get("world.deleted.sure")); return; }
-                    WorldLibrary.Forget(world.id);
-                    ShowDeleted();
-                }, 160f, 50f, 17f);
-            }
-            WhatsNew.Place(UIFactory.Button("Back", panel, Loc.Get("menu.back"), CloseModal, 240f, 56f, 22f), 0.5f, 0f, 30f, 240f);
-        }
 
         private void OnDestroy()
         {
@@ -1121,14 +703,6 @@ namespace LastEmber.UI
                 if (modal == shownIn) status.text = e.Message;
             }
             finally { coopBusy = false; }
-        }
-
-        private void CloseModal()
-        {
-            if (modal != null) Destroy(modal.gameObject);
-            modal = null;
-            modalInput = null;
-            modalWorldId = null;
         }
 
         internal static string SafeFileName(string name)

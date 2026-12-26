@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -25,6 +25,7 @@ namespace LastEmber.Core
         public bool protectBuilds; // players may not take apart what others built (off by default)
         public string gameVersion; // the latest game that saved it; empty in older catalogs
         public string deletedAtUtc; // only in the list of deleted worlds
+        public int maxPlayers; // 0 = the usual number (also older worlds)
     }
 
     /// <summary>Who may play a world: only its owner, friends with its code, or anyone from the public list.</summary>
@@ -355,6 +356,19 @@ namespace LastEmber.Core
             Persist();
         }
 
+        public const int UsualPlayers = 4;
+
+        public static int MaxPlayersOf(WorldRecord world) => world.maxPlayers > 0 ? world.maxPlayers : UsualPlayers;
+
+        public static void SetMaxPlayers(string id, int most)
+        {
+            EnsureLoaded();
+            var entry = Find(id);
+            if (entry == null) return;
+            entry.maxPlayers = most;
+            Persist();
+        }
+
         public static void SetCloudId(string id, string cloudId)
         {
             EnsureLoaded();
@@ -563,7 +577,8 @@ namespace LastEmber.Core
             pvp = source.pvp,
             protectBuilds = source.protectBuilds,
             gameVersion = source.gameVersion,
-            deletedAtUtc = source.deletedAtUtc
+            deletedAtUtc = source.deletedAtUtc,
+            maxPlayers = source.maxPlayers
         };
 
         private static bool IsFileError(Exception e) =>

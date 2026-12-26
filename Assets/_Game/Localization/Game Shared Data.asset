@@ -7491,6 +7491,146 @@ MonoBehaviour:
     m_Key: msg.cook.ready
     m_Metadata:
       m_Items: []
+  - m_Id: 1079114751455232
+    m_Key: menu.version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981184
+    m_Key: world.create.sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981185
+    m_Key: world.create.land
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981186
+    m_Key: world.create.about
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981187
+    m_Key: world.seed.roll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981188
+    m_Key: world.delete.sure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981189
+    m_Key: world.rename.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981190
+    m_Key: who.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981191
+    m_Key: who.sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981192
+    m_Key: who.solo.short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981193
+    m_Key: who.private.short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981194
+    m_Key: who.public.short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981195
+    m_Key: who.solo.long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981196
+    m_Key: who.private.long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981197
+    m_Key: who.public.long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981198
+    m_Key: who.solo.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981199
+    m_Key: who.private.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981200
+    m_Key: who.public.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981201
+    m_Key: who.solo.about
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981202
+    m_Key: who.private.about
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981203
+    m_Key: who.public.about
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981204
+    m_Key: who.away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981205
+    m_Key: who.away.sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981206
+    m_Key: who.pvp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981207
+    m_Key: who.apart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981208
+    m_Key: who.most
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981209
+    m_Key: who.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981210
+    m_Key: who.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981211
+    m_Key: who.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981212
+    m_Key: who.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981213
+    m_Key: who.copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981214
+    m_Key: who.copied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981215
+    m_Key: coop.join.sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981216
+    m_Key: coop.public.join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981217
+    m_Key: coop.public.full
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

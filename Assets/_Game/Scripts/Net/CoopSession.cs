@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
@@ -58,13 +58,13 @@ namespace LastEmber.Net
         /// Opens an online game for the world with this seed. Returns the code friends type to join.
         /// A public game is also listed for everyone under its name.
         /// </summary>
-        public async Task<string> Host(int seed, string worldName, bool isPublic, string cloudCode = null)
+        public async Task<string> Host(int seed, string worldName, bool isPublic, string cloudCode = null, int players = 0)
         {
             Debug.Log($"[Coop] Hosting: world '{worldName}', seed {seed}, public={isPublic}, build '{GameVersion}', netListening={NetworkManager.Singleton.IsListening}, oldSession={(session != null)}");
             await SignIn();
             var options = new SessionOptions
             {
-                MaxPlayers = maxPlayers,
+                MaxPlayers = players > 0 ? players : maxPlayers,
                 IsPrivate = !isPublic,
                 Name = worldName,
                 SessionProperties = new Dictionary<string, SessionProperty>

@@ -351,15 +351,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4017008722
-    m_Localized: PLAY
+    m_Localized: Play
     m_Metadata:
       m_Items: []
   - m_Id: 4017008723
-    m_Localized: YOUR WORLDS
+    m_Localized: Your worlds
     m_Metadata:
       m_Items: []
   - m_Id: 4017008724
-    m_Localized: Every journey has its own world and its own saved progress.
+    m_Localized: Every journey has its own world and its own save.
     m_Metadata:
       m_Items: []
   - m_Id: 4017008725
@@ -367,15 +367,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4017008726
-    m_Localized: Create World
+    m_Localized: New world
     m_Metadata:
       m_Items: []
   - m_Id: 4017008727
-    m_Localized: CREATE A WORLD
+    m_Localized: A new world
     m_Metadata:
       m_Items: []
   - m_Id: 4017008728
-    m_Localized: CREATE WORLD
+    m_Localized: Create world
     m_Metadata:
       m_Items: []
   - m_Id: 4017008729
@@ -399,7 +399,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4017008734
-    m_Localized: NEW WORLD
+    m_Localized: Not started yet
     m_Metadata:
       m_Items: []
   - m_Id: 4017008735
@@ -407,19 +407,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4017008736
-    m_Localized: "SEED {0}  \xB7  {1}  \xB7  {2}"
+    m_Localized: Seed {0}. {1}. {2}
     m_Metadata:
       m_Items: []
   - m_Id: 4017008737
-    m_Localized: PLAY
+    m_Localized: Play
     m_Metadata:
       m_Items: []
   - m_Id: 4017008738
-    m_Localized: RENAME
+    m_Localized: Rename
     m_Metadata:
       m_Items: []
   - m_Id: 4017008739
-    m_Localized: EXPORT
+    m_Localized: Export
     m_Metadata:
       m_Items: []
   - m_Id: 4017008740
@@ -427,7 +427,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4017008741
-    m_Localized: DELETE
+    m_Localized: Delete
     m_Metadata:
       m_Items: []
   - m_Id: 4017008742
@@ -500,7 +500,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4017008759
-    m_Localized: WHO CAN PLAY THIS WORLD
+    m_Localized: Who may play?
     m_Metadata:
       m_Items: []
   - m_Id: 4017008760
@@ -568,7 +568,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4017008776
-    m_Localized: PUBLIC WORLDS
+    m_Localized: Open worlds
     m_Metadata:
       m_Items: []
   - m_Id: 4017008777
@@ -580,15 +580,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4017008779
-    m_Localized: '{0}   ({1}/{2})'
+    m_Localized: '{0} of {1} players'
     m_Metadata:
       m_Items: []
   - m_Id: 4017008780
-    m_Localized: REFRESH
+    m_Localized: Refresh
     m_Metadata:
       m_Items: []
   - m_Id: 4017008781
-    m_Localized: PLAY ONLINE
+    m_Localized: Join a game
     m_Metadata:
       m_Items: []
   - m_Id: 4017008782
@@ -596,7 +596,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4017008783
-    m_Localized: JOIN
+    m_Localized: Join with code
     m_Metadata:
       m_Items: []
   - m_Id: 4017008784
@@ -1145,7 +1145,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4017008918
-    m_Localized: '{0}   (always open)'
+    m_Localized: Always open
     m_Metadata:
       m_Items: []
   - m_Id: 4017008919
@@ -6606,7 +6606,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 560218797682688
-    m_Localized: ONLINE
+    m_Localized: Online
     m_Metadata:
       m_Items: []
   - m_Id: 468850926596099
@@ -6958,15 +6958,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 717171456913430
-    m_Localized: Bring back
+    m_Localized: Restore
     m_Metadata:
       m_Items: []
   - m_Id: 717171456913431
-    m_Localized: Delete for good
+    m_Localized: Delete forever
     m_Metadata:
       m_Items: []
   - m_Id: 717171456913432
-    m_Localized: Sure? Click again
+    m_Localized: Really? No way back
     m_Metadata:
       m_Items: []
   - m_Id: 720380716036096
@@ -7885,6 +7885,146 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 924499959525377
     m_Localized: The food on the fire is ready.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114751455232
+    m_Localized: Version {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981184
+    m_Localized: Nobody has walked it yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981185
+    m_Localized: A new land
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981186
+    m_Localized: Seed {0}. {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981187
+    m_Localized: Roll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981188
+    m_Localized: Really delete?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981189
+    m_Localized: Save name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981190
+    m_Localized: Who may play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981191
+    m_Localized: '{0}. Change it any time.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981192
+    m_Localized: nobody else
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981193
+    m_Localized: with a code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981194
+    m_Localized: anyone can join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981195
+    m_Localized: Only you. Nobody else can join.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981196
+    m_Localized: Friends who have the code can join you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981197
+    m_Localized: Your world is in the public list of open worlds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981198
+    m_Localized: Just you and the night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981199
+    m_Localized: Code for friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981200
+    m_Localized: On the public list
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981201
+    m_Localized: Nobody else can come in. Works without the internet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981202
+    m_Localized: The code is shown in the game while you play.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981203
+    m_Localized: Anyone can find this world and join it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981204
+    m_Localized: Open while you are away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981205
+    m_Localized: Friends can play it without you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981206
+    m_Localized: Fighting between players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981207
+    m_Localized: Players may take apart each other's buildings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981208
+    m_Localized: Most players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981209
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981210
+    m_Localized: Yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981211
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981212
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981213
+    m_Localized: Copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981214
+    m_Localized: Copied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981215
+    m_Localized: Use a friend's code, or walk into an open world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981216
+    m_Localized: Join this world
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1079114805981217
+    m_Localized: This world is full.
     m_Metadata:
       m_Items: []
   references:
