@@ -7292,9 +7292,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 784506188378139
-    m_Localized: 'Usage: person status | follow | wait | live | job <any | wood |
-      cook | hunt | gather | fish | make | rest> | join | swap | visit | trust <0-100>
-      | health set|add <n> | hunger set|add <n>  (the nearest person)'
+    m_Localized: 'Usage: person status | follow | wait | live | join | swap | visit
+      | trust <0-100> | health set|add <n> | hunger set|add <n>  (the nearest person)'
     m_Metadata:
       m_Items: []
   - m_Id: 784506188378140

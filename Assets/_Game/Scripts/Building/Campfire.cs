@@ -532,18 +532,7 @@ namespace LastEmber.Building
         }
 
         /// <summary>What the fire gets fed: the held fuel, else a stick, else the weakest fuel in the bag (leaves before dry nettle).</summary>
-        private ItemDefinition FuelToAdd(PlayerContext p)
-        {
-            var held = p.HeldItem;
-            if (held != null && held.fuelMinutes > 0f) return held;
-            var inv = p.Bag.Inventory;
-            if (inv.Has(stickItem)) return stickItem;
-            ItemDefinition best = null;
-            foreach (var s in inv.Slots)
-                if (s != null && s.item != null && s.item.fuelMinutes > 0f && (best == null || s.item.fuelMinutes < best.fuelMinutes))
-                    best = s.item;
-            return best;
-        }
+        private static ItemDefinition FuelToAdd(PlayerContext p) => p.HeldItem != null && p.HeldItem.fuelMinutes > 0f ? p.HeldItem : null;
 
         /// <summary>What the held torch or ember carrier can do at any open flame.</summary>
         public static string TakeFireLabel(PlayerContext p)
@@ -639,14 +628,14 @@ namespace LastEmber.Building
             if (EmbersHot)
             {
                 // Blow on the last embers: needs a stick to feed them.
-                if (!inv.Remove(stickItem, 1)) { GameEvents.Message(Loc.Get("msg.needstick"), MessageKind.Denied); return; }
+                if (p.HeldItem != stickItem || !inv.Remove(stickItem, 1)) { GameEvents.Message(Loc.Get("msg.needstick"), MessageKind.Denied); return; }
                 fuelMinutes = Mathf.Max(fuelMinutes, stickItem.fuelMinutes + 20f);
                 Ignite();
                 return;
             }
 
             // Hand drill: spin a stick between the palms. Needs a stick (it is used up) and dry tinder in the pit.
-            if (!inv.Remove(stickItem, 1)) { GameEvents.Message(Loc.Get("msg.needstick"), MessageKind.Denied); return; }
+            if (p.HeldItem != stickItem || !inv.Remove(stickItem, 1)) { GameEvents.Message(Loc.Get("msg.needstick"), MessageKind.Denied); return; }
             if (fuelMinutes <= 0f) fuelMinutes = startFuelMinutes * 0.5f;
             Ignite();
         }

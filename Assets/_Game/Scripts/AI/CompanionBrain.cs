@@ -1021,7 +1021,7 @@ namespace LastEmber.AI
         private bool CanBePickedUp(PlayerContext p) => !IsProxy && Decides && !IsAdult && fedDays > 0 && Crouching(p);
 
         public string GetActionLabel(PlayerContext p) =>
-            Body != null ? Body.GetActionLabel(p) : IsDead ? null : CanBePickedUp(p) ? Loc.Get("hud.pup.pickup") : !Tamed || HoldsMeat(p) ? Loc.Get("hud.pup.feed")
+            Body != null ? Body.GetActionLabel(p) : IsDead ? null : CanBePickedUp(p) ? Loc.Get("hud.pup.pickup") : HoldsMeat(p) ? Loc.Get("hud.pup.feed")
             : Mine ? Loc.Get("hud.wolf.next." + (int)NextMode) : LovesMe ? Loc.Get("hud.wolf.stroke") : null;
 
         public float GetHoldSeconds(PlayerContext p) => Body != null ? Body.GetHoldSeconds(p) : 0f;
@@ -1043,7 +1043,7 @@ namespace LastEmber.AI
                 return;
             }
             if (Tamed ? appetite < 10f : fedDays > 0 && lastFedDay == GameClock.Day) { GameEvents.Message(Loc.Get("msg.pup.full"), MessageKind.Denied); return; }
-            var food = Tamed ? p.Equipment.HeldItem : FindMeat(p.Bag.Inventory);
+            var food = HoldsMeat(p) ? p.Equipment.HeldItem : null;
             if (food == null || !p.Bag.Inventory.Remove(food, 1)) { GameEvents.Message(Loc.Get("msg.pup.nomeat"), MessageKind.Denied); return; }
             Send(Act.Feed, p.Skills.Model.Perception01);
         }
@@ -1126,13 +1126,6 @@ namespace LastEmber.AI
             b.trusts = true;
             string head = WolfBonds.Head(bonds, owner);
             if (head != owner) Lead(head);
-        }
-
-        private ItemDefinition FindMeat(Inventory inv)
-        {
-            foreach (var s in inv.Slots)
-                if (s != null && s.item != null && s.count > 0 && definition.Eats(s.item.id)) return s.item;
-            return null;
         }
 
         // ---------- Saving ----------

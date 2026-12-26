@@ -488,12 +488,11 @@ namespace LastEmber.AI
             return null;
         }
 
-        /// <summary>What you would give: the thing in your hand if it fits; to a stranger in need also from the bag.</summary>
-        private ItemDefinition Gift(PlayerContext p, Func<ItemDefinition, bool> fits)
+        /// <summary>What you would give: only the thing in your hand, if it fits.</summary>
+        private static ItemDefinition Gift(PlayerContext p, Func<ItemDefinition, bool> fits)
         {
             var held = p.Equipment.HeldStack;
-            if (held != null && held.item != null && fits(held.item) && !held.IsSpoiled(GameClock.TotalHours)) return held.item;
-            return Data.joined || Data.visitor ? null : FindItem(p.Bag.Inventory, fits); // a visitor gets only what you hold out: the window is for swapping
+            return held != null && held.item != null && fits(held.item) && !held.IsSpoiled(GameClock.TotalHours) ? held.item : null;
         }
 
         private bool Wounded => Data.joined ? Data.health < S.maxHealth * 0.9f : Data.hurt;
@@ -511,7 +510,7 @@ namespace LastEmber.AI
             if (IsDead) return null;
             if (Wounded && Gift(p, Heals) != null) return Loc.Get("hud.person.treat");
             if (TakesFood && Gift(p, Edible) != null) return Loc.Get("hud.person.feed");
-            return Loc.Get("hud.person.talk");
+            return Loc.Get(!TakesFood && Data.joined && Gift(p, Edible) != null ? "hud.person.full" : "hud.person.talk");
         }
 
         public float GetHoldSeconds(PlayerContext p) => 0f;
