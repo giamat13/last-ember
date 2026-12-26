@@ -154,6 +154,11 @@ namespace LastEmber.AI
         public float whistleHearingBonus = 0.3f;
         [Tooltip("Game hours a given job holds before they go back to whatever is needed; longer for the work they are good at.")]
         public float jobHours = 24f, talentJobTime = 2f;
+        [Tooltip("Game hours away from home (following or waiting) before they go back by themselves; longer the closer they are to you.")]
+        public float followHours = 24f;
+        [Tooltip("Left waiting and you are this far (m): they go home.")]
+        public float leftBehindRange = 100f;
+        public string[] campKnows = { "campfire", "lean_to" };
 
         [Header("Gestures")]
         [Tooltip("They answer a whistle from this far (m), after this long (s).")]

@@ -185,6 +185,7 @@ namespace LastEmber.AI
             if (Data.visitor && !Data.joined) { Camp(); return; }
             if (!Data.joined) { Lying = false; Crouched = true; Stop(); ChooseHeld(false); return; }
             KeepJob();
+            KeepHome();
             GrowTrust();
             Complain();
             ThinkOfSomething();
@@ -214,6 +215,22 @@ namespace LastEmber.AI
             Crouched = true;
             to.y = 0f;
             if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to);
+        }
+
+        /// <summary>Home is where you last told them to live. Away from it with you for long enough, or left far behind, they go back by themselves.</summary>
+        private void KeepHome()
+        {
+            if (Data.order == PersonOrder.Live) { Data.home = Data.post; Data.hasHome = true; Data.followUntil = 0.0; return; }
+            if (!Data.hasHome) return;
+            if (Data.followUntil <= 0.0) Data.followUntil = GameClock.TotalHours + S.followHours * (1f + Data.trust / 100f);
+            bool leftBehind = Data.order == PersonOrder.Wait && Leader != null && Flat(Leader.position - transform.position) > S.leftBehindRange;
+            if (GameClock.TotalHours < Data.followUntil && !leftBehind) return;
+            Data.order = PersonOrder.Live;
+            Data.post = Data.home;
+            Data.followUntil = 0.0;
+            nextStroll = 0f;
+            DropWork();
+            Tribe.Say("msg.person.gohome", Data.name);
         }
 
         /// <summary>A given job holds for a while, longer when it is their talent; then they see to what is needed again.</summary>
@@ -265,6 +282,14 @@ namespace LastEmber.AI
 
         private void Settle()
         {
+            // far from home: there first, a stretch at a time, as the ground ahead may not be ready yet
+            Vector3 homeward = Data.post - transform.position;
+            if (AtHome && Flat(homeward) > S.workRadius * 1.5f)
+            {
+                Lying = Crouched = false;
+                Go(transform.position + Vector3.ClampMagnitude(homeward, 30f), S.walkSpeed);
+                return;
+            }
             if (AtHome && Work(Data.post, S.workRadius)) return;
             bool rests = GameClock.IsNight;
             var fire = rests || cold ? NearestFire(S.fireRange) : null;
@@ -548,6 +573,7 @@ namespace LastEmber.AI
                     else Tribe.Say("msg.person.more");
                     break;
                 case Act.Order when Data.joined:
+                    Data.followUntil = 0.0;
                     Data.order = (PersonOrder)Mathf.Clamp((int)value, 0, 2);
                     Data.post = transform.position;
                     leader = who;

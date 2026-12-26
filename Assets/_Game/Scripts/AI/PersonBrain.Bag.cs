@@ -39,6 +39,8 @@ namespace LastEmber.AI
             Book = new RecipeBook(db.recipes);
             if (Data.skills.Count == 0 && !IsProxy) GrowUp(db);
             Skills.Restore(Data.skills);
+            // everyone knows how a camp is made, those met before this too
+            if (!IsProxy) foreach (var id in S.campKnows) if (!Data.recipes.Contains(id)) Data.recipes.Add(id);
             Book.RestoreKnown(Data.recipes);
             foreach (var s in Data.bag) { var stack = s.ToStack(db); if (stack != null) Bag.AddStack(stack); }
             Bag.MaxWeightKg = S.carryKg * Human.carryMultiplier * Skills.CarryFactor;

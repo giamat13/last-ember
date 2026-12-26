@@ -32,6 +32,9 @@ namespace LastEmber.Core
         public float miseryHours;   // starving or freezing; too much of it and they leave
         public int coldNights;       // nights running the tribe fire was out (0 in old saves)
         public double needsHour;    // needs are worked out up to here
+        public bool hasHome;         // has been told to live somewhere
+        public Vector3 home;         // kept while they are out with you
+        public double followUntil;   // game hour they head home by themselves
         public float trust;         // 0..100, how close to you (old saves: 0)
         public double trustHour, giftHour; // next swap that counts, next gift
         public bool visitor;        // passing through with their tribe, gone at leavesAtHour

@@ -547,6 +547,26 @@ namespace LastEmber.AI
             return null;
         }
 
+        /// <summary>Picks up or cuts what the camp still lacks, however much of it they already carry.</summary>
+        private Chore GatherFor(Vector3 centre, RecipeDefinition r)
+        {
+            if (!Daylight) return null;
+            foreach (var need in r.ingredients)
+            {
+                if (need.anySkin || need.Held(Bag) >= need.count || Bag.SpaceFor(need.item) <= 0) continue;
+                var it = Spot<WorldItem>(centre, S.workRadius, w => w.worldId >= 0 && w.item == need.item);
+                if (it != null) return new Chore { On = it, Bound = true, At = it.transform.position, Seconds = 0.8f / Skills.GatherSpeed, Do = () => { it.TakeInto(Bag); return false; } };
+                var plant = Spot<Harvestable>(centre, S.workRadius, h => h.Ready && h.gives == need.item);
+                if (plant != null)
+                    return new Chore
+                    {
+                        On = plant, Bound = true, At = plant.transform.position, Reach = 2f, Seconds = Mathf.Max(0.5f, plant.holdSeconds) / Skills.GatherSpeed,
+                        Do = () => { plant.Take(Hands()); return false; },
+                    };
+            }
+            return null;
+        }
+
         private Chore Build(Vector3 centre)
         {
             var builder = PlayerContext.Local.GetComponent<BuildMode>();
@@ -560,7 +580,7 @@ namespace LastEmber.AI
                 if (there >= plan.most) continue;
                 if (!RecipeBook.CanCraft(r, Bag))
                 {
-                    var fetch = Data.job == PersonJob.Make ? FetchFor(centre, r) : null;
+                    var fetch = Does(PersonJob.Make) ? FetchFor(centre, r) ?? GatherFor(centre, r) : null;
                     if (fetch != null) return fetch;
                     continue;
                 }
