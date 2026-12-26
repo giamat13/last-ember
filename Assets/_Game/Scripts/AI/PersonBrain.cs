@@ -128,14 +128,25 @@ namespace LastEmber.AI
             var who = Leader;
             if (!swimming)
             {
-                if (!Follows || who == null || !Deep(who.position) || Flat(who.position - transform.position) < S.followDistance) return;
+                // or in deep water any other way (a bug, a bad spawn or save): swim out
+                bool stuck = !LastEmber.World.RiverWater.FrozenAt(transform.position) && Deep(transform.position);
+                if (!stuck && (!Follows || who == null || !Deep(who.position) || Flat(who.position - transform.position) < S.followDistance)) return;
                 swimming = true;
                 Lying = Crouched = false;
                 agent.enabled = false;
             }
             Vector3 at = transform.position, to = who != null ? who.position - at : Vector3.zero;
             to.y = 0f;
-            if (to.magnitude > S.followDistance * 0.7f)
+            // nobody to swim after: make for the nearest bank
+            float near = S.followDistance * 0.7f;
+            if (!(Follows && who != null && (Deep(who.position) || to.magnitude > near)))
+            {
+                if (bank == null) bank = CompanionBrain.NearestBank(at);
+                to = bank != null ? bank.Value - at : Vector3.zero; to.y = 0f;
+                near = 0.2f;
+            }
+            else bank = null;
+            if (to.magnitude > near)
             {
                 at += to.normalized * (S.swimSpeed * Skills.SwimFactor * Time.deltaTime);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 180f * Time.deltaTime);
@@ -148,9 +159,12 @@ namespace LastEmber.AI
             if (ground < LastEmber.World.RiverWater.Level - 0.1f || !NavMesh.SamplePosition(at, out var land, 2f, NavMesh.AllAreas)) return;
             if (Follows && who != null && Deep(who.position)) return;
             swimming = false;
+            bank = null;
             agent.enabled = true;
             agent.Warp(land.position);
         }
+
+        private Vector3? bank;
 
         // Heard by each player on their own computer, by their own ears.
         private void CallForHelp()

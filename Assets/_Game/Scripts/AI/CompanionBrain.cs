@@ -689,7 +689,7 @@ namespace LastEmber.AI
 
         private Vector3? bank;
 
-        private static Vector3? NearestBank(Vector3 from)
+        internal static Vector3? NearestBank(Vector3 from)
         {
             for (float r = 2f; r <= 60f; r += 2f)
                 for (int i = 0; i < 16; i++)
