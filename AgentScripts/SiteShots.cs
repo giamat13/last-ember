@@ -493,6 +493,7 @@ public static class SiteShots
 
     public static async Task<string> TribeWindow()
     {
+        await Ready(); // closes the character creator of a new world
         SaveService.SavingDisabled = true;
         QualityManager.Instance.AdvancedOn = false; QualityManager.Instance.SetLevel(0); // the window hides the world: spare the memory
         var s = await Golden(1, -1835, -701, 60f, 5, 32f);
