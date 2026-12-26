@@ -182,9 +182,12 @@ namespace LastEmber.UI
 
         // ---------- The window ----------
 
+        private static string wanted; // going back for a world: that version has to open the same worlds as this one
+
         /// <summary>From the settings: every version there is, to download or to play.</summary>
-        public static IEnumerator Choose(RectTransform root)
+        public static IEnumerator Choose(RectTransform root, string wantedTag = null)
         {
+            wanted = wantedTag;
             var overlay = UIFactory.Rect("GameVersions", root).Stretch();
             UIStyle.ShadeFull(overlay);
             var stage = UIStyle.Stage(overlay);
@@ -207,7 +210,7 @@ namespace LastEmber.UI
 
             var tags = WhatsNew.UpTo(all, "9999.0").ToDictionary(r => r.tag_name, r => r);
             var here = Directory.Exists(Root) ? Directory.GetDirectories(Root).Select(Path.GetFileName).Where(IsHere) : Enumerable.Empty<string>();
-            foreach (string tag in tags.Keys.Union(here).OrderByDescending(t => Version.TryParse(t.TrimStart('v'), out var v) ? v : new Version(0, 0)))
+            foreach (string tag in tags.Keys.Union(here).OrderByDescending(t => t == wanted).ThenByDescending(t => Version.TryParse(t.TrimStart('v'), out var v) ? v : new Version(0, 0)))
             {
                 if (tag == "v" + Application.version) continue;
                 tags.TryGetValue(tag, out var release);
@@ -223,7 +226,7 @@ namespace LastEmber.UI
         /// <summary>Before another version opens: with one list of worlds for all, an older version may not manage a newer world.</summary>
         public static void Ask(RectTransform root, string tag)
         {
-            bool own = OwnWorlds && OwnName(tag) != null, older = AutoUpdate.IsNewer("v" + Application.version, tag.TrimStart('v'));
+            bool own = OwnWorlds && tag != wanted && OwnName(tag) != null, older = AutoUpdate.IsNewer("v" + Application.version, tag.TrimStart('v'));
             string text = Loc.Format("version.ask", tag.TrimStart('v')) + "\n" + Loc.Get(own ? "version.ask.own" : older ? "version.ask.older" : "version.ask.shared");
             AutoUpdate.Say(root, text, ("version.play", () => { if (!Play(tag, own)) AutoUpdate.Say(root, Loc.Get("version.failed")); }));
         }

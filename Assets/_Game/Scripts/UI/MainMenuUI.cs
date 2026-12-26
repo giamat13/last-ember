@@ -195,8 +195,18 @@ namespace LastEmber.UI
 
         private string warnedWorld; // the player knows this one was played in a newer version
 
+        private string offeredWorld; // the player chose to play this older one here
+
         private void StartWorld(WorldRecord world)
         {
+            string last = world.gameVersion;
+            if (AutoUpdate.Supported && AutoUpdate.IsNewer("v" + Application.version, last) && offeredWorld != world.id)
+            {
+                AutoUpdate.Say(root, Loc.Format("world.older", world.name, last, Application.version),
+                    ("world.older.back", () => { AutoUpdate.Close(); AutoUpdate.ChooseVersion(root, "v" + last); }),
+                    ("world.older.play", () => { offeredWorld = world.id; AutoUpdate.Close(); StartWorld(world); }));
+                return;
+            }
             var privacy = WorldLibrary.PrivacyOf(world);
             if (privacy == WorldPrivacy.Solo) PlayWorld(world);
             else if (world.alwaysOpen && !string.IsNullOrEmpty(world.cloudId)) WithName(() => OpenShared(world.cloudId));

@@ -108,11 +108,11 @@ namespace LastEmber.UI
         }
 
         /// <summary>From the settings: every version of the game, to download and play next to this one.</summary>
-        public static void ChooseVersion(RectTransform root)
+        public static void ChooseVersion(RectTransform root, string wanted = null)
         {
             var update = Host(root);
             if (update.download != null || update.readyTag != null) update.Reopen();
-            else update.StartCoroutine(GameVersions.Choose(root));
+            else update.StartCoroutine(GameVersions.Choose(root, wanted));
         }
 
         public static void Close() { if (instance) instance.Hide(); }
