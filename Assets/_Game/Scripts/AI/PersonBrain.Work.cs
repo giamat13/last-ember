@@ -350,19 +350,34 @@ namespace LastEmber.AI
         {
             bool Starves(PersonBrain p) => p.Data.fed < S.eatsBelow && FindItem(p.Bag, Edible) == null;
             bool need = Starves(this) || FindItem(Bag, i => Edible(i) && Bag.Count(i) > 1) == null && All.Exists(p => p != this && SameCamp(p) && Starves(p));
-            if (!need) return null;
+            if (!need) return Rations(centre, radius);
             var c = Fetch(centre, Edible, 3);
             if (c != null || !Daylight) return c;
             float range = AtHome ? Mathf.Max(radius, S.workRadius) : radius;
-            var plant = Spot<Harvestable>(centre, range, h => h.Ready && h.gives != null && h.gives.IsFood && Useful(h.gives));
-            if (plant != null) return new Chore
+            if ((c = Forage(centre, range)) != null) return c;
+            if (Armed && Seek(centre)) return null; // the hunt is on
+            return Fish(centre, range);
+        }
+
+        /// <summary>A little food to carry: they eat from the bag as soon as they are peckish, so it is filled up again.</summary>
+        private Chore Rations(Vector3 centre, float radius)
+        {
+            int held = 0;
+            foreach (var s in Bag.Slots) if (s != null && s.item != null && Edible(s.item) && !s.IsSpoiled(GameClock.TotalHours)) held += s.count;
+            if (held >= S.keepFood) return null;
+            return Fetch(centre, i => Edible(i) && Bag.SpaceFor(i) > 0, S.keepFood - held) ?? (Daylight ? Forage(centre, radius) : null);
+        }
+
+        private Chore Forage(Vector3 centre, float radius)
+        {
+            var plant = Spot<Harvestable>(centre, radius, h => h.Ready && h.gives != null && h.gives.IsFood && Useful(h.gives));
+            if (plant == null) return null;
+            return new Chore
             {
                 What = "gather",
                 On = plant, Bound = true, At = plant.transform.position, Reach = 2f, Seconds = Mathf.Max(0.5f, plant.holdSeconds) / Skills.GatherSpeed,
                 Do = () => { plant.Take(Hands()); return plant.Ready && Useful(plant.gives); },
             };
-            if (Armed && Seek(centre)) return null; // the hunt is on
-            return Fish(centre, range);
         }
 
         private Chore CutUp(Vector3 centre, float radius)
@@ -730,6 +745,8 @@ namespace LastEmber.AI
             {
                 var r = Book.FindRecipe(id);
                 if (only != null && id != only || r == null || r.output == null || !Book.IsKnown(r) || only == null && HasEnough(r.output)) continue;
+                // no room for it: it would drop, they would still have none, and make another, and another
+                if (Bag.SpaceFor(r.output) < Mathf.Max(1, r.outputCount)) continue;
                 if (!RecipeBook.CanCraft(r, Bag))
                 {
                     var fetch = AtHome ? FetchFor(centre, r) ?? (only != null ? GatherFor(centre, r) : null) : null;

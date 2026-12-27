@@ -260,9 +260,11 @@ namespace LastEmber.UI
             row = Row(back.rectTransform, 76f);
             UIFactory.Button("Tell", row, Loc.Get("person.ui.tell"), Tell, 270f, 48f, 17f);
             askThem = UIFactory.Button("AskThem", row, Loc.Get("person.ui.ask"), () => who.AskThem(), 270f, 48f, 17f);
-            askFor = UIFactory.Button("AskFor", row, Loc.Get("person.ask.open"), () => asks.SetActive(true), 170f, 48f, 17f);
+            askFor = UIFactory.Button("AskFor", row, Loc.Get("person.ask.open"), () => { LabelAsks(); asks.SetActive(true); }, 170f, 48f, 17f);
             MakeAsks(back.rectTransform);
         }
+
+        private readonly List<(Button button, string what)> askButtons = new List<(Button, string)>();
 
         /// <summary>The things you can ask them to bring, over the drawer.</summary>
         private void MakeAsks(RectTransform over)
@@ -277,11 +279,17 @@ namespace LastEmber.UI
             {
                 if (i % 4 == 0) row = Row(sheet.rectTransform, 14f + i / 4 * 60f);
                 string what = i < list.Length ? list[i] : null;
-                var item = what != null && what != PersonBrain.AskFood && PlayerContext.Local != null ? PlayerContext.Local.Bag.Database.Get(what) : null;
-                string label = what == null ? Loc.Get("person.ask.none") : item != null ? item.Title : Loc.Get("person.ask.food");
-                UIFactory.Button("Ask" + i, row, label, () => { who.Ask(what); asks.SetActive(false); drawer.SetActive(false); }, 175f, 48f, 16f);
+                askButtons.Add((UIFactory.Button("Ask" + i, row, "", () => { who.Ask(what); asks.SetActive(false); drawer.SetActive(false); }, 175f, 48f, 16f), what));
             }
             asks.SetActive(false);
+        }
+
+        /// <summary>On opening: the panel is built before there is a player to name the items with.</summary>
+        private void LabelAsks()
+        {
+            foreach (var (button, what) in askButtons)
+                button.SetLabel(what == null ? Loc.Get("person.ask.none")
+                    : what == PersonBrain.AskFood ? Loc.Get("person.ask.food") : PlayerContext.Local.Bag.Database.Get(what).Title);
         }
 
         private static RectTransform Row(RectTransform parent, float y)

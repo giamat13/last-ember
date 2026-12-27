@@ -84,6 +84,9 @@ namespace LastEmber.AI
                 || Weapon(i) && i.damage >= Most(t, x => Weapon(x) ? x.damage : 0f, now)
                 || i.toolType != ToolType.None && !Weapon(i) || i.shoots != null
                 || i.clothingSlot != ClothingSlot.None && i.insulationC >= Most(t, x => x.clothingSlot == i.clothingSlot ? x.insulationC : 0f, now);
+            // the only one of a tool is kept too, or they would just make another
+            uses |= i.maxStack == 1 && i.clothingSlot == ClothingSlot.None
+                && !Any(t, x => x != i && i.toolType != ToolType.None && x.toolType == i.toolType && x.damage >= i.damage, now);
             return uses ? count - 1 : count;
         }
 

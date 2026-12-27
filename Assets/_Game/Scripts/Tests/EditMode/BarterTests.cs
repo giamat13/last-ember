@@ -60,6 +60,16 @@ namespace LastEmber.Tests
         }
 
         [Test]
+        public void TheOnlyOneOfAToolIsNeverGivenAway()
+        {
+            var spear = Item("spear", i => { i.toolType = ToolType.Spear; i.damage = 30f; });
+            var knife = Item("knife", i => { i.toolType = ToolType.Knife; i.damage = 10f; i.maxStack = 1; });
+            var herb = Item("herb", i => i.treatsWounds = true);
+            var deal = Barter.Find(Hurt(With((spear, 1), (knife, 1))), With((herb, 2)), settings, 0.0);
+            Assert.AreEqual(0, deal.give.Count);
+        }
+
+        [Test]
         public void HealingIsSharedForNothing_AWeaponIsNot()
         {
             var herb = Item("herb", i => i.treatsWounds = true);
