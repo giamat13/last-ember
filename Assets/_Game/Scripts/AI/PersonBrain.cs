@@ -225,6 +225,7 @@ namespace LastEmber.AI
             TribeNight();
             if (Cares()) { Data.doing = "care"; return; }
             if (Fetches() || Barters() || CaresForTribe() || HelpsStranger()) return;
+            if (prey == null && RetrievesThrown()) return;
             if (Follows) { if (!Helps()) { Data.doing = null; Follow(); } }
             else Settle();
         }
@@ -295,6 +296,7 @@ namespace LastEmber.AI
         private void KeepHome()
         {
             if (Data.order == PersonOrder.Live) { Data.home = Data.post; Data.hasHome = true; Data.followUntil = 0.0; return; }
+            if (!Data.hasHome && TribeHome(out var camp)) { Data.home = camp; Data.hasHome = true; } // old saves: followers with no home (#238)
             if (!Data.hasHome) return;
             if (Data.followUntil <= 0.0) Data.followUntil = GameClock.TotalHours + S.followHours * (1f + Data.trust / 100f);
             bool leftBehind = Data.order == PersonOrder.Wait && Leader != null && Flat(Leader.position - transform.position) > S.leftBehindRange;
@@ -305,6 +307,15 @@ namespace LastEmber.AI
             nextStroll = 0f;
             DropWork();
             Tribe.Say("msg.person.gohome", Data.name);
+        }
+
+        /// <summary>By the tribe store; without one, where another of the tribe lives.</summary>
+        private bool TribeHome(out Vector3 at)
+        {
+            var store = FindAnyObjectByType<Building.TribeStore>();
+            var other = store == null ? All.Find(p => p != this && p != null && !p.IsDead && p.Data.joined && p.Data.hasHome) : null;
+            at = store != null ? store.transform.position + Vector3.forward * 1.5f : other != null ? other.Data.home : default;
+            return store != null || other != null;
         }
 
         // no fixed jobs for now: everyone does what is needed (old saves with a job: dropped)
@@ -724,7 +735,14 @@ namespace LastEmber.AI
             Data.visitor = false;
             Bond(S.trustJoin);
             Data.hurt = false;
+            // they go home (#238); with no home yet there is nowhere to go, so they stay with you
             Data.order = PersonOrder.Follow;
+            if (TribeHome(out var home))
+            {
+                Data.order = PersonOrder.Live;
+                Data.home = Data.post = home;
+                Data.hasHome = true;
+            }
             Data.needsHour = GameClock.TotalHours;
             leader = who;
             if (PlayerContext.Local != null && who == PlayerContext.Local.transform) GameEvents.PersonJoined();

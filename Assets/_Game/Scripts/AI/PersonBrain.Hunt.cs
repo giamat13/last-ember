@@ -203,10 +203,21 @@ namespace LastEmber.AI
             return best;
         }
 
-        private Chore PickUpThrown()
+        private WorldItem fetching;
+        private float fetchUntil;
+
+        /// <summary>Once the hunt or the danger is over they go and take back what they threw (#239).</summary>
+        private bool RetrievesThrown()
         {
             var it = Thrown();
-            return it == null ? null : new Chore { What = "gather", On = it, Bound = true, At = it.transform.position, Seconds = 0.5f, Do = () => { it.TakeInto(Bag); return false; } };
+            if (it == null || Bag.SpaceFor(it.item) <= 0) return false;
+            if (it != fetching) { fetching = it; fetchUntil = Time.time + S.choreSeconds; }
+            if (Time.time > fetchUntil) { Shun(it.transform.position); return false; } // no way to it
+            Data.doing = "gather";
+            Lying = Crouched = false;
+            if (Flat(it.transform.position - transform.position) > 1.8f) Go(it.transform.position, S.walkSpeed * 1.5f);
+            else { Stop(); it.TakeInto(Bag); }
+            return true;
         }
 
         /// <summary>A blow by hand at an animal in reach.</summary>

@@ -147,7 +147,6 @@ namespace LastEmber.AI
             if (AtHome && Daylight && (c = SetBasket(centre)) != null) return c;
             // no room left: put it by at home first, so nothing they kill or find is left behind
             if (AtHome && Bag.Load01 > S.fullBag && (c = Unload(centre)) != null) return c;
-            if (Daylight && (c = PickUpThrown()) != null) return c;
             if ((mine && AtHome) || Data.job == PersonJob.Hunt || Data.job == PersonJob.Cook) c = CutUp(centre, radius) ?? TendTrap(centre, radius);
             if (c == null && AtHome && Daylight) c = TamePup(centre);
             if (c == null && AtHome && Data.talent == PersonTalent.Hunting) c = Build(centre, "snare");
