@@ -23,8 +23,26 @@ namespace LastEmber.AI
         private bool OnWatch()
         {
             if (!AtHome || !GameClock.IsNight) return false;
-            var camp = All.Where(SameCamp).Select(p => p.Data.id).OrderBy(id => id, StringComparer.Ordinal).ToList();
+            var camp = CampIds();
             return camp.Count > 1 && camp[Mathf.Abs(Night) % camp.Count] == Data.id;
+        }
+
+        private List<string> CampIds() => All.Where(SameCamp).Select(p => p.Data.id).OrderBy(id => id, StringComparer.Ordinal).ToList();
+
+        private bool onBed;
+
+        /// <summary>Their own bed by home: each takes one, newest first, so the first one built stays free for you.</summary>
+        private FurBed OwnBed()
+        {
+            int mine = CampIds().IndexOf(Data.id);
+            if (mine < 0) return null;
+            for (int i = PlacedStructures.All.Count - 1; i >= 0; i--)
+            {
+                var e = PlacedStructures.All[i];
+                if (e.Instance == null || !e.Instance.TryGetComponent<FurBed>(out var bed) || Flat(bed.transform.position - Data.post) > S.homeRadius * 2f) continue;
+                if (mine-- == 0) return bed;
+            }
+            return null;
         }
 
         /// <summary>Round the camp, stopping to look out.</summary>

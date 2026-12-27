@@ -827,7 +827,9 @@ namespace LastEmber.AI
                 if (only != null && plan.recipe != only || r == null || !r.IsStructure || !Book.IsKnown(r) || (!Daylight && plan.distance.y > S.homeRadius)) continue;
                 int there = 0;
                 foreach (var e in PlacedStructures.All) if (e.RecipeId == r.id && Flat(e.Instance.transform.position - centre) < S.workRadius) there++;
-                if (there >= plan.most || All.Exists(p => p != this && p != null && p.chore != null && p.chore.Plan == plan.recipe)) continue;
+                int most = plan.most;
+                if (most == 0) foreach (var p in All) if (SameCamp(p)) most += most == 0 ? 2 : 1;
+                if (there >= most || All.Exists(p => p != this && p != null && p.chore != null && p.chore.Plan == plan.recipe)) continue;
                 if (!RecipeBook.CanCraft(r, Bag))
                 {
                     var fetch = only != null || Does(PersonJob.Make) ? FetchFor(centre, r) ?? GatherFor(centre, r) : null;

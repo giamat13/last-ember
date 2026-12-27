@@ -139,6 +139,7 @@ namespace LastEmber.AI
             new Plan { recipe = "campfire", most = 1, distance = new Vector2(3f, 7f) },
             new Plan { recipe = "lean_to", most = 1, distance = new Vector2(5f, 11f) },
             new Plan { recipe = "tribe_store", most = 1, distance = new Vector2(5f, 10f) },
+            new Plan { recipe = "fur_bed", most = 0, distance = new Vector2(2f, 6f) }, // 0: one each, and a spare for you
             new Plan { recipe = "smoking_rack", most = 1, distance = new Vector2(4f, 9f) },
             new Plan { recipe = "snare", most = 2, distance = new Vector2(18f, 38f) },
         };
@@ -171,7 +172,7 @@ namespace LastEmber.AI
         public Vector2 busyRestSeconds = new Vector2(1f, 4f);
         [Tooltip("Left waiting and you are this far (m): they go home.")]
         public float leftBehindRange = 100f;
-        public string[] campKnows = { "campfire", "lean_to", "tribe_store", "snare" };
+        public string[] campKnows = { "campfire", "lean_to", "tribe_store", "snare", "fur_bed" };
         [Tooltip("What they want in the store: food for each mouth at home, and pieces of fuel. Of each material they keep this much on them.")]
         public int storedFoodEach = 8, storedFuel = 30, keepAtHome = 4;
         [Tooltip("Store this many times more for autumn and winter.")]

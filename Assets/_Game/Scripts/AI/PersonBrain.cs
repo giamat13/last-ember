@@ -111,6 +111,7 @@ namespace LastEmber.AI
             if (!IsDead && !Data.joined && !Data.visitor) CallForHelp();
             Gestures();
             if (!IsDead && !IsProxy) Swim();
+            if (!IsProxy) agent.baseOffset = onBed && Lying ? 0.12f : 0f; // up on the bed, not in it
             if (!IsDead && !IsProxy && Meeting) StandWith();
             if (!IsDead && !IsProxy && Held && !swimming) StayFor(heldBy);
             if (Time.time < nextThink) return;
@@ -358,6 +359,19 @@ namespace LastEmber.AI
             if (OnWatch()) { Patrol(); return; }
             bool rests = GameClock.IsNight;
             Data.doing = rests ? "sleep" : cold ? "warm" : null;
+            onBed = false;
+            var bed = rests && !cold && AtHome ? OwnBed() : null; // too cold for the bed: the fire
+            if (bed != null)
+            {
+                Vector3 at = bed.transform.position;
+                if (Flat(at - transform.position) > 0.6f) { Lying = Crouched = false; Go(at, S.walkSpeed); return; }
+                Stop();
+                if (!Lying) agent.Warp(at);
+                transform.rotation = Quaternion.Euler(0f, bed.transform.eulerAngles.y, 0f);
+                Lying = onBed = true;
+                Crouched = false;
+                return;
+            }
             var fire = rests || cold ? NearestFire(S.fireRange) : null;
             if (fire != null)
             {
