@@ -31,6 +31,7 @@ namespace LastEmber.Building
         private Vector3 placePos;
         private Bounds footprint;
         private int startedFrame;
+        private GameObject moving; // the tribe store being carried to a new place, else null
         private string shape; // packed drawing while placing stones in a shape, else null
 
         public bool Active => recipe != null;
@@ -72,6 +73,7 @@ namespace LastEmber.Building
             var world = LastEmber.World.WorldStreamer.Instance;
             if (world != null) s.position = world.OnNewGround(s.position, 0f);
             var placed = ctx.Bag.Database.Get(s.recipe);
+            if (s.moved) GameEvents.HomeMoved(s.position);
             if (placed != null && placed.placedPrefab != null)
             {
                 var b = Instantiate(placed.placedPrefab, s.position, Quaternion.Euler(0f, s.yaw, 0f));
@@ -90,6 +92,12 @@ namespace LastEmber.Building
             var go = Spawn(r, s.position, s.yaw, s.by);
             if (go.TryGetComponent<Campfire>(out var fire)) fire.Restore(s);
             if (go.TryGetComponent<SmokingRack>(out var rack)) rack.Restore(s, ctx.Bag.Database);
+            if (go.TryGetComponent<Basket>(out var store))
+            {
+                PlacedStructures.ApplyingRemote = true;
+                try { store.Restore(s, ctx.Bag.Database); }
+                finally { PlacedStructures.ApplyingRemote = false; }
+            }
             // a guest's freshly placed trap arrives without a state: it starts like a new one
             if (go.TryGetComponent<Trap>(out var trap) && s.trapSince > 0.0) trap.Restore(s);
         }
@@ -110,6 +118,26 @@ namespace LastEmber.Building
             stones.Settle();
             PlacedStructures.Register(stones.gameObject, r.id, by);
             return stones.gameObject;
+        }
+
+        /// <summary>Carry a standing store (with what is in it) to a new place; it becomes home there.</summary>
+        public void BeginMove(GameObject target)
+        {
+            if (target == null) return;
+            foreach (var e in PlacedStructures.All)
+            {
+                if (e.Instance != target) continue;
+                if (!PlacedStructures.MayTakeApart(GameSession.BuildsProtected(), e.By, GameSession.MyKey(), GameSession.CheatsAllowed()))
+                {
+                    GameEvents.Message(Loc.Get("msg.notyours"), MessageKind.Denied);
+                    return;
+                }
+                var r = ctx.Bag.Database.recipes.Find(x => x != null && x.id == e.RecipeId);
+                if (r == null || r.buildPrefab == null) return;
+                BeginPlacing(r, null, 0);
+                moving = target;
+                return;
+            }
         }
 
         public void Begin(RecipeDefinition r)
@@ -166,6 +194,7 @@ namespace LastEmber.Building
             ghost = null;
             recipe = null;
             shape = null;
+            moving = null;
             PlayerEquipment.BuildModeActive = false;
         }
 
@@ -245,7 +274,7 @@ namespace LastEmber.Building
             // a shelter may go up over a bed already there
             bool roof = r.buildPrefab != null && r.buildPrefab.GetComponent<Shelter>() != null;
             foreach (var col in overlaps)
-                if (!(col is TerrainCollider) && !(roof && col.GetComponentInParent<FurBed>() != null)) return false;
+                if (!(col is TerrainCollider) && !(moving != null && col.transform.IsChildOf(moving.transform)) && !(roof && col.GetComponentInParent<FurBed>() != null)) return false;
             var world = WorldStreamer.Instance;
             return world == null || !world.TreeWithin(pos, Mathf.Max(half.x, half.z));
         }
@@ -277,9 +306,25 @@ namespace LastEmber.Building
             return true;
         }
 
+        private void SetDown(RecipeDefinition r)
+        {
+            var from = moving.transform.position;
+            moving.transform.SetPositionAndRotation(placePos, Quaternion.Euler(0f, yaw, 0f));
+            var s = new StructureSave { recipe = r.id, position = placePos, yaw = yaw, by = GameSession.MyKey(), moved = true };
+            moving.GetComponent<Basket>().Capture(s);
+            // to the others it is taken away there and put up here
+            GameEvents.StructureRemoved(r.id, from);
+            GameEvents.StructureBuilt(s);
+            GameEvents.HomeMoved(placePos);
+            PlayerAudio.PlayAt(PlayerAudio.Sfx.Craft, placePos);
+            GameEvents.Message(Loc.Get("msg.home.moved"), MessageKind.Event);
+            Cancel();
+        }
+
         private void Place()
         {
             var r = recipe;
+            if (moving != null) { SetDown(r); return; }
             if (shape != null)
             {
                 var stone = r.ingredients[0].item;

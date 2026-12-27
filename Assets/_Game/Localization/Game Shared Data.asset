@@ -8103,6 +8103,18 @@ MonoBehaviour:
     m_Key: coop.version.back
     m_Metadata:
       m_Items: []
+  - m_Id: 1540975066263552
+    m_Key: store.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1540975129178112
+    m_Key: msg.person.rescues
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1540975129178113
+    m_Key: msg.home.moved
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

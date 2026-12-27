@@ -54,6 +54,59 @@ namespace LastEmber.AI
             return true;
         }
 
+        /// <summary>
+        /// Somebody hurt or starving within sight: a herb or food, from their own bag or a basket at home, until that one
+        /// joins. Found while out with you they follow you; found near home they live there.
+        /// </summary>
+        private bool HelpsStranger()
+        {
+            if (Time.time < nextTribeCare || prey != null || Data.order == PersonOrder.Wait) return false;
+            float sight = S.seesThings * (1f + Skills.Perception01);
+            foreach (var p in All)
+            {
+                if (p == null || p.Data.joined || p.Data.visitor || p.IsDead || Flat(p.transform.position - transform.position) > sight) continue;
+                System.Func<ItemDefinition, bool> what = Edible;
+                if (p.Data.hurt) what = Heals;
+                var give = Carried(what);
+                var basket = give == null ? BasketWith(Data.order == PersonOrder.Live ? Data.post : transform.position, inv => FindItem(inv, what) != null) : null;
+                if (give == null && basket == null) continue;
+                Data.doing = "care";
+                Vector3 at = give != null ? p.transform.position : basket.transform.position;
+                if (Flat(at - transform.position) > 2f)
+                {
+                    Lying = Crouched = false;
+                    Go(at, S.walkSpeed * 1.5f);
+                    return true;
+                }
+                Stop();
+                if (give == null)
+                {
+                    var found = FindItem(basket.Contents, what);
+                    if (Bag.SpaceFor(found) <= 0 || !basket.Contents.Remove(found, 1)) return false;
+                    Bag.Add(found, 1, GameClock.TotalHours);
+                    return true;
+                }
+                var item = give.item;
+                if (!Bag.Remove(item, 1)) return false;
+                nextTribeCare = Time.time + S.lookSeconds;
+                hands.Swing(true, 0.6f);
+                var to = Follows && Leader != null ? Leader : transform;
+                if (p.Data.hurt) p.Do(Act.Treat, item.healthChange, to);
+                else p.Do(Act.Feed, item.hungerRestore, to);
+                if (!p.Data.joined) return true;
+                if (!Follows)
+                {
+                    p.Data.order = PersonOrder.Live;
+                    p.Data.home = p.Data.post = Data.post;
+                    p.Data.hasHome = true;
+                    GameEvents.PersonJoined();
+                }
+                Tribe.Say("msg.person.rescues", Data.name);
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>A herb for one of theirs who is hurt, food for one who is hungry.</summary>
         private bool CaresForTribe()
         {

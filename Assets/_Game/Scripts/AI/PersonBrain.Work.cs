@@ -488,16 +488,21 @@ namespace LastEmber.AI
             i.toolType != ToolType.None || i.shoots != null || i.IsArrow || i.clothingSlot != ClothingSlot.None || i.burnMinutes > 0f || i.extraSlots > 0 ? 1000
             : i.IsFood ? S.keepFood : S.keepEach;
 
-        /// <summary>A heavy bag goes into the baskets; without one, what lasts is put on a pile at home.</summary>
+        /// <summary>With a tribe store at home almost everything goes in: they keep a few meals, a herb, arrows, and one of each thing they use or wear.</summary>
+        private int KeepsWithStore(ItemDefinition i) =>
+            i.IsArrow ? 1000 : Heals(i) ? 1 : i.IsFood ? S.keepFood : i.toolType != ToolType.None || i.shoots != null || i.clothingSlot != ClothingSlot.None || i.extraSlots > 0 ? 1 : 0;
+
+        /// <summary>What they carry goes into the tribe store or the baskets; without one, what lasts is put on a pile at home.</summary>
         private Chore Unload(Vector3 centre)
         {
             // into a store as soon as there is something to put by; onto a pile only when the bag weighs on them
-            int Keep(ItemDefinition i) => Spear(i) ? (Bag[SpearSlot]?.item == i ? 1 : 0) : i.IsFood || i.toolType != ToolType.None ? Keeps(i) : SpareShort(centre, i) ? 1 : Mathf.Min(Keeps(i), S.keepAtHome);
+            var hall = Closest<TribeStore>(centre, S.homeRadius * 2f, b => true);
+            int Keep(ItemDefinition i) => Spear(i) ? (Bag[SpearSlot]?.item == i ? 1 : 0) : hall != null ? KeepsWithStore(i) : i.IsFood || i.toolType != ToolType.None ? Keeps(i) : SpareShort(centre, i) ? 1 : Mathf.Min(Keeps(i), S.keepAtHome);
             bool Spare(ItemStack s) => s != null && s.item != null && Bag.Count(s.item) > Keep(s.item);
             ItemStack first = null;
             foreach (var s in Bag.Slots) if (Spare(s)) { first = s; break; }
             if (first == null) return null;
-            var basket = BasketWith(centre, inv => inv.SpaceFor(first.item) > 0);
+            Basket basket = hall != null && hall.Contents.SpaceFor(first.item) > 0 ? hall : BasketWith(centre, inv => inv.SpaceFor(first.item) > 0);
             if (basket == null)
             {
                 if (Bag.Load01 < S.unloadAt) return null;
@@ -512,7 +517,7 @@ namespace LastEmber.AI
                 On = basket, Bound = basket != null, At = basket != null ? basket.transform.position : centre + side,
                 Do = () =>
                 {
-                    for (int i = 0; i < Bag.BaseSlots; i++)
+                    for (int i = 0; i < Bag.SlotCount; i++)
                     {
                         if (!Spare(Bag[i])) continue;
                         var item = Bag[i].item;

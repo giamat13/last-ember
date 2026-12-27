@@ -1,16 +1,19 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using LastEmber.Building;
 using LastEmber.Core;
 using LastEmber.Crafting;
 using LastEmber.Player;
 
 namespace LastEmber.UI
 {
-    /// <summary>The tribe's store (#74): your bag on one side, the store on the other; a click moves a stack across.</summary>
+    /// <summary>The tribe's store (#74): your bag on one side, the store on the other, in picture tiles; a click moves a stack across.</summary>
     public class StorePanel : MonoBehaviour
     {
+        private const float Tile = 108f, Space = 10f;
         private RectTransform bagList, storeList;
+        private TextMeshProUGUI bagCount, storeCount;
         private Inventory store;
         private bool stale;
 
@@ -31,11 +34,35 @@ namespace LastEmber.UI
             UIStyle.ShadeFull(root);
             var page = UIStyle.Stage(root);
             UIStyle.Head(page, Loc.Get("store.title"), Loc.Get("store.hint"));
-            UIStyle.Heading(page, Loc.Get("store.bag"), 30f).At(120f, 160f, 600f, 40f);
-            UIStyle.Heading(page, Loc.Get("store.kept"), 30f).At(880f, 160f, 600f, 40f);
-            bagList = UIStyle.Scroll(page, 120f, 215f, 600f, 560f, 6f);
-            storeList = UIStyle.Scroll(page, 880f, 215f, 600f, 560f, 6f);
-            UIStyle.Go(page, "Close", Loc.Get("store.close"), Close, 240f).At(680f, 800f, 240f, 68f);
+            bagList = Side(page, Loc.Get("store.bag"), 90f, 5, out bagCount);
+            storeList = Side(page, Loc.Get("store.kept"), 770f, 6, out storeCount);
+            UIStyle.Plain(page, "Move", Loc.Get("store.move"), MoveStore, 240f, 56f, 22f).At(520f, 806f, 240f, 56f);
+            UIStyle.Go(page, "Close", Loc.Get("store.close"), Close, 240f).At(820f, 800f, 240f, 68f);
+        }
+
+        /// <summary>A heading, how full it is, and a dark board of tiles under them.</summary>
+        private static RectTransform Side(RectTransform page, string title, float x, int columns, out TextMeshProUGUI count)
+        {
+            float width = columns * Tile + (columns - 1) * Space;
+            UIStyle.Heading(page, title, 30f).At(x + 16f, 150f, width, 40f);
+            count = UIStyle.Words(page, "", 20f, UIStyle.Dim, TextAlignmentOptions.TopRight);
+            count.At(x + 16f, 158f, width, 30f);
+            UIFactory.Image("Board", page, new Color(0f, 0f, 0f, 0.45f), UIFactory.White).At(x, 198f, width + 32f, 590f);
+            var list = UIStyle.Scroll(page, x + 16f, 214f, width, 558f, 0f);
+            DestroyImmediate(list.GetComponent<VerticalLayoutGroup>()); // only one layout group may sit on it
+            var grid = list.gameObject.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(Tile, Tile) * UIStyle.K;
+            grid.spacing = new Vector2(Space, Space) * UIStyle.K;
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = columns;
+            return list;
+        }
+
+        private void MoveStore()
+        {
+            var ghost = PlayerContext.Local.GetComponent<BuildMode>();
+            Close();
+            ghost.BeginMove(TribeStore.Opened);
         }
 
         public void Open(Inventory contents)
@@ -68,22 +95,46 @@ namespace LastEmber.UI
         {
             stale = false;
             var bag = PlayerContext.Local.Bag.Inventory;
-            Fill(bagList, bag, store);
-            Fill(storeList, store, bag);
+            Fill(bagList, bagCount, bag, store);
+            Fill(storeList, storeCount, store, bag);
         }
 
-        private void Fill(RectTransform list, Inventory from, Inventory to)
+        private void Fill(RectTransform list, TextMeshProUGUI count, Inventory from, Inventory to)
         {
             foreach (Transform t in list) Destroy(t.gameObject);
+            int used = 0;
             for (int i = 0; i < from.SlotCount; i++)
             {
                 var s = from[i];
+                if (s != null && s.item != null) used++;
+                var frame = UIFactory.Image("Slot" + i, list, new Color(0.85f, 0.85f, 0.85f, s == null || s.item == null ? 0.4f : 0.95f), UIFactory.SlotFrame);
                 // a basket brings slots of its own with what is in them: it stays in the bag
                 if (s == null || s.item == null || s.item.extraSlots > 0) continue;
                 int slot = i;
-                var b = UIStyle.Plain(list, "Stack" + i, $"{ItemKnowledge.Name(s.item)}  ×{s.count}", () => Move(from, to, slot), 590f, 48f, 20f);
-                b.interactable = to.SpaceFor(s.item) > 0;
+                frame.raycastTarget = true;
+                var button = frame.gameObject.AddComponent<Button>();
+                button.targetGraphic = frame;
+                var colors = button.colors;
+                colors.highlightedColor = new Color(1f, 0.85f, 0.65f);
+                colors.pressedColor = new Color(1f, 0.6f, 0.3f);
+                button.colors = colors;
+                button.interactable = to.SpaceFor(s.item) > 0;
+                button.onClick.AddListener(() => Move(from, to, slot));
+                var icon = UIFactory.Image("Icon", frame.rectTransform, s.item.icon != null ? Color.white : s.item.iconColor, s.item.icon);
+                icon.preserveAspect = true;
+                icon.rectTransform.Stretch(16f);
+                var name = UIFactory.Text("Name", frame.rectTransform, ItemKnowledge.Name(s.item), 14f, UIFactory.Ink, TextAlignmentOptions.Bottom);
+                name.rectTransform.Stretch(5f);
+                name.enableAutoSizing = true;
+                name.fontSizeMin = 9f;
+                name.fontSizeMax = 15f * UIStyle.K;
+                name.textWrappingMode = TextWrappingModes.NoWrap;
+                if (s.count <= 1) continue;
+                var n = UIFactory.Text("Count", frame.rectTransform, s.count.ToString(), 20f, UIFactory.Ink, TextAlignmentOptions.TopRight);
+                n.fontStyle = FontStyles.Bold;
+                n.rectTransform.Stretch(8f);
             }
+            count.text = $"{used} / {from.SlotCount}";
         }
 
         private void Move(Inventory from, Inventory to, int slot)

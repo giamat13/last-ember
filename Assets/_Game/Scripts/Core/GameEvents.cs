@@ -80,6 +80,8 @@ namespace LastEmber.Core
         public static void StructureRemoved(string recipe, Vector3 at) => OnStructureRemoved?.Invoke(recipe, at);
         public static event Action<StructureSave> OnRemoteStructureBuilt;    // another player placed something
         public static void RemoteStructureBuilt(StructureSave s) => OnRemoteStructureBuilt?.Invoke(s);
+        public static event Action<Vector3> OnHomeMoved;                     // the tribe store was set down somewhere new
+        public static void HomeMoved(Vector3 at) => OnHomeMoved?.Invoke(at);
         public static event Action<bool> OnAfkRequested;                    // host hides / shows their body
         public static void AfkRequested(bool on) => OnAfkRequested?.Invoke(on);
         public static event Action<bool> OnMenuAway;                        // the pause menu opened / closed (online: away as /afk)

@@ -8498,6 +8498,18 @@ MonoBehaviour:
     m_Localized: Go back
     m_Metadata:
       m_Items: []
+  - m_Id: 1540975066263552
+    m_Localized: Move the store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1540975129178112
+    m_Localized: '{0} found someone in need and helped them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1540975129178113
+    m_Localized: Your people and your wolf now call this place home.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

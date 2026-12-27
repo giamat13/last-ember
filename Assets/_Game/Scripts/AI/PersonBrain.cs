@@ -221,7 +221,7 @@ namespace LastEmber.AI
             if (Data.fed < S.eatsBelow && !EatFromBag() && Data.order != PersonOrder.Follow) EatFromBasket();
             TribeNight();
             if (Cares()) { Data.doing = "care"; return; }
-            if (Fetches() || Barters() || CaresForTribe()) return;
+            if (Fetches() || Barters() || CaresForTribe() || HelpsStranger()) return;
             if (Follows) { if (!Helps()) { Data.doing = null; Follow(); } }
             else Settle();
         }
@@ -605,6 +605,15 @@ namespace LastEmber.AI
 
         public void Order(PersonOrder order) => Send(Act.Order, (int)order);
 
+        /// <summary>Home is somewhere else now: what they were busy with there is over.</summary>
+        public void MoveHome(Vector3 at)
+        {
+            Tribe.Rehome(Data, at);
+            nextThink = 0f;
+            DropWork();
+        }
+
+
         /// <summary>Ask a passing tribe to become one with yours.</summary>
         public void Invite() => Send(Act.Invite, 0f, PlayerContext.Local.Skills.Model.Perception01);
 
@@ -623,6 +632,14 @@ namespace LastEmber.AI
             switch (act)
             {
                 case Act.Hold:
+                    if (!Held && Data.joined)
+                    {
+                        // whatever they were at waits until the window is closed
+                        DropWork();
+                        Unpair();
+                        Lying = Crouched = false;
+                        Data.doing = null;
+                    }
                     heldBy = who;
                     heldUntil = Time.time + 1.5f;
                     break;

@@ -28,8 +28,31 @@ namespace LastEmber.AI
 
         private static TribeSettings S => TribeSettings.Instance;
 
-        private void OnEnable() { Instance = this; SaveService.Register(this); GameEvents.OnCallMade += Called; }
-        private void OnDisable() { if (Instance == this) Instance = null; SaveService.Unregister(this); GameEvents.OnCallMade -= Called; }
+        private void OnEnable() { Instance = this; SaveService.Register(this); GameEvents.OnCallMade += Called; GameEvents.OnHomeMoved += MoveHome; }
+        private void OnDisable() { if (Instance == this) Instance = null; SaveService.Unregister(this); GameEvents.OnCallMade -= Called; GameEvents.OnHomeMoved -= MoveHome; }
+
+        /// <summary>The store was carried somewhere new: that is home now for all your people and tamed wolves. The host decides.</summary>
+        private void MoveHome(Vector3 store)
+        {
+            if (CoopNet.IsGuest) return;
+            Vector3 at = store + Vector3.forward * 1.5f; // beside it, not inside
+            foreach (var p in PersonBrain.All)
+                if (p.Data.joined && !p.IsDead) p.MoveHome(at);
+            foreach (var p in away)
+                if (p.joined) Rehome(p, at);
+            foreach (var a in AnimalBrain.All)
+                if (a is CompanionBrain wolf) wolf.MoveHome(at);
+        }
+
+        public static void Rehome(PersonSave p, Vector3 at)
+        {
+            p.home = at;
+            p.hasHome = true;
+            // those following you stay with you, and go to the new home when they leave you
+            if (p.order == PersonOrder.Follow) return;
+            p.order = PersonOrder.Live;
+            p.post = at;
+        }
 
         private void Called(int kind)
         {

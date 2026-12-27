@@ -14,6 +14,9 @@ namespace LastEmber.Building
         public const string RecipeId = "tribe_store";
         [SerializeField] private int slots = 48;
 
+        /// <summary>The one whose window was opened last (the window can move it).</summary>
+        public static GameObject Opened { get; private set; }
+
         protected override int Slots => slots;
         protected override string Kind => RecipeId;
 
@@ -33,6 +36,7 @@ namespace LastEmber.Building
                 GameEvents.Message(Loc.Get("msg.store.notyours"), MessageKind.Denied);
                 return;
             }
+            Opened = gameObject;
             GameEvents.StoreRequested(Contents);
         }
     }

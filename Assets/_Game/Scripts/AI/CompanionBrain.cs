@@ -279,6 +279,14 @@ namespace LastEmber.AI
 
         public void SetHome() => SetMode(Mode.Home);
 
+        /// <summary>A tamed wolf learns at once that home is here now.</summary>
+        public void MoveHome(Vector3 at)
+        {
+            if (!Tamed || IsDead) return;
+            homePos = at;
+            hasHome = true;
+        }
+
         /// <summary>Nights it has to share a fire with you before it knows the way back.</summary>
         public int NightsToLearn(float perception01) => perception01 >= 0.7f ? homeNightsToLearnKeen : homeNightsToLearn;
 

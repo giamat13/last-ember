@@ -262,6 +262,7 @@ namespace LastEmber.Core
         public Vector3 position;
         public float yaw;
         public string by; // the player who built it; empty = who runs the world (and everything in older saves)
+        public bool moved; // only between players: the tribe store was carried here, home moves with it
         public bool lit;
         public float fuelMinutes;
         public float emberMinutesLeft;
