@@ -106,12 +106,14 @@ namespace LastEmber.AI
         private void Update()
         {
             model.Crouching = Crouched;
+            model.Lying = Lying;
             body.localRotation = Quaternion.Slerp(body.localRotation, Lying ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity, 6f * Time.deltaTime);
-            body.localPosition = Vector3.MoveTowards(body.localPosition, Lying ? Vector3.up * LieLift : Vector3.zero, Time.deltaTime);
+            // on a bed their height goes by the bed: the walkable ground under it may run a little above or below
+            float lift = bedUnder != null ? bedUnder.position.y + 0.11f - transform.position.y : LieLift;
+            body.localPosition = Vector3.MoveTowards(body.localPosition, Lying ? Vector3.up * lift : Vector3.zero, Time.deltaTime);
             if (!IsDead && !Data.joined && !Data.visitor) CallForHelp();
             Gestures();
             if (!IsDead && !IsProxy) Swim();
-            if (!IsProxy) agent.baseOffset = onBed && Lying ? 0.12f : 0f; // up on the bed, not in it
             if (!IsDead && !IsProxy && Meeting) StandWith();
             if (!IsDead && !IsProxy && Held && !swimming) StayFor(heldBy);
             if (Time.time < nextThink) return;
@@ -359,16 +361,17 @@ namespace LastEmber.AI
             if (OnWatch()) { Patrol(); return; }
             bool rests = GameClock.IsNight;
             Data.doing = rests ? "sleep" : cold ? "warm" : null;
-            onBed = false;
             var bed = rests && !cold && AtHome ? OwnBed() : null; // too cold for the bed: the fire
+            bedUnder = null;
             if (bed != null)
             {
-                Vector3 at = bed.transform.position;
+                Vector3 at = bed.transform.position + bed.transform.forward * 0.85f; // the feet: the body lies back from them, over the bed
                 if (Flat(at - transform.position) > 0.6f) { Lying = Crouched = false; Go(at, S.walkSpeed); return; }
                 Stop();
                 if (!Lying) agent.Warp(at);
                 transform.rotation = Quaternion.Euler(0f, bed.transform.eulerAngles.y, 0f);
-                Lying = onBed = true;
+                Lying = true;
+                bedUnder = bed.transform;
                 Crouched = false;
                 return;
             }

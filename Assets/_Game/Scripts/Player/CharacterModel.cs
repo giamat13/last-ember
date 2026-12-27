@@ -49,6 +49,7 @@ namespace LastEmber.Player
 
         /// <summary>Another player's crouch, as their computer said (the own player reads its motor).</summary>
         public bool Crouching { get; set; }
+        public bool Lying { get; set; }
 
         /// <summary>Another player's hide cover (the own player reads its vitals).</summary>
         public bool Covered { get; set; }
@@ -205,6 +206,7 @@ namespace LastEmber.Player
                 worn.Show(vitals.WornItem(ClothingSlot.Head), vitals.WornItem(ClothingSlot.Body));
             }
             if (swim > 0f) { PoseSwimming(); return; }
+            if (Lying) { PoseLying(); return; }
             bool want = motor != null ? motor.IsCrouching : Crouching;
             crouch = Mathf.MoveTowards(crouch, want ? 1f : 0f, crouchSpeed * Time.deltaTime);
             if (crouch <= 0f) return;
@@ -238,6 +240,26 @@ namespace LastEmber.Player
             Turn(HumanBodyBones.RightUpperLeg, -kick, right);
             Turn(HumanBodyBones.LeftUpperArm, -stroke * 360f * swim, right);
             Turn(HumanBodyBones.RightUpperArm, -(stroke + 0.5f) * 360f * swim, right);
+        }
+
+        /// <summary>Asleep: the arms rest along the body, not up in the air as the standing clip holds them once laid back.</summary>
+        private void PoseLying()
+        {
+            foreach (var (top, mid, end) in new[] { (HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand),
+                                                    (HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand) })
+            {
+                Point(top, mid);
+                Point(mid, end);
+            }
+        }
+
+        private void Point(HumanBodyBones bone, HumanBodyBones next)
+        {
+            var from = animator.GetBoneTransform(bone);
+            var to = animator.GetBoneTransform(next);
+            if (from == null || to == null) return;
+            Vector3 side = transform.right * Mathf.Sign(Vector3.Dot(from.position - transform.position, transform.right));
+            from.rotation = Quaternion.FromToRotation(to.position - from.position, -transform.up + side * 0.12f) * from.rotation;
         }
 
         private void Turn(HumanBodyBones bone, float degrees, Vector3 axis)

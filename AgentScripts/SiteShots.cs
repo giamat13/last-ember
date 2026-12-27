@@ -455,6 +455,28 @@ public static class SiteShots
         return log + "\nstructures " + string.Join(",", LastEmber.Building.PlacedStructures.All.Select(e => e.RecipeId));
     }
 
+    /// <summary>A night at home: your people asleep on their own fur beds, one keeping watch.</summary>
+    public static async Task<string> Beds()
+    {
+        SaveService.SavingDisabled = true;
+        var s = await Begin(1, 22.5f, "Clear", 0, 0.95f, -1835, -701, 60, 14);
+        Fire(6f, 0f);
+        var bed = Me.Bag.Database.recipes.Find(r => r != null && r.id == "fur_bed");
+        var build = Me.GetComponent<LastEmber.Building.BuildMode>();
+        foreach (var (ahead, right) in new[] { (5.2f, -2.2f), (6.6f, 2.2f), (8.2f, -0.4f) })
+        {
+            foreach (var i in bed.ingredients) Me.Bag.Inventory.Add(i.item, i.count, GameClock.TotalHours);
+            var at = Spot(ahead, right); var to = Spot(6f, 0f) - at;
+            build.BuildFrom(Me.Bag.Inventory, bed, at, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+        }
+        Member("Aru", false, 2, 5f, -3f, PersonJob.Rest, PersonOrder.Live);
+        Member("Suna", true, 1, 6f, 3f, PersonJob.Rest, PersonOrder.Live);
+        Member("Tor", false, 1, 9f, 1f, PersonJob.Rest, PersonOrder.Live);
+        await Task.Delay(25000);
+        zoom = 52f;
+        return s + await Take("beds", 6f, false) + " lying " + string.Join(",", LastEmber.AI.PersonBrain.All.Where(p => p != null && p.name.StartsWith("Staged_")).Select(p => p.Lying.ToString()));
+    }
+
     public static async Task<string> TribeHome()
     {
         SaveService.SavingDisabled = true;

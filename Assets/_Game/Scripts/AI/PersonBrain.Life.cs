@@ -29,7 +29,7 @@ namespace LastEmber.AI
 
         private List<string> CampIds() => All.Where(SameCamp).Select(p => p.Data.id).OrderBy(id => id, StringComparer.Ordinal).ToList();
 
-        private bool onBed;
+        private Transform bedUnder; // the bed they are lying on
 
         /// <summary>Their own bed by home: each takes one, newest first, so the first one built stays free for you.</summary>
         private FurBed OwnBed()
