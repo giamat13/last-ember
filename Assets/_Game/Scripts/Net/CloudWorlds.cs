@@ -46,36 +46,103 @@ namespace LastEmber.Net
 
         /// <summary>
         /// Main menu: brings down worlds made or played on other computers, and puts up worlds played here.
-        /// Returns how many worlds changed here.
+        /// Deleted worlds are kept in the cloud too, for as long as on the computer.
+        /// Returns how many worlds changed here. One world failing does not stop the others.
         /// </summary>
         public static async Task<int> Sync()
         {
             if (!Cloud.SignedIn || Cloud.IsAnonymous) return 0;
             int changed = 0;
+            CloudException failed = null;
+            void Failed(string code, CloudException e)
+            {
+                Debug.LogWarning($"Cloud sync of world {code} failed: {e.Message}");
+                failed ??= e;
+            }
             var cloud = new Dictionary<string, JObject>();
             foreach (var doc in await Cloud.Query(Collection, "owner", Cloud.Uid)) cloud[Cloud.IdOf(doc)] = doc;
 
             foreach (var pair in cloud)
             {
-                string saved = Cloud.Str(pair.Value, "saved") ?? "";
-                if (Cloud.Long(pair.Value, "parts") == 0) continue;
-                var local = FindLocal(pair.Key);
-                if (local != null && string.CompareOrdinal(saved, local.savedAtUtc ?? "") <= 0) continue;
-                string text = await Download(pair.Value);
-                var result = WorldLibrary.PutCloudWorld(pair.Key, Cloud.Str(pair.Value, "name"), PrivacyOf(pair.Value),
-                    Cloud.Bool(pair.Value, "alwaysOpen"), text);
-                if (result == SaveResult.Ok) changed++;
-                else Debug.LogWarning($"Cloud world {pair.Key} could not be stored: {result}");
+                try { if (await Bring(pair.Key, pair.Value)) changed++; }
+                catch (CloudException e) { Failed(pair.Key, e); }
             }
 
             foreach (var world in WorldLibrary.GetWorlds())
             {
-                bool inCloud = !string.IsNullOrEmpty(world.cloudId) && cloud.ContainsKey(world.cloudId);
-                string cloudSaved = inCloud ? Cloud.Str(cloud[world.cloudId], "saved") ?? "" : "";
-                if (inCloud && string.CompareOrdinal(world.savedAtUtc ?? "", cloudSaved) <= 0) continue;
-                await Upload(world);
+                if (!string.IsNullOrEmpty(world.cloudId) && cloud.TryGetValue(world.cloudId, out var doc))
+                {
+                    string deleted = Cloud.Str(doc, "deleted");
+                    bool back = !string.IsNullOrEmpty(deleted) && Later(world.restoredAtUtc, deleted);
+                    if (!back && !Later(world.savedAtUtc, Cloud.Str(doc, "saved"))) continue;
+                }
+                try { await Upload(world); }
+                catch (CloudException e) { Failed(world.cloudId, e); }
             }
+            if (failed != null) throw failed;
             return changed;
+        }
+
+        // Times are all written the same way ("o", UTC), so text order is time order.
+        private static bool Later(string a, string b) => string.CompareOrdinal(a ?? "", b ?? "") > 0;
+
+        /// <summary>Makes this computer match one of our cloud worlds. True when something changed here.</summary>
+        private static async Task<bool> Bring(string code, JObject doc)
+        {
+            string saved = Cloud.Str(doc, "saved") ?? "", deleted = Cloud.Str(doc, "deleted");
+            var local = FindLocal(code);
+            var trashed = WorldLibrary.DeletedWorlds().Find(w => w.cloudId == code);
+            if (!string.IsNullOrEmpty(deleted))
+            {
+                if (DateTime.TryParse(deleted, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var at)
+                    && (DateTime.UtcNow - at.ToUniversalTime()).TotalDays > WorldLibrary.DeletedDays)
+                {
+                    await Purge(code);
+                    return false;
+                }
+                // played or brought back here since it was deleted elsewhere: it stays, and goes up again
+                if (local != null)
+                    return !Later(local.savedAtUtc, saved) && !Later(local.restoredAtUtc, deleted) && WorldLibrary.DeleteWorld(local.id, false, deleted);
+                if (trashed != null || Cloud.Long(doc, "deletedParts") == 0) return false;
+                if (!await Store(code, doc, Cloud.Long(doc, "deletedParts"))) return false;
+                return WorldLibrary.DeleteWorld(FindLocal(code).id, false, deleted);
+            }
+            // deleted here without the cloud hearing of it (offline)
+            if (trashed != null && !Later(saved, trashed.savedAtUtc) && !Later(Cloud.Str(doc, "restored"), trashed.deletedAtUtc))
+            {
+                await MarkDeleted(code, doc, trashed.deletedAtUtc);
+                return false;
+            }
+            if (Cloud.Long(doc, "parts") == 0 || local != null && !Later(saved, local.savedAtUtc)) return false;
+            return await Store(code, doc, Cloud.Long(doc, "parts"));
+        }
+
+        private static async Task<bool> Store(string code, JObject doc, long parts)
+        {
+            string text = await Download(doc, parts);
+            var result = WorldLibrary.PutCloudWorld(code, Cloud.Str(doc, "name"), PrivacyOf(doc), Cloud.Bool(doc, "alwaysOpen"), text);
+            if (result != SaveResult.Ok) Debug.LogWarning($"Cloud world {code} could not be stored: {result}");
+            return result == SaveResult.Ok;
+        }
+
+        // No parts and closed to friends: older games then neither bring it down nor join it.
+        private static Task MarkDeleted(string code, JObject doc, string at) => Cloud.Set($"{Collection}/{code}", new Dictionary<string, object>
+        {
+            { "deleted", at },
+            { "deletedParts", (int)Math.Max(Cloud.Long(doc, "parts"), Cloud.Long(doc, "deletedParts")) },
+            { "parts", 0 },
+            { "privacy", "solo" },
+            { "alwaysOpen", false }
+        });
+
+        /// <summary>The player deleted this world: its cloud copy and backups are kept, marked deleted.</summary>
+        public static async Task Trash(WorldRecord world)
+        {
+            if (!Cloud.SignedIn || string.IsNullOrEmpty(world.cloudId)) return;
+            await Upload(world); // the newest save is the one to keep
+            var doc = await Cloud.Get($"{Collection}/{world.cloudId}");
+            if (doc == null || Cloud.Str(doc, "owner") != Cloud.Uid) return;
+            await MarkDeleted(world.cloudId, doc, DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture));
         }
 
         /// <summary>Puts this world's current save in the cloud (creating its cloud copy the first time).</summary>
@@ -96,7 +163,7 @@ namespace LastEmber.Net
                 else if (RunByOther(doc)) return; // a friend's game runs it now: theirs is the newer world
                 else if (Cloud.Str(doc, "owner") != Cloud.Uid)
                 {
-                    if (!IsShared(doc)) return;
+                    if (!IsShared(doc) || !Later(world.savedAtUtc, Cloud.Str(doc, "saved"))) return; // nothing newer to give
                     meta = new Dictionary<string, object>(); // a friend's world: only the save itself
                 }
                 var parts = Cut(Pack(text), CloudSettings.Instance.worldPartChars);
@@ -126,25 +193,25 @@ namespace LastEmber.Net
             if (shared) WorldLibrary.SetSharing(world.id, privacy, alwaysOpen);
         }
 
-        /// <summary>Removes the cloud copy too, so it does not come back on the next sync.</summary>
-        public static async Task Delete(WorldRecord world)
+        /// <summary>Gone for good: removes the cloud copy too, so it does not come back on the next sync.</summary>
+        public static async Task Purge(string code)
         {
-            if (!Cloud.SignedIn || string.IsNullOrEmpty(world.cloudId)) return;
-            string path = $"{Collection}/{world.cloudId}";
+            if (!Cloud.SignedIn || string.IsNullOrEmpty(code)) return;
+            string path = $"{Collection}/{code}";
             var doc = await Cloud.Get(path);
             if (doc == null || Cloud.Str(doc, "owner") != Cloud.Uid) return;
             await CloudBackups.DeleteAll(doc);
-            long parts = Cloud.Long(doc, "parts");
+            long parts = Math.Max(Cloud.Long(doc, "parts"), Cloud.Long(doc, "deletedParts"));
             for (int i = 0; i < parts; i++) await Cloud.Delete($"{path}/parts/{i}");
             await Cloud.Delete(path);
-            WorldLibrary.SetCloudId(world.id, null); // brought back, it gets a new copy
         }
 
         /// <summary>The save text of a cloud world.</summary>
-        public static async Task<string> Download(JObject doc)
+        public static Task<string> Download(JObject doc) => Download(doc, Cloud.Long(doc, "parts"));
+
+        private static async Task<string> Download(JObject doc, long count)
         {
             string path = $"{Collection}/{Cloud.IdOf(doc)}";
-            long count = Cloud.Long(doc, "parts");
             var packed = new StringBuilder();
             for (int i = 0; i < count; i++)
             {
@@ -293,7 +360,9 @@ namespace LastEmber.Net
                 { "name", world.name },
                 { "seed", world.seed },
                 { "privacy", privacy.ToString().ToLowerInvariant() },
-                { "alwaysOpen", privacy != WorldPrivacy.Solo && world.alwaysOpen }
+                { "alwaysOpen", privacy != WorldPrivacy.Solo && world.alwaysOpen },
+                { "deleted", "" }, // being uploaded, it is alive
+                { "restored", world.restoredAtUtc ?? "" }
             };
         }
 

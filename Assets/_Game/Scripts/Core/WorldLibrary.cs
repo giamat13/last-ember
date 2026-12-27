@@ -25,6 +25,7 @@ namespace LastEmber.Core
         public bool protectBuilds; // players may not take apart what others built (off by default)
         public string gameVersion; // the latest game that saved it; empty in older catalogs
         public string deletedAtUtc; // only in the list of deleted worlds
+        public string restoredAtUtc; // last brought back from that list (tells the cloud it is alive again)
         public int maxPlayers; // 0 = the usual number (also older worlds)
     }
 
@@ -135,7 +136,7 @@ namespace LastEmber.Core
         public const int DeletedDays = 30;
 
         /// <summary>Takes a world off the list. It can be brought back for <see cref="DeletedDays"/> days, unless it is gone for good.</summary>
-        public static bool DeleteWorld(string id, bool forGood = false)
+        public static bool DeleteWorld(string id, bool forGood = false, string at = null)
         {
             EnsureLoaded();
             var entry = Find(id);
@@ -150,7 +151,7 @@ namespace LastEmber.Core
                 }
                 else
                 {
-                    entry.deletedAtUtc = DateTime.UtcNow.ToString("o");
+                    entry.deletedAtUtc = at ?? DateTime.UtcNow.ToString("o");
                     catalog.deleted.Add(entry); // its files stay where they are
                 }
                 catalog.worlds.Remove(entry);
@@ -188,6 +189,7 @@ namespace LastEmber.Core
             if (entry == null) return false;
             catalog.deleted.Remove(entry);
             entry.deletedAtUtc = null;
+            entry.restoredAtUtc = DateTime.UtcNow.ToString("o");
             // deleted offline, it may have come back from the cloud meanwhile: this one is then a world of its own
             if (catalog.worlds.Exists(w => !string.IsNullOrEmpty(entry.cloudId) && w.cloudId == entry.cloudId)) entry.cloudId = null;
             catalog.worlds.Add(entry);

@@ -169,7 +169,7 @@ namespace LastEmber.UI
         private async void DeleteWorld(WorldRecord world)
         {
             worldMessage.text = "";
-            try { await CloudWorlds.Delete(world); }
+            try { await CloudWorlds.Trash(world); }
             catch (CloudException e) { worldMessage.text = Loc.Format("cloud.syncfailed", e.Message); }
             if (!WorldLibrary.DeleteWorld(world.id)) { worldMessage.text = Loc.Get("save.error.Failed"); return; }
             RefreshWorldList();
@@ -223,12 +223,19 @@ namespace LastEmber.UI
                 forget = UIStyle.Plain(row.transform, "Forget", Loc.Get("world.deleted.forget"), () =>
                 {
                     if (!sure) { sure = true; forget.SetLabel(Loc.Get("world.deleted.sure")); return; }
-                    WorldLibrary.Forget(world.id);
-                    ShowDeleted();
+                    ForgetWorld(world);
                 }, 180f);
                 forget.At(690f, 38f, 180f, 44f);
                 forget.GetComponentInChildren<TextMeshProUGUI>().color = UIStyle.Blood;
             }
+        }
+
+        private async void ForgetWorld(WorldRecord world)
+        {
+            try { await CloudWorlds.Purge(world.cloudId); }
+            catch (CloudException e) { worldMessage.text = Loc.Format("cloud.syncfailed", e.Message); }
+            WorldLibrary.Forget(world.id);
+            if (modal != null && modal.name == "DeletedPage") ShowDeleted();
         }
 
         // ---------- new world ----------
