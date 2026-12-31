@@ -8510,6 +8510,30 @@ MonoBehaviour:
     m_Localized: Your people and your wolf now call this place home.
     m_Metadata:
       m_Items: []
+  - m_Id: 3035889788694528
+    m_Localized: You have a story to paint. It will be on the wall of your cave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035889826443264
+    m_Localized: This is your cave now. Your story will be painted here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035889826443265
+    m_Localized: Cave wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035889826443266
+    m_Localized: Your cave's wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035889826443267
+    m_Localized: Make this my cave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035889826443268
+    m_Localized: painting add <mammoth|winter|wolf|bear|sabre|tribe>
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

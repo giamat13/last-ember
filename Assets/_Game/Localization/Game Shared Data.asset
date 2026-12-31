@@ -8115,6 +8115,30 @@ MonoBehaviour:
     m_Key: msg.home.moved
     m_Metadata:
       m_Items: []
+  - m_Id: 3035889788694528
+    m_Key: msg.painting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035889826443264
+    m_Key: msg.cave_mine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035889826443265
+    m_Key: cave.wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035889826443266
+    m_Key: cave.wall.mine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035889826443267
+    m_Key: cave.wall.mark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035889826443268
+    m_Key: debug.command.painting.usage
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
