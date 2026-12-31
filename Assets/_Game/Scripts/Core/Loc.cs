@@ -738,6 +738,8 @@ namespace LastEmber.Core
             {"person.brave", "brave"},
             {"person.careful", "careful"},
             {"hud.person.treat", "Treat the wound"},
+            {"hud.person.necklace", "Give the necklace"},
+            {"msg.person.necklace", "{0} puts on the necklace and trusts you more."},
             {"msg.person.joined", "{0} joins you: {1}, {2}."},
             {"msg.person.whistle", "Your people heard your whistle and are coming."},
             {"msg.person.more", "It helps, but they are still weak with hunger."},

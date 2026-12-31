@@ -16,7 +16,7 @@ namespace LastEmber.AI
     /// </summary>
     public partial class PersonBrain : MonoBehaviour, IDamageable, IInteractable
     {
-        public enum Act { Feed, Treat, Order, Tell, Trade, Job, Ask, Invite, Hold }
+        public enum Act { Feed, Treat, Order, Tell, Trade, Job, Ask, Invite, Hold, Gift }
 
         /// <summary>Everyone shown now, proxies too.</summary>
         public static readonly List<PersonBrain> All = new List<PersonBrain>();
@@ -107,6 +107,8 @@ namespace LastEmber.AI
         {
             model.Crouching = Crouched;
             model.Lying = Lying;
+            if (charm == null && !string.IsNullOrEmpty(Data.necklace)) charm = body.gameObject.AddComponent<NeckCharm>();
+            if (charm != null) charm.Show(Necklace);
             body.localRotation = Quaternion.Slerp(body.localRotation, Lying ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity, 6f * Time.deltaTime);
             // on a bed their height goes by the bed: the walkable ground under it may run a little above or below
             float lift = bedUnder != null ? bedUnder.position.y + 0.11f - transform.position.y : LieLift;
@@ -493,6 +495,8 @@ namespace LastEmber.AI
             IsDead = Lying = true;
             Crouched = false;
             agent.enabled = false;
+            if (Necklace != null) Bag.Add(Necklace, 1, GameClock.TotalHours); // it stays with their things
+            Data.necklace = null;
             DropAll();
             WolfGoes(true);
             Tribe.Say("msg.person.died", Data.name);
@@ -609,6 +613,7 @@ namespace LastEmber.AI
         {
             if (IsDead) return null;
             if (Wounded && Gift(p, Heals) != null) return Loc.Get("hud.person.treat");
+            if (Data.joined && Gift(p, Nicer) != null) return Loc.Get("hud.person.necklace");
             return Loc.Get("hud.person.talk");
         }
 
@@ -618,9 +623,17 @@ namespace LastEmber.AI
         {
             if (IsDead) return;
             var herb = Wounded ? Gift(p, Heals) : null;
+            var necklace = Data.joined ? Gift(p, Nicer) : null;
             if (herb != null && p.Bag.Inventory.Remove(herb, 1)) Send(Act.Treat, herb.healthChange);
+            else if (necklace != null && p.Bag.Inventory.Remove(necklace, 1)) Send(Act.Gift, 0f, p.Skills.Model.Perception01, necklace.id);
             else OnTalk?.Invoke(this); // food is given in the swap: they eat it there
         }
+
+        private ItemDefinition Necklace => string.IsNullOrEmpty(Data.necklace) || Items == null ? null : Items.Get(Data.necklace);
+        private NeckCharm charm;
+
+        /// <summary>A necklace finer than the one they wear (#84).</summary>
+        private bool Nicer(ItemDefinition item) => item.giftTrust > (Necklace != null ? Necklace.giftTrust : 0f);
 
         private bool TakesFood => Data.fed <= 95f && (Data.joined || !Data.hurt);
 
@@ -675,6 +688,16 @@ namespace LastEmber.AI
                     Data.health = Mathf.Clamp(Data.health + Mathf.Clamp(value, 0f, 50f), 0f, S.maxHealth);
                     if (Data.joined) Bond(S.trustTreat * (1f + S.perceptionTrustBonus * perception01));
                     if (!Data.joined && Data.hurt) Join(who);
+                    break;
+                case Act.Gift when Data.joined:
+                    var gift = Items != null ? Items.Get(text) : null;
+                    if (gift == null || !Nicer(gift)) break;
+                    var old = Necklace;
+                    // only the step up counts, so swapping necklaces back and forth earns nothing
+                    Bond((gift.giftTrust - (old != null ? old.giftTrust : 0f)) * (1f + S.perceptionTrustBonus * perception01));
+                    if (old != null) Bag.Add(old, 1, GameClock.TotalHours);
+                    Data.necklace = gift.id;
+                    Tribe.Say("msg.person.necklace", Data.name);
                     break;
                 case Act.Feed:
                     float before = Data.fed;

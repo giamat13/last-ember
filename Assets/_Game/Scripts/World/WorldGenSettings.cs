@@ -371,6 +371,9 @@ namespace LastEmber.World
         [Range(0f, 1f), Tooltip("Share of a valley's loose stones that are obsidian.")]
         public float obsidianShare = 0.3f;
         public GameObject obsidianPrefab;
+        [Tooltip("Mussel shells left on river banks and lake shores (#84): tries per chunk.")]
+        public float shellsPerChunk = 4f;
+        public GameObject shellPrefab;
         [Tooltip("Steam and birds over a valley are seen from ground this high above the water (m), this far off (m).")]
         public float valleySightHeight = 18f;
         public float valleySightDistance = 3500f;

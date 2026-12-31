@@ -51,6 +51,7 @@ namespace LastEmber.Core
         public List<string> recipes = new List<string>(), foods = new List<string>();
         public List<string> fedBy = new List<string>(); // players who fed them while a stranger ("" = who runs the world)
         public double nextIdeaHour;
+        public string necklace;      // item id round their neck (old saves: none)
 
         public PersonSave Clone()
         {

@@ -56,6 +56,7 @@ namespace LastEmber.EditorTools
 
                 new ItemAmount { item = b.items["fat"], count = 6 },
                 new ItemAmount { item = b.items["bone"], count = 3 },
+                new ItemAmount { item = Tooth, count = 3 },
             };
             d.butcherSeconds = 12f;
             EditorUtility.SetDirty(d);

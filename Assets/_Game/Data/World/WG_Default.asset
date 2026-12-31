@@ -318,5 +318,7 @@ MonoBehaviour:
   valleyBuildClearance: 100
   obsidianShare: 0.3
   obsidianPrefab: {fileID: 8068081559251845187, guid: c311dbfdab2771c41869d759ffbe4d06, type: 3}
+  shellsPerChunk: 4
+  shellPrefab: {fileID: 2994887798664904693, guid: 0ae78ce5e224a8744b75a6681a8bbe4a, type: 3}
   valleySightHeight: 18
   valleySightDistance: 3500

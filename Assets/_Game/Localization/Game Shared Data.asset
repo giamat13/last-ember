@@ -8199,6 +8199,46 @@ MonoBehaviour:
     m_Key: recipe.idea/hide_tent
     m_Metadata:
       m_Items: []
+  - m_Id: 3055786560237568
+    m_Key: hud.person.necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346432
+    m_Key: msg.person.necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346433
+    m_Key: item/shell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346434
+    m_Key: item/shell_necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346435
+    m_Key: item/tooth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346436
+    m_Key: item/tooth_necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346437
+    m_Key: recipe/shell_necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346438
+    m_Key: recipe.idea/shell_necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346439
+    m_Key: recipe/tooth_necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346440
+    m_Key: recipe.idea/tooth_necklace
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

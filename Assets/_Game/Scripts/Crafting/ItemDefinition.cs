@@ -139,6 +139,8 @@ namespace LastEmber.Crafting
         [Header("Clothing (#43, #110)")]
         [Tooltip("Where it is worn. None = not clothing.")]
         public ClothingSlot clothingSlot;
+        [Tooltip("Jewellery (#84): trust a tribe person gains when given this to wear. 0 = not a gift.")]
+        public float giftTrust;
         [Tooltip("Degrees C of cold it keeps off while worn (hide 6, fur 12, double fur 16, hat 4: top 20). A soaked piece keeps only part.")]
         public float insulationC;
         [Tooltip("Skinned off a carcass first (#53): hide and fur. The rest of the drops come with the butchering.")]

@@ -20,7 +20,7 @@ namespace LastEmber.Tests
                     for (float d = 0f; d <= 2.6f; d += 0.1f)
                     {
                         var at = tent.transform.position + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * d;
-                        if (Physics.CheckCapsule(at + Vector3.up * 0.35f, at + Vector3.up * 1.4f, 0.35f)) return false;
+                        if (Physics.CheckCapsule(at + Vector3.up * 0.35f, at + Vector3.up * 1.4f, 0.35f, ~0)) return false; // the walls are on Ignore Raycast
                     }
                     return true;
                 }

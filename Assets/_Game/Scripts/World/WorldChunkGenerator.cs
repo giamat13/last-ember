@@ -539,7 +539,17 @@ namespace LastEmber.World
             BankPlants(noise, s, d, 14, 3000000, GroundObjectKind.Mud, s.mudPerChunk, true);
             BankPlants(noise, s, d, 17, 4000000, GroundObjectKind.Nettle, s.nettlePatchesPerChunk, false);
             LakeBed(noise, s, ctx, d);
+            Shells(noise, s, d);
         }
+
+        /// <summary>Mussel shells just above the waterline.</summary>
+        private static void Shells(WorldNoise noise, WorldGenSettings s, ChunkData d) =>
+            Scatter(noise, s, d, 35, 8000000, s.shellsPerChunk, b => 1f, (r, p) =>
+            {
+                float h = d.HeightAt(p.x, p.y);
+                if (h < s.waterLevel + 0.02f || h > s.waterLevel + 0.6f) return null;
+                return new GroundObject { kind = GroundObjectKind.Shell, position = new Vector3(p.x, h + 0.01f, p.y), yaw = Range(r, 0f, 360f), scale = Range(r, 0.8f, 1.3f) };
+            }, 40);
 
         /// <summary>Reeds in the shallows; pondweed and boulders on the lake floor.</summary>
         private static void LakeBed(WorldNoise noise, WorldGenSettings s, ChunkGenContext ctx, ChunkData d)

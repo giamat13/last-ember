@@ -8598,6 +8598,47 @@ MonoBehaviour:
       the warmth, and it could be moved.
     m_Metadata:
       m_Items: []
+  - m_Id: 3055786560237568
+    m_Localized: Give the necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346432
+    m_Localized: '{0} puts on the necklace and trusts you more.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346433
+    m_Localized: Shell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346434
+    m_Localized: Shell necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346435
+    m_Localized: Predator tooth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346436
+    m_Localized: Tooth necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346437
+    m_Localized: Shell necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346438
+    m_Localized: 'Holes bored through these shells, and a string: something lovely
+      to wear.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346439
+    m_Localized: Tooth necklace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3055786627346440
+    m_Localized: The teeth of hunters on a string. Whoever wears them is someone.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
