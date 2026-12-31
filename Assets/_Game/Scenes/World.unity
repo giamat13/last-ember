@@ -537,6 +537,9 @@ MonoBehaviour:
   autumnHerdChance: 0.05
   herdMin: 3
   herdMax: 6
+  rhinoPrefab: {fileID: 2409228856057030576, guid: c9f24858fbe37ed47981e3caf3f6e9d2, type: 3}
+  rhinosPerValley: 2
+  rhinoReturnDays: 8
   reindeerPrefab: {fileID: 1596162573000628664, guid: dc799dbf8244b7742a40b7674695e53a, type: 3}
   reindeerChance: 0.04
   autumnReindeerChance: 0.08
@@ -686,6 +689,8 @@ MonoBehaviour:
   wakeHoursAfterSunrise: 1
   timeOfDay: {fileID: 1285755226}
   autosaveMinutes: 10
+  hourlyBackupMinutes: 60
+  dangerBackupMinutes: 10
   christmasGiftDistance: 1.3
   christmasExtraGifts:
   - item: fish_salmon_smoked
@@ -880,7 +885,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5f86782a7d63281489b181e51cae04dd, type: 2}
   targetFps: 30
   fallbackViewDistance: 250
-  minAdaptiveScale: 0.6
   adaptiveStep: 0.1
   sampleSeconds: 4
 --- !u!4 &1688642436

@@ -306,3 +306,17 @@ MonoBehaviour:
   caveArtNoticeDistance: 6
   caveDrawSeconds: 6
   caveMarkHoldSeconds: 1.5
+  valleyCellSize: 4000
+  valleyChance: 0.8
+  valleyMinFromStart: 1500
+  valleyRadius: 160
+  valleyRimWidth: 75
+  valleyFloorHeight: 6
+  valleyRimHeight: 62
+  valleyPassHeight: 9
+  valleyPassHalfWidth: 12
+  valleyBuildClearance: 100
+  obsidianShare: 0.3
+  obsidianPrefab: {fileID: 8068081559251845187, guid: c311dbfdab2771c41869d759ffbe4d06, type: 3}
+  valleySightHeight: 18
+  valleySightDistance: 3500

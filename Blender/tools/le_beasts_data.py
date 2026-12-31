@@ -442,4 +442,61 @@ def mammoth():
                 attack=dict(crouch=3, rear=7, paw=10))
 
 
-KINDS = dict(reindeer=reindeer(), wolf=wolf(), hare=hare(), bear=bear(), smilodon=smilodon(), mammoth=mammoth())
+# ---------------------------------------------------------------- woolly rhinoceros (#87)
+
+RHINO_EYE = (.2050, 1.2600, 2.0300)
+
+
+def rhino_coat(k):
+    """Woolly rhino: thick red-brown wool, darker on the hump and legs, greyer bare muzzle."""
+    q, w = k.Q, k.w; x, y, z = q.T; n1, n2, n3 = vnoise(q, .45, 1), vnoise(q, .14, 2), vnoise(q * (1, .25, 1), .045, 3); g = lambda p: w.get(p, 0)
+    c = np.tile(S(116, 76, 48), (len(q), 1)); c = over(c, S(78, 52, 36), step(1.45, 1.85, y + .10 * n1) * .7); c = over(c, S(140, 100, 66), step(.1, .7, n1 + .3 * n2) * .4)
+    leg = np.clip(g("foreleg") + g("hindleg"), 0, 1); c = over(c, S(62, 44, 32), leg * step(1.0, .5, y + .06 * n1) * .85); c = over(c, S(84, 66, 52), g("head") * .5); c = over(c, S(108, 98, 90), g("muzzle") * .8)
+    c = over(c, S(44, 32, 26), step(.060, .030, ball(q, RHINO_EYE)) * .9); return c * (1 + .13 * n1 + .12 * n2 + .10 * n3)[:, None]
+
+
+def rhino_bare(P):
+    q = P.copy(); q[:, 0] = abs(q[:, 0]); return np.maximum.reduce([step(.034, .024, ball(q, RHINO_EYE)), step(2.38, 2.50, q[:, 2]) * step(1.2, 1.0, q[:, 1]) * .8, step(.09, .035, q[:, 1])])
+
+
+def horn_skin(P, N):
+    """Keratin horn: dark at the root, amber brown toward the tip, long fibres."""
+    g = vnoise(P * (1, .15, 1), .008, 1); return over(np.tile(S(70, 56, 44), (len(P), 1)), S(160, 130, 92), step(1.3, 2.0, P[:, 1])) * (1 + .2 * g)[:, None], np.full(len(P), .42)
+
+
+def rhino():
+    L = Loft; H, F, R = dict(chain="Head"), dict(chain="FrontLeg"), dict(chain="HindLeg")
+    B = [L("body", [(0, 1.20, .90, .36, .42), (0, 1.17, .55, .56, .62), (0, 1.10, .05, .64, .66), (0, 1.10, -.45, .62, .60), (0, 1.14, -.90, .52, .52), (0, 1.16, -1.22, .38, .42), (0, 1.15, -1.40, .16, .20)], k=.16),
+         L("body", [(0, 1.72, .80, .16, .12), (0, 1.80, .55, .24, .18), (0, 1.65, .15, .24, .16)], k=.22),
+         L("neck", [(0, 1.40, 1.50, .24, .28), (0, 1.38, 1.18, .34, .40), (0, 1.32, .86, .44, .52)], k=.14, chain="Spine"),
+         L("head", [(0, 1.40, 1.55, .20, .22), (0, 1.33, 1.78, .22, .23), (0, 1.22, 2.00, .205, .20), (0, 1.08, 2.20, .160, .160), (0, .97, 2.36, .140, .135)], k=.08, **H),
+         L("muzzle", [(0, .97, 2.36, .145, .120), (0, .91, 2.46, .130, .100), (0, .87, 2.52, .080, .060)], k=.05, **H),
+         L("head", [(.180, 1.34, 1.96, .020, .016), (.215, 1.32, 2.05, .028, .022), (.190, 1.28, 2.13, .016, .012)], k=.05, **H), L("head", [(.226, 1.262, 2.032, .026, .022)], k=.008, carve=True, **H),
+         L("muzzle", [(.095, .955, 2.47, .022, .018), (.080, .935, 2.52, .016, .012)], k=.006, carve=True, **H),
+         L("ear", [(.165, 1.52, 1.62, .060, .045), (.210, 1.64, 1.58, .070, .030), (.235, 1.77, 1.54, .016, .010)], k=.03, lat=(.6, 0, .8), chain="Ear"),
+         L("shoulder", [(.27, 1.55, .62, .18, .30), (.40, 1.20, .78, .22, .38), (.42, .95, .78, .20, .28)], k=.18, **F),
+         L("foreleg", [(.42, 1.05, .76, .20, .27), (.42, .72, .74, .165, .190), (.415, .46, .76, .135, .150), (.415, .22, .77, .135, .145), (.415, .09, .80, .165, .180), (.415, .025, .81, .162, .180)], k=.09, **F),
+         L("haunch", [(.24, 1.30, -.90, .20, .34), (.37, 1.10, -.95, .23, .38), (.39, .88, -.90, .20, .30)], k=.18, **R),
+         L("hindleg", [(.39, .98, -.88, .185, .280), (.38, .68, -.94, .145, .175), (.37, .42, -1.08, .120, .130), (.37, .22, -1.08, .125, .135), (.37, .09, -1.03, .150, .165), (.37, .025, -1.02, .148, .165)], k=.09, **R),
+         L("tail", [(0, 1.38, -1.36, .065, .075), (0, 1.18, -1.50, .050, .055), (0, .90, -1.54, .040, .040), (0, .72, -1.54, .070, .060), (0, .58, -1.53, .015, .015)], k=.06, chain="Tail"),
+         L("eye", [RHINO_EYE + (.0220, .0220)], k=.001, hard="eye", **H),
+         L("horn", [(0, 1.02, 2.38, .100, .110), (0, 1.25, 2.55, .078, .095), (0, 1.55, 2.66, .052, .070), (0, 1.86, 2.68, .030, .042), (0, 2.08, 2.62, .006, .008)], k=.001, hard="horn", sub=9, **H),
+         L("horn", [(0, 1.30, 2.08, .082, .088), (0, 1.50, 2.14, .050, .056), (0, 1.68, 2.11, .007, .008)], k=.001, hard="horn", sub=6, **H)]
+    for x, z0, c in (.415, .81, F), (.37, -1.02, R):
+        for a in (-48, 0, 48):
+            u, v = math.sin(math.radians(a)), math.cos(math.radians(a)); X, Z = x + .150 * u, z0 + .165 * v; B.append(L("nail", [(X - .006 * u, .105, Z - .010 * v, .032, .018), (X, .065, Z, .046, .024), (X + .004 * u, .018, Z + .006 * v, .046, .024)], k=.004, hard="nail", lat=(v, 0, -u), **c))
+    ch = chain_table("Rhino", (0, 1.2, 0), [(0, 1.2, .1), (0, 1.40, 1.00), (0, 1.38, 1.60), (0, .92, 2.46)], [(.165, 1.52, 1.62), (.21, 1.64, 1.58), (.235, 1.77, 1.54)], [(0, 1.35, -1.0), (0, 1.38, -1.36), (0, .58, -1.53)],
+                     [(.26, 1.55, .50), (.40, 1.20, .92), (.42, .78, .68), (.415, .42, .78), (.415, .14, .785), (.415, .03, .99)], [(.24, 1.38, -.72), (.34, 1.10, -.95), (.40, .72, -.78), (.37, .34, -1.10), (.37, .13, -1.05), (.37, .03, -.85)], ([.28, .22], [.035], [.09], [.3, .16, .10, .06], [.3, .17, .10, .06]))
+    one, two = (0,), (1,)
+    return dict(lofts=B, vox=.0105, size=2.2, head=(0, 1.2, 2.1), body="SK_Rhino_Body", chains=ch, coat=rhino_coat, bare=rhino_bare, size_px=2048, cage=.04, fine=dict(horn=.8, nail=.5, eye=.3), puff=.022, thick=2.0, cover=2.6,
+                hair=dict(body=.15, neck=.17, head=.055, muzzle=.010, ear=.06, shoulder=.15, foreleg=.09, haunch=.15, hindleg=.09, tail=.20), detail=dict(head=.9, muzzle=1.0, ear=.8, foreleg=.3, hindleg=.3),
+                patch=dict(body=one, neck=one, shoulder=one, haunch=one, tail=one, head=two, muzzle=two, ear=(2, 3), foreleg=(4, 5), hindleg=(6, 7), horn=(8, 9), eye=(10, 11), nail=(12, 13)), bigger={1: 1.6, 2: 1.2, 3: 1.2, 10: 2.2, 11: .3},
+                tris=dict(body=9000, horn=900, nail=360, eye=120), hard=dict(horn=horn_skin, nail=nail_skin, eye=eye_skin(RHINO_EYE, S(80, 50, 28), .0220, (.42, .42))),
+                cards=dict(neck=.8, body=.6, shoulder=.6, haunch=.6, tail=.8, foreleg=.4, hindleg=.4, ear=.4, head=.15), card_n=2500,
+                pivot=(0, 1.2, 0), neck_bone="SK_Rhino_Neck", head_bone="SK_Rhino_Head", tail_bone="SK_Rhino_Tail", half_width=.64,
+                walk=dict(frames=42, stride=1.6, duty=.66, start=(0, .20, .5, .70), lift=.13, fold=(45, 25), bob=.018, bob_at=.1, pitch=.8, nod=2.5, sink=.05, neck=0, roll=1.8, yaw=1.2),
+                run=dict(frames=22, stride=2.9, duty=.38, start=(0, .42, .10, .54), lift=.22, fold=(60, 40), bob=.045, bob_at=.62, beats=1, pitch=4, pitch_at=.08, nod=5, sink=.10, neck=8, glide=(.22, .12), roll=1.4, yaw=.9),
+                eat=dict(mouth=(0, .06, 2.45), face=45, max=80, front=-.12, sink=.02), attack=dict(crouch=8, rear=14, paw=30))
+
+
+KINDS = dict(reindeer=reindeer(), wolf=wolf(), hare=hare(), bear=bear(), smilodon=smilodon(), mammoth=mammoth(), rhino=rhino())

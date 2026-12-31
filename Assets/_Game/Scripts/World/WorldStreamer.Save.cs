@@ -47,6 +47,8 @@ namespace LastEmber.World
         public void Capture(SaveData data)
         {
             data.world.generator = WorldNoise.Generator;
+            data.valleysChecked = true;
+            data.blockedValleys = Noise != null ? new List<long>(Noise.Valleys.Blocked) : data.blockedValleys;
             foreach (var chunk in chunks.Values)
             {
                 if (chunk.stage == Stage.Done) RememberTaken(chunk);
@@ -97,6 +99,19 @@ namespace LastEmber.World
                     var perPlant = gathered[c] = new Dictionary<int, PlantSave>();
                     foreach (var plant in s.plants) perPlant[plant.id] = plant;
                 }
+            }
+        }
+
+        /// <summary>Old camps keep their land: no hidden valley rises under them.</summary>
+        private void RestoreValleys(SaveData data)
+        {
+            if (data.blockedValleys != null) foreach (long cell in data.blockedValleys) Noise.Valleys.Block(cell);
+            if (data.valleysChecked) return;
+            foreach (var b in data.structures) Noise.Valleys.BlockNear(b.position);
+            if (data.player != null)
+            {
+                Noise.Valleys.BlockNear(data.player.position);
+                if (data.player.hasSleepSpot) Noise.Valleys.BlockNear(data.player.sleepSpot);
             }
         }
 

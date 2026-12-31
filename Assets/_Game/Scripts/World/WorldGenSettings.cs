@@ -350,6 +350,30 @@ namespace LastEmber.World
         public float caveDrawSeconds = 6f;
         [Tooltip("Seconds E is held on a wall to make the cave yours (#77).")]
         public float caveMarkHoldSeconds = 1.5f;
+
+        [Header("Hidden valleys (#87)")]
+        public float valleyCellSize = 4000f;
+        [Range(0f, 1f)] public float valleyChance = 0.8f;
+        [Tooltip("No valley closer than this to where the world starts (m).")]
+        public float valleyMinFromStart = 1500f;
+        [Tooltip("Radius of the flat floor (m).")]
+        public float valleyRadius = 160f;
+        [Tooltip("Width of the slope from the floor up to the crest (m).")]
+        public float valleyRimWidth = 75f;
+        public float valleyFloorHeight = 6f;
+        [Tooltip("Crest of the ring above the water (m).")]
+        public float valleyRimHeight = 62f;
+        [Tooltip("The pass above the valley floor (m).")]
+        public float valleyPassHeight = 9f;
+        public float valleyPassHalfWidth = 12f;
+        [Tooltip("In a save from before the valleys, none rises within this distance of anything built (m).")]
+        public float valleyBuildClearance = 100f;
+        [Range(0f, 1f), Tooltip("Share of a valley's loose stones that are obsidian.")]
+        public float obsidianShare = 0.3f;
+        public GameObject obsidianPrefab;
+        [Tooltip("Steam and birds over a valley are seen from ground this high above the water (m), this far off (m).")]
+        public float valleySightHeight = 18f;
+        public float valleySightDistance = 3500f;
     }
 
     /// <summary>Where a flower or mushroom kind grows.</summary>

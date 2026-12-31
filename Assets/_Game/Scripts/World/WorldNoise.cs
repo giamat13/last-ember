@@ -86,6 +86,8 @@ namespace LastEmber.World
         public float WaterLevel => s.waterLevel;
         public float RiverHalfWidth => s.riverHalfWidth;
         public BiomeMap Biomes { get; }
+        /// <summary>The far hidden valleys (#87).</summary>
+        public Valleys Valleys { get; }
 
         public WorldNoise(int seed, WorldGenSettings settings)
         {
@@ -95,6 +97,7 @@ namespace LastEmber.World
             continental = new Perlin2(r.Next()); hills = new Perlin2(r.Next()); r.Next();
             ridges = new Perlin2(r.Next()); detail = new Perlin2(r.Next()); river = new Perlin2(r.Next());
             warpX = new Perlin2(r.Next()); warpZ = new Perlin2(r.Next()); groves = new Perlin2(r.Next()); dirt = new Perlin2(r.Next());
+            Valleys = new Valleys(seed, settings);
             Biomes = new BiomeMap(seed, settings, this);
         }
 
@@ -173,7 +176,10 @@ namespace LastEmber.World
             float wx = x + warpX.Noise(x * wf, z * wf) * s.riverWarpAmplitude;
             float wz = z + warpZ.Noise(x * wf + 31.7f, z * wf - 12.3f) * s.riverWarpAmplitude;
             float r = river.Noise(wx * s.riverFrequency, wz * s.riverFrequency);
-            return r / (s.riverFrequency * 1.6f);
+            float side = r / (s.riverFrequency * 1.6f);
+            if (Valleys.TryAt(x, z, out _, out float d))
+                side += (side < 0f ? -1f : 1f) * 200f * (1f - SmoothStep(Valleys.Reach - 60f, Valleys.Reach, d));
+            return side;
         }
 
         /// <summary>
@@ -219,6 +225,8 @@ namespace LastEmber.World
             float channel = 1f - SmoothStep(half * 0.5f, half + 2.5f, d);
             float bed = s.waterLevel - s.riverDepth;
             if (h > bed) h += (bed - h) * channel;
+            if (Valleys.TryAt(x, z, out var hidden, out float away))
+                h = Valleys.Shape(hidden, away, x, z, h, detail.Noise(x * s.detailFrequency, z * s.detailFrequency));
             return h < 0.5f ? 0.5f : h > s.terrainHeight - 1f ? s.terrainHeight - 1f : h;
         }
 

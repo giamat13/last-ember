@@ -47,6 +47,10 @@ namespace LastEmber.Core
         public PlayerSave player = new PlayerSave();
         public string hostId; // Unity player id of whose character "player" is (old saves: empty = the owner's)
         public WorldSave world = new WorldSave();
+        // hidden valleys (#87): false = a save from before them, the cells under anything built are then blocked for good
+        public int rhinoNextDay;
+        public bool valleysChecked;
+        public List<long> blockedValleys = new List<long>();
         public List<GuestSave> guests = new List<GuestSave>(); // co-op friends who played here (old saves: empty)
         public List<StructureSave> structures = new List<StructureSave>();
         public List<DroppedItemSave> droppedItems = new List<DroppedItemSave>();

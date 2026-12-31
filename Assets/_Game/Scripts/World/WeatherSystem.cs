@@ -86,6 +86,15 @@ namespace LastEmber.World
                 warning = 0f;
             }
 
+            // the pass into a hidden valley (#87): a blizzard of its own, with short lulls
+            var land = WorldStreamer.Instance;
+            var eye = Camera.main;
+            float pass = 0f;
+            if (land != null && land.Noise != null && eye != null)
+                pass = land.Noise.Valleys.StormAt(eye.transform.position)
+                       * WorldNoise.SmoothStep(0.25f, 0.45f, Mathf.PerlinNoise((float)now * 0.7f, 8.7f));
+            if (pass > 0f) { snow = Mathf.Max(snow, pass); blizzard = Mathf.Max(blizzard, pass); }
+
             Weather.Snowfall = snow;
             Weather.Blizzard = blizzard;
             Weather.Storm = storm;

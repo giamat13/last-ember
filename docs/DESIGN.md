@@ -134,7 +134,7 @@ Legendary animals (white mammoth, scarred old cave bear, black sabre-tooth) with
 make requests generated from village state; new buildings unlock. Bone/antler tools, needles, fishing; jewellery;
 ochre & charcoal paints, figurines. Points of interest: deep caves, mammoth skeleton, abandoned camp, hot spring.
 World events: summer forest fire, spring flood, 3-day blizzard, hungry wolf pack near the village, passing tribe (trade).
-Expeditions to new valleys. Random seed. Difficulty (chosen per world, #148): easy, normal, hard, true survival (one death, the world is deleted).
+Expeditions to new valleys (#87): a rare far valley in a ring of mountains, one freezing pass with blizzards; woolly rhinoceros (charges up close), obsidian (brittle, very sharp knife and spear); seen from high ground by its steam and birds. Random seed. Difficulty (chosen per world, #148): easy, normal, hard, true survival (one death, the world is deleted).
 
 ## Rare prizes
 Real-world sky and long play, never crafted (details: DECISIONS 2026-12-17). New Year midnight: a star falls, crater + Star stone (fire ×1.15 heat, ×0.85 fuel). Double full moon (real + game): the moon grows 3× inside a huge ice halo, a wolf brings the Moon amulet (Neck slot, wolves wait 2.5× longer at night). Real lunar eclipse: red moon, red handprint on a rock (two hands + black moon if the game moon is full too). 100 unbroken fire days: a polished hearth stone (up to 5, golden flame). Items show their rarity in the inventory (Common / Rare / Very rare / Legendary).

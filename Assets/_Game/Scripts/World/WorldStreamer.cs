@@ -157,7 +157,8 @@ namespace LastEmber.World
             farLand.Init(this, settings, genContext);
 
             var load = SaveService.Pending;
-            if (load != null) RestoreMemory(load.world); // before any chunk is built
+            if (load != null) { RestoreValleys(load); RestoreMemory(load.world); } // before any chunk is built
+            gameObject.AddComponent<ValleySigns>().Init(settings);
 
             // The ground under the start point must exist before anything else moves.
             EnsureAround(spawn, Size);

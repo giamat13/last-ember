@@ -8139,6 +8139,54 @@ MonoBehaviour:
     m_Key: debug.command.painting.usage
     m_Metadata:
       m_Items: []
+  - m_Id: 3038314847186944
+    m_Key: msg.valley_sign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314889129984
+    m_Key: msg.pass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314889129985
+    m_Key: msg.valley
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314889129986
+    m_Key: death.Animal.rhino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324288
+    m_Key: item/obsidian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324289
+    m_Key: item/obsidian_knife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324290
+    m_Key: item/obsidian_spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324291
+    m_Key: recipe/obsidian_knife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324292
+    m_Key: recipe.idea/obsidian_knife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324293
+    m_Key: recipe/obsidian_spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324294
+    m_Key: recipe.idea/obsidian_spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324295
+    m_Key: animal/rhino
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

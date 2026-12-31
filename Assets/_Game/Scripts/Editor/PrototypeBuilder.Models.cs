@@ -118,7 +118,7 @@ namespace LastEmber.EditorTools
         private static readonly Dictionary<string, (float walk, float run)> Strides = new()
         {
             { "Hare", (0.42f, 1.5f) }, { "Wolf", (1f, 2.4f) }, { "Bear", (1.3f, 2.8f) },
-            { "Reindeer", (1.35f, 3.3f) }, { "Smilodon", (1.25f, 3.2f) }, { "Mammoth", (2.1f, 3.4f) },
+            { "Reindeer", (1.35f, 3.3f) }, { "Rhino", (1.6f, 2.9f) }, { "Smilodon", (1.25f, 3.2f) }, { "Mammoth", (2.1f, 3.4f) },
         };
 
         /// <summary>The wolf's eye from its head bone (WOLF_EYE in le_beasts_data.py): the night glow sits right on it. side: -1 left, 1 right.</summary>

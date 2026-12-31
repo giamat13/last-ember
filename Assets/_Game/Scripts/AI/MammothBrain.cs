@@ -22,6 +22,8 @@ namespace LastEmber.AI
         [SerializeField] private float walkAwayDistance = 12f;
         [Tooltip("Closer than this (m) it shoves the player even unhurt.")]
         [SerializeField] private float shoveDistance = 4f;
+        [Tooltip("Closer than this (m) it charges even unhurt (0: never; the woolly rhinoceros does, #87).")]
+        [SerializeField] private float chargeDistance;
         [Tooltip("Real seconds of grazing in one spot before it moves on (random in this range).")]
         [SerializeField] private Vector2 grazeSeconds = new Vector2(8f, 20f);
         [Tooltip("Herd mates within this distance (m) run when one of them is hurt.")]
@@ -75,6 +77,7 @@ namespace LastEmber.AI
 
                 case State.Wary:
                     if (PlayerDead || distToPlayer > personalSpace * 1.3f) { SetState(State.Graze); break; }
+                    if (distToPlayer < chargeDistance && noticed && !FireGuardsPlayer()) { Trumpet(); SetState(State.Charge); break; }
                     if (distToPlayer < shoveDistance && !FireGuardsPlayer()) { TryStrike(); break; }
                     if (distToPlayer < walkAwayDistance) { if (Arrived(2f)) MoveAwayFrom(player.position, 20f, definition.walkSpeed * 1.6f); }
                     else FaceTowards(player.position, dt);

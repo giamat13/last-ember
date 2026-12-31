@@ -27,7 +27,7 @@ namespace LastEmber.World
             };
 
             if (HotSprings.TryGet(noise, s, cx, cz, out var spring)) d.hotSpring = spring;
-            if (Caves.TryGet(noise, s, cx, cz, out var cave, out var caveYaw)) { d.cave = cave; d.caveYaw = caveYaw; }
+            if (!noise.Valleys.TryAt((cx + 0.5f) * size, (cz + 0.5f) * size, out _, out _) && Caves.TryGet(noise, s, cx, cz, out var cave, out var caveYaw)) { d.cave = cave; d.caveYaw = caveYaw; }
             Heights(noise, s, d);
             BiomeShares(noise, s, d);
             Splat(noise, s, d, s.alphamapResolution, 0.5f / s.alphamapResolution * s.chunkSize, s.chunkSize / s.alphamapResolution);
@@ -623,18 +623,23 @@ namespace LastEmber.World
                 float rd = d.RiverDistanceAt(x, z);
                 bool wet = (rd > half + 0.8f && rd < half + 6f) || d.HeightAt(x, z) < water + 1.2f;
                 float biome = d.Biome(x, z, b => b.stones);
+                bool glass = noise.Valleys.TryAt(x, z, out _, out float away) && away < s.valleyRadius + s.valleyRimWidth * 0.6f;
                 float chance = wet ? s.stoneChanceWater : (d.SlopeAt(x, z) > 16f ? s.stoneChanceSlope : s.stoneChanceOpen) * biome;
                 if (Next(r) >= chance) return;
                 float sc = Range(r, s.stoneScale.x, s.stoneScale.y);
                 d.objects.Add(new GroundObject
                 {
                     // some river and mountain stones are flint; picked by place, so the stones keep their saved ids
-                    kind = IsFlint(noise, s, x, z, wet) ? GroundObjectKind.Flint : GroundObjectKind.Stone,
+                    kind = glass && IsObsidian(noise, s, x, z) ? GroundObjectKind.Obsidian
+                        : IsFlint(noise, s, x, z, wet) ? GroundObjectKind.Flint : GroundObjectKind.Stone,
                     id = id++, position = new Vector3(x, d.HeightAt(x, z) + 0.03f * sc, z),
                     yaw = Range(r, 0f, 360f), scale = sc,
                 });
             });
         }
+
+        private static bool IsObsidian(WorldNoise noise, WorldGenSettings s, float x, float z) =>
+            new System.Random(Hash(noise.Seed, Mathf.RoundToInt(x * 10f), Mathf.RoundToInt(z * 10f), 187)).NextDouble() < s.obsidianShare;
 
         private static bool IsFlint(WorldNoise noise, WorldGenSettings s, float x, float z, bool wet)
         {

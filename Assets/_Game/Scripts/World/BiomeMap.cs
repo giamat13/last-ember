@@ -193,9 +193,19 @@ namespace LastEmber.World
             x += wx; z += wz;
         }
 
+        /// <summary>A hidden valley is tundra inside and bare mountain around, then an apron of the biome that may touch anything.</summary>
+        private bool InValley(float x, float z, out Biome biome)
+        {
+            biome = Biome.Tundra;
+            if (!noise.Valleys.TryAt(x, z, out _, out float d) || d > noise.Valleys.Reach) return false;
+            if (d > s.valleyRadius) biome = d < s.valleyRadius + s.valleyRimWidth + 20f ? Biome.Mountains : s.bufferBiome;
+            return true;
+        }
+
         /// <summary>The land biome at a point (rivers ignored).</summary>
         public Biome LandBiomeAt(float x, float z)
         {
+            if (InValley(x, z, out var cold)) return cold;
             Warp(ref x, ref z);
             float c = s.biomeCellSize;
             int ci = (int)Math.Floor(x / c), cj = (int)Math.Floor(z / c);
@@ -216,6 +226,12 @@ namespace LastEmber.World
         /// </summary>
         public Biome LandWeights(float x, float z, float blend, float[] weights)
         {
+            if (InValley(x, z, out var cold))
+            {
+                Array.Clear(weights, 0, Count);
+                weights[(int)cold] = 1f;
+                return cold;
+            }
             Warp(ref x, ref z);
             float c = s.biomeCellSize;
             int ci = (int)Math.Floor(x / c), cj = (int)Math.Floor(z / c);

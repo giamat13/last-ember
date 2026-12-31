@@ -8534,6 +8534,57 @@ MonoBehaviour:
     m_Localized: painting add <mammoth|winter|wolf|bear|sabre|tribe>
     m_Metadata:
       m_Items: []
+  - m_Id: 3038314847186944
+    m_Localized: Far off, steam rises between high peaks, and birds turn above it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314889129984
+    m_Localized: A frozen pass. Warm clothes, food and fire before going on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314889129985
+    m_Localized: A hidden valley, warm water in its midst. Something heavy moves
+      here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314889129986
+    m_Localized: A woolly rhinoceros ran you down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324288
+    m_Localized: Obsidian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324289
+    m_Localized: Obsidian knife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324290
+    m_Localized: Obsidian spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324291
+    m_Localized: Obsidian knife
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324292
+    m_Localized: This black glass breaks to an edge sharper than any flint. It would
+      be a fine, brittle knife.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324293
+    m_Localized: Obsidian spear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324294
+    m_Localized: A point of black glass on a shaft would go through the thickest
+      hide.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3038314893324295
+    m_Localized: Woolly rhinoceros
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

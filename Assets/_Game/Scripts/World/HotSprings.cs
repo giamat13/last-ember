@@ -14,6 +14,21 @@ namespace LastEmber.World
         public static bool TryGet(WorldNoise noise, WorldGenSettings s, int cx, int cz, out Vector3 centre)
         {
             centre = default;
+            // a hidden valley has one warm spring, in its middle: its steam is what gives it away
+            float mx = (cx + 0.5f) * s.chunkSize, mz = (cz + 0.5f) * s.chunkSize;
+            if (noise.Valleys.TryAt(mx, mz, out var v, out float away))
+            {
+                if (Mathf.FloorToInt(v.centre.x / s.chunkSize) == cx && Mathf.FloorToInt(v.centre.y / s.chunkSize) == cz)
+                {
+                    // kept inside its chunk, like any spring
+                    float m = s.hotSpringRadius + s.chunkSize / Mathf.Max(1, s.heightmapResolution - 1) + 1f;
+                    float sx = Mathf.Clamp(v.centre.x, cx * s.chunkSize + m, (cx + 1) * s.chunkSize - m);
+                    float sz = Mathf.Clamp(v.centre.y, cz * s.chunkSize + m, (cz + 1) * s.chunkSize - m);
+                    centre = new Vector3(sx, noise.Height(sx, sz), sz);
+                    return true;
+                }
+                if (away < noise.Valleys.Reach) return false;
+            }
             var r = new System.Random(WorldChunkGenerator.Hash(noise.Seed, cx, cz, Salt));
             if (r.NextDouble() >= s.hotSpringChance) return false;
             // keep the bowl inside the chunk (plus one height sample), so neighbours never need to dig it

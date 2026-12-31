@@ -26,7 +26,7 @@ namespace LastEmber.World
             if (go == null)
             {
                 var prefab = o.kind == GroundObjectKind.Stick ? settings.stickPrefab
-                    : o.kind == GroundObjectKind.Flint ? settings.flintPrefab : settings.stonePrefab;
+                    : o.kind == GroundObjectKind.Flint ? settings.flintPrefab : o.kind == GroundObjectKind.Obsidian ? settings.obsidianPrefab : settings.stonePrefab;
                 if (prefab == null) return null;
                 go = Object.Instantiate(prefab, o.position, rot, parent);
                 // Aimable but never in the way: the player walks over them and they do not block building.
