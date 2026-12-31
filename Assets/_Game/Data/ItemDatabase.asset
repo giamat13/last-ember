@@ -186,6 +186,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6b1bb0f4b9caed9499b24e8297d67353, type: 2}
   - {fileID: 11400000, guid: 50b76f48fdba92e48bd2fda5bc02b3b7, type: 2}
   - {fileID: 11400000, guid: b6f4118bd7792194bb212d97f64dd1c8, type: 2}
+  - {fileID: 11400000, guid: c67f617537de147478cb2b805bdb823d, type: 2}
   progress: {fileID: 11400000, guid: 680db5de3f8366c4fa9774381c636d04, type: 2}
   fishing: {fileID: 11400000, guid: 6a4956aca7e0a074aa1fe2fadd7ef6d0, type: 2}
   tea: {fileID: 11400000, guid: 540700344a6e0564ab5b9f2bb546a261, type: 2}

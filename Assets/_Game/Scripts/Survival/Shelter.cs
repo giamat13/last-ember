@@ -14,6 +14,8 @@ namespace LastEmber.Survival
         public Vector3 insideSize = new Vector3(2.3f, 1.3f, 1.5f);
         [Tooltip("Rock all around (a cave, #128): warmer than a branch roof.")]
         public bool cave;
+        [Tooltip("Hides all round (a tent, #72): warmer than a branch roof.")]
+        public bool hide;
 
         private static readonly List<Shelter> all = new List<Shelter>();
 

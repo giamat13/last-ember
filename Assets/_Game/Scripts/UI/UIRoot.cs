@@ -507,6 +507,7 @@ namespace LastEmber.UI
                 }
                 else if (command == "unlock" && ctx != null && ctx.Bag.Database != null)
                 {
+                    options.Add("all");
                     foreach (var recipe in ctx.Bag.Database.recipes)
                         if (recipe != null && !string.IsNullOrWhiteSpace(recipe.id)) options.Add(recipe.id);
                 }
@@ -962,6 +963,14 @@ namespace LastEmber.UI
             }
 
             var craftingSystem = ctx.GetComponent<CraftingSystem>();
+            if (parts[1].ToLowerInvariant() == "all" && craftingSystem != null && craftingSystem.Book != null)
+            {
+                int added = 0;
+                foreach (var r in ctx.Bag.Database.recipes)
+                    if (r != null && !craftingSystem.Book.IsKnown(r)) added += craftingSystem.UnlockWithPrerequisites(r.id).Count;
+                GameEvents.Message(Loc.Format("debug.command.unlocked.all", added));
+                return;
+            }
             var recipe = craftingSystem != null && craftingSystem.Book != null
                 ? craftingSystem.Book.FindRecipe(parts[1].ToLowerInvariant()) : null;
             if (recipe == null)

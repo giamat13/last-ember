@@ -84,7 +84,7 @@ Animals: hide, fur, sinew, bone, ivory (mammoth), fat.
 Tools wear and break; stone outlasts wood. Recipes are learned: holding the right materials makes the idea "come to mind" and it is added. No full list up front.
 
 ## Building
-Ghost preview, green = OK, red = blocked, rotate with wheel. Campfire, branch shelter, hide tent, drying rack, storage pile, fur bed (sleep & save).
+Ghost preview, green = OK, red = blocked, rotate with wheel. Campfire, branch shelter, hide tent (#72: 4 hides + 6 sticks, +7 °C, taken apart to move), drying rack, storage pile, fur bed (sleep & save).
 
 ## Animals (state machine: rest, graze/wander, suspicious, flee, chase, attack, eat)
 Senses: sight cone (shorter at night/fog), hearing (sprint loud, sneak quiet), smell (wind direction; upwind approach = unsmelled).

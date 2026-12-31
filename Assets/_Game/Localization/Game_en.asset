@@ -4146,7 +4146,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4021203580
-    m_Localized: 'Usage: unlock <technologyId>'
+    m_Localized: 'Usage: unlock <technologyId|all>'
     m_Metadata:
       m_Items: []
   - m_Id: 4021203581
@@ -8583,6 +8583,19 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3038314893324295
     m_Localized: Woolly rhinoceros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3046832002215936
+    m_Localized: Unlocked everything ({0} technologies added).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3046832056741888
+    m_Localized: Hide tent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3046832056741889
+    m_Localized: Hides stretched round leaning poles would make a home that holds
+      the warmth, and it could be moved.
     m_Metadata:
       m_Items: []
   references:

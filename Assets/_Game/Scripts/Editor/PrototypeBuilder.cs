@@ -339,6 +339,7 @@ namespace LastEmber.EditorTools
 
             SetUpFurBedRecipe(Recipe("fur_bed", "Fur bed", 0f, null), hide, grass);
             SetUpLeanToRecipe(Recipe("lean_to", "Branch shelter", 0f, null), stick, leaves);
+            SetUpHideTentRecipe(Recipe("hide_tent", "Hide tent", 0f, null), hide, stick);
             foreach (var it in b.items.Values) SetUpLeftover(it, bone);
             var seatRecipe = Recipe("stone_seat", "Stone seat", 0f, null, (stone, 4));
             SetUpSeatRecipe(seatRecipe);
@@ -609,6 +610,8 @@ namespace LastEmber.EditorTools
             EditorUtility.SetDirty(b.recipes["fur_bed"]);
             b.recipes["lean_to"].buildPrefab = BuildLeanTo();
             EditorUtility.SetDirty(b.recipes["lean_to"]);
+            b.recipes["hide_tent"].buildPrefab = BuildHideTent();
+            EditorUtility.SetDirty(b.recipes["hide_tent"]);
             b.recipes["stone_seat"].buildPrefab = BuildStoneSeat();
             EditorUtility.SetDirty(b.recipes["stone_seat"]);
             b.fishRipples = BuildRipples(b);

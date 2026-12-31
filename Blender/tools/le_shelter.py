@@ -203,4 +203,77 @@ def lean_to_shot(path, name="SM_LeanTo_LOD0", loc=(2.6, -3.6, 1.6)):
     bpy.ops.render.render(write_still=True)
 
 
+def hide_tent_mesh(name, lod, seed=7):
+    """Hide tent (#72): six poles tied at the top, hides stretched round them, the door towards -Y."""
+    rnd = random.Random(seed)
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    sides, segs = (6, 4, 3)[lod], (3, 2, 1)[lod]
+    base_r, top, cover_h, door = 1.55, 2.15, 1.9, math.radians(27)
+    n = 6
+    angles = [-math.pi / 2 + math.tau * (i + 0.5) / n for i in range(n)]   # the door sits between two poles
+    for a in angles:
+        out = Vector((math.cos(a), math.sin(a), 0))
+        foot = out * (base_r + 0.04) + Vector((0, 0, -0.1))
+        cross = Vector((0, 0, top)) + Vector((rnd.uniform(-0.03, 0.03), rnd.uniform(-0.03, 0.03), 0))
+        tip = cross + (cross - foot).normalized() * rnd.uniform(0.25, 0.45)
+        _pole(bm, uvl, foot, tip, 0.04, 0.02, sides, segs + 1, rnd, 0.008)
+    cols, rows = (6, 3, 1)[lod], (6, 3, 1)[lod]     # per wall between two poles
+
+    def point(i, u, v):
+        a = angles[i] + u * math.tau / n
+        sag = math.sin(u * math.pi)
+        # between poles the hide is straight (a chord) and hangs in a little
+        p0 = Vector((math.cos(angles[i]), math.sin(angles[i]), 0))
+        p1 = Vector((math.cos(angles[i] + math.tau / n), math.sin(angles[i] + math.tau / n), 0))
+        flat = p0.lerp(p1, u).length
+        r = base_r * (1 - v * cover_h / top) * (flat - 0.035 * sag * math.sin(v * math.pi))
+        return Vector((math.cos(a) * r, math.sin(a) * r, v * cover_h + (0.02 * sag if v == 0 else 0)))
+
+    for i in range(n):
+        front = i == n - 1                     # the wall that straddles -Y holds the door
+        tone = rnd.uniform(0, 1)
+        for c in range(cols):
+            u0, u1 = c / cols, (c + 1) / cols
+            for r in range(rows):
+                v0, v1 = r / rows, (r + 1) / rows
+                q = [point(i, u0, v0), point(i, u1, v0), point(i, u1, v1), point(i, u0, v1)]
+                mid = sum(q, Vector()) / 4
+                if front and mid.z < 1.35 and abs(math.atan2(mid.x, -mid.y)) < door:
+                    continue
+                # only the bare leather strip at the top of the hide texture, the fur is turned in
+                lo, hi = (0.82, 0.98) if r % 2 == 0 else (0.98, 0.82)
+                uv = [(u0 / 2 + tone, lo), (u1 / 2 + tone, lo), (u1 / 2 + tone, hi), (u0 / 2 + tone, hi)]
+                for inside in (False, True):   # two skins: the hide is seen from within too
+                    pts = [p * 0.985 if inside else p for p in q]
+                    order = (3, 2, 1, 0) if inside else (0, 1, 2, 3)
+                    f = bm.faces.new([bm.verts.new(pts[k]) for k in order])
+                    f.material_index = 1
+                    f.smooth = False
+                    for l, k in zip(f.loops, order):
+                        l[uvl].uv = uv[k]
+    # the lashing where the poles cross
+    if lod < 2:
+        for k in range(3):
+            z = top - 0.1 + k * 0.035
+            ring = [Vector((math.cos(t) * 0.085, math.sin(t) * 0.085, z)) for t in (math.tau * j / 8 for j in range(9))]
+            emit_tube(bm, uvl, ring, lambda i, ang: 0.016, 4, 0, tile=0.3)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for mn in ("Bark_Spruce", "Item_Hide"):
+        me.materials.append(_lt_material(mn))
+    return me
+
+
+def build_hide_tent():
+    _clear_named("SM_HideTent")
+    objs = [link(bpy.data.objects.new("SM_HideTent_LOD%d" % l, hide_tent_mesh("SM_HideTent_LOD%d" % l, l))) for l in range(3)]
+    export_fbx(objs, "Structures/SM_HideTent.fbx")
+    for o in objs[1:]:
+        o.hide_set(True)
+        o.hide_render = True
+    return {"tris": [tris(o) for o in objs], "size": tuple(round(d, 2) for d in objs[0].dimensions)}
+
+
 print("le_shelter loaded")

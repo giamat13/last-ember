@@ -8187,6 +8187,18 @@ MonoBehaviour:
     m_Key: animal/rhino
     m_Metadata:
       m_Items: []
+  - m_Id: 3046832002215936
+    m_Key: debug.command.unlocked.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3046832056741888
+    m_Key: recipe/hide_tent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3046832056741889
+    m_Key: recipe.idea/hide_tent
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
