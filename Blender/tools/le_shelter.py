@@ -209,7 +209,7 @@ def hide_tent_mesh(name, lod, seed=7):
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new("UVMap")
     sides, segs = (6, 4, 3)[lod], (3, 2, 1)[lod]
-    base_r, top, cover_h, door = 1.55, 2.15, 1.9, math.radians(27)
+    base_r, top, cover_h, door = 2.0, 3.0, 2.65, math.radians(27)
     n = 6
     angles = [-math.pi / 2 + math.tau * (i + 0.5) / n for i in range(n)]   # the door sits between two poles
     for a in angles:
@@ -218,7 +218,7 @@ def hide_tent_mesh(name, lod, seed=7):
         cross = Vector((0, 0, top)) + Vector((rnd.uniform(-0.03, 0.03), rnd.uniform(-0.03, 0.03), 0))
         tip = cross + (cross - foot).normalized() * rnd.uniform(0.25, 0.45)
         _pole(bm, uvl, foot, tip, 0.04, 0.02, sides, segs + 1, rnd, 0.008)
-    cols, rows = (6, 3, 1)[lod], (6, 3, 1)[lod]     # per wall between two poles
+    cols, rows = (6, 3, 1)[lod], (8, 4, 1)[lod]     # per wall between two poles
 
     def point(i, u, v):
         a = angles[i] + u * math.tau / n
@@ -239,7 +239,7 @@ def hide_tent_mesh(name, lod, seed=7):
                 v0, v1 = r / rows, (r + 1) / rows
                 q = [point(i, u0, v0), point(i, u1, v0), point(i, u1, v1), point(i, u0, v1)]
                 mid = sum(q, Vector()) / 4
-                if front and mid.z < 1.35 and abs(math.atan2(mid.x, -mid.y)) < door:
+                if front and mid.z < 1.9 and abs(math.atan2(mid.x, -mid.y)) < door:
                     continue
                 # only the bare leather strip at the top of the hide texture, the fur is turned in
                 lo, hi = (0.82, 0.98) if r % 2 == 0 else (0.98, 0.82)

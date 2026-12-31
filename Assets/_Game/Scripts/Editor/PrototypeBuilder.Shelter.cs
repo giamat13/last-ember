@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using LastEmber.Core;
@@ -102,31 +103,29 @@ namespace LastEmber.EditorTools
                 new[] { ModelMat("Bark_Spruce"), BuiltMaterial("Item_Hide") },
                 new[] { 0.15f, 0.05f, 0.01f }, false, (g, bounds) =>
                 {
-                    const float radius = 1.55f, top = 2.15f, wall = 1.9f; // le_shelter.py hide_tent_mesh
-                    // the pole that the door does not touch is opposite it: find which way the model faces
-                    var mesh = g.GetComponentInChildren<MeshFilter>().sharedMesh;
-                    var turn = g.GetComponentInChildren<MeshFilter>().transform.localRotation;
-                    float low = 0f;
-                    foreach (var v in mesh.vertices) low += (turn * v).y < 0.9f ? (turn * v).z : 0f;
-                    float door = low > 0f ? -1f : 1f; // less hide on the door side
+                    const float radius = 2f, top = 3f, wall = 2.65f; // le_shelter.py hide_tent_mesh
+                    // the door is the wall with no hide at knee height: ask the model, not the FBX axis rules
+                    var filter = g.GetComponentInChildren<MeshFilter>();
+                    var vertices = filter.sharedMesh.vertices.Select(v => filter.transform.localRotation * v)
+                        .Where(v => v.y > 0.2f && v.y < 1.2f).ToList();
+                    float door = Enumerable.Range(0, 12).Select(k => k * 30f)
+                        .OrderBy(yaw => vertices.Count(v => Mathf.Abs(Mathf.DeltaAngle(Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, yaw)) < 20f)).First();
                     float slope = Mathf.Atan2(radius, top) * Mathf.Rad2Deg;
-                    const int walls = 6;
-                    for (int i = 0; i < walls; i++)
-                    {
-                        float yaw = 360f * i / walls; // 0 = the door wall
-                        if (i == 0) continue;
-                        var turnY = Quaternion.Euler(0f, yaw + (door > 0f ? 0f : 180f), 0f);
-                        var go = new GameObject("Wall") { layer = LayerIgnoreRaycast };
-                        go.transform.SetParent(g.transform, false);
-                        float mid = radius * Mathf.Cos(Mathf.PI / walls) * (1f - wall * 0.5f / top);
-                        go.transform.localPosition = turnY * new Vector3(0f, wall * 0.5f, mid);
-                        go.transform.localRotation = turnY * Quaternion.Euler(-slope, 0f, 0f);
-                        go.AddComponent<BoxCollider>().size = new Vector3(radius * (1f - wall * 0.5f / top), wall / Mathf.Cos(slope * Mathf.Deg2Rad), 0.06f);
-                    }
+                    for (int i = 1; i < 6; i++) // 0 is the door
+                        foreach (var (from, to) in new[] { (0f, 1.2f), (1.2f, wall) }) // two boxes, so the walls narrow like the cone
+                        {
+                            var turn = Quaternion.Euler(0f, door + 60f * i, 0f);
+                            var go = new GameObject("Wall") { layer = LayerIgnoreRaycast };
+                            go.transform.SetParent(g.transform, false);
+                            float mid = (from + to) * 0.5f, width = radius * (1f - mid / top);
+                            go.transform.localPosition = turn * new Vector3(0f, mid, width * Mathf.Cos(Mathf.PI / 6f));
+                            go.transform.localRotation = turn * Quaternion.Euler(-slope, 0f, 0f);
+                            go.AddComponent<BoxCollider>().size = new Vector3(width, (to - from) / Mathf.Cos(slope * Mathf.Deg2Rad), 0.06f);
+                        }
                     var shelter = g.AddComponent<Shelter>();
                     shelter.hide = true;
-                    shelter.insideCenter = new Vector3(0f, 0.8f, 0f);
-                    shelter.insideSize = new Vector3(2.1f, 1.6f, 2.1f);
+                    shelter.insideCenter = new Vector3(0f, 1f, 0f);
+                    shelter.insideSize = new Vector3(2.8f, 2f, 2.8f);
                 });
 
         /// <summary>For -executeMethod: only the hide tent (#72), without rebuilding the whole prototype.</summary>
