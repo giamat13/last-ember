@@ -326,7 +326,7 @@ namespace LastEmber.EditorTools
             return Mathf.Min(d, SegDist(lx, ly, 0.07f, -0.03f, 0.17f, 0.07f) - 0.017f);
         }
 
-        public static readonly string[] CavePaintNames = { "Hands", "Mammoth", "Reindeer", "Hunters", "Signs" };
+        public static readonly string[] CavePaintNames = { "Hands", "Mammoth", "Reindeer", "Hunters", "Signs", "Winter", "Wolf", "Bear", "Sabre" };
 
         private static Vector2[] Line(params float[] xy)
         {
@@ -384,6 +384,35 @@ namespace LastEmber.EditorTools
                     s.Add(Loop(0.3f, 0.3f, 0.09f, 0f, 360f, 10));
                     for (int i = 0; i < 9; i++) { float a = i * 40f * Mathf.Deg2Rad; s.Add(Line(0.3f + 0.12f * Mathf.Cos(a), 0.3f + 0.12f * Mathf.Sin(a), 0.3f + 0.19f * Mathf.Cos(a), 0.3f + 0.19f * Mathf.Sin(a))); }
                     s.Add(Line(0.6f, 0.15f, 0.64f, 0.4f)); s.Add(Line(0.68f, 0.15f, 0.71f, 0.4f)); s.Add(Line(0.76f, 0.15f, 0.78f, 0.4f)); s.Add(Line(0.58f, 0.3f, 0.82f, 0.28f));
+                    break;
+                case 5: // winter: a snowflake over drifts, a bare tree
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = (i * 60f + 5f) * Mathf.Deg2Rad;
+                        s.Add(Line(0.35f, 0.65f, 0.35f + 0.22f * Mathf.Cos(a), 0.65f + 0.22f * Mathf.Sin(a)));
+                        s.Add(Loop(0.35f + 0.22f * Mathf.Cos(a), 0.65f + 0.22f * Mathf.Sin(a), 0.025f, 0f, 360f, 6));
+                    }
+                    s.Add(Line(0.08f, 0.22f, 0.25f, 0.3f, 0.45f, 0.2f, 0.7f, 0.28f, 0.92f, 0.18f));
+                    s.Add(Line(0.12f, 0.12f, 0.35f, 0.17f, 0.6f, 0.11f, 0.85f, 0.14f));
+                    s.Add(Line(0.75f, 0.27f, 0.76f, 0.8f)); s.Add(Line(0.76f, 0.5f, 0.66f, 0.66f)); s.Add(Line(0.76f, 0.58f, 0.88f, 0.74f)); s.Add(Line(0.76f, 0.7f, 0.69f, 0.84f));
+                    break;
+                case 6: // wolf sitting by a person
+                    s.Add(Line(0.62f, 0.12f, 0.6f, 0.38f, 0.66f, 0.52f, 0.68f, 0.68f, 0.62f, 0.7f, 0.54f, 0.68f, 0.55f, 0.73f, 0.66f, 0.77f, 0.7f, 0.9f, 0.74f, 0.77f, 0.78f, 0.9f, 0.8f, 0.72f, 0.84f, 0.5f, 0.86f, 0.3f, 0.82f, 0.14f, 0.62f, 0.12f));
+                    s.Add(Line(0.7f, 0.13f, 0.7f, 0.42f)); s.Add(Line(0.86f, 0.18f, 0.95f, 0.22f, 0.94f, 0.36f));
+                    s.Add(Loop(0.24f, 0.7f, 0.055f, 0f, 360f, 9)); s.Add(Line(0.24f, 0.64f, 0.25f, 0.38f));
+                    s.Add(Line(0.25f, 0.38f, 0.16f, 0.12f)); s.Add(Line(0.25f, 0.38f, 0.34f, 0.12f)); s.Add(Line(0.24f, 0.56f, 0.4f, 0.6f, 0.53f, 0.68f));
+                    break;
+                case 7: // bear: heavy humped body, small round ear, short legs
+                    s.Add(Line(0.12f, 0.42f, 0.18f, 0.6f, 0.34f, 0.68f, 0.5f, 0.66f, 0.62f, 0.74f, 0.7f, 0.66f, 0.8f, 0.62f, 0.92f, 0.46f, 0.9f, 0.4f, 0.78f, 0.42f, 0.72f, 0.32f));
+                    s.Add(Loop(0.76f, 0.66f, 0.035f, 0f, 200f, 6));
+                    s.Add(Line(0.12f, 0.42f, 0.16f, 0.3f, 0.18f, 0.12f, 0.28f, 0.12f, 0.3f, 0.3f, 0.5f, 0.32f, 0.58f, 0.3f, 0.6f, 0.12f, 0.7f, 0.12f, 0.72f, 0.32f));
+                    s.Add(Line(0.82f, 0.52f, 0.83f, 0.525f));
+                    break;
+                case 8: // sabre-tooth cat: crouched, two long fangs, short tail
+                    s.Add(Line(0.14f, 0.6f, 0.2f, 0.5f, 0.36f, 0.56f, 0.56f, 0.54f, 0.66f, 0.66f, 0.72f, 0.74f, 0.76f, 0.66f, 0.86f, 0.64f, 0.92f, 0.52f, 0.82f, 0.46f, 0.7f, 0.42f));
+                    s.Add(Line(0.84f, 0.47f, 0.84f, 0.3f)); s.Add(Line(0.9f, 0.5f, 0.89f, 0.34f));
+                    s.Add(Line(0.2f, 0.5f, 0.22f, 0.34f, 0.14f, 0.14f)); s.Add(Line(0.3f, 0.42f, 0.34f, 0.3f, 0.28f, 0.12f));
+                    s.Add(Line(0.22f, 0.34f, 0.3f, 0.42f, 0.55f, 0.38f, 0.7f, 0.42f)); s.Add(Line(0.62f, 0.39f, 0.68f, 0.14f, 0.76f, 0.12f)); s.Add(Line(0.7f, 0.42f, 0.8f, 0.18f, 0.88f, 0.17f));
                     break;
             }
             return s;

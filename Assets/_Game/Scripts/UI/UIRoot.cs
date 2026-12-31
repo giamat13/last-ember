@@ -478,11 +478,13 @@ namespace LastEmber.UI
                 options.AddRange(names);
 
             if (tokens.Length == 0)
-                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "person", "wound", "leg", "tea", "immortal", "area", "difficulty", "christmas", "rare", "revive" });
+                options.AddRange(new[] { "give", "unlock", "spawn", "place", "skill", "time", "cheats", "cheat", "biome", "find", "season", "freeze", "tp", "health", "warmth", "hunger", "thirst", "rest", "human", "speed", "burn", "fog", "weather", "snow", "call", "smoke", "vision", "aim", "afk", "pvp", "op", "deop", "kick", "ban", "unban", "tutorial", "wolf", "person", "wound", "leg", "tea", "immortal", "area", "difficulty", "christmas", "rare", "revive", "painting" });
             else if (tokens.Length == 1)
             {
                 string command = tokens[0].ToLowerInvariant();
-                if (command == "revive")
+                if (command == "painting")
+                    options.Add("add");
+                else if (command == "revive")
                     options.Add("pup");
                 else if (command == "wolf")
                     options.AddRange(LastEmber.AI.CompanionOrders.Words);
@@ -807,6 +809,7 @@ namespace LastEmber.UI
                 case "revive": run = RunReviveCommand; break;
                 case "leg": run = RunLegCommand; break;
                 case "tea": run = RunTeaCommand; break;
+                case "painting": run = RunPaintingCommand; break;
                 case "human": run = RunHumanCommand; break;
                 case "difficulty": run = RunDifficultyCommand; break;
                 case "christmas": run = RunChristmasCommand; break;
@@ -911,6 +914,14 @@ namespace LastEmber.UI
         }
 
         /// <summary>tea heat|ice set|add &lt;n&gt;: the held cup's heat (°C) or ice (0-1).</summary>
+        private void RunPaintingCommand(string[] parts)
+        {
+            var stats = Paintings.Current;
+            var painting = parts.Length == 3 && parts[1] == "add" ? System.Array.Find(Paintings.All, p => p.Id == parts[2].ToLowerInvariant()) : null;
+            if (painting == null || stats == null) { GameEvents.Message(Loc.Get("debug.command.painting.usage"), MessageKind.Denied); return; }
+            if (!stats.painted.Contains(painting.Id)) stats.painted.Add(painting.Id);
+        }
+
         private void RunTeaCommand(string[] parts)
         {
             var held = ctx.Equipment.HeldStack;

@@ -23,6 +23,10 @@ namespace LastEmber.Core
         public float campX, campZ; // where the last fire was lit
         public bool hasCamp;
         public const float NoCold = 999f;
+        // cave paintings (#77); old saves: no cave marked, the rest is read from the numbers above
+        public string myCave = "";
+        public bool inWinter, winterSurvived, wolfTamed;
+        public List<string> painted = new List<string>(); // added by the "painting" command
         public List<StatCount> collected = new List<StatCount>();
         public List<StatCount> made = new List<StatCount>();
         public List<StatCount> kills = new List<StatCount>();

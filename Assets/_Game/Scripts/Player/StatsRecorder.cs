@@ -17,6 +17,9 @@ namespace LastEmber.Player
         private Vector3 last;
         private bool asleep, night, hadFire;
         private float water;
+        private readonly System.Collections.Generic.HashSet<string> told = new System.Collections.Generic.HashSet<string>();
+        private bool quiet = true; // what was already earned at load is not news
+        private float nextPaintingCheck;
 
         private void Awake()
         {
@@ -30,7 +33,28 @@ namespace LastEmber.Player
             if (data.player != null) data.player.stats = Stats;
         }
 
-        public void Restore(SaveData data) => Stats = data.player?.stats ?? new PlayerStats();
+        public void Restore(SaveData data)
+        {
+            Stats = data.player?.stats ?? new PlayerStats();
+            Paintings.Current = Stats;
+            told.Clear();
+            quiet = true;
+        }
+
+        private void CheckPaintings()
+        {
+            if (Time.unscaledTime < nextPaintingCheck) return;
+            nextPaintingCheck = Time.unscaledTime + 1f;
+            Paintings.Current = Stats;
+            if (GameClock.Season == Season.Winter) Stats.inWinter = true;
+            else if (Stats.inWinter) { Stats.inWinter = false; Stats.winterSurvived = true; }
+            foreach (var a in LastEmber.AI.AnimalBrain.All)
+                if (a is LastEmber.AI.CompanionBrain wolf && wolf.Tamed && wolf.Mine) Stats.wolfTamed = true;
+            foreach (var p in Paintings.All)
+                if (Paintings.IsEarned(p, Stats) && told.Add(p.Id) && !quiet)
+                    GameEvents.Message(Loc.Get("msg.painting"), MessageKind.Ambient);
+            quiet = false;
+        }
 
         private void OnEnable()
         {
@@ -93,6 +117,7 @@ namespace LastEmber.Player
             var game = GameManager.Instance;
             if (game == null || !game.WorldReady || game.Paused) return;
 
+            CheckPaintings();
             Stats.secondsPlayed += Time.unscaledDeltaTime;
             Stats.longestDays = Mathf.Max(Stats.longestDays, game.DaysSurvived + 1);
             if (ctx.Asleep && !asleep) Stats.sleeps++;
@@ -115,6 +140,7 @@ namespace LastEmber.Player
         private void OnDied()
         {
             Stats.deaths++;
+            Stats.inWinter = false; // that winter was not survived
             var ctx = PlayerContext.Local;
             if (ctx != null && ctx.Vitals.LastDamageType == DamageType.Animal)
                 PlayerStats.Add(Stats.killedBy, ctx.Vitals.LastAttacker);

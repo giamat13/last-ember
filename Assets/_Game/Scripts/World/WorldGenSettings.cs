@@ -346,6 +346,10 @@ namespace LastEmber.World
         public float caveArtChance = 0.7f;
         [Tooltip("Walking this close to the middle of the hall, you notice the paintings (m).")]
         public float caveArtNoticeDistance = 6f;
+        [Tooltip("Seconds one of your own paintings takes to appear (#77).")]
+        public float caveDrawSeconds = 6f;
+        [Tooltip("Seconds E is held on a wall to make the cave yours (#77).")]
+        public float caveMarkHoldSeconds = 1.5f;
     }
 
     /// <summary>Where a flower or mushroom kind grows.</summary>

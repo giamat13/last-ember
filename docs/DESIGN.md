@@ -128,7 +128,7 @@ Fire crackle, hits, heavy breathing at low stamina, teeth chattering when cold. 
 Free licensed sources only (CC0 etc.), all in CREDITS.md.
 
 ## Long-term (phase 6)
-Small/medium/large goals always. Cave paintings instead of achievements (some hinted). Wolf taming (orphan pup).
+Small/medium/large goals always. Cave paintings instead of achievements (some hinted), on the wall of the one cave you mark as yours (#77: mammoth, winter, tamed wolf, bear, sabre-tooth, first person joined). Wolf taming (orphan pup).
 Legendary animals (white mammoth, scarred old cave bear, black sabre-tooth) with signs. Seasonal migrations
 (mammoths on steppe only in autumn; fish run in spring). Year 2 harder. Village grows: named people with traits who
 make requests generated from village state; new buildings unlock. Bone/antler tools, needles, fishing; jewellery;

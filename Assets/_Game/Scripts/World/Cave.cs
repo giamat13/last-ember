@@ -24,12 +24,32 @@ namespace LastEmber.World
         public bool HasArt { get; private set; }
         private static readonly HashSet<string> noticed = new HashSet<string>();
 
+        private static readonly int Tint = Shader.PropertyToID("_BaseColor"), Tiling = Shader.PropertyToID("_BaseMap_ST");
+        private static readonly Color Charcoal = new Color(0.12f, 0.1f, 0.09f, 0.4f);
+
+        private Transform mine;
+        private float[] drawn; // per painting of mine: how much of it is painted so far, 0..1
+        private Vector3[] spots;
+        private float width;
+        private MaterialPropertyBlock block;
+
+        public bool IsMine => Paintings.Current != null && Paintings.Current.myCave == Key;
+
         public void Init(WorldGenSettings s, string key, bool den, bool art)
         {
             settings = s;
             Key = key;
             IsDen = den;
             HasArt = art;
+            mine = transform.Find("Mine");
+            if (mine != null)
+            {
+                var quads = mine.GetComponentsInChildren<MeshRenderer>(true);
+                drawn = new float[quads.Length];
+                spots = new Vector3[quads.Length];
+                for (int i = 0; i < quads.Length; i++) spots[i] = quads[i].transform.localPosition;
+                if (quads.Length > 0) width = quads[0].transform.localScale.x;
+            }
             var wall = transform.Find("Art");
             if (wall == null) return;
             wall.gameObject.SetActive(art);
@@ -41,8 +61,39 @@ namespace LastEmber.World
                 wall.GetChild(i).gameObject.SetActive(i == must || ((h >> (8 + i * 3)) & 7) < 5);
         }
 
+        /// <summary>Your paintings (#77): earned ones appear stroke by stroke from the left, hinted ones wait as faint charcoal.</summary>
+        private void ShowMine()
+        {
+            if (mine == null) return;
+            var quads = mine.GetComponentsInChildren<MeshRenderer>(true);
+            var cam = Camera.main;
+            bool near = cam != null && (cam.transform.position - BedPosition).sqrMagnitude < settings.caveArtNoticeDistance * settings.caveArtNoticeDistance;
+            for (int i = 0; i < quads.Length && i < Paintings.All.Length; i++)
+            {
+                var p = Paintings.All[i];
+                bool here = IsMine, earned = here && Paintings.IsEarned(p, Paintings.Current);
+                quads[i].enabled = here && (earned || p.Hinted);
+                if (!earned) drawn[i] = 0f;
+                else if (near) drawn[i] = Mathf.MoveTowards(drawn[i], 1f, Time.deltaTime / settings.caveDrawSeconds);
+                if (!quads[i].enabled) continue;
+
+                // not yet started: the hint (or nothing) stays; once started the colour wipes across
+                bool painting = drawn[i] > 0f;
+                if (earned && !painting && !p.Hinted) { quads[i].enabled = false; continue; }
+                float t = painting ? drawn[i] : 1f;
+                var q = quads[i].transform;
+                q.localScale = new Vector3(width * t, width, width);
+                q.localPosition = spots[i] - q.localRotation * Vector3.right * (width * (1f - t) * 0.5f);
+                if (block == null) block = new MaterialPropertyBlock();
+                block.SetColor(Tint, painting ? Color.white : Charcoal);
+                block.SetVector(Tiling, new Vector4(t, 1f, 0f, 0f));
+                quads[i].SetPropertyBlock(block);
+            }
+        }
+
         private void Update()
         {
+            if (settings != null) ShowMine();
             if (!HasArt || settings == null || noticed.Contains(Key)) return;
             var cam = Camera.main;
             if (cam == null || (cam.transform.position - BedPosition).sqrMagnitude > settings.caveArtNoticeDistance * settings.caveArtNoticeDistance) return;

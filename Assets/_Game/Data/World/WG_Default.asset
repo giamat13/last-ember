@@ -304,3 +304,5 @@ MonoBehaviour:
   caveDarkDepth: 12
   caveArtChance: 0.7
   caveArtNoticeDistance: 6
+  caveDrawSeconds: 6
+  caveMarkHoldSeconds: 1.5
