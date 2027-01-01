@@ -112,7 +112,22 @@ namespace LastEmber.Survival
         public float riverWaterThirst = 25f;
         [Tooltip("Seconds to hold E for one drink. Holding on keeps drinking.")]
         public float drinkHoldSeconds = 1.2f;
-        [Range(0, 1)] public float riverWaterSicknessChance = 0.04f;
+        [Tooltip("Flowing river and hot spring.")]
+        [Range(0, 1)] public float riverWaterSicknessChance = 0.03f;
+        [Range(0, 1)] public float lakeWaterSicknessChance = 0.12f;
+        [Range(0, 1)] public float bogWaterSicknessChance = 0.3f;
+        [Tooltip("How long a sickness from bog water lasts, times a normal food poisoning.")]
+        public float bogSicknessStrength = 2f;
+        [Tooltip("Part of the water risk that full Perception takes away (you know where to dip).")]
+        [Range(0, 1)] public float waterPerceptionBonus = 0.5f;
+
+        /// <summary>Chance one drink of unboiled water makes this body sick.</summary>
+        public float WaterSicknessChance(LastEmber.Core.WaterSource source, float healMultiplier, float perception01)
+        {
+            float chance = source == LastEmber.Core.WaterSource.Bog ? bogWaterSicknessChance
+                : source == LastEmber.Core.WaterSource.Lake ? lakeWaterSicknessChance : riverWaterSicknessChance;
+            return Mathf.Clamp01(chance / Mathf.Max(0.01f, healMultiplier) * (1f - waterPerceptionBonus * perception01));
+        }
 
         [Header("Drowning (real seconds)")]
         public float breathSeconds = 30f;

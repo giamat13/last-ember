@@ -466,16 +466,21 @@ namespace LastEmber.Player
             pendingPoisonItem = item.id;
         }
 
-        public void DrinkRiverWater()
+        public void DrinkWater(WaterSource source)
         {
             Model.Drink(settings.riverWaterThirst);
             GameEvents.PlayerDrank();
-            if (Random.value < settings.riverWaterSicknessChance)
-            {
-                Model.Poison();
-                GameEvents.PlayerIll();
-                GameEvents.Message(Loc.Get("msg.sick"), MessageKind.WarnSick);
-            }
+            RiskWaterSickness(source);
+        }
+
+        /// <summary>Unboiled water, drunk by hand or from a cup.</summary>
+        public void RiskWaterSickness(WaterSource source)
+        {
+            float perception = TryGetComponent<PlayerSkills>(out var skills) ? skills.Model.Perception01 : 0f;
+            if (Random.value >= settings.WaterSicknessChance(source, GameSession.Human.healMultiplier, perception)) return;
+            Model.Poison(source == WaterSource.Bog ? settings.bogSicknessStrength : 1f);
+            GameEvents.PlayerIll();
+            GameEvents.Message(Loc.Get("msg.sick"), MessageKind.WarnSick);
         }
 
         private void Die()

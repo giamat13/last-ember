@@ -11,7 +11,7 @@ LMB hit/use · RMB aim/draw bow/ready spear throw · Tab inventory · C crafting
 | Vital | Drain per game hour | Restored by | Below 25 | At 0 |
 | --- | --- | --- | --- | --- |
 | Hunger | 4, x2 sprinting / hard work | food | stamina regen slow | health -3/h |
-| Thirst | 6, x1.5 when hot | river water (small sickness risk), boiled water, melted snow | slight blur | health -6/h |
+| Thirst | 6, x1.5 when hot | river or hot spring 3% sickness, lake 12%, bog 30% and twice as long (#195; less with fast healing and Perception), boiled water safe | slight blur | health -6/h |
 | Warmth | by temperature | fire, shelter, clothes, sun | shivering, unsteady hands | health -5/h (hypothermia) |
 | Health | damage, injuries, empty vitals | rest when vitals > 50, healing herbs | limp, vignette | death |
 | Stamina | sprint, jump, hits, hunting | rest (fast), slow when hungry | can't sprint | — |

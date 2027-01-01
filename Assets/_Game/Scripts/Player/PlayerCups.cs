@@ -76,13 +76,14 @@ namespace LastEmber.Player
         }
 
         /// <summary>Fills the held empty cup (river/lake water, ice-cold water, or a warm spring).</summary>
-        public bool Fill(float waterC)
+        public bool Fill(float waterC, WaterSource source)
         {
             var held = ctx.Equipment.HeldStack;
             if (held == null || !held.item.isCup || held.cup.filled) return false;
             held.cup.Empty();
             held.cup.filled = true;
             held.cup.heatC = waterC;
+            held.cup.source = source;
             PlayerAudio.PlayNamed("pour", 0.5f);
             GameEvents.Message(Loc.Get(held.item.cupSoftensMinutes > 0f ? "msg.cup.filled.unfired" : "msg.cup.filled"));
             GameEvents.InventoryChanged();
@@ -139,11 +140,7 @@ namespace LastEmber.Player
             bool settled = e.stomachHours > 0f && m.IsPoisoned;
             if (settled) m.PoisonHoursLeft = Mathf.Max(0f, m.PoisonHoursLeft - e.stomachHours);
             foreach (var p in e.poisons) Poison(p);
-            if (!c.boiled && Random.value < ctx.Vitals.Settings.riverWaterSicknessChance)
-            {
-                m.Poison();
-                GameEvents.Message(Loc.Get("msg.sick"), MessageKind.WarnSick);
-            }
+            if (!c.boiled) ctx.Vitals.RiskWaterSickness(c.source);
             foreach (var id in ids)
             {
                 var ing = s.Find(id);

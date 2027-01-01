@@ -8239,6 +8239,22 @@ MonoBehaviour:
     m_Key: recipe.idea/tooth_necklace
     m_Metadata:
       m_Items: []
+  - m_Id: 3324480272117760
+    m_Key: name.water.lake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3324480322449408
+    m_Key: name.water.bog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3324480322449409
+    m_Key: msg.drink.lake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3324480322449410
+    m_Key: msg.drink.bog
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

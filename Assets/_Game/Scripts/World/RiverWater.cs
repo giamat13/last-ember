@@ -53,7 +53,14 @@ namespace LastEmber.World
         public static float BedDepthAt(Vector3 feet) => HasWater ? Mathf.Max(0f, Level - feet.y) : 0f;
 
         // --- Drinking ---
-        public string GetDisplayName(PlayerContext p) => Loc.Get("name.water");
+        private WaterSource SourceAt(Vector3 p) =>
+            warmSpring ? WaterSource.Spring : IsBogAt(p) ? WaterSource.Bog : IsLakeAt(p) ? WaterSource.Lake : WaterSource.River;
+
+        public string GetDisplayName(PlayerContext p)
+        {
+            var source = SourceAt(p.Interactor.CurrentPoint);
+            return Loc.Get(source == WaterSource.Bog ? "name.water.bog" : source == WaterSource.Lake ? "name.water.lake" : "name.water");
+        }
         public string GetActionLabel(PlayerContext p)
         {
             if (FishingSystem.IsRod(p.HeldItem)) return p.Fishing.CanCast ? Loc.Get("hud.cast") : null;
@@ -72,15 +79,17 @@ namespace LastEmber.World
         public void Interact(PlayerContext p)
         {
             if (FishingSystem.IsRod(p.HeldItem)) { p.Fishing.TryCast(p.Interactor.CurrentPoint); return; }
+            var source = SourceAt(p.Interactor.CurrentPoint);
             if (EmptyCup(p))
             {
                 var tea = p.Bag.Database.Tea;
-                p.GetComponent<PlayerCups>().Fill(warmSpring ? tea.springWaterC : FrozenAt(p.transform.position) ? tea.iceWaterC : tea.riverWaterC);
+                p.GetComponent<PlayerCups>().Fill(warmSpring ? tea.springWaterC : FrozenAt(p.transform.position) ? tea.iceWaterC : tea.riverWaterC, source);
                 return;
             }
-            p.Vitals.DrinkRiverWater();
+            p.Vitals.DrinkWater(source);
             PlayerAudio.Play(PlayerAudio.Sfx.Drink);
-            string key = drinkMessageKey != "" ? drinkMessageKey : FrozenAt(p.transform.position) ? "msg.drink.ice" : "msg.drink";
+            string key = drinkMessageKey != "" ? drinkMessageKey : FrozenAt(p.transform.position) ? "msg.drink.ice"
+                : source == WaterSource.Bog ? "msg.drink.bog" : source == WaterSource.Lake ? "msg.drink.lake" : "msg.drink";
             GameEvents.Message(Loc.Get(key));
         }
     }

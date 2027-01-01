@@ -8639,6 +8639,22 @@ MonoBehaviour:
     m_Localized: The teeth of hunters on a string. Whoever wears them is someone.
     m_Metadata:
       m_Items: []
+  - m_Id: 3324480272117760
+    m_Localized: Still water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3324480322449408
+    m_Localized: Bog water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3324480322449409
+    m_Localized: Still water. It tastes of weed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3324480322449410
+    m_Localized: Brown bog water. It tastes of rot.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
